@@ -62,10 +62,10 @@ export const buttonVariants = cva(
       fullWidth: {
         true: "w-full",
       },
-      // `label` is the panel's control type above. `sentence` is the piece
-      // card's and the library's: sentence case at reading size, no tracking,
-      // for a screen that sets nothing in caps (`.ai/04_design_system.md`,
-      // "Piece card and library"). Declared after `size`, so its type size wins.
+      // `label` is the panel's control type above. `sentence` is the redesigned
+      // screens': sentence case at reading size, no tracking, for a screen
+      // that sets nothing in caps (`.ai/04_design_system.md`, "The desk").
+      // Declared after `size`, so its type size wins.
       casing: {
         label: "",
         sentence: "normal-case tracking-normal text-sm font-medium",
