@@ -1,7 +1,8 @@
 /**
  * @file PageHeader.tsx
- * @description Standardized page header composite with strict Ethereal UI typography.
- * Supports different scale variants for main dashboards vs standard subpages.
+ * @description A page's title with its actions. `compact` is the title band a
+ * list page stands on the desk above its sheet (`ListPage`); `dashboard` and
+ * `standard` head the pages that are not lists yet.
  */
 
 import React from "react";
@@ -16,17 +17,13 @@ const pageHeaderVariants = cva(
       size: {
         dashboard: "mb-8 px-5 md:px-0",
         standard: "mb-6 px-0",
-        // For a page whose header is a band taken out of the work area rather
-        // than an approach to it: content bound to the viewport, or a list
-        // whose first rows should not wait below the fold (the library). Below
-        // `md` the title and its actions share a row, the actions as icons
-        // (`ToolbarButton`), and the eyebrow steps aside — ~155px of a 844px
-        // phone becomes ~45px. From
-        // `md` up it IS `standard`: the room that made the tall header right is
-        // back, and a page must not read as two different pages across a
-        // breakpoint.
+        // The title band on the desk above a sheet (`ListPage`): the page's
+        // title in the serif at 46 px (34 px on a phone) and its actions,
+        // bottom-aligned, then the sheet. At every width the title and its
+        // actions share one row; below `md` the actions are icons
+        // (`ToolbarButton`) and the eyebrow steps aside.
         compact:
-          "mb-3 flex-row items-center justify-between gap-3 px-0 md:mb-6 md:gap-6",
+          "mb-3 flex-row items-center justify-between gap-3 px-0.5 pt-1 md:mb-5.5 md:items-end md:gap-6 md:pt-2.5",
       },
     },
     defaultVariants: {
@@ -76,11 +73,9 @@ export function PageHeader({
 
         <Heading
           as="h1"
-          size={isDashboard ? "huge" : isCompact ? "2xl" : "3xl"}
+          size={isDashboard ? "huge" : isCompact ? "page" : "3xl"}
           weight="medium"
-          // `md:text-3xl` names the class the `3xl` step itself emits: from the
-          // breakpoint up, a compact title is a standard one.
-          className={cn(isCompact && "truncate md:text-3xl")}
+          className={cn(isCompact && "truncate")}
         >
           {title} {titleHighlight && <Emphasis>{titleHighlight}</Emphasis>}
         </Heading>

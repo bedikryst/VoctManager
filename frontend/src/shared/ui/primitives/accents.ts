@@ -59,6 +59,19 @@ export const ACCENT_BAR: Record<EtherealAccent, string> = {
   ink: "bg-ethereal-ink/45",
 };
 
+/**
+ * The accent at full strength, for a mark small enough that a tint would not
+ * read: a section's dot before a tab or a group, a singer's range bar.
+ */
+export const ACCENT_FILL: Record<EtherealAccent, string> = {
+  lapis: "bg-ethereal-lapis",
+  amethyst: "bg-ethereal-amethyst",
+  sage: "bg-ethereal-sage",
+  graphite: "bg-ethereal-graphite",
+  incense: "bg-ethereal-incense",
+  ink: "bg-ethereal-ink",
+};
+
 /** Balance tile when it is the active filter. */
 export const ACCENT_TILE_ACTIVE: Record<EtherealAccent, string> = {
   lapis:

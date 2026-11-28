@@ -210,11 +210,13 @@ export const useArtistData = () => {
       return inBase && matchesSearch && matchesSection && matchesRangeFilter(artist, rangeFilter);
     });
 
+    // Section first, always: the list stands grouped by section (S, A, T, B,
+    // then those outside one), and the dossier walks the rows in this order,
+    // so it must be the order on screen.
     return filtered.sort((a, b) => {
-      if (sortBy === "section") {
-        const bySection = sectionOrder(a.voice_type) - sectionOrder(b.voice_type);
-        if (bySection !== 0) return bySection;
-      } else if (sortBy === "skill") {
+      const bySection = sectionOrder(a.voice_type) - sectionOrder(b.voice_type);
+      if (bySection !== 0) return bySection;
+      if (sortBy === "skill") {
         const bySkill =
           (b.sight_reading_skill ?? -1) - (a.sight_reading_skill ?? -1);
         if (bySkill !== 0) return bySkill;

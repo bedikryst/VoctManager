@@ -1,12 +1,15 @@
 /**
  * @file PieceRow.tsx
  * @description One piece in the library, as a `RecordRow`: the row opens the
- * piece card, and every edit happens there. The title is set in the work
+ * piece card, and every edit happens there. It leads with the top of page one
+ * of the edition the card opens on (`PageOne`). The title is set in the work
  * voice; under it, the composer and the year as a catalogue byline ("Arvo
- * Pärt, 1990"); to the right, the voicing, the length and the practice tracks
- * in the columns the library declares (`PIECE_COLUMNS`). The epoch is not on
- * the row: the year carries it, and the list filters by it. On a phone the
- * voicing and the length stand in the right column and the track count goes.
+ * Pärt, 1990"); to the right, the voicing in its letters (`VoicingLetters`),
+ * the length and the practice tracks in the columns the library declares
+ * (`PIECE_COLUMNS`). The epoch is not on the row: the year carries it, and the
+ * list filters by it. On a phone page one goes, so the title gets the width,
+ * the voicing and the length stand in the right column and the track count
+ * goes.
  *
  * Flags speak only for a piece that needs a person: no score yet, the AI still
  * reading one, a reading waiting for review, a reading that failed. A healthy
@@ -35,8 +38,10 @@ import { Badge, type BadgeVariant } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
 
-import { hasPdf } from "../constants/piecePdfs";
+import { getReviewPdf, hasPdf } from "../constants/piecePdfs";
 import type { EnrichedPiece } from "../types/archive.dto";
+import { PageOne } from "./PageOne";
+import { VoicingLetters } from "./VoicingLetters";
 
 interface PieceRowProps {
   readonly piece: EnrichedPiece;
@@ -51,10 +56,10 @@ interface PieceRowProps {
 
 /**
  * The library list's figure columns, in `PieceRow`'s `meta` order: the voicing
- * ("SSATB SATB" fits), the length, the practice tracks.
+ * (tracked "SSATB SATB" fits), the length, the practice tracks.
  */
 export const PIECE_COLUMNS: readonly RecordColumn[] = [
-  { width: "lg", align: "start", compact: "stack" },
+  { width: "xl", align: "start", compact: "stack" },
   { width: "xs", compact: "stack" },
   { width: "md" },
 ];
@@ -176,10 +181,12 @@ export const PieceRow = ({
       open={{ to: cardPath }}
       title={piece.title}
       voice="work"
+      leading={<PageOne src={getReviewPdf(piece)?.pageOne ?? null} />}
+      leadingCompact="drop"
       flags={flags}
       facts={[pieceComposerName(piece), year]}
       meta={[
-        piece.voicing || null,
+        piece.voicing ? <VoicingLetters voicing={piece.voicing} /> : null,
         formatDuration(piece.estimated_duration),
         trackCount > 0
           ? t("archive.row.tracks", "{{count}} ścieżek", { count: trackCount })

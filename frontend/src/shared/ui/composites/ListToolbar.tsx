@@ -18,7 +18,9 @@
  * "3 z 16" while anything narrows the list), the quick filters as
  * `FilterToggle` chips, and the filters in use as `FilterTokens`. It is the
  * list's one statement of its size, so the page above it states no count of
- * its own.
+ * its own. On a phone it is one line that scrolls in itself to the sheet's
+ * edge, like a tab row: wrapped, the roster's four chips pushed the first
+ * singer a line further down the screen.
  *
  * The filters a list keeps out of sight wait in a `ToolbarPanel` between the
  * row and the census line, disclosed by a `ToolbarPanelButton` ("Filtry")
@@ -70,7 +72,9 @@ export const ListToolbar = ({
     </div>
     {children}
     {census && (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">{census}</div>
+      <div className="no-scrollbar -mx-4 -my-1 flex items-center gap-x-3 overflow-x-auto whitespace-nowrap px-4 py-1 md:mx-0 md:my-0 md:flex-wrap md:gap-y-2 md:overflow-visible md:whitespace-normal md:px-0 md:py-0">
+        {census}
+      </div>
     )}
   </div>
 );

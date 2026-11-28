@@ -1,21 +1,25 @@
 /**
  * @file ArtistRow.tsx
  * @description One member of the roster, as a `RecordRow`: the row opens the
- * dossier. The name in the sans voice; under it, the voice or role ("Bas",
- * "Dyrygent") and, while an invitation waits, when it went out. To the right,
- * in the columns the roster declares (`ARTIST_COLUMNS`), the range and the
- * sight-reading stars; both are left to the dossier below `md`, as are the
- * e-mail and the phone.
+ * dossier. It leads with the avatar, a monogram on the section's tint. The
+ * name in the sans voice; under it, the voice or role ("Bas", "Dyrygent")
+ * and, while an invitation waits, when it went out. To the right, in the
+ * columns the roster declares (`ARTIST_COLUMNS`), a singer's tessitura as a
+ * bar on the shared pitch axis and in pitch names (`Tessitura`). On a phone
+ * the axis goes and the names stay; the axis also waits for `lg`, where the
+ * name still has room beside it.
  *
  * Flags speak only for a member who needs a hand: an invitation unanswered or
- * expired, an address never given, a detached account, and the bell-off mark
- * of a member none of whose devices takes a push, the list of people worth
- * asking in person. "Asystent" is the one flag that is a role, not a problem:
- * it is why the manager looks for that row. A healthy member carries none.
+ * expired, an address never given, a detached account. "Asystent" is the one
+ * flag that is a role, not a problem: it is why the manager looks for that
+ * row. A healthy member carries none. A member no device can push to is the
+ * resting case of most of the ensemble, so the row does not mark it; the
+ * census chip counts them and the dossier says it.
  *
  * The range is the conductor's. Where the singer's own proposal disagrees with
- * it, or stands alone before any assessment, the proposal sits under it,
- * muted and marked as theirs, so a disagreement is visible from the list.
+ * it, or stands alone before any assessment, the proposal is drawn as theirs
+ * (`Tessitura`), so a disagreement is visible from the list. Sight-reading is
+ * the dossier's, and the list's order within a section can follow it.
  *
  * Every row has the same one menu, so the columns stand under each other. In
  * selection mode the row is one toggle (`RecordRow`'s `row` scope) and the
@@ -26,19 +30,10 @@
 import React, { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  Archive,
-  ArchiveRestore,
-  BellOff,
-  Eye,
-  MessageSquare,
-  MoreHorizontal,
-  Pencil,
-  Send,
-} from "lucide-react";
+import { Archive, ArchiveRestore, Eye, MessageSquare, MoreHorizontal, Pencil, Send } from "lucide-react";
 
 import type { Artist } from "@/shared/types";
-import { artistRoleLabel } from "@/shared/lib/voiceTypes";
+import { artistRoleLabel, isSingingVoiceType } from "@/shared/lib/voiceTypes";
 import { formatLocalizedDateTime } from "@/shared/lib/time/intl";
 import { Avatar } from "@/shared/ui/composites/Avatar";
 import {
@@ -48,28 +43,27 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/composites/DropdownMenu";
 import { RecordRow, recordActionClass, type RecordColumn } from "@/shared/ui/composites/RecordList";
-import { VocalRangeText } from "@/shared/ui/instruments/PitchName";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Text } from "@/shared/ui/primitives/typography";
+import { getSectionPresentation } from "../constants/voiceSections";
 import { usePitchNotation } from "../hooks/usePitchNotation";
 import {
   canReceiveMessages,
   isAwaitingActivation,
   isDetached,
   isWithoutEmail,
-  isWithoutPush,
 } from "../lib/accountState";
 import { rowRanges } from "../lib/vocalRangeProposal";
-import { SightReadingStars } from "./SightReadingStars";
+import { TessituraBar, TessituraNames } from "./Tessitura";
 
 /**
- * The roster's figure columns, in `ArtistRow`'s `meta` order: the range ("E (D)
- * – c¹ (e¹)" fits), the sight-reading stars. Both drop below `md`.
+ * The roster's columns, in `ArtistRow`'s `meta` order: the pitch axis (from
+ * `lg`), then the range in pitch names, which stands in the right column on a
+ * phone. A section's head draws the axis's names in the first (`RecordGroup`).
  */
 export const ARTIST_COLUMNS: readonly RecordColumn[] = [
-  { width: "xl" },
-  { width: "sm" },
+  { width: "axis", from: "lg" },
+  { width: "xl", align: "start", compact: "stack" },
 ];
 
 interface ArtistRowProps {
@@ -112,8 +106,9 @@ export const ArtistRow = React.memo(
     const accountPending = isAwaitingActivation(artist);
     const linkExpired = accountPending && artist.activation_link_expired === true;
     const withoutEmail = isWithoutEmail(artist);
-    const withoutPush = isActive && isWithoutPush(artist);
     const detached = isDetached(artist);
+    const section = getSectionPresentation(artist.voice_type);
+    const sings = isSingingVoiceType(artist.voice_type);
 
     const voiceLabel = artist.voice_type
       ? artistRoleLabel(t, artist.voice_type, artist.instrument)
@@ -129,9 +124,8 @@ export const ArtistRow = React.memo(
           })
         : null;
 
-    const noPushLabel = t("artists.card.no_push_title");
     const flags =
-      accountPending || withoutEmail || detached || withoutPush || (isActive && artist.is_project_leader) ? (
+      accountPending || withoutEmail || detached || (isActive && artist.is_project_leader) ? (
         <>
           {accountPending && (
             <Badge variant={linkExpired ? "danger" : "ink"} casing="natural">
@@ -162,33 +156,17 @@ export const ArtistRow = React.memo(
               {t("projects.delegates.badge", "Asystent")}
             </Badge>
           )}
-          {withoutPush && (
-            <span role="img" aria-label={noPushLabel} title={noPushLabel} className="inline-flex text-ethereal-graphite">
-              <BellOff size={14} aria-hidden="true" />
-            </span>
-          )}
         </>
       ) : null;
 
     const { assessed, proposed } = rowRanges(artist);
-    const assessmentTitle = t("artists.card.range_assessment_title", "Ocena dyrygenta");
-    const proposalTitle = t("artists.card.range_proposal_title", "Propozycja chórzysty");
-    const range =
-      assessed || proposed ? (
-        <span className="flex flex-col">
-          {assessed && (
-            <span title={assessmentTitle}>
-              <VocalRangeText range={assessed} notation={notation} />
-              {proposed && <span className="sr-only"> ({assessmentTitle})</span>}
-            </span>
-          )}
-          {proposed && (
-            <Text as="span" size="sm" color="muted" title={proposalTitle}>
-              <VocalRangeText range={proposed} notation={notation} />
-              <span className="sr-only"> ({proposalTitle})</span>
-            </Text>
-          )}
-        </span>
+    const axis =
+      sings && section ? (
+        <TessituraBar assessed={assessed} proposed={proposed} accent={section.accent} />
+      ) : null;
+    const names =
+      sings || assessed || proposed ? (
+        <TessituraNames assessed={assessed} proposed={proposed} notation={notation} />
       ) : null;
 
     const choose = (act: () => void) => () => {
@@ -204,18 +182,13 @@ export const ArtistRow = React.memo(
           <Avatar
             src={artist.avatar_thumb_url}
             name={fullName}
-            size="sm"
-            shape="rounded"
+            size="row"
+            accent={section?.accent}
           />
         }
         flags={flags}
         facts={[voiceLabel, inviteSent]}
-        meta={[
-          range,
-          artist.sight_reading_skill ? (
-            <SightReadingStars level={artist.sight_reading_skill} size={10} />
-          ) : null,
-        ]}
+        meta={[axis, names]}
         select={
           selectionMode
             ? {

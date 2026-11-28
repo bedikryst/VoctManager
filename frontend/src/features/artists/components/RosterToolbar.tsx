@@ -2,7 +2,8 @@
  * @file RosterToolbar.tsx
  * @description The roster's toolbar (`ListToolbar`): the name search, then
  * "Zaznacz wiele" for the list's selection mode and "Filtry", whose panel holds
- * the range filter and the order. The line under the row is the census: the
+ * the range filter and the order within each section (the list always stands
+ * in sections). The line under the row is the census: the
  * count the caller passes, its quick filters, then a removable token for each
  * filter in use.
  *
@@ -48,7 +49,7 @@ interface RosterToolbarProps {
 }
 
 const isSort = (value: string): value is RosterSort =>
-  value === "name" || value === "section" || value === "skill";
+  value === "name" || value === "skill";
 
 export const RosterToolbar = ({
   searchTerm,
@@ -154,7 +155,6 @@ export const RosterToolbar = ({
             ariaLabel={t("artists.toolbar.sort_label", "Kolejność")}
             options={[
               { value: "name", label: t("artists.toolbar.sort_name", "Nazwisko (A–Z)") },
-              { value: "section", label: t("artists.toolbar.sort_section", "Sekcja (SATB)") },
               { value: "skill", label: t("artists.toolbar.sort_skill", "Czytanie a vista") },
             ]}
           />

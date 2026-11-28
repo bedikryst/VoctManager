@@ -41,6 +41,12 @@
         "bg-white/90"
       ]
     },
+    "features/archive/components/PageOne.tsx": {
+      "reason": "Page one of a score in a library row: the same white page as the viewer's canvas, dimmed on dark by `paper-dim-dark`.",
+      "allow": [
+        "bg-white"
+      ]
+    },
     "features/settings/components/AppTab.tsx": {
       "reason": "The install QR needs a light quiet zone or a scanner cannot read it.",
       "allow": [

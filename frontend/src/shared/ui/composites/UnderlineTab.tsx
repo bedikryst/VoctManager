@@ -5,7 +5,9 @@
  * current one in ink at weight 600 over a 2 px gold bar. Gold marks two things
  * in the panel, the primary action and the current tab, so the eye finds at
  * once where it is on the sheet. The bar is never the only signal: the label
- * is also ink and heavier, since gold on the desk is about 1.7:1.
+ * is also ink and heavier, since gold on the desk is about 1.7:1. A tab may
+ * carry a mark before its label (only the roster's section dot) and a shorter
+ * label for a phone (S, A, T, B), so a row of five fits one line at 390 px.
  *
  * Each row mounts its own tabs, so there is no instance for a marker to slide
  * across: the current tab draws its own bar. The labels start on the column's
@@ -49,39 +51,71 @@ export const underlineTabClass = (
 
 interface UnderlineTabContentProps {
   readonly label: string;
+  /**
+   * The label below `md`, where a row of full words would not fit (the
+   * roster's sections as S, A, T, B). The full label stays the accessible name.
+   */
+  readonly shortLabel?: string;
+  /** A small mark before the label: only a section's dot on the roster. */
+  readonly mark?: React.ReactNode;
   readonly count?: number;
   readonly isActive: boolean;
 }
 
+/** The label stacked over an invisible copy at the current weight, so a tab
+ *  keeps its width when it becomes current and the row never shifts. */
+const TabLabel = ({
+  text,
+  isActive,
+  className,
+}: {
+  readonly text: string;
+  readonly isActive: boolean;
+  readonly className?: string;
+}): React.JSX.Element => (
+  <Text as="span" size="base" color="inherit" className={cn("inline-grid whitespace-nowrap", className)}>
+    <Text
+      as="span"
+      size="base"
+      weight={isActive ? "semibold" : "medium"}
+      color="inherit"
+      className="col-start-1 row-start-1"
+    >
+      {text}
+    </Text>
+    <Text
+      as="span"
+      size="base"
+      weight="semibold"
+      color="inherit"
+      aria-hidden="true"
+      className="invisible col-start-1 row-start-1"
+    >
+      {text}
+    </Text>
+  </Text>
+);
+
 export const UnderlineTabContent = ({
   label,
+  shortLabel,
+  mark,
   count,
   isActive,
 }: UnderlineTabContentProps): React.JSX.Element => (
   <>
-    {/* The label is stacked over an invisible copy at the current weight, so
-        a tab keeps its width when it becomes current and the row never shifts. */}
-    <Text as="span" size="base" color="inherit" className="inline-grid whitespace-nowrap">
-      <Text
-        as="span"
-        size="base"
-        weight={isActive ? "semibold" : "medium"}
-        color="inherit"
-        className="col-start-1 row-start-1"
-      >
-        {label}
-      </Text>
-      <Text
-        as="span"
-        size="base"
-        weight="semibold"
-        color="inherit"
-        aria-hidden="true"
-        className="invisible col-start-1 row-start-1"
-      >
-        {label}
-      </Text>
-    </Text>
+    {mark}
+    {shortLabel === undefined ? (
+      <TabLabel text={label} isActive={isActive} />
+    ) : (
+      <>
+        <TabLabel text={label} isActive={isActive} className="max-md:hidden" />
+        <span aria-hidden="true" className="md:hidden">
+          <TabLabel text={shortLabel} isActive={isActive} />
+        </span>
+        <span className="sr-only md:hidden">{label}</span>
+      </>
+    )}
     {count !== undefined && (
       <Text as="span" size="sm" color="inherit" className="tabular-nums opacity-60">
         {count}

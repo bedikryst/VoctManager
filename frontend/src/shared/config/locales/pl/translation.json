@@ -518,7 +518,6 @@
       "selected_few": "Zaznaczono {{count}}",
       "selected_many": "Zaznaczono {{count}}",
       "selected_other": "Zaznaczono {{count}}",
-      "title": "Kompozytorzy",
       "clear_search": "Wyczyść wyszukiwanie",
       "delete": "Usuń kompozytora",
       "menu_aria": "Więcej: {{name}}",
@@ -1165,7 +1164,6 @@
       "link_expired": "Link wygasł",
       "no_email": "Bez e-maila",
       "no_email_title": "Dodano bez adresu e-mail. Ta osoba nie ma dostępu do aplikacji i nie dostaje powiadomień, więc wszystko trzeba jej przekazywać osobiście.",
-      "no_push_title": "Żadne urządzenie tej osoby nie odbiera powiadomień push. Przypomnienia i odpowiedzi na zgłoszenia dostaje na razie mailem, o nowych materiałach dowie się dopiero w aplikacji.",
       "pending_activation": "Nie aktywowano",
       "sight_reading_title": "Czytanie a vista: {{level}}/5",
       "unverified": "Brak weryfikacji",
@@ -1188,7 +1186,7 @@
       "search_placeholder": "Szukaj po nazwisku…",
       "sync_warning_desc": "Nie udało się pobrać danych o artystach.",
       "sync_warning_title": "Ostrzeżenie",
-      "title": "Baza artystów"
+      "title": "Artyści"
     },
     "dossier": {
       "acceptance": "Akceptacja zaproszeń",
@@ -1344,7 +1342,6 @@
       "select_mode": "Zaznacz wielu",
       "sort_label": "Kolejność",
       "sort_name": "Nazwisko (A–Z)",
-      "sort_section": "Sekcja (SATB)",
       "sort_skill": "Czytanie a vista",
       "range_label": "Skala głosu",
       "range_all": "Wszyscy",
@@ -1365,7 +1362,6 @@
     "tabs": {
       "aria": "Sekcje zespołu"
     },
-    "list_aria": "Członkowie zespołu",
     "census": {
       "people_one": "osoba",
       "people_few": "osoby",
@@ -1382,8 +1378,12 @@
       "archived": "{{count}} w archiwum",
       "no_push": "{{count}} bez powiadomień"
     },
+    "groups": {
+      "outside": "Poza sekcjami"
+    },
     "row": {
       "invite_sent": "zaproszenie wysłane {{when}}",
+      "range_unassessed": "skala do oceny",
       "menu_aria": "Więcej: {{name}}",
       "message": "Napisz wiadomość",
       "preview": "Zobacz, co widzi ta osoba",
@@ -2821,7 +2821,7 @@
       "in_view_few": "{{count}} w widoku",
       "in_view_many": "{{count}} w widoku",
       "in_view_other": "{{count}} w widoku",
-      "title": "Ekipa techniczna"
+      "title": "Ekipa"
     },
     "delete_modal": {
       "desc": "Zniknie z listy na stałe. Osoby przypisanej już do koncertu nie można usunąć, można tylko poprawić jej dane.",

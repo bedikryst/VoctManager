@@ -6,11 +6,15 @@
  * `useLogisticsEvents` (the client-side join of the schedule to coordinates);
  * this file composes.
  *
- * One band of underline tabs, held in the address (`?widok=`): "Miejsca",
- * "Nadchodzące", and below `lg` "Mapa", the page's third view on a phone. From
- * `lg` the map stands beside the rail at all times, so the tabs head the rail's
- * card, which they partition, and `mapa` reads as the venues. Below `lg` there
- * is no card: tabs, toolbar and list stand on the page under the header.
+ * The page keeps the width of every list page (`LIST_PAGE_COLUMN`), so its
+ * title stands where the others' do. One band of underline tabs, held in the
+ * address (`?widok=`): "Miejsca", "Nadchodzące", and below `lg` "Mapa", the
+ * page's third view on a phone. From `lg` the map lies on the desk beside the
+ * list's sheet at all times, so the tabs head that sheet, which they
+ * partition, and `mapa` reads as the venues; the sheet keeps the window's
+ * height and its list scrolls under the tabs and the toolbar. Below `lg` the
+ * tabs, the toolbar and the list (or the map) stand on one sheet under the
+ * title, as on every list page.
  *
  * Exactly one `LocationsAtlas` is mounted, the one the layout `isDesktop`
  * picks, never two Google maps. On a phone it mounts the first time it is
@@ -33,10 +37,10 @@ import { foldDiacritics } from "@/shared/lib/text";
 import { useBodyScrollLock } from "@/shared/lib/dom/useBodyScrollLock";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
+import { LIST_PAGE_COLUMN, ListSheet } from "@/shared/ui/composites/ListPage";
 import { ListCensus, ToolbarButton } from "@/shared/ui/composites/ListToolbar";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { RecordList, type RecordListEdge } from "@/shared/ui/composites/RecordList";
+import { RecordList } from "@/shared/ui/composites/RecordList";
 import { RouteTabs, type RouteTabItem } from "@/shared/ui/composites/RouteTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
@@ -245,12 +249,14 @@ export const LocationsManager = (): React.JSX.Element => {
     </Button>
   );
 
-  const renderList = (edge: RecordListEdge): React.JSX.Element => {
-    const emptyVariant = edge === "inset" ? "inline" : undefined;
+  // The list stands on the sheet at every width, so an empty one says so in
+  // the sheet's own flow rather than on a panel of its own.
+  const renderList = (): React.JSX.Element => {
+    const emptyVariant = "inline";
 
     if (showsEvents) {
       return filteredUpcoming.length > 0 ? (
-        <RecordList edge={edge} label={t("logistics.tabs.upcoming", "Nadchodzące")}>
+        <RecordList label={t("logistics.tabs.upcoming", "Nadchodzące")}>
           {filteredUpcoming.map((event) => (
             <LogisticsEventRow
               key={event.id}
@@ -280,7 +286,7 @@ export const LocationsManager = (): React.JSX.Element => {
     }
 
     return deferredLocations.length > 0 ? (
-      <RecordList edge={edge} label={t("logistics.tabs.venues", "Miejsca")}>
+      <RecordList label={t("logistics.tabs.venues", "Miejsca")}>
         {deferredLocations.map((location) => (
           <LocationRow
             key={location.id}
@@ -340,8 +346,8 @@ export const LocationsManager = (): React.JSX.Element => {
   const timezoneBand = <LogisticsTimezoneBand clocks={timezoneClocks} />;
 
   return (
-    <PageTransition>
-      <div className="relative mx-auto flex max-w-[1500px] flex-col gap-5 pb-24 pt-6">
+    <PageTransition className="flex flex-col">
+      <div className={LIST_PAGE_COLUMN}>
         <PageHeader
           size="compact"
           title={t("logistics.dashboard.title", "Miejsca")}
@@ -356,45 +362,43 @@ export const LocationsManager = (): React.JSX.Element => {
         />
 
         {isDesktop ? (
-          <>
+          <div className="flex flex-col gap-4">
             {timezoneBand}
-            <div className="grid grid-cols-12 gap-5">
-              <div className="sticky top-6 col-span-7 self-start xl:col-span-8">{atlas}</div>
+            <div className="flex items-start gap-4">
+              <div className="sticky top-6 min-w-0 flex-1">{atlas}</div>
 
-              <div className="sticky top-6 col-span-5 self-start xl:col-span-4">
-                <GlassCard
-                  variant="solid"
-                  padding="none"
-                  isHoverable={false}
-                  className={cn(
-                    "flex flex-col",
-                    showRailDetail ? "h-[calc(100dvh-11rem)]" : "max-h-[calc(100dvh-11rem)]",
-                  )}
-                >
-                  {showRailDetail && activeLocation ? (
-                    <LocationDetail
-                      location={activeLocation}
-                      activity={activeLocationId ? venueActivity.get(activeLocationId) : undefined}
-                      onClose={() => selectLocation(null)}
-                      onEdit={handleEditFromDetail}
-                      onArchive={handleArchiveFromDetail}
-                      backLabel={t("logistics.rail.back_to_list", "Miejsca")}
-                    />
-                  ) : (
-                    <>
-                      <div className="flex shrink-0 flex-col gap-3 border-b border-hairline px-5 pb-4 pt-2">
-                        {tabRow}
-                        {toolbar}
-                      </div>
-                      <div className="min-h-0 flex-1 overflow-y-auto">{renderList("inset")}</div>
-                    </>
-                  )}
-                </GlassCard>
-              </div>
+              <ListSheet
+                padded={false}
+                className={cn(
+                  "sticky top-6 w-100 flex-none",
+                  showRailDetail ? "h-[calc(100dvh-11rem)]" : "max-h-[calc(100dvh-11rem)]",
+                )}
+              >
+                {showRailDetail && activeLocation ? (
+                  <LocationDetail
+                    location={activeLocation}
+                    activity={activeLocationId ? venueActivity.get(activeLocationId) : undefined}
+                    onClose={() => selectLocation(null)}
+                    onEdit={handleEditFromDetail}
+                    onArchive={handleArchiveFromDetail}
+                    backLabel={t("logistics.rail.back_to_list", "Miejsca")}
+                  />
+                ) : (
+                  <>
+                    <div className="flex shrink-0 flex-col gap-3 px-6 pb-4 pt-3">
+                      {tabRow}
+                      {toolbar}
+                    </div>
+                    <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+                      {renderList()}
+                    </div>
+                  </>
+                )}
+              </ListSheet>
             </div>
-          </>
+          </div>
         ) : (
-          <>
+          <ListSheet className="flex-1">
             {tabRow}
             {toolbar}
             {isPhoneAtlasMounted && (
@@ -402,37 +406,37 @@ export const LocationsManager = (): React.JSX.Element => {
                 {atlas}
               </div>
             )}
-            {!showsMap && renderList("flush")}
+            {!showsMap && renderList()}
             {timezoneBand}
-          </>
+          </ListSheet>
         )}
-
-        <LocationSheet isOpen={mobileFocus} onClose={() => selectLocation(null)}>
-          {activeLocation && (
-            <LocationDetail
-              location={activeLocation}
-              activity={activeLocationId ? venueActivity.get(activeLocationId) : undefined}
-              onClose={() => selectLocation(null)}
-              onEdit={handleEditFromDetail}
-              onArchive={handleArchiveFromDetail}
-            />
-          )}
-        </LocationSheet>
-
-        <LocationEditorPanel isOpen={isPanelOpen} onClose={closePanel} location={editingLocation} />
-
-        <ConfirmModal
-          isOpen={!!locationToArchive}
-          title={t("logistics.dashboard.archive_title", "Zarchiwizować miejsce?")}
-          description={t(
-            "logistics.dashboard.archive_desc",
-            "Miejsce zniknie z listy, ale projekty, które się w nim odbyły, zachowają je w swojej historii.",
-          )}
-          onConfirm={executeArchive}
-          onCancel={cancelArchive}
-          isLoading={isArchiving}
-        />
       </div>
+
+      <LocationSheet isOpen={mobileFocus} onClose={() => selectLocation(null)}>
+        {activeLocation && (
+          <LocationDetail
+            location={activeLocation}
+            activity={activeLocationId ? venueActivity.get(activeLocationId) : undefined}
+            onClose={() => selectLocation(null)}
+            onEdit={handleEditFromDetail}
+            onArchive={handleArchiveFromDetail}
+          />
+        )}
+      </LocationSheet>
+
+      <LocationEditorPanel isOpen={isPanelOpen} onClose={closePanel} location={editingLocation} />
+
+      <ConfirmModal
+        isOpen={!!locationToArchive}
+        title={t("logistics.dashboard.archive_title", "Zarchiwizować miejsce?")}
+        description={t(
+          "logistics.dashboard.archive_desc",
+          "Miejsce zniknie z listy, ale projekty, które się w nim odbyły, zachowają je w swojej historii.",
+        )}
+        onConfirm={executeArchive}
+        onCancel={cancelArchive}
+        isLoading={isArchiving}
+      />
     </PageTransition>
   );
 };

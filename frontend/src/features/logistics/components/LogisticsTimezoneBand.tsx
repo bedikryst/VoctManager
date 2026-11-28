@@ -15,7 +15,6 @@ import type { TFunction } from "i18next";
 import { Building2, Globe2, Moon, Sun } from "lucide-react";
 
 import { useLocalTime } from "@/shared/lib/time/hooks/useLocalTime";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import {
   Caption,
   Eyebrow,
@@ -59,7 +58,7 @@ const TimezoneClockTile = ({
           size={13}
           strokeWidth={1.75}
           aria-hidden="true"
-          className={isDay ? "text-ethereal-gold" : "text-ethereal-amethyst"}
+          className={isDay ? "text-ethereal-ink" : "text-ethereal-amethyst"}
         />
       </div>
 
@@ -102,10 +101,12 @@ export const LogisticsTimezoneBand = ({
   if (clocks.length < 2) return null;
 
   return (
-    <GlassCard variant="solid" padding="none" isHoverable={false}>
+    // A strip of paper on the desk from `lg`, above the map and the list; on a
+    // phone it closes the list's own sheet, so it draws no paper of its own.
+    <section className="bg-ethereal-alabaster lg:shadow-paper">
       {/* No zone count: this strip is the list of them. */}
       <div className="flex items-center gap-2.5 border-b border-hairline px-5 py-3">
-        <Globe2 size={14} className="text-ethereal-gold/70" aria-hidden="true" />
+        <Globe2 size={14} className="text-ethereal-graphite" aria-hidden="true" />
         <Eyebrow as="h2" color="graphite">
           {t("logistics.timezone.title", "Strefy czasowe zespołu")}
         </Eyebrow>
@@ -116,6 +117,6 @@ export const LogisticsTimezoneBand = ({
           <TimezoneClockTile key={clock.timezone} clock={clock} />
         ))}
       </div>
-    </GlassCard>
+    </section>
   );
 };

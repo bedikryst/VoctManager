@@ -81,6 +81,8 @@ export const etherealTwMerge = extendTailwindMerge<"focus-ring">({
       blur: ["ethereal"],
       // --spacing-* → sizing utilities (w-sidebar, h-sheet-expanded, …).
       spacing: ["sheet-expanded", "sidebar"],
+      // --container-* → max-w-sheet, the list sheet's width.
+      container: ["sheet"],
     },
 
     // Hand-written `@utility` classes. These have no theme namespace to be

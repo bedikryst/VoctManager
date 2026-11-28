@@ -43,6 +43,10 @@ export interface RouteTabItem {
    * differ only in their query. Omitted, the path decides.
    */
   readonly active?: boolean;
+  /** `underline` only: the label below `md`, the full one kept as the name. */
+  readonly shortLabel?: string;
+  /** `underline` only: a section's dot before the label (the roster). */
+  readonly mark?: React.ReactNode;
 }
 
 export interface RouteTabsProps {
@@ -68,7 +72,13 @@ const UnderlineTabs = ({
             className={({ isActive }) => underlineTabClass(isActive)}
           >
             {({ isActive }) => (
-              <UnderlineTabContent label={item.label} count={item.count} isActive={isActive} />
+              <UnderlineTabContent
+                label={item.label}
+                shortLabel={item.shortLabel}
+                mark={item.mark}
+                count={item.count}
+                isActive={isActive}
+              />
             )}
           </NavLink>
         ) : (
@@ -78,7 +88,13 @@ const UnderlineTabs = ({
             aria-current={item.active ? "page" : undefined}
             className={underlineTabClass(item.active)}
           >
-            <UnderlineTabContent label={item.label} count={item.count} isActive={item.active} />
+            <UnderlineTabContent
+              label={item.label}
+              shortLabel={item.shortLabel}
+              mark={item.mark}
+              count={item.count}
+              isActive={item.active}
+            />
           </Link>
         ),
       )}

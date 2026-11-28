@@ -1,7 +1,7 @@
 /**
  * @file LocationsAtlas.tsx
  * @description The protagonist surface of the logistics command centre. Every
- * venue is one marker; venues hosting upcoming events glow by imminence (gold =
+ * venue is one marker; venues hosting upcoming events glow by imminence (ink =
  * today + pulse, amethyst = this week, sage = later) so the map reads as "where
  * is the ensemble headed", not a static address book. Selecting a venue (here or
  * from the rail) performs one cinematic camera flight that automatically dives
@@ -19,7 +19,6 @@ import { useTranslation } from "react-i18next";
 import { Layers, MapPin, Minus, Plus } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
 
 import type { LocationCategory } from "@/shared/types";
@@ -331,13 +330,12 @@ const AtlasSurface = ({
       transition={{ type: "spring", stiffness: 220, damping: 26 }}
       className={cn(fullscreen && "h-full")}
     >
-      <GlassCard
-        variant="solid"
-        padding="none"
-        isHoverable={false}
+      {/* A printed map laid on the desk from `lg`, square like every sheet;
+          inside the phone's list sheet it is a plain block of that sheet. */}
+      <div
         className={cn(
-          "overflow-hidden",
-          fullscreen && "h-full max-lg:!rounded-none max-lg:!border-0",
+          "overflow-hidden bg-ethereal-alabaster lg:shadow-paper",
+          fullscreen && "h-full",
         )}
       >
         <div
@@ -424,7 +422,7 @@ const AtlasSurface = ({
             </div>
           )}
         </div>
-      </GlassCard>
+      </div>
     </motion.div>
   );
 };

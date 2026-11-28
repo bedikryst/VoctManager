@@ -114,8 +114,12 @@ const IDB_KEY = "client";
  * answer its per-layer `layers`. A snapshot from before holds neither, so the
  * cockpit's copy selector would read an undefined census and the viewer would
  * offer no layer until the refetch.
+ *
+ * 2026-11-page-one: an edition summary carries `page_one`. A snapshot from
+ * before holds none, so the library would draw every piece with the empty slot
+ * of a piece without a score until the refetch.
  */
-export const QUERY_CACHE_BUSTER = "2026-11-book-copies";
+export const QUERY_CACHE_BUSTER = "2026-11-page-one";
 
 export const QUERY_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 

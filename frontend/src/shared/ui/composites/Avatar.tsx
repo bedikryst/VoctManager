@@ -23,6 +23,9 @@ const avatarVariants = cva(
       size: {
         xs: "h-7 w-7 text-[11px]",
         sm: "h-9 w-9 text-xs",
+        // A person in a list row: 36 px on a phone, 40 px from `md`, the
+        // initials in the serif at a size that reads beside a 15.5 px name.
+        row: "h-9 w-9 text-sm md:h-10 md:w-10 md:text-base",
         md: "h-12 w-12 text-lg",
         lg: "h-16 w-16 text-xl",
         xl: "h-24 w-24 text-3xl",

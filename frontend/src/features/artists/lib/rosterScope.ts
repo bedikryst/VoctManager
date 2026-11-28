@@ -23,7 +23,8 @@ import type { SectionKey } from "../constants/voiceSections";
 import { isAwaitingActivation, isWithoutPush } from "./accountState";
 import { isRangeFilter, matchesRangeFilter, type RangeFilter } from "./vocalRangeProposal";
 
-export type RosterSort = "name" | "section" | "skill";
+/** The order within a section; the list itself always stands in sections. */
+export type RosterSort = "name" | "skill";
 
 export type RosterQuickFilter = "pending" | "range" | "archived" | "no_push";
 
@@ -80,7 +81,7 @@ const sectionFromSlug = (slug: string | null): SectionKey | "" => {
 };
 
 const isSort = (value: string | null): value is RosterSort =>
-  value === "name" || value === "section" || value === "skill";
+  value === "name" || value === "skill";
 
 const isQuickFilter = (value: string | null): value is RosterQuickFilter =>
   (ROSTER_QUICK_FILTERS as readonly (string | null)[]).includes(value);

@@ -5,7 +5,8 @@
  * so there is no dossier and no bulk lifecycle; editing is the open action,
  * and contact lives in each row's menu.
  *
- * The title with "Dodaj osobę", then the toolbar: the search, "Filtry" with
+ * The title with "Dodaj osobę" stands on the desk; the list is a sheet under
+ * it (`ListPage`), with no tabs, so the toolbar heads it: the search, "Filtry" with
  * the specialty, the company, the contact filter and the order, and the
  * census line with the one quick filter, the collaborators without a full
  * contact.
@@ -19,6 +20,7 @@ import { RotateCcw, UserPlus, UsersRound } from "lucide-react";
 
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
+import { ListPage } from "@/shared/ui/composites/ListPage";
 import { ListCensus, ToolbarButton } from "@/shared/ui/composites/ListToolbar";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
 import { RecordList } from "@/shared/ui/composites/RecordList";
@@ -88,21 +90,23 @@ export default function CrewManagement(): React.JSX.Element {
   const total = crew.length;
 
   return (
-    <PageTransition>
-      <div className="relative mx-auto flex max-w-5xl flex-col gap-5 pb-24 pt-6">
-        <PageHeader
-          size="compact"
-          title={t("crew.dashboard.title", "Ekipa techniczna")}
-          rightContent={
-            <ToolbarButton
-              variant="primary"
-              icon={<UserPlus size={16} aria-hidden="true" />}
-              label={t("crew.dashboard.add_btn", "Dodaj osobę")}
-              onClick={() => openPanel(null)}
-            />
-          }
-        />
-
+    <PageTransition className="flex flex-col">
+      <ListPage
+        header={
+          <PageHeader
+            size="compact"
+            title={t("crew.dashboard.title", "Ekipa")}
+            rightContent={
+              <ToolbarButton
+                variant="primary"
+                icon={<UserPlus size={16} aria-hidden="true" />}
+                label={t("crew.dashboard.add_btn", "Dodaj osobę")}
+                onClick={() => openPanel(null)}
+              />
+            }
+          />
+        }
+      >
         <CrewToolbar
           searchTerm={searchTerm}
           onSearch={setSearchTerm}
@@ -154,6 +158,7 @@ export default function CrewManagement(): React.JSX.Element {
           </RecordList>
         ) : (
           <StatePanel
+            variant="inline"
             icon={<UsersRound size={32} aria-hidden="true" />}
             title={
               hasActiveFilters
@@ -209,26 +214,26 @@ export default function CrewManagement(): React.JSX.Element {
             }
           />
         )}
+      </ListPage>
 
-        <CrewEditorPanel
-          isOpen={isPanelOpen}
-          onClose={closePanel}
-          person={editingPerson}
-          initialSearchContext={initialSearchContext}
-        />
+      <CrewEditorPanel
+        isOpen={isPanelOpen}
+        onClose={closePanel}
+        person={editingPerson}
+        initialSearchContext={initialSearchContext}
+      />
 
-        <ConfirmModal
-          isOpen={!!personToDelete}
-          title={t("crew.delete_modal.title", "Usunąć tę osobę z ekipy?")}
-          description={t(
-            "crew.delete_modal.desc",
-            "Zniknie z listy na stałe. Osoby przypisanej już do koncertu nie można usunąć, można tylko poprawić jej dane.",
-          )}
-          onConfirm={executeDelete}
-          onCancel={cancelDelete}
-          isLoading={isDeleting}
-        />
-      </div>
+      <ConfirmModal
+        isOpen={!!personToDelete}
+        title={t("crew.delete_modal.title", "Usunąć tę osobę z ekipy?")}
+        description={t(
+          "crew.delete_modal.desc",
+          "Zniknie z listy na stałe. Osoby przypisanej już do koncertu nie można usunąć, można tylko poprawić jej dane.",
+        )}
+        onConfirm={executeDelete}
+        onCancel={cancelDelete}
+        isLoading={isDeleting}
+      />
     </PageTransition>
   );
 }

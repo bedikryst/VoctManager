@@ -51,6 +51,8 @@ export const typographyVariants = cva("transition-colors duration-500", {
       // 20 px Cormorant reads smaller than the sans beside it, so a title that
       // has to carry a row is set here: 20.5 px on a phone, 23 px from `md`.
       work: "text-[20.5px] md:text-[23px]",
+      // A page's title on the desk, above its sheet (`PageHeader size="compact"`).
+      page: "text-[34px] leading-tight md:text-[46px]",
       "3xl": "text-3xl",
       "4xl": "text-3xl lg:text-4xl",
       "5xl": "text-4xl lg:text-5xl",

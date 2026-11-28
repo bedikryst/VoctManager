@@ -798,6 +798,11 @@ export interface ScoreEditionSummary extends BaseModel {
   pdf_file?: string;
   /** Server-computed: may this edition leave the app as a raw file? */
   can_export?: boolean;
+  /**
+   * The top of the first page, as the library row shows it: a manager-only,
+   * versioned image URL; null until the pipeline has drawn it.
+   */
+  page_one?: string | null;
   original_filename: string;
   publisher?: string;
   edition_year?: number | null;

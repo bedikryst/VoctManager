@@ -495,7 +495,6 @@
       "selected_few": "{{count}} selected",
       "selected_many": "{{count}} selected",
       "selected_other": "{{count}} selected",
-      "title": "Composers",
       "clear_search": "Clear search",
       "delete": "Delete composer",
       "menu_aria": "More: {{name}}",
@@ -1126,7 +1125,6 @@
       "link_expired": "Link expired",
       "no_email": "No e-mail",
       "no_email_title": "Added without an e-mail address. This person has no access to the app and receives no notifications, so everything has to be passed on to them in person.",
-      "no_push_title": "None of this person's devices receives push notifications. For now, reminders and answers to requests reach them by email; new material only shows up in the app.",
       "pending_activation": "Not activated",
       "sight_reading_title": "Sight-reading: {{level}}/5",
       "unverified": "Not verified",
@@ -1149,7 +1147,7 @@
       "search_placeholder": "Search by last name…",
       "sync_warning_desc": "Failed to fetch artist data.",
       "sync_warning_title": "Warning",
-      "title": "Artist roster"
+      "title": "Artists"
     },
     "dossier": {
       "acceptance": "Invitation acceptance",
@@ -1289,7 +1287,6 @@
       "select_mode": "Select multiple",
       "sort_label": "Order",
       "sort_name": "Surname (A–Z)",
-      "sort_section": "Section (SATB)",
       "sort_skill": "Sight-reading",
       "range_label": "Vocal range",
       "range_all": "Everyone",
@@ -1310,7 +1307,6 @@
     "tabs": {
       "aria": "Ensemble sections"
     },
-    "list_aria": "Ensemble members",
     "census": {
       "people_one": "person",
       "people_other": "people",
@@ -1323,8 +1319,12 @@
       "archived": "{{count}} archived",
       "no_push": "{{count}} without push"
     },
+    "groups": {
+      "outside": "Outside the sections"
+    },
     "row": {
       "invite_sent": "invitation sent {{when}}",
+      "range_unassessed": "range to assess",
       "menu_aria": "More: {{name}}",
       "message": "Write a message",
       "preview": "See what this person sees",
@@ -2762,7 +2762,7 @@
       "in_view_few": "{{count}} in view",
       "in_view_many": "{{count}} in view",
       "in_view_other": "{{count}} in view",
-      "title": "Technical crew"
+      "title": "Crew"
     },
     "delete_modal": {
       "desc": "They will be removed from the list for good. A person already assigned to a concert cannot be deleted, only edited.",

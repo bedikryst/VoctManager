@@ -27,6 +27,8 @@ export interface PiecePdfLink {
    * opens it whole: any partial view would cut the system.
    */
   wholePage: boolean;
+  /** The top of page one as an image URL, or null while there is none. */
+  pageOne: string | null;
 }
 
 type PieceLike = Pick<Piece, "editions">;
@@ -61,6 +63,7 @@ export const getPiecePdfLinks = (piece: PieceLike): PiecePdfLink[] => {
       page_count: edition.page_count ?? undefined,
       canExport: edition.can_export ?? true,
       wholePage: edition.stand_whole_page ?? false,
+      pageOne: edition.page_one ?? null,
     }));
 };
 

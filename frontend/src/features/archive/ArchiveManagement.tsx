@@ -4,8 +4,8 @@
  * rows open the piece card (`/panel/archive-management/:id`), where a piece is
  * read and edited. The list itself edits nothing but the selection.
  *
- * Two bands before the list: the title with its two ways in, then the tabs.
- * "Wgraj PDF" opens the upload drawer, the common path, and "Dodaj ręcznie"
+ * The title and its two ways in stand on the desk; the list is a sheet under
+ * them (`ListPage`), headed by the tabs. "Wgraj PDF" opens the upload drawer, the common path, and "Dodaj ręcznie"
  * opens the new-piece dialog, which asks for a title and hands the piece to its
  * card; on a phone both are icons in the title's row. The toolbar's census line
  * carries the count and the two quick filters, the review backlog and the
@@ -33,6 +33,7 @@ import { Plus, UploadCloud } from "lucide-react";
 
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
+import { ListPage } from "@/shared/ui/composites/ListPage";
 import { ListCensus, ToolbarButton } from "@/shared/ui/composites/ListToolbar";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
 import { RecordList } from "@/shared/ui/composites/RecordList";
@@ -290,31 +291,33 @@ export default function ArchiveManagement(): React.JSX.Element {
     ));
 
   return (
-    <PageTransition>
-      <div className="relative mx-auto flex max-w-5xl flex-col gap-5 pb-24 pt-6">
-        <PageHeader
-          size="compact"
-          title={t("archive.dashboard.title", "Biblioteka")}
-          rightContent={
-            !isFreshArchive ? (
-              <div className="flex items-center gap-2">
-                <ToolbarButton
-                  variant="primary"
-                  icon={<UploadCloud size={16} aria-hidden="true" />}
-                  label={t("archive.dashboard.upload_pdf", "Wgraj PDF")}
-                  onClick={() => setIsUploadOpen(true)}
-                />
-                <ToolbarButton
-                  variant="ghost"
-                  icon={<Plus size={16} aria-hidden="true" />}
-                  label={t("archive.dashboard.add_manual", "Dodaj ręcznie")}
-                  onClick={() => setNewPieceTitle("")}
-                />
-              </div>
-            ) : undefined
-          }
-        />
-
+    <PageTransition className="flex flex-col">
+      <ListPage
+        header={
+          <PageHeader
+            size="compact"
+            title={t("archive.dashboard.title", "Biblioteka")}
+            rightContent={
+              !isFreshArchive ? (
+                <div className="flex items-center gap-2">
+                  <ToolbarButton
+                    variant="primary"
+                    icon={<UploadCloud size={16} aria-hidden="true" />}
+                    label={t("archive.dashboard.upload_pdf", "Wgraj PDF")}
+                    onClick={() => setIsUploadOpen(true)}
+                  />
+                  <ToolbarButton
+                    variant="ghost"
+                    icon={<Plus size={16} aria-hidden="true" />}
+                    label={t("archive.dashboard.add_manual", "Dodaj ręcznie")}
+                    onClick={() => setNewPieceTitle("")}
+                  />
+                </div>
+              ) : undefined
+            }
+          />
+        }
+      >
         {!isFreshArchive && <ArchiveTabs />}
 
         {/* Every ingestion in flight, refresh-proof, in both the fresh and the
@@ -390,56 +393,56 @@ export default function ArchiveManagement(): React.JSX.Element {
             )}
           </>
         )}
+      </ListPage>
 
-        <EditionUploadDrawer
-          isOpen={isUploadOpen}
-          onClose={() => setIsUploadOpen(false)}
+      <EditionUploadDrawer
+        isOpen={isUploadOpen}
+        onClose={() => setIsUploadOpen(false)}
+      />
+
+      {newPieceTitle !== null && (
+        <NewPieceDialog
+          initialTitle={newPieceTitle}
+          onClose={() => setNewPieceTitle(null)}
         />
+      )}
 
-        {newPieceTitle !== null && (
-          <NewPieceDialog
-            initialTitle={newPieceTitle}
-            onClose={() => setNewPieceTitle(null)}
+      <AnimatePresence>
+        {selectionMode && !isFreshArchive && (
+          <PieceBulkBar
+            selectedCount={selectedPieces.length}
+            visibleCount={displayPieces.length}
+            withoutDivisiCount={withoutDivisiCount}
+            onSelectAll={() => selectVisible(() => true)}
+            onSelectWithoutDivisi={() => selectVisible(lacksPieceWideDivisi)}
+            onClear={() => setSelectedIds(new Set())}
+            onSetDivisi={() => setIsDivisiSheetOpen(true)}
+            onExit={exitSelection}
           />
         )}
+      </AnimatePresence>
 
-        <AnimatePresence>
-          {selectionMode && !isFreshArchive && (
-            <PieceBulkBar
-              selectedCount={selectedPieces.length}
-              visibleCount={displayPieces.length}
-              withoutDivisiCount={withoutDivisiCount}
-              onSelectAll={() => selectVisible(() => true)}
-              onSelectWithoutDivisi={() => selectVisible(lacksPieceWideDivisi)}
-              onClear={() => setSelectedIds(new Set())}
-              onSetDivisi={() => setIsDivisiSheetOpen(true)}
-              onExit={exitSelection}
-            />
-          )}
-        </AnimatePresence>
+      <BulkDivisiSheet
+        isOpen={isDivisiSheetOpen && selectedPieces.length > 0}
+        pieces={selectedPieces}
+        voiceLines={voiceLines}
+        onClose={() => setIsDivisiSheetOpen(false)}
+        onApplied={exitSelection}
+      />
 
-        <BulkDivisiSheet
-          isOpen={isDivisiSheetOpen && selectedPieces.length > 0}
-          pieces={selectedPieces}
-          voiceLines={voiceLines}
-          onClose={() => setIsDivisiSheetOpen(false)}
-          onApplied={exitSelection}
-        />
-
-        <ConfirmModal
-          isOpen={!!pieceToDelete}
-          title={t("archive.delete_modal.title", "Usunąć utwór z biblioteki?")}
-          description={t(
-            "archive.delete_modal.desc",
-            "Ten krok usunie bezpowrotnie metadane utworu i powiązane pliki zarządzane w bibliotece.",
-          )}
-          onConfirm={async () => {
-            await executeDelete();
-          }}
-          onCancel={() => setPieceToDelete(null)}
-          isLoading={isDeleting}
-        />
-      </div>
+      <ConfirmModal
+        isOpen={!!pieceToDelete}
+        title={t("archive.delete_modal.title", "Usunąć utwór z biblioteki?")}
+        description={t(
+          "archive.delete_modal.desc",
+          "Ten krok usunie bezpowrotnie metadane utworu i powiązane pliki zarządzane w bibliotece.",
+        )}
+        onConfirm={async () => {
+          await executeDelete();
+        }}
+        onCancel={() => setPieceToDelete(null)}
+        isLoading={isDeleting}
+      />
     </PageTransition>
   );
 }

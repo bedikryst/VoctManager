@@ -3,8 +3,9 @@
  * @description Time-to-event taxonomy shared by the logistics command surfaces.
  * Buckets an event by how soon it happens and maps each bucket to an Ethereal
  * accent + atlas marker colour so the rail rows, dossier and map markers all
- * speak the same temporal dialect. Colour discipline: crimson stays an alarm,
- * so "today" reads as gold (active/now), not crimson.
+ * speak the same temporal dialect. "Today" is ink with the pulse, as today is
+ * everywhere in the panel: crimson stays an alarm, and gold marks only the
+ * primary action and the current tab.
  * @module features/logistics/constants/eventImminence
  */
 
@@ -27,7 +28,7 @@ const IMMINENCE_DEFINITIONS: Record<EventImminence, ImminenceDefinition> = {
     value: "TODAY",
     labelKey: "logistics.imminence.today",
     defaultLabel: "Dziś",
-    marker: "var(--color-ethereal-gold)",
+    marker: "var(--color-ethereal-ink)",
     pulse: true,
   },
   SOON: {

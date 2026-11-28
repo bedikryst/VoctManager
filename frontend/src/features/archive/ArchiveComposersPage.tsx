@@ -26,6 +26,7 @@ import { foldDiacritics } from "@/shared/lib/text";
 import type { Composer } from "@/shared/types";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
+import { ListPage } from "@/shared/ui/composites/ListPage";
 import { ListCensus, ListToolbar, ToolbarButton } from "@/shared/ui/composites/ListToolbar";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
 import { RecordList } from "@/shared/ui/composites/RecordList";
@@ -163,21 +164,25 @@ export default function ArchiveComposersPage(): React.JSX.Element {
   const isNarrowed = Boolean(normalizedSearch) || filter !== null;
 
   return (
-    <PageTransition>
-      <div className="relative mx-auto flex max-w-5xl flex-col gap-5 pb-24 pt-6">
-        <PageHeader
-          size="compact"
-          title={t("archive.composers.title", "Kompozytorzy")}
-          rightContent={
-            <ToolbarButton
-              variant="primary"
-              icon={<Plus size={16} aria-hidden="true" />}
-              label={t("archive.composers.add_btn", "Dodaj kompozytora")}
-              onClick={() => setIsAdding(true)}
-            />
-          }
-        />
-
+    <PageTransition className="flex flex-col">
+      <ListPage
+        header={
+          // The place's name, as on the pieces tab: the tabs at the sheet's
+          // head say which list it is, and the title holds still between them.
+          <PageHeader
+            size="compact"
+            title={t("archive.dashboard.title", "Biblioteka")}
+            rightContent={
+              <ToolbarButton
+                variant="primary"
+                icon={<Plus size={16} aria-hidden="true" />}
+                label={t("archive.composers.add_btn", "Dodaj kompozytora")}
+                onClick={() => setIsAdding(true)}
+              />
+            }
+          />
+        }
+      >
         <ArchiveTabs />
 
         <ListToolbar
@@ -278,52 +283,52 @@ export default function ArchiveComposersPage(): React.JSX.Element {
             ))}
           </RecordList>
         )}
+      </ListPage>
 
-        {isAdding && (
-          <CreateComposer
-            onCreated={(created) => setOpenId(String(created.id))}
-            onClose={() => setIsAdding(false)}
-          />
-        )}
-
-        {openComposer && (
-          <ComposerRecordDialog composer={openComposer} onClose={() => setOpenId(null)} />
-        )}
-
-        <AnimatePresence>
-          {mergeMode && (
-            <ComposerMergeBar
-              selectedCount={selectedComposers.length}
-              onMerge={() => setIsMergeOpen(true)}
-              onExit={exitMerge}
-            />
-          )}
-        </AnimatePresence>
-
-        {isMergeOpen && selectedComposers.length >= 2 && (
-          <ComposerMergeDialog
-            composers={selectedComposers}
-            onClose={() => setIsMergeOpen(false)}
-            onMerged={exitMerge}
-          />
-        )}
-
-        <ConfirmModal
-          isOpen={pendingDelete !== null}
-          isDestructive
-          casing="sentence"
-          title={t("archive.composers.delete_modal_title", "Usunąć kompozytora?")}
-          description={t(
-            "archive.composers.delete_modal_desc",
-            "Zniknie z listy kompozytorów. Usunąć można tylko kompozytora, do którego nie jest przypisany żaden utwór.",
-          )}
-          confirmText={t("archive.composers.delete_modal_confirm", "Usuń kompozytora")}
-          cancelText={t("common.actions.cancel", "Anuluj")}
-          isLoading={deleteComposer.isPending}
-          onCancel={() => setPendingDelete(null)}
-          onConfirm={handleDeleteConfirm}
+      {isAdding && (
+        <CreateComposer
+          onCreated={(created) => setOpenId(String(created.id))}
+          onClose={() => setIsAdding(false)}
         />
-      </div>
+      )}
+
+      {openComposer && (
+        <ComposerRecordDialog composer={openComposer} onClose={() => setOpenId(null)} />
+      )}
+
+      <AnimatePresence>
+        {mergeMode && (
+          <ComposerMergeBar
+            selectedCount={selectedComposers.length}
+            onMerge={() => setIsMergeOpen(true)}
+            onExit={exitMerge}
+          />
+        )}
+      </AnimatePresence>
+
+      {isMergeOpen && selectedComposers.length >= 2 && (
+        <ComposerMergeDialog
+          composers={selectedComposers}
+          onClose={() => setIsMergeOpen(false)}
+          onMerged={exitMerge}
+        />
+      )}
+
+      <ConfirmModal
+        isOpen={pendingDelete !== null}
+        isDestructive
+        casing="sentence"
+        title={t("archive.composers.delete_modal_title", "Usunąć kompozytora?")}
+        description={t(
+          "archive.composers.delete_modal_desc",
+          "Zniknie z listy kompozytorów. Usunąć można tylko kompozytora, do którego nie jest przypisany żaden utwór.",
+        )}
+        confirmText={t("archive.composers.delete_modal_confirm", "Usuń kompozytora")}
+        cancelText={t("common.actions.cancel", "Anuluj")}
+        isLoading={deleteComposer.isPending}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={handleDeleteConfirm}
+      />
     </PageTransition>
   );
 }

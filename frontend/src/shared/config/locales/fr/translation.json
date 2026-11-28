@@ -502,7 +502,6 @@
       "selected_few": "{{count}} sélectionnés",
       "selected_many": "{{count}} sélectionnés",
       "selected_other": "{{count}} sélectionnés",
-      "title": "Compositeurs",
       "clear_search": "Effacer la recherche",
       "delete": "Supprimer le compositeur",
       "menu_aria": "Plus : {{name}}",
@@ -1137,7 +1136,6 @@
       "link_expired": "Lien expiré",
       "no_email": "Sans e-mail",
       "no_email_title": "Ajouté sans adresse e-mail. Cette personne n'a pas accès à l'application et ne reçoit aucune notification : tout doit lui être transmis en personne.",
-      "no_push_title": "Aucun appareil de cette personne ne reçoit les notifications push. En attendant, les rappels et les réponses à ses demandes lui arrivent par e-mail ; les nouveaux documents n’apparaissent que dans l’application.",
       "pending_activation": "Non activé",
       "sight_reading_title": "Déchiffrage : {{level}}/5",
       "unverified": "Non vérifié",
@@ -1160,7 +1158,7 @@
       "search_placeholder": "Rechercher par nom…",
       "sync_warning_desc": "Impossible de récupérer les données des artistes.",
       "sync_warning_title": "Avertissement",
-      "title": "Base des artistes"
+      "title": "Artistes"
     },
     "dossier": {
       "acceptance": "Acceptation des invitations",
@@ -1300,7 +1298,6 @@
       "select_mode": "Sélection multiple",
       "sort_label": "Ordre",
       "sort_name": "Nom (A–Z)",
-      "sort_section": "Pupitre (SATB)",
       "sort_skill": "Lecture à vue",
       "range_label": "Étendue vocale",
       "range_all": "Tous",
@@ -1321,7 +1318,6 @@
     "tabs": {
       "aria": "Pupitres de l'ensemble"
     },
-    "list_aria": "Membres de l'ensemble",
     "census": {
       "people_one": "personne",
       "people_other": "personnes",
@@ -1336,8 +1332,12 @@
       "archived_other": "{{count}} archivés",
       "no_push": "{{count}} sans notifications push"
     },
+    "groups": {
+      "outside": "Hors pupitres"
+    },
     "row": {
       "invite_sent": "invitation envoyée le {{when}}",
+      "range_unassessed": "tessiture à évaluer",
       "menu_aria": "Plus : {{name}}",
       "message": "Écrire un message",
       "preview": "Voir ce que voit cette personne",
@@ -2775,7 +2775,7 @@
       "in_view_few": "{{count}} affichés",
       "in_view_many": "{{count}} dans la vue",
       "in_view_other": "{{count}} dans la vue",
-      "title": "Équipe technique"
+      "title": "Équipe"
     },
     "delete_modal": {
       "desc": "Elle disparaîtra définitivement de la liste. Une personne déjà affectée à un concert ne peut pas être supprimée, seulement modifiée.",

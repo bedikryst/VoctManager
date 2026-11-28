@@ -32,11 +32,15 @@
  * pressed-state button and the actions step aside, so a tap while selecting
  * never leaves the page and drops the selection.
  *
+ * A list that stands in runs (the roster's sections) is a `RecordGroup` per
+ * run: a head with the run's name, laid out as a row so what it says about a
+ * column stands on that column, then the run's own list.
+ *
  * `SelectBox` lives here because both this list and `DataTable` draw it.
  * @module shared/ui/composites/RecordList
  */
 
-import React, { Children, createContext, useContext, useMemo, type ReactNode } from "react";
+import React, { Children, createContext, useContext, useId, useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { cn } from "@/shared/lib/utils";
@@ -49,8 +53,12 @@ export type RecordVoice = "work" | "name";
 
 export type RecordListEdge = "flush" | "inset";
 
-/** A meta cell's width: 3, 4, 5, 6 or 8 rem, the same in every row of the list. */
-export type RecordColumnWidth = "xs" | "sm" | "md" | "lg" | "xl";
+/**
+ * A meta cell's width, the same in every row of the list: 3, 4, 5, 6 or 8 rem,
+ * or `axis` (300 px), a pitch axis whose drawing reaches past the cell's height
+ * to meet the next row's (the roster's tessituras).
+ */
+export type RecordColumnWidth = "xs" | "sm" | "md" | "lg" | "xl" | "axis";
 
 export interface RecordColumn {
   readonly width: RecordColumnWidth;
@@ -61,6 +69,8 @@ export interface RecordColumn {
    * column, the way `figure` stands; `drop` (default) leaves it to the record.
    */
   readonly compact?: "stack" | "drop";
+  /** `lg`: the cell shows from `lg` only, for one too wide to leave a name room on a tablet. */
+  readonly from?: "md" | "lg";
 }
 
 export type RecordRowOpen =
@@ -88,8 +98,13 @@ export interface RecordRowProps {
   readonly open?: RecordRowOpen;
   readonly title: string;
   readonly voice: RecordVoice;
-  /** An avatar or a category icon. Omitted rather than filled with a placeholder glyph. */
+  /** Page one, an avatar or a category icon. Omitted rather than filled with a placeholder glyph. */
   readonly leading?: ReactNode;
+  /**
+   * Below `md`: `drop` leaves the leading out, so the title gets the width
+   * (page one is texture at phone size); `keep` (default) keeps it.
+   */
+  readonly leadingCompact?: "keep" | "drop";
   /** Exceptions only, in sentence case: `Badge casing="natural"` or a crimson `Caption`. */
   readonly flags?: ReactNode;
   /** One muted line under the title, a byline joined by commas, cut at its end. */
@@ -187,7 +202,19 @@ const COLUMN_WIDTH: Readonly<Record<RecordColumnWidth, string>> = {
   md: "w-20",
   lg: "w-24",
   xl: "w-32",
+  axis: "w-75",
 };
+
+/** One declared column's cell, in a row or in a group's head. */
+const columnCellClass = (column: RecordColumn): string =>
+  cn(
+    "tabular-nums",
+    COLUMN_WIDTH[column.width],
+    // An axis draws past its cell's height, so it is never clipped.
+    column.width === "axis" ? "relative self-stretch" : "truncate",
+    column.align === "start" ? "text-left" : "text-right",
+    column.from === "lg" && "max-lg:hidden",
+  );
 
 interface RecordListContextValue {
   readonly edge: RecordListEdge;
@@ -259,6 +286,7 @@ export function RecordRow({
   title,
   voice,
   leading,
+  leadingCompact = "keep",
   flags,
   facts = [],
   meta = [],
@@ -277,7 +305,11 @@ export function RecordRow({
 
   const body = (
     <>
-      {leading && <span className="flex shrink-0 items-center">{leading}</span>}
+      {leading && (
+        <span className={cn("shrink-0 items-center", leadingCompact === "drop" ? "hidden md:flex" : "flex")}>
+          {leading}
+        </span>
+      )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <RecordTitle title={title} voice={voice} />
@@ -292,19 +324,9 @@ export function RecordRow({
         )}
       </span>
       {columns.length > 0 && (
-        <span className="hidden shrink-0 items-center gap-4 md:flex">
+        <span className="hidden shrink-0 items-center gap-4 self-stretch md:flex">
           {columns.map((column, index) => (
-            <Text
-              key={index}
-              as="span"
-              size="sm"
-              color="graphite"
-              className={cn(
-                "truncate tabular-nums",
-                COLUMN_WIDTH[column.width],
-                column.align === "start" ? "text-left" : "text-right",
-              )}
-            >
+            <Text key={index} as="span" size="sm" color="graphite" className={columnCellClass(column)}>
               {isPresent(meta[index]) ? meta[index] : null}
             </Text>
           ))}
@@ -325,7 +347,7 @@ export function RecordRow({
     </>
   );
 
-  const openClass = cn("flex min-w-0 flex-1 items-center gap-3 py-3", edge.open, OPEN_FOCUS);
+  const openClass = cn("flex min-w-0 flex-1 items-center gap-3.5 py-3 md:gap-5.5", edge.open, OPEN_FOCUS);
   const rowToggles = select?.scope === "row";
   const ariaCurrent = current ? "true" : undefined;
 
@@ -432,5 +454,70 @@ export function RecordList({
         {children}
       </ul>
     </RecordListContext.Provider>
+  );
+}
+
+export interface RecordGroupProps {
+  /** The group's name, its heading ("Soprany"), and its list's label. */
+  readonly label: string;
+  /** A mark before the name: a section's dot. */
+  readonly mark?: ReactNode;
+  /** What the head shows in the list's declared columns, by position (a pitch axis's names). */
+  readonly headMeta?: readonly ReactNode[];
+  /**
+   * The rows carry their action button: the head keeps that width at its end,
+   * so its cells stand over the rows'. Off while the rows are toggles, which
+   * set their actions aside.
+   */
+  readonly reserveActions?: boolean;
+  readonly columns?: readonly RecordColumn[];
+  readonly children: ReactNode;
+}
+
+/**
+ * A run of rows under a head of its own: a flush `RecordList` headed by the
+ * group's name in graphite sans, with whatever the head says about the columns
+ * standing in those columns. The head is laid out as a row is (the same gaps,
+ * the same cells, the actions' width kept), so what it draws over a column
+ * stands on that column by construction, at every width.
+ */
+export function RecordGroup({
+  label,
+  mark,
+  headMeta = [],
+  reserveActions = false,
+  columns = NO_COLUMNS,
+  children,
+}: RecordGroupProps): React.JSX.Element {
+  const headingId = useId();
+  return (
+    <section aria-labelledby={headingId}>
+      <div className="flex items-center gap-2 pt-4 pb-2 md:pt-5.5">
+        <div className="flex min-w-0 flex-1 items-center gap-3.5 md:gap-5.5">
+          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+            {mark}
+            <Text as="h2" id={headingId} size="base" weight="semibold" color="graphite" className="truncate">
+              {label}
+            </Text>
+          </span>
+          {columns.length > 0 && (
+            <span aria-hidden="true" className="hidden shrink-0 items-center gap-4 self-stretch md:flex">
+              {columns.map((column, index) => (
+                <span key={index} className={columnCellClass(column)}>
+                  {isPresent(headMeta[index]) ? headMeta[index] : null}
+                </span>
+              ))}
+            </span>
+          )}
+        </div>
+        {/* The actions' width, never their height: the head stays a line of type. */}
+        {reserveActions && (
+          <span aria-hidden="true" className={cn(recordActionClass, "invisible h-0 fine-pointer:h-0")} />
+        )}
+      </div>
+      <RecordList label={label} columns={columns}>
+        {children}
+      </RecordList>
+    </section>
   );
 }
