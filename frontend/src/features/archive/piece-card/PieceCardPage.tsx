@@ -184,7 +184,7 @@ const RecordDropOverlay = ({ isActive }: { isActive: boolean }): React.JSX.Eleme
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none fixed inset-0 z-20 flex items-center justify-center bg-ethereal-alabaster p-8 ring-2 ring-inset ring-ethereal-gold/60 transition-opacity duration-150 lg:absolute",
+        "pointer-events-none fixed inset-0 z-20 flex items-center justify-center bg-ethereal-alabaster p-8 ring-2 ring-inset ring-ethereal-ink/40 transition-opacity duration-150 lg:absolute",
         isActive ? "opacity-100" : "opacity-0",
       )}
     >
@@ -566,7 +566,7 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
   return (
     <div
       {...dropzone.getRootProps({
-        className: "flex flex-col bg-ethereal-alabaster pb-nav-dock lg:h-[calc(100dvh-var(--nav-dock-h))] lg:flex-row lg:pb-0",
+        className: "flex flex-col bg-ethereal-alabaster pb-nav-dock lg:h-[calc(100dvh-var(--nav-dock-h))] lg:flex-row lg:bg-score-desk lg:pb-0",
         onDragEnter: guardDrag,
         onDragOver: guardDrag,
         onDragLeave: guardDrag,
@@ -607,12 +607,15 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
           </section>
         )}
 
-        <div className="relative flex min-w-0 flex-1 flex-col">
+        {/* From `lg` the record is a sheet of paper laid on the desk beside the
+            score: the column keeps a margin of desk around it, and the sheet
+            takes the width the score's page leaves, never a fixed narrow one. */}
+        <div className="relative flex min-w-0 flex-1 flex-col lg:py-4 lg:pr-5">
           <section
             ref={setRecordPane}
             data-review-root=""
             aria-label={t("archive.piece_card.form_panel_aria", "Dane utworu")}
-            className="min-h-0 min-w-0 flex-1 lg:overflow-y-auto lg:border-l lg:border-hairline-strong"
+            className="min-h-0 min-w-0 flex-1 lg:overflow-y-auto lg:bg-ethereal-alabaster lg:shadow-paper"
           >
             {!isTwoPane && (
               <div className="sticky top-0 z-20 flex h-13 items-center gap-1 border-b border-hairline bg-ethereal-alabaster px-1">

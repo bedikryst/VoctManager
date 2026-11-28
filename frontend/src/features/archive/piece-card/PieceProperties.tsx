@@ -68,10 +68,14 @@ const section = (
   indexKey?: string,
 ): RecordSectionEntry => ({ id, anchor: sectionAnchor(id), titleKey, review, indexKey });
 
-/** The record's sections in reading order: content first, files last. */
+/**
+ * The record's sections in reading order: the voices first, since a choir's
+ * desk asks first who sings it (`.ai/04_design_system.md`, § Voices), then the
+ * rest of the content, files last.
+ */
 export const recordSections = (piece: Piece): readonly RecordSectionEntry[] => [
-  section("properties", "archive.piece_card.section.properties", "properties"),
   section("voices", "archive.piece_card.fields.voicing", "voices"),
+  section("properties", "archive.piece_card.section.properties", "properties"),
   section("text", "archive.piece_card.group.text", "text"),
   // Offered once there is text to translate or a translation to keep.
   ...(piece.translations?.length || piece.lyrics_original?.trim()
@@ -351,8 +355,8 @@ export const PieceProperties = ({ piece, autosave, score, tracks, editions, isRe
     ),
     voices: (
       <>
-        <TextProperty piece={piece} autosave={autosave} field="voicing" label={t("archive.piece_card.fields.scoring")} />
         <PieceVoices piece={piece} autosave={autosave} />
+        <TextProperty piece={piece} autosave={autosave} field="voicing" label={t("archive.piece_card.fields.scoring")} />
       </>
     ),
     text: (

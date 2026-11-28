@@ -1,9 +1,14 @@
 /**
  * @file PieceVoices.tsx
- * @description The piece card's voice bar: each line as a token with its count,
- * a stepper per token, a searchable "Dodaj głos", and the singers' total. From
- * two editions on, the piece-wide layer and every edition that declares its own
- * divisi get a bar of their own, labelled with the edition.
+ * @description Obsada drawn as a choir system (`.ai/04_design_system.md`,
+ * § Voices): the singers' total as one sentence, then an engraved bracket
+ * holding one row per line ("Soprany", or "Soprany I" and "Soprany II" under
+ * divisi), each with a bar in its section's colour proportional to the largest
+ * line and its count as a serif figure. A row is the line's control: it opens
+ * a stepper with the count and the line's removal. Under the system, a
+ * searchable "Dodaj głos". From two editions on, the piece-wide layer and every
+ * edition that declares its own divisi get a system of their own, labelled
+ * with the edition.
  *
  * The piece PATCH replaces every layer at once, so each edit sends the whole
  * list. Edits coalesce: a write takes the newest list when its turn in the
@@ -12,19 +17,23 @@
  */
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useVoiceLines } from "@/shared/api/options.queries";
+import { getSectionPresentation } from "@/features/artists/constants/voiceSections";
 import { cn } from "@/shared/lib/utils";
 import { collapseVoiceLabels } from "@/shared/lib/voiceLabels";
+import { voiceFamilyOf } from "@/shared/lib/voiceFamilies";
 import type { Piece, VoiceLineOption } from "@/shared/types";
 import { PROPERTY_CONTROL_CLASS } from "@/shared/ui/composites/PropertyRow";
 import { SearchSelect } from "@/shared/ui/composites/SearchSelect";
+import { ACCENT_FILL } from "@/shared/ui/primitives/accents";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Text } from "@/shared/ui/primitives/typography";
+import { Metric, Text } from "@/shared/ui/primitives/typography";
 import { DIVISI_LINES } from "../components/DivisiEditor";
 import { formatEditionLabel, getPiecePdfLinks } from "../constants/piecePdfs";
 import type { PieceAutosave } from "./usePieceAutosave";
@@ -43,16 +52,50 @@ import {
 
 const STEP_BUTTON_CLASS = "size-9 min-h-9 rounded-control pointer-coarse:size-11";
 
-interface VoiceTokenProps {
-  readonly short: string;
+const ROMAN = ["I", "II", "III", "IV"] as const;
+
+/**
+ * A system row's name: a S/A/T/B line by its section's plural ("Soprany"),
+ * with a Roman numeral while the family is divided in the layer ("Soprany II");
+ * any other line by its dictionary name.
+ */
+const systemRowName = (
+  line: string,
+  layerLines: readonly string[],
+  fallback: string,
+  t: TFunction,
+): string => {
+  const family = voiceFamilyOf(line);
+  const section = /^[SATB]$/.test(family) ? getSectionPresentation(family) : null;
+  if (!section) return fallback;
+  const plural = t(section.labelKey, section.defaultLabel);
+  if (voiceToken(line, layerLines) === family) return plural;
+  const numeral = ROMAN[Number(line.slice(family.length)) - 1];
+  return numeral ? `${plural} ${numeral}` : fallback;
+};
+
+/** A line's section colour, at full strength like a singer's range bar; graphite outside S/A/T/B. */
+const systemBarClass = (line: string): string => {
+  const family = voiceFamilyOf(line);
+  const section = /^[SATB]$/.test(family) ? getSectionPresentation(family) : null;
+  return section ? ACCENT_FILL[section.accent] : ACCENT_FILL.graphite;
+};
+
+interface VoiceRowProps {
   readonly name: string;
   readonly quantity: number;
+  /** The layer's largest count: the bar is drawn in proportion to it. */
+  readonly largest: number;
+  readonly barClass: string;
   readonly onQuantity: (quantity: number) => void;
   readonly onRemove: () => void;
 }
 
-const VoiceToken = ({ short, name, quantity, onQuantity, onRemove }: VoiceTokenProps) => {
+const VoiceRow = ({ name, quantity, largest, barClass, onQuantity, onRemove }: VoiceRowProps) => {
   const { t } = useTranslation();
+  // The bar shares its track with the figure after it, so the longest bar
+  // leaves the figure's room (2.5 rem) at the track's end.
+  const barWidth = `calc((100% - 2.5rem) * ${largest > 0 ? quantity / largest : 0})`;
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
@@ -62,10 +105,13 @@ const VoiceToken = ({ short, name, quantity, onQuantity, onRemove }: VoiceTokenP
             voice: name,
             singers: t("archive.piece_card.singers_count", { count: quantity }),
           })}
-          className="inline-flex h-9 items-center gap-1.5 rounded-control border border-hairline-strong px-2.5 transition-colors hover:bg-ethereal-ink/5 focus-ring data-[state=open]:bg-ethereal-ink/5 pointer-coarse:h-11"
+          className="grid w-full grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-4 py-0.5 text-left transition-colors hover:bg-ethereal-ink/3 focus-ring data-[state=open]:bg-ethereal-ink/5 pointer-coarse:min-h-11"
         >
-          <Text as="span" size="md" weight="semibold">{short}</Text>
-          <Text as="span" size="md" color="graphite" className="tabular-nums">{quantity}</Text>
+          <Text as="span" color="graphite" className="truncate">{name}</Text>
+          <span className="flex max-w-72 items-center gap-3">
+            <span aria-hidden="true" className={cn("h-1.5 shrink-0 rounded-full", barClass)} style={{ width: barWidth }} />
+            <Metric size="3xl" className="leading-none">{quantity}</Metric>
+          </span>
         </button>
       </Popover.Trigger>
       <Popover.Portal>
@@ -230,50 +276,63 @@ export const PieceVoices = ({ piece, autosave }: { piece: Piece; autosave: Piece
     const title = layerTitle(layer);
     const codes = layer.lines.map((requirement) => String(requirement.voice_line));
     const names = collapseVoiceLabels(codes, voiceLines, t);
+    const largest = Math.max(0, ...layer.lines.map((requirement) => requirement.quantity));
     return (
       <div key={layer.editionId ?? "piece"} role={title ? "group" : undefined} aria-label={title ?? undefined}>
-        {title && <Text as="p" color="graphite" className="mb-1.5">{title}</Text>}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {layer.lines.map((requirement) => {
-            const code = String(requirement.voice_line);
-            const name = names[code] ?? code;
-            return (
-              <VoiceToken
-                key={code}
-                short={voiceToken(code, codes) ?? name}
-                name={name}
-                quantity={requirement.quantity}
-                onQuantity={(quantity) => change(setQuantity(current(), layer.editionId, code, quantity))}
-                onRemove={() => remove(layer.editionId, code, name)}
-              />
-            );
-          })}
-          <div className="min-w-0 max-w-full">
-            <SearchSelect
-              ariaLabel={title ? t("archive.piece_card.add_voice_to", { layer: title }) : t("archive.piece_card.add_voice")}
-              variant="property"
-              // Outlined like the tokens it adds to, dashed because it is not
-              // one yet; on a line of its own it starts at the tokens' edge.
-              className={cn(PROPERTY_CONTROL_CLASS, "w-fit max-w-full border border-dashed border-hairline-strong px-2.5 pointer-coarse:min-h-11")}
-              options={lineOptions(voiceLines, new Set(codes))}
-              value=""
-              placeholder={t("archive.piece_card.add_voice")}
-              searchPlaceholder={t("archive.piece_card.voice_search")}
-              onValueChange={(value) => {
-                const option = voiceLines.find((entry) => String(entry.value) === value);
-                if (option) change(addLine(current(), layer.editionId, option.value));
-              }}
-            />
-          </div>
-          {layer.total > 0 && (
-            <Text as="span" color="graphite" className="ml-2 tabular-nums">
-              {t("archive.piece_card.singers_count", { count: layer.total })}
-            </Text>
-          )}
-        </div>
-        {layer.editionId && layer.lines.length === 0 && (
-          <Text as="p" size="sm" color="graphite" className="mt-1">{t("archive.piece_card.voices_layer_empty")}</Text>
+        {title && <Text as="p" weight="medium" className="mb-0.5">{title}</Text>}
+        {layer.total > 0 && (
+          <Text as="p" color="muted" className="mb-3 tabular-nums">
+            {t("archive.piece_card.singers_count", { count: layer.total })}
+          </Text>
         )}
+        {layer.lines.length > 0 && (
+          <div className="flex gap-3.5">
+            {/* The engraved bracket that joins a choir's staves: a heavy stroke
+                with a short serif at each end. */}
+            <span
+              aria-hidden="true"
+              className="relative w-0.75 shrink-0 bg-ethereal-ink before:absolute before:top-0 before:left-0 before:h-0.5 before:w-2.5 before:bg-ethereal-ink after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-2.5 after:bg-ethereal-ink"
+            />
+            <ul className="min-w-0 flex-1 py-1.5">
+              {layer.lines.map((requirement) => {
+                const code = String(requirement.voice_line);
+                const name = names[code] ?? code;
+                return (
+                  <li key={code}>
+                    <VoiceRow
+                      name={systemRowName(code, codes, name, t)}
+                      quantity={requirement.quantity}
+                      largest={largest}
+                      barClass={systemBarClass(code)}
+                      onQuantity={(quantity) => change(setQuantity(current(), layer.editionId, code, quantity))}
+                      onRemove={() => remove(layer.editionId, code, name)}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+        {layer.editionId && layer.lines.length === 0 && (
+          <Text as="p" size="sm" color="graphite">{t("archive.piece_card.voices_layer_empty")}</Text>
+        )}
+        {/* Under the system, its first column's edge: a line not drawn yet,
+            dashed because it is not one. */}
+        <div className={cn("mt-3 min-w-0 max-w-full", layer.lines.length > 0 && "pl-4.25")}>
+          <SearchSelect
+            ariaLabel={title ? t("archive.piece_card.add_voice_to", { layer: title }) : t("archive.piece_card.add_voice")}
+            variant="property"
+            className={cn(PROPERTY_CONTROL_CLASS, "w-fit max-w-full border border-dashed border-hairline-strong px-2.5 pointer-coarse:min-h-11")}
+            options={lineOptions(voiceLines, new Set(codes))}
+            value=""
+            placeholder={t("archive.piece_card.add_voice")}
+            searchPlaceholder={t("archive.piece_card.voice_search")}
+            onValueChange={(value) => {
+              const option = voiceLines.find((entry) => String(entry.value) === value);
+              if (option) change(addLine(current(), layer.editionId, option.value));
+            }}
+          />
+        </div>
       </div>
     );
   };
