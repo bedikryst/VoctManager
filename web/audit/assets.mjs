@@ -73,7 +73,7 @@ async function walkImages(dir) {
  * The image is resampled to a thumbnail first — the statistic is a distribution property, and
  * decoding a 4000px original in full to compute it would put twenty seconds into every build for
  * a number that does not change.
- * @param {import("sharp")} sharp
+ * @param {typeof import("sharp").default} sharp
  * @param {string} file
  */
 async function measureFile(sharp, file) {
@@ -107,8 +107,9 @@ export async function measureAssets(assetDir, root, cacheDir) {
   // Resolved through `createRequire` rather than a bare dynamic import: Astro bundles
   // `astro.config.mjs` to a temp module before running it, and a rewritten `import("sharp")`
   // resolves against the bundle instead of this directory — which silently skipped the whole
-  // measurement inside a real build while the standalone CLI found it.
-  /** @type {import("sharp")} */
+  // measurement inside a real build while the standalone CLI found it. `require` returns the
+  // function itself; from this ES module, `import("sharp")` names the module, hence `.default`.
+  /** @type {typeof import("sharp").default} */
   let sharp;
   try {
     sharp = createRequire(import.meta.url)("sharp");

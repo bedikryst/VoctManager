@@ -373,11 +373,12 @@ const jsonLd = {
                 {/* The two-tier rubric from base.css does the work: `.lat` sets the Latin in
                     capitalis caps and drops the rest of the line to the mono gloss. The tier is
                     quieted here rather than left at candle — the numeral is already carrying this
-                    evening's light, and two dyed words in one index row is a colour field. */}
+                    evening's light, and two dyed words in one index row is a colour field.
+                    The spans touch: the gaps are `.im-dot`'s margins, and a line break between
+                    two of them would print a word space on top. */}
                 <span class="im-entry-meta micro">
-                  <span class="lat">{e.latin}</span>
-                  <span class="im-dot" aria-hidden="true">·</span>
-                  <span>{e.viaDate}</span>
+                  <span class="lat">{e.latin}</span><span class="im-dot" aria-hidden="true"
+                    >·</span><span>{e.viaDate}</span>
                 </span>
               </a>
             ))
@@ -412,19 +413,17 @@ const jsonLd = {
                     from the plain ones. It is aria-hidden furniture; the anchor is the link. */}
                 {e.hasPage ? (
                   <a href={localizePath(`/koncerty/${e.id}`, lang)}>
-                    {e.title}
-                    <span class="im-go" aria-hidden="true" />
+                    {e.title}<span class="im-go" aria-hidden="true" />
                   </a>
                 ) : (
                   e.title
                 )}
               </h2>
+              {/* Touching spans, as in the index row above. */}
               <span class="im-evening-meta micro reveal" data-d="2">
-                <span class="lat">{e.latin}</span>
-                <span class="im-dot" aria-hidden="true">·</span>
-                <span>{e.viaDate}</span>
-                <span class="im-dot" aria-hidden="true">·</span>
-                <span>{figure(e.count)}</span>
+                <span class="lat">{e.latin}</span><span class="im-dot" aria-hidden="true"
+                  >·</span><span>{e.viaDate}</span><span class="im-dot" aria-hidden="true"
+                  >·</span><span>{figure(e.count)}</span>
               </span>
             </header>
 

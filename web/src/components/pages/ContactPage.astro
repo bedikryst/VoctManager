@@ -193,10 +193,7 @@ const ogImage = hero.desktop;
           <span class="voices-label">{copy.voices.label}</span>
           <p class="voices-names">
             {copy.voices.names.map((v, i) => (
-              <>
-                {i > 0 && <span class="voices-dot" aria-hidden="true"> · </span>}
-                {v}
-              </>
+              <>{i > 0 && <span class="voices-dot" aria-hidden="true"> · </span>}{v}</>
             ))}
           </p>
           <p class="voices-note">{copy.voices.note}</p>

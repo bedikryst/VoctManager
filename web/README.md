@@ -1,7 +1,7 @@
 ﻿# VoctEnsemble / VoctFoundation — public site (Astro)
 
 
-![Astro 6](https://img.shields.io/badge/Astro_6.3-%23BC52EE.svg?logo=astro&logoColor=white)
+![Astro 7](https://img.shields.io/badge/Astro_7.4-%23BC52EE.svg?logo=astro&logoColor=white)
 ![React 19](https://img.shields.io/badge/React_19-%2320232a.svg?logo=react&logoColor=%2361DAFB)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript_6-%23007ACC.svg?logo=typescript&logoColor=white)
 ![View Transitions](https://img.shields.io/badge/View_Transitions-API-c6a45b)
@@ -156,6 +156,7 @@ The site calls only its own Django backend. Everything below is public except th
 * **No `any`.** Strict TypeScript. The `astro check` gate must stay at `0 errors / 0 warnings`.
 * **File header comment** required on every new file (project-root `CLAUDE.md` §5 still applies for documentation discipline, even though styling rules don't).
 * **Write prose plainly — do not hand-place `&nbsp;`.** See below.
+* **A line break between two tags prints a word space** (`compressHTML: true`, HTML rules). Where the gap between inline elements is a margin — a mid-dot span between two others — the tags touch in the source; break a long line inside a tag (`<span\n  >·</span>`), never between two.
 
 ---
 
@@ -201,7 +202,7 @@ Run from the `web/` directory:
 
 ## Key Dependencies
 
-* **Core:** `astro@6.3+`, `@astrojs/react@5+`, `react@19`, `react-dom@19`, `typescript@6`
+* **Core:** `astro@7.4+`, `@astrojs/react@7+`, `react@19`, `react-dom@19`, `typescript@6`
 * **Motion:** `lenis@1.3+` (window smooth-scroll only)
 * **Tooling:** `@astrojs/check`
 

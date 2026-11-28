@@ -181,7 +181,7 @@ Budgets, fees, expenses and grants for each project, in one ledger approved by t
 
 **Panel:** React 19, Vite 7, TypeScript 5.9, Feature-Sliced Design, TanStack Query v5, Zustand, Tailwind v4, Framer Motion, React Hook Form + Zod, Radix.
 
-**Public site:** Astro 6 with React islands, hand-written CSS, self-hosted fonts (no font CDN, so visitors' IP addresses don't go to a third party), View Transitions.
+**Public site:** Astro 7 with React islands, hand-written CSS, self-hosted fonts (no font CDN, so visitors' IP addresses don't go to a third party), View Transitions.
 
 **Documents and AI:** WeasyPrint, pypdf, pypdfium2. The Anthropic SDK is pinned to an exact version, because the pipeline depends on version-specific behaviour: native PDF input, structured outputs, prompt caching, adaptive thinking.
 
@@ -193,7 +193,7 @@ Budgets, fees, expenses and grants for each project, in one ledger approved by t
 graph TD
     Client([Browser / Tablet]) -->|HTTPS| Nginx[Nginx]
 
-    Nginx -->|static HTML| Astro[Astro 6 · public site]
+    Nginx -->|static HTML| Astro[Astro 7 · public site]
     Nginx -->|/panel| React[React 19 SPA · FSD]
     Nginx -->|/api| Gunicorn[Gunicorn / Uvicorn]
 

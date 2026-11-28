@@ -256,9 +256,10 @@ const tempusGloss = tempus.gloss[lang];
       four (styles/registers.css), and the season arriving with the register's final column is
       the right reading anyway — it is the register's own dateline, not a fifth entry. */}
   <p class="foot-incipit reveal" data-d={String(cadence.vox)} aria-label={`${tempus.incipit} — ${tempusGloss}`}>
-    <em>{tempus.incipit}</em>
-    <span class="foot-incipit-dot" aria-hidden="true">·</span>
-    <span class="foot-incipit-gloss">{tempusGloss}</span>
+    {/* The three touch: the gaps are the em's and the dot's margins, and a line break between
+        two of them would print a word space on top. */}
+    <em>{tempus.incipit}</em><span class="foot-incipit-dot" aria-hidden="true">·</span><span
+      class="foot-incipit-gloss">{tempusGloss}</span>
   </p>
 
   {/* INK + LEAD, the one pair the register language allows: this band's top border is the only

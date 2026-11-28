@@ -33,6 +33,11 @@ export default defineConfig({
   build: {
     format: "file",
   },
+  // HTML whitespace rules, not JSX ones. `'jsx'` deletes a line break that stands between text
+  // and an element, which in this site's prose is a word space ("Gibbons, Orlando1583–1625").
+  // `true` keeps one space wherever the source has whitespace, so two inline elements whose gap
+  // is a margin (a mid-dot between spans) have to touch in the source, with no line break.
+  compressHTML: true,
   i18n: {
     defaultLocale: "pl",
     locales: ["pl", "en", "fr"],
@@ -50,6 +55,14 @@ export default defineConfig({
   // origins do not include :4321. Cookies do not isolate ports, so a login at
   // http://localhost/panel/login also serves localhost:4321.
   vite: {
+    // esbuild minifies the CSS, not Vite's default Lightning CSS, which rewrites declarations
+    // into forms browsers reject: it keeps only `-webkit-backdrop-filter` of a prefixed pair
+    // (parcel-bundler/lightningcss#695), so Chrome and Firefox lose every glass surface, and it
+    // folds `animation-timeline` into the `animation` shorthand, where the property is reset-only,
+    // so the landing's scroll-driven rules become invalid. `esbuild` is a devDependency for this.
+    build: {
+      cssMinify: "esbuild",
+    },
     server: {
       proxy: {
         "/api": {

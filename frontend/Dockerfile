@@ -70,7 +70,7 @@ RUN VITE_VAPID_PUBLIC_KEY="${VITE_VAPID_PUBLIC_KEY:-$VAPID_PUBLIC_KEY}" npm run 
 
 
 # ==========================================
-# Stage 2: Astro public-site builder (Astro 6 + Sharp image pipeline)
+# Stage 2: Astro public-site builder (Astro 7 + Sharp image pipeline)
 # ==========================================
 FROM node:24-alpine AS web-builder
 

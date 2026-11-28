@@ -179,7 +179,7 @@ Budżety, honoraria, wydatki i granty projektów w jednej księdze, którą zatw
 
 **Panel:** React 19, Vite 7, TypeScript 5.9, Feature-Sliced Design, TanStack Query v5, Zustand, Tailwind v4, Framer Motion, React Hook Form + Zod, Radix.
 
-**Strona publiczna:** Astro 6 z wyspami Reacta, ręcznie pisany CSS, fonty hostowane u siebie (bez zewnętrznego CDN, więc adresy IP odwiedzających nie trafiają do nikogo trzeciego), View Transitions.
+**Strona publiczna:** Astro 7 z wyspami Reacta, ręcznie pisany CSS, fonty hostowane u siebie (bez zewnętrznego CDN, więc adresy IP odwiedzających nie trafiają do nikogo trzeciego), View Transitions.
 
 **Dokumenty i AI:** WeasyPrint, pypdf, pypdfium2. SDK Anthropic jest przypięte do konkretnej wersji, bo pipeline zależy od zachowań, które zmieniają się między wersjami: natywnego wejścia PDF, structured outputs, prompt cachingu, myślenia adaptacyjnego.
 
@@ -191,7 +191,7 @@ Budżety, honoraria, wydatki i granty projektów w jednej księdze, którą zatw
 graph TD
     Client([Przeglądarka / tablet]) -->|HTTPS| Nginx[Nginx]
 
-    Nginx -->|statyczny HTML| Astro[Astro 6 · strona publiczna]
+    Nginx -->|statyczny HTML| Astro[Astro 7 · strona publiczna]
     Nginx -->|/panel| React[React 19 SPA · FSD]
     Nginx -->|/api| Gunicorn[Gunicorn / Uvicorn]
 

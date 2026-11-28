@@ -964,8 +964,7 @@ const ogImage = shareImg ?? hero.desktop;
                                 {entry.works.map((w, i) => (
                                   <>
                                     {i > 0 && " · "}
-                                    {w.title}
-                                    {w.year && <span class="yr"> {w.year}</span>}
+                                    {w.title}{w.year && <span class="yr"> {w.year}</span>}
                                   </>
                                 ))}
                               </span>

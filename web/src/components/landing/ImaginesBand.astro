@@ -285,9 +285,7 @@ const plateSpan = [...new Set([years[0], years.at(-1)])].filter(Boolean).join("�
                 {/* The plate number, printed on the frame the way an engraving carries one. It is
                     what ties this line to the register's numbering without a caption row, and it
                     rides under the veil because it belongs to the panel and arrives with it. */}
-                <span class="imagines-roman" aria-hidden="true">
-                  {f.roman}
-                </span>
+                <span class="imagines-roman" aria-hidden="true">{f.roman}</span>
                 <span class="reveal-light" aria-hidden="true" />
                 {/* The door has to say where it leads for a reader who cannot see the photograph;
                     the readout below is a pointer affordance and reaches nobody here. */}
@@ -300,15 +298,13 @@ const plateSpan = [...new Set([years[0], years.at(-1)])].filter(Boolean).join("�
 
                   The date OWNS the mid-dot in front of it rather than standing beside a loose one:
                   on the rail the date drops to a line of its own (14-imagines.css) and a separator
-                  that belonged to the row would be left hanging at the end of the name. */}
+                  that belonged to the row would be left hanging at the end of the name.
+                  The parts touch: the gaps are the dot's margins, and a line break between two
+                  of them would print a word space on top. */}
               <figcaption class="imagines-name" aria-hidden="true">
-                <span class="imagines-name-n">{f.roman}</span>
-                <span class="imagines-name-dot">·</span>
-                {f.title}
-                <span class="imagines-name-date">
-                  <span class="imagines-name-dot">·</span>
-                  {f.date}
-                </span>
+                <span class="imagines-name-n">{f.roman}</span><span class="imagines-name-dot"
+                  >·</span>{f.title}<span class="imagines-name-date"
+                  ><span class="imagines-name-dot">·</span>{f.date}</span>
               </figcaption>
             </figure>
           ))}
