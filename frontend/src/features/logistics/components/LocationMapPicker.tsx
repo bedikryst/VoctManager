@@ -2,11 +2,13 @@
  * @file LocationMapPicker.tsx
  * @description Interactive place picker for the location editor. A keyboard-
  * navigable Places (New) search overlays a cinematic map: choosing a result
- * (or dropping / dragging the gilded pin) flies the camera in and surfaces a
- * "pin dropped" confirmation chip with the resolved name, address and precise
- * coordinates. Built on the shared cameraFlight choreography, MapPinShell, and
- * MapAtmosphere so it is visually identical to the global atlas. Session tokens
- * keep Places billing optimal; everything speaks Ethereal tokens.
+ * (or dropping / dragging the pin) flies the camera in and lays a slip of paper
+ * on the map with the resolved name, address and precise coordinates. The pin
+ * is the chosen position, so it is ink (`surface-inverse`, dark in both themes
+ * over the light tiles), and the controls and the slip over the map are paper.
+ * Built on the shared cameraFlight choreography, MapPinShell, and MapAtmosphere
+ * so it is visually identical to the global atlas. Session tokens keep Places
+ * billing optimal.
  * @module features/logistics/components/LocationMapPicker
  */
 
@@ -35,6 +37,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
+import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 
 import { CINEMATIC, flyCameraTo } from "../lib/cameraFlight";
 import type { LocationFormValues } from "../types/logistics.dto";
@@ -351,8 +354,10 @@ const MapPickerSurface = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // A map control is a slip of paper laid on the map, like everything else
+  // that stands over it: opaque alabaster, square, `shadow-folio`.
   const controlButtonClass =
-    "flex h-9 w-9 items-center justify-center rounded-control border border-ethereal-incense/20 bg-ethereal-marble/90 text-ethereal-graphite shadow-glass-solid backdrop-blur-xl transition-colors hover:text-ethereal-ink focus-ring";
+    "flex h-9 w-9 items-center justify-center bg-ethereal-alabaster text-ethereal-graphite shadow-folio transition-colors hover:text-ethereal-ink focus-ring";
 
   const hasSuggestions = isOpen && suggestions.length > 0;
 
@@ -366,7 +371,7 @@ const MapPickerSurface = ({
         onDragEnd={handleMarkerDragEnd}
       >
         <MapPinShell
-          color="var(--color-ethereal-gold)"
+          color="var(--color-surface-inverse)"
           active
           dragging={isDragging}
         >
@@ -410,7 +415,7 @@ const MapPickerSurface = ({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18, ease: [0.25, 0.1, 0.25, 1] }}
-                className="absolute z-20 mt-2 w-full overflow-hidden rounded-nested border border-ethereal-incense/20 bg-ethereal-marble/95 py-2 shadow-glass-solid backdrop-blur-xl"
+                className="absolute z-20 mt-2 w-full overflow-hidden bg-ethereal-alabaster py-2 shadow-paper"
               >
                 {suggestions.map((suggestion, index) => {
                   if (!suggestion.placePrediction) return null;
@@ -426,14 +431,14 @@ const MapPickerSurface = ({
                       className={cn(
                         "flex cursor-pointer items-center gap-3 border-l-2 border-transparent px-4 py-3 transition-colors duration-150",
                         isActive
-                          ? "border-ethereal-gold bg-ethereal-gold/10"
-                          : "hover:bg-ethereal-gold/5",
+                          ? "border-ethereal-ink bg-ethereal-ink/5"
+                          : "hover:bg-ethereal-ink/3",
                       )}
                     >
                       <MapPin
                         size={14}
                         strokeWidth={1.6}
-                        className="shrink-0 text-ethereal-gold"
+                        className="shrink-0 text-ethereal-graphite"
                         aria-hidden="true"
                       />
                       <Text size="sm" color="default" truncate>
@@ -466,17 +471,13 @@ const MapPickerSurface = ({
         </Button>
       </div>
 
-      <div className="relative h-[360px] w-full overflow-hidden rounded-nested border border-ethereal-incense/20 bg-ethereal-alabaster/40 shadow-[inset_0_1px_2px_var(--glass-contact)]">
+      <div className="relative h-[360px] w-full overflow-hidden border border-hairline-strong bg-ethereal-parchment">
         {!isReady && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-ethereal-alabaster/60 backdrop-blur-sm">
-            <Loader2
-              size={22}
-              className="animate-spin text-ethereal-gold"
-              aria-hidden="true"
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-ethereal-parchment">
+            <EtherealLoader
+              fullHeight={false}
+              message={t("logistics.map.loading", "Wczytywanie atlasu…")}
             />
-            <Caption color="muted">
-              {t("logistics.map.loading", "Wczytywanie atlasu…")}
-            </Caption>
           </div>
         )}
 
@@ -532,10 +533,10 @@ const MapPickerSurface = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 16 }}
               transition={{ type: "spring", stiffness: 320, damping: 30 }}
-              className="absolute inset-x-3 bottom-3 z-10 flex items-center gap-3 rounded-nested border border-ethereal-gold/25 bg-ethereal-marble/92 px-4 py-3 shadow-glass-solid backdrop-blur-xl"
+              className="absolute inset-x-3 bottom-3 z-10 flex items-center gap-3 bg-ethereal-alabaster px-4 py-3 shadow-folio"
             >
               <span
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ethereal-gold/40 bg-ethereal-gold/10 text-ethereal-gold"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline-strong text-ethereal-ink"
                 aria-hidden="true"
               >
                 {isResolving ? (

@@ -29,7 +29,8 @@ import {
   fieldShellVariants,
   type FieldShellVariantProps,
 } from "@/shared/ui/primitives/fieldShell";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
+import { Text } from "@/shared/ui/primitives/typography";
 import { CalendarGrid, type CalendarMarker } from "./CalendarGrid";
 import { TimeSegments } from "./TimeSegments";
 import {
@@ -243,9 +244,7 @@ export const DateTimeField = ({
 
       {!isDateOnly && (
         <div className="flex items-center justify-between gap-3 border-t border-hairline pt-3">
-          <Eyebrow as="label" htmlFor={timeId} color="muted">
-            {t("shared.datetime.time", "Godzina")}
-          </Eyebrow>
+          <FieldLabel htmlFor={timeId}>{t("shared.datetime.time", "Godzina")}</FieldLabel>
           <TimeSegments
             layout="roller"
             hoursId={timeId}
@@ -294,11 +293,7 @@ export const DateTimeField = ({
 
   return (
     <div className="flex w-full flex-col gap-1.5">
-      {label && (
-        <Eyebrow as="label" htmlFor={fieldId} color="muted" className="ml-1">
-          {label}
-        </Eyebrow>
-      )}
+      {label && <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>}
 
       <div className="relative">
         {isFinePointer ? (

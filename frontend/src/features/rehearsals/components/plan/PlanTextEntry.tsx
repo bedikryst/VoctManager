@@ -22,7 +22,8 @@ import { Check, Coffee } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Textarea } from "@/shared/ui/primitives/Textarea";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 import { parsePlanText, type PlanTextPiece, type PlanTextRow } from "../../lib/planText";
 
 interface PlanTextEntryProps {
@@ -57,9 +58,7 @@ export const PlanTextEntry = ({
   return (
     <div className={cn("flex flex-col gap-3 px-5 py-4", className)}>
       <div className="flex flex-col gap-1">
-        <Eyebrow as="label" htmlFor={fieldId} color="graphite">
-          {t("rehearsals.plan.text.title", "Wpisz plan listą")}
-        </Eyebrow>
+        <FieldLabel htmlFor={fieldId}>{t("rehearsals.plan.text.title", "Wpisz plan listą")}</FieldLabel>
         <Caption id={hintId} color="muted">
           {t(
             "rehearsals.plan.text.hint",

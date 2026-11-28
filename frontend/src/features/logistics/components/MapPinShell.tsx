@@ -9,7 +9,10 @@
  * The disc and its cast hold their values through a theme swap rather than
  * riding the ladder: the Google raster is a light map in both themes (the dark
  * one is deferred to its own stage), so a pin that inverted with the panel would
- * turn into a dark disc casting a pale halo over tiles that never moved.
+ * turn into a dark disc casting a pale halo over tiles that never moved. For the
+ * same reason the chosen pin's ring is `surface-inverse`, the ink that stays
+ * dark in both themes: a chosen value is ink (`.ai/04_design_system.md`, § The
+ * desk), and ink that flipped to light would vanish on the light tiles.
  * @module features/logistics/components/MapPinShell
  */
 
@@ -23,7 +26,7 @@ interface MapPinShellProps {
   /** Icon glyph colour. Defaults to `color`. */
   iconColor?: string;
   children: React.ReactNode;
-  /** Selected state — lifts, scales, and gilds the ring. */
+  /** Selected state: lifts, scales, and rings the disc in ink. */
   active?: boolean;
   /** Draws the eye to "now" with a breathing halo. */
   pulse?: boolean;
@@ -61,7 +64,7 @@ export const MapPinShell = ({
       className={cn(
         "relative flex h-9 w-9 items-center justify-center rounded-full border-2 bg-ink-on-inverse shadow-[0_8px_18px_rgba(22,20,18,0.25)] transition-transform duration-500 group-hover:-translate-y-1",
         active &&
-          "-translate-y-1 scale-110 ring-2 ring-ethereal-gold ring-offset-2 ring-offset-transparent",
+          "-translate-y-1 scale-110 ring-2 ring-surface-inverse ring-offset-2 ring-offset-transparent",
         dragging && "-translate-y-2 scale-110",
       )}
       style={{ borderColor: color, color: iconColor ?? color }}

@@ -51,7 +51,8 @@ import {
   type KeyboardCenterRequest,
 } from "@/shared/ui/instruments/VerticalKeyboard";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
+import { Text } from "@/shared/ui/primitives/typography";
 
 import {
   KEYBOARD_LIMIT,
@@ -230,9 +231,7 @@ export const AssessedRangeField = ({
     // Only Escape is handled here; every other key belongs to the slots and
     // the keyboard inside.
     <div className="space-y-2" onKeyDown={handleKeyDown}>
-      <Eyebrow as="span" color="muted" className="ml-1 block">
-        {label}
-      </Eyebrow>
+      <FieldLabel className="block">{label}</FieldLabel>
 
       <div ref={lineRef}>
         <RangeSlots

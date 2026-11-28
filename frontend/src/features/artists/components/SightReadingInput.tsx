@@ -1,7 +1,8 @@
 /**
  * @file SightReadingInput.tsx
  * @description The editor's sight-reading rating: five stars to click, the
- * marks the roster row shows. Native radios sit under the stars, so the group
+ * chosen ones filled in ink (a chosen value is ink, never gold), the rest a
+ * graphite outline. Native radios sit under the stars, so the group
  * is one tab stop and the arrow keys move the rating. A rating is cleared only
  * by "Usuń ocenę", never by a second click on a star, which would read as a
  * confirmation and wipe it.
@@ -14,7 +15,8 @@ import { Star } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
+import { Text } from "@/shared/ui/primitives/typography";
 
 const LEVELS = [1, 2, 3, 4, 5] as const;
 
@@ -46,9 +48,7 @@ export const SightReadingInput = ({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Eyebrow id={labelId} color="muted" className="ml-1">
-        {label}
-      </Eyebrow>
+      <FieldLabel id={labelId}>{label}</FieldLabel>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div
           role="radiogroup"
@@ -88,8 +88,8 @@ export const SightReadingInput = ({
                 className={cn(
                   "transition-colors",
                   star <= shown
-                    ? "fill-ethereal-gold text-ethereal-gold"
-                    : "text-ethereal-incense/50",
+                    ? "fill-ethereal-ink text-ethereal-ink"
+                    : "text-ethereal-graphite/45",
                 )}
               />
             </label>

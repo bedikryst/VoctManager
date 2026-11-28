@@ -31,7 +31,8 @@ import type { Piece, Track, TrackKind } from "@/shared/types";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
 import { Select } from "@/shared/ui/primitives/Select";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
+import { Text } from "@/shared/ui/primitives/typography";
 
 import { useDeleteTrack, useTracks, useUpdateTrack, useUploadTrack } from "../api/archive.queries";
 import { scopedToEdition } from "../constants/divisiScope";
@@ -366,9 +367,7 @@ export const PieceTracks = ({ piece, autosave, batch }: PieceTracksProps) => {
                 />
               )}
               <div className="flex flex-col gap-1.5">
-                <Eyebrow as="label" htmlFor={fileId} color="muted" className="ml-1">
-                  {t("archive.tracks.file")}
-                </Eyebrow>
+                <FieldLabel htmlFor={fileId}>{t("archive.tracks.file")}</FieldLabel>
                 {/* The native file button is a control, so it wears the control
                     recipe: radius and sentence case. */}
                 <input

@@ -13,7 +13,8 @@ import {
   fieldShellVariants,
   type FieldShellVariantProps,
 } from "@/shared/ui/primitives/fieldShell";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
+import { Text } from "@/shared/ui/primitives/typography";
 
 export interface TextareaFieldClassesArgs extends FieldShellVariantProps {
   readonly className?: string;
@@ -50,16 +51,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 
     return (
       <div className="flex w-full flex-col gap-1.5">
-        {label && (
-          <Eyebrow
-            as="label"
-            htmlFor={textareaId}
-            color="muted"
-            className="ml-1"
-          >
-            {label}
-          </Eyebrow>
-        )}
+        {label && <FieldLabel htmlFor={textareaId}>{label}</FieldLabel>}
 
         <textarea
           id={textareaId}

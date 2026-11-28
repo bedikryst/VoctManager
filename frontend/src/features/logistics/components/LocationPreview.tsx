@@ -3,11 +3,13 @@
  * @description The venue chip used everywhere OUTSIDE logistics - the schedule,
  * the dashboard, rehearsal rows, project cards. Hover or tap opens a portalled
  * card with a map, the address, and two distinct exits: the card itself opens
- * the venue on Google Maps, its footer opens a route to it.
+ * the venue on Google Maps, its footer opens a route to it. The card is a sheet
+ * of paper laid over the page (opaque alabaster, square, `shadow-paper`), the
+ * material of every record on the desk; nothing in it is gold, since it holds
+ * neither the screen's primary action nor its current tab.
  *
- * The category line resolves through the shared dictionary. It used to print
- * `location.category` verbatim, so half the panel showed a reader the string
- * `CONCERT_HALL`, uppercase and tracked out as though it were a label.
+ * The category line resolves through the shared dictionary, never the stored
+ * enum code, and stands in sentence case: no capitals above a heading.
  * @module features/logistics/components/LocationPreview
  */
 
@@ -22,7 +24,7 @@ import type {
   LocationReference,
   LocationReferenceDto,
 } from "../types/logistics.dto";
-import { Heading, Text, Eyebrow, Caption } from "@/shared/ui/primitives/typography";
+import { Heading, Text, Caption } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
 import { getLocationCategoryOption } from "../constants/locationCategories";
 import { buildDirectionsUrl, buildPlaceUrl } from "../lib/mapsLinks";
@@ -214,11 +216,11 @@ export const LocationPreview = ({
     ? getLocationCategoryOption(t, normalizedLocation.category).label
     : t("logistics.preview.default_category", "Miejsce");
 
-  // Variant Styles Architecture
+  // Hover darkens toward ink: the chip's hairline in the badge, the text inline.
   const anchorStyles =
     variant === "badge"
-      ? "rounded-chip border border-ethereal-incense/20 bg-ethereal-marble/5 px-2.5 py-1.5 backdrop-blur-md hover:border-ethereal-gold/40 hover:bg-ethereal-marble/10"
-      : "bg-transparent p-0 hover:text-ethereal-gold transition-colors duration-500";
+      ? "rounded-chip border border-hairline-strong px-2.5 py-1.5 hover:border-ethereal-ink/40 hover:text-ethereal-ink"
+      : "bg-transparent p-0 hover:text-ethereal-ink";
 
   return (
     <>
@@ -231,21 +233,16 @@ export const LocationPreview = ({
         className={cn(
           // min-w-0 + max-w-full let the inner label actually truncate instead
           // of forcing the badge wider than its container (mobile overflow fix).
-          "group flex min-w-0 max-w-full items-center gap-1.5 transition-all duration-500",
+          "group flex min-w-0 max-w-full items-center gap-1.5 transition-colors",
           anchorStyles,
           className,
         )}
       >
         <MapPin
           size={12}
-          className="shrink-0 text-ethereal-incense/60 transition-colors duration-500 group-hover:text-ethereal-gold"
+          className="shrink-0 text-ethereal-graphite transition-colors group-hover:text-ethereal-ink"
         />
-        <Text
-          as="span"
-          size="sm"
-          weight="medium"
-          className="truncate text-inherit transition-colors duration-500 group-hover:text-ethereal-gold"
-        >
+        <Text as="span" size="sm" weight="medium" className="truncate text-inherit">
           {normalizedLocation?.name ?? displayFallback}
         </Text>
       </button>
@@ -259,25 +256,17 @@ export const LocationPreview = ({
                 ref={popoverRef}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
-                // No blur keyframe: this popover already carries a heavy
-                // `backdrop-blur-[32px]`, and animating a `filter` on top of
-                // that re-rasterises both the surface and its backdrop on every
-                // frame — over a live Google map.
-                initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -5, scale: 0.95 }}
+                // The transform as a whole string, so the entrance runs on the
+                // compositor (WAAPI) instead of framer's per-axis main thread.
+                initial={{ opacity: 0, transform: "translateY(-10px) scale(0.95)" }}
+                animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
+                exit={{ opacity: 0, transform: "translateY(-5px) scale(0.95)" }}
                 transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
-                // Both halves of the shadow are cast onto the page, so both
-                // follow the theme. The 64px drop being WARM did not make it an
-                // accent: the light theme's shadows are all warm, and on a
-                // near-black ground a warm cast composites lighter than what it
-                // falls on and reads as a glow — the opposite of what it says.
-                className="z-focus-trap flex w-72 cursor-pointer flex-col overflow-hidden rounded-surface border border-ethereal-gold/80 bg-ethereal-marble/70 p-1.5 shadow-[inset_0_1px_1px_var(--glass-highlight),0_24px_64px_var(--glass-shade-lifted)] backdrop-blur-[32px]"
+                className="z-focus-trap flex w-72 cursor-pointer flex-col overflow-hidden bg-ethereal-alabaster shadow-paper"
                 style={popoverStyle}
                 onClick={openPlaceOnMaps}
               >
-                {/* ... (Wnętrze mapy pozostaje bez zmian, używa Twojego doskonałego kodu) */}
-                <div className="relative z-0 h-32 w-full overflow-hidden rounded-nested">
+                <div className="relative z-0 h-32 w-full overflow-hidden">
                   {hasCoordinates ? (
                     <div className="group relative h-full w-full grayscale-[0.2] transition-all duration-700 hover:grayscale-0">
                       {/* Google Maps enters HERE and nowhere earlier. This chip is
@@ -299,24 +288,25 @@ export const LocationPreview = ({
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ethereal-ink/20 to-transparent mix-blend-multiply" />
                     </div>
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-ethereal-marble/20">
-                      <Eyebrow as="span" color="graphite" className="opacity-60">
+                    <div className="flex h-full w-full items-center justify-center bg-ethereal-parchment">
+                      <Text as="span" size="sm" color="muted">
                         {t("logistics.preview.no_map", "Brak współrzędnych")}
-                      </Eyebrow>
+                      </Text>
                     </div>
                   )}
                 </div>
 
-                {/* DETAILS COMPARTMENT */}
-                <div className="group/details relative z-20 mt-1.5 flex flex-col gap-3 rounded-nested bg-ethereal-marble/95 p-5 shadow-glass-solid backdrop-blur-xl">
+                <div className="group/details relative z-20 flex flex-col gap-3 p-5">
                   <div>
-                    <div className="mb-2 flex items-start justify-between">
-                      <Eyebrow color="graphite">{categoryLabel}</Eyebrow>
+                    <div className="mb-1 flex items-start justify-between">
+                      <Text as="span" size="sm" color="muted">
+                        {categoryLabel}
+                      </Text>
                       <ExternalLink
                         size={12}
                         strokeWidth={1.5}
                         aria-hidden="true"
-                        className="text-ethereal-incense/40 transition-colors duration-500 group-hover/details:text-ethereal-gold"
+                        className="text-ethereal-graphite transition-colors group-hover/details:text-ethereal-ink"
                       />
                     </div>
                     <Heading as="h4" size="xl" weight="medium" className="leading-tight">
@@ -334,11 +324,11 @@ export const LocationPreview = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(event) => event.stopPropagation()}
-                      className="group/route mt-2 flex items-center justify-between border-t border-ethereal-incense/15 pt-4 text-ethereal-incense/60 transition-colors duration-500 hover:border-ethereal-gold/30 hover:text-ethereal-gold"
+                      className="group/route mt-2 flex items-center justify-between border-t border-hairline pt-4 text-ethereal-graphite transition-colors hover:text-ethereal-ink"
                     >
-                      <Eyebrow color="inherit">
+                      <Text as="span" size="sm" weight="medium" color="inherit">
                         {t("logistics.preview.get_directions", "Wyznacz trasę")}
-                      </Eyebrow>
+                      </Text>
                       <Navigation
                         size={14}
                         strokeWidth={1.5}

@@ -12,7 +12,8 @@ import {
   fieldShellVariants,
   type FieldShellVariantProps,
 } from "@/shared/ui/primitives/fieldShell";
-import { Eyebrow, Label, Text } from "@/shared/ui/primitives/typography";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
+import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
 
 export interface InputFieldClassesArgs extends FieldShellVariantProps {
   readonly hasLeftIcon?: boolean;
@@ -51,14 +52,8 @@ export interface InputProps
   extends
     Omit<InputHTMLAttributes<HTMLInputElement>, "variant">,
     FieldShellVariantProps {
-  /** Text label displayed above the input */
+  /** The field's label above it (`FieldLabel`). */
   label?: string;
-  /**
-   * `overline` (default): an uppercase `Eyebrow`, the settings forms' label.
-   * `sentence`: the piece card's property label, for a dialog that speaks the
-   * card's language.
-   */
-  labelCasing?: "overline" | "sentence";
   /** Error message derived from validation schema */
   error?: string;
   /** Optional icon rendered on the left flank */
@@ -71,7 +66,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
     {
       label,
-      labelCasing = "overline",
       error,
       variant,
       hasError: hasErrorFlag,
@@ -93,16 +87,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
     return (
       <div className="flex w-full flex-col gap-1.5">
-        {label &&
-          (labelCasing === "sentence" ? (
-            <Label as="label" htmlFor={inputId} size="base" color="graphite">
-              {label}
-            </Label>
-          ) : (
-            <Eyebrow as="label" htmlFor={inputId} color="muted" className="ml-1">
-              {label}
-            </Eyebrow>
-          ))}
+        {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
 
         <div className="relative flex items-center">
           {leftIcon && (

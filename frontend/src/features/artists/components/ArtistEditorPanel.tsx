@@ -24,7 +24,8 @@ import { Button } from "@ui/primitives/Button";
 import { Checkbox } from "@ui/primitives/Checkbox";
 import { Input } from "@ui/primitives/Input";
 import { Select } from "@ui/primitives/Select";
-import { Eyebrow, Text } from "@ui/primitives/typography";
+import { FieldLabel } from "@ui/primitives/FieldLabel";
+import { Text } from "@ui/primitives/typography";
 import type { Artist, VoiceType, VoiceTypeOption } from "@/shared/types";
 import type { VocalRangeMidi } from "@/shared/lib/music/pitchNotation";
 import { RANGE_SLOTS } from "@/shared/lib/music/rangeDraft";
@@ -89,14 +90,12 @@ const LockedValue = ({
   error?: string;
 }) => (
   <div className="flex flex-col gap-1.5">
-    <Eyebrow color="muted" className="ml-1">
-      {label}
-    </Eyebrow>
-    <Text as="p" size="base" className="ml-1 wrap-break-word">
+    <FieldLabel>{label}</FieldLabel>
+    <Text as="p" size="base" className="wrap-break-word">
       {value}
     </Text>
     {error && (
-      <Text as="p" size="sm" color="crimson" className="ml-1">
+      <Text as="p" size="sm" color="crimson">
         {error}
       </Text>
     )}

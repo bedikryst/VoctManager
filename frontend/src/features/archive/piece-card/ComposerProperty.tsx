@@ -169,13 +169,12 @@ export const CreateComposer = ({ initialLastName = "", returnFocusId, onCreated,
               <Input
                 name="last_name"
                 label={t("archive.composers.add_last")}
-                labelCasing="sentence"
                 defaultValue={initialLastName}
                 required
               />
-              <Input name="first_name" label={t("archive.composers.add_first")} labelCasing="sentence" />
-              <Input name="birth_year" label={t("archive.composers.add_birth")} labelCasing="sentence" />
-              <Input name="death_year" label={t("archive.composers.add_death")} labelCasing="sentence" />
+              <Input name="first_name" label={t("archive.composers.add_first")} />
+              <Input name="birth_year" label={t("archive.composers.add_birth")} />
+              <Input name="death_year" label={t("archive.composers.add_death")} />
             </fieldset>
             <div className="flex flex-wrap justify-end gap-2">
               <Button type="button" variant="ghost" casing="sentence" disabled={isSubmitting} onClick={onClose}>

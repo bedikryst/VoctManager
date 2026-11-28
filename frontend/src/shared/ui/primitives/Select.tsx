@@ -16,7 +16,8 @@ import { type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/shared/lib/utils";
 import { fieldShellVariants } from "@/shared/ui/primitives/fieldShell";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
+import { Text } from "@/shared/ui/primitives/typography";
 
 /**
  * Radix reserves the empty string for "nothing selected", so an item may not
@@ -100,11 +101,7 @@ export const Select = ({
 
   return (
     <div className="flex w-full flex-col gap-1.5">
-      {label && (
-        <Eyebrow as="label" htmlFor={selectId} color="muted" className="ml-1">
-          {label}
-        </Eyebrow>
-      )}
+      {label && <FieldLabel htmlFor={selectId}>{label}</FieldLabel>}
 
       <RadixSelect.Root
         // Controlled for the component's whole life, `""` included — Radix reads

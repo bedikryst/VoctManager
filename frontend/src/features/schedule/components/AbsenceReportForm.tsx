@@ -78,10 +78,8 @@ export const AbsenceReportForm = ({
           ]}
         />
         <div className="sm:col-span-2">
-          <Eyebrow as="label" color="muted" className="mb-1.5 ml-1 block">
-            {t("schedule.rehearsal.form.reason_label", "Powód / Uwagi *")}
-          </Eyebrow>
           <Input
+            label={t("schedule.rehearsal.form.reason_label", "Powód / Uwagi *")}
             required
             type="text"
             placeholder={t(

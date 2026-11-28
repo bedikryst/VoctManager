@@ -1,15 +1,17 @@
 /**
  * @file MetricBlock.tsx
- * @description Any KPI: a label over a display figure and its unit. The figure
- * is ink, always: a measurement is neither a failure (crimson) nor an action
- * (gold). A shortfall is said in the sentence or the row that owns it, not by
- * recolouring the number.
+ * @description Any KPI: a label over a display figure and its unit. The label
+ * is a field's (`FieldLabel`'s recipe: sentence case at reading size, graphite),
+ * so a figure reads as a property of the record it stands in, not as a
+ * dashboard tile's overline. The figure is ink, always: a measurement is
+ * neither a failure (crimson) nor an action (gold). A shortfall is said in the
+ * sentence or the row that owns it, not by recolouring the number.
  * @module shared/ui/composites/MetricBlock
  */
 
 import React from "react";
 import { cn } from "@/shared/lib/utils";
-import { Eyebrow, Metric, Unit } from "@/shared/ui/primitives/typography";
+import { Label, Metric, Unit } from "@/shared/ui/primitives/typography";
 
 export interface MetricBlockProps extends React.HTMLAttributes<HTMLElement> {
   label: string;
@@ -41,14 +43,7 @@ export function MetricBlock({
       className={cn("relative flex flex-col gap-2", glassClasses, className)}
       {...props}
     >
-      <div
-        className={cn(
-          "flex items-center gap-1 md:gap-2 transition-colors duration-500 group-hover:text-ethereal-ink/75 hover:text-ethereal-ink/75",
-          interactiveMode === "glass"
-            ? "text-ethereal-incense/70"
-            : "text-ethereal-incense/60",
-        )}
-      >
+      <div className="flex items-center gap-1.5 text-ethereal-graphite">
         {icon &&
           React.cloneElement(
             icon as React.ReactElement<{
@@ -58,13 +53,17 @@ export function MetricBlock({
             }>,
             { size: 14, strokeWidth: 1.5 },
           )}
-        <Eyebrow color="inherit">{label}</Eyebrow>
+        <Label size="base" color="graphite">
+          {label}
+        </Label>
       </div>
 
       <div className="flex items-baseline gap-2">
         <Metric color="default">{value}</Metric>
+        {/* Cormorant's x-height is small: below `xl` an italic unit beside a
+            4xl figure reads as a speck, not as "%" or "zł". */}
         {unit && (
-          <Unit size="sm" color="muted">
+          <Unit size="xl" color="graphite">
             {unit}
           </Unit>
         )}

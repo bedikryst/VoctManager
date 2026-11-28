@@ -15,7 +15,8 @@ import {
   fieldShellVariants,
   type FieldShellVariantProps,
 } from "@/shared/ui/primitives/fieldShell";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
+import { Text } from "@/shared/ui/primitives/typography";
 import { TimeSegments } from "./TimeSegments";
 
 export interface TimeFieldProps
@@ -63,11 +64,7 @@ export const TimeField = ({
       role={ariaLabel ? "group" : undefined}
       aria-label={ariaLabel}
     >
-      {label && (
-        <Eyebrow as="label" htmlFor={fieldId} color="muted" className="ml-1">
-          {label}
-        </Eyebrow>
-      )}
+      {label && <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>}
 
       <div
         className={cn(

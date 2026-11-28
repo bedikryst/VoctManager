@@ -12,7 +12,8 @@ import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import { Eye, EyeOff, KeyRound } from "lucide-react";
 import { Input } from "@/shared/ui/primitives/Input";
-import { Caption, Eyebrow } from "@/shared/ui/primitives/typography";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
+import { Caption } from "@/shared/ui/primitives/typography";
 import { DURATION, EASE } from "@/shared/ui/kinematics/motion-presets";
 
 interface PasswordInputProps {
@@ -71,11 +72,7 @@ export const PasswordInput = ({
 
   return (
     <div className="flex w-full flex-col gap-1.5">
-      {label && (
-        <Eyebrow as="label" htmlFor={inputId} color="muted" className="ml-1">
-          {label}
-        </Eyebrow>
-      )}
+      {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
 
       <div className="relative">
         <Input

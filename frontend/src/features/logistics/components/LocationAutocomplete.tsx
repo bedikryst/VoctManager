@@ -148,7 +148,7 @@ const AutocompleteField = ({
       {isOpen && suggestions.length > 0 && (
         <ul
           role="listbox"
-          className="absolute z-20 mt-2 w-full overflow-hidden rounded-nested border border-ethereal-incense/20 bg-ethereal-marble/95 py-2 shadow-glass-solid backdrop-blur-xl"
+          className="absolute z-20 mt-2 w-full overflow-hidden bg-ethereal-alabaster py-2 shadow-paper"
         >
           {suggestions.map((suggestion, index) => {
             if (!suggestion.placePrediction) return null;
@@ -158,12 +158,12 @@ const AutocompleteField = ({
                 role="option"
                 aria-selected="false"
                 onClick={() => void handleSelect(suggestion)}
-                className="flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors duration-200 hover:bg-ethereal-gold/10"
+                className="flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors duration-200 hover:bg-ethereal-ink/3"
               >
                 <MapPin
                   size={14}
                   strokeWidth={1.6}
-                  className="shrink-0 text-ethereal-gold"
+                  className="shrink-0 text-ethereal-graphite"
                   aria-hidden="true"
                 />
                 <Text size="sm" color="default" truncate>

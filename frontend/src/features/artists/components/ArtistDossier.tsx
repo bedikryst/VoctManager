@@ -43,6 +43,7 @@ import type { DecimalString } from "@/features/finance/types/finance.dto";
 import { PROJECT_STATUS } from "@/features/projects/constants/projectDomain";
 import { getProjectStatusPresentation } from "@/features/projects/lib/projectPresentation";
 import { useArtistDossier } from "../api/artist.queries";
+import { getSectionPresentation } from "../constants/voiceSections";
 import {
   canReceiveMessages,
   isAwaitingActivation,
@@ -506,12 +507,13 @@ export const ArtistDossier = ({
       title={fullName}
       leading={
         artist && (
+          // The roster row's monogram, a size up: the same section tint, so the
+          // record and the row it opened from read as one person.
           <Avatar
             src={artist.avatar_thumb_url}
             name={fullName}
             size="md"
-            shape="rounded"
-            className="border border-ethereal-marble bg-ethereal-alabaster shadow-glass-solid"
+            accent={getSectionPresentation(artist.voice_type)?.accent}
           />
         )
       }

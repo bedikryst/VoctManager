@@ -46,7 +46,8 @@ export const VenueMiniMap = ({
       <AdvancedMarker position={{ lat: latitude, lng: longitude }}>
         <div className="group flex flex-col items-center gap-0.5">
           <MapPin
-            className="text-ethereal-gold transition-transform duration-700 group-hover:-translate-y-1"
+            // `surface-inverse`: ink that stays dark on tiles that stay light.
+            className="text-surface-inverse transition-transform duration-700 group-hover:-translate-y-1"
             size={24}
             strokeWidth={1.5}
           />

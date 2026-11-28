@@ -184,7 +184,9 @@ export const SidePanel = ({
                   exit={{ transform: "translateX(100%)", transition: EXIT }}
                   transition={ENTER}
                   className={cn(
-                    "absolute inset-y-0 right-0 flex w-full flex-col bg-ethereal-alabaster shadow-glass-solid sm:border-l sm:border-hairline-strong",
+                    // A sheet of paper laid over the list: its cast is its
+                    // edge, so it carries no rim of its own.
+                    "absolute inset-y-0 right-0 flex w-full flex-col bg-ethereal-alabaster shadow-paper",
                     SIZE_CLASS[size],
                   )}
                 >

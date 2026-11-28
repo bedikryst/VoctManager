@@ -25,7 +25,8 @@ import {
   fieldShellVariants,
   type FieldShellVariantProps,
 } from "@/shared/ui/primitives/fieldShell";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 
 /** Vertical density, matching `Select`: `sm` for a control packed into a dense row. */
 const TRIGGER_SIZE = {
@@ -449,11 +450,7 @@ export const SearchSelect = ({
 
   return (
     <div className="flex w-full flex-col gap-1.5">
-      {label && (
-        <Eyebrow as="label" htmlFor={fieldId} color="muted" className="ml-1">
-          {label}
-        </Eyebrow>
-      )}
+      {label && <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>}
 
       <div className="relative">
         {isFinePointer ? (

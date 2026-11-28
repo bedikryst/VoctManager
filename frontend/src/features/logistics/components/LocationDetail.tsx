@@ -75,7 +75,7 @@ const toMapsTarget = (location: LocationDto) => ({
 });
 
 const MAPS_LINK_CLASS =
-  "inline-flex items-center gap-1.5 rounded-chip border border-hairline-strong bg-ethereal-marble/70 px-3 py-1.5 text-xs font-semibold text-ethereal-graphite transition-colors hover:border-ethereal-gold/40 hover:text-ethereal-gold";
+  "inline-flex items-center gap-1.5 rounded-chip border border-hairline-strong bg-ethereal-marble/70 px-3 py-1.5 text-xs font-semibold text-ethereal-graphite transition-colors hover:border-ethereal-ink/40 hover:text-ethereal-ink";
 
 export const LocationDetail = ({
   location,

@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import { Layers, MapPin, Minus, Plus } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 
 import type { LocationCategory } from "@/shared/types";
 import { getImminenceDefinition } from "../constants/eventImminence";
@@ -256,12 +256,14 @@ const AtlasLegend = ({
   if (entries.length === 0) return null;
 
   return (
-    <div className="pointer-events-auto absolute left-4 top-4 z-10 hidden max-w-[260px] rounded-nested border border-ethereal-incense/20 bg-ethereal-marble/90 p-4 shadow-glass-solid backdrop-blur-xl sm:block">
-      <div className="mb-3 flex items-center gap-2 text-ethereal-graphite/70">
+    // A slip of paper laid on the map, like its controls: opaque, square,
+    // `shadow-folio`, its heading in sentence case.
+    <div className="pointer-events-auto absolute left-4 top-4 z-10 hidden max-w-[260px] bg-ethereal-alabaster p-4 shadow-folio sm:block">
+      <div className="mb-3 flex items-center gap-2 text-ethereal-graphite">
         <Layers size={14} strokeWidth={1.5} aria-hidden="true" />
-        <Eyebrow color="muted">
+        <Text as="span" size="sm" weight="medium" color="graphite">
           {t("logistics.atlas.legend_title", "Legenda kategorii")}
-        </Eyebrow>
+        </Text>
       </div>
       <ul className="grid grid-cols-2 gap-x-3 gap-y-2">
         {entries.map((option) => {
@@ -321,7 +323,7 @@ const AtlasSurface = ({
   useEffect(() => () => zoomFlightRef.current?.(), []);
 
   const controlButtonClass =
-    "flex h-9 w-9 items-center justify-center rounded-control border border-ethereal-incense/20 bg-ethereal-marble/90 text-ethereal-graphite shadow-glass-solid backdrop-blur-xl transition-colors hover:text-ethereal-ink focus-ring";
+    "flex h-9 w-9 items-center justify-center bg-ethereal-alabaster text-ethereal-graphite shadow-folio transition-colors hover:text-ethereal-ink focus-ring";
 
   return (
     <motion.div
@@ -405,13 +407,13 @@ const AtlasSurface = ({
 
           {taggedLocations.length === 0 && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-              <div className="rounded-nested border border-ethereal-incense/20 bg-ethereal-marble/85 px-6 py-4 text-center shadow-glass-solid backdrop-blur-xl">
+              <div className="bg-ethereal-alabaster px-6 py-4 text-center shadow-folio">
                 <div className="mb-2 flex justify-center text-ethereal-graphite/50">
                   <MapPin size={20} aria-hidden="true" />
                 </div>
-                <Eyebrow color="muted">
+                <Text as="span" size="sm" weight="medium">
                   {t("logistics.atlas.empty_title", "Brak współrzędnych")}
-                </Eyebrow>
+                </Text>
                 <Text size="sm" color="graphite" className="mt-2 max-w-xs">
                   {t(
                     "logistics.atlas.empty_desc",

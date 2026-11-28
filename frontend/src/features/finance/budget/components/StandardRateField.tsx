@@ -15,6 +15,7 @@ import React, { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Input } from "@/shared/ui/primitives/Input";
+import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
 import { Caption, Eyebrow } from "@/shared/ui/primitives/typography";
 
 interface StandardRateFieldProps {
@@ -39,9 +40,7 @@ export function StandardRateField({
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <Eyebrow as="label" color="muted" htmlFor={fieldId} className="ml-1">
-        {label}
-      </Eyebrow>
+      <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>
       <span className="flex items-center gap-1.5">
         <span className="w-24">
           <Input
