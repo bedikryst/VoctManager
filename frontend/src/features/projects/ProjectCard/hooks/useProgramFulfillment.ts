@@ -41,7 +41,7 @@ export interface EnrichedProgramItem {
    * and for a Mass item nobody has placed yet.
    */
   slotLabel: string;
-  statusVariant: "success" | "warning" | "neutral";
+  statusVariant: "success" | "ink" | "neutral";
   statusText: string;
   /**
    * Singers still missing across all voice lines of the piece, plus its named
@@ -138,7 +138,7 @@ export const useProgramFulfillment = (project: Project) => {
             part: row.label.trim(),
           }));
 
-        let statusVariant: "success" | "warning" | "neutral" = "neutral";
+        let statusVariant: "success" | "ink" | "neutral" = "neutral";
         let statusText = t("projects.program.no_reqs", "Brak wymagań");
         let missingTotal = solo.total - solo.filled;
 
@@ -157,7 +157,7 @@ export const useProgramFulfillment = (project: Project) => {
           });
 
           if (missingTotal > 0) {
-            statusVariant = "warning";
+            statusVariant = "ink";
             statusText = t("projects.program.unfulfilled", "Nieobsadzony");
           } else {
             statusVariant = "success";

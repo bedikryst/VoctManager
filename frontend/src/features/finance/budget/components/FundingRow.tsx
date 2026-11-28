@@ -82,7 +82,7 @@ export function FundingRow({
         {(funding.charged_count > 0 || isPositiveAmount(funding.charged)) && (
           <Caption
             as="span"
-            color={funding.over_charge_limit ? "gold" : "muted"}
+            color={funding.over_charge_limit ? "default" : "muted"}
             className="tabular-nums"
           >
             {t("finance.funding.charged_caption", "obciążono {{amount}}", {
@@ -93,7 +93,7 @@ export function FundingRow({
         {isPositiveAmount(funding.line_allocated) && (
           <Caption
             as="span"
-            color={funding.over_plan_allocation ? "gold" : "muted"}
+            color={funding.over_plan_allocation ? "default" : "muted"}
             className="tabular-nums"
           >
             {t("finance.funding.plan_caption", "w kosztorysie {{amount}}", {

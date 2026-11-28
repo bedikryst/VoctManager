@@ -104,7 +104,7 @@ const RepertoireRow = ({
         {entry.performances > 1 && (
           <Eyebrow
             as="span"
-            color="gold"
+            color="default"
             className="rounded border border-ethereal-gold/20 bg-ethereal-gold/10 px-1.5 py-0.5 tabular-nums"
           >
             {entry.performances}×

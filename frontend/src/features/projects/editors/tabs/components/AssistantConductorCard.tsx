@@ -74,7 +74,6 @@ import { Button } from "@/shared/ui/primitives/Button";
 import { Checkbox } from "@/shared/ui/primitives/Checkbox";
 import { Input } from "@/shared/ui/primitives/Input";
 import { Select, type SelectOption } from "@/shared/ui/primitives/Select";
-import { ACCENT_BADGE } from "@/shared/ui/primitives/accents";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { toZonedWallClock } from "@/shared/lib/time/timezone";
@@ -362,7 +361,7 @@ export const AssistantConductorCard = ({
                       <Text as="p" weight="medium" className="truncate">
                         {row.artist_name}
                       </Text>
-                      <Badge variant={ACCENT_BADGE.gold}>
+                      <Badge variant="neutral">
                         {t("projects.delegates.badge", "Asystent")}
                       </Badge>
                     </div>
@@ -387,13 +386,13 @@ export const AssistantConductorCard = ({
                       {/* A chip only for the exception: the full grant is the
                           ordinary case and says nothing about scope. */}
                       {missing.length > 0 && (
-                        <Caption color="gold">{limitedScopeCaption(missing)}</Caption>
+                        <Caption color="default">{limitedScopeCaption(missing)}</Caption>
                       )}
                       {row.can_mark_for_choir && (
-                        <Caption color="gold">{choirMarksCaption}</Caption>
+                        <Caption color="default">{choirMarksCaption}</Caption>
                       )}
                       {row.can_manage_led_rehearsals && (
-                        <Caption color="gold">{planningCaption}</Caption>
+                        <Caption color="default">{planningCaption}</Caption>
                       )}
                     </div>
                     {row.note && (
@@ -486,17 +485,17 @@ export const AssistantConductorCard = ({
                 {t("projects.delegates.form.scopes_toggle", "Zakres (zaawansowane)")}
               </Button>
               {!scopesOpen && draftWithheld.length > 0 && (
-                <Caption as="p" color="gold">
+                <Caption as="p" color="default">
                   {limitedScopeCaption(draftWithheld)}
                 </Caption>
               )}
               {!scopesOpen && draft.choirMarks && (
-                <Caption as="p" color="gold">
+                <Caption as="p" color="default">
                   {choirMarksCaption}
                 </Caption>
               )}
               {!scopesOpen && draft.planning && (
-                <Caption as="p" color="gold">
+                <Caption as="p" color="default">
                   {planningCaption}
                 </Caption>
               )}

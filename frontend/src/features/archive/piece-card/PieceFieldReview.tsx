@@ -83,7 +83,7 @@ export const usePieceFieldReview = ({ piece, field, label, autosave, objectId, d
         className={cn(
           "group/confirm relative flex size-11 shrink-0 items-center justify-center rounded-control text-ethereal-graphite transition-colors fine-pointer:size-9",
           "hover:bg-ethereal-ink/6 hover:text-ethereal-ink",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/50",
+          "focus-ring",
           "disabled:opacity-40 aria-disabled:cursor-default",
         )}
         data-review-confirm=""

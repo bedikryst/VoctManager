@@ -180,7 +180,7 @@ export const ComposerMergeDialog = ({
                       />
                       <span
                         aria-hidden="true"
-                        className="mt-1 flex size-4 shrink-0 items-center justify-center rounded-full border border-ethereal-incense/50 transition-colors after:size-2 after:rounded-full after:bg-ethereal-gold after:opacity-0 peer-checked:border-ethereal-gold peer-checked:after:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-ethereal-gold/50"
+                        className="mt-1 flex size-4 shrink-0 items-center justify-center rounded-full border border-ethereal-incense/50 transition-colors after:size-2 after:rounded-full after:bg-ethereal-gold after:opacity-0 peer-checked:border-ethereal-gold peer-checked:after:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-ethereal-ink"
                       />
                       <span className="flex min-w-0 flex-col gap-0.5">
                         <Text as="span" size="base" weight="medium" className="wrap-break-word leading-snug">

@@ -56,7 +56,7 @@ const VoiceRow = ({ section }: { section: PieceVoiceSectionDTO }): React.JSX.Ele
         {section.voice_line_display || section.voice_line}
       </span>
       {section.is_mine && (
-        <Eyebrow as="span" color="gold" className="shrink-0">
+        <Eyebrow as="span" color="default" className="shrink-0">
           {t("chorister_hub.section.mine", "Twój głos")}
         </Eyebrow>
       )}

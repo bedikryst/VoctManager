@@ -298,7 +298,7 @@ export const RehearsalPlanRow = ({
                     title={clearLabel}
                     className={cn(
                       "absolute inset-y-0 right-0 flex w-7 items-center justify-center rounded-r-control text-ethereal-graphite/45 transition-colors",
-                      "hover:text-ethereal-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+                      "hover:text-ethereal-crimson focus-ring",
                     )}
                   >
                     <X size={12} aria-hidden="true" />
@@ -325,7 +325,7 @@ export const RehearsalPlanRow = ({
                 className={cn(
                   "flex min-h-9 w-full items-center justify-center rounded-control transition-colors pointer-coarse:min-h-11",
                   CLOCK_SLOT_PADDING,
-                  "hover:bg-ethereal-gold/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+                  "hover:bg-ethereal-gold/10 focus-ring",
                 )}
               >
                 {derivedClock ? (

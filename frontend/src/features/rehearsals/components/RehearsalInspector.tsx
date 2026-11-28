@@ -39,7 +39,6 @@ import {
   Filter,
   LayoutGrid,
   List,
-  ListChecks,
   ListMusic,
   Radio,
   UserCheck,
@@ -50,10 +49,8 @@ import {
 import { cn } from "@/shared/lib/utils";
 import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
-import {
-  SegmentedTabs,
-  type SegmentedTabItem,
-} from "@/shared/ui/composites/SegmentedTabs";
+import { SegmentedTabs, type SegmentedTabItem } from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs, type SheetTabItem } from "@/shared/ui/composites/SheetTabs";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { InlineEditable } from "@/shared/ui/primitives/InlineEditable";
@@ -321,12 +318,11 @@ export const RehearsalInspector = ({
     },
   ];
 
-  const PANES: SegmentedTabItem<PaneId>[] = [
-    { id: "PLAN", label: t("rehearsals.inspector.pane_plan", "Plan"), Icon: ListMusic },
+  const PANES: SheetTabItem<PaneId>[] = [
+    { id: "PLAN", label: t("rehearsals.inspector.pane_plan", "Plan") },
     {
       id: "ATTENDANCE",
       label: t("rehearsals.inspector.pane_attendance", "Obecność"),
-      Icon: ListChecks,
     },
   ];
   const hasPlan = (rehearsal.plan?.length ?? 0) > 0;
@@ -429,7 +425,7 @@ export const RehearsalInspector = ({
       {/* The pitch pipe sits beside the switch while the plan is shown: it
           serves the music, and the pane it opens into is the plan's. */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3">
-        <SegmentedTabs
+        <SheetTabs
           items={PANES}
           value={pane}
           onChange={selectPane}
@@ -671,7 +667,7 @@ export const RehearsalInspector = ({
                     header riding the page's whole scroll would pay for it on
                     every frame. */}
                 <div className="sticky top-0 z-10 flex items-center justify-between border-b border-hairline bg-ethereal-alabaster/95 px-5 py-2.5">
-                  <Eyebrow color="gold">{t(voiceSectionLabelKey(group.key), group.key)}</Eyebrow>
+                  <Eyebrow color="default">{t(voiceSectionLabelKey(group.key), group.key)}</Eyebrow>
                   <Caption color="muted" className="tabular-nums">
                     {group.participations.length}
                   </Caption>

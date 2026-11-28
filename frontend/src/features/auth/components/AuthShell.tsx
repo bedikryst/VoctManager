@@ -1,7 +1,7 @@
 /**
  * @file AuthShell.tsx
  * @description Shared "threshold" chrome for the unauthenticated zone (login,
- * activation). Lays the ambient Nave-of-Light field, the back-to-home link and
+ * activation). Lays a shaft of light over the desk, the back-to-home link and
  * the language switcher, restores native cursors (`admin-mode`) and centres the
  * page's card composition. Both auth screens share this so they read as one
  * cohesive vestibule before the panel. PageTransition is applied by the router,
@@ -12,7 +12,6 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { EtherealBackground } from "@/shared/ui/kinematics/EtherealBackground";
 import { Eyebrow } from "@/shared/ui/primitives/typography";
 import { AuthLanguageSwitcher } from "@features/auth/components/AuthLanguageSwitcher";
 
@@ -33,9 +32,7 @@ export const AuthShell = ({
   }, []);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden selection:bg-ethereal-gold/30">
-      <EtherealBackground />
-
+    <div className="relative min-h-screen w-full overflow-hidden">
       {/* A soft shaft of light from above — "Nawa światła" made literal:
           brightest at the wordmark, fading down across the card, so the eye is
           drawn down the vertical axis instead of floating on a flat wash. */}

@@ -76,7 +76,7 @@ export const ProgramCastingRail = ({
                 onClick={() => onSelect(item.pieceId)}
                 aria-current={isSelected ? "true" : undefined}
                 className={cn(
-                  "relative flex w-full items-center gap-2.5 py-2.5 pl-5 pr-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40",
+                  "relative flex w-full items-center gap-2.5 py-2.5 pl-5 pr-4 text-left transition-colors focus-ring-inset",
                   isSelected
                     ? "bg-ethereal-gold/8"
                     : "hover:bg-ethereal-ink/3",
@@ -126,7 +126,7 @@ export const ProgramCastingRail = ({
                     as="span"
                     size="sm"
                     weight="medium"
-                    color="gold"
+                    color="default"
                     className="shrink-0 tabular-nums"
                   >
                     {t("projects.program.gaps_count", "{{count}} luk", {

@@ -2,8 +2,11 @@
  * @file Badge.tsx
  * @description THE chip. Every status, tag and count the panel prints inline
  * wears this one — one shape (`rounded-chip`), one type recipe, one set of
- * tones. A second chip component is how a product ends up with two corner
- * radii and two glows for the same sentence.
+ * tones: crimson for an alarm, amethyst for what awaits review, sage for done,
+ * ink for an exception that wants doing, graphite for a neutral fact, and the
+ * category accents. There is no gold tone: gold marks the primary action and
+ * the current tab. A second chip component is how a product ends up with two
+ * corner radii and two glows for the same sentence.
  * @module shared/ui/primitives/Badge
  */
 
@@ -30,8 +33,6 @@ const badgeVariants = cva(
       variant: {
         success:
           "bg-ethereal-sage/10 text-ethereal-sage border-ethereal-sage/30 shadow-sm",
-        warning:
-          "bg-ethereal-gold/10 text-ethereal-gold border-ethereal-gold/40 shadow-sm",
         danger:
           "bg-ethereal-crimson/10 text-ethereal-crimson border-ethereal-crimson/30 shadow-sm",
         amethyst:
@@ -40,10 +41,14 @@ const badgeVariants = cva(
         // taxonomy claims when it needs one more colour that is not an alarm.
         incense:
           "bg-ethereal-incense/12 text-ethereal-incense border-ethereal-incense/35 shadow-sm",
+        // The tenors' accent and the crew's sound specialty.
+        lapis:
+          "bg-ethereal-lapis/10 text-ethereal-lapis border-ethereal-lapis/30 shadow-sm",
         neutral:
           "bg-ethereal-ink/4 text-ethereal-graphite border-hairline-strong",
-        brand:
-          "bg-ethereal-ink/5 text-ethereal-ink border-ethereal-incense/30 backdrop-blur-sm",
+        // An exception that wants doing: unfinished work, a warning, a
+        // shortfall. Ink, because it asks for attention without being an alarm.
+        ink: "bg-ethereal-ink/5 text-ethereal-ink border-ethereal-ink/20",
         outline:
           "bg-transparent text-ethereal-graphite border-ethereal-incense/30",
         // The frosted chip. Every part of it says "one step brighter than the

@@ -70,7 +70,7 @@ const StatusTile = ({
     type="button"
     onClick={onClick}
     aria-label={ariaLabel}
-    className="group flex flex-col gap-3 rounded-nested border border-hairline bg-ethereal-marble p-4 text-left shadow-glass-solid transition-[border-color,box-shadow] duration-300 hover:border-ethereal-gold/45 hover:shadow-glass-ethereal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+    className="group flex flex-col gap-3 rounded-nested border border-hairline bg-ethereal-marble p-4 text-left shadow-glass-solid transition-[border-color,box-shadow] duration-300 hover:border-ethereal-gold/45 hover:shadow-glass-ethereal-hover focus-ring"
   >
     <div className="flex items-center justify-between">
       <Eyebrow size="overline-sm" color="muted" className="truncate">
@@ -155,7 +155,7 @@ export const ProjectStatusStrip = ({
       (item) => item.statusVariant === "success",
     ).length;
     const gaps = enrichedProgram.filter(
-      (item) => item.statusVariant === "warning",
+      (item) => item.statusVariant === "ink",
     ).length;
     return { cast, gaps, withReqs: cast + gaps };
   }, [enrichedProgram]);

@@ -302,7 +302,7 @@ export function ExpenseSheet({
         </label>
       )}
       {receiptOverInvoiceLimit && (
-        <Caption color="gold">
+        <Caption color="default">
           {t(
             "finance.expenses.sheet.receipt_over_limit",
             "Powyżej 450 zł paragon z NIP nie zastępuje faktury. Poproś sprzedawcę o fakturę na fundację.",

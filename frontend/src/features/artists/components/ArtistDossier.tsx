@@ -42,10 +42,6 @@ import { isPositiveAmount, toGrosze } from "@/features/finance/lib/money";
 import type { DecimalString } from "@/features/finance/types/finance.dto";
 import { PROJECT_STATUS } from "@/features/projects/constants/projectDomain";
 import { getProjectStatusPresentation } from "@/features/projects/lib/projectPresentation";
-import {
-  RATE_TONE_ACCENT,
-  attendanceRateTone,
-} from "@/features/rehearsals/constants/attendanceMeta";
 import { useArtistDossier } from "../api/artist.queries";
 import {
   canReceiveMessages,
@@ -167,12 +163,10 @@ const RateFigure = ({
   label,
   rate,
   counts,
-  accent,
 }: {
   label: string;
   rate: number | null;
   counts: string;
-  accent: "default" | "gold";
 }) => {
   const percent = toPercent(rate);
   return (
@@ -181,7 +175,6 @@ const RateFigure = ({
         label={label}
         value={percent ?? "—"}
         unit={percent === null ? undefined : "%"}
-        accentColor={accent}
       />
       <Text as="p" size="sm" color="muted">
         {counts}
@@ -198,9 +191,6 @@ const RatesSection = ({ stats }: { stats: ArtistDossierStats }) => {
   const hasAcceptance = stats.acceptance_rate !== null;
   const hasAttendance = stats.attendance_rate !== null;
   if (!hasAcceptance && !hasAttendance && stats.top_voice_lines.length === 0) return null;
-  // Only the attendance rate has a shortfall line, `LOW_ATTENDANCE_RATE`. An
-  // invitation declined is a member's choice, and no scale for it exists.
-  const attendanceAccent = RATE_TONE_ACCENT[attendanceRateTone(toPercent(stats.attendance_rate))];
   return (
     <div className="space-y-4">
       {(hasAcceptance || hasAttendance) && (
@@ -209,7 +199,6 @@ const RatesSection = ({ stats }: { stats: ArtistDossierStats }) => {
             <RateFigure
               label={t("artists.dossier.acceptance", "Akceptacja zaproszeń")}
               rate={stats.acceptance_rate}
-              accent="default"
               counts={[
                 t("artists.dossier.confirmed_count", { count: stats.projects_confirmed }),
                 t("artists.dossier.declined_count", { count: stats.invitations_declined }),
@@ -220,7 +209,6 @@ const RatesSection = ({ stats }: { stats: ArtistDossierStats }) => {
             <RateFigure
               label={t("artists.dossier.attendance", "Frekwencja na próbach")}
               rate={stats.attendance_rate}
-              accent={attendanceAccent}
               counts={[
                 t("artists.dossier.present_count", {
                   count: stats.attendance_present + stats.attendance_late,
@@ -523,7 +511,6 @@ export const ArtistDossier = ({
             name={fullName}
             size="md"
             shape="rounded"
-            tone="neutral"
             className="border border-ethereal-marble bg-ethereal-alabaster shadow-glass-solid"
           />
         )

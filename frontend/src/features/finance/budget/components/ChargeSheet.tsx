@@ -235,7 +235,7 @@ function ChargePreview({
         })}
       </Text>
       {hasLimit && (
-        <Caption color={passesLimit ? "gold" : "muted"} className="tabular-nums">
+        <Caption color={passesLimit ? "default" : "muted"} className="tabular-nums">
           {passesLimit
             ? t(
                 "finance.charge.passes_limit",

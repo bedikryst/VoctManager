@@ -174,7 +174,7 @@ export const RehearsalPlanTimeline = ({
                   ? "-left-2.25 top-1.5 size-4"
                   : "-left-1.75 top-1.5 size-3",
               isTickable &&
-                "transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ethereal-gold/40",
+                "transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ethereal-ink",
               isDone
                 ? "border-ethereal-sage bg-ethereal-sage text-ethereal-alabaster"
                 : isBreak
@@ -195,7 +195,7 @@ export const RehearsalPlanTimeline = ({
             {href ? (
               <Link
                 to={href}
-                className="rounded-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 hover:text-ethereal-gold"
+                className="rounded-chip focus-ring hover:text-ethereal-gold"
               >
                 {title}
               </Link>
@@ -240,7 +240,7 @@ export const RehearsalPlanTimeline = ({
                     isStand ? "pb-5" : "pb-3",
                   )}
                 >
-                  <Eyebrow color="gold">
+                  <Eyebrow color="default">
                     {t("rehearsals.plan.reserve.title", "Jeśli starczy czasu")}
                   </Eyebrow>
                 </div>

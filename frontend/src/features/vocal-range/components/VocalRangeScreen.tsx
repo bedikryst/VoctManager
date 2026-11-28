@@ -627,7 +627,7 @@ const VocalRangeStage = ({
             className="flex flex-col items-start lg:col-span-2 lg:col-start-1"
           >
             <motion.div variants={riseIn}>
-              <Eyebrow color="gold" as="p">
+              <Eyebrow color="default" as="p">
                 {t("vocal_range.eyebrow", "Skala głosu")}
               </Eyebrow>
             </motion.div>
@@ -658,7 +658,7 @@ const VocalRangeStage = ({
                 variants={riseIn}
                 className="mt-5 flex flex-col items-start gap-2"
               >
-                <Eyebrow color="gold" as="p">
+                <Eyebrow color="default" as="p">
                   {t(
                     "vocal_range.trial.notice",
                     "Tryb próbny: nic nie zostanie zapisane",

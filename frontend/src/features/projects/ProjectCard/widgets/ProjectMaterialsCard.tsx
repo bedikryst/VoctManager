@@ -121,7 +121,7 @@ const MaterialRow = ({
       onClick={onClick}
       className={cn(
         rowClass,
-        "rounded-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+        "rounded-chip focus-ring",
       )}
     >
       {content}

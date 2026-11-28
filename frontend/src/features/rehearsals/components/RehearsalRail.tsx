@@ -21,7 +21,6 @@ import { Link } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import {
-  Archive,
   CalendarClock,
   CalendarPlus,
   ChevronDown,
@@ -32,10 +31,7 @@ import {
 
 import { cn } from "@/shared/lib/utils";
 import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import {
-  SegmentedTabs,
-  type SegmentedTabItem,
-} from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs, type SheetTabItem } from "@/shared/ui/composites/SheetTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
@@ -134,7 +130,7 @@ const PLAN_STATE_BADGE: Record<PlanState, { variant: BadgeVariant; key: string; 
   none: { variant: "outline", key: "rehearsals.rail.plan.none", fallback: "bez planu" },
   draft: { variant: "neutral", key: "rehearsals.rail.plan.draft", fallback: "szkic" },
   sent: { variant: "success", key: "rehearsals.rail.plan.sent", fallback: "wysłany" },
-  changed: { variant: "warning", key: "rehearsals.rail.plan.changed", fallback: "zmieniony" },
+  changed: { variant: "ink", key: "rehearsals.rail.plan.changed", fallback: "zmieniony" },
 };
 
 const RehearsalRow = ({
@@ -182,7 +178,7 @@ const RehearsalRow = ({
       aria-expanded={expanded}
       onClick={() => onSelect(String(rehearsal.id))}
       className={cn(
-        "flex w-full items-center gap-3 rounded-nested border px-3 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 active:scale-[0.99]",
+        "flex w-full items-center gap-3 rounded-nested border px-3 py-2.5 text-left transition-all focus-ring active:scale-[0.99]",
         isActive
           ? "border-ethereal-gold/45 bg-ethereal-gold/6 ring-1 ring-ethereal-gold/25"
           : "border-hairline-strong bg-ethereal-alabaster hover:border-ethereal-gold/30",
@@ -217,7 +213,7 @@ const RehearsalRow = ({
             {clockFace(rehearsal)}
           </Text>
           {live && (
-            <Badge variant="warning" pulse>
+            <Badge variant="ink" pulse>
               {t("rehearsals.rail.live", "Teraz")}
             </Badge>
           )}
@@ -268,9 +264,9 @@ export const RehearsalRail = ({
   const [isListOpen, setIsListOpen] = useState(false);
   const toggleList = (): void => setIsListOpen((open) => !open);
 
-  const TABS: SegmentedTabItem<ProjectTabType>[] = [
+  const TABS: SheetTabItem<ProjectTabType>[] = [
     { id: "ACTIVE", label: t("rehearsals.tabs.active", "Aktywne") },
-    { id: "ARCHIVE", label: t("rehearsals.tabs.archive", "Archiwum"), Icon: Archive },
+    { id: "ARCHIVE", label: t("rehearsals.tabs.archive", "Archiwum") },
   ];
 
   const activeIndex = projectRehearsals.findIndex(
@@ -364,12 +360,11 @@ export const RehearsalRail = ({
         toolbar={
           // Full-bleed rule: the list scrolls under this block, so it needs a lip.
           <div className="-mx-5 space-y-3 border-b border-hairline px-5 pb-4">
-            <SegmentedTabs
+            <SheetTabs
               items={TABS}
               value={projectTab}
               onChange={onProjectTab}
               ariaLabel={t("rehearsals.dashboard.project_context", "Kontekst Projektu")}
-              wrap
             />
 
             {displayProjects.length > 0 ? (

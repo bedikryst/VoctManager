@@ -55,7 +55,7 @@ export const ThreadList: React.FC<ThreadListProps> = ({
             onClick={() => onSelect(thread.id)}
             whileTap={{ scale: 0.99 }}
             className={cn(
-              "flex w-full items-center gap-3 rounded-nested border px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+              "flex w-full items-center gap-3 rounded-nested border px-3 py-2.5 text-left transition-colors outline-none focus-ring",
               isActive
                 ? "border-ethereal-gold/40 bg-ethereal-gold/10"
                 : "border-hairline-strong bg-ethereal-alabaster/40 hover:bg-ethereal-alabaster/70",
@@ -65,7 +65,6 @@ export const ThreadList: React.FC<ThreadListProps> = ({
               size="sm"
               src={counterpart?.avatar_url}
               name={counterpartName}
-              tone={counterpart ? "gold" : "neutral"}
             />
 
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">

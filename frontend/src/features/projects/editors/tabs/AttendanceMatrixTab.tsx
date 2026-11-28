@@ -98,7 +98,7 @@ const RateFigure = ({
       <Metric
         as="span"
         size="base"
-        color={tally.rate < LOW_ATTENDANCE_RATE ? "gold" : "default"}
+        color={tally.rate < LOW_ATTENDANCE_RATE ? "default" : "graphite"}
       >
         {tally.rate}
       </Metric>
@@ -203,7 +203,7 @@ export const AttendanceMatrixTab = ({
           <Metric
             as="span"
             size="md"
-            color={overall.rate < LOW_ATTENDANCE_RATE ? "gold" : "default"}
+            color={overall.rate < LOW_ATTENDANCE_RATE ? "default" : "graphite"}
           >
             {overall.rate}
           </Metric>
@@ -335,7 +335,7 @@ export const AttendanceMatrixTab = ({
                   className="sticky left-0 z-10 border-y border-hairline bg-ethereal-parchment px-4 py-1.5 text-left font-normal"
                 >
                   <span className="flex items-baseline gap-2">
-                    <Eyebrow size="overline-sm" color="gold">
+                    <Eyebrow size="overline-sm" color="default">
                       {t(voiceSectionLabelKey(section.key), section.key)}
                     </Eyebrow>
                     <Caption color="muted">{section.singers.length}</Caption>

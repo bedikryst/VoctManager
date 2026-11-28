@@ -6,8 +6,7 @@
  * the list rather than as one more row in it.
  * The date is words in the body face, never an overline: the fixed stops under
  * it (the call, the concert) already speak in overlines, and a heading in their
- * voice cannot be told from a row. Concert day is gold, as the one day the
- * whole plan points at.
+ * voice cannot be told from a row.
  * Callers render it inside a spine list whose rows sit `pl-5` from the line.
  * @module features/projects/components/PlanDayHeading
  */
@@ -18,12 +17,10 @@ import { Text } from "@/shared/ui/primitives/typography";
 
 interface PlanDayHeadingProps {
   readonly label: string;
-  readonly isEventDay: boolean;
 }
 
 export const PlanDayHeading = ({
   label,
-  isEventDay,
 }: PlanDayHeadingProps): React.JSX.Element => (
   <div className="relative flex items-center gap-3">
     <span
@@ -35,7 +32,7 @@ export const PlanDayHeading = ({
     <Text
       as="h3"
       weight="semibold"
-      color={isEventDay ? "gold" : "default"}
+      color="default"
       className="first-letter:uppercase"
     >
       {label}

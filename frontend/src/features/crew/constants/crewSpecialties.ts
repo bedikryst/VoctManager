@@ -49,7 +49,7 @@ const CREW_SPECIALTY_DEFINITIONS: CrewSpecialtyDefinition[] = [
     descriptionKey: "dashboard.layout.specialty_descriptions.SOUND",
     defaultDescription: "Realizacja dźwięku, miks i nagłośnienie sceniczne.",
     icon: AudioWaveform,
-    accent: "gold",
+    accent: "lapis",
   },
   {
     value: "LIGHT",

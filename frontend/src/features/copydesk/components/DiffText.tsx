@@ -81,7 +81,7 @@ export const DiffText = ({
           </Text>
         </div>
         <div>
-          <Eyebrow size="overline-sm" color="gold">
+          <Eyebrow size="overline-sm" color="default">
             {t("copy_desk.queue.proposed", "Propozycja")}
           </Eyebrow>
           <Text lang={lang} className={BLOCK}>

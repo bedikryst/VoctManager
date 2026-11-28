@@ -24,7 +24,7 @@ import type { ChannelMessageDTO } from "../types/messages.dto";
 
 /** The stream's pin-toggle geometry: 36px under a thumb, 28px on a pointer. */
 const UNPIN_BUTTON_CLASS =
-  "flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ethereal-graphite/40 transition-colors hover:text-ethereal-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 disabled:opacity-40 fine-pointer:h-7 fine-pointer:w-7";
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ethereal-graphite/40 transition-colors hover:text-ethereal-gold focus-ring disabled:opacity-40 fine-pointer:h-7 fine-pointer:w-7";
 
 interface PinnedAnnouncementsProps {
   /** Oldest first, as the channel serves them. */
@@ -61,7 +61,7 @@ export const PinnedAnnouncements: React.FC<PinnedAnnouncementsProps> = ({
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls={isOpen ? listId : undefined}
-        className="block w-full px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40 sm:px-5 sm:py-3"
+        className="block w-full px-3 py-2.5 text-left focus-ring-inset sm:px-5 sm:py-3"
       >
         <span className="flex items-center gap-1.5">
           <Pin size={12} className="text-ethereal-gold" aria-hidden="true" />

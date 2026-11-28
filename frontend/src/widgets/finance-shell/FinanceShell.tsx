@@ -39,7 +39,6 @@ import { useBottomBarHeight } from "@/shared/lib/dom/useBottomBarSlot";
 import { rememberWorkspace } from "@/shared/lib/navigation/lastWorkspace";
 import { Avatar } from "@/shared/ui/composites/Avatar";
 import { RouteTabs, type RouteTabItem } from "@/shared/ui/composites/RouteTabs";
-import { EtherealBackground } from "@/shared/ui/kinematics/EtherealBackground";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Eyebrow, Heading, Text } from "@/shared/ui/primitives/typography";
@@ -130,13 +129,11 @@ export const FinanceShell = (): React.JSX.Element => {
 
   return (
     <div className="relative flex min-h-screen w-full flex-col bg-transparent font-sans text-ethereal-ink antialiased lg:flex-row">
-      <EtherealBackground />
 
       {/* Below `lg`: the way back and the sections, pinned to the top.
-          Translucent rather than solid, like the copy desk's rail, so the
-          ambient wash passes through instead of printing a lid across the
-          page. No blur: a 92 % fill leaves it nothing to show. */}
-      <header className="sticky top-0 z-20 flex shrink-0 flex-col gap-2.5 border-b border-hairline bg-ethereal-canvas/92 px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.625rem)] sm:px-6 lg:hidden">
+          The desk itself, opaque, so the text scrolling under it never
+          shows through. */}
+      <header className="sticky top-0 z-20 flex shrink-0 flex-col gap-2.5 border-b border-hairline bg-score-desk px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.625rem)] sm:px-6 lg:hidden">
         <div className="flex items-center justify-between gap-3">
           {backToVoct}
           <Eyebrow as="h1" color="muted">
@@ -149,7 +146,7 @@ export const FinanceShell = (): React.JSX.Element => {
       {/* From `lg`: the workspace's own column, sticky for the length of the
           page, with the account at its foot — the only door to settings and
           logout a takeover leaves. */}
-      <aside className="sticky top-0 z-20 hidden h-dvh w-72 shrink-0 flex-col gap-8 border-r border-hairline bg-ethereal-canvas/92 px-5 pb-6 pt-6 lg:flex">
+      <aside className="sticky top-0 z-20 hidden h-dvh w-72 shrink-0 flex-col gap-8 border-r border-hairline bg-score-desk px-5 pb-6 pt-6 lg:flex">
         <div className="self-start">{backToVoct}</div>
         <div className="flex flex-col gap-1 px-1">
           <Eyebrow color="muted">{t("finance.portfolio.role", "Fundacja")}</Eyebrow>
@@ -157,12 +154,12 @@ export const FinanceShell = (): React.JSX.Element => {
             {t("finance.portfolio.title", "Finanse")}
           </Heading>
         </div>
-        <RouteTabs items={sections} ariaLabel={navAria} orientation="vertical" />
+        <RouteTabs variant="places" items={sections} ariaLabel={navAria} />
         <div className="mt-auto flex items-center gap-2 border-t border-hairline pt-4">
           <Link
             to="/panel/settings"
             aria-label={t("dashboard.layout.actions.settings")}
-            className="flex min-w-0 flex-1 items-center gap-3 rounded-control p-1.5 transition-colors hover:bg-ethereal-ink/4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-control p-1.5 transition-colors hover:bg-ethereal-ink/4 focus-ring"
           >
             <Avatar
               src={user?.profile?.avatar_thumb_url ?? null}

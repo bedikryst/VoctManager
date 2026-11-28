@@ -312,7 +312,7 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
             label: t("finance.portfolio.remaining", "Zostało"),
             value: formatDifference(figures.remaining) ?? "0",
             unit: currency,
-            tone: figures.over_awarded ? ("gold" as const) : ("default" as const),
+            tone: figures.over_awarded ? ("default" as const) : ("graphite" as const),
           },
         ]
       : []),
@@ -420,7 +420,7 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
                     <li key={project.funding_id}>
                       <Link
                         to={`/panel/projects/${project.project_id}/budget/funding?focus=${project.funding_id}`}
-                        className="flex flex-col gap-0.5 px-5 py-3 transition-colors hover:bg-ethereal-ink/3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40"
+                        className="flex flex-col gap-0.5 px-5 py-3 transition-colors hover:bg-ethereal-ink/3 focus-ring-inset"
                       >
                         <Heading as="span" size="lg" weight="medium" className="truncate">
                           {project.project_title}

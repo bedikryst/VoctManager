@@ -196,7 +196,7 @@ function PlanWorkspace({ projectId }: PlanWorkspaceProps): React.JSX.Element {
             label: t("finance.plan.unplanned", "Poza kosztorysem"),
             value: formatAmount(summary.unplanned) ?? "0",
             unit: currency,
-            tone: "gold" as const,
+            tone: "default" as const,
           },
         ]
       : []),

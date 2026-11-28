@@ -35,14 +35,14 @@ const toneClassMap: Record<StateTone, string> = {
   default:
     "border-ethereal-incense/15 bg-ethereal-alabaster/70 text-ethereal-graphite/60",
   warning:
-    "border-ethereal-gold/25 bg-ethereal-gold/10 text-ethereal-gold",
+    "border-ethereal-ink/15 bg-ethereal-ink/5 text-ethereal-ink",
   danger:
     "border-ethereal-crimson/20 bg-ethereal-crimson/10 text-ethereal-crimson",
 };
 
 const inlineToneClassMap: Record<StateTone, string> = {
   default: "text-ethereal-incense/40",
-  warning: "text-ethereal-gold/60",
+  warning: "text-ethereal-ink/60",
   danger: "text-ethereal-crimson/60",
 };
 

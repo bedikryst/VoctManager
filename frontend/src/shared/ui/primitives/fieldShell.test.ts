@@ -150,7 +150,7 @@ const DECIDED = {
   /** The shell answers a hover on every variant, `solid` included. */
   solidHoverGained: {
     removed: [],
-    added: ["hover:border-ethereal-gold/40"],
+    added: ["hover:border-ethereal-ink/25"],
   } as Delta,
   /** An error no longer repaints the value; on ink that was ink-on-ink. */
   darkErrorKeepsItsText: {
@@ -214,6 +214,79 @@ const DECIDED = {
   } as Delta,
 } as const;
 
+type ShellVariant = "glass" | "solid" | "dark" | "ghost";
+
+/**
+ * 2026-11-28 (the desk): gold marks only the primary action and the current
+ * tab. A field's rim is the hairline, a hover darkens it toward ink, and focus
+ * is the panel's one ink ring (`focus-ring`; the island's own ink on `dark`).
+ * An errored field keeps its crimson rim under the pointer as well.
+ */
+const DESK_INK: Record<ShellVariant, Delta> = {
+  glass: {
+    removed: [
+      "border-ethereal-gold/35",
+      "focus:border-ethereal-gold/70",
+      "focus:ring-ethereal-gold/20",
+      "hover:border-ethereal-gold/55",
+    ],
+    added: ["border-hairline-strong", "hover:border-ethereal-ink/25"],
+  },
+  solid: {
+    removed: ["focus:border-ethereal-gold/50", "focus:ring-ethereal-gold/20"],
+    added: [],
+  },
+  dark: {
+    removed: [
+      "border-ethereal-gold/20",
+      "focus:border-ethereal-gold/60",
+      "focus:ring-ethereal-gold/20",
+      "hover:border-ethereal-gold/40",
+    ],
+    added: ["border-line-on-inverse", "hover:border-ink-on-inverse/30"],
+  },
+  ghost: {
+    removed: ["focus:border-ethereal-gold/40", "focus:ring-ethereal-gold/20"],
+    added: [],
+  },
+};
+
+const DESK_INK_ERROR: Record<ShellVariant, Delta> = {
+  glass: {
+    removed: [
+      "focus:border-ethereal-crimson",
+      "focus:ring-ethereal-crimson/20",
+      "hover:border-ethereal-gold/55",
+    ],
+    added: ["hover:border-ethereal-crimson"],
+  },
+  solid: {
+    removed: ["focus:border-ethereal-crimson", "focus:ring-ethereal-crimson/20"],
+    added: ["hover:border-ethereal-crimson"],
+  },
+  dark: {
+    removed: [
+      "focus:border-ethereal-crimson",
+      "focus:ring-ethereal-crimson/20",
+      "hover:border-ethereal-gold/40",
+    ],
+    added: ["hover:border-ethereal-crimson"],
+  },
+  ghost: {
+    removed: ["focus:border-ethereal-crimson", "focus:ring-ethereal-crimson/20"],
+    added: ["hover:border-ethereal-crimson"],
+  },
+};
+
+const deskInk = (variant: ShellVariant, hasError: boolean): Delta =>
+  merge(
+    {
+      removed: ["focus:outline-none", "focus:ring-2"],
+      added: [variant === "dark" ? "focus-ring-inverse" : "focus-ring"],
+    },
+    hasError ? DESK_INK_ERROR[variant] : DESK_INK[variant],
+  );
+
 /* ------------------------------------------------------------------ *
  * Tests
  * ------------------------------------------------------------------ */
@@ -226,6 +299,7 @@ describe("Input — surface after folding onto fieldShell", () => {
         merge(
           DECIDED.touchTextScale,
           DECIDED.inputEllipsis,
+          deskInk(variant, false),
           variant === "glass" ? DECIDED.blurDropped : NO_CHANGE,
           variant === "glass" ? DECIDED.glassInsetThemed : NO_CHANGE,
           ...(variant === "dark"
@@ -246,6 +320,7 @@ describe("Input — surface after folding onto fieldShell", () => {
       merge(
         DECIDED.touchTextScale,
         DECIDED.inputEllipsis,
+        deskInk("glass", false),
         DECIDED.blurDropped,
         DECIDED.glassInsetThemed,
       ),
@@ -257,12 +332,13 @@ describe("Input — surface after folding onto fieldShell", () => {
       merge(
         DECIDED.touchTextScale,
         DECIDED.inputEllipsis,
+        deskInk("glass", true),
         DECIDED.blurDropped,
         DECIDED.glassInsetThemed,
       ),
     );
     expect(delta(legacyInput("ghost", true), inputFieldClasses({ variant: "ghost", hasError: true }))).toEqual(
-      merge(DECIDED.touchTextScale, DECIDED.inputEllipsis),
+      merge(DECIDED.touchTextScale, DECIDED.inputEllipsis, deskInk("ghost", true)),
     );
   });
 
@@ -275,6 +351,7 @@ describe("Input — surface after folding onto fieldShell", () => {
       merge(
         DECIDED.touchTextScale,
         DECIDED.inputEllipsis,
+        deskInk("dark", true),
         DECIDED.darkErrorKeepsItsText,
         DECIDED.darkIslandFocusFill,
       ),
@@ -291,7 +368,7 @@ describe("Textarea — surface after folding onto fieldShell", () => {
           ? DECIDED.solidHoverGained
           : NO_CHANGE;
     expect(delta(legacyTextarea(variant, false), textareaFieldClasses({ variant }))).toEqual(
-      merge(DECIDED.touchTextScale, expected),
+      merge(DECIDED.touchTextScale, deskInk(variant, false), expected),
     );
   });
 
@@ -303,7 +380,12 @@ describe("Textarea — surface after folding onto fieldShell", () => {
     expect(
       delta(legacyTextarea("glass", true), textareaFieldClasses({ hasError: true })),
     ).toEqual(
-      merge(DECIDED.touchTextScale, DECIDED.blurDropped, DECIDED.glassInsetThemed),
+      merge(
+        DECIDED.touchTextScale,
+        deskInk("glass", true),
+        DECIDED.blurDropped,
+        DECIDED.glassInsetThemed,
+      ),
     );
   });
 });
@@ -317,7 +399,7 @@ describe("fieldShell — what the other three controls inherit", () => {
 
   it("gives the glass field a focus fill, as Input always had", () => {
     expect(delta(legacyShell("glass", false), cn(fieldShellVariants({})))).toEqual(
-      merge(DECIDED.touchTextScale, DECIDED.glassInsetThemed, {
+      merge(DECIDED.touchTextScale, DECIDED.glassInsetThemed, deskInk("glass", false), {
         removed: [],
         added: [...DECIDED.focusFillGained.added, INERT],
       }),
@@ -328,7 +410,7 @@ describe("fieldShell — what the other three controls inherit", () => {
     expect(
       delta(legacyShell("ghost", false), cn(fieldShellVariants({ variant: "ghost" }))),
     ).toEqual(
-      merge(DECIDED.touchTextScale, {
+      merge(DECIDED.touchTextScale, deskInk("ghost", false), {
         removed: ["focus:bg-ethereal-marble", "hover:bg-ethereal-incense/10"],
         added: [INERT, "focus:bg-ethereal-marble/80", "hover:bg-ethereal-parchment/40"],
       }),
@@ -339,7 +421,7 @@ describe("fieldShell — what the other three controls inherit", () => {
     expect(
       delta(legacyShell("glass", true), cn(fieldShellVariants({ hasError: true }))),
     ).toEqual(
-      merge(DECIDED.touchTextScale, DECIDED.glassInsetThemed, {
+      merge(DECIDED.touchTextScale, DECIDED.glassInsetThemed, deskInk("glass", true), {
         removed: ["text-ethereal-crimson"],
         added: ["focus:bg-ethereal-marble", INERT_ERROR, "text-ethereal-ink"],
       }),
@@ -352,6 +434,7 @@ describe("fieldShell — what the other three controls inherit", () => {
     ).toEqual(
       merge(
         DECIDED.touchTextScale,
+        deskInk("dark", false),
         DECIDED.darkIslandFill,
         DECIDED.darkIslandFocusFill,
         DECIDED.darkIslandInk,

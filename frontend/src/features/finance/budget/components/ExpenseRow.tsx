@@ -22,7 +22,7 @@ import {
 import { formatLedgerAmount } from "../../lib/money";
 import type { ExpenseRowDTO, PlanLineDTO } from "../../types/finance.dto";
 
-type CaptionTone = "muted" | "gold" | "sage";
+type CaptionTone = "muted" | "default" | "sage";
 
 interface Fact {
   readonly key: string;
@@ -71,7 +71,7 @@ export function ExpenseRow({
     facts.push({
       key: "line",
       text: t("finance.row.outside_plan", "poza kosztorysem"),
-      tone: "gold",
+      tone: "default",
     });
   }
   if (expense.paid_on) {
@@ -88,7 +88,7 @@ export function ExpenseRow({
       text: t("finance.expenses.due_on", "termin {{date}}", {
         date: formatFinanceDate(expense.due_on, language),
       }),
-      tone: expense.due_on < todayIsoDate() ? "gold" : "muted",
+      tone: expense.due_on < todayIsoDate() ? "default" : "muted",
     });
   }
 

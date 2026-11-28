@@ -37,15 +37,15 @@ const DARK_QUERY = "(prefers-color-scheme: dark)";
 const THEME_COLOR_META_ID = "voct-theme-color";
 
 /**
- * The browser-chrome colour per theme. These mirror `--color-ethereal-canvas`
- * in `panel.css` and must be changed with it: the meta paints the strip above
- * the app on installed iOS and the Android system bars, so a value that drifts
- * from the ground shows as a seam along the top edge of the screen. The light
- * one used to be `#f6f5f2` against a `#EBE5D9` canvas — exactly that seam.
+ * The browser-chrome colour per theme. These mirror `--color-score-desk` in
+ * `panel.css`, the panel's ground, and must be changed with it: the meta paints
+ * the strip above the app on installed iOS and the Android system bars, so a
+ * value that drifts from the ground shows as a seam along the top edge of the
+ * screen.
  */
 const THEME_COLOR: Record<ResolvedTheme, string> = {
-  light: "#EBE5D9",
-  dark: "#14120F",
+  light: "#E3DDD1",
+  dark: "#1A1714",
 };
 
 const isPreference = (value: string | null): value is ThemePreference =>

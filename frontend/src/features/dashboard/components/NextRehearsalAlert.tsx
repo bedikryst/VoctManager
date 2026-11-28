@@ -75,7 +75,7 @@ function RehearsalAbsencesButton({
             "Pokaż, kto nie przyjdzie na próbę: {{count}}",
             { count },
           )}
-          className="pointer-events-auto relative z-30 mr-auto rounded-chip outline-none transition-transform active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+          className="pointer-events-auto relative z-30 mr-auto rounded-chip outline-none transition-transform active:scale-[0.97] focus-ring"
         >
           <Badge
             variant="danger"
@@ -130,7 +130,7 @@ export function NextRehearsalAlert({
       >
         <Link
           to={`/panel/rehearsals?rehearsal=${rehearsalId}`}
-          className="absolute inset-0 z-10 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/50"
+          className="absolute inset-0 z-10 rounded-[inherit] outline-none focus-ring-inset"
           aria-label={t(
             "dashboard.admin.aria_open_rehearsal",
             "Open details for the upcoming rehearsal",
@@ -144,7 +144,7 @@ export function NextRehearsalAlert({
             {/* Header: Stacked on mobile, row on tablet+ */}
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
               <Badge
-                variant={isToday ? "warning" : "neutral"}
+                variant={isToday ? "ink" : "neutral"}
                 pulse={isToday}
               >
                 {isToday

@@ -85,14 +85,14 @@ export const AttendanceSessionHeader = ({
         <Eyebrow
           as="span"
           size="overline-sm"
-          color={session.isLive ? "gold" : "muted"}
+          color={session.isLive ? "default" : "muted"}
         >
           {weekday}
         </Eyebrow>
         <Metric
           as="span"
           size="lg"
-          color={session.isLive ? "gold" : session.isPast ? "default" : "muted"}
+          color={session.isLive ? "default" : session.isPast ? "default" : "muted"}
           className="leading-none"
         >
           {dayNumber}
@@ -100,7 +100,7 @@ export const AttendanceSessionHeader = ({
         <Eyebrow
           as="span"
           size="overline-sm"
-          color={session.isLive ? "gold" : "muted"}
+          color={session.isLive ? "default" : "muted"}
         >
           {monthLabel}
         </Eyebrow>
@@ -117,7 +117,7 @@ export const AttendanceSessionHeader = ({
             onClick={() => onMarkPresent(session.rehearsalId)}
             title={fillLabel}
             aria-label={fillLabel}
-            className="mt-1 flex h-7 w-7 items-center justify-center rounded-chip text-ethereal-graphite/45 transition-colors hover:bg-ethereal-sage/12 hover:text-ethereal-sage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/45"
+            className="mt-1 flex h-7 w-7 items-center justify-center rounded-chip text-ethereal-graphite/45 transition-colors hover:bg-ethereal-sage/12 hover:text-ethereal-sage focus-ring"
           >
             <CheckCheck size={14} aria-hidden="true" />
           </button>

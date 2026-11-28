@@ -158,7 +158,7 @@ export const ConcertDayPlan = ({
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
           <Eyebrow
             as="span"
-            color="gold"
+            color="default"
             className="inline-block rounded border border-ethereal-gold/40 bg-ethereal-gold/15 px-2 py-0.5"
           >
             {entry.kind === "point" ? entry.item.time : entry.time}

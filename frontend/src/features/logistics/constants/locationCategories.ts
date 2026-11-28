@@ -66,7 +66,7 @@ const LOCATION_CATEGORY_DEFINITIONS: LocationCategoryDefinition[] = [
     descriptionKey: "logistics.category_descriptions.concert_hall",
     defaultDescription: "Filharmonie, opery i sceny koncertowe.",
     icon: Music,
-    accent: "gold",
+    accent: "ink",
   },
   {
     value: "CHURCH",

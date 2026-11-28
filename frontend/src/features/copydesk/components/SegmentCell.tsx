@@ -143,7 +143,7 @@ export const SegmentCell = ({
       {withMark && (
         <Eyebrow
           size="overline-sm"
-          color={hasNewWording(cell) ? "gold" : "muted"}
+          color={hasNewWording(cell) ? "default" : "muted"}
           className="w-6 shrink-0 pt-2"
         >
           {LOCALE_MARKS[segment.locale]}
@@ -164,7 +164,7 @@ export const SegmentCell = ({
         />
 
         {isEmptied && (
-          <Caption color="gold" className="px-2.5">
+          <Caption color="default" className="px-2.5">
             {t(
               "copy_desk.editor.emptied",
               "Puste pole zostanie odrzucone — wyczyszczenie kasuje pole z serwisu, a nie opróżnia go. Cofnij, jeśli nie o to chodziło.",
@@ -180,7 +180,7 @@ export const SegmentCell = ({
             {segment.is_stale && (
               // Gold: a translation whose source has moved is work waiting, not
               // something broken.
-              <Badge variant="warning">
+              <Badge variant="ink">
                 {t("copy_desk.editor.stale", "Polski się zmienił")}
               </Badge>
             )}
@@ -213,7 +213,7 @@ export const SegmentCell = ({
             it is what the site will say once the patch is written out. */}
         {awaiting && (
           <div className="rounded-nested border border-ethereal-gold/25 bg-ethereal-gold/6 px-2.5 py-2">
-            <Eyebrow size="overline-sm" color="gold">
+            <Eyebrow size="overline-sm" color="default">
               {t(
                 "copy_desk.editor.awaiting",
                 "Przyjęte — czeka na wpisanie do repozytorium",

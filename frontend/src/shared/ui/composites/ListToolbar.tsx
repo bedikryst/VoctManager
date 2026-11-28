@@ -119,7 +119,7 @@ interface ToolbarButtonProps
 /**
  * A toolbar's or a page header's action: its label from `md` up, its icon alone
  * in a 44 px square below it. The label stays in the accessible name at every
- * width. On is a gold-tinted fill on the outline, the look `FilterToggle`
+ * width. On is an ink-tinted fill on the outline, the look `FilterToggle`
  * shares, so a mode that is on reads as on without a second variant's glass.
  */
 export const ToolbarButton = ({
@@ -137,7 +137,7 @@ export const ToolbarButton = ({
     leftIcon={icon}
     className={cn(
       "shrink-0 max-md:size-11 max-md:gap-0 max-md:p-0 md:h-10 md:py-0",
-      on && "border-ethereal-gold/50 bg-ethereal-gold/15 text-ethereal-ink hover:bg-ethereal-gold/20",
+      on && "border-ethereal-ink/35 bg-ethereal-ink/8 text-ethereal-ink hover:bg-ethereal-ink/12",
       className,
     )}
     {...props}
@@ -175,7 +175,7 @@ export const ToolbarPanelButton = ({
     trailing={
       <>
         {count > 0 && (
-          <Badge variant="warning" casing="natural" className="px-1.5 py-0 tabular-nums">
+          <Badge variant="ink" casing="natural" className="px-1.5 py-0 tabular-nums">
             {count}
           </Badge>
         )}

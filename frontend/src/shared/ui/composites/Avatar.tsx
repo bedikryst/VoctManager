@@ -3,7 +3,10 @@
  * @description Presence primitive: renders a profile picture when one exists,
  * otherwise a graceful initials fallback. One component for every surface that
  * shows a person (settings, shell, roster) so avatars look identical everywhere
- * and gracefully degrade to initials on missing/broken images.
+ * and gracefully degrade to initials on missing/broken images. The initials
+ * are a monogram: Cormorant 500 in ink on the person's section tint (17 % of the
+ * accent inside a 55 % ring), or graphite inside a hairline ring for a person
+ * without a section.
  * @module shared/ui/composites/Avatar
  */
 
@@ -11,9 +14,10 @@ import React, { useEffect, useState } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/shared/lib/utils";
+import { ACCENT_MONOGRAM, type EtherealAccent } from "@/shared/ui/primitives/accents";
 
 const avatarVariants = cva(
-  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-serif text-ethereal-gold",
+  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-serif font-medium",
   {
     variants: {
       size: {
@@ -42,8 +46,8 @@ export interface AvatarProps
   readonly src?: string | null;
   /** Full name used to derive initials and the alt text. */
   readonly name?: string;
-  /** Tone of the initials fallback chip. */
-  readonly tone?: "gold" | "neutral";
+  /** The person's section accent (`getSectionPresentation`); omitted, the monogram is neutral. */
+  readonly accent?: EtherealAccent;
 }
 
 const initialsFrom = (name?: string): string => {
@@ -54,18 +58,14 @@ const initialsFrom = (name?: string): string => {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
 
-const TONE_CLASS: Record<NonNullable<AvatarProps["tone"]>, string> = {
-  gold: "border border-ethereal-gold/30 bg-ethereal-gold/10 text-ethereal-gold",
-  neutral:
-    "border border-ethereal-incense/20 bg-ethereal-alabaster text-ethereal-graphite",
-};
+const NEUTRAL_MONOGRAM = "border border-hairline-strong bg-ethereal-alabaster text-ethereal-graphite";
 
 export const Avatar = ({
   src,
   name,
   size,
   shape,
-  tone = "gold",
+  accent,
   className,
   children,
   ...props
@@ -81,7 +81,7 @@ export const Avatar = ({
     <span
       className={cn(
         avatarVariants({ size, shape }),
-        !showImage && TONE_CLASS[tone],
+        !showImage && (accent ? ACCENT_MONOGRAM[accent] : NEUTRAL_MONOGRAM),
         className,
       )}
       {...props}

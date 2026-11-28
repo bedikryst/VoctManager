@@ -59,7 +59,7 @@ const glassCardVariants = cva(
         // ground elevation can only mean toward the light — so the fill is the
         // inverse surface, which rises to the top rung there instead of being a
         // second black. What it CANNOT keep is its volume: 14.6 against the
-        // light page, 1.2 against the dark one, because no fill on a #14120F
+        // light page, 1.2 against the dark one, because no fill on a #1A1714
         // ground buys more than that in either direction. The gold rim carries
         // what the value no longer can, which is also why it is gold here and
         // incense on the ordinary card. The 90% is load-bearing: the inner

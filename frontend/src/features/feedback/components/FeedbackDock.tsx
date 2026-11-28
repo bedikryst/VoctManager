@@ -127,7 +127,7 @@ export const FeedbackDock = (): React.JSX.Element => {
           "fine-pointer:ml-0 fine-pointer:mr-6 fine-pointer:self-end",
           "border border-ethereal-gold/30 bg-ethereal-alabaster/85 text-ethereal-gold shadow-glass-solid backdrop-blur-md",
           "transition-colors hover:border-ethereal-gold/60 hover:text-ethereal-ink active:scale-[0.94]",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+          "focus-ring",
           (isOpen || stepsAside) && "pointer-events-none",
         )}
       >

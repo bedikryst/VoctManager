@@ -167,7 +167,7 @@ const PreviewRow = ({ row }: { row: PlanTextRow }): React.JSX.Element => {
             {row.title}
           </Text>
           {row.piece !== null ? (
-            <Caption color="gold" className="inline-flex shrink-0 items-center gap-0.5">
+            <Caption color="default" className="inline-flex shrink-0 items-center gap-0.5">
               <Check size={11} aria-hidden="true" />
               {t("rehearsals.plan.text.matched", "z programu")}
             </Caption>

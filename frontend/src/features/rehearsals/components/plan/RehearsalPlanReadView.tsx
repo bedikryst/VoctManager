@@ -113,7 +113,7 @@ export const RehearsalPlanReadView = ({
 
       {publication.caption && (
         <div className="px-5 pb-2">
-          <Caption color={publication.caption.attention ? "gold" : "muted"}>
+          <Caption color={publication.caption.attention ? "default" : "muted"}>
             {publication.caption.text}
           </Caption>
         </div>

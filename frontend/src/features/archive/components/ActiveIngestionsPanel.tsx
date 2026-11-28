@@ -129,7 +129,7 @@ const ActiveRow = ({ item, now }: ActiveRowProps): React.JSX.Element => {
       }
       facts={[
         overloaded ? (
-          <Text as="span" size="sm" color="gold">
+          <Text as="span" size="sm" color="default">
             {step}
           </Text>
         ) : (

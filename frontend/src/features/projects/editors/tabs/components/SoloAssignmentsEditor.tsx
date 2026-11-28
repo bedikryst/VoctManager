@@ -61,7 +61,7 @@ interface SoloAssignmentsEditorProps {
 }
 
 const ICON_ACTION =
-  "flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-ethereal-graphite/55 transition-colors hover:bg-ethereal-incense/10 hover:text-ethereal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 disabled:pointer-events-none disabled:opacity-30";
+  "flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-ethereal-graphite/55 transition-colors hover:bg-ethereal-incense/10 hover:text-ethereal-ink focus-ring disabled:pointer-events-none disabled:opacity-30";
 
 export const SoloAssignmentsEditor = ({
   rows,
@@ -118,7 +118,7 @@ export const SoloAssignmentsEditor = ({
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline-strong pb-1.5">
         <div className="flex items-baseline gap-3">
-          <Eyebrow color="gold">
+          <Eyebrow color="default">
             {t("projects.micro_cast.solos.title", "Solówki")}
           </Eyebrow>
           {coverage.total > 0 && (
@@ -126,7 +126,7 @@ export const SoloAssignmentsEditor = ({
               as="span"
               size="sm"
               weight="medium"
-              color={coverage.filled === coverage.total ? "sage" : "gold"}
+              color={coverage.filled === coverage.total ? "sage" : "default"}
               className="tabular-nums"
               title={t(
                 "projects.micro_cast.solos.coverage_hint",
@@ -318,7 +318,7 @@ export const SoloAssignmentsEditor = ({
                 {(row.referenceNeedsReview || hasDeclined || hasDeparted) && (
                   <div className="flex flex-col gap-1 pl-7">
                     {row.referenceNeedsReview && (
-                      <Caption color="gold">
+                      <Caption color="default">
                         {t(
                           "projects.micro_cast.solos.reference_review",
                           "Program korzysta teraz z innego wydania niż to, do którego wpisano miejsce w nutach — sprawdź je.",
@@ -326,7 +326,7 @@ export const SoloAssignmentsEditor = ({
                       </Caption>
                     )}
                     {hasDeclined && (
-                      <Caption color="gold">
+                      <Caption color="default">
                         {t(
                           "projects.micro_cast.solos.declined",
                           "Wykonawca odmówił udziału — solówka czeka na obsadę.",
@@ -334,7 +334,7 @@ export const SoloAssignmentsEditor = ({
                       </Caption>
                     )}
                     {hasDeparted && (
-                      <Caption color="gold">
+                      <Caption color="default">
                         {t(
                           "projects.micro_cast.solos.departed",
                           "Wykonawca nie należy już do projektu — solówka czeka na obsadę.",
@@ -450,7 +450,7 @@ const LegacySoloList = ({
                 <Caption color="muted">{casting.notes}</Caption>
               )}
               {member?.status === "DEC" && (
-                <Caption color="gold">
+                <Caption color="default">
                   {t(
                     "projects.micro_cast.solos.legacy_declined",
                     "Wykonawca odmówił udziału — po nadaniu nazwy solówka będzie czekać na obsadę.",

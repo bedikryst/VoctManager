@@ -19,12 +19,9 @@
 
   /* =========================================
      ETHEREAL UI COLOR PALETTE
-     Canvas is intentionally a few shades deeper than the card
-     surfaces (alabaster/marble) so panels separate by VALUE, not
-     by shadow alone. This is the structural fix for the old
-     "everything melts together" low-contrast field.
+     The ground is the desk (`--color-score-desk`, below); the paper on
+     it (alabaster, marble) separates from it by value and by its cast.
      ========================================= */
-  --color-ethereal-canvas: #EBE5D9;
   --color-ethereal-alabaster: #F2F0EB;
   --color-ethereal-parchment: #e6e3da;
   --color-ethereal-marble: #FBFAF7;
@@ -37,6 +34,11 @@
   --color-ethereal-sage: #8f9a8a;
   --color-ethereal-amethyst: #8c7a9e;
   --color-ethereal-incense: #a69279;
+  /* The tenors' accent, and the crew's sound specialty: a muted blue in
+     amethyst's chroma band (OKLCH 0.62 0.055 240). Tenors need a hue of their
+     own because gold and incense blur at dot and bar size, and gold belongs to
+     the primary action. The palette's one cool hue. */
+  --color-ethereal-lapis: #688ba4;
 
   --color-ethereal-ink: #161412;
   --color-ethereal-graphite: #4a4744;
@@ -82,7 +84,7 @@
 
      On dark, `surface-inverse` RISES to the top rung rather than staying
      #161412: an island's job is to be distinct from the page, and #161412 on a
-     #14120F ground is distinct from nothing.
+     #1A1714 ground is distinct from nothing.
 
      All three are mirrored in `shared/lib/tailwindMerge.ts`. A colour token
      missing from that ledger is read as an unknown value and can be dropped by
@@ -170,6 +172,11 @@
   --shadow-paper:
     0 1px 2px var(--paper-contact),
     0 12px 32px -12px var(--paper-shade);
+  /* Paper's small cast, in the same colours: the slip that marks the current
+     place, the chosen segment of a value switch, page one in a list row. */
+  --shadow-folio:
+    0 0.5px 1px var(--paper-contact),
+    0 5px 12px -5px var(--paper-shade);
 
   /* =========================================
      RADIUS SCALE
@@ -345,7 +352,7 @@
 
   /* ==========================================
      THE DARK THEME
-     One rule governs everything below: THE SIX LADDER RUNGS FLIP, THE FIVE
+     One rule governs everything below: THE SIX LADDER RUNGS FLIP, THE SIX
      ACCENTS HOLD THEIR HUE.
 
      A rung's name declares a POSITION, not a lightness — `marble` means *the
@@ -357,7 +364,7 @@
      already clear AA against this ground unchanged (8.2 / 6.4 / 6.2 on the
      canvas), and that they survive the inversion untouched is the reason dark
      mode here is the same design on a different ground rather than a second
-     one. Only amethyst and crimson need a value at all.
+     one. Only amethyst, lapis and crimson need a value at all.
 
      Two conditions this block depends on, both load-bearing:
       · The palette must stay in `@theme`, never `@theme inline` — `inline`
@@ -389,7 +396,6 @@
     --color-ethereal-marble: #2a2521;
     --color-ethereal-alabaster: #221e1a;
     --color-ethereal-parchment: #1b1815;
-    --color-ethereal-canvas: #14120f;
     --color-ethereal-graphite: #a8a199;
     --color-ethereal-ink: #f3f0ea;
 
@@ -401,12 +407,14 @@
        tracked separately), and matching them means dragging these back below
        the line on purpose. */
     --color-ethereal-amethyst: #a695b8;
+    /* Lapis lifts with amethyst (OKLCH 0.72 0.05 240), for the same reason. */
+    --color-ethereal-lapis: #89a9c1;
     --color-ethereal-crimson: #d6a19f;
     --color-ethereal-crimson-light: #eab5b1;
 
     /* The inverse pair is the one place a "dark surface" has to stay dark while
        the ladder inverts around it. The surface rises to the top rung so it
-       still separates from a #14120F page; the ink follows the ladder's own
+       still separates from a #1A1714 page; the ink follows the ladder's own
        statement colour, and the hairline loses two points because white reads
        louder here than it does on #161412. */
     --color-surface-inverse: #2a2521;
@@ -464,8 +472,10 @@
     --aura-vignette-deep: rgba(0, 0, 0, 0.6);
   }
 
+  /* The desk is the ground of every route. The body carries it, so the
+     scrollbar gutter `html` always reserves shows the desk too. */
   body.theme-panel {
-    background-color: var(--color-ethereal-canvas);
+    background-color: var(--color-score-desk);
     background-attachment: fixed;
 
     /* High-quality typographic defaults for long-form repertoire metadata. */
@@ -482,15 +492,7 @@
     font-synthesis: none;
     text-rendering: optimizeLegibility;
 
-    @apply text-ethereal-ink font-sans antialiased selection:bg-ethereal-gold/20 selection:text-ethereal-ink;
-  }
-
-  /* A plain or bleed route (`widgets/panel-shell/routeHandle.ts`) stands on an
-     opaque alabaster ground with no ambient field. The body carries it, so the
-     scrollbar gutter `html` always reserves shows the same ground rather than
-     a canvas strip down the right edge. */
-  body.theme-panel.opaque-ground {
-    background-color: var(--color-ethereal-alabaster);
+    @apply text-ethereal-ink font-sans antialiased selection:bg-ethereal-ink/15 selection:text-ethereal-ink;
   }
 
   /* Neutralise the browser autofill wash (Chrome's blue / Safari's yellow) so
@@ -512,7 +514,7 @@
     scrollbar-width: thin;
     scrollbar-color: color-mix(
         in srgb,
-        var(--color-ethereal-gold) 20%,
+        var(--color-ethereal-ink) 20%,
         transparent
       )
       transparent;
@@ -528,7 +530,7 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--color-ethereal-gold) 20%, transparent);
+    background: color-mix(in srgb, var(--color-ethereal-ink) 20%, transparent);
     border-radius: 10px;
   }
 }
@@ -626,7 +628,7 @@
 
 /* A film whose whole content is the DARKENING it performs: the `color-burn`
    grain on a card, the `multiply` glow blobs behind the nave. Both need
-   something bright underneath to subtract from, and over a #14120F ground
+   something bright underneath to subtract from, and over a #1A1714 ground
    there is nothing left — they composite to their own invisibility while
    still costing a full-surface blend on every paint. Dropping the layer says
    that once, where a reader looking at the JSX can see it.
@@ -666,6 +668,44 @@
 @utility pdf-island {
   --color-ink-on-inverse: var(--island-ink);
   --color-line-on-inverse: var(--island-line);
+}
+
+/* Keyboard focus: one recipe for every control, a 2 px ring in ink. Ink,
+   because gold on the desk is about 1.7:1 and a focus ring needs 3:1. An
+   outline rather than a box-shadow ring, so it never fights a control's own
+   cast, and it follows the control's radius.
+    · focus-ring         — outside the box, where the ring has room.
+    · focus-ring-inset   — inside it, for a row or a cell whose scroller would
+                           clip an outer ring.
+    · focus-ring-within  — a field whose focus lives on a child input.
+    · focus-ring-inverse — the island's ink, for a control on a dark surface
+                           that holds in both themes. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-ethereal-ink);
+    outline-offset: 0;
+  }
+}
+
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: 2px solid var(--color-ethereal-ink);
+    outline-offset: -2px;
+  }
+}
+
+@utility focus-ring-within {
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-ethereal-ink);
+    outline-offset: 0;
+  }
+}
+
+@utility focus-ring-inverse {
+  &:focus-visible {
+    outline: 2px solid var(--color-ink-on-inverse);
+    outline-offset: 0;
+  }
 }
 
 /* Paper under a night lamp: a white page is the brightest thing on a dark

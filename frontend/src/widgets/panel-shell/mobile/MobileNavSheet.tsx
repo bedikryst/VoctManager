@@ -148,7 +148,7 @@ export const MobileNavSheet = ({
         tabIndex={0}
         onClick={() => go(item)}
         onKeyDown={onActivate(() => go(item))}
-        className="group/row relative flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 outline-none transition-[background-color,transform] duration-200 hover:bg-ethereal-graphite/[0.04] focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 active:scale-[0.99]"
+        className="group/row relative flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 outline-none transition-[background-color,transform] duration-200 hover:bg-ethereal-graphite/[0.04] focus-ring active:scale-[0.99]"
       >
         <span
           className={cn(
@@ -189,7 +189,7 @@ export const MobileNavSheet = ({
 
         {item.isCurrent && (
           <Eyebrow
-            color="gold"
+            color="default"
             weight="medium"
             className="shrink-0"
           >
@@ -300,7 +300,7 @@ export const MobileNavSheet = ({
             <NavLink
               to="/panel/settings"
               onClick={onClose}
-              className="group/id flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-1.5 outline-none transition-colors hover:bg-ethereal-graphite/[0.04] focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+              className="group/id flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-1.5 outline-none transition-colors hover:bg-ethereal-graphite/[0.04] focus-ring"
             >
               {aura.avatarUrl ? (
                 <Avatar
@@ -311,7 +311,7 @@ export const MobileNavSheet = ({
                 />
               ) : (
                 <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-ethereal-gold/30 bg-gradient-to-br from-ethereal-gold/25 to-ethereal-gold/5">
-                  <Label color="gold" size="base" weight="semibold">
+                  <Label color="default" size="base" weight="semibold">
                     {aura.initials}
                   </Label>
                 </div>
@@ -346,7 +346,7 @@ export const MobileNavSheet = ({
               type="button"
               onClick={onClose}
               aria-label={aura.t("common.actions.close", "Close navigation")}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ethereal-graphite/[0.04] text-ethereal-graphite/70 outline-none transition-[background-color,color,transform] duration-200 hover:bg-ethereal-graphite/[0.08] hover:text-ethereal-ink focus-visible:ring-2 focus-visible:ring-ethereal-gold/60 active:scale-[0.96]"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ethereal-graphite/[0.04] text-ethereal-graphite/70 outline-none transition-[background-color,color,transform] duration-200 hover:bg-ethereal-graphite/[0.08] hover:text-ethereal-ink focus-ring active:scale-[0.96]"
             >
               <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -354,7 +354,7 @@ export const MobileNavSheet = ({
 
           {/* Search */}
           <div className="shrink-0 px-4 pb-3">
-            <div className="flex h-12 items-center gap-2.5 rounded-2xl border border-ethereal-graphite/12 bg-ethereal-graphite/[0.03] px-4 transition-colors focus-within:border-ethereal-gold/45 focus-within:bg-ethereal-marble/60">
+            <div className="flex h-12 items-center gap-2.5 rounded-2xl border border-ethereal-graphite/12 bg-ethereal-graphite/[0.03] px-4 transition-colors focus-ring-within focus-within:bg-ethereal-marble/60">
               <Search
                 size={18}
                 strokeWidth={1.75}
@@ -460,7 +460,7 @@ export const MobileNavSheet = ({
               <NavLink
                 to="/panel/redakcja"
                 onClick={onClose}
-                className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-ethereal-gold outline-none transition-colors hover:bg-ethereal-gold/10 focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 active:scale-[0.99]"
+                className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-ethereal-gold outline-none transition-colors hover:bg-ethereal-gold/10 focus-ring active:scale-[0.99]"
               >
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-ethereal-gold/25 bg-ethereal-gold/10">
                   <PenLine size={18} strokeWidth={2} aria-hidden="true" />
@@ -477,7 +477,7 @@ export const MobileNavSheet = ({
             <button
               type="button"
               onClick={logout}
-              className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-ethereal-crimson/85 outline-none transition-colors hover:bg-ethereal-crimson/10 hover:text-ethereal-crimson focus-visible:ring-2 focus-visible:ring-ethereal-crimson/40 active:scale-[0.99]"
+              className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-ethereal-crimson/85 outline-none transition-colors hover:bg-ethereal-crimson/10 hover:text-ethereal-crimson focus-ring active:scale-[0.99]"
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ethereal-crimson/10">
                 <LogOut size={18} strokeWidth={2} aria-hidden="true" />

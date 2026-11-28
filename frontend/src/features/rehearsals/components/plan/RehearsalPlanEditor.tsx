@@ -181,7 +181,7 @@ const ReserveDivider = ({ hasReserve }: { hasReserve: boolean }): React.JSX.Elem
           className={hasReserve ? "text-ethereal-gold" : "text-ethereal-graphite/40"}
           aria-hidden="true"
         />
-        <Eyebrow color={hasReserve ? "gold" : "muted"}>
+        <Eyebrow color={hasReserve ? "default" : "muted"}>
           {t("rehearsals.plan.reserve.title", "Jeśli starczy czasu")}
         </Eyebrow>
         <span
@@ -202,7 +202,7 @@ const PLACED_GLOW_MS = 1600;
 /** A bare button around a `Badge`, which draws the chip. */
 const CHIP_BUTTON = cn(
   "flex items-center rounded-chip pointer-coarse:min-h-11",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+  "focus-ring",
 );
 
 /**
@@ -594,7 +594,7 @@ export const RehearsalPlanEditor = ({
 
       {publication.caption && (
         <div className="px-5 pb-2">
-          <Caption color={publication.caption.attention ? "gold" : "muted"}>
+          <Caption color={publication.caption.attention ? "default" : "muted"}>
             {publication.caption.text}
           </Caption>
         </div>

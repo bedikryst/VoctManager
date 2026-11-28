@@ -117,7 +117,6 @@ export const DuplicateReview = ({ groups }: DuplicateReviewProps): React.JSX.Ele
                         name={fullName(artist)}
                         size="sm"
                         shape="rounded"
-                        tone="neutral"
                       />
                     }
                     flags={

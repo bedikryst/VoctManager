@@ -175,7 +175,7 @@ export const ProjectMaterialGroup = ({
                   aria-hidden="true"
                 />
               )}
-              <Eyebrow color="gold">
+              <Eyebrow color="default">
                 {group.isConducting
                   ? t("materials.project.conducting_badge", "Prowadzisz")
                   : group.isManaging

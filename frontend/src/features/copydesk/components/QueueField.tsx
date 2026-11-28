@@ -58,7 +58,7 @@ export const QueueField = ({
       </div>
 
       {open.length > 1 && (
-        <Caption color="gold">
+        <Caption color="default">
           {t("copy_desk.queue.competing", {
             count: open.length,
             defaultValue:

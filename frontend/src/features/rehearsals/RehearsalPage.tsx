@@ -220,7 +220,7 @@ const RehearsalSheet = ({
         >
           <div className="p-4 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="brand">
+              <Badge variant="ink">
                 {t("schedule.rehearsal.badge", "Próba")}
               </Badge>
               {!rehearsal.is_mandatory && (

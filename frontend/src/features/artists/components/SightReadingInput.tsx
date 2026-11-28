@@ -63,7 +63,7 @@ export const SightReadingInput = ({
                 if (!disabled && event.pointerType === "mouse") setPreview(star);
               }}
               className={cn(
-                "flex size-11 items-center justify-center rounded-control has-focus-visible:ring-2 has-focus-visible:ring-ethereal-gold/40 md:size-10",
+                "flex size-11 items-center justify-center rounded-control focus-ring-within md:size-10",
                 disabled ? "opacity-50" : "cursor-pointer",
               )}
             >

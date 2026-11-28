@@ -194,7 +194,7 @@ export function LineSheet({
         }))}
       />
       {categoryMoves && (
-        <Caption color="gold">
+        <Caption color="default">
           {t(
             "finance.plan.sheet.category_detaches",
             "Koszty przypisane do tej pozycji zostaną poza kosztorysem — koszt przypisuje się do pozycji swojego rodzaju.",

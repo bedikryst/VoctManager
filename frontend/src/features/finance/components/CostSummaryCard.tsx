@@ -15,7 +15,7 @@ import { Wallet } from "lucide-react";
 import { SectionCard } from "@/shared/ui/composites/SectionCard";
 import { Caption, Eyebrow, Metric, Unit } from "@/shared/ui/primitives/typography";
 
-export type FigureTone = "default" | "gold" | "sage";
+export type FigureTone = "default" | "graphite" | "sage";
 
 export interface CostFigure {
   readonly key: string;
@@ -60,7 +60,7 @@ export function CostSummaryCard({
           <Metric>{headline}</Metric>
           <Unit>{currency}</Unit>
         </span>
-        {note && <Caption color="gold">{note}</Caption>}
+        {note && <Caption color="default">{note}</Caption>}
       </div>
 
       {figures.length > 0 && (

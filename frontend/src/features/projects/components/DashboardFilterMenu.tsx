@@ -12,10 +12,7 @@ import {
   PROJECT_FILTER,
   type ProjectFilterId,
 } from "../constants/projectDomain";
-import {
-  SegmentedTabs,
-  type SegmentedTabItem,
-} from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs, type SheetTabItem } from "@/shared/ui/composites/SheetTabs";
 
 interface DashboardFilterMenuProps {
   currentFilter: ProjectFilterId;
@@ -30,7 +27,7 @@ export const DashboardFilterMenu = ({
 }: DashboardFilterMenuProps): React.JSX.Element => {
   const { t } = useTranslation();
 
-  const items = useMemo<SegmentedTabItem<ProjectFilterId>[]>(
+  const items = useMemo<SheetTabItem<ProjectFilterId>[]>(
     () => [
       {
         id: PROJECT_FILTER.ACTIVE,
@@ -57,7 +54,7 @@ export const DashboardFilterMenu = ({
   );
 
   return (
-    <SegmentedTabs
+    <SheetTabs
       items={items}
       value={currentFilter}
       onChange={onFilterChange}

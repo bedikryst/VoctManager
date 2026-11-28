@@ -105,7 +105,7 @@ export const PasswordInput = ({
               ? t("password.hide", "Ukryj hasło")
               : t("password.show", "Pokaż hasło")
           }
-          className="absolute inset-y-0 right-2 my-auto flex h-8 w-8 items-center justify-center rounded-chip text-ethereal-graphite/50 transition-colors hover:text-ethereal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+          className="absolute inset-y-0 right-2 my-auto flex h-8 w-8 items-center justify-center rounded-chip text-ethereal-graphite/50 transition-colors hover:text-ethereal-ink focus-ring"
         >
           {visible ? (
             <EyeOff size={16} aria-hidden="true" />

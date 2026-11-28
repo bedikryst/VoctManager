@@ -27,40 +27,55 @@ import { extendTailwindMerge } from "tailwind-merge";
  *    conflicts with its stock counterpart and both survive (`rounded-nested`
  *    against a caller's `rounded-xl`), leaving CSS source order to decide.
  */
-export const etherealTwMerge = extendTailwindMerge({
+export const etherealTwMerge = extendTailwindMerge<"focus-ring">({
   extend: {
     // Namespaces Tailwind v4 derives utilities from; the keys mirror the
     // `--<namespace>-*` prefixes declared in panel.css.
     theme: {
-      // --color-* → the three inverse-surface roles (panel.css). The ethereal
-      // ramp is not listed: an unknown `bg-*`/`text-*` value falls through to
-      // the colour group, which is where a colour belongs, so the ramp has
-      // always resolved correctly by accident. These are named explicitly
-      // because they are the tokens whose whole point is to survive a theme
-      // swap — resolving them by fallback is a property nobody declared.
-      // The piano's two materials hold for the same reason: a keyboard's
-      // white keys stay light on either ground.
-      // The score desk is a material in the same sense: the ground a page lies
-      // on beside its record, in both themes.
+      // --color-* → every colour token in panel.css. An unknown `bg-*`/`text-*`
+      // value would fall through to the colour group anyway, which is where a
+      // colour belongs; the ledger names them so that resolution is declared
+      // rather than an accident of the fallback. That matters most for the
+      // materials whose whole point is to survive a theme swap: the inverse
+      // trio, the piano's two (a keyboard's white keys stay light on either
+      // ground) and the desk, the ground every route stands on.
       color: [
+        "ethereal-alabaster",
+        "ethereal-parchment",
+        "ethereal-marble",
+        "ethereal-gold",
+        "ethereal-gold-deep",
+        "ethereal-sage",
+        "ethereal-amethyst",
+        "ethereal-incense",
+        "ethereal-lapis",
+        "ethereal-ink",
+        "ethereal-graphite",
+        "ethereal-crimson",
+        "ethereal-crimson-light",
         "surface-inverse",
         "ink-on-inverse",
         "line-on-inverse",
         "piano-ivory",
         "piano-ebony",
         "score-desk",
+        "hairline",
+        "hairline-strong",
+        "glass-surface",
+        "glass-border",
       ],
       // --text-* → the uppercase overline role. The one that was being deleted.
       text: ["overline", "overline-sm"],
       // --radius-* → the four-step scale.
       radius: ["surface", "nested", "control", "chip"],
-      // --shadow-* → glass elevation and the paper on the score desk.
+      // --shadow-* → glass elevation, and paper's two casts: a sheet and a slip.
       shadow: [
         "glass-ethereal",
         "glass-ethereal-hover",
         "glass-solid",
         "glass-outline-hover",
         "paper",
+        "folio",
       ],
       // --blur-* → the shared backdrop radius (blur-* and backdrop-blur-*).
       blur: ["ethereal"],
@@ -95,6 +110,14 @@ export const etherealTwMerge = extendTailwindMerge({
       pb: [{ pb: ["nav-dock"] }],
       bottom: [{ bottom: ["dock"] }, "floating-dock"],
       animate: ["ethereal-breath"],
+      // The one focus recipe, in its four placements: a control takes one, and
+      // a caller's choice replaces the component's.
+      "focus-ring": [
+        "focus-ring",
+        "focus-ring-inset",
+        "focus-ring-within",
+        "focus-ring-inverse",
+      ],
     },
   },
 });

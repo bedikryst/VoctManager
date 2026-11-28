@@ -346,7 +346,7 @@ function FeesWorkspace({
             label: t("finance.summary.unpriced", "Bez stawki"),
             value: String(unpriced),
             unit: t("common.people_short", "os."),
-            tone: "gold" as const,
+            tone: "default" as const,
           },
         ]
       : []),

@@ -134,7 +134,7 @@ export const ArtistRow = React.memo(
       accountPending || withoutEmail || detached || withoutPush || (isActive && artist.is_project_leader) ? (
         <>
           {accountPending && (
-            <Badge variant={linkExpired ? "danger" : "warning"} casing="natural">
+            <Badge variant={linkExpired ? "danger" : "ink"} casing="natural">
               {linkExpired
                 ? t("artists.card.link_expired", "Link wygasł")
                 : t("artists.card.pending_activation", "Nie aktywowano")}
@@ -206,7 +206,6 @@ export const ArtistRow = React.memo(
             name={fullName}
             size="sm"
             shape="rounded"
-            tone="neutral"
           />
         }
         flags={flags}

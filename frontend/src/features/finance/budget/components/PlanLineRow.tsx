@@ -83,7 +83,7 @@ export function PlanLineRow({ line, sources, isFocused, menu }: PlanLineRowProps
         {charged && (
           <Caption
             as="span"
-            color={line.over_tolerance ? "gold" : "muted"}
+            color={line.over_tolerance ? "default" : "muted"}
             className="tabular-nums"
           >
             {t("finance.plan.actual", "wykonanie {{amount}}", {

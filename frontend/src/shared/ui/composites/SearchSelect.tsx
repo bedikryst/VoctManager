@@ -342,7 +342,7 @@ export const SearchSelect = ({
           isFinePointer ? "py-2" : "py-3",
           isActive && "bg-ethereal-marble/70",
           isAction
-            ? "text-ethereal-gold"
+            ? "font-medium text-ethereal-ink"
             : entry.kind === "clear"
               ? "italic text-ethereal-graphite/70"
               : "text-ethereal-graphite",
@@ -369,7 +369,7 @@ export const SearchSelect = ({
         {isSelected && (
           <Check
             size={14}
-            className="mt-0.5 shrink-0 text-ethereal-gold"
+            className="mt-0.5 shrink-0 text-ethereal-ink"
             aria-hidden="true"
           />
         )}

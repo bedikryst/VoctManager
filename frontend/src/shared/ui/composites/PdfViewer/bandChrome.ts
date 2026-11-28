@@ -10,7 +10,7 @@
 
 /** A band control with a label: pair it with `px-3` and an 18 px icon. */
 export const bandButton =
-  "flex h-10 shrink-0 items-center justify-center gap-2 rounded-full text-ink-on-inverse transition-colors hover:bg-ink-on-inverse/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 disabled:pointer-events-none disabled:opacity-35";
+  "flex h-10 shrink-0 items-center justify-center gap-2 rounded-full text-ink-on-inverse transition-colors hover:bg-ink-on-inverse/10 focus-ring-inverse disabled:pointer-events-none disabled:opacity-35";
 
 /** A band control that is an icon alone. */
 export const bandIconButton = `${bandButton} w-10`;

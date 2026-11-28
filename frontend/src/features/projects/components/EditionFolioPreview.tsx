@@ -61,7 +61,7 @@ function BoxTag({ children, cancelled = false }: { children: string; cancelled?:
       as="span"
       size="xs"
       weight="medium"
-      color={cancelled ? "muted" : "gold"}
+      color={cancelled ? "muted" : "default"}
       className={cn(
         "absolute left-0 top-full mt-0.5 whitespace-nowrap rounded-chip bg-ethereal-marble px-1 leading-tight",
         cancelled && "line-through",

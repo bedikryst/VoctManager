@@ -9,14 +9,13 @@ import {
   Eye,
   Users,
   Music,
-  Wrench,
   FileText,
 } from "lucide-react";
 import { useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
 import { INERT_SURFACE } from "@/shared/ui/primitives/inertSurface";
 import { PdfViewerModal } from "@/shared/ui/composites/PdfViewerModal";
 import { BottomSheet } from "@/shared/ui/composites/BottomSheet";
-import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { DualTimeDisplay } from "@/widgets/utility/DualTimeDisplay";
 import { SpotifyWidget } from "../../projects/ProjectCard/widgets/SpotifyWidget";
 import {
@@ -185,7 +184,7 @@ export const TimelineProjectCard = ({
             aria-label={t("schedule.card.open_detail", "Otwórz szczegóły: {{title}}", {
               title: event.title,
             })}
-            className="absolute inset-0 z-[1] cursor-pointer rounded-2xl transition-colors hover:bg-ink-on-inverse/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+            className="absolute inset-0 z-[1] cursor-pointer rounded-2xl transition-colors hover:bg-ink-on-inverse/5 focus-ring-inverse"
           />
           {/* date box */}
           <div className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border flex flex-col items-center justify-center shadow-glass-ethereal bg-ethereal-incense/20 border-ethereal-incense/40 backdrop-blur-md">
@@ -218,7 +217,7 @@ export const TimelineProjectCard = ({
             <div className="flex flex-wrap items-center gap-1.5 mb-2">
               <Eyebrow
                 as="span"
-                color="gold"
+                color="default"
                 className="whitespace-nowrap px-2.5 py-1 bg-ethereal-gold/15 border border-ethereal-gold/40 rounded-md shadow-glass-ethereal"
               >
                 {eventMoment}
@@ -287,7 +286,7 @@ export const TimelineProjectCard = ({
         >
           <div className="flex flex-col gap-4">
               {/* sub-tab bar */}
-              <SegmentedTabs
+              <SheetTabs
                 tone="dark"
                 value={activeSubTab}
                 onChange={setActiveSubTab}
@@ -295,12 +294,10 @@ export const TimelineProjectCard = ({
                 items={[
                   {
                     id: "LOGISTICS",
-                    Icon: Wrench,
                     label: t("schedule.card.tab.logistics", "Logistyka"),
                   },
                   {
                     id: "SETLIST",
-                    Icon: Music,
                     label: t("schedule.card.tab.setlist", "Repertuar"),
                   },
                 ]}
@@ -579,7 +576,7 @@ export const TimelineProjectCard = ({
                                   role="button"
                                   tabIndex={0}
                                   aria-expanded={isPieceExpanded}
-                                  className="p-4 flex items-center justify-between cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-sage/40"
+                                  className="p-4 flex items-center justify-between cursor-pointer transition-colors focus-ring"
                                 >
                                   <div className="flex items-center gap-3 min-w-0">
                                     <Eyebrow
@@ -599,7 +596,7 @@ export const TimelineProjectCard = ({
                                       {pi.slot_label && (
                                         <Eyebrow
                                           as="span"
-                                          color="gold"
+                                          color="default"
                                           className="mb-0.5 block truncate"
                                         >
                                           {pi.slot_label}
@@ -735,7 +732,7 @@ export const TimelineProjectCard = ({
                                                             <Text
                                                               as="span"
                                                               size="xs"
-                                                              color="gold"
+                                                              color="default"
                                                               className="italic bg-ethereal-gold/10 px-1.5 py-0.5 rounded self-start max-w-full border border-ethereal-gold/20"
                                                             >
                                                               {t(

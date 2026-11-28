@@ -25,7 +25,7 @@ import { Button } from "@/shared/ui/primitives/Button";
 import { DayDivider } from "@/shared/ui/composites/DayDivider";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import {
   StaggeredBentoContainer,
   StaggeredBentoItem,
@@ -228,7 +228,7 @@ export default function Schedule(): React.JSX.Element {
               {/* ── sticky tab switcher — a floating pill in the same glass
                    language as the cards (not a full-bleed white strip), so the
                    view control stays reachable without clashing with the feed ── */}
-              <SegmentedTabs
+              <SheetTabs
                 ariaLabel={t("schedule.tabs.aria_label", "Widok kalendarza")}
                 items={TABS.map(({ id, labelKey, fallback, Icon }) => ({
                   id,

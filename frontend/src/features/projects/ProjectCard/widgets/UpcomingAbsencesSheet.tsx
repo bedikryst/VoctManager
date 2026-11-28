@@ -143,7 +143,7 @@ export const UpcomingAbsencesSheet = ({
                     "Otwórz próbę: {{moment}}",
                     { moment },
                   )}
-                  className="group flex w-full items-center gap-3 rounded-nested border border-hairline bg-ethereal-marble/60 px-3 py-2.5 text-left transition-colors hover:border-ethereal-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+                  className="group flex w-full items-center gap-3 rounded-nested border border-hairline bg-ethereal-marble/60 px-3 py-2.5 text-left transition-colors hover:border-ethereal-gold/40 focus-ring"
                 >
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <Text as="span" size="sm" weight="semibold" className="tabular-nums">

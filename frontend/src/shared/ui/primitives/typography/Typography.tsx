@@ -47,6 +47,10 @@ export const typographyVariants = cva("transition-colors duration-500", {
       lg: "text-lg",
       xl: "text-xl",
       "2xl": "text-[22px]",
+      // A work's title in a list row (`RecordRow voice="work"`). Below about
+      // 20 px Cormorant reads smaller than the sans beside it, so a title that
+      // has to carry a row is set here: 20.5 px on a phone, 23 px from `md`.
+      work: "text-[20.5px] md:text-[23px]",
       "3xl": "text-3xl",
       "4xl": "text-3xl lg:text-4xl",
       "5xl": "text-4xl lg:text-5xl",
@@ -64,15 +68,17 @@ export const typographyVariants = cva("transition-colors duration-500", {
     color: {
       default: "text-ethereal-ink",
       muted: "text-ethereal-graphite/60",
-      gold: "text-ethereal-gold",
+      // No gold: type is never gold. Gold marks only the primary action and
+      // the current tab, and both carry their own label in ink.
       sage: "text-ethereal-sage",
       amethyst: "text-ethereal-amethyst",
+      lapis: "text-ethereal-lapis",
       incense: "text-ethereal-incense",
       "incense-muted": "text-ethereal-incense/60",
       graphite: "text-ethereal-graphite",
       // Ink for a surface that is dark in BOTH themes — score chrome, the
       // player dock, the premium island — and for one written ON a hue-holding
-      // accent (gold, sage) that wants a LIGHT mark. There is no rung-named
+      // accent (sage, lapis) that wants a LIGHT mark. There is no rung-named
       // light ink beside these on purpose: `marble` / `parchment` / `alabaster`
       // stood here for the same two jobs and read correctly only because the
       // ladder happened to put the brightest rungs at the top. On a dark ground

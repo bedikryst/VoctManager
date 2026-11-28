@@ -130,14 +130,14 @@ export const PublishProjectModal = ({
               onClick={onClose}
               disabled={publish.isPending}
               aria-label={t("common.actions.close", "Zamknij")}
-              className="absolute right-3 top-4 grid h-8 w-8 place-items-center rounded-full text-ethereal-graphite/50 outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-visible:ring-2 focus-visible:ring-ethereal-gold/50 disabled:opacity-40"
+              className="absolute right-3 top-4 grid h-8 w-8 place-items-center rounded-full text-ethereal-graphite/50 outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-ring disabled:opacity-40"
             >
               <X size={16} strokeWidth={2} aria-hidden="true" />
             </button>
 
             <div className="flex flex-col gap-4 p-6">
               <div className="pr-8">
-                <Eyebrow color="gold">
+                <Eyebrow color="default">
                   {t("projects.publish.eyebrow", "Publikacja projektu")}
                 </Eyebrow>
                 <Heading

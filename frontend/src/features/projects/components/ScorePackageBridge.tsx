@@ -23,7 +23,7 @@ interface ScorePackageBridgeProps {
   projectId: string;
 }
 
-type StatusTone = "success" | "warning" | "neutral";
+type StatusTone = "success" | "ink" | "neutral";
 
 export function ScorePackageBridge({
   projectId,
@@ -43,7 +43,7 @@ export function ScorePackageBridge({
     if (building) {
       return {
         label: t("projects.score_package.building", "Składanie…"),
-        tone: "warning",
+        tone: "ink",
       };
     }
     if (state.is_manual_upload) {
@@ -55,7 +55,7 @@ export function ScorePackageBridge({
     if (state.is_stale) {
       return {
         label: t("projects.score_package.stale", "Program zmieniony"),
-        tone: "warning",
+        tone: "ink",
       };
     }
     return {

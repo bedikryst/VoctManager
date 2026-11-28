@@ -195,7 +195,7 @@ export const RehearsalSection = ({
                       placeholder={t("materials.rehearsal_dock.voice_placeholder", "Głos")}
                       aria-label={t("materials.rehearsal_dock.voice_placeholder", "Głos")}
                       className={cn(
-                        "h-8 w-16 rounded-lg border border-ink-on-inverse/15 bg-ink-on-inverse/5 px-2 text-ink-on-inverse outline-none placeholder:text-ink-on-inverse/30 focus:border-ethereal-gold/50",
+                        "h-8 w-16 rounded-lg border border-ink-on-inverse/15 bg-ink-on-inverse/5 px-2 text-ink-on-inverse outline-none placeholder:text-ink-on-inverse/30 focus-ring-inverse",
                         FIELD_TEXT_SCALE.xs,
                       )}
                     />

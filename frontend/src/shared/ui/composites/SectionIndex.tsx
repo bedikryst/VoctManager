@@ -170,7 +170,7 @@ export const SectionIndex = ({
                   }}
                   className={cn(
                     "flex min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 transition-colors duration-200",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40",
+                    "focus-ring-inset",
                     isActive
                       ? "text-ethereal-ink"
                       : "text-ethereal-graphite hover:text-ethereal-ink",

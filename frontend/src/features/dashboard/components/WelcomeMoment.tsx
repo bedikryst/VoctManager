@@ -169,7 +169,7 @@ export const WelcomeMoment = ({
             >
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-ethereal-gold" aria-hidden="true" />
-                <Eyebrow color="gold" as="p">
+                <Eyebrow color="default" as="p">
                   {t("dashboard.artist.welcome.eyebrow", "Witamy w zespole")}
                 </Eyebrow>
               </div>
@@ -252,7 +252,7 @@ export const WelcomeMoment = ({
                       : t("dashboard.artist.welcome.tone_cta", "Zagraj ton A")
                   }
                   className={cn(
-                    "group relative grid h-32 w-32 place-items-center rounded-full border transition-[transform,background-color,border-color] duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+                    "group relative grid h-32 w-32 place-items-center rounded-full border transition-[transform,background-color,border-color] duration-500 focus-ring",
                     isPlaying
                       ? "scale-105 border-ethereal-gold/60 bg-ethereal-gold/15 shadow-glass-ethereal-hover"
                       : "border-ethereal-incense/30 bg-ethereal-marble/60 shadow-glass-ethereal hover:scale-105 hover:border-ethereal-gold/50 hover:bg-ethereal-gold/8 active:scale-100",
@@ -271,7 +271,7 @@ export const WelcomeMoment = ({
                 </button>
               </div>
 
-              <Eyebrow color="gold" as="p" className="mt-5">
+              <Eyebrow color="default" as="p" className="mt-5">
                 {t("dashboard.artist.welcome.tone_label", "Kamerton · A 440 Hz")}
               </Eyebrow>
               <Text size="xs" color="muted" className="mt-1.5">
@@ -293,7 +293,7 @@ export const WelcomeMoment = ({
               {invitation.current && (
                 <div className="mt-8 w-full max-w-md rounded-surface border border-ethereal-gold/30 bg-ethereal-marble/55 p-4 text-left shadow-glass-ethereal">
                   <div className="flex items-center gap-2">
-                    <Eyebrow color="gold">
+                    <Eyebrow color="default">
                       {t(
                         "dashboard.artist.welcome.invitation.eyebrow",
                         "Czeka na Ciebie zaproszenie",

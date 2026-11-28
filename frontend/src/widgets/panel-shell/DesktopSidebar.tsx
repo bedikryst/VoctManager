@@ -51,7 +51,7 @@ const SHORTCUT_LABEL =
     : "Ctrl K";
 
 const navLinkVariants = cva(
-  "group/desklink relative block h-9 rounded-xl transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/50 overflow-hidden",
+  "group/desklink relative block h-9 rounded-xl transition-colors duration-200 outline-none focus-ring overflow-hidden",
   {
     variants: {
       isActive: {
@@ -192,7 +192,7 @@ export const DesktopSidebar = ({
                 <Heading
                   as="span"
                   weight="light"
-                  color="gold"
+                  color="default"
                   size="3xl"
                   className="italic"
                 >
@@ -228,7 +228,7 @@ export const DesktopSidebar = ({
                   }
                   aria-pressed={isPinned}
                   className={cn(
-                    "grid h-8 w-8 place-items-center rounded-lg outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ethereal-gold/50",
+                    "grid h-8 w-8 place-items-center rounded-lg outline-none transition-colors duration-200 focus-ring",
                     isPinned
                       ? "bg-ethereal-gold/15 text-ethereal-gold"
                       : "text-ethereal-graphite/45 hover:bg-ethereal-ink/[0.04] hover:text-ethereal-ink",
@@ -260,7 +260,7 @@ export const DesktopSidebar = ({
                 onClick={openCommandPalette}
                 aria-label={t("dashboard.layout.command.open", "Szukaj")}
                 style={{ width: isExpanded ? "100%" : "56px" }}
-                className="group/cmd relative flex h-11 items-center overflow-hidden rounded-xl border border-ethereal-gold/20 bg-ethereal-ink/[0.03] text-ethereal-graphite/65 outline-none transition-[width,background-color,border-color] duration-300 ease-out hover:border-ethereal-gold/40 hover:bg-ethereal-ink/[0.05] hover:text-ethereal-ink focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+                className="group/cmd relative flex h-11 items-center overflow-hidden rounded-xl border border-ethereal-gold/20 bg-ethereal-ink/[0.03] text-ethereal-graphite/65 outline-none transition-[width,background-color,border-color] duration-300 ease-out hover:border-ethereal-gold/40 hover:bg-ethereal-ink/[0.05] hover:text-ethereal-ink focus-ring"
               >
                 <span className="absolute left-0 top-0 bottom-0 flex w-14 shrink-0 items-center justify-center">
                   <Search size={17} strokeWidth={1.75} aria-hidden="true" />
@@ -416,7 +416,7 @@ export const DesktopSidebar = ({
                     "Redakcja tekstów serwisu",
                   )}
                   style={{ width: isExpanded ? "100%" : "56px" }}
-                  className="group/desk relative block h-10 shrink-0 overflow-hidden rounded-xl border border-ethereal-gold/30 bg-ethereal-gold/6 text-ethereal-gold outline-none transition-[width,background-color] duration-300 ease-out hover:bg-ethereal-gold/12 focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+                  className="group/desk relative block h-10 shrink-0 overflow-hidden rounded-xl border border-ethereal-gold/30 bg-ethereal-gold/6 text-ethereal-gold outline-none transition-[width,background-color] duration-300 ease-out hover:bg-ethereal-gold/12 focus-ring"
                 >
                   <div className="absolute left-0 top-0 bottom-0 w-14 flex items-center justify-center transition-transform duration-300 ease-out group-active/desk:scale-95">
                     <PenLine size={17} strokeWidth={2} aria-hidden="true" />
@@ -455,7 +455,7 @@ export const DesktopSidebar = ({
                   />
                 ) : (
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-ethereal-gold/40 bg-linear-to-br from-ethereal-gold/30 to-transparent">
-                    <Label color="gold" size="sm" weight="semibold">
+                    <Label color="default" size="sm" weight="semibold">
                       {initials}
                     </Label>
                   </div>
@@ -497,7 +497,7 @@ export const DesktopSidebar = ({
                 <Link
                   to="/panel/settings"
                   aria-label={t("dashboard.layout.actions.settings")}
-                  className="group/settings relative block h-10 min-w-14 flex-1 overflow-hidden rounded-lg text-ethereal-graphite/65 outline-none transition-colors duration-200 hover:bg-ethereal-ink/[0.04] hover:text-ethereal-ink focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+                  className="group/settings relative block h-10 min-w-14 flex-1 overflow-hidden rounded-lg text-ethereal-graphite/65 outline-none transition-colors duration-200 hover:bg-ethereal-ink/[0.04] hover:text-ethereal-ink focus-ring"
                 >
                   <div className="absolute left-0 top-0 bottom-0 w-14 flex items-center justify-center transition-transform duration-300 ease-out group-active/settings:scale-95">
                     <Settings size={18} strokeWidth={2} />
@@ -529,7 +529,7 @@ export const DesktopSidebar = ({
                   type="button"
                   onClick={() => openNotes()}
                   aria-label={t("dashboard.layout.actions.notes", "Notatki")}
-                  className="group/notes relative flex h-10 w-14 shrink-0 items-center justify-center rounded-lg text-ethereal-graphite/50 outline-none transition-colors duration-200 hover:bg-ethereal-ink/[0.04] hover:text-ethereal-ink focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+                  className="group/notes relative flex h-10 w-14 shrink-0 items-center justify-center rounded-lg text-ethereal-graphite/50 outline-none transition-colors duration-200 hover:bg-ethereal-ink/[0.04] hover:text-ethereal-ink focus-ring"
                 >
                   <span className="relative flex items-center justify-center transition-transform duration-300 ease-out group-active/notes:scale-95">
                     <NotebookPen size={18} strokeWidth={2} aria-hidden="true" />
@@ -551,7 +551,7 @@ export const DesktopSidebar = ({
                 <button
                   onClick={logout}
                   aria-label={t("dashboard.layout.actions.logout")}
-                  className="group/logout relative flex h-10 w-14 shrink-0 items-center justify-center rounded-lg text-ethereal-graphite/50 outline-none transition-colors duration-200 hover:bg-ethereal-crimson/10 hover:text-ethereal-crimson focus-visible:ring-2 focus-visible:ring-ethereal-crimson/50"
+                  className="group/logout relative flex h-10 w-14 shrink-0 items-center justify-center rounded-lg text-ethereal-graphite/50 outline-none transition-colors duration-200 hover:bg-ethereal-crimson/10 hover:text-ethereal-crimson focus-ring"
                 >
                   <div className="transition-transform duration-300 ease-out group-active/logout:scale-95">
                     <LogOut size={18} strokeWidth={2.5} />

@@ -42,10 +42,8 @@ import { artistRoleLabel, isInstrumentalist } from "@/shared/lib/voiceTypes";
 import { BottomSheet } from "@/shared/ui/composites/BottomSheet";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import {
-  SegmentedTabs,
-  type SegmentedTabItem,
-} from "@/shared/ui/composites/SegmentedTabs";
+import { SegmentedTabs, type SegmentedTabItem } from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs, type SheetTabItem } from "@/shared/ui/composites/SheetTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { AutosaveStatus } from "@/shared/ui/composites/AutosaveStatus";
 import { Button } from "@/shared/ui/primitives/Button";
@@ -121,16 +119,14 @@ export const RehearsalsTab = ({
   const focusIsPlan = useMemo(() => planTextOfFocus(formData.focus) !== null, [formData.focus]);
 
   const [view, setView] = useState<RehearsalsView>("timeline");
-  const viewOptions: readonly SegmentedTabItem<RehearsalsView>[] = [
+  const viewOptions: readonly SheetTabItem<RehearsalsView>[] = [
     {
       id: "timeline",
       label: t("projects.rehearsals.view.timeline", "Oś"),
-      Icon: CalendarRange,
     },
     {
       id: "pieces",
       label: t("projects.rehearsals.view.pieces", "Utwory"),
-      Icon: ListMusic,
     },
   ];
 
@@ -234,7 +230,7 @@ export const RehearsalsTab = ({
           project.timezone || DEFAULT_TIMEZONE,
           "yyyy-MM-dd",
         ),
-        tone: "gold",
+        tone: "ink",
         label: eventMoment,
       });
     }
@@ -387,7 +383,7 @@ export const RehearsalsTab = ({
   return (
     <>
       <div className="mb-5">
-        <SegmentedTabs
+        <SheetTabs
           items={viewOptions}
           value={view}
           onChange={setView}
@@ -662,7 +658,7 @@ export const RehearsalsTab = ({
                     )}
                     aria-hidden="true"
                   />
-                  <Caption color={isCallEmpty ? "gold" : "muted"}>
+                  <Caption color={isCallEmpty ? "default" : "muted"}>
                     {targetType === "TUTTI"
                       ? invitedCount === 0
                         ? t(
@@ -754,7 +750,7 @@ export const RehearsalsTab = ({
                             }
                             aria-pressed={isSelected}
                             className={cn(
-                              "flex items-center justify-between gap-2 rounded-control border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+                              "flex items-center justify-between gap-2 rounded-control border px-3 py-2 text-left transition-colors focus-ring",
                               isSelected
                                 ? "border-ethereal-gold/40 bg-ethereal-gold/15"
                                 : "border-hairline-strong bg-ethereal-marble hover:border-ethereal-gold/30",
@@ -772,7 +768,7 @@ export const RehearsalsTab = ({
                             <Eyebrow
                               as="span"
                               size="overline-sm"
-                              color={isSelected ? "gold" : "incense-muted"}
+                              color={isSelected ? "default" : "incense-muted"}
                               className="shrink-0"
                             >
                               {artist.voice_type

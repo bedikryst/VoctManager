@@ -62,7 +62,7 @@ const VoiceToken = ({ short, name, quantity, onQuantity, onRemove }: VoiceTokenP
             voice: name,
             singers: t("archive.piece_card.singers_count", { count: quantity }),
           })}
-          className="inline-flex h-9 items-center gap-1.5 rounded-control border border-hairline-strong px-2.5 transition-colors hover:bg-ethereal-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 data-[state=open]:bg-ethereal-ink/5 pointer-coarse:h-11"
+          className="inline-flex h-9 items-center gap-1.5 rounded-control border border-hairline-strong px-2.5 transition-colors hover:bg-ethereal-ink/5 focus-ring data-[state=open]:bg-ethereal-ink/5 pointer-coarse:h-11"
         >
           <Text as="span" size="md" weight="semibold">{short}</Text>
           <Text as="span" size="md" color="graphite" className="tabular-nums">{quantity}</Text>

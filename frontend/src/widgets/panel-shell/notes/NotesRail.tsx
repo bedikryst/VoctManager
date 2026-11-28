@@ -43,7 +43,7 @@ import { useNotesPin } from "./useNotesPin";
  * into the corner. The inset, the row height and the circle size move together.
  */
 const HEADER_CONTROL_CLASS =
-  "grid size-10 shrink-0 place-items-center rounded-full border outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ethereal-gold/50";
+  "grid size-10 shrink-0 place-items-center rounded-full border outline-none transition-colors duration-200 focus-ring";
 
 const HEADER_CONTROL_IDLE =
   "border-ethereal-incense/20 text-ethereal-graphite/60 hover:bg-ethereal-ink/[0.04] hover:text-ethereal-ink";

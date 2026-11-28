@@ -200,7 +200,7 @@ const MissingProperties = ({ fields, onAdd }: {
             key={field}
             type="button"
             onClick={() => onAdd(field)}
-            className="min-h-11 rounded-control px-2 text-ethereal-graphite transition-colors hover:bg-ethereal-ink/6 hover:text-ethereal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/50 fine-pointer:min-h-9"
+            className="min-h-11 rounded-control px-2 text-ethereal-graphite transition-colors hover:bg-ethereal-ink/6 hover:text-ethereal-ink focus-ring fine-pointer:min-h-9"
           >
             <Text as="span" size="base" color="inherit">{label}</Text>
           </button>

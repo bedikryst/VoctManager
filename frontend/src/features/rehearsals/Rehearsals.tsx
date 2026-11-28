@@ -14,9 +14,7 @@ import React, { useEffect } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import {
-  CalendarClock,
   MousePointerClick,
-  TrendingUp,
   WifiOff,
 } from "lucide-react";
 
@@ -25,10 +23,7 @@ import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import {
-  SegmentedTabs,
-  type SegmentedTabItem,
-} from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs, type SheetTabItem } from "@/shared/ui/composites/SheetTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import {
   StaggeredBentoContainer,
@@ -137,23 +132,21 @@ export default function Rehearsals(): React.JSX.Element {
     );
   }
 
-  const VIEWS: SegmentedTabItem<RehearsalView>[] = [
+  const VIEWS: SheetTabItem<RehearsalView>[] = [
     // The evening's card holds the plan as well as the roll call, so the view
     // is named for the evening.
     {
       id: "ROLL_CALL",
       label: t("rehearsals.views.roll_call", "Próba"),
-      Icon: CalendarClock,
     },
     {
       id: "RELIABILITY",
       label: t("rehearsals.views.reliability", "Frekwencja"),
-      Icon: TrendingUp,
     },
   ];
 
   const viewSwitch = (
-    <SegmentedTabs
+    <SheetTabs
       items={VIEWS}
       value={view}
       onChange={setView}

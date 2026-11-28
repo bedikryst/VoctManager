@@ -58,7 +58,7 @@ export const AuthCredential = ({
     </Eyebrow>
 
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <Text size="md" weight="medium" color="gold" className="min-w-0 truncate">
+      <Text size="md" weight="medium" color="default" className="min-w-0 truncate">
         {email}
       </Text>
       {action && <div className="shrink-0">{action}</div>}

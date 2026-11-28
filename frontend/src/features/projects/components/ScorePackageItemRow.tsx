@@ -342,7 +342,7 @@ export function ScorePackageItemRow({
             {rangeLabel}
           </Caption>
         ) : (
-          <Text as="span" size="sm" weight="medium" color="gold" className="shrink-0">
+          <Text as="span" size="sm" weight="medium" color="default" className="shrink-0">
             {t("projects.score_package.item.no_pdf_short", "brak nut")}
           </Text>
         )}

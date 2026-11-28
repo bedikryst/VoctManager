@@ -1,12 +1,12 @@
 /**
  * @file DashboardLayout.tsx
  * @description Master shell for the VoctManager Dashboard.
- * Implements the Persistent App Shell pattern. Delegates background kinetics to
- * isolated persistent layers, and the entrance of a route to the page itself
- * (`PageTransition`) — the shell decides only WHEN a route is a new mount.
- * A route's `handle` picks its layout (`routeHandle.ts`): `plain` trades the
- * ambient field for an opaque ground and keeps the page's padding and width
- * cap; `bleed` drops all three and paints its own ground edge to edge.
+ * Implements the Persistent App Shell pattern. Every route stands on the desk,
+ * which the body paints (`body.theme-panel` in panel.css), and owns its own
+ * entrance (`PageTransition`) — the shell decides only WHEN a route is a new
+ * mount. A route's `handle` picks its layout (`routeHandle.ts`): the default
+ * keeps the page's padding and width cap; `bleed` drops both and composes the
+ * desk edge to edge.
  * @module widgets/panel-shell/DashboardLayout
  */
 
@@ -23,7 +23,6 @@ import { panelLayoutOf } from "./routeHandle";
 import { PanelErrorBoundary } from "@/app/router/PanelErrorBoundary";
 import { CommandPaletteProvider } from "./command/CommandPaletteProvider";
 import { NotesPanelProvider } from "./notes/NotesPanelProvider";
-import { EtherealBackground } from "@/shared/ui/kinematics/EtherealBackground";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { usePushDeviceSync } from "@/features/notifications/hooks/usePushDeviceSync";
 import { usePushNudgeHost } from "@/features/notifications/hooks/usePushNudgeHost";
@@ -134,10 +133,8 @@ export const DashboardLayout = ({
 
   const outlet = useOutlet();
   const panelLayout = panelLayoutOf(useMatches());
-  // A work surface that paints its own ground edge to edge (`routeHandle.ts`).
+  // A work surface that composes the desk edge to edge (`routeHandle.ts`).
   const isBleed = panelLayout === "bleed";
-  // Bleed and plain alike stand on an opaque ground, with no ambient field.
-  const isOpaque = panelLayout !== "ambient";
 
   // Collapse hubs whose sub-routes render inside the page (project hub tabs,
   // settings sections, the messages inbox where the route only picks which
@@ -159,14 +156,6 @@ export const DashboardLayout = ({
   useEffect(() => {
     rememberWorkspace("panel");
   }, []);
-
-  // The opaque ground is the body's own, which also fills the scrollbar gutter
-  // `html` always reserves (panel.css): a ground painted on `<main>` alone
-  // would leave a strip of canvas down the right edge.
-  useEffect(() => {
-    document.body.classList.toggle("opaque-ground", isOpaque);
-    return () => document.body.classList.remove("opaque-ground");
-  }, [isOpaque]);
 
   useEffect(() => {
     if (routePreloaders.length === 0) return;
@@ -256,16 +245,12 @@ export const DashboardLayout = ({
     <NotesPanelProvider>
     <CommandPaletteProvider user={user}>
     <div className="relative flex min-h-screen w-full bg-transparent font-sans text-ethereal-ink antialiased">
-      {/* An opaque route would only cover the field; on a work screen its
-          stave read as a rendering glitch through the gutters, and on a list
-          of untiled rows it runs through the text. */}
-      {!isOpaque && <EtherealBackground />}
       <DesktopSidebar user={user} logout={logout} />
       <MobileNavigation user={user} logout={logout} />
       <main
         className={
           isBleed
-            ? "relative z-10 flex min-w-0 flex-1 flex-col bg-ethereal-alabaster wide-shell:pr-[var(--rail-pad,0px)]"
+            ? "relative z-10 flex min-w-0 flex-1 flex-col wide-shell:pr-[var(--rail-pad,0px)]"
             : "relative z-10 flex min-w-0 flex-1 flex-col px-4 pt-5 pb-nav-dock transition-[padding] duration-300 ease-out sm:px-6 fine-pointer:pl-[calc(var(--sidebar-pad,var(--spacing-sidebar))+1.5rem)] fine-pointer:pt-6 wide-shell:pr-[calc(var(--rail-pad,0px)+1.5rem)]"
         }
         id="main-content"

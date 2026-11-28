@@ -223,7 +223,7 @@ export function ProjectFactsCard({
               {/* The figure understates while someone is unpriced; the card
                   says by how many people, and only when it does. */}
               {unpriced > 0 && (
-                <Caption color="gold">
+                <Caption color="default">
                   {t("finance.facts.unpriced", "bez stawki: {{count}} os.", {
                     count: unpriced,
                   })}

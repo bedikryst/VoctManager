@@ -54,7 +54,7 @@ export const SeasonCalendarCard = ({
             aria-hidden="true"
           />
           <div className="space-y-1">
-            <Eyebrow color="gold">
+            <Eyebrow color="default">
               {t("settings.integrations.season.title")}
             </Eyebrow>
             <Text size="sm" color="muted" className="leading-relaxed">

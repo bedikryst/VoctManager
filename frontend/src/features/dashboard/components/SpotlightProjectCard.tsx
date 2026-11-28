@@ -133,7 +133,6 @@ export function SpotlightProjectCard({
       value: projectStats.rehearsalsRemaining,
       unit: t("dashboard.admin.spotlight.unit_remaining", "prób"),
       icon: <Calendar />,
-      accentColor: "gold",
     },
   ];
 
@@ -143,7 +142,7 @@ export function SpotlightProjectCard({
   // own button: it opens the names, the rest of the card opens the hub.
   const StatusBadgeSlot = (
     <div className="flex flex-wrap items-center gap-2">
-      <Badge variant={isActive ? "warning" : "neutral"}>
+      <Badge variant={isActive ? "ink" : "neutral"}>
         {isActive
           ? t("dashboard.admin.spotlight.status_active", "W Produkcji")
           : t("dashboard.admin.spotlight.status_prep", "W Przygotowaniu")}
@@ -158,10 +157,10 @@ export function SpotlightProjectCard({
             "Pokaż, kto jeszcze nie odpowiedział: {{count}}",
             { count: pendingCount },
           )}
-          className="rounded-chip outline-none transition-transform active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+          className="rounded-chip outline-none transition-transform active:scale-[0.97] focus-ring"
         >
           <Badge
-            variant="warning"
+            variant="ink"
             className="hover:bg-ethereal-gold/20"
             icon={<Clock size={11} aria-hidden="true" />}
           >

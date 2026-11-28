@@ -31,7 +31,7 @@ import {
 
 import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { SegmentedTabs, type SegmentedTabItem } from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs, type SheetTabItem } from "@/shared/ui/composites/SheetTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { Button } from "@/shared/ui/primitives/Button";
@@ -170,7 +170,7 @@ const MessagesPage: React.FC = () => {
 
   // No icons: four segments and their figures have to hold one row of the
   // 340px column, and the words are what tell the filters apart.
-  const filterItems = useMemo<SegmentedTabItem<TriageFilter>[]>(() => {
+  const filterItems = useMemo<SheetTabItem<TriageFilter>[]>(() => {
     const defs: Array<{ id: TriageFilter; label: string }> = isManager
       ? [
           { id: "all", label: t("messages.filter.all", "Wszystkie") },
@@ -290,12 +290,11 @@ const MessagesPage: React.FC = () => {
                 <Eyebrow color="muted">{t("messages.list.closed_entry", "Zamknięte rozmowy")}</Eyebrow>
               </div>
             ) : (
-              <SegmentedTabs
+              <SheetTabs
                 items={filterItems}
                 value={filter}
                 onChange={setFilter}
                 ariaLabel={t("messages.filter.aria", "Filtruj rozmowy")}
-                compact
               />
             )}
           </div>
@@ -373,7 +372,7 @@ const MessagesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowClosed(true)}
-                  className="flex w-full items-center gap-2 rounded-nested px-3 py-2.5 text-left text-ethereal-graphite transition-colors outline-none hover:bg-ethereal-ink/4 focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+                  className="flex w-full items-center gap-2 rounded-nested px-3 py-2.5 text-left text-ethereal-graphite transition-colors outline-none hover:bg-ethereal-ink/4 focus-ring"
                 >
                   <Archive size={14} aria-hidden="true" className="shrink-0 opacity-60" />
                   <Label size="sm" color="inherit">

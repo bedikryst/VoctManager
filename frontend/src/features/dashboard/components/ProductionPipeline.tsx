@@ -133,14 +133,14 @@ const PipelineRow = ({
     <>
       {project.scoreMissing && (
         <Badge
-          variant="warning"
+          variant="ink"
           icon={<FileWarning size={11} aria-hidden="true" />}
         >
           {t("dashboard.admin.pipeline.no_score", "Bez partytury")}
         </Badge>
       )}
       {hasPending && (
-        <Badge variant="warning" icon={<Clock size={11} aria-hidden="true" />}>
+        <Badge variant="ink" icon={<Clock size={11} aria-hidden="true" />}>
           <span className="tabular-nums">{project.castPending}</span>
           <span className="ml-1">
             {t("dashboard.admin.pipeline.pending_short", "czeka")}

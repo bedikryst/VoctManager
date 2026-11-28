@@ -46,7 +46,7 @@ export function TogglePill({
       onClick={() => onChange(!active)}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border font-medium transition-all duration-200",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+        "focus-ring",
         subtle ? "px-2.5 py-1 text-[11px]" : "px-3 py-1.5 text-xs",
         disabled && "cursor-not-allowed opacity-40",
         active

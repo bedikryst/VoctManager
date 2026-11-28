@@ -45,7 +45,7 @@ export const PlanBudget = ({ planned, length }: PlanBudgetProps): React.JSX.Elem
 
   return (
     <Caption
-      color={planned > length ? "gold" : "muted"}
+      color={planned > length ? "default" : "muted"}
       className="tabular-nums"
       title={t("rehearsals.plan.budget.label", "Zaplanowano {{planned}} z {{length}} min", {
         planned,

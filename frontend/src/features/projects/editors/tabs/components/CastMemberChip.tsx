@@ -45,7 +45,7 @@ const isPending = (casting?: PieceCasting): boolean =>
  * so they take the largest square the chip allows, and grow on a coarse pointer.
  */
 const ACTION_CLASS =
-  "flex h-7 w-7 shrink-0 items-center justify-center rounded-chip transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 pointer-coarse:h-9 pointer-coarse:w-9";
+  "flex h-7 w-7 shrink-0 items-center justify-center rounded-chip transition-colors focus-ring pointer-coarse:h-9 pointer-coarse:w-9";
 
 export const CastMemberChip = React.memo(function CastMemberChip({
   member,
@@ -196,7 +196,7 @@ export const CastMemberChip = React.memo(function CastMemberChip({
                 "np. góra",
               )}
               className={cn(
-                "w-full rounded-chip border border-ethereal-gold/40 bg-ethereal-alabaster px-1.5 py-0.5 text-ethereal-ink outline-none placeholder:text-ethereal-incense focus:border-ethereal-gold/70",
+                "w-full rounded-chip border border-ethereal-gold/40 bg-ethereal-alabaster px-1.5 py-0.5 text-ethereal-ink outline-none placeholder:text-ethereal-incense focus:border-ethereal-ink/40",
                 FIELD_TEXT_SCALE.xs,
               )}
             />

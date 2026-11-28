@@ -59,7 +59,7 @@ export function StandardRateField({
           {t("common.currency", "PLN")}
         </Eyebrow>
       </span>
-      <Caption color={isTyped ? "gold" : "muted"}>
+      <Caption color={isTyped ? "default" : "muted"}>
         {isTyped
           ? t("finance.standard_rate.pending", "Obejmie poz.: {{count}} — zapisz, aby zastosować", {
               count: affectedCount,

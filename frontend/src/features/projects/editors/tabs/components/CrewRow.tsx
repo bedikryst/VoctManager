@@ -29,7 +29,7 @@ interface CrewRowProps {
 
 /** Quiet until the pointer is on the row, then it takes its own colour. */
 const ACTION_CLASS =
-  "flex h-7 w-7 shrink-0 items-center justify-center rounded-chip transition-colors pointer-coarse:h-9 pointer-coarse:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40";
+  "flex h-7 w-7 shrink-0 items-center justify-center rounded-chip transition-colors pointer-coarse:h-9 pointer-coarse:w-9 focus-ring";
 
 export function CrewRow({
   entry,

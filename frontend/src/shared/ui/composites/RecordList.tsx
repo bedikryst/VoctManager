@@ -105,7 +105,7 @@ export interface RecordRowProps {
   /** At most one icon button and one `DropdownMenu`, visible at rest. Size icons with `recordActionClass`. */
   readonly actions?: ReactNode;
   readonly select?: RecordRowSelect;
-  /** The record the rest of the screen is showing (a map's focus): a gold edge and `aria-current`. */
+  /** The record the rest of the screen is showing (a map's focus): an ink edge and `aria-current`. */
   readonly current?: boolean;
   /** The row's anchor, for the scroll back from the record it opened. */
   readonly id?: string;
@@ -143,14 +143,14 @@ export const recordActionClass =
   "h-9 w-9 shrink-0 text-ethereal-graphite fine-pointer:h-7 fine-pointer:w-7";
 
 const OPEN_FOCUS =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40";
+  "focus-ring-inset";
 
 interface RowEdge {
   /** The row's padding: none in a flush list, whose text starts on the column's edge. */
   readonly row: string;
   /** The tone's horizontal extent (the row's `::before`). */
   readonly band: string;
-  /** The current record's gold edge (the row's `::after`). */
+  /** The current record's ink edge (the row's `::after`). */
   readonly current: string;
   /**
    * The open element reaches out to the band on a side where no select box or
@@ -244,7 +244,7 @@ const joinFacts = (items: readonly ReactNode[]): ReactNode[] =>
 
 function RecordTitle({ title, voice }: { readonly title: string; readonly voice: RecordVoice }): React.JSX.Element {
   return voice === "work" ? (
-    <Heading as="span" size="lg" className="min-w-0 max-w-full wrap-break-word leading-snug">
+    <Heading as="span" size="work" className="min-w-0 max-w-full wrap-break-word leading-snug">
       {title}
     </Heading>
   ) : (
@@ -366,11 +366,11 @@ export function RecordRow({
         edge.row,
         edge.band,
         select?.checked
-          ? "before:bg-ethereal-gold/5"
+          ? "before:bg-ethereal-ink/5"
           : (open !== undefined || rowToggles) && "hover:before:bg-ethereal-ink/3",
         current &&
           cn(
-            "after:pointer-events-none after:absolute after:inset-y-2 after:w-0.5 after:rounded-full after:bg-ethereal-gold",
+            "after:pointer-events-none after:absolute after:inset-y-2 after:w-0.5 after:rounded-full after:bg-ethereal-ink",
             edge.current,
           ),
       )}

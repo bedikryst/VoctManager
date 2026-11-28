@@ -118,7 +118,7 @@ export const LocationDetail = ({
           <button
             type="button"
             onClick={onClose}
-            className="mb-3 inline-flex items-center gap-2 rounded-chip text-ethereal-graphite transition-colors hover:text-ethereal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+            className="mb-3 inline-flex items-center gap-2 rounded-chip text-ethereal-graphite transition-colors hover:text-ethereal-ink focus-ring"
           >
             <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
             <Text as="span" size="base" color="inherit">

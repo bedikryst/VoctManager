@@ -76,7 +76,7 @@ export const CopyDeskPrimer = (): React.JSX.Element => {
               aria-hidden="true"
               className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-ethereal-gold/30 bg-ethereal-gold/8"
             >
-              <Label size="xs" weight="semibold" color="gold">
+              <Label size="xs" weight="semibold" color="default">
                 {index + 1}
               </Label>
             </span>

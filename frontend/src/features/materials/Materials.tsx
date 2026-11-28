@@ -12,7 +12,7 @@ import { practisedProgram } from "./lib/readiness";
 
 import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
@@ -135,7 +135,7 @@ export const Materials = (): React.JSX.Element => {
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <SegmentedTabs
+            <SheetTabs
               items={tabs}
               value={view}
               onChange={setView}

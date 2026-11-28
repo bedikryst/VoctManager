@@ -265,7 +265,7 @@ export const ComposerRecordDialog = ({
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex w-fit items-center gap-1 rounded-control text-sm text-ethereal-ink underline underline-offset-4 focus-visible:outline-ethereal-gold"
+                    className="flex w-fit items-center gap-1 rounded-control text-sm text-ethereal-ink underline underline-offset-4 focus-ring"
                   >
                     {link.label}
                     <ArrowUpRight size={14} aria-hidden="true" />

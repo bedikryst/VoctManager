@@ -201,7 +201,7 @@ export const TimeSegments = ({
   );
 
   const chevronClassName =
-    "flex h-6 w-full items-center justify-center rounded-chip text-ethereal-graphite/50 transition-colors hover:bg-ethereal-parchment/70 hover:text-ethereal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 disabled:pointer-events-none disabled:opacity-40";
+    "flex h-6 w-full items-center justify-center rounded-chip text-ethereal-graphite/50 transition-colors hover:bg-ethereal-parchment/70 hover:text-ethereal-ink focus-ring disabled:pointer-events-none disabled:opacity-40";
 
   const renderSegment = (segment: "hours" | "minutes"): React.JSX.Element => {
     const isHours = segment === "hours";

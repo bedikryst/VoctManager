@@ -290,7 +290,7 @@ const EditionRow = ({ edition, autosave, desk, showsDeskMark, onReingest, onDele
           aria-expanded={isOpen}
           aria-controls={isOpen ? detailId : undefined}
           onClick={() => setIsOpen((open) => !open)}
-          className="-ml-2 flex min-w-0 flex-1 items-start gap-2 rounded-control px-2 py-1.5 text-left transition-colors hover:bg-ethereal-marble/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+          className="-ml-2 flex min-w-0 flex-1 items-start gap-2 rounded-control px-2 py-1.5 text-left transition-colors hover:bg-ethereal-marble/60 focus-ring"
         >
           <span className="min-w-0 flex-1">
             <Text as="span" className="block wrap-anywhere">{name}</Text>

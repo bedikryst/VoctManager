@@ -132,7 +132,7 @@ export const MyAttendancePanel = ({
               <span className="text-sm font-bold tabular-nums text-ethereal-ink">
                 {stats.streak}
               </span>
-              <Eyebrow color="gold">
+              <Eyebrow color="default">
                 {t("schedule.attendance.streak", "Seria")}
               </Eyebrow>
             </div>

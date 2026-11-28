@@ -67,7 +67,7 @@ const PeopleSection = ({
         type="button"
         onClick={onOpen}
         aria-label={ariaLabel}
-        className="group -mx-1 flex items-center gap-2.5 rounded-chip px-1 py-1 text-left transition-colors hover:bg-ethereal-alabaster/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+        className="group -mx-1 flex items-center gap-2.5 rounded-chip px-1 py-1 text-left transition-colors hover:bg-ethereal-alabaster/55 focus-ring"
       >
         <Icon size={14} className="shrink-0 text-ethereal-gold/70" aria-hidden="true" />
         <Eyebrow as="span" color="graphite">
@@ -97,7 +97,7 @@ const PeopleSection = ({
               type="button"
               onClick={() => setExpanded((prev) => !prev)}
               aria-expanded={expanded}
-              className="inline-flex items-center rounded-chip border border-ethereal-incense/30 bg-ethereal-ink/5 px-2.5 py-1.5 text-ethereal-ink transition-colors hover:border-ethereal-gold/50 hover:text-ethereal-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+              className="inline-flex items-center rounded-chip border border-ethereal-incense/30 bg-ethereal-ink/5 px-2.5 py-1.5 text-ethereal-ink transition-colors hover:border-ethereal-gold/50 hover:text-ethereal-gold focus-ring"
             >
               <Eyebrow as="span" size="overline-sm" color="inherit">
                 {expanded

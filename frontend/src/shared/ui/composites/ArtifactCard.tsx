@@ -44,7 +44,6 @@ export interface ArtifactMetric {
   value: string | number;
   unit?: string;
   icon?: React.ReactNode;
-  accentColor?: "default" | "gold";
 }
 
 export interface ArtifactCardProps {
@@ -108,7 +107,7 @@ export function ArtifactCard({
       {/* 1. SEMANTIC OVERLAY LINK */}
       <Link
         to={to}
-        className="absolute inset-0 z-10 outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/50 rounded-surface"
+        className="absolute inset-0 z-10 outline-none focus-ring rounded-surface"
         aria-label={ariaLabel}
       />
 
@@ -170,7 +169,6 @@ export function ArtifactCard({
               value={metric.value}
               unit={metric.unit}
               icon={metric.icon}
-              accentColor={metric.accentColor}
               interactiveMode="glass"
               className="h-full"
             />

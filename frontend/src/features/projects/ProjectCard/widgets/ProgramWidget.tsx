@@ -40,13 +40,13 @@ const ProgramStatus = ({
 }): React.JSX.Element | null => {
   const { t } = useTranslation();
 
-  if (item.statusVariant === "warning") {
+  if (item.statusVariant === "ink") {
     return (
       <Text
         as="span"
         size="sm"
         weight="medium"
-        color="gold"
+        color="default"
         className="shrink-0 tabular-nums"
       >
         {t("projects.program.gaps_count", "{{count}} luk", {

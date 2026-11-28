@@ -2,9 +2,8 @@
  * @file NaveScene.tsx
  * @description The nave in full light: the scenography of the panel's
  * full-screen first-run moments (the welcome, the vocal-range prompt). The
- * dashboard's ambient EtherealBackground sits *under* such an (opaque)
- * overlay, so the scene is restated here at ceremonial intensity: the same
- * layers, brighter, closer. Paint it in a non-scrolling wrapper, so a short
+ * panel itself stands on a plain desk; the light, the glows and the stave live
+ * only here, at ceremonial intensity, over an opaque overlay. Paint it in a non-scrolling wrapper, so a short
  * viewport scrolls the words, never the light.
  *
  * A moment that takes over from another (the welcome handing to the vocal-range
@@ -53,8 +52,7 @@ export const NaveScene = ({
         transition={{ duration: 1.4, ease: EASE.buttery }}
       />
 
-      {/* Incense-light glows — gold pooling top-left, amethyst lower-right,
-          the EtherealBackground pair a shade warmer for the ceremony. */}
+      {/* Incense-light glows: gold pooling top-left, amethyst lower-right. */}
       <div className="absolute -left-[8%] -top-[10%] h-[46vw] w-[46vw] rounded-full bg-ethereal-gold/25 opacity-30 mix-blend-multiply blur-[110px] light-ground-film" />
       <div className="absolute -bottom-[22%] -right-[8%] h-[50vw] w-[50vw] rounded-full bg-ethereal-amethyst/20 opacity-20 mix-blend-multiply blur-[120px] light-ground-film" />
 

@@ -63,7 +63,7 @@ const AttendanceCellComponent = ({
         }
         title={label}
         aria-label={label}
-        className="flex h-11 w-full items-center justify-center transition-colors duration-150 hover:bg-ethereal-gold/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/45"
+        className="flex h-11 w-full items-center justify-center transition-colors duration-150 hover:bg-ethereal-gold/12 focus-ring-inset"
       >
         <AttendanceMarker mark={mark} />
       </button>

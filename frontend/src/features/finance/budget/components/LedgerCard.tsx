@@ -110,7 +110,7 @@ export function LedgerCard({
         hasFooter ? (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             {unpricedCount > 0 && (
-              <Eyebrow as="span" color="gold">
+              <Eyebrow as="span" color="default">
                 {t("finance.ledger.unpriced", "Bez stawki: {{count}}", {
                   count: unpricedCount,
                 })}

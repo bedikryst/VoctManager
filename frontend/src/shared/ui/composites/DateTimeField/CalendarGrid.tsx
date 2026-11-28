@@ -30,7 +30,7 @@ import {
   type CalendarDate,
 } from "./wallClock";
 
-export type CalendarMarkerTone = "gold" | "sage" | "amethyst";
+export type CalendarMarkerTone = "ink" | "sage" | "amethyst";
 
 export interface CalendarMarker {
   /** `yyyy-MM-dd`, matched against the day cell's own key. */
@@ -52,7 +52,7 @@ interface CalendarGridProps {
 }
 
 const MARKER_TONE: Record<CalendarMarkerTone, string> = {
-  gold: "bg-ethereal-gold",
+  ink: "bg-ethereal-ink",
   sage: "bg-ethereal-sage",
   amethyst: "bg-ethereal-amethyst",
 };
@@ -190,7 +190,7 @@ export const CalendarGrid = ({
               ? t("shared.datetime.previous_year", "Poprzedni rok")
               : t("shared.datetime.previous_month", "Poprzedni miesiąc")
           }
-          className="flex size-9 shrink-0 items-center justify-center rounded-full text-ethereal-graphite/70 transition-colors hover:bg-ethereal-parchment/70 hover:text-ethereal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full text-ethereal-graphite/70 transition-colors hover:bg-ethereal-parchment/70 hover:text-ethereal-ink focus-ring"
         >
           <ChevronLeft size={16} strokeWidth={1.5} aria-hidden="true" />
         </button>
@@ -199,7 +199,7 @@ export const CalendarGrid = ({
           type="button"
           onClick={() => setView(view === "days" ? "months" : "days")}
           aria-expanded={view === "months"}
-          className="flex-1 rounded-control px-2 py-1 text-center transition-colors hover:bg-ethereal-parchment/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+          className="flex-1 rounded-control px-2 py-1 text-center transition-colors hover:bg-ethereal-parchment/70 focus-ring"
         >
           <Text
             as="span"
@@ -223,7 +223,7 @@ export const CalendarGrid = ({
               ? t("shared.datetime.next_year", "Następny rok")
               : t("shared.datetime.next_month", "Następny miesiąc")
           }
-          className="flex size-9 shrink-0 items-center justify-center rounded-full text-ethereal-graphite/70 transition-colors hover:bg-ethereal-parchment/70 hover:text-ethereal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full text-ethereal-graphite/70 transition-colors hover:bg-ethereal-parchment/70 hover:text-ethereal-ink focus-ring"
         >
           <ChevronRight size={16} strokeWidth={1.5} aria-hidden="true" />
         </button>
@@ -244,9 +244,9 @@ export const CalendarGrid = ({
                   setView("days");
                 }}
                 className={cn(
-                  "rounded-control px-2 py-2.5 text-sm capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+                  "rounded-control px-2 py-2.5 text-sm capitalize transition-colors focus-ring",
                   isCurrent
-                    ? "bg-ethereal-gold/20 font-semibold text-ethereal-ink"
+                    ? "bg-ethereal-ink/8 font-semibold text-ethereal-ink"
                     : "text-ethereal-graphite hover:bg-ethereal-parchment/70 hover:text-ethereal-ink",
                 )}
               >
@@ -307,10 +307,10 @@ export const CalendarGrid = ({
                         onSelect(day);
                       }}
                       className={cn(
-                        "relative flex items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+                        "relative flex items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-ring",
                         isTouch ? "size-11" : "size-9",
                         isSelected
-                          ? "bg-ethereal-gold font-semibold text-surface-inverse"
+                          ? "bg-ethereal-ink font-semibold text-ethereal-alabaster"
                           : "hover:bg-ethereal-parchment/70",
                         !isSelected && isOutside && "text-ethereal-graphite/35",
                         !isSelected && !isOutside && "text-ethereal-graphite",
@@ -319,7 +319,7 @@ export const CalendarGrid = ({
                         // ambiguous.
                         !isSelected &&
                           isToday &&
-                          "font-semibold text-ethereal-ink ring-1 ring-inset ring-ethereal-gold/60",
+                          "font-semibold text-ethereal-ink ring-1 ring-inset ring-ethereal-ink/40",
                       )}
                     >
                       {day.day}
@@ -327,12 +327,10 @@ export const CalendarGrid = ({
                         <span
                           className={cn(
                             "absolute bottom-1 size-1 rounded-full",
-                            // On the chosen day the dot sits on the gold fill,
-                            // not on the popover — so it takes the same inverse
-                            // ink as the figure above it rather than the ink
-                            // rung, which inverts with the theme.
+                            // On the chosen day the dot sits on the ink fill,
+                            // so it takes the figure's own light rung.
                             isSelected
-                              ? "bg-surface-inverse/50"
+                              ? "bg-ethereal-alabaster/60"
                               : MARKER_TONE[marker.tone],
                           )}
                           aria-hidden="true"

@@ -59,7 +59,7 @@ export function PickerRow({
         title={actionLabel}
         className={cn(
           "group/pick flex w-full items-center gap-3 px-5 py-2.5 text-left transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40",
+          "focus-ring-inset",
           isTaken
             ? "cursor-default"
             : "hover:bg-ethereal-gold/8 disabled:cursor-wait",

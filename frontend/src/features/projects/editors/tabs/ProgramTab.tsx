@@ -246,7 +246,7 @@ export const ProgramTab = ({
                 })}
               </Eyebrow>
               {hasLiturgyProblem && (
-                <Eyebrow as="span" color="gold">
+                <Eyebrow as="span" color="default">
                   {t(
                     "projects.program.liturgy.out_of_order",
                     "Kolejność odbiega od porządku liturgii",
@@ -262,7 +262,7 @@ export const ProgramTab = ({
                 </span>
               )}
               {untimedPieceCount > 0 && (
-                <Eyebrow as="span" color="gold">
+                <Eyebrow as="span" color="default">
                   {t(
                     "projects.program.footer.untimed",
                     "{{count}} bez podanego czasu",

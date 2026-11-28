@@ -67,7 +67,7 @@ const TRACK_CLASS = "grid transition-[grid-template-rows] duration-300 ease-out"
  * the text on the composer's own text line.
  */
 const ROW_BASE =
-  "flex w-full min-w-0 cursor-pointer items-start gap-2.5 rounded-nested border px-2.5 py-2 text-left outline-none transition-[background-color,border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-ethereal-gold/40";
+  "flex w-full min-w-0 cursor-pointer items-start gap-2.5 rounded-nested border px-2.5 py-2 text-left outline-none transition-[background-color,border-color,box-shadow] duration-200 focus-ring";
 
 /**
  * The house hover — a gold hairline, no fill. A grey wash under a hovered row
@@ -81,7 +81,7 @@ const ROW_EXPANDED =
   "border-hairline-strong bg-ethereal-alabaster/60 hover:border-ethereal-gold/30";
 
 const ICON_BUTTON_CLASS =
-  "grid h-8 w-8 shrink-0 place-items-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ethereal-gold/50";
+  "grid h-8 w-8 shrink-0 place-items-center rounded-full outline-none transition-colors focus-ring";
 
 /** Day, month and time; the year only once it is no longer this one. */
 const formatWrittenAt = (iso: string): string => {

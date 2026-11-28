@@ -123,7 +123,7 @@ export const EditorActionBar = ({
                   className="h-1.5 w-1.5 shrink-0 rounded-full bg-ethereal-gold shadow-[0_0_0_4px_rgba(194,168,120,0.18)]"
                   aria-hidden="true"
                 />
-                <Eyebrow color="gold">{resolvedEyebrow}</Eyebrow>
+                <Eyebrow color="default">{resolvedEyebrow}</Eyebrow>
                 {metrics && (
                   <span className="ml-1 flex shrink-0 items-center gap-1.5">
                     {metrics}

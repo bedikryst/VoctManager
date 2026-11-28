@@ -6,7 +6,7 @@
  * taxonomy. The server sends
  * codes and never words; this file owns the words, the tone and the one
  * question each warning asks of the manager.
- * Severity follows the canon: `work` is gold, ordinary unfinished business;
+ * Severity follows the canon: `work` is ink, ordinary unfinished business;
  * `problem` is crimson and reserved for something actually wrong.
  * @module features/finance/lib/financePresentation
  */
@@ -444,8 +444,8 @@ export const warningHint = (t: TFunction, warning: BudgetWarningDTO): string => 
   return t(`finance.warnings.${warning.code}.hint`, copy.hint, { ...params });
 };
 
-export const SEVERITY_TEXT: Record<WarningSeverity, "gold" | "crimson"> = {
-  work: "gold",
+export const SEVERITY_TEXT: Record<WarningSeverity, "default" | "crimson"> = {
+  work: "default",
   problem: "crimson",
 };
 

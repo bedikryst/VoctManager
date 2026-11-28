@@ -108,7 +108,7 @@ export function SelectionBar({
               )}
             </div>
           }
-          note={blockedReason && <Caption color="gold">{blockedReason}</Caption>}
+          note={blockedReason && <Caption color="default">{blockedReason}</Caption>}
           actions={
             <>
               {form && form.count > 0 && (

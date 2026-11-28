@@ -20,7 +20,7 @@ import type { DayFixtureKind } from "./dayTimeline";
 type ProjectLocationReference = Project["location"] | Rehearsal["location"];
 
 export interface ProjectStatusPresentation {
-  readonly variant: "outline" | "warning" | "neutral" | "danger";
+  readonly variant: "outline" | "ink" | "neutral" | "danger";
   readonly labelKey: string;
   readonly fallbackLabel: string;
 }
@@ -37,7 +37,7 @@ const PROJECT_STATUS_PRESENTATION: Record<
     fallbackLabel: "Szkic",
   },
   [PROJECT_STATUS.ACTIVE]: {
-    variant: "warning",
+    variant: "ink",
     labelKey: "projects.badge_active",
     fallbackLabel: "W przygotowaniu",
   },

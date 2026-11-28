@@ -30,7 +30,6 @@ import type { Rehearsal } from "@/shared/types";
 import type { RehearsalAnalytics, SingerReliability } from "../hooks/useRehearsalAnalytics";
 import {
   ATTENDANCE_STATUS_META,
-  RATE_TONE_ACCENT,
   RATE_TONE_BAR,
   RATE_TONE_TEXT,
   attendanceRateTone,
@@ -135,7 +134,7 @@ const SingerRow = ({
               </Badge>
             )}
             {singer.chronicLateness && (
-              <Badge variant="warning" icon={<Clock3 size={9} />}>
+              <Badge variant="ink" icon={<Clock3 size={9} />}>
                 {t("rehearsals.reliability.flag_lateness", "Częste spóźnienia")}
               </Badge>
             )}
@@ -220,8 +219,6 @@ export const ReliabilityBoard = ({
     );
   }
 
-  const overallTone = attendanceRateTone(analytics.overallRate);
-
   return (
     <div className="space-y-5">
       {/* Headline — one display figure, and the two sets it is measured over. */}
@@ -240,7 +237,6 @@ export const ReliabilityBoard = ({
           label={t("rehearsals.reliability.overall", "Frekwencja ogółem")}
           value={analytics.overallRate === null ? "—" : analytics.overallRate}
           unit={analytics.overallRate === null ? undefined : "%"}
-          accentColor={RATE_TONE_ACCENT[overallTone]}
         />
         {/* The singers who need a conversation are not counted here: the card
             below states them by listing them, flagged rows first. */}
@@ -330,7 +326,7 @@ export const ReliabilityBoard = ({
                 key={rehearsal.id}
                 type="button"
                 onClick={() => onOpenRehearsal(String(rehearsal.id))}
-                className="group flex w-10 shrink-0 flex-col items-center gap-1.5 rounded-chip px-0.5 py-1 transition-colors hover:bg-ethereal-marble/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+                className="group flex w-10 shrink-0 flex-col items-center gap-1.5 rounded-chip px-0.5 py-1 transition-colors hover:bg-ethereal-marble/50 focus-ring"
                 aria-label={t(
                   "rehearsals.reliability.trend_bar",
                   "{{date}}: frekwencja {{rate}}, oznaczono {{marked}} z {{total}}",

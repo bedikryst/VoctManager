@@ -61,7 +61,7 @@ export const SettingsIdentityCard = ({
           <button
             type="button"
             onClick={() => setEditorOpen(true)}
-            className="group relative shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+            className="group relative shrink-0 rounded-full outline-none focus-ring"
             aria-label={t("settings.avatar.edit_aria", "Zmień zdjęcie profilowe")}
           >
             <Avatar src={avatarUrl} name={fullName || user.email} size="md" />
@@ -81,7 +81,7 @@ export const SettingsIdentityCard = ({
 
         {(role || voiceLabel) && (
           <div className="mt-3.5 flex flex-wrap gap-1.5 border-t border-hairline pt-3.5">
-            {role && <Badge variant="warning">{t(role.key, role.fallback)}</Badge>}
+            {role && <Badge variant="ink">{t(role.key, role.fallback)}</Badge>}
             {voiceLabel && (
               <Badge
                 variant={

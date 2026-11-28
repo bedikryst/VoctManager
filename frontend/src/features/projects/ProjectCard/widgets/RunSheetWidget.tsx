@@ -218,7 +218,6 @@ export function RunSheetWidget({
                   >
                     <PlanDayHeading
                       label={dayLabel(group.dayOffset, "long")}
-                      isEventDay={group.dayOffset === 0}
                     />
                   </li>,
                 ]

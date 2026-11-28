@@ -192,7 +192,7 @@ export const DelegationBriefingModal: React.FC = () => {
               type="button"
               onClick={defer}
               aria-label={t("common.actions.close", "Zamknij")}
-              className="absolute right-3 top-4 grid h-8 w-8 place-items-center rounded-full text-ethereal-graphite/50 outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+              className="absolute right-3 top-4 grid h-8 w-8 place-items-center rounded-full text-ethereal-graphite/50 outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-ring"
             >
               <X size={16} strokeWidth={2} aria-hidden="true" />
             </button>

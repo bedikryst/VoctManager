@@ -221,7 +221,7 @@ export const TimelineRehearsalCard = ({
             aria-label={t("schedule.rehearsal.toggle_detail", "Pokaż szczegóły próby: {{title}}", {
               title: event.title,
             })}
-            className="absolute inset-0 z-[1] cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+            className="absolute inset-0 z-[1] cursor-pointer rounded-xl focus-ring"
           />
           {/* content column */}
           <div className="flex-1 min-w-0 px-4 py-3.5 flex flex-col justify-center gap-1.5">
@@ -263,7 +263,7 @@ export const TimelineRehearsalCard = ({
               {event.iStandInFront && (
                 <Eyebrow
                   as="span"
-                  color="gold"
+                  color="default"
                   className="flex items-center gap-1 rounded border border-ethereal-gold/25 bg-ethereal-gold/10 px-2 py-0.5"
                 >
                   <ClipboardCheck size={11} aria-hidden="true" />

@@ -9,7 +9,7 @@
  *
  * `FilterToggle` is the same chip as a quick filter: an exception worth hunting
  * for, named with its size ("2 do przeglądu"), that narrows the list while it
- * is pressed. Off, it is an outlined chip; on, it takes the gold tint
+ * is pressed. Off, it is an outlined chip; on, it takes the ink tint
  * `ToolbarButton` uses for a mode that is on, and the × a token carries, since
  * a press then clears it. A chip, not a `Button`: a filter beside "Zaznacz
  * wiele" in the same outlined weight read as one more action.
@@ -61,12 +61,12 @@ export const FilterTokens = ({
             defaultValue: "Usuń filtr: {{label}}",
             label: token.label,
           })}
-          className="rounded-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+          className="rounded-chip focus-ring"
         >
           <Badge
             casing="natural"
             variant="outline"
-            className="cursor-pointer hover:border-ethereal-gold/40 hover:text-ethereal-ink"
+            className="cursor-pointer hover:border-ethereal-ink/30 hover:text-ethereal-ink"
           >
             {token.label}
             <X size={11} aria-hidden="true" />
@@ -104,14 +104,14 @@ export const FilterToggle = ({
     type="button"
     aria-pressed={pressed}
     onClick={onToggle}
-    className="relative rounded-chip after:absolute after:inset-x-0 after:-inset-y-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+    className="relative rounded-chip after:absolute after:inset-x-0 after:-inset-y-2 focus-ring"
   >
     <Badge
       casing="natural"
       variant="outline"
       className={cn(
-        "cursor-pointer tabular-nums hover:border-ethereal-gold/40 hover:text-ethereal-ink",
-        pressed && "border-ethereal-gold/50 bg-ethereal-gold/15 text-ethereal-ink",
+        "cursor-pointer tabular-nums hover:border-ethereal-ink/30 hover:text-ethereal-ink",
+        pressed && "border-ethereal-ink/35 bg-ethereal-ink/8 text-ethereal-ink",
       )}
     >
       {label}

@@ -28,7 +28,7 @@ import {
   DashboardLayout,
   type DashboardRoutePreloader,
 } from "@/widgets/panel-shell/DashboardLayout";
-import { BLEED_ROUTE_HANDLE, PLAIN_ROUTE_HANDLE } from "@/widgets/panel-shell/routeHandle";
+import { BLEED_ROUTE_HANDLE } from "@/widgets/panel-shell/routeHandle";
 
 import { CSRFProvider } from "@/app/providers/CSRFProvider";
 
@@ -408,7 +408,7 @@ export const router = createBrowserRouter(
               element={<Navigate to="/panel/finance" replace />}
             />
             <Route path="rehearsals" element={<Rehearsals />} />
-            <Route path="artists" handle={PLAIN_ROUTE_HANDLE} element={<ArtistManagement />} />
+            <Route path="artists" element={<ArtistManagement />} />
             <Route
               path="artists/:artistId/preview"
               element={<ArtistPreviewPage />}
@@ -444,12 +444,10 @@ export const router = createBrowserRouter(
             <Route
               path="archive-management"
               element={<ArchiveManagement />}
-              handle={PLAIN_ROUTE_HANDLE}
             />
             <Route
               path="archive-management/composers"
               element={<ArchiveComposersPage />}
-              handle={PLAIN_ROUTE_HANDLE}
             />
             {/* A new piece is a dialog over the library (`NEW_PIECE_PARAM` in
                 libraryScope.ts). The route stays, or `:id` below would read
@@ -473,10 +471,9 @@ export const router = createBrowserRouter(
               path="archive-management/:id/review"
               element={<Navigate to=".." replace relative="path" />}
             />
-            <Route path="crew" handle={PLAIN_ROUTE_HANDLE} element={<CrewManagement />} />
+            <Route path="crew" element={<CrewManagement />} />
             <Route
               path="locations"
-              handle={PLAIN_ROUTE_HANDLE}
               element={<LogisticsLocationsPage />}
             />
           </Route>

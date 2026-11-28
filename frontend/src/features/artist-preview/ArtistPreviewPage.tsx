@@ -58,7 +58,7 @@ import PiecePage from "@/features/materials/PiecePage";
 import ChoristerHubPage from "@/features/chorister-hub/ChoristerHubPage";
 
 import { artistRoleLabel } from "@/shared/lib/voiceTypes";
-import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 
@@ -222,7 +222,7 @@ const ArtistPreviewShell = ({
           />
         ) : (
           <>
-            <SegmentedTabs
+            <SheetTabs
               ariaLabel={t(
                 "artist_preview.tabs.aria_label",
                 "Powierzchnie chórzysty",

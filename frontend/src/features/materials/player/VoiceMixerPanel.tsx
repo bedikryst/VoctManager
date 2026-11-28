@@ -253,7 +253,7 @@ export const VoiceMixerPanel = ({
                   : "border-ethereal-marble bg-ethereal-alabaster",
               )}
             >
-              <Eyebrow color={snapshot.loop.a !== null ? "gold" : "muted"}>
+              <Eyebrow color={snapshot.loop.a !== null ? "default" : "muted"}>
                 A{" "}
                 {snapshot.loop.a !== null && formatPlayerTime(snapshot.loop.a)}
               </Eyebrow>
@@ -269,7 +269,7 @@ export const VoiceMixerPanel = ({
                   : "border-ethereal-marble bg-ethereal-alabaster",
               )}
             >
-              <Eyebrow color={snapshot.loop.b !== null ? "gold" : "muted"}>
+              <Eyebrow color={snapshot.loop.b !== null ? "default" : "muted"}>
                 B{" "}
                 {snapshot.loop.b !== null && formatPlayerTime(snapshot.loop.b)}
               </Eyebrow>

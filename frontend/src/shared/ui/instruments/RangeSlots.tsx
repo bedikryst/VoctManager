@@ -271,7 +271,7 @@ const SlotButton = ({
       onClick={() => onSelect(slot)}
       onKeyDown={handleKeyDown}
       className={cn(
-        "group flex touch-manipulation flex-col items-center gap-2 rounded-control pt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 disabled:cursor-not-allowed",
+        "group flex touch-manipulation flex-col items-center gap-2 rounded-control pt-1 focus-ring disabled:cursor-not-allowed",
         extreme ? "px-1.5" : "px-1",
       )}
     >
@@ -349,7 +349,7 @@ const SlotButton = ({
       <span className="relative h-3 w-full" aria-hidden="true">
         <Eyebrow
           size="overline-sm"
-          color={selected ? "gold" : "muted"}
+          color={selected ? "default" : "muted"}
           className={cn(
             "absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap transition-opacity duration-300",
             selected || !filled ? "opacity-100" : "opacity-0 group-hover:opacity-100",

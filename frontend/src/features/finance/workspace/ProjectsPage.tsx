@@ -101,7 +101,7 @@ export default function ProjectsPage(): React.JSX.Element {
           </Caption>
         )}
         {work > 0 && (
-          <Caption as="span" color="gold">
+          <Caption as="span" color="default">
             {t("finance.portfolio.work", "do zrobienia: {{count}}", { count: work })}
           </Caption>
         )}

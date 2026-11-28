@@ -49,7 +49,7 @@ export const InlineConfirmAction = ({
         className={cn(
           "flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-hairline-strong",
           "text-ethereal-graphite/60 transition-colors hover:border-ethereal-crimson/40 hover:text-ethereal-crimson",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+          "focus-ring",
         )}
       >
         <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
@@ -67,7 +67,7 @@ export const InlineConfirmAction = ({
         className={cn(
           "flex h-8 items-center gap-1 rounded-control border border-ethereal-crimson/40 bg-ethereal-crimson/10 px-2",
           "text-ethereal-crimson",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-crimson/40 disabled:opacity-60",
+          "focus-ring disabled:opacity-60",
         )}
       >
         {isPending ? (
@@ -86,7 +86,7 @@ export const InlineConfirmAction = ({
         className={cn(
           "flex h-8 w-8 items-center justify-center rounded-control border border-hairline-strong",
           "text-ethereal-graphite/60 transition-colors hover:text-ethereal-ink",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+          "focus-ring",
         )}
       >
         <X size={14} strokeWidth={1.8} aria-hidden="true" />

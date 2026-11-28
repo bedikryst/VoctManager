@@ -41,7 +41,7 @@ export const TimezoneField = ({
         // above it, not a row of the form's own rhythm. `w-fit` as well as
         // `self-start`, because it sits in a flex column on one tab and a grid
         // cell on the other, and a stretched hover fill would read as a field.
-        className="group -mt-2 flex w-fit items-center gap-2 self-start rounded-control px-1.5 py-1 transition-colors hover:bg-ethereal-ink/3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+        className="group -mt-2 flex w-fit items-center gap-2 self-start rounded-control px-1.5 py-1 transition-colors hover:bg-ethereal-ink/3 focus-ring"
       >
         <Globe
           size={13}
@@ -53,7 +53,7 @@ export const TimezoneField = ({
             timezone: timezone.replace(/_/g, " "),
           })}
         </Caption>
-        <Eyebrow size="overline-sm" color="gold">
+        <Eyebrow size="overline-sm" color="default">
           {t("common.actions.change", "Zmień")}
         </Eyebrow>
       </button>

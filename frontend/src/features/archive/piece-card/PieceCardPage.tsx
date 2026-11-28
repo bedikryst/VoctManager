@@ -566,7 +566,7 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
   return (
     <div
       {...dropzone.getRootProps({
-        className: "flex flex-col pb-nav-dock lg:h-[calc(100dvh-var(--nav-dock-h))] lg:flex-row lg:pb-0",
+        className: "flex flex-col bg-ethereal-alabaster pb-nav-dock lg:h-[calc(100dvh-var(--nav-dock-h))] lg:flex-row lg:pb-0",
         onDragEnter: guardDrag,
         onDragOver: guardDrag,
         onDragLeave: guardDrag,
@@ -644,7 +644,7 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
                   <Link
                     to={backPath}
                     state={backState}
-                    className="inline-flex items-center gap-2 rounded-chip text-ethereal-graphite transition-colors hover:text-ethereal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+                    className="inline-flex items-center gap-2 rounded-chip text-ethereal-graphite transition-colors hover:text-ethereal-ink focus-ring"
                   >
                     <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
                     <Text as="span" size="base" color="inherit">

@@ -201,7 +201,7 @@ const ExtensionControl = ({
       type="button"
       onClick={extension.onPress}
       className={cn(
-        "flex h-11 w-full touch-manipulation items-center justify-center gap-1.5 text-piano-ebony/60 transition-colors duration-300 ease-out hover:bg-ethereal-gold/10 hover:text-piano-ebony focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold",
+        "flex h-11 w-full touch-manipulation items-center justify-center gap-1.5 text-piano-ebony/60 transition-colors duration-300 ease-out hover:bg-ethereal-gold/10 hover:text-piano-ebony focus-ring-inset",
         direction === "up"
           ? "border-b border-piano-ebony/15"
           : "border-t border-piano-ebony/15",
@@ -309,10 +309,10 @@ const KeyColumn = React.memo(function KeyColumn({
         onClick={() => onPress(midi)}
         onFocus={() => onFocusKey(midi)}
         className={cn(
-          "flex touch-manipulation items-center justify-end overflow-hidden transition-colors duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold",
+          "flex touch-manipulation items-center justify-end overflow-hidden transition-colors duration-300 ease-out focus-ring",
           black
             ? "absolute left-0 top-0 z-10 h-3/5 w-3/5 -translate-y-1/2 rounded-r-chip pr-2"
-            : "relative h-full w-full pr-3 focus-visible:ring-inset",
+            : "relative h-full w-full pr-3 focus-ring-inset",
           active
             ? "bg-ethereal-gold text-surface-inverse"
             : !playable

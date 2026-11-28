@@ -48,7 +48,7 @@ interface MobileNavTriggerProps {
 }
 
 const slotClass =
-  "relative flex flex-1 select-none flex-col items-center justify-center gap-1.5 rounded-xl pt-2 pb-1 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 active:scale-[0.95]";
+  "relative flex flex-1 select-none flex-col items-center justify-center gap-1.5 rounded-xl pt-2 pb-1 outline-none transition-colors duration-200 focus-ring active:scale-[0.95]";
 
 const labelClass = "max-w-full truncate text-[10.5px] leading-none tracking-tight";
 

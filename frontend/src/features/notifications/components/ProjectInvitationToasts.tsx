@@ -129,7 +129,7 @@ export const ProjectInvitationToasts: React.FC = () => {
               type="button"
               onClick={defer}
               aria-label={t("common.actions.close", "Zamknij")}
-              className="absolute right-3 top-4 grid h-8 w-8 place-items-center rounded-full text-ethereal-graphite/50 outline-none transition-colors hover:bg-ethereal-ink/[0.05] hover:text-ethereal-ink focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+              className="absolute right-3 top-4 grid h-8 w-8 place-items-center rounded-full text-ethereal-graphite/50 outline-none transition-colors hover:bg-ethereal-ink/[0.05] hover:text-ethereal-ink focus-ring"
             >
               <X size={16} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -143,7 +143,7 @@ export const ProjectInvitationToasts: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <Eyebrow color="gold">
+                    <Eyebrow color="default">
                       {t("notifications.invitation_toast.title", {
                         context: eventKindContext(metadata.event_kind),
                       })}

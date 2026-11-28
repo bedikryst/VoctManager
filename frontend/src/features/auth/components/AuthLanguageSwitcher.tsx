@@ -34,7 +34,7 @@ const buttonVariants = cva(
   [
     "relative px-2.5 py-1",
     "transition-colors duration-150 rounded-chip",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/60",
+    "focus-ring",
   ],
   {
     variants: {

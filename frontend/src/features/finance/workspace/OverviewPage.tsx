@@ -65,9 +65,8 @@ export default function OverviewPage(): React.JSX.Element {
                 label={t("finance.workspace.overview.overdue", "Po terminie")}
                 value={formatAmount(summary.overdue_total) ?? "–"}
                 unit="PLN"
-                accentColor="gold"
               />
-              <Caption as="span" color="gold">
+              <Caption as="span" color="default">
                 {t("finance.workspace.overview.payments_count", "płatności: {{count}}", {
                   count: summary.overdue_count,
                 })}
@@ -78,9 +77,8 @@ export default function OverviewPage(): React.JSX.Element {
                 label={t("finance.workspace.overview.due_soon", "W 14 dni")}
                 value={formatAmount(summary.due_soon_total) ?? "–"}
                 unit="PLN"
-                accentColor="gold"
               />
-              <Caption as="span" color="gold">
+              <Caption as="span" color="default">
                 {t("finance.workspace.overview.payments_count", "płatności: {{count}}", {
                   count: summary.due_soon_count,
                 })}
@@ -109,7 +107,7 @@ export default function OverviewPage(): React.JSX.Element {
                   <Link
                     key={payable.cost_item_id}
                     to={PAYABLES_PATH}
-                    className="flex items-start justify-between gap-4 px-5 py-3 transition-colors hover:bg-ethereal-marble/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40"
+                    className="flex items-start justify-between gap-4 px-5 py-3 transition-colors hover:bg-ethereal-marble/50 focus-ring-inset"
                   >
                     <div className="min-w-0">
                       <Text as="span" size="sm" weight="medium" truncate className="block">
@@ -155,7 +153,7 @@ export default function OverviewPage(): React.JSX.Element {
                   <Link
                     key={`${deadline.source.id}-${deadline.kind}-${deadline.date}`}
                     to={`/panel/finance/sources/${deadline.source.id}`}
-                    className="flex items-start justify-between gap-4 px-5 py-3 transition-colors hover:bg-ethereal-marble/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40"
+                    className="flex items-start justify-between gap-4 px-5 py-3 transition-colors hover:bg-ethereal-marble/50 focus-ring-inset"
                   >
                     <div className="min-w-0">
                       <Text as="span" size="sm" weight="medium" truncate className="block">
@@ -167,7 +165,7 @@ export default function OverviewPage(): React.JSX.Element {
                           : t("finance.workspace.overview.eligibility_ends", "Kwalifikowalność")}
                       </Caption>
                     </div>
-                    <Text as="span" size="sm" color="gold" className="shrink-0">
+                    <Text as="span" size="sm" color="default" className="shrink-0">
                       {date(deadline.date)}
                     </Text>
                   </Link>
@@ -199,12 +197,12 @@ export default function OverviewPage(): React.JSX.Element {
                       key={project.project.id}
                       to={`/panel/projects/${project.project.id}/budget`}
                       state={{ financeReturn }}
-                      className="flex items-start justify-between gap-4 px-5 py-3 transition-colors hover:bg-ethereal-marble/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40"
+                      className="flex items-start justify-between gap-4 px-5 py-3 transition-colors hover:bg-ethereal-marble/50 focus-ring-inset"
                     >
                       <Text as="span" size="sm" weight="medium" truncate>
                         {project.project.title}
                       </Text>
-                      <Caption as="span" color={problem > 0 ? "crimson" : "gold"} className="shrink-0 text-right">
+                      <Caption as="span" color={problem > 0 ? "crimson" : "default"} className="shrink-0 text-right">
                         {[
                           problem > 0
                             ? t("finance.workspace.overview.problems", "problemy: {{count}}", { count: problem })

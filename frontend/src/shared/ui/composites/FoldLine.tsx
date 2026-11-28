@@ -48,7 +48,7 @@ export const FoldLine = ({
         aria-expanded={open}
         aria-controls={contentId}
         onClick={onToggle}
-        className="group flex min-h-11 items-center gap-3 rounded-control text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+        className="group flex min-h-11 items-center gap-3 rounded-control text-left focus-ring"
       >
         <span aria-hidden="true" className="flex shrink-0 items-center">
           {icon}

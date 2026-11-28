@@ -135,7 +135,6 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
       size="md"
       src={counterpart?.avatar_url}
       name={counterpartName}
-      tone={counterpart ? "gold" : "neutral"}
     />
   );
   // A manager writing to a singer opens that singer's dossier from the header,

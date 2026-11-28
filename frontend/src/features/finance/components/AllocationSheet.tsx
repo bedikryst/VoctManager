@@ -170,7 +170,7 @@ export function AllocationSheet({
                     <button
                       type="button"
                       onClick={() => fillRest(funding.id)}
-                      className="rounded-chip px-1.5 py-0.5 text-ethereal-graphite/70 transition-colors hover:text-ethereal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+                      className="rounded-chip px-1.5 py-0.5 text-ethereal-graphite/70 transition-colors hover:text-ethereal-ink focus-ring"
                     >
                       <Caption as="span" color="inherit">
                         {t("finance.allocation.rest", "reszta")}
@@ -200,7 +200,7 @@ export function AllocationSheet({
         </Text>
         {/* Typing past the amount is a draft in progress, not an alarm: gold
             until a save is refused. */}
-        <Text size="sm" color={remainingGrosze < 0 ? "gold" : "graphite"} className="tabular-nums">
+        <Text size="sm" color={remainingGrosze < 0 ? "default" : "graphite"} className="tabular-nums">
           {remainingGrosze < 0
             ? t("finance.allocation.over_short", "Ponad kwotę: {{amount}} {{currency}}", {
                 amount: formatGrosze(-remainingGrosze),

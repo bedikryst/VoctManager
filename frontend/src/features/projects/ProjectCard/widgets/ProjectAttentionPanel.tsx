@@ -110,7 +110,7 @@ export const ProjectAttentionPanel = ({
 
     // ── Crimson: real alarms that threaten the concert ──────────────────────
     const programGaps = enrichedProgram.filter(
-      (item) => item.statusVariant === "warning",
+      (item) => item.statusVariant === "ink",
     ).length;
     if (programGaps > 0) {
       next.push({
@@ -294,7 +294,7 @@ export const ProjectAttentionPanel = ({
                     type="button"
                     onClick={activate}
                     aria-haspopup={"opens" in item ? "dialog" : undefined}
-                    className="group flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-ethereal-alabaster/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40"
+                    className="group flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-ethereal-alabaster/55 focus-ring-inset"
                   >
                     <span
                       className={cn(

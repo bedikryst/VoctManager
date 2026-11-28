@@ -112,7 +112,7 @@ const fundingFigures = (t: TFunction, budget: ProjectBudgetDTO): CostFigure[] =>
         : t("finance.funding.plan_uncovered", "Kosztorys bez źródła"),
       value: formatAmount(gap.replace(/^-/, "")) ?? "0",
       unit: currency,
-      tone: over ? "gold" : "default",
+      tone: over ? "default" : "graphite",
     });
   }
   return figures;

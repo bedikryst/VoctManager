@@ -110,7 +110,7 @@ export const PdfPageJumpPanel = ({
           onKeyDown={handleFieldKeyDown}
           onBlur={() => setTyped(null)}
           aria-label={t("pdf_viewer.page_number", "Numer strony")}
-          className="w-20 rounded-control bg-ink-on-inverse/10 px-2 py-0.5 text-center font-serif text-3xl tabular-nums lining-nums tracking-tight text-ink-on-inverse placeholder:text-ink-on-inverse/40 focus:outline-none focus:ring-2 focus:ring-ethereal-gold/60"
+          className="w-20 rounded-control bg-ink-on-inverse/10 px-2 py-0.5 text-center font-serif text-3xl tabular-nums lining-nums tracking-tight text-ink-on-inverse placeholder:text-ink-on-inverse/40 focus-ring-inverse"
         />
         <Metric size="xl" color="ink-on-inverse-muted" className="tabular-nums">
           / {highest}

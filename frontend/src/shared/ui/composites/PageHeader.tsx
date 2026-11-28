@@ -63,17 +63,13 @@ export function PageHeader({
         {roleText && (
           <div
             className={cn(
-              "mb-4 flex items-center gap-4",
-              // The rule and its overline are an approach to a page. A compact
+              "mb-4 flex items-center",
+              // The overline is an approach to a page. A compact
               // header has no approach — and on a phone the nav dock's active
               // tab is already saying which section this is.
               isCompact && "hidden md:flex",
             )}
           >
-            <div
-              className="h-px w-12 shrink-0 bg-ethereal-gold/30"
-              aria-hidden="true"
-            />
             <Eyebrow color="muted">{roleText}</Eyebrow>
           </div>
         )}

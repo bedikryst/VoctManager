@@ -61,7 +61,7 @@ import { VocalRangeText } from "@/shared/ui/instruments/PitchName";
 import { isInstrumentalist } from "@/shared/lib/voiceTypes";
 import { SectionCard } from "@/shared/ui/composites/SectionCard";
 import { TabLoadingCard } from "./components/TabLoadingCard";
-import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { AutosaveStatus } from "@/shared/ui/composites/AutosaveStatus";
 import { Badge } from "@/shared/ui/primitives/Badge";
@@ -394,7 +394,7 @@ function CastRow({
           aria-label={leaderLabel}
           className={cn(
             "flex h-7 w-7 shrink-0 items-center justify-center rounded-chip transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+            "focus-ring",
             "pointer-coarse:h-9 pointer-coarse:w-9",
             entry.isSectionLeader
               ? "text-ethereal-gold"
@@ -422,7 +422,7 @@ function CastRow({
             aria-label={onSiteLabel}
             className={cn(
               "flex h-7 w-7 shrink-0 items-center justify-center rounded-chip transition-colors",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+              "focus-ring",
               "pointer-coarse:h-9 pointer-coarse:w-9",
               entry.joinsOnSite
                 ? "bg-ethereal-gold/10 text-ethereal-gold"
@@ -442,7 +442,7 @@ function CastRow({
           className={cn(
             "flex h-7 w-7 shrink-0 items-center justify-center rounded-chip text-ethereal-graphite/35 transition-colors",
             "hover:bg-ethereal-crimson/10 hover:text-ethereal-crimson",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+            "focus-ring",
             "pointer-coarse:h-9 pointer-coarse:w-9",
           )}
         >
@@ -489,7 +489,7 @@ function BalanceRail({
                 as="span"
                 size="base"
                 weight="medium"
-                color={isGap ? "gold" : "graphite"}
+                color={isGap ? "default" : "graphite"}
               >
                 {entry.figures.main}
               </Text>
@@ -604,7 +604,7 @@ export const CastTab = ({ project }: CastTabProps): React.JSX.Element => {
   return (
     <div className="flex w-full flex-col pb-8">
       <div className="mb-5 shrink-0 lg:hidden">
-        <SegmentedTabs
+        <SheetTabs
           value={mobileView}
           onChange={setMobileView}
           ariaLabel={t(
@@ -615,12 +615,10 @@ export const CastTab = ({ project }: CastTabProps): React.JSX.Element => {
             {
               id: "ASSIGNED",
               label: `${t("projects.cast.mobile.assigned", "Obsada")} (${castCount})`,
-              Icon: UserCheck,
             },
             {
               id: "AVAILABLE",
               label: `${t("projects.cast.mobile.available", "Baza")} (${poolCount})`,
-              Icon: Users,
             },
           ]}
         />
@@ -649,8 +647,7 @@ export const CastTab = ({ project }: CastTabProps): React.JSX.Element => {
                 {/* Who to chase and who to replace — each segment counted by
                     the predicate that picks its rows. */}
                 {showStatusFilter && (
-                  <SegmentedTabs
-                    compact
+                  <SheetTabs
                     value={castFilter}
                     onChange={setCastFilter}
                     ariaLabel={t(

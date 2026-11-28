@@ -626,7 +626,7 @@ const PreferenceGroupPanel: React.FC<PreferenceGroupPanelProps> = ({
               </Text>
               {isPartial && (
                 <Badge
-                  variant="warning"
+                  variant="ink"
                   className="shrink-0"
                   title={t("settings.notifications.partial_hint")}
                 >
@@ -667,7 +667,7 @@ const PreferenceGroupPanel: React.FC<PreferenceGroupPanelProps> = ({
           type="button"
           onClick={onToggleExpanded}
           aria-expanded={expanded}
-          className="flex items-center gap-1.5 rounded-control px-1 -mx-1 py-1 text-ethereal-graphite/70 hover:text-ethereal-ink transition-colors outline-none focus-visible:ring-2 ring-ethereal-gold/50"
+          className="flex items-center gap-1.5 rounded-control px-1 -mx-1 py-1 text-ethereal-graphite/70 hover:text-ethereal-ink transition-colors outline-none focus-ring"
         >
           <ChevronDown
             className={cn(
@@ -763,7 +763,7 @@ const PreferenceRow: React.FC<PreferenceRowProps> = ({
             <Text size="sm">{label}</Text>
             {customized && (
               <Badge
-                variant="warning"
+                variant="ink"
                 className="shrink-0"
                 title={t("settings.notifications.customized_hint")}
               >

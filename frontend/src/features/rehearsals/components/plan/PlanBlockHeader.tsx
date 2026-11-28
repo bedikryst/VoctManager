@@ -31,7 +31,7 @@ interface PlanBlockHeaderProps {
 }
 
 const CHIP_BUTTON =
-  "rounded-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40";
+  "rounded-chip focus-ring";
 
 /**
  * One block-wide call. The three states differ in shape as well as tone: a
@@ -95,7 +95,7 @@ export const PlanBlockHeader = ({
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <div className="flex flex-wrap items-baseline gap-x-2">
-        <Eyebrow color="gold" className="tabular-nums">
+        <Eyebrow color="default" className="tabular-nums">
           {span}
         </Eyebrow>
         {block.length !== null && (
@@ -104,7 +104,7 @@ export const PlanBlockHeader = ({
           </Caption>
         )}
         {showsPlanned && (
-          <Caption color={overSpan ? "gold" : "muted"} className="tabular-nums">
+          <Caption color={overSpan ? "default" : "muted"} className="tabular-nums">
             {t("rehearsals.plan.block.planned", "zaplanowano {{minutes}} min", {
               minutes: block.planned,
             })}

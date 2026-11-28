@@ -37,7 +37,7 @@ interface VoiceExclusionChipsProps {
 }
 
 const CHIP_BUTTON =
-  "rounded-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40";
+  "rounded-chip focus-ring";
 
 /** The family's plural name — the same taxonomy the casting board headers use. */
 export const useFamilyLabels = (): Record<VoiceFamilyId, string> => {

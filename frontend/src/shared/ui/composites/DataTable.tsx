@@ -130,7 +130,7 @@ export interface DataTableProps<T> {
 const OWN_CONTROL = "a, button, input, select, textarea, label, [role='button'], [data-row-select]";
 
 const LINK_FOCUS =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40";
+  "focus-ring-inset";
 
 /** `-amount` → amount, descending; the `ordering` spelling a DRF list also takes. */
 export const parseSort = (value: string | null): DataTableSort | null => {
@@ -243,7 +243,7 @@ function HeaderCell<T>({
           type="button"
           onClick={() => onSortChange?.(nextSort(column, sort))}
           className={cn(
-            "inline-flex items-center gap-1 rounded-control transition-colors hover:text-ethereal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+            "inline-flex items-center gap-1 rounded-control transition-colors hover:text-ethereal-ink focus-ring",
             column.numeric && "flex-row-reverse",
           )}
         >
@@ -251,7 +251,7 @@ function HeaderCell<T>({
           <Icon
             size={12}
             aria-hidden="true"
-            className={active ? "text-ethereal-gold" : "text-ethereal-graphite/40"}
+            className={active ? "text-ethereal-ink" : "text-ethereal-graphite/40"}
           />
         </button>
       ) : (
@@ -320,7 +320,7 @@ function TableRow<T>({
       onClick={replayOnLink}
       className={cn(
         "cursor-pointer transition-colors",
-        selected ? "bg-ethereal-gold/5" : "hover:bg-ethereal-ink/3",
+        selected ? "bg-ethereal-ink/5" : "hover:bg-ethereal-ink/3",
       )}
     >
       {selection && (

@@ -62,7 +62,7 @@ const StatChip = ({
     <span className="shrink-0 text-ethereal-gold" aria-hidden="true">
       {icon}
     </span>
-    <Text as="span" size="sm" weight="semibold" color="gold">
+    <Text as="span" size="sm" weight="semibold" color="default">
       {value}
     </Text>
     {label}
@@ -130,7 +130,7 @@ export const RehearsalPulseBar = React.memo(
       >
         <div className="min-w-0 flex-1">
           <Badge
-            variant={isRunning ? "warning" : "neutral"}
+            variant={isRunning ? "ink" : "neutral"}
             pulse={isRunning}
             icon={isRunning ? <Radio size={11} /> : undefined}
           >

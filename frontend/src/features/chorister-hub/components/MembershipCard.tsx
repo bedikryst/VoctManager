@@ -69,7 +69,7 @@ export const MembershipCard = (): React.JSX.Element => {
           className="pointer-events-none absolute -right-5 -top-5 text-ethereal-ink/5"
         />
         <div className="relative z-10 flex items-center gap-4">
-          <Avatar src={avatarUrl} name={fullName || user?.email} size="lg" tone="gold" />
+          <Avatar src={avatarUrl} name={fullName || user?.email} size="lg" />
           <div className="min-w-0">
             <Caption color="muted" className="block">
               {t("chorister_hub.card.curator_role", "Kurator zespołu")}
@@ -111,7 +111,7 @@ export const MembershipCard = (): React.JSX.Element => {
 
       <div className="relative z-10 flex flex-col gap-5">
         <div className="flex items-center gap-4">
-          <Avatar src={avatarUrl} name={fullName || user?.email} size="xl" tone="gold" />
+          <Avatar src={avatarUrl} name={fullName || user?.email} size="xl" />
           <div className="min-w-0 flex-1">
             <Caption color="muted" className="flex items-center gap-1.5">
               <UserRound size={12} aria-hidden="true" />

@@ -160,7 +160,7 @@ const ScopeRow = ({ scope, language }: ScopeRowProps): React.JSX.Element => {
           sit under it until there is room for both. */}
       <Link
         to={`/panel/redakcja/${scope.scope}`}
-        className="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-ethereal-gold/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/40 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+        className="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-ethereal-gold/8 focus-ring-inset sm:flex-row sm:items-start sm:justify-between sm:gap-4"
       >
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex min-w-0 items-center gap-2">
@@ -211,7 +211,7 @@ const ScopeRow = ({ scope, language }: ScopeRowProps): React.JSX.Element => {
                 being read does not clear it, which is why it takes no part in
                 deciding which half a page belongs to. */}
             {scope.stale > 0 && (
-              <Badge variant="warning">
+              <Badge variant="ink">
                 {t("copy_desk.contents.stale_badge", "{{count}} nieaktualnych", {
                   count: scope.stale,
                 })}

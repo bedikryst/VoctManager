@@ -167,7 +167,7 @@ export default function SourcesPage(): React.JSX.Element {
       firstDirection: "desc",
       className: "w-32",
       cell: (source) => (
-        <Text as="span" size="sm" color={source.figures.over_awarded ? "gold" : "graphite"}>
+        <Text as="span" size="sm" color={source.figures.over_awarded ? "default" : "graphite"}>
           {formatTableDifference(source.figures.remaining) ?? "–"}
         </Text>
       ),
@@ -181,7 +181,7 @@ export default function SourcesPage(): React.JSX.Element {
       cell: (source) => {
         const date = reportDate(source);
         return (
-          <Text as="span" size="sm" color={date === null ? "muted" : reportIsNear(source) ? "gold" : "default"}>
+          <Text as="span" size="sm" color={date === null ? "muted" : reportIsNear(source) ? "default" : "graphite"}>
             {date ?? "–"}
           </Text>
         );
@@ -245,7 +245,7 @@ export default function SourcesPage(): React.JSX.Element {
                   fundingKindLabel(t, source.kind),
                   source.status === "PLANNED" ? null : fundingStatusLabel(t, source.status),
                   due && reportIsNear(source) ? (
-                    <Text as="span" size="sm" color="gold">
+                    <Text as="span" size="sm" color="default">
                       {due}
                     </Text>
                   ) : (
@@ -259,7 +259,7 @@ export default function SourcesPage(): React.JSX.Element {
                     {formatTableAmount(source.figures.charged) ?? "–"}
                   </Text>
                   {source.figures.remaining !== null && (
-                    <Caption as="span" color={source.figures.over_awarded ? "gold" : "muted"}>
+                    <Caption as="span" color={source.figures.over_awarded ? "default" : "muted"}>
                       {t("finance.workspace.sources.remaining_short", "zostało {{amount}}", {
                         amount: formatTableDifference(source.figures.remaining),
                       })}

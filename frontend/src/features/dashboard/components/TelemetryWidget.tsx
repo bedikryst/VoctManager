@@ -107,7 +107,6 @@ export function TelemetryWidget({
                 "Aktywne projekty",
               )}
               value={stats.activeProjects}
-              accentColor="gold"
             />
           </div>
         </div>

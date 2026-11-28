@@ -86,8 +86,8 @@ interface ScorePackagePanelProps {
 }
 
 type DensityId = ScorePackageConfig["density_mode"];
-type StatusTone = "sage" | "gold" | "graphite" | "crimson";
-type FigureTone = "default" | "gold";
+type StatusTone = "sage" | "default" | "graphite" | "crimson";
+type FigureTone = "default" | "graphite";
 
 interface Figure {
   key: string;
@@ -343,14 +343,14 @@ export function ScorePackagePanel({
 
   // Book state resolved to one headline word + tone for the hero.
   const status: { word: string; tone: StatusTone } = (() => {
-    if (busy) return { word: buildStatusLabel, tone: "gold" };
+    if (busy) return { word: buildStatusLabel, tone: "default" };
     // A named problem, so it carries the alarm colour — and, unlike "stale", it
     // cannot be waited out.
     if (isStalled) return { word: t("projects.score_package.stalled", "Składanie przerwane"), tone: "crimson" };
     if (state?.status === "FAIL") return { word: t("projects.score_package.failed", "Błąd składania"), tone: "crimson" };
     if (hasBook && state) {
       if (state.is_manual_upload) return { word: t("projects.score_package.manual.badge", "Wgrana ręcznie"), tone: "graphite" };
-      if (state.is_stale) return { word: t("projects.score_package.stale", "Program zmieniony"), tone: "gold" };
+      if (state.is_stale) return { word: t("projects.score_package.stale", "Program zmieniony"), tone: "default" };
       return { word: t("projects.score_package.ready", "Gotowa"), tone: "sage" };
     }
     return { word: t("projects.score_package.bridge.none", "Nie złożona"), tone: "graphite" };
@@ -383,7 +383,7 @@ export function ScorePackagePanel({
         key: "bound",
         value: `${current.bindable_pieces}/${current.total_pieces}`,
         label: t("projects.score_package.figures.bound", "Utwory z nutami"),
-        tone: current.bindable_pieces < current.total_pieces ? "gold" : "default",
+        tone: current.bindable_pieces < current.total_pieces ? "default" : "graphite",
       },
     ];
     if (hasBook && !current.is_manual_upload && current.page_count) {
@@ -399,7 +399,7 @@ export function ScorePackagePanel({
         key: "copies",
         value: String(current.pieces_over_copies.length),
         label: t("projects.score_package.figures.over_copies", "Bez egzemplarzy"),
-        tone: "gold",
+        tone: "default",
       });
     }
     return list;
@@ -576,7 +576,7 @@ export function ScorePackagePanel({
                         active={config.include_markings}
                         onChange={(v) => setField("include_markings", v)}
                       />
-                      <Caption color={config.include_markings ? "muted" : "gold"}>
+                      <Caption color={config.include_markings ? "muted" : "default"}>
                         {config.include_markings
                           ? t(
                               "projects.score_copy.choir_switch_on",
@@ -600,7 +600,7 @@ export function ScorePackagePanel({
                 )}
 
                 {bookMarks.legacy_ink && (
-                  <Caption color="gold" className="flex items-start gap-1.5">
+                  <Caption color="default" className="flex items-start gap-1.5">
                     <AlertTriangle size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
                     {t(
                       "projects.score_copy.legacy_ink",
@@ -610,7 +610,7 @@ export function ScorePackagePanel({
                 )}
 
                 {pendingMarks > 0 && (
-                  <Caption color="gold" className="flex items-start gap-1.5">
+                  <Caption color="default" className="flex items-start gap-1.5">
                     <PencilLine size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
                     {t(
                       "projects.score_copy.pending",
@@ -683,7 +683,7 @@ export function ScorePackagePanel({
                 so the two never stack: a book the choir cannot open is stale
                 by definition. */}
             {hasBook && state.book_withheld_from_choir && (
-              <Caption color="gold" className="flex items-start gap-1.5">
+              <Caption color="default" className="flex items-start gap-1.5">
                 <AlertTriangle size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
                 {t(
                   "projects.score_package.withheld_hint",
@@ -693,7 +693,7 @@ export function ScorePackagePanel({
             )}
 
             {hasBook && state.is_stale && !state.book_withheld_from_choir && (
-              <Caption color="gold" className="flex items-start gap-1.5">
+              <Caption color="default" className="flex items-start gap-1.5">
                 <AlertTriangle size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
                 {t(
                   "projects.score_package.stale_hint",
@@ -900,7 +900,7 @@ export function ScorePackagePanel({
                     as="span"
                     size="sm"
                     weight="medium"
-                    color="gold"
+                    color="default"
                     className="tabular-nums"
                   >
                     {t("projects.score_package.attention_count", "Wymaga uwagi: {{count}}", {

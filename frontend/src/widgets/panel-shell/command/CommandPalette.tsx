@@ -212,7 +212,7 @@ export const CommandPalette = ({
 
         {item.isCurrent ? (
           <Eyebrow
-            color="gold"
+            color="default"
             weight="medium"
             className="shrink-0"
           >

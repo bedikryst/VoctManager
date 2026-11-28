@@ -58,7 +58,7 @@ function CoverageRail({
         </Eyebrow>
       )}
       {tentative > 0 && (
-        <Eyebrow as="span" color="gold">
+        <Eyebrow as="span" color="default">
           {t("projects.crew.footer.tentative", "Wstępnie: {{count}}", {
             count: tentative,
           })}

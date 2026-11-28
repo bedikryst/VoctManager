@@ -2,8 +2,8 @@
  * @file Checkbox.tsx
  * @description Themed checkbox primitive. Wraps a visually-hidden native
  * `<input type="checkbox">` (for keyboard + a11y) with a custom visual box
- * that follows Ethereal tokens — gold accent on checked, marble outline
- * on unchecked. Pointer cursor by default; supports indeterminate state.
+ * that follows Ethereal tokens — an ink fill when checked, a hairline box
+ * when not. Pointer cursor by default; supports indeterminate state.
  *
  * Use this anywhere bulk-select or boolean form fields are needed in the
  * panel UI. Native checkboxes render OS-default white squares that break
@@ -78,14 +78,12 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           disabled
             ? "cursor-not-allowed opacity-40"
             : "cursor-pointer",
-          // The tick is DARK on the gold fill, which is what everything written
-          // on gold in this panel is (`Button variant="primary"` took the same
-          // token for the same reason). Gold holds its hue through the theme
-          // swap, so a light mark on it is 2.2 in both themes and a dark one is
-          // 8.0 in both — the choice is a contrast decision, not a theme one.
+          // A chosen value is ink: gold marks only the primary action and the
+          // current tab. The tick takes the light rung, which flips with the
+          // fill, so it holds its contrast in both themes.
           isChecked
-            ? "border-2 border-ethereal-gold bg-ethereal-gold text-surface-inverse shadow-sm"
-            : "border border-ethereal-incense/45 bg-ethereal-alabaster hover:border-ethereal-gold/50 hover:bg-ethereal-gold/5",
+            ? "border-2 border-ethereal-ink bg-ethereal-ink text-ethereal-alabaster"
+            : "border border-ethereal-graphite/60 bg-ethereal-alabaster hover:border-ethereal-ink",
           className,
         )}
       >
@@ -121,7 +119,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute -inset-1 rounded-control ring-2 ring-ethereal-gold/40 ring-offset-1 opacity-0 transition-opacity",
+            "pointer-events-none absolute -inset-1 rounded-control ring-2 ring-ethereal-ink opacity-0 transition-opacity",
             "peer-focus-visible:opacity-100",
           )}
         />

@@ -275,7 +275,7 @@ const SelectItem = ({
         {label}
       </Text>
     </RadixSelect.ItemText>
-    <RadixSelect.ItemIndicator className="shrink-0 text-ethereal-gold">
+    <RadixSelect.ItemIndicator className="shrink-0 text-ethereal-ink">
       <Check size={14} aria-hidden="true" />
     </RadixSelect.ItemIndicator>
   </RadixSelect.Item>

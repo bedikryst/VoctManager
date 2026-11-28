@@ -227,7 +227,7 @@ export const ProjectPlanGrid = ({
           aria-label={t("rehearsals.plan.grid.open_plan", "Otwórz plan próby: {{date}}", {
             date: description,
           })}
-          className="flex w-full flex-col items-center gap-0.5 px-1 pb-2 pt-3 transition-colors hover:bg-ethereal-gold/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/45"
+          className="flex w-full flex-col items-center gap-0.5 px-1 pb-2 pt-3 transition-colors hover:bg-ethereal-gold/10 focus-ring-inset"
         >
           <Eyebrow as="span" size="overline-sm" color="muted">
             {dates?.weekday}
@@ -245,7 +245,7 @@ export const ProjectPlanGrid = ({
             <Eyebrow
               as="span"
               size="overline-sm"
-              color={column.sendState === "unsent" ? "gold" : "incense-muted"}
+              color={column.sendState === "unsent" ? "default" : "incense-muted"}
             >
               {column.sendState === "unsent"
                 ? t("rehearsals.plan.grid.unsent", "Niewysłane")
@@ -303,7 +303,7 @@ export const ProjectPlanGrid = ({
           onClick={() => tapCell(column, row, cell)}
           title={label}
           aria-label={label}
-          className="group/cell flex h-11 w-full items-center justify-center transition-colors duration-150 hover:bg-ethereal-gold/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/45"
+          className="group/cell flex h-11 w-full items-center justify-center transition-colors duration-150 hover:bg-ethereal-gold/12 focus-ring-inset"
         >
           {cell.state === null && !cell.isPending ? (
             <Plus
@@ -347,7 +347,7 @@ export const ProjectPlanGrid = ({
           </Text>
         ) : (
           <span className="inline-flex items-baseline gap-0.5">
-            <Metric as="span" size="base" color={count === 0 ? "gold" : "default"}>
+            <Metric as="span" size="base" color={count === 0 ? "default" : "graphite"}>
               {count}
             </Metric>
             <Unit size="xs">×</Unit>

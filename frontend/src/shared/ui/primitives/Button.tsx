@@ -16,7 +16,7 @@ export const buttonVariants = cva(
   // 0.14em is the `Eyebrow` role and stays out of here — a button label sits
   // beside chips and inputs, not beside headings. No `!important` on the size:
   // a caller that needs a different one must be able to say so.
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-overline uppercase tracking-[0.1em] font-bold antialiased transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-overline uppercase tracking-[0.1em] font-bold antialiased transition-all duration-300 focus-ring disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] cursor-pointer",
   {
     variants: {
       variant: {

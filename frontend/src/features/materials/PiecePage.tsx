@@ -48,7 +48,7 @@ import { ProjectScoreBook } from "@/features/projects/components/ProjectScoreBoo
 import { useBookBindsItem } from "@/features/projects/hooks/useBookBindsItem";
 import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
-import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { PitchPipe, parseMusicalKeyTonic } from "@/shared/ui/instruments/PitchPipe";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
@@ -312,7 +312,7 @@ export default function PiecePage({
             {givesPitch && (
               <Eyebrow
                 as="span"
-                color="gold"
+                color="default"
                 className="flex items-center gap-1 rounded border border-ethereal-gold/30 bg-ethereal-gold/10 px-2 py-0.5"
               >
                 <KeyRound size={10} aria-hidden="true" />
@@ -434,7 +434,7 @@ export default function PiecePage({
 
             {/* ── mobile tab switcher (desktop shows every column) ──────── */}
             <div className="lg:hidden">
-              <SegmentedTabs
+              <SheetTabs
                 items={TABS}
                 value={tab}
                 onChange={setTab}

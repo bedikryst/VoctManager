@@ -141,7 +141,7 @@ export const PieceRow = ({
     withoutPdf || pipeline ? (
       <>
         {withoutPdf && (
-          <Badge variant="warning" casing="natural">
+          <Badge variant="ink" casing="natural">
             {t("archive.row.flag_no_pdf", "Bez PDF")}
           </Badge>
         )}

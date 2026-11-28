@@ -330,7 +330,7 @@ const UploadRow = ({ entry, onRemove }: UploadRowProps): React.JSX.Element => {
           <Caption color="muted">{formatFileSize(file.size)}</Caption>
           {view === "uploading" && <Caption color="muted">{progress}%</Caption>}
           {view === "ingesting" && (
-            <Caption color={overloaded ? "gold" : "muted"}>
+            <Caption color={overloaded ? "default" : "muted"}>
               {(!overloaded && liveAnalysisDetail(t, live?.live_preview)) ||
                 liveIngestionLabel(
                   t,

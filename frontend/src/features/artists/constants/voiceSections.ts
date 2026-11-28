@@ -47,7 +47,7 @@ export const VOICE_SECTIONS: readonly SectionPresentation[] = [
     key: "T",
     labelKey: "artists.filters.tenors",
     defaultLabel: "Tenory",
-    accent: "gold",
+    accent: "lapis",
   },
   {
     key: "B",

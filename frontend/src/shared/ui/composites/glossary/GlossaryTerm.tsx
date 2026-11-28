@@ -2,7 +2,7 @@
  * @file GlossaryTerm.tsx
  * @description The micro-definition mark: wraps a specialist term in the label
  * slot where the reader first meets it and reveals one sentence from the
- * glossary. Renders the term itself as the trigger — a dotted gold underline
+ * glossary. Renders the term itself as the trigger — a dotted graphite underline
  * under words that were already on screen, not a help icon added beside them.
  *
  * It is a Radix Popover rather than the `Tooltip` primitive on purpose. A
@@ -47,8 +47,8 @@ export const GlossaryTerm = ({
         <button
           type="button"
           className={cn(
-            "cursor-help rounded-[2px] text-inherit underline decoration-dotted decoration-ethereal-gold/60 underline-offset-4 outline-none transition-colors",
-            "hover:decoration-ethereal-gold focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+            "cursor-help rounded-[2px] text-inherit underline decoration-dotted decoration-ethereal-graphite/60 underline-offset-4 outline-none transition-colors",
+            "hover:decoration-ethereal-ink focus-ring",
             className,
           )}
         >

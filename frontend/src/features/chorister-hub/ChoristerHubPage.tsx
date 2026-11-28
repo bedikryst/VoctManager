@@ -9,7 +9,7 @@ import { History, Library, Users } from 'lucide-react';
 
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useArtistPreview } from '@/app/providers/ArtistPreviewProvider';
-import { SegmentedTabs } from '@/shared/ui/composites/SegmentedTabs';
+import { SheetTabs } from '@/shared/ui/composites/SheetTabs';
 import { ConfirmModal } from '@/shared/ui/composites/ConfirmModal';
 import { PageTransition } from '@/shared/ui/kinematics/PageTransition';
 import { EtherealLoader } from '@/shared/ui/kinematics/EtherealLoader';
@@ -117,7 +117,7 @@ export default function ChoristerHubPage(): React.JSX.Element {
           </Suspense>
         ) : (
           <>
-            <SegmentedTabs
+            <SheetTabs
               ariaLabel={t('chorister_hub.tabs.aria_label', 'Sekcje karty')}
               items={tabs}
               value={activeTab}

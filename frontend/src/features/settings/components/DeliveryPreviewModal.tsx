@@ -12,7 +12,7 @@
  */
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Mail, Smartphone } from "lucide-react";
+import { AlertCircle, Smartphone } from "lucide-react";
 
 import { useDeliveryPreview } from "@/features/notifications/api/preferences";
 import type {
@@ -21,7 +21,7 @@ import type {
   NotificationGroupId,
 } from "@/features/notifications/types/notifications.dto";
 import { BottomSheet } from "@/shared/ui/composites/BottomSheet";
-import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
@@ -128,10 +128,10 @@ export const DeliveryPreviewModal: React.FC<DeliveryPreviewModalProps> = ({
       title={t("settings.notifications.preview.title")}
       subtitle={t("settings.notifications.preview.subtitle")}
     >
-      <SegmentedTabs<Channel>
+      <SheetTabs<Channel>
         items={[
-          { id: "push", label: t("settings.notifications.preview.tab_push"), Icon: Smartphone },
-          { id: "email", label: t("settings.notifications.preview.tab_email"), Icon: Mail },
+          { id: "push", label: t("settings.notifications.preview.tab_push") },
+          { id: "email", label: t("settings.notifications.preview.tab_email") },
         ]}
         value={channel}
         onChange={setChannel}
@@ -268,7 +268,7 @@ const EmailTab: React.FC<TabProps> = ({ t, preview }) => {
                       {example.email.lead}
                     </Text>
                     {example.email.status === "stand_in" && (
-                      <Text size="xs" color="gold" className="mt-2 block leading-snug">
+                      <Text size="xs" color="default" className="mt-2 block leading-snug">
                         {t("settings.notifications.preview.stand_in")}
                       </Text>
                     )}

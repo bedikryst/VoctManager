@@ -7,7 +7,7 @@
  * payment or a contract has settled it, the amount is stated instead.
  * The resting default says nothing: the form the row would get anyway shows no
  * chip; a contract prints its number once issued; "unpaid" and "unsigned" are
- * silent until the concert has passed, and only then turn into gold work.
+ * silent until the concert has passed, and only then turn into ink work.
  * The currency sits outside the field in every state, which is the only way
  * the amounts line up when some rows are fields and some are text.
  * @module features/finance/budget/components/FeeRow
@@ -32,7 +32,7 @@ import {
 import { formatLedgerAmount } from "../../lib/money";
 import type { LedgerRowDTO } from "../../types/finance.dto";
 
-type CaptionTone = "muted" | "gold" | "sage" | "crimson";
+type CaptionTone = "muted" | "default" | "sage" | "crimson";
 
 interface RowFact {
   readonly key: string;
@@ -91,14 +91,14 @@ export function FeeRow({
     facts.push({
       key: "orphaned",
       text: t("finance.row.orphaned", "poza obsadą — nie wlicza się do kosztu"),
-      tone: "gold",
+      tone: "default",
     });
   }
   if (outsidePlan) {
     facts.push({
       key: "outside_plan",
       text: t("finance.row.outside_plan", "poza kosztorysem"),
-      tone: "gold",
+      tone: "default",
     });
   }
   if (contract) {
@@ -106,7 +106,7 @@ export function FeeRow({
     if (contract.status === "SIGNED") {
       facts.push({ key: "signed", text: t("finance.row.signed", "podpisana"), tone: "muted" });
     } else if (concertPassed) {
-      facts.push({ key: "unsigned", text: t("finance.row.unsigned", "niepodpisana"), tone: "gold" });
+      facts.push({ key: "unsigned", text: t("finance.row.unsigned", "niepodpisana"), tone: "default" });
     }
   }
   if (row.paid_on) {
@@ -123,7 +123,7 @@ export function FeeRow({
     row.form !== "VOLUNTEER" &&
     !row.orphaned
   ) {
-    facts.push({ key: "unpaid", text: t("finance.row.unpaid", "niewypłacone"), tone: "gold" });
+    facts.push({ key: "unpaid", text: t("finance.row.unpaid", "niewypłacone"), tone: "default" });
   }
 
   const stated = formatLedgerAmount(row.contract_amount);

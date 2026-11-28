@@ -90,7 +90,7 @@ export const DivisiBucket = ({
                 as="span"
                 size="sm"
                 weight="medium"
-                color={isComplete ? "sage" : "gold"}
+                color={isComplete ? "sage" : "default"}
                 className="tabular-nums"
               >
                 {covered}/{requirement}
@@ -117,7 +117,7 @@ export const DivisiBucket = ({
 
           {missing > 0 && (
             <div className="flex items-center justify-center rounded-control border border-dashed border-ethereal-gold/35 bg-ethereal-gold/5 px-2 py-1.5">
-              <Eyebrow size="overline-sm" color="gold">
+              <Eyebrow size="overline-sm" color="default">
                 {t("projects.micro_cast.status.missing", "Brakuje {{count}}", {
                   count: missing,
                 })}
@@ -136,7 +136,7 @@ export const DivisiBucket = ({
         </div>
 
         {over > 0 && (
-          <Caption color="gold" className="pt-2">
+          <Caption color="default" className="pt-2">
             {t("projects.micro_cast.status.over", "Ponad plan: {{count}}", {
               count: over,
             })}

@@ -35,7 +35,7 @@ import {
 } from "@/shared/ui/composites/DataTable";
 import { DateTimeField } from "@/shared/ui/composites/DateTimeField";
 import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
+import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
@@ -170,11 +170,11 @@ export default function PayablesPage(): React.JSX.Element {
     }
     return (
       <span className="flex flex-col">
-        <Text as="span" size="sm" color={overdue(row) ? "gold" : "default"}>
+        <Text as="span" size="sm" color={overdue(row) ? "default" : "graphite"}>
           {date(row.due_on)}
         </Text>
         {overdue(row) && (
-          <Caption as="span" color="gold">
+          <Caption as="span" color="default">
             {t("finance.workspace.payables.overdue", "po terminie")}
           </Caption>
         )}
@@ -464,7 +464,7 @@ export default function PayablesPage(): React.JSX.Element {
             {amount(row)}
             {unpaid ? (
               row.due_on && (
-                <Caption as="span" color={overdue(row) ? "gold" : "muted"}>
+                <Caption as="span" color={overdue(row) ? "default" : "muted"}>
                   {overdue(row)
                     ? t("finance.workspace.payables.overdue_on", "po terminie {{date}}", {
                         date: date(row.due_on),
@@ -510,7 +510,7 @@ export default function PayablesPage(): React.JSX.Element {
   return (
     <PageTransition>
       <div className="flex flex-col gap-5 pb-24">
-        <SegmentedTabs
+        <SheetTabs
           items={statusItems}
           value={filters.status}
           onChange={(status) => update((params) => withStatus(params, status))}

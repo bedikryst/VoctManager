@@ -109,7 +109,7 @@ export default function SettingsLayout(): React.JSX.Element {
                         key={item.id}
                         type="button"
                         onClick={() => selectSection(item.id)}
-                        className="relative flex shrink-0 flex-col items-center gap-1 rounded-control px-3.5 py-2.5 outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ethereal-gold/50"
+                        className="relative flex shrink-0 flex-col items-center gap-1 rounded-control px-3.5 py-2.5 outline-none transition-colors duration-300 focus-ring"
                         aria-current={isActive ? "page" : undefined}
                       >
                         {isActive && (
@@ -139,7 +139,7 @@ export default function SettingsLayout(): React.JSX.Element {
                         <Text
                           size="xs"
                           weight={isActive ? "medium" : "normal"}
-                          color={isActive ? "gold" : "muted"}
+                          color={isActive ? "default" : "muted"}
                           className="relative z-10 whitespace-nowrap"
                         >
                           {t(item.shortKey, item.shortFallback)}
@@ -185,7 +185,7 @@ export default function SettingsLayout(): React.JSX.Element {
                             className={cn(
                               "group relative flex w-full items-center gap-3 rounded-control px-4 py-2.5 text-left outline-none",
                               "transition-colors duration-300",
-                              "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/50",
+                              "focus-ring-inset",
                               !isActive && "hover:bg-ethereal-ink/[0.03]",
                             )}
                             aria-current={isActive ? "page" : undefined}

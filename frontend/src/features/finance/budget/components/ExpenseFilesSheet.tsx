@@ -84,7 +84,7 @@ export function ExpenseFilesSheet({
       footer={
         <div className="flex flex-col gap-2">
           {!isOnline && (
-            <Caption color="gold">
+            <Caption color="default">
               {t(
                 "finance.offline.act",
                 "Brak połączenia. Rozliczeń nie zapisuje się offline — wróć do sieci, aby to zrobić.",

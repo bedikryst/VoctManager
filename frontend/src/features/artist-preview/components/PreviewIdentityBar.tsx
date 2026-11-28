@@ -42,7 +42,6 @@ export const PreviewIdentityBar = ({
           name={artist.fullName}
           size="md"
           shape="rounded"
-          tone="gold"
           className="shrink-0"
         />
 

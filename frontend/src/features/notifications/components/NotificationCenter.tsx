@@ -237,7 +237,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           {label}
         </Eyebrow>
         {withCount && (
-          <Badge variant="warning" casing="natural" className="tabular-nums">
+          <Badge variant="ink" casing="natural" className="tabular-nums">
             {items.reduce((total, entry) => total + entry.members.length, 0)}
           </Badge>
         )}
@@ -281,7 +281,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             onClick={() => markAllRead()}
             title={t("notifications.mark_all_read")}
             aria-label={t("notifications.mark_all_read")}
-            className="grid h-9 w-9 place-items-center rounded-control text-ethereal-graphite/60 outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+            className="grid h-9 w-9 place-items-center rounded-control text-ethereal-graphite/60 outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-ring"
           >
             <Check size={16} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -290,7 +290,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           type="button"
           onClick={close}
           aria-label={t("common.close", "Zamknij")}
-          className="grid h-9 w-9 place-items-center rounded-control text-ethereal-graphite/60 outline-none transition-colors hover:bg-ethereal-crimson/10 hover:text-ethereal-crimson focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+          className="grid h-9 w-9 place-items-center rounded-control text-ethereal-graphite/60 outline-none transition-colors hover:bg-ethereal-crimson/10 hover:text-ethereal-crimson focus-ring"
         >
           <X size={16} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -370,7 +370,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           aria-label={label ?? t("notifications.title")}
           aria-haspopup="dialog"
           className={cn(
-            "relative flex flex-1 select-none flex-col items-center justify-center gap-1.5 rounded-control pt-2 pb-1 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ethereal-gold/40 active:scale-[0.95]",
+            "relative flex flex-1 select-none flex-col items-center justify-center gap-1.5 rounded-control pt-2 pb-1 outline-none transition-colors duration-200 focus-ring active:scale-[0.95]",
             newCount > 0
               ? "text-ethereal-gold"
               : "text-ethereal-graphite/55 hover:text-ethereal-ink",
@@ -396,7 +396,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           aria-label={t("notifications.title")}
           aria-haspopup="dialog"
           className={cn(
-            "relative flex h-full w-full items-center justify-center rounded-control text-ethereal-graphite/60 outline-none transition-colors hover:bg-ethereal-ink/[0.05] hover:text-ethereal-ink focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+            "relative flex h-full w-full items-center justify-center rounded-control text-ethereal-graphite/60 outline-none transition-colors hover:bg-ethereal-ink/[0.05] hover:text-ethereal-ink focus-ring",
             className,
           )}
         >

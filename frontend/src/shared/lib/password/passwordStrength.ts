@@ -45,13 +45,13 @@ export interface PasswordStrengthLevel {
  * characters into a new secret has done nothing wrong. The number of lit
  * segments is the measurement; the colour says only which of three states the
  * password is in (barely started · getting there · done), and the word says the
- * rest. `fair` and `good` share gold because a deficit that is ordinary work in
- * progress is gold.
+ * rest. `fair` and `good` share ink because a deficit that is ordinary work in
+ * progress is ink: it wants doing, and it is not an alarm.
  */
 export const PASSWORD_STRENGTH_LEVELS: readonly PasswordStrengthLevel[] = [
   { key: "password.strength.weak", fallback: "Słabe", bar: "bg-ethereal-incense/50", text: "incense" },
-  { key: "password.strength.fair", fallback: "Przeciętne", bar: "bg-ethereal-gold", text: "gold" },
-  { key: "password.strength.good", fallback: "Dobre", bar: "bg-ethereal-gold", text: "gold" },
+  { key: "password.strength.fair", fallback: "Przeciętne", bar: "bg-ethereal-ink", text: "default" },
+  { key: "password.strength.good", fallback: "Dobre", bar: "bg-ethereal-ink", text: "default" },
   { key: "password.strength.strong", fallback: "Mocne", bar: "bg-ethereal-sage", text: "sage" },
 ];
 

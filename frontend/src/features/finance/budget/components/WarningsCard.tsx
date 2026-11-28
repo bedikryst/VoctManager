@@ -91,7 +91,7 @@ export function WarningsCard({ budget, budgetHref }: WarningsCardProps): React.J
                 <span
                   className={cn(
                     "mt-1.5 h-2 w-2 shrink-0 rounded-full",
-                    tone === "crimson" ? "bg-ethereal-crimson" : "bg-ethereal-gold",
+                    tone === "crimson" ? "bg-ethereal-crimson" : "bg-ethereal-ink",
                   )}
                   aria-hidden="true"
                 />
@@ -112,7 +112,7 @@ export function WarningsCard({ budget, budgetHref }: WarningsCardProps): React.J
                         <Link
                           key={key}
                           to={subject?.href ?? `${budgetHref}/people?focus=${key}`}
-                          className="rounded-chip text-ethereal-graphite underline decoration-ethereal-gold/40 underline-offset-4 transition-colors hover:text-ethereal-ink hover:decoration-ethereal-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+                          className="rounded-chip text-ethereal-graphite underline decoration-ethereal-gold/40 underline-offset-4 transition-colors hover:text-ethereal-ink hover:decoration-ethereal-gold focus-ring"
                         >
                           <Text as="span" size="sm" color="inherit">
                             {subject?.name ||

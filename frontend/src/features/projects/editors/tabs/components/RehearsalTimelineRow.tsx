@@ -124,7 +124,7 @@ export const RehearsalTimelineRow = ({
         <Eyebrow
           as="span"
           size="overline-sm"
-          color={isConcert ? "gold" : "muted"}
+          color={isConcert ? "default" : "muted"}
           className="mb-1"
         >
           {weekday}
@@ -135,7 +135,7 @@ export const RehearsalTimelineRow = ({
         <Eyebrow
           as="span"
           size="overline-sm"
-          color={isConcert ? "gold" : "muted"}
+          color={isConcert ? "default" : "muted"}
           className="mt-1"
         >
           {monthLabel}
@@ -144,7 +144,7 @@ export const RehearsalTimelineRow = ({
 
       {isConcert ? (
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <Eyebrow color="gold">{eventMoment}</Eyebrow>
+          <Eyebrow color="default">{eventMoment}</Eyebrow>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <Text size="base" weight="medium" className="min-w-0 truncate">
               {concertTitle}

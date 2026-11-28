@@ -71,7 +71,7 @@ const DARK = declarations(DARK_CSS);
  * them would turn that decision into a failure the day someone honours it.
  *
  * What is listed is everything whose job is to MOVE: the six ladder rungs, the
- * two accents that cannot clear AA unchanged, the inverse trio, the piano pair
+ * three accents that cannot clear AA unchanged, the inverse trio, the piano pair
  * (which dims rather than inverts), the score desk, the hairlines, the glass
  * pair, the five glass shadow colours, the paper's two and the five aura
  * colours.
@@ -80,10 +80,10 @@ const MUST_FLIP = [
   "--color-ethereal-marble",
   "--color-ethereal-alabaster",
   "--color-ethereal-parchment",
-  "--color-ethereal-canvas",
   "--color-ethereal-graphite",
   "--color-ethereal-ink",
   "--color-ethereal-amethyst",
+  "--color-ethereal-lapis",
   "--color-ethereal-crimson",
   "--color-ethereal-crimson-light",
   "--color-surface-inverse",
@@ -134,7 +134,7 @@ describe("panel.css theme parity", () => {
     expect(unchanged).toEqual([]);
   });
 
-  it("keeps the theme-holding colour tokens in the tailwind-merge ledger", () => {
+  it("keeps the colour tokens in the tailwind-merge ledger", () => {
     // A token missing from that ledger is read as an unknown colour and
     // silently DELETED by cn() at runtime — no error, and the class still
     // present in the built stylesheet.
@@ -146,6 +146,7 @@ describe("panel.css theme parity", () => {
       "piano-ivory",
       "piano-ebony",
       "score-desk",
+      "ethereal-lapis",
     ]) {
       expect(ledger).toContain(`"${token}"`);
     }
@@ -153,25 +154,25 @@ describe("panel.css theme parity", () => {
 });
 
 describe("theme-color parity with the ground", () => {
-  const canvas = {
-    light: LIGHT.get("--color-ethereal-canvas")?.toLowerCase(),
-    dark: DARK.get("--color-ethereal-canvas")?.toLowerCase(),
+  const ground = {
+    light: LIGHT.get("--color-score-desk")?.toLowerCase(),
+    dark: DARK.get("--color-score-desk")?.toLowerCase(),
   };
 
   it("matches the controller's hard-coded pair", () => {
     const controller = read("src/shared/theme/themeController.ts");
     const block = /const THEME_COLOR[^{]*\{([^}]*)\}/.exec(controller)?.[1] ?? "";
-    expect(block.toLowerCase()).toContain(`light: "${canvas.light}"`);
-    expect(block.toLowerCase()).toContain(`dark: "${canvas.dark}"`);
+    expect(block.toLowerCase()).toContain(`light: "${ground.light}"`);
+    expect(block.toLowerCase()).toContain(`dark: "${ground.dark}"`);
   });
 
   it("matches the pre-boot media-keyed metas in index.html", () => {
     const html = read("index.html").toLowerCase();
     expect(html).toContain(
-      `content="${canvas.light}" media="(prefers-color-scheme: light)"`,
+      `content="${ground.light}" media="(prefers-color-scheme: light)"`,
     );
     expect(html).toContain(
-      `content="${canvas.dark}" media="(prefers-color-scheme: dark)"`,
+      `content="${ground.dark}" media="(prefers-color-scheme: dark)"`,
     );
   });
 
@@ -179,6 +180,6 @@ describe("theme-color parity with the ground", () => {
     // Static by nature, so it stays on the light ground; the seam it would open
     // is the installed Android window chrome rather than the iOS status bar.
     const manifest = JSON.parse(read("public/manifest.webmanifest"));
-    expect(String(manifest.theme_color).toLowerCase()).toBe(canvas.light);
+    expect(String(manifest.theme_color).toLowerCase()).toBe(ground.light);
   });
 });

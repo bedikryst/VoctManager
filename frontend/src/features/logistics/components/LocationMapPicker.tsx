@@ -352,7 +352,7 @@ const MapPickerSurface = ({
   }, []);
 
   const controlButtonClass =
-    "flex h-9 w-9 items-center justify-center rounded-control border border-ethereal-incense/20 bg-ethereal-marble/90 text-ethereal-graphite shadow-glass-solid backdrop-blur-xl transition-colors hover:text-ethereal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40";
+    "flex h-9 w-9 items-center justify-center rounded-control border border-ethereal-incense/20 bg-ethereal-marble/90 text-ethereal-graphite shadow-glass-solid backdrop-blur-xl transition-colors hover:text-ethereal-ink focus-ring";
 
   const hasSuggestions = isOpen && suggestions.length > 0;
 

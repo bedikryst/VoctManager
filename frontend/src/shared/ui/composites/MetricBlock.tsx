@@ -1,7 +1,10 @@
 /**
  * @file MetricBlock.tsx
- * @description Standardized semantic artifact for statistical representation.
- * Handles glassmorphism hover kinematics internally.
+ * @description Any KPI: a label over a display figure and its unit. The figure
+ * is ink, always: a measurement is neither a failure (crimson) nor an action
+ * (gold). A shortfall is said in the sentence or the row that owns it, not by
+ * recolouring the number.
+ * @module shared/ui/composites/MetricBlock
  */
 
 import React from "react";
@@ -13,13 +16,6 @@ export interface MetricBlockProps extends React.HTMLAttributes<HTMLElement> {
   value: string | number | null | undefined;
   unit?: string;
   icon?: React.ReactNode;
-  /**
-   * `default` is the resting figure; `gold` marks a shortfall or the one KPI a
-   * screen wants read first. There is deliberately no crimson: a measurement is
-   * not a failure, and the axis had carried one for months with no caller —
-   * `ArtifactCard`, the only composite that forwards it, does not even type it.
-   */
-  accentColor?: "default" | "gold";
   interactiveMode?: "glass" | "minimal";
 }
 
@@ -28,13 +24,10 @@ export function MetricBlock({
   value,
   unit,
   icon,
-  accentColor = "default",
   interactiveMode = "minimal",
   className,
   ...props
 }: MetricBlockProps): React.JSX.Element {
-  const isGold = accentColor === "gold";
-
   // No `backdrop-filter` in glass mode. The only thing behind a metric stratum
   // is its own card's soft gradient bloom, so a blur here re-samples a gradient
   // — nothing to see, paid on every scroll frame of a permanently mounted tile.
@@ -50,13 +43,10 @@ export function MetricBlock({
     >
       <div
         className={cn(
-          "flex items-center gap-1 md:gap-2 transition-colors duration-500",
+          "flex items-center gap-1 md:gap-2 transition-colors duration-500 group-hover:text-ethereal-ink/75 hover:text-ethereal-ink/75",
           interactiveMode === "glass"
             ? "text-ethereal-incense/70"
             : "text-ethereal-incense/60",
-          isGold
-            ? "group-hover:text-ethereal-gold hover:text-ethereal-gold"
-            : "group-hover:text-ethereal-ink/75 hover:text-ethereal-ink/75",
         )}
       >
         {icon &&
@@ -72,9 +62,9 @@ export function MetricBlock({
       </div>
 
       <div className="flex items-baseline gap-2">
-        <Metric color={isGold ? "gold" : "default"}>{value}</Metric>
+        <Metric color="default">{value}</Metric>
         {unit && (
-          <Unit size="sm" color={isGold ? "gold" : "muted"}>
+          <Unit size="sm" color="muted">
             {unit}
           </Unit>
         )}

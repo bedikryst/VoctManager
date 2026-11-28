@@ -110,7 +110,7 @@ const SeasonStepCard = ({
     <Link
       to={to}
       className={cn(
-        "group flex items-start gap-3 rounded-nested border border-ethereal-incense/20 bg-ethereal-alabaster/60 p-4 shadow-glass-ethereal transition-[border-color,transform] duration-300 hover:shadow-glass-ethereal-hover active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+        "group flex items-start gap-3 rounded-nested border border-ethereal-incense/20 bg-ethereal-alabaster/60 p-4 shadow-glass-ethereal transition-[border-color,transform] duration-300 hover:shadow-glass-ethereal-hover active:scale-[0.99] focus-ring",
         ring,
       )}
     >
@@ -202,7 +202,7 @@ export const SeasonSetupConcierge = ({
           <div className="lg:w-[42%] lg:shrink-0">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-ethereal-gold" aria-hidden="true" />
-              <Eyebrow color="gold" as="p">
+              <Eyebrow color="default" as="p">
                 {t("dashboard.admin.setup.eyebrow", "Pierwszy sezon")}
               </Eyebrow>
             </div>
@@ -253,7 +253,7 @@ export const SeasonSetupConcierge = ({
                 )}
                 aria-hidden="true"
               />
-              <Eyebrow color={isPlaying ? "gold" : "muted"} as="span">
+              <Eyebrow color={isPlaying ? "default" : "muted"} as="span">
                 {isPlaying
                   ? t("dashboard.admin.setup.tone_playing", "Brzmi… wycisz")
                   : t("dashboard.admin.setup.tone_cta", "Kamerton · ton A")}

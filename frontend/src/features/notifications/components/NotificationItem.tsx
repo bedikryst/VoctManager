@@ -1203,7 +1203,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       onClick={handleClick}
       onKeyDown={onActivate(handleClick)}
       className={cn(
-        "group relative flex cursor-pointer gap-3 rounded-nested p-3 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+        "group relative flex cursor-pointer gap-3 rounded-nested p-3 outline-none transition-colors duration-200 focus-ring",
         isRead
           ? "hover:bg-ethereal-ink/[0.035]"
           : "bg-ethereal-ink/[0.03] hover:bg-ethereal-ink/[0.055]",

@@ -108,27 +108,23 @@ export type AttendanceRateTone = "unknown" | "low" | "normal";
 export const attendanceRateTone = (rate: number | null): AttendanceRateTone =>
   rate === null ? "unknown" : rate < LOW_ATTENDANCE_RATE ? "low" : "normal";
 
-/** A figure spends no colour when it is fine; the em-dash case stays muted. */
+/**
+ * A figure spends no colour when it is fine: graphite. The shortfall is the
+ * figure at full ink and weight among graphite ones; the em-dash case stays
+ * muted.
+ */
 export const RATE_TONE_TEXT: Record<AttendanceRateTone, string> = {
   unknown: "text-ethereal-graphite/50",
-  low: "text-ethereal-gold",
-  normal: "text-ethereal-ink",
-};
-
-/** `MetricBlock`'s accent axis, for the same rate rendered as a KPI. */
-export const RATE_TONE_ACCENT: Record<AttendanceRateTone, "default" | "gold"> = {
-  unknown: "default",
-  low: "gold",
-  normal: "default",
+  low: "font-semibold text-ethereal-ink",
+  normal: "text-ethereal-graphite",
 };
 
 /**
- * A bar is entirely colour — it has no ink option — so its resting fill is the
- * warm neutral and gold still marks the shortfall.
+ * A bar's resting fill is the warm neutral; the shortfall is the bar in ink.
  */
 export const RATE_TONE_BAR: Record<AttendanceRateTone, string> = {
   unknown: "bg-ethereal-ink/10",
-  low: "bg-ethereal-gold",
+  low: "bg-ethereal-ink",
   normal: "bg-ethereal-incense/50",
 };
 

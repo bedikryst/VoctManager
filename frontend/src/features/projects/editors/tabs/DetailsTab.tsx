@@ -281,7 +281,7 @@ export const DetailsTab = ({
       ? [
           {
             date: concertDay,
-            tone: "gold",
+            tone: "ink",
             label: t(moment.labelKey, moment.fallbackLabel),
           },
         ]
@@ -596,7 +596,7 @@ export const DetailsTab = ({
                   {/* Stated once for the whole day instead of a marker on each
                       row: a freshly added point is nameless by definition, and
                       a badge per row would light up the moment you add one. */}
-                  <Eyebrow color="gold">
+                  <Eyebrow color="default">
                     {t(
                       "projects.details_tab.day_plan.untitled_count",
                       "Bez nazwy: {{count}}",
@@ -635,7 +635,7 @@ export const DetailsTab = ({
                 />
                 {callOffsetLabel && (
                   <Caption
-                    color={callOffsetLabel.isWarning ? "gold" : "muted"}
+                    color={callOffsetLabel.isWarning ? "default" : "muted"}
                     className="ml-1"
                   >
                     {callOffsetLabel.text}

@@ -155,7 +155,7 @@ export const RunSheetRow = ({
               onClick={() => onUpdate(id, "travellers_only", !travellersOnly)}
               className={cn(
                 "inline-flex shrink-0 items-center gap-1.5 rounded-chip border px-2 py-1 transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40",
+                "focus-ring",
                 "pointer-coarse:min-h-9",
                 travellersOnly
                   ? "border-ethereal-gold/40 bg-ethereal-gold/10 text-ethereal-gold"

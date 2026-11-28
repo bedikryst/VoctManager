@@ -85,7 +85,7 @@ export const SeasonRibbon = ({
                 {showMonth && (
                   <Eyebrow
                     as="span"
-                    color="gold"
+                    color="default"
                     className="self-center whitespace-nowrap px-0.5"
                   >
                     {formatLocalizedDate(day.date, { month: "short" })}
@@ -98,7 +98,7 @@ export const SeasonRibbon = ({
                   aria-current={isActive ? "true" : undefined}
                   className={cn(
                     "relative flex min-h-[3.25rem] w-12 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 transition-all active:scale-95",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/50",
+                    "focus-ring",
                     isActive
                       ? "border-ethereal-gold/60 bg-ethereal-gold/10"
                       : day.hasConcert
@@ -108,14 +108,14 @@ export const SeasonRibbon = ({
                         : "border-ethereal-incense/15 bg-ethereal-alabaster hover:border-ethereal-gold/30 hover:bg-ethereal-marble/40",
                   )}
                 >
-                  <Eyebrow as="span" color={isToday ? "gold" : "muted"}>
+                  <Eyebrow as="span" color={isToday ? "default" : "muted"}>
                     {formatLocalizedDate(day.date, { weekday: "short" })}
                   </Eyebrow>
                   <Heading
                     as="span"
                     size="lg"
                     weight="black"
-                    color={isToday ? "gold" : "default"}
+                    color="default"
                     className="leading-none"
                   >
                     {formatLocalizedDate(day.date, { day: "numeric" })}

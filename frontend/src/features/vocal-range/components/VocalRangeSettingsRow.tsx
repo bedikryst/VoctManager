@@ -65,7 +65,7 @@ export const VocalRangeSettingsRow = (): React.JSX.Element | null => {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group flex w-full items-center gap-4 rounded-nested border border-hairline px-4 py-3 text-left transition-colors hover:border-ethereal-gold/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-gold/40"
+        className="group flex w-full items-center gap-4 rounded-nested border border-hairline px-4 py-3 text-left transition-colors hover:border-ethereal-gold/45 focus-ring"
       >
         <AudioLines className="h-4 w-4 shrink-0 text-ethereal-gold" aria-hidden="true" />
         <span className="flex min-w-0 flex-1 flex-col">

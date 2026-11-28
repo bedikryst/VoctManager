@@ -38,7 +38,6 @@ import type { CopyDeskContents } from "@/features/copydesk/types/copydesk.dto";
 import { usePushOpened } from "@/features/notifications/hooks/usePushOpened";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Eyebrow } from "@/shared/ui/primitives/typography";
-import { EtherealBackground } from "@/shared/ui/kinematics/EtherealBackground";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 
 /** What every page under `/panel/redakcja` is handed, already loaded and gated. */
@@ -74,7 +73,6 @@ export const CopyDeskShell = (): React.JSX.Element => {
 
   return (
     <div className="relative flex min-h-screen w-full flex-col bg-transparent font-sans text-ethereal-ink antialiased">
-      <EtherealBackground />
 
       {/* The affordances §3 allows the takeover, and they stay reachable: a desk
           you have to scroll to the top of to leave is a room with the door
@@ -89,11 +87,9 @@ export const CopyDeskShell = (): React.JSX.Element => {
           not a submit — it belongs to the sitting, not to any one page, and a
           control that scrolled away with the paragraph it happened to sit under
           would be an offer nobody found. */}
-      {/* Opaque enough to READ over, and blurred rather than solid: the ambient
-          layer's wash is at its strongest under exactly this band, so a flat
-          fill would print a lid across the top of the nave. The blur passes the
-          gradient through and destroys the body text travelling beneath it. */}
-      <header className="sticky top-0 z-20 flex shrink-0 items-center justify-between gap-3 border-b border-hairline bg-ethereal-canvas/92 px-4 py-2.5 pt-[calc(env(safe-area-inset-top)+0.625rem)] backdrop-blur-md sm:px-6">
+      {/* The desk itself, opaque, so the text scrolling under it never shows
+          through. */}
+      <header className="sticky top-0 z-20 flex shrink-0 items-center justify-between gap-3 border-b border-hairline bg-score-desk px-4 py-2.5 pt-[calc(env(safe-area-inset-top)+0.625rem)] sm:px-6">
         <Button
           variant="ghost"
           size="sm"

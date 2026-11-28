@@ -165,7 +165,7 @@ export const DropdownMenuRadioItem = ({
     {/* The column is held whether or not the tick is drawn, so the labels do not
         shift sideways as the choice moves down the group. */}
     <span
-      className="flex h-4 w-4 shrink-0 items-center justify-center self-center text-ethereal-gold"
+      className="flex h-4 w-4 shrink-0 items-center justify-center self-center text-ethereal-ink"
       aria-hidden="true"
     >
       <RadixDropdown.ItemIndicator>

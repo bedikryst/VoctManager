@@ -128,7 +128,7 @@ const useSummaryFigures = (budget: ProjectBudgetDTO | undefined): CostFigure[] =
             label: t("finance.summary.unpriced", "Bez stawki"),
             value: String(summary.unpriced),
             unit: t("common.people_short", "os."),
-            tone: "gold" as const,
+            tone: "default" as const,
           },
         ]
       : []),

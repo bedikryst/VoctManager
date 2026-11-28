@@ -472,7 +472,7 @@ export const MicroCastingTab = ({
   }
   if (pendingCounts.updates > 0) {
     pendingMetrics.push(
-      <Badge key="updates" variant="warning">
+      <Badge key="updates" variant="ink">
         ~{pendingCounts.updates}
       </Badge>,
     );
@@ -486,7 +486,7 @@ export const MicroCastingTab = ({
   }
   if (solos.isDirty) {
     pendingMetrics.push(
-      <Badge key="solos" variant="warning">
+      <Badge key="solos" variant="ink">
         {t("projects.micro_cast.solos.title", "Solówki")}
       </Badge>,
     );
@@ -650,7 +650,7 @@ export const MicroCastingTab = ({
                       as="span"
                       size="base"
                       weight="medium"
-                      color={progress.missing === 0 ? "sage" : "gold"}
+                      color={progress.missing === 0 ? "sage" : "default"}
                       className="tabular-nums"
                     >
                       {progress.filled}/{progress.required}
@@ -777,7 +777,7 @@ export const MicroCastingTab = ({
                   {freeModeGroups.map((group) => (
                     <section key={group.family} className="flex flex-col gap-3">
                       <div className="border-b border-hairline-strong pb-1.5">
-                        <Eyebrow color="gold">
+                        <Eyebrow color="default">
                           {familyLabels[group.family]}
                         </Eyebrow>
                       </div>

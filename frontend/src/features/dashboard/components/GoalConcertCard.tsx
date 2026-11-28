@@ -73,7 +73,7 @@ export const GoalConcertCard = ({
 
           <Eyebrow
             as="span"
-            color="gold"
+            color="default"
             className="flex shrink-0 items-center gap-1.5 rounded-chip border border-ethereal-gold/25 bg-ethereal-gold/10 px-2.5 py-1"
           >
             <CalendarClock size={11} aria-hidden="true" />

@@ -229,7 +229,7 @@ const ProjectHero = ({ event }: { event: TimelineEvent }): React.JSX.Element => 
           {/* `pulse` is the panel's one live signal, and this is a state that
               genuinely expires: at midnight the concert is no longer today. */}
           <Badge
-            variant="warning"
+            variant="ink"
             pulse={isConcertDay}
             icon={<Sparkles size={11} aria-hidden="true" />}
           >
@@ -506,11 +506,11 @@ const RehearsalHero = ({
               earns it: a rehearsal actually under way, which stops being true
               within the hour. */}
           {isLive ? (
-            <Badge variant="warning" pulse>
+            <Badge variant="ink" pulse>
               {t("schedule.hero.rehearsal_mode", "Tryb próby")}
             </Badge>
           ) : (
-            <Badge variant="brand">
+            <Badge variant="ink">
               {t("schedule.hero.next_rehearsal", "Najbliższa próba")}
             </Badge>
           )}

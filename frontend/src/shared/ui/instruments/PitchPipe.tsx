@@ -321,7 +321,7 @@ export const PitchPipe = ({
                   : "border-transparent hover:border-ethereal-marble",
               )}
             >
-              <Eyebrow color={octave === value ? "gold" : "muted"}>
+              <Eyebrow color={octave === value ? "default" : "muted"}>
                 {value}
               </Eyebrow>
             </button>

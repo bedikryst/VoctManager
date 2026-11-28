@@ -8,7 +8,7 @@ export const Emphasis = React.forwardRef<HTMLElement, TypographyProps>(
       as={as}
       variant="emphasis"
       weight="medium"
-      color="gold"
+      color="default"
       {...props}
     />
   ),

@@ -85,7 +85,7 @@ export const ProposalVerdict = ({
             chip here that changes what accepting MEANS — the value would go into
             the repository rendering a sentence the site no longer carries. */}
         {proposal.is_stale && (
-          <Badge variant="warning">
+          <Badge variant="ink">
             {t("copy_desk.queue.stale", "Polski się zmienił po tej propozycji")}
           </Badge>
         )}

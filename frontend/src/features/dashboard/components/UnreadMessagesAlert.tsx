@@ -40,7 +40,7 @@ export const UnreadMessagesAlert: React.FC<UnreadMessagesAlertProps> = ({
     >
       <Link
         to="/panel/messages"
-        className="absolute inset-0 z-10 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ethereal-gold/50"
+        className="absolute inset-0 z-10 rounded-[inherit] outline-none focus-ring-inset"
         aria-label={t("messages.alert.aria", "Otwórz wiadomości")}
       />
       <div className="pointer-events-none relative z-20 flex items-center gap-4 px-6 py-4">

@@ -298,7 +298,7 @@ export const AnnouncementReviewSheet = ({
         subtitle={projectTitle}
         headerBadge={
           data && data.changes.length > 0 ? (
-            <Badge variant="warning">
+            <Badge variant="ink">
               {t("projects.announce.change_count", {
                 count: data.changes.length,
                 defaultValue: "{{count}} zmian",

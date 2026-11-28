@@ -152,7 +152,6 @@ export const DayTimeline = ({
                   >
                     <PlanDayHeading
                       label={dayLabel(group.dayOffset, "long")}
-                      isEventDay={group.dayOffset === 0}
                     />
                   </li>,
                 ]
