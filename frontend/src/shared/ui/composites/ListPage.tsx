@@ -3,11 +3,13 @@
  * @description A list page as the desk lays it out: the title band
  * (`PageHeader size="compact"`) stands on the desk, and the list is a square
  * sheet of alabaster under it with `shadow-paper` (`ListSheet`), its tabs at
- * the sheet's head, then the toolbar and the rows. Every list page is one
- * width (`max-w-sheet`, 1000 px), so the title stays put between lists; on a
- * phone the sheet stands 8 px from the screen's edges with 16 px of its own
- * margin. The sheet runs to the window's foot however short the list, because
- * a sheet that stopped under three rows would read as a card.
+ * the sheet's head, then the toolbar and the rows. Every list page takes the
+ * shell's whole content width (to the shell's own cap), so the title stands
+ * in one place on every list and a wide screen shows more of the list, not
+ * more empty desk; on a phone the sheet stands 8 px from the screen's edges
+ * with 16 px of its own margin. The sheet runs to the window's foot however
+ * short the list, because a sheet that stopped under three rows would read
+ * as a card.
  *
  * A page that lays something else on the desk beside its list (the locations'
  * map) composes the column (`LIST_PAGE_COLUMN`) and the sheet itself.
@@ -21,8 +23,8 @@ import React, { type ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
 
-/** The list page's column: one width for every list, centred on the desk. */
-export const LIST_PAGE_COLUMN = "mx-auto flex w-full max-w-sheet flex-1 flex-col";
+/** The list page's column: the shell's content width, the same for every list. */
+export const LIST_PAGE_COLUMN = "flex w-full flex-1 flex-col";
 
 export interface ListSheetProps {
   readonly children: ReactNode;

@@ -199,9 +199,6 @@
      ========================================= */
   --spacing-sheet-expanded: 85dvh;
   --spacing-sidebar: 104px;
-  /* Every list sheet's width (`ListPage`): one width keeps the page title in
-     place between lists, and a library row has no dead middle at it. */
-  --container-sheet: 62.5rem;
 
   /* The ladder, bottom to top. Each step is a KIND of surface, not a guess:
      the dock the page scrolls under, the bars that ride above it, the modal

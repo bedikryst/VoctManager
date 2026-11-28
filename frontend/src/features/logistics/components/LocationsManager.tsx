@@ -6,8 +6,9 @@
  * `useLogisticsEvents` (the client-side join of the schedule to coordinates);
  * this file composes.
  *
- * The page keeps the width of every list page (`LIST_PAGE_COLUMN`), so its
- * title stands where the others' do. One band of underline tabs, held in the
+ * The page takes the column every list page takes (`LIST_PAGE_COLUMN`), so its
+ * title stands where the others' do, and the map takes what the list's sheet
+ * leaves. One band of underline tabs, held in the
  * address (`?widok=`): "Miejsca", "Nadchodzące", and below `lg` "Mapa", the
  * page's third view on a phone. From `lg` the map lies on the desk beside the
  * list's sheet at all times, so the tabs head that sheet, which they
@@ -370,7 +371,7 @@ export const LocationsManager = (): React.JSX.Element => {
               <ListSheet
                 padded={false}
                 className={cn(
-                  "sticky top-6 w-100 flex-none",
+                  "sticky top-6 w-110 flex-none",
                   showRailDetail ? "h-[calc(100dvh-11rem)]" : "max-h-[calc(100dvh-11rem)]",
                 )}
               >
