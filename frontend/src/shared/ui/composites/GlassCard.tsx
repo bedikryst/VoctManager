@@ -72,8 +72,8 @@ const glassCardVariants = cva(
           "bg-glass-surface/50 border border-glass-border shadow-glass-ethereal",
       },
       isHoverable: {
-        // Gold border, no translate-lift: the locked design-language decision
-        // (see .ai/04_design_system.md). A lift also has to be paid for on
+        // Gold border, no translate-lift: the panel's rule for a clickable tile
+        // (.ai/04_design_system.md). A lift also has to be paid for on
         // touch, where there is no hover to preview it — the border reads the
         // same on both and costs one repaint instead of a promoted layer.
         true: "cursor-pointer hover:border-ethereal-gold/45 hover:shadow-glass-ethereal-hover",
