@@ -207,7 +207,7 @@ export const TrackBatchUpload = ({
             >
               <div className="flex min-w-0 flex-1 items-start gap-2">
                 {entry.phase === "uploading" && (
-                  <Loader2 size={16} className="mt-1 shrink-0 animate-spin text-ethereal-gold" aria-hidden="true" />
+                  <Loader2 size={16} className="mt-1 shrink-0 animate-spin text-ethereal-graphite" aria-hidden="true" />
                 )}
                 {finished && (
                   <Check size={16} className="mt-1 shrink-0 text-ethereal-sage" aria-hidden="true" />

@@ -376,7 +376,7 @@ export const PieceTracks = ({ piece, autosave, batch }: PieceTracksProps) => {
                   type="file"
                   accept={AUDIO_INPUT_ACCEPT}
                   required
-                  className="text-sm text-ethereal-graphite file:mr-3 file:rounded-control file:border-0 file:bg-ethereal-gold/10 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ethereal-gold hover:file:bg-ethereal-gold/20"
+                  className="text-sm text-ethereal-graphite file:mr-3 file:rounded-control file:border-0 file:bg-ethereal-ink/5 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ethereal-ink hover:file:bg-ethereal-ink/10"
                 />
               </div>
               <Input

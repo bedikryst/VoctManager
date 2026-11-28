@@ -411,7 +411,7 @@ const UploadRow = ({ upload, uploads }: { upload: PendingUpload; uploads: Editio
           className="mt-2 h-0.5 overflow-hidden bg-hairline-strong"
         >
           <div
-            className="h-full origin-left bg-ethereal-gold transition-transform duration-200 ease-out"
+            className="h-full origin-left bg-ethereal-ink transition-transform duration-200 ease-out"
             style={{ transform: `scaleX(${progress / 100})` }}
           />
         </div>

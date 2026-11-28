@@ -88,7 +88,7 @@ export const DuplicateReview = ({ groups }: DuplicateReviewProps): React.JSX.Ele
         summary={t("artists.duplicates.summary", "Możliwe duplikaty: {{count}}", {
           count: groups.length,
         })}
-        icon={<CopyCheck size={16} className="text-ethereal-gold" />}
+        icon={<CopyCheck size={16} className="text-ethereal-ink" />}
         open={isOpen}
         onToggle={() => setIsOpen((open) => !open)}
       >

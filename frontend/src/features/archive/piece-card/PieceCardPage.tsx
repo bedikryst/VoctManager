@@ -189,7 +189,7 @@ const RecordDropOverlay = ({ isActive }: { isActive: boolean }): React.JSX.Eleme
       )}
     >
       <div className="flex max-w-sm flex-col items-center gap-2 text-center">
-        <UploadCloud size={32} strokeWidth={1.6} className="text-ethereal-gold" />
+        <UploadCloud size={32} strokeWidth={1.6} className="text-ethereal-ink" />
         <Text as="p" size="lg" weight="semibold">
           {t("archive.piece_card.drop_title")}
         </Text>
