@@ -23,7 +23,7 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Max, Q
-from django.http import Http404
+from django.http import FileResponse, Http404
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
@@ -733,6 +733,23 @@ class ScoreEditionViewSet(viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['ingestion_status', 'piece']
     parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    # A library page asks for one image per row at once, so the per-user rate
+    # would refuse a long list; the route is manager-only and serves a few KB.
+    @action(detail=True, methods=["get"], url_path="page-one", throttle_classes=[])
+    def page_one(self, request, pk=None) -> FileResponse:
+        """The top of the edition's first page, as the library row shows it. The
+        serializer versions the URL by the file's name, so the browser keeps it."""
+        edition = get_object_or_404(ScoreEdition.objects.only('id', 'page_one'), pk=pk)
+        if not edition.page_one:
+            raise Http404
+        try:
+            handle = edition.page_one.open('rb')
+        except (FileNotFoundError, OSError):
+            raise Http404 from None
+        response = FileResponse(handle, content_type='image/webp')
+        response['Cache-Control'] = 'private, max-age=31536000, immutable'
+        return response
 
     @action(detail=True, methods=["get", "put"], url_path="folio-review")
     def folio_review(self, request, pk=None):

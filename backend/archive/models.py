@@ -558,6 +558,15 @@ class ScoreEdition(SoftDeleteModel):
         help_text=_("Hex SHA-256 of the uploaded PDF — used for dedup across uploads"),
         verbose_name=_("SHA-256"),
     )
+    # Under `score_editions/`, which nginx serves `internal` only: the top of a
+    # licensed score is still the score, so it is handed out by the manager-only
+    # `page-one` route, never as a bare media link.
+    page_one = models.ImageField(
+        upload_to='score_editions/page_one/', blank=True, editable=False,
+        help_text=_("The top of the first page, as the library list shows it. "
+                    "Rendered from the PDF when it is first read."),
+        verbose_name=_("Page one"),
+    )
     folio_review = models.JSONField(default=dict, blank=True, editable=False)
 
     uploaded_by = models.ForeignKey(

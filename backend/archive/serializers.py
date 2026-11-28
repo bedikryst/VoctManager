@@ -798,6 +798,7 @@ class PieceEditionSummarySerializer(serializers.ModelSerializer):
     """
     pdf_file = serializers.SerializerMethodField()
     can_export = serializers.SerializerMethodField()
+    page_one = serializers.SerializerMethodField()
     ingestion_status_display = serializers.CharField(
         source='get_ingestion_status_display', read_only=True,
     )
@@ -805,7 +806,7 @@ class PieceEditionSummarySerializer(serializers.ModelSerializer):
     class Meta:
         model = ScoreEdition
         fields = [
-            'id', 'pdf_file', 'can_export', 'original_filename', 'publisher',
+            'id', 'pdf_file', 'can_export', 'page_one', 'original_filename', 'publisher',
             'edition_year', 'editor_name', 'page_count',
             'is_default', 'license_type', 'copies_owned',
             'stand_whole_page', 'stand_whole_page_suggested',
@@ -813,15 +814,28 @@ class PieceEditionSummarySerializer(serializers.ModelSerializer):
             'ingestion_progress', 'ingestion_cost_cents', 'ingestion_error',
             'created_at', 'updated_at',
         ]
-        # `pdf_file` / `can_export` are declared method fields (read-only by nature)
-        # and must not appear in read_only_fields, so list the model fields explicitly.
-        read_only_fields = [f for f in fields if f not in ('pdf_file', 'can_export')]
+        # The method fields are read-only by nature and must not appear in
+        # read_only_fields, so list the model fields explicitly.
+        read_only_fields = [
+            f for f in fields if f not in ('pdf_file', 'can_export', 'page_one')
+        ]
 
     def get_pdf_file(self, obj: ScoreEdition) -> str | None:
         return score_download_url(obj, self.context)
 
     def get_can_export(self, obj: ScoreEdition) -> bool:
         return _edition_can_export(obj, self.context)
+
+    def get_page_one(self, obj: ScoreEdition) -> str | None:
+        """The manager-only route to the stored raster, versioned by the file's
+        name so a browser may keep it for good; null while there is none."""
+        if not obj.page_one:
+            return None
+        url = reverse('score-edition-page-one', kwargs={'pk': obj.id})
+        version = (obj.page_one.name or '').rsplit('/', 1)[-1]
+        request = self.context.get('request')
+        absolute = request.build_absolute_uri(url) if request else url
+        return f"{absolute}?v={version}"
 
 
 class ScoreEditionListSerializer(serializers.ModelSerializer):

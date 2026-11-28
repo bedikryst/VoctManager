@@ -116,6 +116,7 @@ from archive.models import (
     Translation,
 )
 from archive.serializers import AnnotationSerializer
+from archive.services.page_one import render_page_one
 
 # Core
 from core.constants import AppRole, ClothingSizeChoices, VoiceLine
@@ -1353,6 +1354,7 @@ class Command(BaseCommand):
             )
             edition.pdf_file.save(edition.original_filename, ContentFile(pdf), save=False)
             edition.save()
+            render_page_one(edition)
             if not failed:
                 self._seed_provenance(piece, edition)
 

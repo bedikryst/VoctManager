@@ -129,6 +129,7 @@ from archive.services.ipa import (
     recompute_refusal,
 )
 from archive.services.language import normalize_language
+from archive.services.page_one import render_page_one
 from archive.services.resolvers import (
     resolve_or_create_composer,
     resolve_or_create_piece,
@@ -504,6 +505,10 @@ def prepare_document(self, payload: dict) -> dict:
         edition.page_count = result.page_count
         update_fields.append('page_count')
     edition.save(update_fields=update_fields)
+
+    # An edition's PDF is never replaced, so a re-ingest keeps the page one it has.
+    if not edition.page_one:
+        render_page_one(edition)
 
     # Re-upload dedup: an identical PDF (same SHA-256) that already resolved to a
     # piece needs no second AI run — attach this edition to that piece and skip
