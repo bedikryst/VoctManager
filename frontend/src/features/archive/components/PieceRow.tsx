@@ -6,10 +6,13 @@
  * voice; under it, the composer and the year as a catalogue byline ("Arvo
  * Pärt, 1990"); to the right, the voicing in its letters (`VoicingLetters`),
  * the length and the practice tracks in the columns the library declares
- * (`PIECE_COLUMNS`). The epoch is not on the row: the year carries it, and the
- * list filters by it. On a phone page one goes, so the title gets the width,
- * the voicing and the length stand in the right column and the track count
- * goes.
+ * (`PIECE_COLUMNS`). On a wide list the sung language and the imprint of the
+ * edition page one shows ("Carus · 2003") stand between the voicing and the
+ * length: on a 1920 px screen they fill what would be an empty middle with
+ * what a conductor choosing repertoire asks next. The epoch is not on the row:
+ * the year carries it, and the list filters by it. On a phone page one goes,
+ * so the title gets the width, the voicing and the length stand in the right
+ * column and the track count goes.
  *
  * Flags speak only for a piece that needs a person: no score yet, the AI still
  * reading one, a reading waiting for review, a reading that failed. A healthy
@@ -38,7 +41,8 @@ import { Badge, type BadgeVariant } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
 
-import { getReviewPdf, hasPdf } from "../constants/piecePdfs";
+import { getLanguageLabel } from "../constants/archiveLanguages";
+import { formatEditionImprint, getReviewPdf, hasPdf } from "../constants/piecePdfs";
 import type { EnrichedPiece } from "../types/archive.dto";
 import { PageOne } from "./PageOne";
 import { VoicingLetters } from "./VoicingLetters";
@@ -56,10 +60,13 @@ interface PieceRowProps {
 
 /**
  * The library list's figure columns, in `PieceRow`'s `meta` order: the voicing
- * (tracked "SSATB SATB" fits), the length, the practice tracks.
+ * (tracked "SSATB SATB" fits), on a wide list the language ("cerkiewnosłowiański"
+ * fits) and the edition's imprint, then the length and the practice tracks.
  */
 export const PIECE_COLUMNS: readonly RecordColumn[] = [
   { width: "xl", align: "start", compact: "stack" },
+  { width: "2xl", align: "start", from: "wide" },
+  { width: "2xl", align: "start", from: "wide" },
   { width: "xs", compact: "stack" },
   { width: "md" },
 ];
@@ -174,6 +181,7 @@ export const PieceRow = ({
     : null;
 
   const trackCount = piece.tracks?.length ?? 0;
+  const shownEdition = getReviewPdf(piece);
 
   return (
     <RecordRow
@@ -181,12 +189,14 @@ export const PieceRow = ({
       open={{ to: cardPath }}
       title={piece.title}
       voice="work"
-      leading={<PageOne src={getReviewPdf(piece)?.pageOne ?? null} />}
+      leading={<PageOne src={shownEdition?.pageOne ?? null} />}
       leadingCompact="drop"
       flags={flags}
       facts={[pieceComposerName(piece), year]}
       meta={[
         piece.voicing ? <VoicingLetters voicing={piece.voicing} /> : null,
+        getLanguageLabel(piece.language, t) || null,
+        shownEdition ? formatEditionImprint(shownEdition) : null,
         formatDuration(piece.estimated_duration),
         trackCount > 0
           ? t("archive.row.tracks", "{{count}} ścieżek", { count: trackCount })

@@ -75,9 +75,17 @@ export const getPiecePdfLinks = (piece: PieceLike): PiecePdfLink[] => {
  * score-book cockpit put the same words on the same edition — the cockpit adds
  * the page count, which a running order has no use for.
  */
-export const formatEditionLabel = (link: PiecePdfLink): string => {
+export const formatEditionLabel = (link: PiecePdfLink): string =>
+  formatEditionImprint(link) ?? link.label;
+
+/**
+ * The publisher and the year alone ("Carus · 2003"), as the library row names
+ * an edition; null when neither is known, since a list column has no room for
+ * an upload's filename.
+ */
+export const formatEditionImprint = (link: PiecePdfLink): string | null => {
   const parts = [link.publisher, link.edition_year].filter(Boolean);
-  return parts.length > 0 ? parts.join(" · ") : link.label;
+  return parts.length > 0 ? parts.join(" · ") : null;
 };
 
 export const hasPdf = (piece: PieceLike): boolean =>

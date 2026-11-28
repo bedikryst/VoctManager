@@ -21,7 +21,12 @@
  * so a voicing stands under a voicing and a length under a length, and an
  * empty cell keeps its width. Below `md` the name needs the width: the columns
  * a list marks `stack` stand one per line in a single right column, and the
- * rest are left to the record. A ledger's figure (`figure`) keeps its right
+ * rest are left to the record. A list with columns is a size container, so a
+ * column can wait for the list itself to be wide (`wide`, 72 rem): on a
+ * 1920 px screen the title is a fraction of the row, and the width a page
+ * gives its list goes to facts that are otherwise one click away, not to an
+ * empty middle. A breakpoint on the screen could not say that, because a list
+ * beside a map or inside a panel is narrow on any screen. A ledger's figure (`figure`) keeps its right
  * column at every width: it is what a reader scans down the list. The title's
  * voice is a prop, not a class, so a row cannot break the settled rule: serif
  * for a titled work, sans for a person or a place.
@@ -54,11 +59,12 @@ export type RecordVoice = "work" | "name";
 export type RecordListEdge = "flush" | "inset";
 
 /**
- * A meta cell's width, the same in every row of the list: 3, 4, 5, 6 or 8 rem,
- * or `axis` (300 px), a pitch axis whose drawing reaches past the cell's height
- * to meet the next row's (the roster's tessituras).
+ * A meta cell's width, the same in every row of the list: 3, 4, 5, 6, 8 or
+ * 10 rem, or `axis`, a pitch axis whose drawing reaches past the cell's height
+ * to meet the next row's (the roster's tessituras). The axis is 300 px, and
+ * 480 px on a wide list, where a half step becomes a distance the eye can read.
  */
-export type RecordColumnWidth = "xs" | "sm" | "md" | "lg" | "xl" | "axis";
+export type RecordColumnWidth = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "axis";
 
 export interface RecordColumn {
   readonly width: RecordColumnWidth;
@@ -69,8 +75,12 @@ export interface RecordColumn {
    * column, the way `figure` stands; `drop` (default) leaves it to the record.
    */
   readonly compact?: "stack" | "drop";
-  /** `lg`: the cell shows from `lg` only, for one too wide to leave a name room on a tablet. */
-  readonly from?: "md" | "lg";
+  /**
+   * `lg`: the cell shows from `lg` only, for one too wide to leave a name room
+   * on a tablet. `wide`: the cell shows only while the list itself is at least
+   * 72 rem wide, for a fact the row can spare at every other width.
+   */
+  readonly from?: "md" | "lg" | "wide";
 }
 
 export type RecordRowOpen =
@@ -202,8 +212,17 @@ const COLUMN_WIDTH: Readonly<Record<RecordColumnWidth, string>> = {
   md: "w-20",
   lg: "w-24",
   xl: "w-32",
-  axis: "w-75",
+  "2xl": "w-40",
+  axis: "w-75 @6xl:w-120",
 };
+
+/**
+ * The size container a list with columns establishes, on its list and on a
+ * group's head, for the `@6xl` (72 rem) queries of `wide` cells and the axis.
+ * A list without columns stays an ordinary block.
+ */
+const columnsContainerClass = (columns: readonly RecordColumn[]): string | false =>
+  columns.length > 0 && "@container";
 
 /** One declared column's cell, in a row or in a group's head. */
 const columnCellClass = (column: RecordColumn): string =>
@@ -214,6 +233,7 @@ const columnCellClass = (column: RecordColumn): string =>
     column.width === "axis" ? "relative self-stretch" : "truncate",
     column.align === "start" ? "text-left" : "text-right",
     column.from === "lg" && "max-lg:hidden",
+    column.from === "wide" && "hidden @6xl:block",
   );
 
 interface RecordListContextValue {
@@ -448,6 +468,7 @@ export function RecordList({
           edge === "flush"
             ? "[&>li]:border-t [&>li]:border-hairline [&>li:last-child]:border-b"
             : "divide-y divide-hairline",
+          columnsContainerClass(columns),
           className,
         )}
       >
@@ -491,7 +512,7 @@ export function RecordGroup({
 }: RecordGroupProps): React.JSX.Element {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId}>
+    <section aria-labelledby={headingId} className={cn(columnsContainerClass(columns))}>
       <div className="flex items-center gap-2 pt-4 pb-2 md:pt-5.5">
         <div className="flex min-w-0 flex-1 items-center gap-3.5 md:gap-5.5">
           <span className="flex min-w-0 flex-1 items-center gap-2.5">
