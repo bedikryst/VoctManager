@@ -36,6 +36,7 @@ import { LocationPreview } from "@/features/logistics/components/LocationPreview
 import { sectionNamesLabel } from "@/features/rehearsals/lib/sectionLabels";
 import { planWindowLabel } from "@/features/rehearsals/lib/planWindow";
 import { RehearsalPlanTimeline } from "@/features/rehearsals/components/plan/RehearsalPlanTimeline";
+import { usePiecePagePath } from "@/features/materials/hooks/usePiecePagePath";
 import { cn } from "@/shared/lib/utils";
 
 /** How much of the plan the expanded card shows before it defers to the page. */
@@ -138,6 +139,7 @@ export const TimelineRehearsalCard = ({
   absenceRange,
 }: TimelineRehearsalCardProps): React.JSX.Element => {
   const { t } = useTranslation();
+  const piecePagePath = usePiecePagePath();
   const tz = (event.rawObj as { timezone?: string })?.timezone;
   const {
     reportingMode,
@@ -587,7 +589,7 @@ export const TimelineRehearsalCard = ({
                         <Link
                           to={
                             firstPiece && firstPieceOpens
-                              ? `/panel/materials/${String(event.project_id)}/${String(firstPiece.piece)}`
+                              ? piecePagePath(String(event.project_id), String(firstPiece.piece))
                               : "/panel/materials"
                           }
                           className="inline-flex items-center gap-2"

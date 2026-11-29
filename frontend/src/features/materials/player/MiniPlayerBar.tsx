@@ -1,8 +1,10 @@
 /**
  * @file MiniPlayerBar.tsx
  * @description Docked transport that keeps practice audio alive while the
- * chorister browses the Songbook. Sits above the mobile nav dock; hidden on
- * the page of the currently playing piece (the full mixer owns the surface).
+ * reader moves through the songbook or a project's sheet. Sits above the
+ * mobile nav dock, and above a piece page's running head while one stands
+ * (`--running-head-clear`); hidden on the page of the currently playing piece
+ * (the full mixer owns the surface).
  */
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -14,19 +16,22 @@ import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
 import { Portal } from "@/shared/lib/dom/Portal";
 import { useBottomBarSlot } from "@/shared/lib/dom/useBottomBarSlot";
+import { usePiecePagePath } from "../hooks/usePiecePagePath";
 import { usePracticePlayer } from "./PracticePlayerProvider";
 import { formatPlayerTime } from "./PlayerTransport";
+
+/** `bottom-dock`, lifted clear of a running head when one stands. */
+const BAR_BOTTOM = { bottom: "calc(var(--bottom-dock-gap) + var(--running-head-clear, 0px))" } as const;
 
 export const MiniPlayerBar = (): React.JSX.Element => {
   const { t } = useTranslation();
   const { engine, snapshot } = usePracticePlayer();
   const location = useLocation();
   const slotRef = useBottomBarSlot();
+  const piecePagePath = usePiecePagePath();
 
   const piece = snapshot.piece;
-  const piecePath = piece
-    ? `/panel/materials/${piece.projectId}/${piece.pieceId}`
-    : null;
+  const piecePath = piece ? piecePagePath(piece.projectId, piece.pieceId) : null;
   const isOnPiecePage = piecePath !== null && location.pathname === piecePath;
   const isVisible = piece !== null && !isOnPiecePage;
 
@@ -43,6 +48,7 @@ export const MiniPlayerBar = (): React.JSX.Element => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          style={BAR_BOTTOM}
           className="pointer-events-none fixed inset-x-0 bottom-dock z-dock-bar flex justify-center px-4"
         >
           <div className="pointer-events-auto flex w-full max-w-xl items-center gap-3 overflow-hidden rounded-2xl border border-glass-border bg-ethereal-alabaster/95 py-2.5 pl-3 pr-2 shadow-[0_10px_32px_-12px_var(--glass-shade-lifted),0_2px_6px_var(--glass-contact)] backdrop-blur-md">

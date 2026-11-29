@@ -53,6 +53,7 @@ import {
 import { DualTimeDisplay } from "@/widgets/utility/DualTimeDisplay";
 import { LocationPreview } from "@/features/logistics/components/LocationPreview";
 import { RehearsalBookButton } from "@/features/materials/components/RehearsalBookButton";
+import { usePiecePagePath } from "@/features/materials/hooks/usePiecePagePath";
 import { AbsenceReportForm } from "@/features/schedule/components/AbsenceReportForm";
 import { AddToCalendar } from "@/features/schedule/components/AddToCalendar";
 import { useScheduleData } from "@/features/schedule/hooks/useScheduleData";
@@ -199,6 +200,7 @@ const RehearsalSheet = ({
   absenceRange,
 }: RehearsalSheetProps): React.JSX.Element => {
   const { t } = useTranslation();
+  const piecePagePath = usePiecePagePath();
   const startsAt = new Date(rehearsal.date_time);
   const endsAt = rehearsal.end_date_time
     ? new Date(rehearsal.end_date_time)
@@ -390,7 +392,7 @@ const RehearsalSheet = ({
                 // free row: the address would only answer "Nie znaleziono".
                 hrefOf={(row) =>
                   row.piece && row.piece_open !== false
-                    ? `/panel/materials/${rehearsal.project}/${row.piece}`
+                    ? piecePagePath(rehearsal.project, row.piece)
                     : null
                 }
               />

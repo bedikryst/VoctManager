@@ -6335,6 +6335,33 @@ class ManagerSeasonDashboardTests(APITestCase):
         self.assertFalse(rows[0]["is_managing"])
         self.assertEqual(rows[0]["participation_id"], str(seat.id))
 
+    def test_a_draft_programme_reaches_the_manager_without_a_seat(self) -> None:
+        # The shelf holds a manager's drafts, and every piece in a draft's index
+        # opens its page, so the songbook row exists before the cast is told
+        # the project does.
+        from .models import ProgramItem
+
+        draft = Project.objects.create(
+            title="Szkic", date_time=timezone.now(), status=Project.Status.DRAFT,
+        )
+        ProgramItem.objects.create(project=draft, piece=self.piece, order=1)
+        Participation.objects.create(
+            artist=self.singer, project=draft, status=Participation.Status.CONFIRMED,
+        )
+
+        self.client.force_authenticate(user=self.admin_user)
+        resp = self.client.get(self.MATERIALS_URL)
+
+        entry = {e["project"]["id"]: e for e in resp.data}[str(draft.id)]
+        self.assertTrue(entry["is_managing"])
+        self.assertEqual(
+            [item["piece"]["id"] for item in entry["program"]], [str(self.piece.id)],
+        )
+
+        self.client.force_authenticate(user=self.singer_user)
+        singer_ids = {e["project"]["id"] for e in self.client.get(self.MATERIALS_URL).data}
+        self.assertNotIn(str(draft.id), singer_ids)
+
 
 class ConcertDaySheetTests(APITestCase):
     """

@@ -3607,7 +3607,6 @@
       "no_divisi": "Brak zdefiniowanego podziału głosów.",
       "no_notes": "Dyrygent nie dodał specjalnych uwag.",
       "no_pdf": "Nuty niedostępne",
-      "open_score": "Otwórz partyturę",
       "original_lyrics": "Oryginał",
       "other_voice": "Inne",
       "part": "Partia:",
@@ -3641,16 +3640,36 @@
       "my_part_chip": "Twoja partia: {{part}}",
       "not_found_desc": "Ten utwór nie jest już dostępny w Twoim śpiewniku lub link jest nieaktualny.",
       "not_found_title": "Nie znaleziono utworu",
-      "pitch_section": "Kamerton",
       "readiness_hint": "Twoja prywatna notatka — nikt poza Tobą jej nie widzi. Zaznaczaj, co masz już przećwiczone.",
       "readiness_section": "Twoja gotowość",
       "readiness_withheld": "Ukryta — widzi ją tylko chórzysta.",
       "reference_section": "Nagrania referencyjne",
-      "score_section": "Nuty",
       "tab_cast": "Obsada",
       "tab_practice": "Ćwicz",
       "tab_text": "Tekst",
-      "tabs_aria": "Sekcje utworu"
+      "tabs_aria": "Sekcje utworu",
+      "back_to_project": "Wróć do projektu",
+      "position": "{{n}} z {{total}} w programie",
+      "position_short": "{{n}} z {{total}}",
+      "position_encore": "Bis",
+      "open_music": "Otwórz nuty",
+      "library_card": "Karta w bibliotece",
+      "closed_manager": "Projekt jest zakończony, więc jego nuty i ścieżki nie są już w śpiewniku. Utwór i jego materiały są w bibliotece.",
+      "rehearsals_section": "Na próbach",
+      "rehearsals_none": "Żadna próba nie ma go jeszcze w planie.",
+      "rehearsal_today": "Dziś",
+      "rehearsal_tomorrow": "Jutro",
+      "rehearsal_done": "przerobiony",
+      "rehearsal_skipped": "pominięty",
+      "rehearsal_reserve": "jeśli starczy czasu",
+      "voices_section": "Głosy w tym utworze",
+      "first_page": "Pierwsza strona",
+      "turn_aria": "Kartkowanie programu",
+      "turn_previous": "poprzedni",
+      "turn_next": "następny",
+      "turn_previous_aria": "Poprzedni: {{title}}",
+      "turn_next_aria": "Następny: {{title}}",
+      "running_head_aria": "Pagina"
     },
     "player": {
       "clear_loop": "Wyłącz pętlę",
@@ -5586,6 +5605,11 @@
         "tomorrow": "Jutro, próba {{n}} z {{total}}",
         "later": "Za {{days}} dni, próba {{n}} z {{total}}"
       }
+    },
+    "piece_voices": {
+      "count": "{{cast}} z {{needed}}",
+      "none": "Utwór nie ma jeszcze rozpisanych głosów.",
+      "open_divisi": "Otwórz divisi"
     },
     "first": {
       "until": {

@@ -14,7 +14,7 @@
  *   finished project, a page outside the cover) the column stays.
  * - On a phone the page stands alone, under whatever the route puts ahead of
  *   it (`phoneTop`): the index itself on a project's first page, the way back
- *   to it elsewhere.
+ *   to it elsewhere (`ShellBackLink`).
  *
  * The page keeps the mock's margins: 44 px at the sides and 34 px at the top,
  * 64 px and 40 px from 1600.
@@ -23,11 +23,14 @@
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft } from "lucide-react";
 
 import { useIsShellDesk, useIsShellIndexColumn } from "@/shared/lib/dom/useMediaQuery";
 import { useShellIndexFold, type ShellIndexFold } from "@/shared/lib/navigation/shellIndexFold";
 import { INK } from "@/shared/ui/kinematics/motion-presets";
+import { Text } from "@/shared/ui/primitives/typography";
 
 const EASE_IN = [0.4, 0, 1, 1] as const;
 
@@ -86,6 +89,22 @@ export const ShellSheet = ({ index, children, phoneTop }: ShellSheetProps): Reac
     </div>
   );
 };
+
+/**
+ * A phone's way back from a page to the sheet's first page, where the index
+ * stands: the page's `phoneTop` everywhere but on the first page itself.
+ */
+export const ShellBackLink = ({ to, label }: { readonly to: string; readonly label: string }): React.JSX.Element => (
+  <Link
+    to={to}
+    className="mb-4 inline-flex max-w-full items-center gap-1 rounded-chip text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring"
+  >
+    <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+    <Text as="span" size="base" color="inherit" className="truncate">
+      {label}
+    </Text>
+  </Link>
+);
 
 interface SlipPosition {
   readonly left: number;

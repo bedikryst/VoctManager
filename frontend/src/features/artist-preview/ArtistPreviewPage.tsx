@@ -56,7 +56,7 @@ import { SingerNextRehearsal } from "@/features/materials/components/SingerNextR
 import { useSingerHome } from "@/features/materials/hooks/useSingerProject";
 import Schedule from "@/features/schedule/Schedule";
 import { Materials } from "@/features/materials/Materials";
-import PiecePage from "@/features/materials/PiecePage";
+import { PiecePage } from "@/features/materials/PiecePage";
 import ChoristerHubPage from "@/features/chorister-hub/ChoristerHubPage";
 
 import { artistRoleLabel } from "@/shared/lib/voiceTypes";

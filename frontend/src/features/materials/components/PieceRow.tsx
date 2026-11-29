@@ -33,6 +33,7 @@ import {
 import { holdsTake } from "../player/practicePlayerEngine";
 import { RehearsalSection } from "../player/RehearsalSection";
 import { MaterialsService } from "../api/materials.service";
+import { usePiecePagePath } from "../hooks/usePiecePagePath";
 import { ReadinessDot } from "./ReadinessControl";
 import type { MaterialsPiece } from "../types/materials.dto";
 
@@ -92,10 +93,11 @@ export const PieceRow = ({
     : t("materials.piece.traditional", "Tradycyjny / Nieznany");
   const mySoloCount = piece.my_solos?.length ?? 0;
 
+  const piecePagePath = usePiecePagePath();
   const piecePath =
     isPreview && previewArtist
       ? previewPiecePath(previewArtist.id, projectId, piece.id)
-      : `/panel/materials/${projectId}/${piece.id}`;
+      : piecePagePath(projectId, piece.id);
   const isNavigable = !isPreview || previewArtist !== null;
 
   const handlePlayToggle = (event: React.MouseEvent) => {

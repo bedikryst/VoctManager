@@ -1,0 +1,93 @@
+/**
+ * @file SingerProjectLayout.tsx
+ * @description A project's sheet as a singer reads it, under
+ * `/panel/materials/:projectId` (`materialsProjectPath`): the project's index
+ * beside the open page, the page being the first page (the plan of their next
+ * rehearsal of it) or one of the pieces. The index stands still while the
+ * page changes beside it and the stroke travels to its entry; the page turns
+ * as the accepted mock turns it (`PAGE_TURN_VARIANTS`), 18 px to the side
+ * when it is turned (`[` `]`, the foot's links, the running head) and 6 px up
+ * from below when an entry is chosen. On a phone the index stands at the head
+ * of the first page, and a piece page leads back to it.
+ *
+ * A project the reader is not cast in sends them to the songbook. Default
+ * export for the lazy route.
+ * @module features/materials/SingerProjectLayout
+ */
+
+import React, { useCallback } from "react";
+import { Navigate, useLocation, useOutlet, useParams } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+
+import { pageTurnOf } from "@/shared/lib/navigation/pageTurn";
+import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
+import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
+import { PAGE_TURN_VARIANTS } from "@/shared/ui/kinematics/pageTurnMotion";
+import { ShellBackLink, ShellSheet } from "@/shared/ui/composites/ShellSheet";
+
+import { useSingerProject } from "./hooks/useSingerProject";
+import { MATERIALS_PATH, materialsPiecePath, materialsProjectPath } from "./lib/materialsViews";
+import { SingerProjectIndex } from "./components/SingerProjectIndex";
+import { PieceTurnChrome } from "./components/PieceTurnNav";
+
+/** The piece whose page an address under the project is, or null on its first page. */
+const pieceOfPath = (projectId: string, pathname: string): string | null =>
+  pathname.slice(materialsProjectPath(projectId).length).split("/")[1] || null;
+
+export default function SingerProjectLayout(): React.JSX.Element {
+  const { projectId = "" } = useParams<{ projectId: string }>();
+  const location = useLocation();
+  const { isLoaded, entry, next } = useSingerProject(projectId);
+  const pieceId = pieceOfPath(projectId, location.pathname);
+  const direction = pageTurnOf(location.state);
+  const pathOf = useCallback((piece: string) => materialsPiecePath(projectId, piece), [projectId]);
+  // Taken here, not as `<Outlet>` inside the page's motion: a page that is
+  // leaving keeps the element it was rendered with, so it leaves as itself.
+  const outlet = useOutlet();
+
+  if (!isLoaded) {
+    return (
+      <div className="flex min-h-105 items-center justify-center">
+        <EtherealLoader fullHeight={false} />
+      </div>
+    );
+  }
+
+  if (!entry) {
+    return <Navigate to={MATERIALS_PATH} replace />;
+  }
+
+  const index = <SingerProjectIndex entry={entry} next={next} />;
+  const phoneTop = pieceId ? (
+    <ShellBackLink to={materialsProjectPath(projectId)} label={entry.project.title} />
+  ) : (
+    <div className="mb-8">{index}</div>
+  );
+
+  return (
+    <PageTransition className="flex min-h-full flex-col">
+      <ShellSheet index={index} phoneTop={phoneTop}>
+        {/* `mode="wait"`: the page leaves before the next one arrives. */}
+        <AnimatePresence mode="wait" initial={false} custom={direction}>
+          <motion.div
+            key={pieceId ?? ""}
+            custom={direction}
+            variants={PAGE_TURN_VARIANTS}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            className="min-w-0"
+          >
+            {outlet}
+          </motion.div>
+        </AnimatePresence>
+      </ShellSheet>
+      <PieceTurnChrome
+        projectId={projectId}
+        pieceId={pieceId}
+        firstPagePath={materialsProjectPath(projectId)}
+        pathOf={pathOf}
+      />
+    </PageTransition>
+  );
+}

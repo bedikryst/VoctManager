@@ -3557,7 +3557,6 @@
       "no_divisi": "Aucune division vocale définie.",
       "no_notes": "Le chef n'a ajouté aucune note particulière.",
       "no_pdf": "Partition indisponible",
-      "open_score": "Ouvrir la partition",
       "original_lyrics": "Original",
       "other_voice": "Autre",
       "part": "Partie :",
@@ -3591,16 +3590,36 @@
       "my_part_chip": "Votre partie : {{part}}",
       "not_found_desc": "Cette pièce n'est plus dans votre carnet, ou le lien n'est plus à jour.",
       "not_found_title": "Pièce introuvable",
-      "pitch_section": "Diapason",
       "readiness_hint": "Votre note personnelle — personne d'autre ne la voit. Cochez ce que vous avez déjà travaillé.",
       "readiness_section": "Votre préparation",
       "readiness_withheld": "Masquée — seul le choriste la voit.",
       "reference_section": "Enregistrements de référence",
-      "score_section": "Partition",
       "tab_cast": "Distribution",
       "tab_practice": "Travailler",
       "tab_text": "Texte",
-      "tabs_aria": "Sections de la pièce"
+      "tabs_aria": "Sections de la pièce",
+      "back_to_project": "Retour au projet",
+      "position": "{{n}} sur {{total}} au programme",
+      "position_short": "{{n}} sur {{total}}",
+      "position_encore": "Bis",
+      "open_music": "Ouvrir la partition",
+      "library_card": "Fiche dans la bibliothèque",
+      "closed_manager": "Le projet est terminé : sa partition et ses pistes ne sont plus dans le carnet. La pièce et ses matériaux sont dans la bibliothèque.",
+      "rehearsals_section": "En répétition",
+      "rehearsals_none": "Aucune répétition ne l'a encore à son plan.",
+      "rehearsal_today": "Aujourd'hui",
+      "rehearsal_tomorrow": "Demain",
+      "rehearsal_done": "travaillée",
+      "rehearsal_skipped": "sautée",
+      "rehearsal_reserve": "s'il reste du temps",
+      "voices_section": "Les voix de cette pièce",
+      "first_page": "Première page",
+      "turn_aria": "Feuilleter le programme",
+      "turn_previous": "précédente",
+      "turn_next": "suivante",
+      "turn_previous_aria": "Précédente : {{title}}",
+      "turn_next_aria": "Suivante : {{title}}",
+      "running_head_aria": "Titre courant"
     },
     "player": {
       "clear_loop": "Désactiver la boucle",
@@ -5469,6 +5488,11 @@
         "tomorrow": "Demain, répétition {{n}} sur {{total}}",
         "later": "Dans {{days}} jours, répétition {{n}} sur {{total}}"
       }
+    },
+    "piece_voices": {
+      "count": "{{cast}} sur {{needed}}",
+      "none": "Les voix de la pièce ne sont pas encore définies.",
+      "open_divisi": "Ouvrir le divisi"
     },
     "first": {
       "until": {

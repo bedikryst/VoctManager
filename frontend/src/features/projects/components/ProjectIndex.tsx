@@ -16,7 +16,8 @@
  *   here on every page of the project, since an edit on any page can queue one.
  * - The next rehearsal, the column's one alabaster surface.
  * - `Program`, a heading that is itself an entry (the programme's section),
- *   over the pieces in programme order.
+ *   over the pieces in programme order, each an entry to its page
+ *   (`projectPiecePath`).
  * - `Przygotowanie`: Próby, Obsada, Ekipa, Budżet, Szczegóły, each with its
  *   size where it has one.
  * @module features/projects/components/ProjectIndex
@@ -52,7 +53,7 @@ import {
 import { PROJECT_STATUS } from "../constants/projectDomain";
 import { isProjectOverdue } from "../lib/projectListScope";
 import { getLocationLabel } from "../lib/projectPresentation";
-import { projectHubPath } from "../lib/projectHubRoutes";
+import { projectHubPath, projectPiecePath } from "../lib/projectHubRoutes";
 
 /** The server's column (`Project.title`); it stores no more. */
 const TITLE_MAX_LENGTH = 200;
@@ -305,6 +306,7 @@ const ProjectIndexBody = ({ project }: { readonly project: Project }): React.JSX
           {programme.map(({ item, number, composer }) => (
             <ShellIndexPiece
               key={item.id}
+              to={projectPiecePath(id, item.piece)}
               number={number === null ? t("projects.index.encore", "bis") : String(number)}
               title={item.piece_title ?? ""}
               composer={composer || undefined}

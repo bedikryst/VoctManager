@@ -51,6 +51,7 @@ import { DualTimeDisplay } from "@/widgets/utility/DualTimeDisplay";
 import { LocationPreview } from "@/features/logistics/components/LocationPreview";
 import { ProjectScoreBook } from "@/features/projects/components/ProjectScoreBook";
 import { RehearsalBookButton } from "@/features/materials/components/RehearsalBookButton";
+import { usePiecePagePath } from "@/features/materials/hooks/usePiecePagePath";
 import { RehearsalPlanTimeline } from "@/features/rehearsals/components/plan/RehearsalPlanTimeline";
 import { planWindowLabel } from "@/features/rehearsals/lib/planWindow";
 import { PitchPipe } from "@/shared/ui/instruments/PitchPipe";
@@ -445,6 +446,7 @@ const RehearsalHero = ({
   absenceRange,
 }: NextEventHeroProps): React.JSX.Element => {
   const { t, i18n } = useTranslation();
+  const piecePagePath = usePiecePagePath();
   const reh = event.rawObj as Rehearsal;
   const now = useNow();
   const countdown = useCountdownLabel(event.date_time, now);
@@ -784,7 +786,7 @@ const RehearsalHero = ({
                 .map((item: ProgramItem) => (
                   <Link
                     key={item.id}
-                    to={`/panel/materials/${event.project_id}/${item.piece}`}
+                    to={piecePagePath(event.project_id, item.piece)}
                     className="flex items-center gap-3 rounded-xl border border-ethereal-marble bg-ethereal-alabaster px-3.5 py-2.5 shadow-glass-solid transition-all hover:border-ethereal-gold/40 hover:bg-ethereal-marble/40 active:scale-[0.99]"
                   >
                     <Eyebrow as="span" color="muted" className="w-5 shrink-0 text-center">

@@ -108,11 +108,14 @@ const Materials = lazyWithPreload(() =>
     default: m.Materials,
   })),
 );
-const PiecePage = lazyWithPreload(
-  () => import("@features/materials/PiecePage"),
+const SingerProjectLayout = lazyWithPreload(
+  () => import("@features/materials/SingerProjectLayout"),
 );
-const SingerProjectPage = lazyWithPreload(
-  () => import("@features/materials/SingerProjectPage"),
+const SingerProjectFirstPage = lazyWithPreload(
+  () => import("@features/materials/SingerProjectFirstPage"),
+);
+const SingerPiecePage = lazyWithPreload(
+  () => import("@features/materials/SingerPiecePage"),
 );
 const ChoristerHubPage = lazyWithPreload(
   () => import("@features/chorister-hub/ChoristerHubPage"),
@@ -146,6 +149,9 @@ const ProjectHubSection = lazyWithPreload(
 );
 const ProjectFirstPage = lazyWithPreload(
   () => import("@features/projects/ProjectFirstPage"),
+);
+const ProjectPiecePage = lazyWithPreload(
+  () => import("@features/projects/ProjectPiecePage"),
 );
 const ProjectNewPage = lazyWithPreload(
   () => import("@features/projects/ProjectNewPage"),
@@ -266,8 +272,9 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
   { preload: ChoristerHubPage.preload },
   { preload: MaterialsLayout.preload },
   { preload: Materials.preload },
-  { preload: PiecePage.preload },
-  { preload: SingerProjectPage.preload },
+  { preload: SingerProjectLayout.preload },
+  { preload: SingerProjectFirstPage.preload },
+  { preload: SingerPiecePage.preload },
   { preload: Schedule.preload },
   { preload: RehearsalPage.preload },
   { scope: "manager", preload: FinanceShell.preload },
@@ -283,6 +290,7 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
   { scope: "manager", preload: ProjectHubLayout.preload },
   { scope: "manager", preload: ProjectHubSection.preload },
   { scope: "manager", preload: ProjectFirstPage.preload },
+  { scope: "manager", preload: ProjectPiecePage.preload },
   { scope: "manager", preload: ProjectNewPage.preload },
   { scope: "manager", preload: ProjectProgramPage.preload },
   { scope: "manager", preload: ProjectScorePage.preload },
@@ -430,6 +438,7 @@ export const router = createBrowserRouter(
                 (`features/projects/lib/projectHubRoutes.ts`); change both. */}
             <Route path="projects/:id" element={<ProjectHubLayout />} handle={BLEED_ROUTE_HANDLE}>
               <Route index element={<ProjectFirstPage />} />
+              <Route path="piece/:pieceId" element={<ProjectPiecePage />} />
               <Route path="details" element={<ProjectDetailsPage />} />
               <Route path="program" element={<ProjectHubSection section="program" />}>
                 <Route index element={<ProjectProgramPage />} />
@@ -492,8 +501,10 @@ export const router = createBrowserRouter(
           <Route path="resources" element={<ChoristerHubPage />} />
           <Route path="materials" element={<MaterialsLayout />}>
             <Route index element={<Materials />} />
-            <Route path=":projectId" element={<SingerProjectPage />} handle={BLEED_ROUTE_HANDLE} />
-            <Route path=":projectId/:pieceId" element={<PiecePage />} />
+            <Route path=":projectId" element={<SingerProjectLayout />} handle={BLEED_ROUTE_HANDLE}>
+              <Route index element={<SingerProjectFirstPage />} />
+              <Route path=":pieceId" element={<SingerPiecePage />} />
+            </Route>
           </Route>
           <Route path="schedule" element={<Schedule />} />
           <Route

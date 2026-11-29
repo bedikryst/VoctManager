@@ -15,7 +15,7 @@
  */
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { AlignLeft, Languages, ScrollText } from "lucide-react";
+import { Languages, ScrollText } from "lucide-react";
 
 import { getLatinPronunciationLabel } from "@/features/archive/constants/latinPronunciation";
 import { GlassCard } from "@/shared/ui/composites/GlassCard";
@@ -67,7 +67,7 @@ export const PieceLyricsViewer = ({
 
   return (
     <>
-      <SectionLabel icon={<AlignLeft size={13} />}>
+      <SectionLabel>
         {t("materials.piece.lyrics_translation", "Tekst i tłumaczenie")}
       </SectionLabel>
       <GlassCard padding="none" variant="ethereal" className="overflow-hidden">

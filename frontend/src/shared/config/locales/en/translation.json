@@ -3544,7 +3544,6 @@
       "no_divisi": "No voice division defined.",
       "no_notes": "The conductor has not added any special notes.",
       "no_pdf": "Sheet music unavailable",
-      "open_score": "Open score",
       "original_lyrics": "Original",
       "other_voice": "Other",
       "part": "Part:",
@@ -3578,16 +3577,36 @@
       "my_part_chip": "Your part: {{part}}",
       "not_found_desc": "This piece is no longer in your songbook, or the link is out of date.",
       "not_found_title": "Piece not found",
-      "pitch_section": "Pitch pipe",
       "readiness_hint": "Your own private note — nobody else sees it. Mark off what you have already practised.",
       "readiness_section": "Your readiness",
       "readiness_withheld": "Hidden — only the singer sees it.",
       "reference_section": "Reference recordings",
-      "score_section": "Score",
       "tab_cast": "Cast",
       "tab_practice": "Practice",
       "tab_text": "Text",
-      "tabs_aria": "Piece sections"
+      "tabs_aria": "Piece sections",
+      "back_to_project": "Back to the project",
+      "position": "{{n}} of {{total}} in the programme",
+      "position_short": "{{n}} of {{total}}",
+      "position_encore": "Encore",
+      "open_music": "Open the music",
+      "library_card": "Card in the library",
+      "closed_manager": "The project has finished, so its music and tracks are no longer in the songbook. The piece and its materials are in the library.",
+      "rehearsals_section": "At rehearsals",
+      "rehearsals_none": "No rehearsal has it in its plan yet.",
+      "rehearsal_today": "Today",
+      "rehearsal_tomorrow": "Tomorrow",
+      "rehearsal_done": "worked on",
+      "rehearsal_skipped": "skipped",
+      "rehearsal_reserve": "if time allows",
+      "voices_section": "Voices in this piece",
+      "first_page": "First page",
+      "turn_aria": "Turning through the programme",
+      "turn_previous": "previous",
+      "turn_next": "next",
+      "turn_previous_aria": "Previous: {{title}}",
+      "turn_next_aria": "Next: {{title}}",
+      "running_head_aria": "Running head"
     },
     "player": {
       "clear_loop": "Turn off loop",
@@ -5452,6 +5471,11 @@
         "tomorrow": "Tomorrow, rehearsal {{n}} of {{total}}",
         "later": "In {{days}} days, rehearsal {{n}} of {{total}}"
       }
+    },
+    "piece_voices": {
+      "count": "{{cast}} of {{needed}}",
+      "none": "The piece has no voices written out yet.",
+      "open_divisi": "Open the divisi"
     },
     "first": {
       "until": {

@@ -7,6 +7,11 @@
  * the hub names the view it opens and never spells the path, so the route tree
  * in `app/App.tsx` and its readers change together.
  *
+ * Each piece of the programme is a page of the project (`piece/<pieceId>`,
+ * `projectPiecePath`), standing beside the index the way a section does, so
+ * the column stays put while the pages turn. A singer reads the same page at
+ * the songbook's address; `usePiecePagePath` picks the reader's.
+ *
  * The backend writes only the hub's own address (the announcement queue's
  * `?announce=1`, the absence list's `?absences=1`).
  * @module features/projects/lib/projectHubRoutes
@@ -59,12 +64,27 @@ export const projectHubPath = (
   return path ? `${base}/${path}` : base;
 };
 
+const PIECE_SEGMENT = "piece";
+
+/** A piece's page inside the project. */
+export const projectPiecePath = (projectId: string | number, pieceId: string | number): string =>
+  `${projectHubPath(projectId)}/${PIECE_SEGMENT}/${pieceId}`;
+
+/** The piece whose page a hub address is, or null off the piece pages. */
+export const projectPieceOf = (projectId: string, pathname: string): string | null => {
+  const [section, pieceId] = pathname.slice(projectHubPath(projectId).length).split("/").slice(1);
+  return section === PIECE_SEGMENT && pieceId ? pieceId : null;
+};
+
 /**
  * The section a hub address is in (`program` for `…/program/score`), or `""`
  * on the overview. The hub keys its content's entrance by it, so moving
  * between a section's own views does not fade the row that switches them.
+ * Every piece page is a section of its own.
  */
 export const projectHubSectionOf = (projectId: string, pathname: string): string => {
+  const piece = projectPieceOf(projectId, pathname);
+  if (piece) return `${PIECE_SEGMENT}/${piece}`;
   const rest = pathname.slice(projectHubPath(projectId).length);
   return rest.split("/")[1] ?? "";
 };

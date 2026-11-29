@@ -1,37 +1,26 @@
 /**
  * @file SectionLabel.tsx
- * @description The one block label in the practice cockpit — a gold glyph and an
- * overline naming what sits under it. Every block on the piece page wears it
- * (mixer, references, text, pitch pipe, readiness), which is why the text block
- * is not allowed a header of a different shape: a block that names itself with a
- * button while its neighbours use a label is two voices for one job.
- * @module features/materials/components
+ * @description The one block heading on a piece page: an italic Cormorant line
+ * naming what sits under it, the voice the sheet's index uses for its own
+ * groups. Every block on the page wears it (the rehearsals, the voices, the
+ * mixer, the text, the pitch pipe, readiness), which is why the text block is
+ * not allowed a header of a different shape: a block that names itself with a
+ * button while its neighbours use a heading is two voices for one job. No
+ * glyph beside it: the page's one gold mark is its primary action.
+ * @module features/materials/components/SectionLabel
  */
 import React from "react";
 
-import { Eyebrow } from "@/shared/ui/primitives/typography";
+import { Heading } from "@/shared/ui/primitives/typography";
 
-interface SectionLabelProps {
-  children: React.ReactNode;
-  /** Optional leading glyph; the dark dock's sections carry none. */
-  icon?: React.ReactNode;
-  /** `dark` is the dock and the in-score panels floating over a page. */
-  tone?: "light" | "dark";
-}
-
-export const SectionLabel = ({
-  children,
-  icon,
-  tone = "light",
-}: SectionLabelProps): React.JSX.Element => (
-  <div className="mb-2.5 flex items-center gap-2">
-    {icon && (
-      <span className="text-ethereal-gold" aria-hidden="true">
-        {icon}
-      </span>
-    )}
-    <Eyebrow as="p" color={tone === "dark" ? "ink-on-inverse-muted" : "muted"}>
-      {children}
-    </Eyebrow>
-  </div>
+export const SectionLabel = ({ children }: { readonly children: React.ReactNode }): React.JSX.Element => (
+  <Heading
+    as="h2"
+    size={null}
+    weight="medium"
+    color="graphite"
+    className="mb-2.5 text-[21px] italic leading-none tracking-normal"
+  >
+    {children}
+  </Heading>
 );

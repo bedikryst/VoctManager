@@ -8,17 +8,19 @@
  * announcement sheets and the status and delete acts the first page offers,
  * and guards unsaved edits and an unannounced queue on the way out.
  *
- * Only the page moves when the index is used, as the accepted mock turns it:
- * the old page leaves in 140 ms (ease-in), the new one rises 6 px into place
- * in 340 ms (ease-ink), while the index's stroke travels to its entry. A
- * section's own views change inside it (`ProjectHubSection`), so its second
- * row never blinks.
+ * Only the page moves when the index is used, as the accepted mock turns it
+ * (`PAGE_TURN_VARIANTS`): the old page leaves in 140 ms (ease-in), the new one
+ * rises 6 px into place in 340 ms (ease-ink), while the index's stroke travels
+ * to its entry; a piece page turned to its neighbour travels 18 px to the side
+ * instead. A section's own views change inside it (`ProjectHubSection`), so
+ * its second row never blinks. The piece pages' keys and the phone's running
+ * head (`PieceTurnChrome`) and the practice player belong to the sheet, so
+ * they stay, and the audio plays on, while the pages turn.
  * @module features/projects/ProjectHubLayout
  */
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import {
-  Link,
   Navigate,
   useBlocker,
   useLocation,
@@ -31,18 +33,21 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft } from "lucide-react";
 
 import { useAuth } from "@/app/providers/AuthProvider";
 import { toastApiError } from "@/shared/api/errors";
 import { ScheduleService } from "@/features/schedule/api/schedule.service";
+import { PieceTurnChrome } from "@/features/materials/components/PieceTurnNav";
+import { MiniPlayerBar } from "@/features/materials/player/MiniPlayerBar";
+import { PracticePlayerProvider } from "@/features/materials/player/PracticePlayerProvider";
 import type { Project } from "@/shared/types";
+import { pageTurnOf } from "@/shared/lib/navigation/pageTurn";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
-import { INK } from "@/shared/ui/kinematics/motion-presets";
+import { PAGE_TURN_VARIANTS } from "@/shared/ui/kinematics/pageTurnMotion";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { PdfViewerModal } from "@/shared/ui/composites/PdfViewerModal";
-import { ShellSheet } from "@/shared/ui/composites/ShellSheet";
+import { ShellBackLink, ShellSheet } from "@/shared/ui/composites/ShellSheet";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { useUnsavedChangesWarning } from "@/shared/lib/dom/useUnsavedChangesWarning";
 
@@ -66,7 +71,12 @@ import type { ProjectStatusChange } from "./hooks/useProjectDashboard";
 import { useTodayStart } from "./hooks/useTodayStart";
 import { getConductorArtistId } from "./lib/projectPresentation";
 import { projectListPath } from "./lib/projectListScope";
-import { projectHubPath, projectHubSectionOf } from "./lib/projectHubRoutes";
+import {
+  projectHubPath,
+  projectHubSectionOf,
+  projectPieceOf,
+  projectPiecePath,
+} from "./lib/projectHubRoutes";
 import { ProjectIndex } from "./components/ProjectIndex";
 import { PublishProjectModal } from "./components/PublishProjectModal";
 import { AnnouncementReviewSheet } from "./components/AnnouncementReviewSheet";
@@ -117,9 +127,16 @@ const SECTION_HEADS: Readonly<Record<string, SectionHead>> = {
   details: { titleKey: "projects.editor.tabs.details", titleFallback: "Szczegóły", underPreparation: true },
 };
 
-const PAGE_EASE_IN = [0.4, 0, 1, 1] as const;
-
+/** The practice player spans the sheet, so a turned page leaves its audio playing. */
 export default function ProjectHubLayout(): React.JSX.Element {
+  return (
+    <PracticePlayerProvider>
+      <ProjectHub />
+    </PracticePlayerProvider>
+  );
+}
+
+function ProjectHub(): React.JSX.Element {
   const { id = "" } = useParams<{ id: string }>();
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -134,9 +151,13 @@ export default function ProjectHubLayout(): React.JSX.Element {
 
   const { user } = useAuth();
   const todayStart = useTodayStart();
-  // The page turns by section; a section's own views change inside it.
+  // The page turns by section; a section's own views change inside it, and
+  // every piece is a page of its own.
   const section = projectHubSectionOf(id, location.pathname);
   const head = SECTION_HEADS[section];
+  const pieceId = projectPieceOf(id, location.pathname);
+  const direction = pageTurnOf(location.state);
+  const piecePathOf = useCallback((piece: string) => projectPiecePath(id, piece), [id]);
 
   const [isDayCardOpen, setDayCardOpen] = useState<boolean>(false);
   const [isConductorSheetOpen, setConductorSheetOpen] = useState<boolean>(false);
@@ -397,38 +418,25 @@ export default function ProjectHubLayout(): React.JSX.Element {
   );
 
   // On a phone the first page IS the index; any other page leads back to it.
-  const phoneTop = head ? (
-    <Link
-      to={projectHubPath(id)}
-      className="mb-4 inline-flex max-w-full items-center gap-1 rounded-chip text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring"
-    >
-      <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
-      <Text as="span" size="base" color="inherit" className="truncate">
-        {project.title}
-      </Text>
-    </Link>
-  ) : (
-    <div className="mb-8">{index}</div>
-  );
+  const phoneTop =
+    head || pieceId ? (
+      <ShellBackLink to={projectHubPath(id)} label={project.title} />
+    ) : (
+      <div className="mb-8">{index}</div>
+    );
 
   return (
     <PageTransition className="flex min-h-full flex-col">
       <ShellSheet index={index} phoneTop={phoneTop}>
         {/* `mode="wait"`: the page leaves before the next one arrives. */}
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.div
             key={section}
-            initial={{ opacity: 0, transform: "translateY(6px)" }}
-            animate={{
-              opacity: 1,
-              transform: "translateY(0px)",
-              transition: { duration: 0.34, ease: INK.ease },
-            }}
-            exit={{
-              opacity: 0,
-              transform: "translateY(0px)",
-              transition: { duration: 0.14, ease: PAGE_EASE_IN },
-            }}
+            custom={direction}
+            variants={PAGE_TURN_VARIANTS}
+            initial="enter"
+            animate="center"
+            exit="exit"
             className="min-w-0"
           >
             {head && (
@@ -460,6 +468,14 @@ export default function ProjectHubLayout(): React.JSX.Element {
           </motion.div>
         </AnimatePresence>
       </ShellSheet>
+
+      <PieceTurnChrome
+        projectId={id}
+        pieceId={pieceId}
+        firstPagePath={projectHubPath(id)}
+        pathOf={piecePathOf}
+      />
+      <MiniPlayerBar />
 
       <PdfViewerModal
         isOpen={isDayCardOpen}
