@@ -5,6 +5,11 @@
  * next piece, `]`), `-1` back (`[`), `0` for any other move (an index entry,
  * a link), which fades the page in place instead of turning it.
  *
+ * A turn made by a swipe carries one more number, the sweep: how far the old
+ * page still has to travel to leave the sheet, since the finger has already
+ * carried it part of the way and the page that replaces it has been laid in
+ * place by the swipe (`usePieceSwipe`).
+ *
  * `usePageTurnKeys` turns a page from the keyboard: `[` back, `]` forward.
  * It stands aside while the reader types, while a dialog is open over the
  * page (the score stand has keys of its own), and under a modifier.
@@ -18,18 +23,26 @@ export type PageTurnDirection = -1 | 0 | 1;
 
 interface PageTurnState {
   readonly turn: Exclude<PageTurnDirection, 0>;
+  readonly sweep?: number;
+}
+
+/** How a page change moves, as the sheet's `AnimatePresence` takes it in `custom`. */
+export interface PageTurnMotion {
+  readonly direction: PageTurnDirection;
+  /** Pixels the old page still travels after a swipe; null for any other move. */
+  readonly sweep: number | null;
 }
 
 /** The navigation state for a turn; pass it to `Link` or `navigate`. */
-export const pageTurnState = (direction: Exclude<PageTurnDirection, 0>): PageTurnState => ({
-  turn: direction,
-});
+export const pageTurnState = (direction: Exclude<PageTurnDirection, 0>, sweep?: number): PageTurnState =>
+  sweep === undefined ? { turn: direction } : { turn: direction, sweep };
 
-/** The direction a location was reached in, read from its state. */
-export const pageTurnOf = (state: unknown): PageTurnDirection => {
-  if (typeof state !== "object" || state === null || !("turn" in state)) return 0;
-  const { turn } = state as { readonly turn: unknown };
-  return turn === 1 || turn === -1 ? turn : 0;
+/** How a location was reached, read from its state. */
+export const pageTurnOf = (state: unknown): PageTurnMotion => {
+  if (typeof state !== "object" || state === null || !("turn" in state)) return { direction: 0, sweep: null };
+  const { turn, sweep } = state as { readonly turn: unknown; readonly sweep?: unknown };
+  if (turn !== 1 && turn !== -1) return { direction: 0, sweep: null };
+  return { direction: turn, sweep: typeof sweep === "number" && Number.isFinite(sweep) ? sweep : null };
 };
 
 const isTypingTarget = (target: EventTarget | null): boolean =>

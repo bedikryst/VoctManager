@@ -15,6 +15,8 @@ export interface PieceTurnTarget {
   readonly title: string;
   /** "4", or the encore's word; null for the project's first page. */
   readonly number: string | null;
+  /** What the turn opens: a numbered piece, an encore, or the project's first page. */
+  readonly kind: "piece" | "encore" | "first-page";
 }
 
 export interface PieceTurn {
@@ -54,7 +56,7 @@ export const pieceTurnOf = ({
   const at = pages.findIndex(({ item }) => item.piece.id === pieceId);
   if (at < 0) return null;
 
-  const home: PieceTurnTarget = { to: firstPage.to, title: firstPage.title, number: null };
+  const home: PieceTurnTarget = { to: firstPage.to, title: firstPage.title, number: null, kind: "first-page" };
   const targetAt = (index: number): PieceTurnTarget => {
     const page = pages[index];
     if (!page) return home;
@@ -62,6 +64,7 @@ export const pieceTurnOf = ({
       to: pathOf(page.item.piece.id),
       title: page.item.piece.title,
       number: page.number === null ? encoreWord : String(page.number),
+      kind: page.number === null ? "encore" : "piece",
     };
   };
 

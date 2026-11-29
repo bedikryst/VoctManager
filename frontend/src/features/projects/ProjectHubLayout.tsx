@@ -12,14 +12,15 @@
  * (`PAGE_TURN_VARIANTS`): the old page leaves in 140 ms (ease-in), the new one
  * rises 6 px into place in 340 ms (ease-ink), while the index's stroke travels
  * to its entry; a piece page turned to its neighbour travels 18 px to the side
- * instead. A section's own views change inside it (`ProjectHubSection`), so
+ * instead, and on a phone a swipe turns it under the finger (`PieceSwipe`).
+ * Once the old page has left, the sheet is back at its top. A section's own views change inside it (`ProjectHubSection`), so
  * its second row never blinks. The piece pages' keys and the phone's running
  * head (`PieceTurnChrome`) and the practice player belong to the sheet, so
  * they stay, and the audio plays on, while the pages turn.
  * @module features/projects/ProjectHubLayout
  */
 
-import React, { Suspense, useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   Navigate,
   useBlocker,
@@ -42,6 +43,8 @@ import { MiniPlayerBar } from "@/features/materials/player/MiniPlayerBar";
 import { PracticePlayerProvider } from "@/features/materials/player/PracticePlayerProvider";
 import type { Project } from "@/shared/types";
 import { pageTurnOf } from "@/shared/lib/navigation/pageTurn";
+import { scrollPageToTop } from "@/shared/lib/dom/pageScroller";
+import { cn } from "@/shared/lib/utils";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PAGE_TURN_VARIANTS } from "@/shared/ui/kinematics/pageTurnMotion";
@@ -156,7 +159,8 @@ function ProjectHub(): React.JSX.Element {
   const section = projectHubSectionOf(id, location.pathname);
   const head = SECTION_HEADS[section];
   const pieceId = projectPieceOf(id, location.pathname);
-  const direction = pageTurnOf(location.state);
+  const turnMotion = pageTurnOf(location.state);
+  const pageRef = useRef<HTMLDivElement>(null);
   const piecePathOf = useCallback((piece: string) => projectPiecePath(id, piece), [id]);
 
   const [isDayCardOpen, setDayCardOpen] = useState<boolean>(false);
@@ -429,31 +433,33 @@ function ProjectHub(): React.JSX.Element {
     <PageTransition className="flex min-h-full flex-col">
       <ShellSheet index={index} phoneTop={phoneTop}>
         {/* `mode="wait"`: the page leaves before the next one arrives. */}
-        <AnimatePresence mode="wait" initial={false} custom={direction}>
+        <AnimatePresence mode="wait" initial={false} custom={turnMotion} onExitComplete={scrollPageToTop}>
           <motion.div
             key={section}
-            custom={direction}
+            custom={turnMotion}
             variants={PAGE_TURN_VARIANTS}
             initial="enter"
             animate="center"
             exit="exit"
             className="min-w-0"
           >
-            {head && (
-              <SheetHead
-                title={t(head.titleKey, head.titleFallback)}
-                over={head.underPreparation ? t("projects.index.preparation", "Przygotowanie") : undefined}
-              />
-            )}
-            <Suspense
-              fallback={
-                <div className="flex min-h-105 items-center justify-center">
-                  <EtherealLoader fullHeight={false} />
-                </div>
-              }
-            >
-              {outlet}
-            </Suspense>
+            <div ref={pageRef} className={cn(pieceId && "max-lg:touch-pan-y max-lg:touch-pinch-zoom")}>
+              {head && (
+                <SheetHead
+                  title={t(head.titleKey, head.titleFallback)}
+                  over={head.underPreparation ? t("projects.index.preparation", "Przygotowanie") : undefined}
+                />
+              )}
+              <Suspense
+                fallback={
+                  <div className="flex min-h-105 items-center justify-center">
+                    <EtherealLoader fullHeight={false} />
+                  </div>
+                }
+              >
+                {outlet}
+              </Suspense>
+            </div>
           </motion.div>
         </AnimatePresence>
       </ShellSheet>
@@ -463,6 +469,7 @@ function ProjectHub(): React.JSX.Element {
         pieceId={pieceId}
         firstPagePath={projectHubPath(id)}
         pathOf={piecePathOf}
+        pageRef={pageRef}
       />
       <MiniPlayerBar />
 

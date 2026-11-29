@@ -7,19 +7,23 @@
  * page changes beside it and the stroke travels to its entry; the page turns
  * as the accepted mock turns it (`PAGE_TURN_VARIANTS`), 18 px to the side
  * when it is turned (`[` `]`, the foot's links, the running head) and 6 px up
- * from below when an entry is chosen. On a phone the index stands at the head
- * of the first page, and a piece page leads back to it.
+ * from below when an entry is chosen; once the old page has left, the sheet
+ * is back at its top. On a phone the index stands at the head of the first
+ * page, a piece page leads back to it, and a swipe turns the piece pages
+ * (`PieceSwipe`, through `PieceTurnChrome`).
  *
  * A project the reader is not cast in sends them to the songbook. Default
  * export for the lazy route.
  * @module features/materials/SingerProjectLayout
  */
 
-import React, { useCallback } from "react";
+import React, { useCallback, useRef } from "react";
 import { Navigate, useLocation, useOutlet, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 
+import { scrollPageToTop } from "@/shared/lib/dom/pageScroller";
 import { pageTurnOf } from "@/shared/lib/navigation/pageTurn";
+import { cn } from "@/shared/lib/utils";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PAGE_TURN_VARIANTS } from "@/shared/ui/kinematics/pageTurnMotion";
@@ -39,7 +43,8 @@ export default function SingerProjectLayout(): React.JSX.Element {
   const location = useLocation();
   const { isLoaded, entry, next } = useSingerProject(projectId);
   const pieceId = pieceOfPath(projectId, location.pathname);
-  const direction = pageTurnOf(location.state);
+  const turnMotion = pageTurnOf(location.state);
+  const pageRef = useRef<HTMLDivElement>(null);
   const pathOf = useCallback((piece: string) => materialsPiecePath(projectId, piece), [projectId]);
   // Taken here, not as `<Outlet>` inside the page's motion: a page that is
   // leaving keeps the element it was rendered with, so it leaves as itself.
@@ -68,17 +73,19 @@ export default function SingerProjectLayout(): React.JSX.Element {
     <PageTransition className="flex min-h-full flex-col">
       <ShellSheet index={index} phoneTop={phoneTop}>
         {/* `mode="wait"`: the page leaves before the next one arrives. */}
-        <AnimatePresence mode="wait" initial={false} custom={direction}>
+        <AnimatePresence mode="wait" initial={false} custom={turnMotion} onExitComplete={scrollPageToTop}>
           <motion.div
             key={pieceId ?? ""}
-            custom={direction}
+            custom={turnMotion}
             variants={PAGE_TURN_VARIANTS}
             initial="enter"
             animate="center"
             exit="exit"
             className="min-w-0"
           >
-            {outlet}
+            <div ref={pageRef} className={cn(pieceId && "max-lg:touch-pan-y max-lg:touch-pinch-zoom")}>
+              {outlet}
+            </div>
           </motion.div>
         </AnimatePresence>
       </ShellSheet>
@@ -87,6 +94,7 @@ export default function SingerProjectLayout(): React.JSX.Element {
         pieceId={pieceId}
         firstPagePath={materialsProjectPath(projectId)}
         pathOf={pathOf}
+        pageRef={pageRef}
       />
     </PageTransition>
   );

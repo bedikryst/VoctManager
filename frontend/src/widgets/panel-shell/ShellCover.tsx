@@ -423,7 +423,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
           openId={shelf.openId}
           archiveTo={archiveTo}
           newProjectTo={isManager ? NEW_PROJECT_PATH : null}
-          rooms={nav.slipRooms.map((room) => ({ room, to: roomHref(room) }))}
+          rooms={nav.slipRooms.map((room) => ({ room, to: roomHref(room), isCurrent: room.id === currentRoom?.id }))}
           className="col-start-1 row-start-2 row-end-4 mx-2 lg:hidden"
         />
       </div>

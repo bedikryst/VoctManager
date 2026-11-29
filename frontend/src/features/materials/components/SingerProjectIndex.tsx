@@ -23,6 +23,7 @@ import {
 } from "@/shared/ui/composites/ShellIndex";
 
 import type { ScheduleDashboardRehearsalItem } from "@/features/schedule/types/schedule.dto";
+import { formatClockDuration } from "@/features/projects/lib/programDuration";
 import type { MaterialsDashboardItem } from "../types/materials.dto";
 import { materialsPiecePath, materialsProjectPath } from "../lib/materialsViews";
 
@@ -96,6 +97,7 @@ export const SingerProjectIndex = ({ entry, next }: SingerProjectIndexProps): Re
               number={number === null ? t("projects.index.encore", "bis") : String(number)}
               title={item.piece.title}
               composer={item.piece.composer?.full_name || undefined}
+              duration={formatClockDuration(item.piece.estimated_duration) ?? undefined}
             />
           ))}
         </ShellIndexPieces>

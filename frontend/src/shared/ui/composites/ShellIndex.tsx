@@ -16,7 +16,10 @@
  * - `ShellIndexHeading` is an italic heading; given an address it is itself an
  *   entry (the programme's heading opens the programme).
  * - `ShellIndexPiece` is a row of the programme: its number, the title in
- *   Cormorant, the composer under it while the window is tall enough.
+ *   Cormorant, the composer under it while the window is tall enough. On a
+ *   phone the index is the first page itself and scrolls, so nothing has to
+ *   fit: the composer always stands, the piece's duration closes the row, and
+ *   a hairline parts the rows, as concept B lays the phone's first page.
  * - `ShellIndexPlace` is a plain row with an optional count (Próby 9).
  * - `ShellIndexCard` is the one alabaster surface in the column, the next
  *   rehearsal: a link, never an entry, so it never takes the stroke.
@@ -176,6 +179,8 @@ interface ShellIndexPieceProps {
   readonly number: string;
   readonly title: string;
   readonly composer?: string;
+  /** "3:35", shown on a phone. */
+  readonly duration?: string;
   /** The piece's page; a row without one is read, not followed. */
   readonly to?: string;
 }
@@ -184,9 +189,10 @@ const PieceBody = ({
   number,
   title,
   composer,
+  duration,
   isActive,
 }: Omit<ShellIndexPieceProps, "to"> & { readonly isActive: boolean }): React.JSX.Element => (
-  <span className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-baseline py-1 tall-sheet:py-1.25">
+  <span className="grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-baseline py-1 tall-sheet:py-1.25 max-lg:py-2.5">
     <Text as="span" size={null} weight="medium" color="muted" className="text-[12.5px] leading-none tabular-nums">
       {number}
     </Text>
@@ -199,12 +205,23 @@ const PieceBody = ({
     >
       {title}
     </Heading>
+    {duration && (
+      <Text
+        as="span"
+        size={null}
+        weight="medium"
+        color="muted"
+        className="col-start-3 row-start-1 hidden pl-3 text-[13px] leading-none tabular-nums max-lg:block"
+      >
+        {duration}
+      </Text>
+    )}
     {composer && (
       <Text
         as="span"
         size={null}
         color="muted"
-        className="col-start-2 hidden text-[12.5px] leading-[1.3] tall-sheet:block"
+        className="col-start-2 hidden text-[12.5px] leading-[1.3] tall-sheet:block max-lg:block max-lg:text-[13.5px]"
       >
         {composer}
       </Text>
@@ -213,7 +230,7 @@ const PieceBody = ({
 );
 
 export const ShellIndexPiece = ({ to, ...body }: ShellIndexPieceProps): React.JSX.Element => (
-  <li>
+  <li className="max-lg:border-b max-lg:border-hairline">
     {to ? (
       <ShellIndexEntry to={to}>{({ isActive }) => <PieceBody {...body} isActive={isActive} />}</ShellIndexEntry>
     ) : (

@@ -61,6 +61,7 @@ import { SectionLabel } from "./components/SectionLabel";
 import { PieceLyricsViewer } from "./components/PieceLyricsViewer";
 import { PieceDivisiRoster } from "./components/PieceDivisiRoster";
 import { PieceTurnFoot } from "./components/PieceTurnNav";
+import { PieceEyebrow, PieceTitle, piecePositionLabel } from "./components/PieceHeadLines";
 import { VoiceMixerPanel } from "./player/VoiceMixerPanel";
 import { TempoGiustoPlayer } from "./player/TempoGiustoPlayer";
 import { practiceTracksOf, tempoGiustoTracksOf } from "./player/PracticePlayerProvider";
@@ -70,8 +71,6 @@ import type { PieceTurn } from "./lib/pieceTurn";
 import type { MaterialsReadinessStatus } from "./types/materials.dto";
 
 type PieceTab = "practice" | "text" | "cast";
-
-const PAGE_TITLE_CLASS = "text-[34px] leading-[1.02] text-balance lining-nums lg:text-[48px] cover-wide:text-[56px]";
 
 const pdfFileName = (label: string): string => (label.toLowerCase().endsWith(".pdf") ? label : `${label}.pdf`);
 
@@ -200,13 +199,10 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
   ].filter((fact): fact is string => Boolean(fact));
 
   const turn = sheet?.turn ?? null;
-  const eyebrow = sheet
-    ? programItem.is_encore || turn?.number === null
-      ? t("materials.piece_page.position_encore", "Bis")
-      : turn
-        ? t("materials.piece_page.position", "{{n}} z {{total}} w programie", { n: turn.number, total: turn.total })
-        : null
-    : null;
+  const eyebrow =
+    sheet && (programItem.is_encore || turn)
+      ? piecePositionLabel(t, programItem.is_encore ? null : (turn?.number ?? null), turn?.total ?? 0)
+      : null;
 
   // A conductor views their own project's materials but has no participation to
   // self-report against — the readiness console is a singer-only affordance, so
@@ -246,11 +242,7 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
         {/* ── head ─────────────────────────────────────────────────── */}
         <header>
           {sheet ? (
-            eyebrow && (
-              <Text as="p" size={null} weight="medium" color="muted" className="mb-3.5 text-[13px] leading-none">
-                {eyebrow}
-              </Text>
-            )
+            eyebrow && <PieceEyebrow>{eyebrow}</PieceEyebrow>
           ) : (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
               <Link
@@ -266,9 +258,7 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
             </div>
           )}
 
-          <Heading as="h1" size={null} weight="medium" className={`mb-2 ${PAGE_TITLE_CLASS}`}>
-            {piece.title}
-          </Heading>
+          <PieceTitle>{piece.title}</PieceTitle>
           <Heading
             as="p"
             size={null}

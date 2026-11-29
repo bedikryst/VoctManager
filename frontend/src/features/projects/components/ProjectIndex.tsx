@@ -54,6 +54,7 @@ import { PROJECT_STATUS } from "../constants/projectDomain";
 import { isProjectOverdue } from "../lib/projectListScope";
 import { getLocationLabel } from "../lib/projectPresentation";
 import { projectHubPath, projectPiecePath } from "../lib/projectHubRoutes";
+import { formatClockDuration } from "../lib/programDuration";
 
 /** The server's column (`Project.title`); it stores no more. */
 const TITLE_MAX_LENGTH = 200;
@@ -266,11 +267,13 @@ const ProjectIndexBody = ({ project }: { readonly project: Project }): React.JSX
       .sort((a, b) => a.order - b.order)
       .map((item) => {
         if (!item.is_encore) sung += 1;
-        const composer = pieces.find((piece) => String(piece.id) === String(item.piece))?.composer;
+        const piece = pieces.find((candidate) => String(candidate.id) === String(item.piece));
+        const composer = piece?.composer;
         return {
           item,
           number: item.is_encore ? null : sung,
           composer: composer ? composer.full_name || [composer.first_name, composer.last_name].filter(Boolean).join(" ") : "",
+          duration: formatClockDuration(piece?.estimated_duration),
         };
       });
   }, [program, pieces]);
@@ -303,13 +306,14 @@ const ProjectIndexBody = ({ project }: { readonly project: Project }): React.JSX
       </ShellIndexHeading>
       {programme.length > 0 ? (
         <ShellIndexPieces label={t("projects.index.programme_aria", "Utwory w programie")}>
-          {programme.map(({ item, number, composer }) => (
+          {programme.map(({ item, number, composer, duration }) => (
             <ShellIndexPiece
               key={item.id}
               to={projectPiecePath(id, item.piece)}
               number={number === null ? t("projects.index.encore", "bis") : String(number)}
               title={item.piece_title ?? ""}
               composer={composer || undefined}
+              duration={duration ?? undefined}
             />
           ))}
         </ShellIndexPieces>

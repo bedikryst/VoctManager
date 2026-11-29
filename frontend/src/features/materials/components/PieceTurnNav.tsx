@@ -11,7 +11,8 @@
  *   text alone changes (120 ms out, 200 ms in). The running head floats over
  *   the phone's bottom bar (`bottom-dock`) and, while it stands, publishes its
  *   clearance as `--running-head-clear` so the practice player rides above
- *   it rather than over it.
+ *   it rather than over it. On a phone it also holds the swipe that turns the
+ *   page under the finger (`PieceSwipe`).
  *
  * Every link carries the turn's direction (`pageTurnState`), which the sheet
  * reads to turn the page the right way.
@@ -33,6 +34,7 @@ import { Heading, Text } from "@/shared/ui/primitives/typography";
 
 import { usePieceTurn } from "../hooks/usePieceTurn";
 import type { PieceTurn, PieceTurnTarget } from "../lib/pieceTurn";
+import { PieceSwipe } from "./PieceSwipe";
 
 /** The running head's 52 px and the gap kept above it. */
 const RUNNING_HEAD_CLEAR = "3.75rem";
@@ -173,6 +175,8 @@ interface PieceTurnChromeProps {
   readonly pieceId: string | null;
   readonly firstPagePath: string;
   readonly pathOf: (pieceId: string) => string;
+  /** The open page's element, which a swipe carries on a phone. */
+  readonly pageRef: React.RefObject<HTMLDivElement | null>;
 }
 
 export const PieceTurnChrome = ({
@@ -180,11 +184,19 @@ export const PieceTurnChrome = ({
   pieceId,
   firstPagePath,
   pathOf,
-}: PieceTurnChromeProps): React.JSX.Element | null => {
+  pageRef,
+}: PieceTurnChromeProps): React.JSX.Element => {
   const isDesk = useIsShellDesk();
   const turn = usePieceTurn(projectId, pieceId, firstPagePath, pathOf);
   usePageTurnKeys(turn?.previous.to ?? null, turn?.next.to ?? null, turn !== null);
+  const phoneTurn = turn && pieceId && !isDesk ? turn : null;
 
-  if (!turn || !pieceId || isDesk) return null;
-  return <RunningHead pieceId={pieceId} turn={turn} />;
+  return (
+    <>
+      {phoneTurn && pieceId && <RunningHead pieceId={pieceId} turn={phoneTurn} />}
+      {/* Mounted off the piece pages too: a swipe that turns to the first page
+          still has its leaf to bring to rest there. */}
+      <PieceSwipe pageRef={pageRef} turn={phoneTurn} />
+    </>
+  );
 };

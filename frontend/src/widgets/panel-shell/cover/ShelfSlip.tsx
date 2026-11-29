@@ -4,7 +4,9 @@
  * bar when the tab (or "Projekty") is tapped, so the tab that was tapped stays
  * in view. It holds the projects in preparation, the open one marked by a bar
  * of paper (never gold), then `Archiwum` and, for a manager, `Nowy projekt`;
- * below a rule, the rooms the bottom bar does not hold (a manager's Biuro).
+ * below a rule, the rooms the bottom bar does not hold (a manager's Biuro),
+ * the current one marked by the same bar, since nothing else on a phone
+ * names the room the page belongs to.
  *
  * It occupies the sheet's and the bottom bar's grid area (the caller places
  * it), so it needs no measured offset to start under the top bar. The motion
@@ -39,9 +41,14 @@ interface ShelfSlipProps {
   readonly archiveTo: string;
   /** `Nowy projekt`'s address, for a manager; null hides it. */
   readonly newProjectTo: string | null;
-  readonly rooms: readonly { readonly room: ShellRoom; readonly to: string }[];
+  readonly rooms: readonly { readonly room: ShellRoom; readonly to: string; readonly isCurrent: boolean }[];
   readonly className?: string;
 }
+
+/** The bar of paper beside the open project or the current room. */
+const PaperBar = (): React.JSX.Element => (
+  <span aria-hidden="true" className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-sm bg-ethereal-ink/15" />
+);
 
 export const ShelfSlip = ({
   isOpen,
@@ -114,9 +121,7 @@ export const ShelfSlip = ({
                   aria-current={project.id === openId ? "page" : undefined}
                   className="relative block border-b border-hairline py-2.75 pl-3.5 outline-none focus-ring-inset"
                 >
-                  {project.id === openId && (
-                    <span aria-hidden="true" className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-sm bg-ethereal-ink/15" />
-                  )}
+                  {project.id === openId && <PaperBar />}
                   <Heading as="span" size={null} weight="medium" className="block text-[23px] leading-[1.15] tracking-normal">
                     {project.title}
                   </Heading>
@@ -147,13 +152,18 @@ export const ShelfSlip = ({
           <>
             <div aria-hidden="true" className="mb-1.5 mt-1 h-px bg-hairline-strong" />
             <ul>
-              {rooms.map(({ room, to }) => (
+              {rooms.map(({ room, to, isCurrent }) => (
                 <li key={room.id}>
                   <Link
                     to={to}
                     onClick={onClose}
-                    className="block py-2.75 text-ethereal-graphite outline-none focus-ring-inset"
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={cn(
+                      "relative block py-2.75 pl-3.5 outline-none focus-ring-inset",
+                      isCurrent ? "text-ethereal-ink" : "text-ethereal-graphite",
+                    )}
                   >
+                    {isCurrent && <PaperBar />}
                     <Text as="span" size="md" weight="medium" color="inherit">
                       {t(room.labelKey)}
                     </Text>
