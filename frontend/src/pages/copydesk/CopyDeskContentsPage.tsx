@@ -21,7 +21,7 @@ import { CopyDeskPrimer } from "@/features/copydesk/components/CopyDeskPrimer";
 import { ScopeContentsList } from "@/features/copydesk/components/ScopeContentsList";
 import { commentModeHref } from "@/features/copydesk/lib/commentMode";
 import { formatCount } from "@/features/copydesk/lib/scopeGroups";
-import type { CopyDeskOutletContext } from "@/widgets/copy-desk-shell/CopyDeskShell";
+import type { CopyDeskOutletContext } from "@/features/copydesk/components/CopyDeskWorkspace";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { StatLine, type StatLineItem } from "@/shared/ui/composites/StatLine";
@@ -68,8 +68,8 @@ export default function CopyDeskContentsPage(): React.JSX.Element {
     },
   ];
 
-  // `min-h-0`: the desk puts a rail above the page, so the transition's own
-  // full-viewport floor would make every short state scroll by its height.
+  // `min-h-0`: the page sits in Biuro's sheet under the cover, so the
+  // transition's own full-viewport floor would make every short state scroll.
   return (
     <PageTransition className="min-h-0">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pb-16 pt-6">

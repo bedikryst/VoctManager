@@ -216,13 +216,20 @@ const DocumentViewerPage = lazyWithPreload(
   () => import("@pages/panel/DocumentViewerPage"),
 );
 
-// The copy desk — the site's editorial surface. A LAYOUT TAKEOVER: its own
-// shell, its own route tree, and none of the panel's chrome around it. Kept out
-// of PANEL_ROUTE_PRELOADERS deliberately — the chunk belongs to the handful of
+// Biuro: the office room's sheet, its index beside the page, around Finanse,
+// Miejsca and Redakcja.
+const OfficeSheet = lazyWithPreload(() =>
+  import("@/widgets/office/OfficeSheet").then((m) => ({
+    default: m.OfficeSheet,
+  })),
+);
+
+// The copy desk, the site's editorial surface, inside Biuro. Kept out of
+// PANEL_ROUTE_PRELOADERS deliberately: the chunk belongs to the handful of
 // accounts holding `can_edit_site_copy`, not to every session that signs in.
-const CopyDeskShell = lazyWithPreload(() =>
-  import("@/widgets/copy-desk-shell/CopyDeskShell").then((m) => ({
-    default: m.CopyDeskShell,
+const CopyDeskWorkspace = lazyWithPreload(() =>
+  import("@features/copydesk/components/CopyDeskWorkspace").then((m) => ({
+    default: m.CopyDeskWorkspace,
   })),
 );
 const CopyDeskContentsPage = lazyWithPreload(
@@ -238,12 +245,11 @@ const CopyDeskCollectionPage = lazyWithPreload(
   () => import("@pages/copydesk/CopyDeskCollectionPage"),
 );
 
-// The finance workspace — the second layout takeover, built for a board member
-// who opens Voct only to do finance. Unlike the copy desk it IS preloaded for
-// manager sessions: every manager's rail and dashboard lead into it.
-const FinanceShell = lazyWithPreload(() =>
-  import("@/widgets/finance-shell/FinanceShell").then((m) => ({
-    default: m.FinanceShell,
+// Finanse, the first part of Biuro. Unlike the copy desk it IS preloaded for
+// manager sessions: every manager's cover leads into it.
+const FinanceWorkspace = lazyWithPreload(() =>
+  import("@features/finance/workspace/FinanceWorkspace").then((m) => ({
+    default: m.FinanceWorkspace,
   })),
 );
 const FinanceOverviewPage = lazyWithPreload(
@@ -277,7 +283,8 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
   { preload: SingerPiecePage.preload },
   { preload: Schedule.preload },
   { preload: RehearsalPage.preload },
-  { scope: "manager", preload: FinanceShell.preload },
+  { scope: "manager", preload: OfficeSheet.preload },
+  { scope: "manager", preload: FinanceWorkspace.preload },
   { scope: "manager", preload: FinanceOverviewPage.preload },
   { scope: "manager", preload: FinancePayablesPage.preload },
   { scope: "manager", preload: FinanceSourcesPage.preload },
@@ -493,10 +500,37 @@ export const router = createBrowserRouter(
               element={<Navigate to=".." replace relative="path" />}
             />
             <Route path="crew" element={<CrewManagement />} />
-            <Route
-              path="locations"
-              element={<LogisticsLocationsPage />}
-            />
+          </Route>
+          {/* Biuro: one sheet around three places, so moving between them keeps
+              the index standing (the shell gives the three one transition key).
+              Finanse and Miejsca are a manager's; Redakcja is gated by its own
+              request, since the copy desk is a capability, not a role. */}
+          <Route element={<OfficeSheet />} handle={BLEED_ROUTE_HANDLE}>
+            <Route element={<ManagerRoute />}>
+              <Route path="finance" element={<FinanceWorkspace />}>
+                <Route index element={<FinanceOverviewPage />} />
+                <Route path="payables" element={<FinancePayablesPage />} />
+                <Route path="sources" element={<FinanceSourcesPage />} />
+                <Route path="sources/:sourceId" element={<FundingSourcePage />} />
+                <Route path="projects" element={<FinanceProjectsPage />} />
+                <Route path="exports" element={<FinanceExportsPage />} />
+                <Route path="*" element={<Navigate to="/panel/finance" replace />} />
+              </Route>
+              <Route path="locations" element={<LogisticsLocationsPage />} />
+            </Route>
+            {/* `/panel/redakcja/przeglad` is an address promised in three
+                places (the push, the digest e-mail's CTA and the bell's deep
+                link), so the tree owns it as well as its own front page. */}
+            <Route path="redakcja" element={<CopyDeskWorkspace />}>
+              <Route index element={<CopyDeskContentsPage />} />
+              <Route path="przeglad" element={<CopyDeskReviewPage />} />
+              {/* Not copy: the vault's live collection figure, staff only. */}
+              <Route path="zbiorka" element={<CopyDeskCollectionPage />} />
+              {/* A scope is a dotted key (`concert.wcielenie`), which is one path
+                  segment; the static routes above outrank it either way. */}
+              <Route path=":scope" element={<CopyDeskScopePage />} />
+              <Route path="*" element={<Navigate to="/panel/redakcja" replace />} />
+            </Route>
           </Route>
           <Route path="resources" element={<ChoristerHubPage />} />
           <Route path="materials" element={<MaterialsLayout />}>
@@ -528,51 +562,6 @@ export const router = createBrowserRouter(
           element={<DocumentViewerPage />}
         />
 
-        {/* `/panel/redakcja/przeglad` is an address promised in three places —
-            the push, the digest e-mail's CTA and the bell's deep link — so the
-            tree owns it as well as its own front page. The desk's shell gates
-            the whole tree on one request and renders its own Suspense inside
-            the rail; nothing here belongs to <DashboardLayout>. */}
-        <Route
-          path="/panel/redakcja"
-          element={
-            <Suspense fallback={<EtherealLoader />}>
-              <CopyDeskShell />
-            </Suspense>
-          }
-        >
-          <Route index element={<CopyDeskContentsPage />} />
-          <Route path="przeglad" element={<CopyDeskReviewPage />} />
-          {/* Not copy: the vault's live collection figure, staff only. */}
-          <Route path="zbiorka" element={<CopyDeskCollectionPage />} />
-          {/* A scope is a dotted key (`concert.wcielenie`), which is one path
-              segment; the static routes above outrank it either way. */}
-          <Route path=":scope" element={<CopyDeskScopePage />} />
-          <Route path="*" element={<Navigate to="/panel/redakcja" replace />} />
-        </Route>
-
-        {/* The finance workspace takes the screen over, so it is a sibling of
-            the panel tree rather than a child of <DashboardLayout>. Its shell
-            gates the tree on the overview request and suspends each section
-            inside its own frame. */}
-        <Route element={<ManagerRoute />}>
-          <Route
-            path="/panel/finance"
-            element={
-              <Suspense fallback={<EtherealLoader />}>
-                <FinanceShell />
-              </Suspense>
-            }
-          >
-            <Route index element={<FinanceOverviewPage />} />
-            <Route path="payables" element={<FinancePayablesPage />} />
-            <Route path="sources" element={<FinanceSourcesPage />} />
-            <Route path="sources/:sourceId" element={<FundingSourcePage />} />
-            <Route path="projects" element={<FinanceProjectsPage />} />
-            <Route path="exports" element={<FinanceExportsPage />} />
-            <Route path="*" element={<Navigate to="/panel/finance" replace />} />
-          </Route>
-        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/panel" replace />} />

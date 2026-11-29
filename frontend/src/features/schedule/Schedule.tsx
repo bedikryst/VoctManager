@@ -189,14 +189,16 @@ export default function Schedule(): React.JSX.Element {
     // crossfades stay. No-op for users who haven't asked for it.
     <MotionConfig reducedMotion="user">
     <PageTransition>
-      {/* No own horizontal padding — the app shell already provides the gutter
-          (16px mobile / sidebar-aware on desktop). Adding px here double-padded
-          the feed to ~32px and made the cards read as a narrow island. */}
-      <div className="relative mx-auto max-w-3xl pb-6 pt-6">
+      {/* No own horizontal padding: the sheet already provides the gutter, and
+          more would make the cards read as a narrow island. Not centred: the
+          column starts at the page's edge, where Kalendarz's views stand on
+          its other page too, so switching views never moves the row. */}
+      <div className="relative max-w-3xl pb-6 pt-6">
         <StaggeredBentoContainer className="flex min-w-0 flex-col gap-5">
           <StaggeredBentoItem>
             <PageHeader
               size="standard"
+              room="calendar"
               className="!mb-0"
               roleText={t("schedule.dashboard.subtitle", "Osobisty Kalendarz")}
               title={t("schedule.dashboard.title", "Mój")}

@@ -44,7 +44,7 @@ export const copyDeskKeys = {
 const CONTENTS_STALE = 60 * 1000;
 
 /**
- * The desk's gate as well as its first read: the shell asks this once, and the
+ * The desk's gate as well as its first read: the workspace asks this once, and the
  * 403 it can answer with IS the refusal screen. Both pages then read the same
  * cache entry rather than asking again.
  *

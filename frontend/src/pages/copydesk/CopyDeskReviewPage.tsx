@@ -42,7 +42,7 @@ import {
   formatCount,
   scopeFamily,
 } from "@/features/copydesk/lib/scopeGroups";
-import type { CopyDeskOutletContext } from "@/widgets/copy-desk-shell/CopyDeskShell";
+import type { CopyDeskOutletContext } from "@/features/copydesk/components/CopyDeskWorkspace";
 import { parseApiError } from "@/shared/api/errors/parseApiError";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
 import { SectionCard } from "@/shared/ui/composites/SectionCard";

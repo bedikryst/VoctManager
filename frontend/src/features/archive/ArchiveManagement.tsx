@@ -4,13 +4,14 @@
  * rows open the piece card (`/panel/archive-management/:id`), where a piece is
  * read and edited. The list itself edits nothing but the selection.
  *
- * The title and its two ways in stand on the desk; the list is a sheet under
- * them (`ListPage`), headed by the tabs. "Wgraj PDF" opens the upload drawer, the common path, and "Dodaj ręcznie"
+ * Biblioteka's views (Utwory · Kompozytorzy) and the two ways in stand on the
+ * desk; the list is a sheet under them (`ListPage`), headed by its toolbar.
+ * "Wgraj PDF" opens the upload drawer, the common path, and "Dodaj ręcznie"
  * opens the new-piece dialog, which asks for a title and hands the piece to its
- * card; on a phone both are icons in the title's row. The toolbar's census line
+ * card; on a phone both are icons in the views' row. The toolbar's census line
  * carries the count and the two quick filters, the review backlog and the
  * pieces without a PDF. Uploads the AI is still reading fold into one line
- * under the tabs; those it gave up on before they became a piece stand there as
+ * at the sheet's head; those it gave up on before they became a piece stand there as
  * their own section. "Zaznacz wiele" turns the rows into toggles for the one
  * bulk act, a voice layout written to many pieces. A fresh library shows the
  * welcome state with the drop zone inline instead.
@@ -42,7 +43,6 @@ import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 
 import { ActiveIngestionsPanel } from "./components/ActiveIngestionsPanel";
 import { ArchiveEmptyState } from "./components/ArchiveEmptyState";
-import { ArchiveTabs } from "./components/ArchiveTabs";
 import {
   ArchiveSearchBar,
   type ArchiveActiveFilter,
@@ -296,6 +296,7 @@ export default function ArchiveManagement(): React.JSX.Element {
         header={
           <PageHeader
             size="compact"
+            room="library"
             title={t("archive.dashboard.title", "Biblioteka")}
             rightContent={
               !isFreshArchive ? (
@@ -318,8 +319,6 @@ export default function ArchiveManagement(): React.JSX.Element {
           />
         }
       >
-        {!isFreshArchive && <ArchiveTabs />}
-
         {/* Every ingestion in flight, refresh-proof, in both the fresh and the
             populated library, folded into one line, then the runs that never
             reached a piece. Each renders nothing while it is empty, which is

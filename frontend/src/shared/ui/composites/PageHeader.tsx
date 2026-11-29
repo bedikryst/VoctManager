@@ -3,12 +3,24 @@
  * @description A page's title with its actions. `compact` is the title band a
  * list page stands on the desk above its sheet (`ListPage`); `dashboard` and
  * `standard` head the pages that are not lists yet.
+ *
+ * A page that is a view of a room (`room`) whose room holds more than one
+ * place heads itself with the room's views instead (Artyści · Ekipa), the
+ * current one in ink: the room's word on the cover already names it and
+ * carries the screen's gold stroke, so the title stays only as the page's
+ * accessible heading. Where the account's room holds one place (a singer's
+ * Kalendarz), the title stands as usual.
  */
 
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { cva, type VariantProps } from "class-variance-authority";
+
+import type { ShellRoomId } from "@/shared/config/navigation/dashboard.config";
+import { useShellRoom } from "@/shared/lib/navigation/shellRooms";
 import { cn } from "@/shared/lib/utils";
 import { Eyebrow, Heading, Emphasis } from "@/shared/ui/primitives/typography";
+import { RouteTabs, type RouteTabItem } from "./RouteTabs";
 
 const pageHeaderVariants = cva(
   "flex w-full flex-col gap-6 md:flex-row md:items-end md:justify-between",
@@ -40,6 +52,8 @@ export interface PageHeaderProps
   title: string;
   titleHighlight?: string;
   rightContent?: React.ReactNode;
+  /** The room this page is one view of; see the file's description. */
+  room?: ShellRoomId;
 }
 
 export function PageHeader({
@@ -48,38 +62,57 @@ export function PageHeader({
   titleHighlight,
   rightContent,
   size,
+  room,
   className,
   ...props
 }: PageHeaderProps): React.JSX.Element {
+  const { t } = useTranslation();
+  const shellRoom = useShellRoom(room ?? null);
   const isDashboard = size === "dashboard";
   const isCompact = size === "compact";
 
+  const views: readonly RouteTabItem[] | null =
+    shellRoom && shellRoom.places.length > 1
+      ? shellRoom.places.map((place) => ({ to: place.to, label: t(place.labelKey), end: true }))
+      : null;
+
   return (
     <header className={cn(pageHeaderVariants({ size }), className)} {...props}>
-      <div className="min-w-0 max-w-3xl">
-        {roleText && (
-          <div
-            className={cn(
-              "mb-4 flex items-center",
-              // The overline is an approach to a page. A compact
-              // header has no approach — and on a phone the nav dock's active
-              // tab is already saying which section this is.
-              isCompact && "hidden md:flex",
-            )}
-          >
-            <Eyebrow color="muted">{roleText}</Eyebrow>
-          </div>
-        )}
+      {shellRoom && views ? (
+        // The row keeps its own width, so its hairline runs under the views
+        // and stops short of the actions.
+        <div className="min-w-0">
+          <Heading as="h1" size={null} className="sr-only">
+            {title} {titleHighlight}
+          </Heading>
+          <RouteTabs items={views} ariaLabel={t(shellRoom.labelKey)} />
+        </div>
+      ) : (
+        <div className="min-w-0 max-w-3xl">
+          {roleText && (
+            <div
+              className={cn(
+                "mb-4 flex items-center",
+                // The overline is an approach to a page. A compact
+                // header has no approach, and on a phone the bottom bar's
+                // current room is already saying which section this is.
+                isCompact && "hidden md:flex",
+              )}
+            >
+              <Eyebrow color="muted">{roleText}</Eyebrow>
+            </div>
+          )}
 
-        <Heading
-          as="h1"
-          size={isDashboard ? "huge" : isCompact ? "page" : "3xl"}
-          weight="medium"
-          className={cn(isCompact && "truncate")}
-        >
-          {title} {titleHighlight && <Emphasis>{titleHighlight}</Emphasis>}
-        </Heading>
-      </div>
+          <Heading
+            as="h1"
+            size={isDashboard ? "huge" : isCompact ? "page" : "3xl"}
+            weight="medium"
+            className={cn(isCompact && "truncate")}
+          >
+            {title} {titleHighlight && <Emphasis>{titleHighlight}</Emphasis>}
+          </Heading>
+        </div>
+      )}
 
       {rightContent && (
         <div

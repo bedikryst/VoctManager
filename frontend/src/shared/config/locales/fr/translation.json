@@ -1008,11 +1008,6 @@
       "filter_review_many": "{{count}} à vérifier",
       "filter_review_other": "{{count}} à vérifier"
     },
-    "tabs": {
-      "aria": "Sections de la bibliothèque",
-      "composers": "Compositeurs",
-      "pieces": "Pièces"
-    },
     "toast": {
       "delete_error_desc": "Assurez-vous que la pièce n'est pas liée à des projets actifs.",
       "delete_error_title": "Impossible de supprimer la pièce.",
@@ -2232,7 +2227,6 @@
       "error": "Le dossier des contrats n'a pas pu être téléchargé."
     },
     "portfolio": {
-      "role": "Fondation",
       "title": "Finances",
       "loading": "Chargement des règlements…",
       "cost": "Coût",
@@ -2259,9 +2253,7 @@
       "range_order": "La date de début est postérieure à la date de fin."
     },
     "workspace": {
-      "back_to_panel": "Voct",
       "nav": {
-        "aria": "Sections des finances",
         "overview": "Vue d’ensemble",
         "payables": "À payer",
         "sources": "Sources",
@@ -3082,7 +3074,6 @@
         "messages": "Messages",
         "projects": "Projets",
         "resources": "Ma carte",
-        "schedule": "Calendrier",
         "copy_desk": "Rédaction"
       },
       "nav": {
@@ -3132,7 +3123,11 @@
       "places": {
         "pieces": "Œuvres",
         "composers": "Compositeurs",
-        "rehearsals": "Répétitions et présences"
+        "rehearsals": "Répétitions et présences",
+        "my_schedule": "Mon planning"
+      },
+      "office": {
+        "index": "Sommaire du Bureau"
       },
       "shelf": {
         "label": "Projets en préparation",

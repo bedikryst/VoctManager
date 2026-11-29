@@ -38,7 +38,7 @@ import {
 import { isOwnRevisable } from "@/features/copydesk/lib/proposals";
 import { useCopyDeskSitting } from "@/features/copydesk/model/sittingStore";
 import type { CopyDeskProposalWrite } from "@/features/copydesk/types/copydesk.dto";
-import type { CopyDeskOutletContext } from "@/widgets/copy-desk-shell/CopyDeskShell";
+import type { CopyDeskOutletContext } from "@/features/copydesk/components/CopyDeskWorkspace";
 import { AutosaveStatus } from "@/shared/ui/composites/AutosaveStatus";
 import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
@@ -55,7 +55,7 @@ import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
  * of prose stops being readable somewhere past 80 characters, but two or three
  * columns each need that measure of their own, and a cap sized for one of them
  * squeezes all three into ribbons with the screen empty on both sides. `all`
- * takes whatever the shell allows.
+ * takes whatever the sheet allows.
  */
 const VIEW_WIDTH: Readonly<Record<LocaleViewId, string>> = {
   pl: "max-w-3xl",

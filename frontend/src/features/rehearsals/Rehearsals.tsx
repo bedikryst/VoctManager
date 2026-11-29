@@ -161,6 +161,7 @@ export default function Rehearsals(): React.JSX.Element {
           <StaggeredBentoItem>
             <PageHeader
               size="standard"
+              room="calendar"
               roleText={selectedProject?.title}
               title={t("rehearsals.dashboard.title", "Próby")}
               titleHighlight={t("rehearsals.dashboard.title_highlight", "i obecność")}

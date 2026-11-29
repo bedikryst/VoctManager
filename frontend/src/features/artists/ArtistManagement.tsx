@@ -217,6 +217,7 @@ export default function ArtistManagement(): React.JSX.Element {
         header={
           <PageHeader
             size="compact"
+            room="ensemble"
             title={t("artists.dashboard.title", "Artyści")}
             rightContent={
               <ToolbarButton
@@ -230,7 +231,6 @@ export default function ArtistManagement(): React.JSX.Element {
         }
       >
         <RouteTabs
-          variant="underline"
           items={tabs}
           ariaLabel={t("artists.tabs.aria", "Sekcje zespołu")}
         />

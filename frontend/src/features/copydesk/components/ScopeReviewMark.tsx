@@ -6,9 +6,9 @@
  *
  * **At the foot of the column, deliberately.** The gesture asserts that the page
  * was read, and the foot is where a reader who has actually read one is
- * standing — a control in the rail would be pressable from the first paragraph
- * and would mean nothing. The desk's other rail control (`SittingClosure`) is
- * there for the opposite reason: it belongs to the sitting rather than to any
+ * standing — a control at the page's head would be pressable from the first
+ * paragraph and would mean nothing. The desk's other control (`SittingClosure`)
+ * stands at the head for the opposite reason: it belongs to the sitting rather than to any
  * one page, and it is an accelerator nobody loses anything by missing. This one
  * is per page and the reader's own claim, so it sits where the claim becomes
  * true.

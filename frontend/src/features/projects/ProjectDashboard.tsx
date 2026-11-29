@@ -161,7 +161,6 @@ export const ProjectDashboard = (): React.JSX.Element => {
         }
       >
         <RouteTabs
-          variant="underline"
           items={tabs}
           ariaLabel={t("projects.dashboard.tabs_aria", "Projekty według stanu")}
         />

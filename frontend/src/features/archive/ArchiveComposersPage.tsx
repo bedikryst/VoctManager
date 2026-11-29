@@ -10,8 +10,9 @@
  * their MusicBrainz link and those left without pieces, and "Połącz duplikaty"
  * turns the rows into toggles for merging two entries of one person. "Dodaj
  * kompozytora" is the piece card's own dialog, and opens the new record. The
- * header and toolbar are the library's (`ArchiveManagement`), so the two tabs
- * do not change shape under the manager's eye.
+ * page heads itself with Biblioteka's views (Utwory · Kompozytorzy) and keeps
+ * the pieces' toolbar, so the two views do not change shape under the
+ * manager's eye.
  * @module features/archive/ArchiveComposersPage
  */
 
@@ -37,7 +38,6 @@ import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
 
 import { useComposers, useDeleteComposer } from "./api/archive.queries";
-import { ArchiveTabs } from "./components/ArchiveTabs";
 import { ComposerMergeBar, ComposerMergeDialog } from "./components/ComposerMerge";
 import { ComposerRecordDialog } from "./components/ComposerRecordDialog";
 import { COMPOSER_COLUMNS, ComposerRow } from "./components/ComposerRow";
@@ -167,11 +167,10 @@ export default function ArchiveComposersPage(): React.JSX.Element {
     <PageTransition className="flex flex-col">
       <ListPage
         header={
-          // The place's name, as on the pieces tab: the tabs at the sheet's
-          // head say which list it is, and the title holds still between them.
           <PageHeader
             size="compact"
-            title={t("archive.dashboard.title", "Biblioteka")}
+            room="library"
+            title={t("dashboard.shell.places.composers", "Kompozytorzy")}
             rightContent={
               <ToolbarButton
                 variant="primary"
@@ -183,8 +182,6 @@ export default function ArchiveComposersPage(): React.JSX.Element {
           />
         }
       >
-        <ArchiveTabs />
-
         <ListToolbar
           search={
             <Input

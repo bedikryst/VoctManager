@@ -997,11 +997,6 @@
       "filter_review_many": "{{count}} to review",
       "filter_review_other": "{{count}} to review"
     },
-    "tabs": {
-      "aria": "Library sections",
-      "composers": "Composers",
-      "pieces": "Pieces"
-    },
     "toast": {
       "delete_error_desc": "Make sure the piece is not linked to active projects.",
       "delete_error_title": "Failed to remove the piece.",
@@ -2219,7 +2214,6 @@
       "error": "The contracts package could not be downloaded."
     },
     "portfolio": {
-      "role": "Foundation",
       "title": "Finance",
       "loading": "Loading settlements…",
       "cost": "Cost",
@@ -2246,9 +2240,7 @@
       "range_order": "The start date is later than the end date."
     },
     "workspace": {
-      "back_to_panel": "Voct",
       "nav": {
-        "aria": "Finance sections",
         "overview": "Overview",
         "payables": "To pay",
         "sources": "Sources",
@@ -3069,7 +3061,6 @@
         "messages": "Messages",
         "projects": "Projects",
         "resources": "My card",
-        "schedule": "Calendar",
         "copy_desk": "Copy desk"
       },
       "nav": {
@@ -3119,7 +3110,11 @@
       "places": {
         "pieces": "Pieces",
         "composers": "Composers",
-        "rehearsals": "Rehearsals and attendance"
+        "rehearsals": "Rehearsals and attendance",
+        "my_schedule": "My schedule"
+      },
+      "office": {
+        "index": "Office index"
       },
       "shelf": {
         "label": "Projects in preparation",

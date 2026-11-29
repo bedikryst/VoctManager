@@ -102,10 +102,12 @@ export const useProjectBudget = (projectId: string) =>
 /** The overview's own payables are the next few only; the list is `usePayables`. */
 const OVERVIEW_PAYABLES_LIMIT = 8;
 
-export const useFinanceOverview = () =>
+/** `enabled: false` for an account whose Biuro holds no Finanse: the request is a manager's. */
+export const useFinanceOverview = ({ enabled = true }: { readonly enabled?: boolean } = {}) =>
   useQuery({
     queryKey: financeKeys.overview(OVERVIEW_PAYABLES_LIMIT, 0),
     queryFn: () => FinanceService.getOverview(OVERVIEW_PAYABLES_LIMIT, 0),
+    enabled,
     ...FINANCE_QUERY_OPTIONS,
   });
 

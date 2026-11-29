@@ -95,6 +95,7 @@ export default function CrewManagement(): React.JSX.Element {
         header={
           <PageHeader
             size="compact"
+            room="ensemble"
             title={t("crew.dashboard.title", "Ekipa")}
             rightContent={
               <ToolbarButton

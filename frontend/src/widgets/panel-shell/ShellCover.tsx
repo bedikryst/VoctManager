@@ -21,7 +21,9 @@
  * Each tab and each room remembers the last address inside it, so a click
  * returns to the page left there (`shellMemory.ts`). From 1024 px to 1280 px
  * the open tab also holds its sheet's index (`shellIndexFold`): the cover owns
- * that fold and hands it to the sheet below.
+ * that fold and hands it to the sheet below, and it hands the account's rooms
+ * down too (`shellRooms`), so a room's page and Biuro's index know what the
+ * room holds without reading the role again.
  * @module widgets/panel-shell/ShellCover
  */
 
@@ -35,6 +37,7 @@ import type { AuthUser } from "@/shared/auth/auth.types";
 import { roomOfPath, type ShellRoom } from "@/shared/config/navigation/dashboard.config";
 import { cn } from "@/shared/lib/utils";
 import { ShellIndexFoldProvider, useShellIndexFoldState } from "@/shared/lib/navigation/shellIndexFold";
+import { ShellRoomsProvider } from "@/shared/lib/navigation/shellRooms";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { TooltipProvider } from "@/shared/ui/primitives/Tooltip";
 import { UnreadMessagesBadge } from "@/features/messages/components/UnreadMessagesBadge";
@@ -200,6 +203,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
   const newProjectLabel = t("dashboard.shell.shelf.new");
 
   return (
+    <ShellRoomsProvider value={nav.rooms}>
     <ShellIndexFoldProvider value={fold}>
     <TooltipProvider delayDuration={10} disableHoverableContent>
       {/* One column held to the window: a column sized by its content would
@@ -425,5 +429,6 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
       </div>
     </TooltipProvider>
     </ShellIndexFoldProvider>
+    </ShellRoomsProvider>
   );
 };

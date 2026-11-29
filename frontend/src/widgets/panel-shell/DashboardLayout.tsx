@@ -17,6 +17,7 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/app/providers/AuthProvider";
 import type { AuthUser } from "@/shared/auth/auth.types";
 import { isArtist, isManager } from "@/shared/auth/rbac";
+import { isUnderPath } from "@/shared/config/navigation/dashboard.config";
 import { ShellCover } from "./ShellCover";
 import { panelLayoutOf } from "./routeHandle";
 import { PanelErrorBoundary } from "@/app/router/PanelErrorBoundary";
@@ -69,6 +70,28 @@ const ROUTE_PRELOAD_IDLE_TIMEOUT_MS = 2500;
 const ROUTE_PRELOAD_FALLBACK_DELAY_MS = 600;
 const DATA_PRELOAD_IDLE_TIMEOUT_MS = 1200;
 const DATA_PRELOAD_FALLBACK_DELAY_MS = 120;
+
+const FINANCE_PATH = "/panel/finance";
+
+/** Biuro's places, laid in one sheet (`OfficeSheet`). */
+const OFFICE_PATHS = [FINANCE_PATH, "/panel/locations", "/panel/redakcja"] as const;
+
+/**
+ * The remount boundary of the routed page. Places whose sub-routes render
+ * inside one standing layout share a key, so moving between them keeps it
+ * mounted (its index, its header, its loaded data) and lets it animate the
+ * change itself: a project's sheet and a singer's (the index stays, the page
+ * turns), Biuro's three places (one index), the settings sections, and the
+ * messages inbox, where the route only picks the conversation the right pane
+ * shows. Every other route keeps its full path and remounts.
+ */
+const transitionKeyOf = (pathname: string): string => {
+  const standing =
+    /^(\/panel\/projects\/[^/]+|\/panel\/materials\/[^/]+|\/panel\/settings|\/panel\/messages)/.exec(pathname);
+  if (standing) return standing[1];
+  if (OFFICE_PATHS.some((prefix) => isUnderPath(pathname, prefix))) return "office";
+  return pathname;
+};
 
 const DashboardRouteFallback = (): React.JSX.Element => (
   <div className="flex min-h-[420px] w-full items-center justify-center">
@@ -135,26 +158,17 @@ export const DashboardLayout = ({
   // A work surface that composes the desk edge to edge (`routeHandle.ts`).
   const isBleed = panelLayout === "bleed";
 
-  // Collapse hubs whose sub-routes render inside the page (project hub tabs,
-  // settings sections, the messages inbox where the route only picks which
-  // conversation the right pane shows) into a single transition key, so moving
-  // between them keeps the page mounted — header, nav and loaded data persist
-  // instead of the whole page being torn down and re-entering.
-  // Every other route keeps its full-path key and remounts normally.
-  const collapsedHubMatch =
-    /^(\/panel\/projects\/[^/]+|\/panel\/settings|\/panel\/messages)/.exec(
-      location.pathname,
-    );
-  const transitionKey = collapsedHubMatch ? collapsedHubMatch[1] : location.pathname;
+  const transitionKey = transitionKeyOf(location.pathname);
 
   useEffect(() => {
     document.body.classList.add("admin-mode");
     return () => document.body.classList.remove("admin-mode");
   }, []);
 
+  // A board member who works only in Finanse signs in there next time.
   useEffect(() => {
-    rememberWorkspace("panel");
-  }, []);
+    rememberWorkspace(isUnderPath(location.pathname, FINANCE_PATH) ? "finance" : "panel");
+  }, [location.pathname]);
 
   useEffect(() => {
     if (routePreloaders.length === 0) return;

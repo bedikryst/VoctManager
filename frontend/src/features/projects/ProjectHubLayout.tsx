@@ -47,8 +47,8 @@ import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PAGE_TURN_VARIANTS } from "@/shared/ui/kinematics/pageTurnMotion";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { PdfViewerModal } from "@/shared/ui/composites/PdfViewerModal";
+import { SheetHead } from "@/shared/ui/composites/SheetHead";
 import { ShellBackLink, ShellSheet } from "@/shared/ui/composites/ShellSheet";
-import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { useUnsavedChangesWarning } from "@/shared/lib/dom/useUnsavedChangesWarning";
 
 import { useEnrichedProject } from "./hooks/useEnrichedProjects";
@@ -440,21 +440,10 @@ function ProjectHub(): React.JSX.Element {
             className="min-w-0"
           >
             {head && (
-              <header className="mb-5.5">
-                {head.underPreparation && (
-                  <Text as="p" size={null} weight="medium" color="muted" className="mb-3.5 text-[13px] leading-none">
-                    {t("projects.index.preparation", "Przygotowanie")}
-                  </Text>
-                )}
-                <Heading
-                  as="h1"
-                  size={null}
-                  weight="medium"
-                  className="text-[34px] leading-[1.02] lining-nums lg:text-[48px] cover-wide:text-[56px]"
-                >
-                  {t(head.titleKey, head.titleFallback)}
-                </Heading>
-              </header>
+              <SheetHead
+                title={t(head.titleKey, head.titleFallback)}
+                over={head.underPreparation ? t("projects.index.preparation", "Przygotowanie") : undefined}
+              />
             )}
             <Suspense
               fallback={

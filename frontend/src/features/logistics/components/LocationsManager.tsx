@@ -185,7 +185,7 @@ export const LocationsManager = (): React.JSX.Element => {
         ]),
   ];
   const tabRow = (
-    <RouteTabs variant="underline" items={tabs} ariaLabel={t("logistics.tabs.aria", "Widoki miejsc")} />
+    <RouteTabs items={tabs} ariaLabel={t("logistics.tabs.aria", "Widoki miejsc")} />
   );
 
   const narrowedLabel = (visible: number, total: number): string =>

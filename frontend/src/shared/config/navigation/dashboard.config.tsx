@@ -4,8 +4,11 @@
  * (`ShellCover`) sets each room as its word: a manager's registers (Biblioteka,
  * Zespół, Biuro), then the person's streams (Kalendarz, Wiadomości); a singer's
  * streams, then Moja karta. Every room lists the places it holds, its entry
- * first. The command palette offers each place and each extra place, which is
- * why a place keeps an icon: the palette's rows carry one, the cover never does.
+ * first. A room of two places heads each of its pages with both as views
+ * (`PageHeader room`), so a place's label is also its view's name; Biuro holds
+ * more and lists them in its index instead. The command palette offers each
+ * place and each extra place, which is why a place keeps an icon: the
+ * palette's rows carry one, the cover never does.
  *
  * Gates do not live here. A place's route keeps its own (`ManagerRoute`,
  * `canEditSiteCopy`); this file only decides where a destination stands.
@@ -76,7 +79,7 @@ const PLACE = {
   finance: { to: FINANCE_PATH, labelKey: t("dashboard.layout.links.finance"), icon: Banknote },
   locations: { to: "/panel/locations", labelKey: t("dashboard.layout.links.locations"), icon: MapPin },
   copyDesk: { to: COPY_DESK_PATH, labelKey: t("dashboard.layout.links.copy_desk"), icon: PenLine },
-  schedule: { to: "/panel/schedule", labelKey: t("dashboard.layout.links.schedule"), icon: Calendar },
+  schedule: { to: "/panel/schedule", labelKey: t("dashboard.shell.places.my_schedule"), icon: Calendar },
   rehearsals: {
     to: "/panel/rehearsals",
     labelKey: t("dashboard.shell.places.rehearsals"),

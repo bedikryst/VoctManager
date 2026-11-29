@@ -8,7 +8,7 @@
  * is not copy: a save is live backend data that reaches the site within a
  * minute, with no review, no `copy:apply` and no deploy. Staff only, which is a
  * narrower gate than the desk's own; an editor who reaches the address without
- * it is refused here, inside the desk's rail.
+ * it is refused here, inside the desk.
  * @module pages/copydesk/CopyDeskCollectionPage
  */
 

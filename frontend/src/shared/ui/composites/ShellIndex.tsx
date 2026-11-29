@@ -1,14 +1,18 @@
 /**
  * @file ShellIndex.tsx
- * @description A sheet's index: the column a project (and, later, a room with
- * more than two parts) lists itself in, laid beside its page by `ShellSheet`.
- * The parts are domain-free; a feature composes them into its own index.
+ * @description A sheet's index: the column a project or a room with more than
+ * two parts (Biuro) lists itself in, laid beside its page by `ShellSheet`.
+ * The parts are domain-free; a feature or a widget composes them into its own
+ * index.
  *
  * - `ShellIndexEntry` is a place in the index: a link that is current while
- *   the address is inside it. The current entry takes the screen's one gold
- *   stroke, a 2 px vertical bar in the column's margin beside it. The bar is
- *   one element that moves between entries (280 ms, ease-ink, transform only),
- *   as the accepted mock plays it; its first placement is instant.
+ *   the address is inside it. The current entry takes a 2 px vertical stroke
+ *   in the column's margin beside it. The stroke is one element that moves
+ *   between entries (280 ms, ease-ink, transform only), as the accepted mock
+ *   plays it; its first placement is instant. A project's index draws it in
+ *   gold, the screen's one gold stroke. A room's index draws it in ink
+ *   (`marker="ink"`), since the room's word on the cover already carries
+ *   the gold.
  * - `ShellIndexHeading` is an italic heading; given an address it is itself an
  *   entry (the programme's heading opens the programme).
  * - `ShellIndexPiece` is a row of the programme: its number, the title in
@@ -16,6 +20,8 @@
  * - `ShellIndexPlace` is a plain row with an optional count (Próby 9).
  * - `ShellIndexCard` is the one alabaster surface in the column, the next
  *   rehearsal: a link, never an entry, so it never takes the stroke.
+ * - `ShellIndexRule` parts one run of places from the next (Biuro's Finanse
+ *   from Miejsca and Redakcja).
  *
  * The column is the page's own paper, divided from it by a hairline. Titles
  * wrap balanced and are never cut.
@@ -43,6 +49,8 @@ const STROKE_INSET_PX = 3;
 interface ShellIndexProps {
   readonly label: string;
   readonly children: React.ReactNode;
+  /** `gold` in a project, `ink` in a room; see the file's description. */
+  readonly marker?: "gold" | "ink";
   readonly className?: string;
 }
 
@@ -52,7 +60,7 @@ interface ShellIndexProps {
  * onto two lines), by writing its transform directly, so a placement never
  * renders the index again.
  */
-export const ShellIndex = ({ label, children, className }: ShellIndexProps): React.JSX.Element => {
+export const ShellIndex = ({ label, children, marker = "gold", className }: ShellIndexProps): React.JSX.Element => {
   const navRef = useRef<HTMLElement>(null);
   const strokeRef = useRef<HTMLSpanElement>(null);
   const hasPlaced = useRef(false);
@@ -102,7 +110,10 @@ export const ShellIndex = ({ label, children, className }: ShellIndexProps): Rea
       <span
         ref={strokeRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 h-25 w-0.5 origin-top bg-ethereal-gold opacity-0"
+        className={cn(
+          "pointer-events-none absolute left-0 top-0 h-25 w-0.5 origin-top opacity-0",
+          marker === "gold" ? "bg-ethereal-gold" : "bg-ethereal-ink",
+        )}
       />
       {children}
     </nav>
@@ -228,10 +239,12 @@ interface ShellIndexPlaceProps {
   readonly to: string;
   readonly label: string;
   readonly count?: number;
+  /** Current only at this exact address: a section whose siblings live under it. */
+  readonly end?: boolean;
 }
 
-export const ShellIndexPlace = ({ to, label, count }: ShellIndexPlaceProps): React.JSX.Element => (
-  <ShellIndexEntry to={to}>
+export const ShellIndexPlace = ({ to, label, count, end }: ShellIndexPlaceProps): React.JSX.Element => (
+  <ShellIndexEntry to={to} end={end}>
     {({ isActive }) => (
       <span
         className={cn(
@@ -250,6 +263,10 @@ export const ShellIndexPlace = ({ to, label, count }: ShellIndexPlaceProps): Rea
       </span>
     )}
   </ShellIndexEntry>
+);
+
+export const ShellIndexRule = (): React.JSX.Element => (
+  <hr className="mb-2.5 mt-4 border-0 border-t border-hairline" />
 );
 
 interface ShellIndexCardProps {

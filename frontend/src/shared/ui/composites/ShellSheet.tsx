@@ -10,8 +10,8 @@
  * - From 1024 px to 1280 px the index folds into the open shelf tab
  *   (`shellIndexFold`) and drops from it as a slip, joined to the tab's paper:
  *   240 ms in on ease-ink, 180 ms out, transform and opacity only, as the
- *   accepted mock plays it. Where the shelf has no tab to fold into (a
- *   finished project, a page outside the cover) the column stays.
+ *   accepted mock plays it. Where the shelf has no open tab to fold into (a
+ *   finished project, a room such as Biuro) the column stays.
  * - On a phone the page stands alone, under whatever the route puts ahead of
  *   it (`phoneTop`): the index itself on a project's first page, the way back
  *   to it elsewhere (`ShellBackLink`).
@@ -46,7 +46,11 @@ const PHONE_PAGE_CLASS = "min-w-0 px-4.5 pb-10 pt-5 sm:px-6";
 const SLIP_FOOT_REM = 1.75;
 
 interface ShellSheetProps {
-  readonly index: React.ReactNode;
+  /**
+   * The column's content. Null where the sheet has nothing to list (a Biuro
+   * that holds the copy desk alone): the page then takes the sheet's width.
+   */
+  readonly index: React.ReactNode | null;
   readonly children: React.ReactNode;
   /** Ahead of the page on a phone, where the index has no place of its own. */
   readonly phoneTop?: React.ReactNode;
@@ -56,13 +60,18 @@ export const ShellSheet = ({ index, children, phoneTop }: ShellSheetProps): Reac
   const isColumn = useIsShellIndexColumn();
   const isDesk = useIsShellDesk();
   const fold = useShellIndexFold();
-  const folds = isDesk && !isColumn && fold !== null && fold.canFold;
+  const hasIndex = index !== null;
+  const folds = hasIndex && isDesk && !isColumn && fold !== null && fold.canFold;
   const register = fold?.register;
 
   useEffect(() => {
     if (!folds || !register) return undefined;
     return register();
   }, [folds, register]);
+
+  if (isDesk && !hasIndex) {
+    return <div className={DESK_PAGE_CLASS}>{children}</div>;
+  }
 
   if (isColumn || (isDesk && !folds)) {
     return (

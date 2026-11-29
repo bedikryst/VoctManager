@@ -5,8 +5,8 @@
  *
  * It exists because the two halves of that question sit in different places in
  * the tree: the cell that autosaves is deep inside a page, and the control that
- * says "I have finished" belongs to the desk's rail, where it is on screen
- * whatever page the editor is on. A module-level store lets the rail know work
+ * says "I have finished" belongs to the workspace (`CopyDeskWorkspace`), at the
+ * head of whatever page the editor is on. A module-level store lets it know work
  * has happened without either side importing the other, the same reason
  * `useFeedbackStore` is one.
  *
