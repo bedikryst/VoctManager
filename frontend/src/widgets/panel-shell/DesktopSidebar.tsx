@@ -1,23 +1,25 @@
 /**
  * @file DesktopSidebar.tsx
  * @description The rail: the desk's left margin on a fine pointer, at any width.
- * It draws no fill, edge or rule of its own; the desk shows through it, and the
- * current place is a slip of the sheet's paper running off the window's edge
- * (`.ai/04_design_system.md` § The desk, "Rail and dock").
+ * It draws no fill, edge or rule of its own; the desk shows through it.
  *
- * From 1280 px it is about 14 rem (`--spacing-sidebar`, 220 px) with every label
- * shown; below that a 92 px column of icons, each named by a tooltip on hover and
- * focus. Nothing expands over the page and nothing is pinned: a label behind a
- * hover hides the place from anyone who has not learned its icon yet.
+ * From 1280 px it is 220 px (`--spacing-sidebar`) and it is set as words, in
+ * three voices. The signature at the head is the family's mark as the V of
+ * "VoctManager", axis and note included, the way the ensemble signs. The places
+ * are the panel's serif, the voice of the page titles they lead to, with no
+ * glyphs: a word is the place's name, and an icon beside it only repeated it.
+ * The tools (the search above the places; the notifications, the notes and the
+ * feedback below them) and the person are the small sans, so a place and a tool
+ * never read as the same kind of thing. The current place is its word in ink,
+ * underlined in gold like the current tab on the page it opened.
  *
- * Top to bottom: the product's signature, the search (the command palette, a
- * row like the places, so it never reads as a second field beside the page's
- * own search), the places in groups parted by space, then the foot: the bell,
- * the notes and the feedback button, and last the person (a menu holding
- * settings and log-out). Every glyph stands on one axis and every label on one
- * column. When the window is too short for every place, the list scrolls and
- * each edge that hides a place fades and carries a chevron, as `SectionIndex`
- * does sideways.
+ * Below 1280 px it is a 92 px column of glyphs, each named by a tooltip on hover
+ * and focus, the current one in ink over the same gold stroke. Nothing expands
+ * over the page and nothing is pinned: a label behind a hover hides the place
+ * from anyone who has not learned its icon yet.
+ *
+ * When the window is too short for every place, the list scrolls and each edge
+ * that hides a place fades and carries a chevron, as `SectionIndex` does sideways.
  * @module widgets/panel-shell/DesktopSidebar
  */
 
@@ -35,7 +37,7 @@ import {
 
 import { useNavigationAura } from "./hooks/useNavigationAura";
 import { useCommandPalette } from "./command/CommandPaletteProvider";
-import { VoctMark } from "./VoctMark";
+import { VOCT_STEM_DESCENT_RATIO, VOCT_STEM_HEIGHT_RATIO, VoctMark } from "./VoctMark";
 import { useFeedbackStore } from "@/app/store/useFeedbackStore";
 import { NotificationCenter } from "@/features/notifications/components/NotificationCenter";
 import { UnreadMessagesBadge } from "@/features/messages/components/UnreadMessagesBadge";
@@ -59,7 +61,7 @@ interface DesktopSidebarProps {
   logout: () => void;
 }
 
-/** Tailwind's `xl`, the width from which the rail shows its labels. */
+/** Tailwind's `xl`, the width from which the rail shows its words. */
 const LABELS_QUERY = "(min-width: 80rem)";
 
 // A bare letter, so no platform split: the notes hotkey takes no modifier.
@@ -72,24 +74,22 @@ const SHORTCUT_LABEL =
     : "Ctrl K";
 
 /**
- * The family's V as the first letter of "VoctManager", sized as Cormorant's own
- * V (measured from the panel's woff2): the cap height, 0.625 em, plus the vertex's 0.003 em
- * overshoot, and the drawing's 1000 × 924.6 box makes that 0.679 em wide. With
- * the rest of the word beside it, its right edge is pulled in so that the "o"
- * lands where Cormorant's V–o kern (−72) would put it.
+ * The V's height: Cormorant's cap height, 0.625 em, plus the vertex's 0.003 em
+ * overshoot (measured from the panel's woff2). The drawing's 1000 × 924.6 letter
+ * box makes that 0.679 em wide.
  */
-const INITIAL_STYLE: React.CSSProperties = {
+const MARK_CAP_EM = 0.628;
+
+/**
+ * The whole mark as the first letter of "VoctManager": the V at cap height on
+ * the baseline, the axis and the note hanging below it. Its right edge is pulled
+ * in so that the "o" lands where Cormorant's V–o kern (−72) would put it.
+ */
+const STEM_INITIAL_STYLE: React.CSSProperties = {
   width: "0.679em",
-  height: "0.628em",
-  verticalAlign: "-0.003em",
+  height: `${MARK_CAP_EM * VOCT_STEM_HEIGHT_RATIO}em`,
+  verticalAlign: `-${MARK_CAP_EM * VOCT_STEM_DESCENT_RATIO + 0.003}em`,
   marginRight: "-0.086em",
-};
-/** Standing alone in the icon column, the V a size up (about 19 px): at cap
- * height its thin arm is a quarter pixel beside the icons' 1.6 px strokes. */
-const LONE_INITIAL_STYLE: React.CSSProperties = {
-  width: "0.883em",
-  height: "0.816em",
-  verticalAlign: "-0.004em",
 };
 
 /** Slack for subpixel scroll positions. */
@@ -153,16 +153,37 @@ const EdgeChevron = ({
 );
 
 /**
- * One row of the rail, a place or the search above them: the glyph on the
- * icon axis (37 px from the window's edge with labels, the 92 px column's
- * centre without) and the label on the label column, 58 px in. 34 px apart,
- * 36 px on a tall window.
+ * The gold stroke under the current place: 2 px, as under the page's current
+ * tab (`UnderlineTab`). Under a word it spans the word; under a glyph, 16 px.
  */
-const ROW_CLASS =
-  "relative flex h-8.5 w-full items-center gap-3 pl-9.25 text-left text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring-inset tall-window:h-9 xl:pl-7";
+const CURRENT_STROKE_CLASS =
+  "after:pointer-events-none after:absolute after:h-0.5 after:bg-ethereal-gold";
 
-/** Group gap: wide enough with labels to read as a break, not as uneven spacing. */
-const GROUP_GAP_CLASS = "mt-3 xl:mt-5 tall-window:xl:mt-6";
+/**
+ * One place: 36 px tall on a tall window, 32 px otherwise. With words the word
+ * starts on the rail's one column, 28 px in, under the mark's V; without, the
+ * glyph is centred in the 92 px column.
+ *
+ * The pitches, gaps and the foot are sized so that the longest list (a manager
+ * who edits the site's copy: thirteen places) stands whole in a 762 px window,
+ * and in 856 px with the tall window's rhythm, which starts at 864.
+ */
+const PLACE_ROW_CLASS =
+  "relative flex h-8 w-full items-center text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring-inset tall-window:h-9";
+
+/** A tool as words: the small sans, on the places' column. */
+const TOOL_ROW_CLASS =
+  "relative flex h-7 w-full items-center pl-7 pr-7 text-left font-sans text-[13px] leading-none text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring-inset";
+
+/** A tool as a glyph in the 92 px column, at the places' pitch. */
+const TOOL_GLYPH_SLOT_CLASS = "h-8 w-10 shrink-0 tall-window:h-9";
+const TOOL_GLYPH_CLASS = cn(
+  TOOL_GLYPH_SLOT_CLASS,
+  "relative flex items-center justify-center rounded-control text-ethereal-graphite outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-ring",
+);
+
+/** Group gap: wide enough to read as a break, not as uneven spacing. */
+const GROUP_GAP_CLASS = "mt-3 xl:mt-4 tall-window:xl:mt-5";
 
 interface RailLinkProps extends Omit<NavLinkProps, "className"> {
   /** What a wrapping trigger (the tooltip's `Slot`) adds, as a plain string. */
@@ -182,27 +203,12 @@ const RailLink = forwardRef<HTMLAnchorElement, RailLinkProps>(
       ref={ref}
       {...props}
       className={({ isActive }) =>
-        cn(
-          ROW_CLASS,
-          isActive && "w-auto mr-4.5 bg-ethereal-alabaster text-ethereal-ink shadow-folio",
-          className,
-        )
+        cn(PLACE_ROW_CLASS, isActive && "text-ethereal-ink", className)
       }
     />
   ),
 );
 RailLink.displayName = "RailLink";
-
-/**
- * The foot's tools: a glyph in graphite, ink under the pointer. 40 px squares
- * in a row with labels; in the icon column they keep the places' 34 px pitch,
- * so the foot does not push the last places under the list's edge.
- */
-const TOOL_SLOT_CLASS = "h-8.5 w-10 shrink-0 tall-window:max-xl:h-9 xl:h-10";
-const TOOL_CLASS = cn(
-  TOOL_SLOT_CLASS,
-  "relative flex items-center justify-center rounded-control text-ethereal-graphite outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-ring",
-);
 
 export const DesktopSidebar = ({
   user,
@@ -216,7 +222,7 @@ export const DesktopSidebar = ({
   // `fine-pointer`, so there is no on-screen keyboard to summon.
   const { openToCompose: openNotes } = useNotesPanel();
   const { data: notes } = useNotes();
-  const hasOpenNotes = (notes ?? []).some((note) => !note.is_done);
+  const openNotesCount = (notes ?? []).filter((note) => !note.is_done).length;
   const openFeedback = useFeedbackStore((state) => state.openFeedback);
 
   const listRef = useRef<HTMLUListElement>(null);
@@ -232,20 +238,24 @@ export const DesktopSidebar = ({
   const searchLabel = t("dashboard.layout.command.open", "Szukaj");
   const notesLabel = t("dashboard.layout.actions.notes", "Notatki");
   const feedbackLabel = t("feedback.dock.aria", "Zgłoś problem lub pomysł");
+  const accountLabel = t("dashboard.layout.actions.account", {
+    name: userFullName,
+    defaultValue: "Konto: {{name}}",
+  });
 
   return (
     <TooltipProvider delayDuration={10} disableHoverableContent>
-      <aside className="fixed inset-y-0 left-0 z-nav-dock hidden w-sidebar flex-col pt-5.5 pb-4.5 fine-pointer:flex">
-        {/* The signature: the product the member installed, as the sign-in
-            sets it (upright "Voct", italic "Manager"), in ink, its V the
-            family's drawn V standing on the icon column; without labels the V
-            alone, centred. On a tall
-            window its baseline is the page title's (`PageHeader`, 77 px from
-            the window's top: 22 + 37 + 18.8). */}
+      <aside className="fixed inset-y-0 left-0 z-nav-dock hidden w-sidebar flex-col pt-5.5 pb-4 fine-pointer:flex">
+        {/* The signature, in ink: upright "Voct", italic "Manager", as the
+            sign-in sets it, its V the family's whole mark. Without words the
+            mark alone, centred. On a tall window its baseline is the page
+            title's (`PageHeader`, 77 px from the window's top): 22 px of the
+            rail's padding, 26 px here, and the mark's 29 px from its axis's top
+            to the baseline. */}
         <div
           role="img"
           aria-label="VoctManager"
-          className="mt-1 flex shrink-0 justify-center whitespace-nowrap leading-none text-ethereal-ink tall-window:mt-9.25 xl:justify-start xl:pl-7"
+          className="flex shrink-0 justify-center whitespace-nowrap leading-none text-ethereal-ink tall-window:mt-6.5 xl:justify-start xl:pl-7"
         >
           <Heading
             as="span"
@@ -253,12 +263,9 @@ export const DesktopSidebar = ({
             color="default"
             // 360, not the headings' weight: the drawn V's strokes are lighter
             // than Cormorant's own, and the word has to match its first letter.
-            className="text-[23px] font-[360] leading-none"
+            className="text-[27px] font-[360] leading-none tracking-normal"
           >
-            <VoctMark
-              className="inline-block"
-              style={showsLabels ? INITIAL_STYLE : LONE_INITIAL_STYLE}
-            />
+            <VoctMark stem className="inline-block" style={STEM_INITIAL_STYLE} />
             {showsLabels && (
               <>
                 oct<span className="italic">Manager</span>
@@ -267,21 +274,14 @@ export const DesktopSidebar = ({
           </Heading>
         </div>
 
-        <Tooltip content={`${searchLabel} · ${SHORTCUT_LABEL}`} disabled={showsLabels}>
+        {showsLabels ? (
           <button
             type="button"
             onClick={openCommandPalette}
-            aria-label={searchLabel}
             aria-keyshortcuts="Control+K Meta+K"
-            className={cn(ROW_CLASS, "mt-5 shrink-0")}
+            className={cn(TOOL_ROW_CLASS, "mt-5 shrink-0")}
           >
-            <Search size={18} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
-            <Label
-              size="base"
-              weight="normal"
-              color="inherit"
-              className="sr-only text-[14.5px] xl:not-sr-only"
-            >
+            <Label size={null} weight={null} color="inherit" className="leading-none">
               {searchLabel}
             </Label>
             <Label
@@ -289,12 +289,24 @@ export const DesktopSidebar = ({
               size="caption"
               weight="normal"
               color="muted"
-              className="ml-auto mr-7 hidden font-sans xl:inline"
+              className="ml-auto font-sans leading-none"
             >
               {SHORTCUT_LABEL}
             </Label>
           </button>
-        </Tooltip>
+        ) : (
+          <Tooltip content={`${searchLabel} · ${SHORTCUT_LABEL}`}>
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              aria-label={searchLabel}
+              aria-keyshortcuts="Control+K Meta+K"
+              className={cn(PLACE_ROW_CLASS, "mt-5 shrink-0 justify-center")}
+            >
+              <Search size={18} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+          </Tooltip>
+        )}
 
         <nav
           aria-label={t("dashboard.layout.nav.main_menu")}
@@ -321,34 +333,54 @@ export const DesktopSidebar = ({
                     // Groups are parted by space alone, with no labels.
                     className={groupIndex > 0 && linkIndex === 0 ? GROUP_GAP_CLASS : undefined}
                   >
-                    <Tooltip content={label} disabled={showsLabels}>
-                      <RailLink to={link.to} end={link.to === "/panel"}>
+                    {showsLabels ? (
+                      <RailLink to={link.to} end={link.to === "/panel"} className="pl-7 pr-7">
                         {({ isActive }) => (
                           <>
-                            <span className="relative flex shrink-0">
-                              <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
-                              {isMessages && <UnreadMessagesBadge className="xl:hidden" />}
-                            </span>
-                            <Label
-                              size="base"
-                              weight={isActive ? "medium" : "normal"}
+                            <Heading
+                              as="span"
+                              size={null}
                               color="inherit"
-                              className="sr-only text-[14.5px] xl:not-sr-only xl:truncate"
+                              weight={isActive ? "semibold" : "medium"}
+                              className={cn(
+                                "relative truncate pb-2 text-[20px] leading-none tracking-normal",
+                                // `truncate` clips overflow, so the stroke
+                                // stays inside the word's box: on its last
+                                // pixels, below the descenders.
+                                isActive && cn(CURRENT_STROKE_CLASS, "after:inset-x-0 after:bottom-0"),
+                              )}
                             >
                               {label}
-                            </Label>
-                            {isMessages && (
-                              <UnreadMessagesBadge
-                                placement="inline"
-                                // 192 px from the window's edge on every row: the
-                                // current row's slip already stops 18 px short.
-                                className={cn("ml-auto hidden xl:flex", isActive ? "mr-2.5" : "mr-7")}
-                              />
-                            )}
+                            </Heading>
+                            {isMessages && <UnreadMessagesBadge placement="inline" className="ml-auto" />}
                           </>
                         )}
                       </RailLink>
-                    </Tooltip>
+                    ) : (
+                      <Tooltip content={label}>
+                        <RailLink
+                          to={link.to}
+                          end={link.to === "/panel"}
+                          aria-label={label}
+                          className="justify-center"
+                        >
+                          {({ isActive }) => (
+                            <span
+                              className={cn(
+                                "relative flex h-full items-center",
+                                isActive &&
+                                  cn(CURRENT_STROKE_CLASS, "after:bottom-1 after:left-px after:right-px"),
+                              )}
+                            >
+                              <span className="relative flex">
+                                <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
+                                {isMessages && <UnreadMessagesBadge />}
+                              </span>
+                            </span>
+                          )}
+                        </RailLink>
+                      </Tooltip>
+                    )}
                   </li>
                 );
               }),
@@ -356,11 +388,72 @@ export const DesktopSidebar = ({
           </ul>
         </nav>
 
-        <div className="flex shrink-0 flex-col items-center pt-2 xl:items-stretch">
-          {/* The first tool's glyph on the icon axis: 17 px in, plus half of 40. */}
-          <div className="flex flex-col items-center xl:flex-row xl:gap-1 xl:pl-4.25">
+        {showsLabels ? (
+          <div className="flex shrink-0 flex-col pt-3">
+            <NotificationCenter variant="row" className={TOOL_ROW_CLASS} />
+            <button
+              type="button"
+              onClick={() => openNotes()}
+              aria-keyshortcuts="N"
+              className={TOOL_ROW_CLASS}
+            >
+              <Label size={null} weight={null} color="inherit" className="leading-none">
+                {notesLabel}
+              </Label>
+              {openNotesCount > 0 && (
+                <Label
+                  size={null}
+                  weight="normal"
+                  color="inherit"
+                  className="ml-auto leading-none tabular-nums"
+                >
+                  {openNotesCount}
+                </Label>
+              )}
+            </button>
+            <button type="button" onClick={() => openFeedback()} className={TOOL_ROW_CLASS}>
+              <Label size={null} weight={null} color="inherit" className="truncate leading-none">
+                {feedbackLabel}
+              </Label>
+            </button>
+
+            {/* The person, last: the avatar's left edge on the rail's column
+                (16 + 12 = 28), the menu's hover tone inset from both sides. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={accountLabel}
+                  className="mx-4 mt-2 flex min-w-0 items-center gap-2.5 rounded-control py-1.5 pl-3 pr-2 text-left outline-none transition-colors hover:bg-ethereal-ink/5 focus-ring"
+                >
+                  <Avatar size="xs" src={avatarUrl} name={userFullName} />
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <Label size={null} weight="medium" color="default" className="truncate text-[13px] leading-tight">
+                      {userFullName}
+                    </Label>
+                    <Label size="sm" weight="normal" color="muted" className="truncate leading-tight">
+                      {roleLabel}
+                    </Label>
+                  </span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start">
+                <DropdownMenuItem
+                  icon={<Settings size={16} strokeWidth={1.75} />}
+                  onSelect={() => navigate("/panel/settings")}
+                >
+                  {t("dashboard.layout.actions.settings")}
+                </DropdownMenuItem>
+                <DropdownMenuItem icon={<LogOut size={16} strokeWidth={1.75} />} onSelect={logout}>
+                  {t("dashboard.layout.actions.logout")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        ) : (
+          <div className="flex shrink-0 flex-col items-center pt-2">
             <Tooltip content={t("notifications.title")}>
-              <div className={TOOL_SLOT_CLASS}>
+              <div className={TOOL_GLYPH_SLOT_CLASS}>
                 <NotificationCenter />
               </div>
             </Tooltip>
@@ -371,10 +464,10 @@ export const DesktopSidebar = ({
                 onClick={() => openNotes()}
                 aria-label={notesLabel}
                 aria-keyshortcuts="N"
-                className={TOOL_CLASS}
+                className={TOOL_GLYPH_CLASS}
               >
                 <NotebookPen size={18} strokeWidth={1.6} aria-hidden="true" />
-                {hasOpenNotes && (
+                {openNotesCount > 0 && (
                   <span
                     aria-hidden="true"
                     className="absolute right-2 top-2 size-2 rounded-full bg-ethereal-ink ring-2 ring-score-desk"
@@ -388,56 +481,38 @@ export const DesktopSidebar = ({
                 type="button"
                 onClick={() => openFeedback()}
                 aria-label={feedbackLabel}
-                className={TOOL_CLASS}
+                className={TOOL_GLYPH_CLASS}
               >
                 <MessageCircleHeart size={18} strokeWidth={1.6} aria-hidden="true" />
               </button>
             </Tooltip>
-          </div>
 
-          {/* The person, last. With labels the avatar's centre is on the icon
-              axis (12 + 11 + 14 = 37) and the name on the label column
-              (51 + 7 = 58); the menu's hover tone ends where the slip does. */}
-          <DropdownMenu>
-            <Tooltip content={userFullName} disabled={showsLabels}>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={t("dashboard.layout.actions.account", {
-                    name: userFullName,
-                    defaultValue: "Konto: {{name}}",
-                  })}
-                  className="mt-2 flex min-w-0 items-center gap-1.75 rounded-control p-1 text-left outline-none transition-colors hover:bg-ethereal-ink/5 focus-ring xl:ml-3 xl:mr-4.5 xl:py-1.5 xl:pl-2.75"
+            <DropdownMenu>
+              <Tooltip content={userFullName}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={accountLabel}
+                    className="mt-2 flex rounded-control p-1 outline-none transition-colors hover:bg-ethereal-ink/5 focus-ring"
+                  >
+                    <Avatar size="xs" src={avatarUrl} name={userFullName} />
+                  </button>
+                </DropdownMenuTrigger>
+              </Tooltip>
+              <DropdownMenuContent side="top" align="start">
+                <DropdownMenuItem
+                  icon={<Settings size={16} strokeWidth={1.75} />}
+                  onSelect={() => navigate("/panel/settings")}
                 >
-                  <Avatar size="xs" src={avatarUrl} name={userFullName} />
-                  <span className="hidden min-w-0 flex-col xl:flex">
-                    <Label
-                      size="base"
-                      weight="medium"
-                      className="truncate text-[14.5px] text-ethereal-ink"
-                    >
-                      {userFullName}
-                    </Label>
-                    <Label size="sm" color="muted" className="truncate">
-                      {roleLabel}
-                    </Label>
-                  </span>
-                </button>
-              </DropdownMenuTrigger>
-            </Tooltip>
-            <DropdownMenuContent side="top" align="start">
-              <DropdownMenuItem
-                icon={<Settings size={16} strokeWidth={1.75} />}
-                onSelect={() => navigate("/panel/settings")}
-              >
-                {t("dashboard.layout.actions.settings")}
-              </DropdownMenuItem>
-              <DropdownMenuItem icon={<LogOut size={16} strokeWidth={1.75} />} onSelect={logout}>
-                {t("dashboard.layout.actions.logout")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+                  {t("dashboard.layout.actions.settings")}
+                </DropdownMenuItem>
+                <DropdownMenuItem icon={<LogOut size={16} strokeWidth={1.75} />} onSelect={logout}>
+                  {t("dashboard.layout.actions.logout")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
       </aside>
     </TooltipProvider>
   );

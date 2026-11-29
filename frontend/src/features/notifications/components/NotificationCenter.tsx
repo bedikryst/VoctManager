@@ -60,9 +60,12 @@ interface NotificationCenterProps {
    * `"icon"` (default) = a square bell button that fills its container (the
    * rail's foot). `"tab"` = a labelled, full-height bottom-tab-bar cell with the bell
    * + count rendered inline — so notifications live on the always-visible bar.
+   * `"row"` = the word and, when anything is new, its count as a bare figure at
+   * the row's end: the rail's foot from 1280 px, where its tools are words.
+   * The caller's `className` sets the row's box and type.
    */
-  variant?: "icon" | "tab";
-  /** Tab label (only used by `variant="tab"`). */
+  variant?: "icon" | "tab" | "row";
+  /** The label of `variant="tab"` and `variant="row"`. */
   label?: string;
 }
 
@@ -361,7 +364,28 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
 
   return (
     <>
-      {variant === "tab" ? (
+      {variant === "row" ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-haspopup="dialog"
+          className={cn("flex items-center outline-none", className)}
+        >
+          <Label size={null} weight={null} color="inherit" className="truncate leading-none">
+            {label ?? t("notifications.title")}
+          </Label>
+          {newCount > 0 && (
+            <Label
+              size={null}
+              weight="medium"
+              color="default"
+              className="ml-auto pl-3 leading-none tabular-nums"
+            >
+              {newCount > 99 ? "99+" : newCount}
+            </Label>
+          )}
+        </button>
+      ) : variant === "tab" ? (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
