@@ -6,6 +6,8 @@
  * @module features/finance/lib/links
  */
 
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
+
 import type { PayableKind } from "../types/finance.dto";
 
 export interface CostItemRef {
@@ -15,4 +17,4 @@ export interface CostItemRef {
 }
 
 export const costItemHref = ({ project_id, kind, cost_item_id }: CostItemRef): string =>
-  `/panel/projects/${project_id}/budget/${kind === "EXPENSE" ? "costs" : "people"}?focus=${cost_item_id}`;
+  `${projectHubPath(project_id, kind === "EXPENSE" ? "budget-costs" : "budget-people")}?focus=${cost_item_id}`;

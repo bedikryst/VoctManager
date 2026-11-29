@@ -1,3 +1,16 @@
+/**
+ * @file TimelineRehearsalCard.tsx
+ * @description One rehearsal in a singer's calendar feed. Folded, it reads the
+ * evening at a glance: the time, the place, whether it is optional or only for
+ * some sections, who leads it, and the singer's own attendance. Unfolded, it
+ * shows the start of the plan (the rest on the evening's own page), the focus,
+ * the absences already reported, the way to the music, and the singer's act:
+ * confirm presence or report a lateness or an absence, for this evening or a
+ * run of days (`absenceRange`). A singer who leads the evening is offered its
+ * plan and register.
+ * @module features/schedule/components/TimelineRehearsalCard
+ */
+
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -636,5 +649,3 @@ export const TimelineRehearsalCard = ({
     </motion.div>
   );
 };
-
-export default TimelineRehearsalCard;

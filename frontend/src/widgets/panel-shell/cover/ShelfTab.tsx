@@ -44,7 +44,7 @@ const PAPER_STATE: Readonly<Record<"open" | ShelfPaperRest, string>> = {
 
 const LABEL_FADE = "transition-opacity duration-200 ease-std";
 
-const TAB_CLASS = "shelf-tab-clip relative grid h-14.5 shrink-0 rounded-t-[14px] outline-none focus-ring-inverse";
+const TAB_CLASS = "shelf-tab-clip relative grid h-14.5 shrink-0 rounded-t-tab outline-none focus-ring-inverse";
 
 /** The open tab holding its sheet's index, folded below the column's width. */
 export interface ShelfTabFold {
@@ -89,13 +89,13 @@ const TabLabel = ({
       className,
     )}
   >
-    <span className={cn("flex min-w-0 items-center", onPaper ? "text-ethereal-ink" : "text-cover-ink")}>
+    <span className={cn("flex min-w-0 items-center", onPaper ? "text-ethereal-ink" : "text-folder-ink")}>
       <Heading
         as="span"
         size={null}
         weight="medium"
         color="inherit"
-        className="max-w-72 truncate text-[21px] leading-[1.1] tracking-normal"
+        className="max-w-72 truncate text-tab leading-[1.1] tracking-normal"
       >
         {title}
       </Heading>
@@ -117,7 +117,7 @@ const TabLabel = ({
       color="inherit"
       className={cn(
         "flex items-center text-xs leading-[1.35]",
-        onPaper ? "text-ethereal-graphite" : "text-cover-quiet",
+        onPaper ? "text-ethereal-graphite" : "text-folder-quiet",
       )}
     >
       {flagLabel && (

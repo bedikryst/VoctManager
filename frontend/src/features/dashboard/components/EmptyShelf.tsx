@@ -24,6 +24,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 
+import { NEW_PROJECT_PATH } from "@/features/projects/lib/projectListScope";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { useIsShellIndexColumn } from "@/shared/lib/dom/useMediaQuery";
 import { Button } from "@/shared/ui/primitives/Button";
@@ -57,25 +58,25 @@ const Folder = ({ project }: { readonly project: ClosedProject }): React.JSX.Ele
         size={null}
         weight="medium"
         color="inherit"
-        className="inline-block rounded-t-[10px] bg-cover px-4 pb-1.75 pt-2.25 text-[11px] uppercase leading-none tracking-[0.05em] text-cover-quiet"
+        className="inline-block rounded-t-[10px] bg-folder px-4 pb-1.75 pt-2.25 text-[11px] uppercase leading-none tracking-[0.05em] text-folder-quiet"
       >
         {t("dashboard.empty.last_closed", "Ostatnio zakończony")}
       </Text>
-      <span className="block rounded-[0_14px_14px_14px] bg-cover px-6 pb-5 pt-5.5 text-cover-ink shadow-folio">
+      <span className="block rounded-tab rounded-tl-none bg-folder px-6 pb-5 pt-5.5 text-folder-ink shadow-folio">
         <Heading as="span" size={null} weight="medium" color="inherit" className="mb-2.5 block text-[29px] leading-[1.08] tracking-normal text-balance lining-nums">
           {project.title}
         </Heading>
-        <Text as="span" size={null} color="inherit" className="block text-[13.5px] leading-[1.45] text-cover-quiet">
+        <Text as="span" size={null} color="inherit" className="block text-[13.5px] leading-[1.45] text-folder-quiet">
           {project.when}
         </Text>
         {project.place && (
-          <Text as="span" size={null} color="inherit" className="block text-[13.5px] leading-[1.45] text-cover-quiet">
+          <Text as="span" size={null} color="inherit" className="block text-[13.5px] leading-[1.45] text-folder-quiet">
             {project.place}
           </Text>
         )}
-        <span className="mt-3.5 block border-t border-cover-rule pt-3">
+        <span className="mt-3.5 block border-t border-folder-rule pt-3">
           {project.to ? (
-            <Text as="span" size={null} weight="medium" color="inherit" className="text-[13px] leading-none">
+            <Text as="span" size={null} weight="medium" color="inherit" className="text-meta leading-none">
               {t("dashboard.empty.open_archive", "Otwórz w archiwum")}
             </Text>
           ) : (
@@ -89,7 +90,7 @@ const Folder = ({ project }: { readonly project: ClosedProject }): React.JSX.Ele
   );
 
   return project.to ? (
-    <Link to={project.to} className="block max-w-105 rounded-[14px] outline-none focus-ring">
+    <Link to={project.to} className="block max-w-105 rounded-tab outline-none focus-ring">
       {body}
     </Link>
   ) : (
@@ -104,20 +105,20 @@ export const EmptyShelf = ({ role, lastClosed, nextDate = null }: EmptyShelfProp
 
   const words = (
     <>
-      <Text as="p" size={null} weight="medium" color="muted" className="mb-4.5 text-[13px] leading-none">
+      <Text as="p" size={null} weight="medium" color="muted" className="mb-4.5 text-meta leading-none">
         {today}
       </Text>
       <Heading
         as="h1"
         size={null}
         weight="medium"
-        className="mb-6.5 max-w-[12.5em] text-[34px] leading-[1.04] tracking-normal text-balance lg:text-[56px] cover-wide:text-[64px]"
+        className="mb-6.5 max-w-[12.5em] text-display-sm leading-[1.04] tracking-normal text-balance lg:text-display-lg cover-wide:text-display-xl"
       >
         {t("dashboard.empty.title", "Żaden projekt nie jest teraz w przygotowaniu.")}
       </Heading>
       {role === "manager" ? (
         <Button variant="primary" casing="sentence" asChild>
-          <Link to="/panel/projects/new" className="inline-flex items-center gap-2.5">
+          <Link to={NEW_PROJECT_PATH} className="inline-flex items-center gap-2.5">
             <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
             {t("dashboard.shell.shelf.new", "Nowy projekt")}
           </Link>

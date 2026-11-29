@@ -36,7 +36,7 @@ const SHORTCUT_LABEL =
   typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
 
 const GLYPH_CLASS =
-  "relative grid size-9 shrink-0 place-items-center rounded-full text-cover-quiet outline-none transition-colors hover:text-cover-ink focus-ring-inverse";
+  "relative grid size-9 shrink-0 place-items-center rounded-full text-folder-quiet outline-none transition-colors hover:text-folder-ink focus-ring-inverse";
 
 interface CoverToolsProps {
   readonly form: "desk" | "phone";
@@ -88,7 +88,7 @@ export const CoverTools = forwardRef<HTMLDivElement, CoverToolsProps>(
               type="button"
               onClick={openCommandPalette}
               aria-keyshortcuts="Control+K Meta+K"
-              className="mr-1.5 hidden items-center gap-2.5 rounded-full bg-cover-ink/9 py-2.25 pl-3.5 pr-3 text-cover-quiet outline-none transition-colors hover:text-cover-ink focus-ring-inverse cover-wide:inline-flex"
+              className="mr-1.5 hidden items-center gap-2.5 rounded-full bg-folder-ink/9 py-2.25 pl-3.5 pr-3 text-folder-quiet outline-none transition-colors hover:text-folder-ink focus-ring-inverse cover-wide:inline-flex"
             >
               <Search size={18} strokeWidth={1.5} aria-hidden="true" />
               <Text as="span" size="base" color="inherit" className="leading-none">
@@ -99,7 +99,7 @@ export const CoverTools = forwardRef<HTMLDivElement, CoverToolsProps>(
                 size={null}
                 weight="medium"
                 color="inherit"
-                className="rounded-[5px] border border-cover-rule px-1.25 py-0.75 font-sans text-[11px] leading-none"
+                className="rounded-[5px] border border-folder-rule px-1.25 py-0.75 font-sans text-[11px] leading-none"
               >
                 {SHORTCUT_LABEL}
               </Label>
@@ -110,7 +110,7 @@ export const CoverTools = forwardRef<HTMLDivElement, CoverToolsProps>(
             <Glyph label={`${notesLabel} · N`} onPress={() => openNotes()} className="hidden cover-wide:grid">
               <NotebookPen size={18} strokeWidth={1.5} aria-hidden="true" />
               {openNotesCount > 0 && (
-                <span aria-hidden="true" className="absolute right-2 top-2 size-1.5 rounded-full bg-cover-ink" />
+                <span aria-hidden="true" className="absolute right-2 top-2 size-1.5 rounded-full bg-folder-ink" />
               )}
             </Glyph>
             <Glyph label={feedbackLabel} onPress={() => openFeedback()} className="hidden cover-wide:grid">
@@ -136,7 +136,7 @@ export const CoverTools = forwardRef<HTMLDivElement, CoverToolsProps>(
                 size="xs"
                 src={avatarUrl}
                 name={userFullName}
-                className="size-8.5 border-0 bg-cover-ink/15 text-cover-ink"
+                className="size-8.5 border-0 bg-folder-ink/15 text-folder-ink"
               />
             </button>
           </DropdownMenuTrigger>

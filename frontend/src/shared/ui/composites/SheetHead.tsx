@@ -22,7 +22,7 @@ interface SheetHeadProps {
 export const SheetHead = ({ title, over }: SheetHeadProps): React.JSX.Element => (
   <header className="mb-5.5">
     {over && (
-      <Text as="p" size={null} weight="medium" color="muted" className="mb-3.5 text-[13px] leading-none">
+      <Text as="p" size={null} weight="medium" color="muted" className="mb-3.5 text-meta leading-none">
         {over}
       </Text>
     )}
@@ -30,7 +30,7 @@ export const SheetHead = ({ title, over }: SheetHeadProps): React.JSX.Element =>
       as="h1"
       size={null}
       weight="medium"
-      className="text-[34px] leading-[1.02] lining-nums lg:text-[48px] cover-wide:text-[56px]"
+      className="text-display-sm leading-[1.02] lining-nums lg:text-display-md cover-wide:text-display-lg"
     >
       {title}
     </Heading>

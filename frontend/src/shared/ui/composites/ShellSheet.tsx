@@ -193,7 +193,7 @@ const IndexSlip = ({
             top: position.top,
             maxHeight: `calc(100dvh - ${position.top}px - ${SLIP_FOOT_REM}rem)`,
           }}
-          className="no-scrollbar fixed z-popover w-95 origin-top-left overflow-y-auto overscroll-contain rounded-[0_14px_14px_14px] bg-ethereal-marble px-7 pb-5 pt-7.5 text-ethereal-ink shadow-folio outline-none"
+          className="no-scrollbar fixed z-popover w-95 origin-top-left overflow-y-auto overscroll-contain rounded-tab rounded-tl-none bg-ethereal-marble px-7 pb-5 pt-7.5 text-ethereal-ink shadow-folio outline-none"
         >
           {children}
         </motion.div>

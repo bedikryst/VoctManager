@@ -55,6 +55,7 @@ import { MessageBubble } from "./MessageBubble";
 import { MessageComposer } from "./MessageComposer";
 import { MessageTextSizeControl } from "./MessageTextSizeControl";
 import { DayDivider } from "@/shared/ui/composites/DayDivider";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 
 interface ThreadViewProps {
   threadId: string;
@@ -233,7 +234,7 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
             {projectContext &&
               (isManager ? (
                 <Link
-                  to={`/panel/projects/${projectContext.id}`}
+                  to={projectHubPath(projectContext.id)}
                   title={t("messages.context.view_project", "Otwórz projekt")}
                   className="min-w-0"
                 >

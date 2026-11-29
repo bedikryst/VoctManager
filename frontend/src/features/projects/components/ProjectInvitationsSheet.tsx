@@ -31,6 +31,7 @@ import {
   useProjectInvitations,
   type InvitationRosterRow,
 } from "../hooks/useProjectInvitations";
+import { projectHubPath } from "../lib/projectHubRoutes";
 
 interface ProjectInvitationsSheetProps {
   projectId: string | null;
@@ -214,7 +215,7 @@ export const ProjectInvitationsSheet = ({
       footer={
         projectId ? (
           <Button variant="primary" size="touch" fullWidth asChild>
-            <Link to={`/panel/projects/${projectId}`} onClick={onClose}>
+            <Link to={projectHubPath(projectId)} onClick={onClose}>
               {t("dashboard.admin.roster.open_project", "Otwórz projekt")}
               <ArrowRight size={14} aria-hidden="true" />
             </Link>

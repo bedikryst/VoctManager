@@ -65,6 +65,8 @@ import { useAuth } from "@/app/providers/AuthProvider";
 // The one phrasing of "which part of the evening is mine": the bell reads the
 // window the push and the page read, so one evening cannot be worded three ways.
 import { planWindowLabel } from "@/features/rehearsals/lib/planWindow";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
+import { materialsPiecePath } from "@/features/materials/lib/materialsViews";
 import { isManager } from "@/shared/auth/rbac";
 import { cn } from "@/shared/lib/utils";
 import { onActivate } from "@/shared/lib/dom/a11y";
@@ -1046,7 +1048,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       // extra steps. `?announce=1` is the hub's contract for opening it.
       const projectId = notification.metadata.project_id;
       return navigate(
-        projectId ? `/panel/projects/${projectId}?announce=1` : "/panel/projects",
+        projectId ? `${projectHubPath(projectId)}?announce=1` : "/panel/projects",
       );
     }
     if (notification.notification_type === "SITE_COPY_PROPOSED") {
@@ -1125,7 +1127,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       const { project_id: projectId, pieces = [] } = notification.metadata;
       const only = pieces.length === 1 ? pieces[0] : undefined;
       return navigate(
-        only && projectId ? `/panel/materials/${projectId}/${only.piece_id}` : "/panel/materials",
+        only && projectId ? materialsPiecePath(projectId, only.piece_id) : "/panel/materials",
       );
     }
     if (
@@ -1145,7 +1147,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
           ? notification.metadata
           : undefined);
       const projectId = absence?.project_id;
-      if (projectId) return navigate(`/panel/projects/${projectId}?absences=1`);
+      if (projectId) return navigate(`${projectHubPath(projectId)}?absences=1`);
     }
     if (type === "ATTENDANCE_SUBMITTED" || type === "ABSENCE_REQUESTED") {
       // A singer's report names one evening, so it opens on that evening —

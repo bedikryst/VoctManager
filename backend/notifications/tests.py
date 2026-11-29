@@ -981,7 +981,7 @@ class TransactionalEmailTests(TestCase):
         self.assertIn("DTSTART:20260619T170000Z", str(content))
 
         html = str(msg.alternatives[0][0])
-        self.assertIn("settings?tab=notifications", html)
+        self.assertIn("/panel/settings/notifications", html)
 
     def test_non_calendar_email_has_no_attachment(self) -> None:
         self._dispatch(NotificationType.PIECE_CASTING_ASSIGNED,
@@ -1520,7 +1520,7 @@ class DigestSweepTests(TestCase):
         html = str(msg.alternatives[0][0])
         self.assertIn("Ada", html)
         self.assertIn("Bo", html)
-        self.assertIn("settings?tab=notifications", html)  # footer prefs link
+        self.assertIn("/panel/settings/notifications", html)  # footer prefs link
 
         self.profile.refresh_from_db()
         self.assertIsNotNone(self.profile.last_digest_sent_at)

@@ -11,11 +11,8 @@
  *   - favicon.svg and favicon-48.svg (ringless drawings on a rounded dark tile) → icon-32, icon-48,
  *     the small "any" icons desktop OSes use for shortcuts, taskbar and window icons, and icon-32
  *     doubles as the PNG favicon. Without them those surfaces downsample the ringed 192, where the
- *     ring dissolves into a sub-pixel haze;
- *   - public/logo_gold.png (the web's house-glyph raster, the desktop sidebar's mark on dark) with
- *     its alpha kept and its colour set to the panel ink → public/logo_ink.png, the mark on light,
- *     as the press kit's on-light mark is ink.
- * Outputs are committed to public/icons/ and public/; re-run only when a source changes:
+ *     ring dissolves into a sub-pixel haze.
+ * Outputs are committed to public/icons/; re-run only when a source changes:
  *   node scripts/generate-pwa-icons.mjs
  *
  * The masters are drawn on a 512 canvas with their horizontal edges on one pixel grid each: 192
@@ -46,8 +43,6 @@ const OUT_DIR = resolve(root, "public/icons");
 const CORE = "#241d16";
 const MID = "#0e0b09";
 const EDGE = "#060607";
-// = --color-ethereal-ink of the light theme in src/app/styles/panel.css.
-const INK = "#161412";
 
 /** The master's drawing without its root <svg> element, ready to nest in a composition. */
 async function masterBody(file) {
@@ -109,22 +104,6 @@ async function renderTile({ size, master }) {
   console.log(`  ✓ ${file} (${size}×${size}, ${master})`);
 }
 
-/**
- * Light-theme sidebar mark. It recolours the raster instead of rendering the house SVG: at 48 CSS px
- * the browser's vector rendering thins the hairline arm and axis, where the downsampled raster
- * holds them.
- */
-async function renderInkLogo() {
-  const source = resolve(root, "public/logo_gold.png");
-  const { width, height } = await sharp(source).metadata();
-  const alpha = await sharp(source).ensureAlpha().extractChannel("alpha").png().toBuffer();
-  await sharp({ create: { width, height, channels: 3, background: INK } })
-    .joinChannel(alpha)
-    .png()
-    .toFile(resolve(root, "public/logo_ink.png"));
-  console.log(`  ✓ logo_ink.png (${width}×${height}, logo_gold.png in ink)`);
-}
-
 await mkdir(OUT_DIR, { recursive: true });
 console.log("Masters", BRAND_DIR);
 
@@ -145,6 +124,4 @@ await renderBadge();
 // Transparent notification icon (referenced by sw.ts on Android only).
 await renderBlank();
 
-await renderInkLogo();
-
-console.log("Done → public/icons/, public/logo_ink.png");
+console.log("Done → public/icons/");

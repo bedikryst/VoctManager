@@ -32,7 +32,7 @@ import { Input } from "@/shared/ui/primitives/Input";
 
 import { PROJECT_COLUMNS, ProjectRow } from "./components/ProjectRow";
 import { useProjectDashboard } from "./hooks/useProjectDashboard";
-import { PROJECT_QUICK_FILTERS, PROJECTS_PATH, type ProjectQuickFilter } from "./lib/projectListScope";
+import { NEW_PROJECT_PATH, PROJECT_QUICK_FILTERS, type ProjectQuickFilter } from "./lib/projectListScope";
 
 export const ProjectDashboard = (): React.JSX.Element => {
   const { t } = useTranslation();
@@ -154,7 +154,7 @@ export const ProjectDashboard = (): React.JSX.Element => {
                 variant="primary"
                 icon={<Plus size={16} aria-hidden="true" />}
                 label={t("projects.dashboard.new_project", "Nowy projekt")}
-                onClick={() => navigate(`${PROJECTS_PATH}/new`)}
+                onClick={() => navigate(NEW_PROJECT_PATH)}
               />
             }
           />

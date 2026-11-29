@@ -42,6 +42,7 @@ import {
   formatLocalizedTime,
 } from "@/shared/lib/time/intl";
 import { formatShortWeekday } from "@/shared/lib/time/weekday";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 
 import type { Project, Rehearsal } from "@/shared/types";
 import type { ProjectTabType } from "../types/rehearsals.dto";
@@ -413,7 +414,7 @@ export const RehearsalRail = ({
             actions={
               selectedProjectId ? (
                 <Button variant="outline" size="sm" asChild>
-                  <Link to={`/panel/projects/${selectedProjectId}/rehearsals`}>
+                  <Link to={projectHubPath(selectedProjectId, "rehearsals")}>
                     <CalendarPlus size={14} aria-hidden="true" />
                     {t("rehearsals.rail.schedule_cta", "Zaplanuj próbę")}
                   </Link>

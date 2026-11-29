@@ -1,7 +1,8 @@
 /**
  * @file Tooltip.tsx
- * @description A short name for a control that shows only its glyph (the rail
- * below 1280 px, icon buttons), on hover and keyboard focus. A Radix tooltip,
+ * @description A short name for a control that shows only its glyph (the
+ * cover's tools below 1600 px, the notes rail, icon buttons), on hover and
+ * keyboard focus. A Radix tooltip,
  * so it never opens on touch; a term that must reveal on touch is a
  * `GlossaryTerm`.
  * @module shared/ui/primitives/Tooltip

@@ -18,6 +18,7 @@ import { Wallet } from "lucide-react";
 
 import { useAuth } from "@/app/providers/AuthProvider";
 import type { ProjectHubContext } from "@/features/projects/ProjectHubLayout";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { TabLoadingCard } from "@/features/projects/editors/tabs/components/TabLoadingCard";
 import { canApproveFinance } from "@/shared/auth/rbac";
 import { Badge } from "@/shared/ui/primitives/Badge";
@@ -166,7 +167,7 @@ function BudgetOverview({ projectId }: BudgetOverviewProps): React.JSX.Element {
           figures={figures}
           action={status ? <Badge variant="neutral">{status}</Badge> : undefined}
         />
-        <WarningsCard budget={budget} budgetHref={`/panel/projects/${projectId}/budget`} />
+        <WarningsCard budget={budget} budgetHref={projectHubPath(projectId, "budget")} />
         <HistoryCard projectId={projectId} />
       </div>
       <div className="flex flex-col gap-5">

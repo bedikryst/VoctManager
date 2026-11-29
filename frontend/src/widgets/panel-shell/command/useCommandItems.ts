@@ -43,6 +43,7 @@ import { archiveKeys } from "@/features/archive/api/archive.queries";
 import { MaterialsService } from "@/features/materials/api/materials.service";
 import { materialsKeys } from "@/features/materials/api/materials.queries";
 import type { MaterialsDashboardItem } from "@/features/materials/types/materials.dto";
+import { materialsPiecePath } from "@/features/materials/lib/materialsViews";
 
 import { useTheme } from "@/shared/theme/useTheme";
 import type { ThemePreference } from "@/shared/theme/themeController";
@@ -357,7 +358,7 @@ export const useCommandItems = (
             const projectId = String(group.project.id);
             const pieceId = String(entry.piece.id);
             const composer = entry.piece.composer?.full_name ?? "";
-            const to = `/panel/materials/${projectId}/${pieceId}`;
+            const to = materialsPiecePath(projectId, pieceId);
             return {
               id: `piece:${projectId}:${pieceId}`,
               kind: "piece" as const,

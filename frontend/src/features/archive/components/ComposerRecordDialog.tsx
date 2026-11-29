@@ -193,7 +193,7 @@ export const ComposerRecordDialog = ({
         <Dialog.Overlay className="fixed inset-0 z-focus-trap bg-surface-inverse/70" />
         {/* Anchored near the top rather than centred, so the record does not
             move while the refresh or a save changes its height. Its tallest
-            stops short of the phone's nav dock under the scrim. */}
+            stops short of the phone's bottom bar under the scrim. */}
         <Dialog.Content
           aria-describedby={undefined}
           className="fixed inset-x-4 top-1/12 z-focus-trap mx-auto max-h-4/5 max-w-2xl overflow-y-auto rounded-nested border border-hairline-strong bg-ethereal-alabaster p-5 shadow-glass-solid md:p-6"

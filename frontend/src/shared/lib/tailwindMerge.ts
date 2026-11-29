@@ -59,19 +59,31 @@ export const etherealTwMerge = extendTailwindMerge<"focus-ring">({
         "piano-ivory",
         "piano-ebony",
         "score-desk",
-        "cover",
-        "cover-ink",
-        "cover-quiet",
-        "cover-rule",
+        "folder",
+        "folder-ink",
+        "folder-quiet",
+        "folder-rule",
         "hairline",
         "hairline-strong",
         "glass-surface",
         "glass-border",
       ],
-      // --text-* → the uppercase overline role. The one that was being deleted.
-      text: ["overline", "overline-sm"],
-      // --radius-* → the four-step scale.
-      radius: ["surface", "nested", "control", "chip"],
+      // --text-* → the uppercase overline role (the one that was being
+      // deleted), and the sheet's type: its meta line, the cover's sign and
+      // tab, the display rungs.
+      text: [
+        "overline",
+        "overline-sm",
+        "meta",
+        "tab",
+        "sign",
+        "display-sm",
+        "display-md",
+        "display-lg",
+        "display-xl",
+      ],
+      // --radius-* → the four-step scale, and the cover's sheet and tab.
+      radius: ["surface", "nested", "control", "chip", "sheet", "tab"],
       // --shadow-* → glass elevation, and paper's two casts: a sheet and a slip.
       shadow: [
         "glass-ethereal",
@@ -85,8 +97,6 @@ export const etherealTwMerge = extendTailwindMerge<"focus-ring">({
       blur: ["ethereal"],
       // --ease-* → the motion law's curves for CSS transitions.
       ease: ["ink", "std", "slip"],
-      // --spacing-* → sizing utilities (h-sheet-expanded).
-      spacing: ["sheet-expanded"],
     },
 
     // Hand-written `@utility` classes. These have no theme namespace to be
@@ -98,7 +108,6 @@ export const etherealTwMerge = extendTailwindMerge<"focus-ring">({
       z: [
         {
           z: [
-            "nav-dock",
             "dock-bar",
             "nav-sheet",
             "focus-trap",

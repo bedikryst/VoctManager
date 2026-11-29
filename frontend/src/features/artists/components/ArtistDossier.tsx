@@ -298,7 +298,7 @@ const LedProjectRow = ({ project }: { project: DossierLedProject }) => {
 
   return (
     <RecordRow
-      open={{ to: `/panel/projects/${project.project_id}` }}
+      open={{ to: projectHubPath(project.project_id) }}
       title={project.title}
       voice="name"
       facts={[

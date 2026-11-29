@@ -38,7 +38,7 @@ export const UnreadMessagesBadge: React.FC<UnreadMessagesBadgeProps> = ({
         "flex items-center justify-center",
         placement === "pip"
           ? "absolute -right-1.5 -top-1.5 h-4 min-w-4 rounded-full bg-ethereal-ink px-1 text-ethereal-alabaster ring-2 ring-score-desk"
-          : "h-4.5 min-w-4.5 rounded-full bg-cover-ink px-1.25 text-cover",
+          : "h-4.5 min-w-4.5 rounded-full bg-folder-ink px-1.25 text-folder",
         className,
       )}
     >

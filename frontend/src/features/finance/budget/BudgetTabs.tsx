@@ -10,6 +10,7 @@ import React from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { RouteTabs, type RouteTabItem } from "@/shared/ui/composites/RouteTabs";
 
 interface BudgetTabsProps {
@@ -19,7 +20,6 @@ interface BudgetTabsProps {
 export const BudgetTabs = ({ projectId }: BudgetTabsProps): React.JSX.Element => {
   const { t } = useTranslation();
   const location = useLocation();
-  const base = `/panel/projects/${projectId}/budget`;
   const financeReturn = (location.state as { financeReturn?: unknown } | null)?.financeReturn;
   const returnTo =
     typeof financeReturn === "string" && financeReturn.startsWith("/panel/finance")
@@ -28,24 +28,24 @@ export const BudgetTabs = ({ projectId }: BudgetTabsProps): React.JSX.Element =>
 
   const tabs: RouteTabItem[] = [
     {
-      to: base,
+      to: projectHubPath(projectId, "budget"),
       label: t("finance.nav.overview", "Przegląd"),
       end: true,
     },
     {
-      to: `${base}/plan`,
+      to: projectHubPath(projectId, "budget-plan"),
       label: t("finance.nav.plan", "Kosztorys"),
     },
     {
-      to: `${base}/people`,
+      to: projectHubPath(projectId, "budget-people"),
       label: t("finance.nav.people", "Honoraria"),
     },
     {
-      to: `${base}/costs`,
+      to: projectHubPath(projectId, "budget-costs"),
       label: t("finance.nav.costs", "Wydatki"),
     },
     {
-      to: `${base}/funding`,
+      to: projectHubPath(projectId, "budget-funding"),
       label: t("finance.nav.funding", "Finansowanie"),
     },
     {

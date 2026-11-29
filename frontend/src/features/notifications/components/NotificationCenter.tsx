@@ -341,7 +341,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
       animate={{ transform: "scale(1)", opacity: 1 }}
       exit={{ transform: "scale(0)", opacity: 0 }}
       aria-hidden="true"
-      className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-cover-ink px-1 text-[10px] font-semibold leading-none text-cover tabular-nums ring-2 ring-cover"
+      className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-folder-ink px-1 text-[10px] font-semibold leading-none text-folder tabular-nums ring-2 ring-folder"
     >
       {newCount > 99 ? "99+" : newCount}
     </motion.span>
@@ -355,7 +355,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         aria-label={t("notifications.title")}
         aria-haspopup="dialog"
         className={cn(
-          "relative flex size-9 items-center justify-center rounded-full text-cover-quiet outline-none transition-colors hover:text-cover-ink focus-ring-inverse",
+          "relative flex size-9 items-center justify-center rounded-full text-folder-quiet outline-none transition-colors hover:text-folder-ink focus-ring-inverse",
           className,
         )}
       >

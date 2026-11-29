@@ -59,7 +59,7 @@ import { formatClockDuration } from "../lib/programDuration";
 /** The server's column (`Project.title`); it stores no more. */
 const TITLE_MAX_LENGTH = 200;
 
-const TITLE_CLASS = "text-[30px] leading-[1.05] tracking-normal text-balance lining-nums cover-wide:text-[34px]";
+const TITLE_CLASS = "text-[30px] leading-[1.05] tracking-normal text-balance lining-nums cover-wide:text-display-sm";
 
 const DAY_MS = 86_400_000;
 

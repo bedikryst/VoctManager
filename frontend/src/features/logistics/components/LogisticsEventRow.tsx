@@ -19,6 +19,7 @@ import { Music, Repeat } from "lucide-react";
 
 import { RecordRow } from "@/shared/ui/composites/RecordList";
 import { Text } from "@/shared/ui/primitives/typography";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 
 import type { LogisticsEvent } from "../hooks/useLogisticsEvents";
 import { getLogisticsEventPresentation } from "../lib/eventLabel";
@@ -35,9 +36,7 @@ interface LogisticsEventRowProps {
 }
 
 const projectEventPath = (event: LogisticsEvent): string =>
-  event.type === "REHEARSAL"
-    ? `/panel/projects/${event.projectId}/rehearsals`
-    : `/panel/projects/${event.projectId}`;
+  projectHubPath(event.projectId, event.type === "REHEARSAL" ? "rehearsals" : "overview");
 
 const LogisticsEventRowComponent = ({
   event,

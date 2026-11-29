@@ -6,7 +6,7 @@
  * a row it can reach, and counts only those rows, so "Wystaw umowy (3)" means
  * three documents; a selection of people at one stage shows two or three.
  * The form is a draft like the amount: choosing it here fills the save bar,
- * not the server. It shares the band above the nav dock with the save bar and
+ * not the server. It shares the bottom band with the save bar and
  * yields it: the Honoraria page opens this bar only while no pricing draft is
  * pending, because an act on a row whose price is still a draft would settle
  * the old price. The selection itself outlives the draft, so the rows whose

@@ -59,6 +59,7 @@ import { DualTimeDisplay } from "@/widgets/utility/DualTimeDisplay";
 import { LocationPreview } from "@/features/logistics/components/LocationPreview";
 import { PitchPipe } from "@/shared/ui/instruments/PitchPipe";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 
 import type { Artist, Attendance, Participation, Rehearsal } from "@/shared/types";
 import {
@@ -641,7 +642,7 @@ export const RehearsalInspector = ({
               actions={
                 allowManagerActions ? (
                   <Button variant="outline" size="sm" asChild>
-                    <Link to={`/panel/projects/${String(rehearsal.project)}/cast`}>
+                    <Link to={projectHubPath(rehearsal.project, "cast")}>
                       <UserPlus size={14} aria-hidden="true" />
                       {t("rehearsals.inspector.open_cast", "Otwórz obsadę")}
                     </Link>

@@ -32,6 +32,9 @@ import { getArtistDisplayName, getLocationLabel, isPastProjectDate } from "./pro
 
 export const PROJECTS_PATH = "/panel/projects";
 
+/** The form for a new project: a route beside the hubs, matched before `projects/:id`. */
+export const NEW_PROJECT_PATH = `${PROJECTS_PATH}/new`;
+
 /** The two partitions of every project, one tab each. */
 export type ProjectShelf = "open" | "archive";
 

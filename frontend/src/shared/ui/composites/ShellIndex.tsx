@@ -211,7 +211,7 @@ const PieceBody = ({
         size={null}
         weight="medium"
         color="muted"
-        className="col-start-3 row-start-1 hidden pl-3 text-[13px] leading-none tabular-nums max-lg:block"
+        className="col-start-3 row-start-1 hidden pl-3 text-meta leading-none tabular-nums max-lg:block"
       >
         {duration}
       </Text>
@@ -307,7 +307,7 @@ export const ShellIndexCard = ({ to, label, line, detail }: ShellIndexCardProps)
       {line}
     </Heading>
     {detail && (
-      <Text as="span" size={null} color="graphite" className="mt-1 block text-[13px] leading-[1.35]">
+      <Text as="span" size={null} color="graphite" className="mt-1 block text-meta leading-[1.35]">
         {detail}
       </Text>
     )}

@@ -96,6 +96,7 @@ export const ShelfSlip = ({
       <div
         aria-hidden="true"
         onClick={onClose}
+        // Black in both themes, as every scrim is (`ConfirmModal`).
         className={cn(
           "absolute inset-0 bg-black/40 ease-linear",
           isOpen ? "opacity-100 duration-260" : "opacity-0 duration-200",
@@ -109,7 +110,7 @@ export const ShelfSlip = ({
         aria-label={isOpen ? t("dashboard.shell.shelf.projects") : undefined}
         tabIndex={-1}
         className={cn(
-          "absolute inset-x-0 top-0 max-h-full overflow-y-auto rounded-b-[18px] bg-ethereal-marble px-4.5 pb-4 pt-3.5 text-ethereal-ink shadow-folio outline-none",
+          "absolute inset-x-0 top-0 max-h-full overflow-y-auto rounded-b-sheet bg-ethereal-marble px-4.5 pb-4 pt-3.5 text-ethereal-ink shadow-folio outline-none",
           "transition-transform",
           isOpen
             ? "[transform:translateY(0)] duration-340 ease-slip"

@@ -231,7 +231,7 @@ class EmailDispatcherService:
                     "lang": resolved_language,
                     "site_url": getattr(settings, 'SITE_URL', 'https://voctensemble.com/panel'),
                     # Operational emails expose a one-click route to channel preferences.
-                    "manage_prefs_url": f"{frontend_url}/panel/settings?tab=notifications",
+                    "manage_prefs_url": f"{frontend_url}/panel/settings/notifications",
                 }
 
                 # Structured transactional layout gets the projected email content;

@@ -16,6 +16,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { NEW_PROJECT_PATH } from "@/features/projects/lib/projectListScope";
+
 /**
  * Who an action is offered to. The copy desk is not here: it is a destination
  * in Biuro (`withCopyDesk` in `dashboard.config.tsx`), offered by capability.
@@ -37,7 +39,7 @@ export const COMMAND_ACTIONS: readonly CommandActionDef[] = [
     labelKey: "dashboard.layout.command.actions.new_project",
     defaultLabel: "Nowy projekt",
     icon: Plus,
-    to: "/panel/projects/new",
+    to: NEW_PROJECT_PATH,
     scope: "manager",
   },
   {

@@ -1,8 +1,8 @@
 /**
  * @file PanelErrorBoundary.tsx
  * @description Render-isolation for the panel's routed content. A single view
- * throwing should not strand the user on a blank takeover — the sidebar, nav and
- * notification bell stay alive while the failed view degrades to a contained,
+ * throwing should not strand the user on a blank takeover — the cover, its shelf
+ * and the notification bell stay alive while the failed view degrades to a contained,
  * recoverable card. Because it sits *inside* the shell (around the `<Outlet>`),
  * it catches the fault before it can bubble to the router's full-screen boundary.
  *

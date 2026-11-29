@@ -38,7 +38,7 @@ export const ArchiveWelcomeState = ({
             className="flex h-16 w-16 items-center justify-center rounded-surface border border-ethereal-gold/40 bg-ethereal-gold/10 text-ethereal-gold"
             aria-hidden="true"
           >
-            {/* The library's own icon from the navigation rail. */}
+            {/* The library room's own icon (`dashboard.config.tsx`). */}
             <Music size={28} strokeWidth={1.5} />
           </span>
           <Heading as="h2" size="3xl" weight="medium" className="font-serif">

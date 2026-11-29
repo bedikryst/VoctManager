@@ -13,7 +13,7 @@ import { cn } from "@/shared/lib/utils";
  * `md`. Exported for a title that is a control and not a `Heading` (the
  * project hub's editable title), so both keep one size.
  */
-export const PAGE_TITLE_SIZE = "text-[34px] leading-tight md:text-[46px]";
+export const PAGE_TITLE_SIZE = "text-display-sm leading-tight md:text-[46px]";
 
 export const typographyVariants = cva("transition-colors duration-500", {
   variants: {

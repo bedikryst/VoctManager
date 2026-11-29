@@ -5,7 +5,8 @@
  * a second tab row, nested under the section's path (`program/score`,
  * `cast/divisi`, `rehearsals/pieces`, `rehearsals/attendance`). A link into
  * the hub names the view it opens and never spells the path, so the route tree
- * in `app/App.tsx` and its readers change together.
+ * in `app/App.tsx` and its readers change together. Budżet keeps its own tab
+ * row (`BudgetTabs`), but its pages are views here like any other.
  *
  * Each piece of the programme is a page of the project (`piece/<pieceId>`,
  * `projectPiecePath`), standing beside the index the way a section does, so
@@ -30,7 +31,11 @@ export type ProjectHubView =
   | "rehearsal-pieces"
   | "attendance"
   | "crew"
-  | "budget";
+  | "budget"
+  | "budget-plan"
+  | "budget-people"
+  | "budget-costs"
+  | "budget-funding";
 
 const VIEW_PATH: Readonly<Record<ProjectHubView, string>> = {
   overview: "",
@@ -44,6 +49,10 @@ const VIEW_PATH: Readonly<Record<ProjectHubView, string>> = {
   attendance: "rehearsals/attendance",
   crew: "crew",
   budget: "budget",
+  "budget-plan": "budget/plan",
+  "budget-people": "budget/people",
+  "budget-costs": "budget/costs",
+  "budget-funding": "budget/funding",
 };
 
 /** The hub's sections that hold views of their own, each view in order. */

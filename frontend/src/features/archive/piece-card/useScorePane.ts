@@ -3,7 +3,7 @@
  * @description The width of the piece card's score pane, sized by the page
  * rather than by a fraction of the screen: as wide as the whole page needs to
  * fill the pane's height, never narrower than a legibility floor, and never
- * more than half of the width right of the rail, where the cap wins over the
+ * more than half of the sheet's width, where the cap wins over the
  * floor. "Poszerz podgląd partytury" takes the half outright, and that choice
  * holds for the rest of the browser session.
  * @module features/archive/piece-card/useScorePane

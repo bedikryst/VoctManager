@@ -1787,7 +1787,9 @@
       "T": "Ténor",
       "B": "Basse",
       "V": "Voix"
-    }
+    },
+    "yes": "Oui",
+    "no": "Non"
   },
   "contact_filters": {
     "no_phone": "Pas de téléphone",
@@ -2899,44 +2901,6 @@
   },
   "dashboard": {
     "admin": {
-      "directory_nav_aria": "Modules principaux du système",
-      "directory_sub": "06 Modules",
-      "features": {
-        "audio": "Audio de réf.",
-        "budget": "Budget",
-        "locations": "Lieux",
-        "pdf_scores": "Partitions PDF",
-        "profiles": "Profils",
-        "rates": "Tarifs",
-        "satb": "SATB",
-        "schedules": "Plannings",
-        "setlists": "Setlists",
-        "sound": "Son & Lumière",
-        "transport": "Transport",
-        "vendors": "Fournisseurs"
-      },
-      "inv_col_concert": "Événement",
-      "inv_col_email": "E-mail",
-      "inv_col_person": "Personne",
-      "inv_col_phone": "Téléphone",
-      "inv_details_link": "Détails",
-      "inv_empty": "Aucun participant à afficher",
-      "inv_loading": "Chargement de la liste...",
-      "inv_modal_subtitle_one": "Projets actifs · {{count}} participant",
-      "inv_modal_subtitle_few": "Projets actifs · {{count}} participants",
-      "inv_modal_subtitle_many": "Projets actifs · {{count}} participants",
-      "inv_modal_subtitle_other": "Projets actifs · {{count}} participants",
-      "inv_modal_title": "Statut des Invitations",
-      "inv_open_details_aria": "Ouvrir la liste détaillée des invitations",
-      "kpi_invitations": "Statut des Invitations",
-      "modules": {
-        "archive_title": "Bibliothèque",
-        "artists_title": "Base artistes",
-        "contracts_title": "RH & Paie",
-        "crew_title": "Équipe technique",
-        "logistics_title": "Logistique",
-        "projects_title": "Gestion de projets"
-      },
       "roster": {
         "confirmed": "Confirmés",
         "declined": "Ont décliné",
@@ -2946,72 +2910,13 @@
         "open_project": "Ouvrir le projet",
         "pending": "En attente de réponse",
         "subtitle": "Statut des invitations"
-      },
-      "setup": {
-        "steps": {
-          "concert": {
-            "cta": "Programmer un concert",
-            "desc": "Créez une production — vous y bâtirez la date, le lieu et la distribution de toute la saison.",
-            "label": "Programmez votre premier concert"
-          },
-          "repertoire": {
-            "cta": "Ouvrir la bibliothèque",
-            "desc": "Téléversez partitions et enregistrements dans la bibliothèque pour les associer aux concerts et répétitions.",
-            "label": "Constituez le répertoire"
-          },
-          "singers": {
-            "cta": "Constituer l'effectif",
-            "desc": "Ajoutez des choristes à l'annuaire et envoyez les invitations — ils activent eux-mêmes leur compte.",
-            "label": "Invitez vos chanteurs"
-          }
-        }
       }
     },
     "artist": {
-      "absence_status": "Statut d'absence",
-      "badge_absence_reported": "Absence signalée",
-      "badge_concert": "Événement principal",
-      "badge_confirmed": "Confirmé",
-      "badge_late": "En retard",
-      "badge_rehearsal": "Répétition",
-      "btn_confirm_presence": "Confirmer la présence",
-      "btn_edit_report": "Modifier le signalement",
-      "btn_materials": "Partitions et audio",
-      "btn_report_issue": "Signaler un problème",
-      "features": {
-        "absences": "Signaler une absence",
-        "audio_tracks": "Pistes audio",
-        "dress_code": "Code vestimentaire",
-        "events": "Répétitions & Concerts",
-        "logistics": "Logistique",
-        "pdf_scores": "Partitions PDF"
-      },
-      "general_work": "Travail général",
-      "label_call_time": "Convocation : ",
-      "modules": {
-        "materials_title": "Répertoire",
-        "resources_title": "Ma carte",
-        "schedule_title": "Planning"
-      },
-      "nav_aria": "Navigation de l'artiste",
-      "next_challenges": "À l'horizon",
-      "note_dashboard_confirm": "Présence confirmée depuis le tableau de bord",
-      "notes_placeholder": "Raison / Notes...",
-      "personal_modules": "Modules personnels",
-      "status_absent": "Je serai absent",
-      "status_late": "Je serai en retard",
-      "title_main": "Espace de l'artiste",
-      "toast_confirm_success": "Présence confirmée !",
-      "toast_confirming": "Confirmation de la présence...",
-      "toast_report_success": "Signalement envoyé",
-      "toast_saving_report": "Enregistrement du signalement...",
-      "validation_notes_min": "Veuillez fournir une raison/notes (min. 3 caractères).",
       "welcome": {
-        "dismiss": "Je commence",
         "enter": "Entrez dans votre espace",
         "eyebrow": "Bienvenue dans l'ensemble",
         "install_cta": "Installer l'application",
-        "intro": "C'est votre espace : vous y verrez votre prochaine répétition, vous travaillerez votre partie et confirmerez votre présence. Commencez par l'un des trois endroits ci-dessous.",
         "invitation": {
           "eyebrow": "Une invitation vous attend",
           "later": "Je déciderai plus tard"
@@ -3019,7 +2924,6 @@
         "overlay_intro": "C'est votre espace — votre prochaine répétition, votre partie et votre présence au même endroit. Et tout commence comme chaque répétition : par un seul ton.",
         "overlay_skip": "Passer",
         "settings_cta": "Terminez la configuration",
-        "settings_desc": "Rappels de répétition · synchronisation de l'agenda · photo de profil",
         "title": "Heureux de vous accueillir",
         "tone_cta": "Jouer le la",
         "tone_hint": "Touchez pour entendre le ton par lequel commence chaque répétition.",
@@ -3837,10 +3741,7 @@
     "title": "Messages"
   },
   "nav": {
-    "settings": "Paramètres",
-    "sheet": {
-      "accessibility_label": "Navigation mobile étendue"
-    }
+    "settings": "Paramètres"
   },
   "notifications": {
     "all_read": "Tout est à jour",

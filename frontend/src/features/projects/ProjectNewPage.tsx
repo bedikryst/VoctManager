@@ -18,6 +18,7 @@ import { Heading } from "@/shared/ui/primitives/typography";
 import { useUnsavedChangesWarning } from "@/shared/lib/dom/useUnsavedChangesWarning";
 
 import { DetailsTab } from "./editors/tabs/DetailsTab";
+import { projectHubPath } from "./lib/projectHubRoutes";
 import { projectListPath } from "./lib/projectListScope";
 
 export default function ProjectNewPage(): React.JSX.Element {
@@ -31,7 +32,7 @@ export default function ProjectNewPage(): React.JSX.Element {
     (created?: Project) => {
       setDirty(false);
       if (created?.id) {
-        navigate(`/panel/projects/${created.id}`);
+        navigate(projectHubPath(created.id));
       }
     },
     [navigate],

@@ -61,7 +61,7 @@ class PushPayloadBuilder:
                 "VoctManager will notify you here about rehearsals, casting, and"
                 " messages from your management team."
             ),
-            url="/panel/settings?tab=notifications",
+            url="/panel/settings/notifications",
             tag="voct-test-push",
             notification_type="SYSTEM_TEST",
             level=NotificationLevel.INFO,

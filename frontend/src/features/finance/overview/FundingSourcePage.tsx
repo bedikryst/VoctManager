@@ -21,6 +21,7 @@ import { AlertTriangle, ArrowLeft, FolderKanban, Pencil, ReceiptText, ScrollText
 
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { useIsOnline } from "@/shared/lib/dom/useIsOnline";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import {
@@ -419,7 +420,7 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
                   return (
                     <li key={project.funding_id}>
                       <Link
-                        to={`/panel/projects/${project.project_id}/budget/funding?focus=${project.funding_id}`}
+                        to={`${projectHubPath(project.project_id, "budget-funding")}?focus=${project.funding_id}`}
                         className="flex flex-col gap-0.5 px-5 py-3 transition-colors hover:bg-ethereal-ink/3 focus-ring-inset"
                       >
                         <Heading as="span" size="lg" weight="medium" className="truncate">

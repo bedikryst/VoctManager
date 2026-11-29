@@ -1,7 +1,7 @@
 /**
  * @file ShellCover.tsx
  * @description The cover: the dark board that frames the panel, dark in both
- * themes (`--color-cover`). Along its top edge stands the shelf, one tab per
+ * themes (`--color-folder`). Along its top edge stands the shelf, one tab per
  * project in preparation, the open one paper joined to the sheet laid in the
  * cover below it. The rooms outside any project (a manager's Biblioteka,
  * Zespół and Biuro, then everyone's Kalendarz and Wiadomości) are words on the
@@ -47,7 +47,12 @@ import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { TooltipProvider } from "@/shared/ui/primitives/Tooltip";
 import { UnreadMessagesBadge } from "@/features/messages/components/UnreadMessagesBadge";
 import { useUnreadThreadCount } from "@/features/messages/api/messages.queries";
-import { PROJECTS_PATH, projectListHref, projectListQuery } from "@/features/projects/lib/projectListScope";
+import {
+  NEW_PROJECT_PATH,
+  PROJECTS_PATH,
+  projectListHref,
+  projectListQuery,
+} from "@/features/projects/lib/projectListScope";
 import { MATERIALS_ARCHIVE_PATH, MATERIALS_PATH } from "@/features/materials/lib/materialsViews";
 import {
   placeAddress,
@@ -66,8 +71,6 @@ import { projectPlaceOfPath, useShelf, type ShelfFlag, type ShelfProject } from 
 
 /** The sign's word. The ensemble's name, not a string to translate. */
 const SIGN_WORD = "VoctEnsemble";
-
-const NEW_PROJECT_PATH = "/panel/projects/new";
 
 const FLAG_KEYS: Readonly<Record<ShelfFlag, string>> = {
   draft: "dashboard.shell.shelf.draft",
@@ -111,7 +114,7 @@ const RoomWord = ({
     to={to}
     aria-current={isCurrent ? "page" : undefined}
     className={cn(
-      "relative inline-flex items-center whitespace-nowrap rounded-sm text-cover-ink outline-none focus-ring-inverse",
+      "relative inline-flex items-center whitespace-nowrap rounded-sm text-folder-ink outline-none focus-ring-inverse",
       className,
     )}
   >
@@ -227,7 +230,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
     <TooltipProvider delayDuration={10} disableHoverableContent>
       {/* One column held to the window: a column sized by its content would
           grow to the whole shelf, and the bar would never measure as full. */}
-      <div className="relative grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-cover font-sans text-cover-ink antialiased">
+      <div className="relative grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-folder font-sans text-folder-ink antialiased">
         {/* ---- The desk: one top bar ---- */}
         <header
           ref={barRef}
@@ -236,7 +239,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
           <Link
             to="/panel"
             aria-label={SIGN_WORD}
-            className="flex shrink-0 items-center gap-2.5 self-center rounded-control text-cover-ink outline-none focus-ring-inverse"
+            className="flex shrink-0 items-center gap-2.5 self-center rounded-control text-folder-ink outline-none focus-ring-inverse"
           >
             <VoctMark stem className="h-10 w-auto" />
             <Heading
@@ -245,7 +248,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
               weight="medium"
               color="inherit"
               aria-hidden="true"
-              className="hidden text-[22px] leading-none tracking-[0.01em] cover-wide:inline"
+              className="hidden text-sign leading-none tracking-[0.01em] cover-wide:inline"
             >
               {SIGN_WORD}
             </Heading>
@@ -274,9 +277,9 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
               <Link
                 to={shelfAllTo}
                 aria-label={t("dashboard.shell.shelf.more_aria", { count: hiddenTabs.size })}
-                className="ml-2 mr-1 self-center rounded-full bg-cover-ink/10 px-3 py-2.25 text-cover-ink outline-none focus-ring-inverse"
+                className="ml-2 mr-1 self-center rounded-full bg-folder-ink/10 px-3 py-2.25 text-folder-ink outline-none focus-ring-inverse"
               >
-                <Text as="span" size={null} weight="medium" color="inherit" className="text-[13px] leading-none tabular-nums">
+                <Text as="span" size={null} weight="medium" color="inherit" className="text-meta leading-none tabular-nums">
                   +{hiddenTabs.size}
                 </Text>
               </Link>
@@ -286,13 +289,13 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
                 to={NEW_PROJECT_PATH}
                 aria-label={compactNew ? newProjectLabel : undefined}
                 className={cn(
-                  "ml-2.5 inline-flex h-9.5 shrink-0 items-center self-center rounded-full border border-dashed border-cover-ink/35 text-cover-ink outline-none focus-ring-inverse",
+                  "ml-2.5 inline-flex h-9.5 shrink-0 items-center self-center rounded-full border border-dashed border-folder-ink/35 text-folder-ink outline-none focus-ring-inverse",
                   compactNew ? "w-9.5 justify-center" : "gap-2 px-4",
                 )}
               >
                 <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
                 {!compactNew && (
-                  <Text as="span" size={null} weight="medium" color="inherit" className="whitespace-nowrap text-[13px] leading-none">
+                  <Text as="span" size={null} weight="medium" color="inherit" className="whitespace-nowrap text-meta leading-none">
                     {newProjectLabel}
                   </Text>
                 )}
@@ -301,9 +304,9 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
             {!hidesArchive && (
               <Link
                 to={archiveTo}
-                className="ml-3.5 self-center whitespace-nowrap rounded-sm text-cover-quiet outline-none transition-colors hover:text-cover-ink focus-ring-inverse"
+                className="ml-3.5 self-center whitespace-nowrap rounded-sm text-folder-quiet outline-none transition-colors hover:text-folder-ink focus-ring-inverse"
               >
-                <Text as="span" size={null} weight="medium" color="inherit" className="text-[13px] leading-none">
+                <Text as="span" size={null} weight="medium" color="inherit" className="text-meta leading-none">
                   {t("dashboard.shell.shelf.archive")}
                 </Text>
               </Link>
@@ -317,7 +320,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
             {nav.rooms.map((room, index) => (
               <Fragment key={room.id}>
                 {index > 0 && nav.rooms[index - 1]?.kind !== room.kind && (
-                  <span aria-hidden="true" className="h-4.5 w-px bg-cover-rule" />
+                  <span aria-hidden="true" className="h-4.5 w-px bg-folder-rule" />
                 )}
                 <RoomWord
                   room={room}
@@ -346,7 +349,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
           <Link
             to="/panel"
             aria-label={SIGN_WORD}
-            className="flex shrink-0 self-center rounded-control text-cover-ink outline-none focus-ring-inverse"
+            className="flex shrink-0 self-center rounded-control text-folder-ink outline-none focus-ring-inverse"
           >
             <VoctMark stem className="h-7.5 w-auto" />
           </Link>
@@ -357,7 +360,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
               onClick={() => setSlipOpen((open) => !open)}
               aria-expanded={slipOpen}
               aria-haspopup="dialog"
-              className="shelf-tab-clip relative grid h-12 min-w-0 rounded-t-[14px] text-ethereal-ink outline-none focus-ring-inverse"
+              className="shelf-tab-clip relative grid h-12 min-w-0 rounded-t-tab text-ethereal-ink outline-none focus-ring-inverse"
             >
               <span aria-hidden="true" className="shelf-paper col-start-1 row-start-1" />
               <span className="relative col-start-1 row-start-1 flex min-w-0 items-center px-3.5">
@@ -382,7 +385,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
               onClick={() => setSlipOpen((open) => !open)}
               aria-expanded={slipOpen}
               aria-haspopup="dialog"
-              className="flex items-center self-center rounded-control px-1.5 py-2 text-cover-ink outline-none focus-ring-inverse"
+              className="flex items-center self-center rounded-control px-1.5 py-2 text-folder-ink outline-none focus-ring-inverse"
             >
               <Text as="span" size="md" weight="medium" color="inherit" className="leading-none">
                 {t("dashboard.shell.shelf.projects")}
@@ -407,7 +410,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
         <main
           id="main-content"
           data-page-scroller=""
-          className="relative col-start-1 row-start-2 mx-2 min-h-0 overflow-y-auto overscroll-contain rounded-2xl bg-ethereal-marble text-ethereal-ink lg:mb-7 lg:ml-7 lg:mr-[calc(var(--rail-pad,0px)+1.75rem)] lg:rounded-[18px]"
+          className="relative col-start-1 row-start-2 mx-2 min-h-0 overflow-y-auto overscroll-contain rounded-2xl bg-ethereal-marble text-ethereal-ink lg:mb-7 lg:ml-7 lg:mr-[calc(var(--rail-pad,0px)+1.75rem)] lg:rounded-sheet"
         >
           {children}
         </main>

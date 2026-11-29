@@ -2,11 +2,11 @@
  * @file PieceCardPage.tsx
  * @description The piece card as a document beside its score
  * (`docs/specs/piece-card-redesign-2026-11.md`). From 1024 px up the score
- * lies on a desk that runs under the rail, its pane as wide as the page needs
+ * lies on a desk along the sheet's left edge, its pane as wide as the page needs
  * (`useScorePane`), and the record runs in a reading column on its right,
  * split from it by one hairline. Below that the screen is one column: a top
  * bar with the way back, the score as a row that opens the stand, and the
- * review action in a bar that sits on the nav dock as one surface with it.
+ * review action in a bar that sits on the phone's bottom bar as one surface with it.
  *
  * The header carries the way back, the step to the previous and next piece
  * (`PieceNav`), and "Zatwierdź i opublikuj" while an edition of this one awaits
@@ -209,10 +209,9 @@ interface PhoneReviewBarProps {
 }
 
 /**
- * The review action on a phone, on the nav dock's top edge (`--nav-dock-h`, not
- * `bottom-dock`, whose gap is for bars that float) and with the dock's
- * opaque ground, so the two read as one surface rather than a card floating
- * over a bar. It registers its height, so the shell's feedback button rides
+ * The review action on a phone, on the bottom bar's top edge (`--nav-dock-h`,
+ * not `bottom-dock`, whose gap is for bars that float) and opaque like it, so
+ * the two read as one surface rather than a card floating over a bar. It registers its height, so the shell's feedback button rides
  * above it instead of under it.
  */
 const PhoneReviewBar = ({

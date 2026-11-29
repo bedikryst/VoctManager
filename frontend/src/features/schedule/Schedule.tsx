@@ -1,3 +1,15 @@
+/**
+ * @file Schedule.tsx
+ * @description A singer's calendar (`/panel/schedule`, "Mój harmonogram"): the
+ * season's rehearsals and performances as one feed, on two tabs, what is
+ * coming and the history. The next event stands as the hero; the rest fall
+ * into days under the season's ribbon, each rehearsal a card that unfolds to
+ * report an absence. `?rehearsal=<id>`, written by a notice about one evening,
+ * opens that evening's card and is spent on arrival. The artist preview mounts
+ * the same page for the singer it previews.
+ * @module features/schedule/Schedule
+ */
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { MotionConfig } from "framer-motion";

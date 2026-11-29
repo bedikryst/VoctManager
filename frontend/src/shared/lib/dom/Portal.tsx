@@ -3,13 +3,12 @@
  * @description Renders children into `document.body`, escaping the page's
  * stacking context. Bottom-anchored floating surfaces (save bars, autosave
  * pills, the practice mini-player) MUST use this: rendered inline they live
- * inside the dashboard content's stacking context (`main` is `z-10` and the
- * page-transition wrapper animates transform/opacity, each of which opens a new
- * stacking context). A `position: fixed` child cannot escape that context, so
- * its `z-(--z-dock-bar)` is only "75 within the page bubble" and the fixed
- * bottom nav (a body-level sibling at `z-70`) paints over it — the bar lands
- * *under* the dock and becomes unclickable. Portalling to <body> lifts it into the
- * root stacking context where its z-index actually wins. React context still
+ * inside the sheet, under the page transition that animates transform and
+ * opacity. While a transform stands on an ancestor, that ancestor is the
+ * containing block of a `position: fixed` child and opens a stacking context,
+ * so the bar rides with the page, is clipped by it, and its `z-dock-bar` ranks
+ * only inside it. Portalling to <body> puts it in the root stacking context,
+ * fixed to the window, where its z-index actually wins. React context still
  * flows through the React tree, so hooks/providers keep working across the seam.
  * Inside a `SidePanel` it renders into the panel's layer instead
  * (`portalContainer.ts`).

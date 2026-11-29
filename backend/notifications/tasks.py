@@ -321,7 +321,7 @@ def _dispatch_digest(profile, notifications: list) -> None:
             "total": total,
             "lang": lang,
             "site_url": getattr(settings, "SITE_URL", f"{frontend_url}/panel"),
-            "manage_prefs_url": f"{frontend_url}/panel/settings?tab=notifications",
+            "manage_prefs_url": f"{frontend_url}/panel/settings/notifications",
         }
         EmailDispatcherService.dispatch(
             recipient_email=user.email,

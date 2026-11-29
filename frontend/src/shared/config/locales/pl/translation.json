@@ -1833,7 +1833,9 @@
       "T": "Tenor",
       "B": "Bas",
       "V": "Głos"
-    }
+    },
+    "yes": "Tak",
+    "no": "Nie"
   },
   "contact_filters": {
     "no_phone": "Brak telefonu",
@@ -2947,44 +2949,6 @@
   },
   "dashboard": {
     "admin": {
-      "directory_nav_aria": "Główne Moduły Systemu",
-      "directory_sub": "06 Modułów",
-      "features": {
-        "audio": "Audio ref.",
-        "budget": "Budżet",
-        "locations": "Lokacje",
-        "pdf_scores": "Nuty PDF",
-        "profiles": "Profile",
-        "rates": "Stawki",
-        "satb": "SATB",
-        "schedules": "Harmonogramy",
-        "setlists": "Setlisty",
-        "sound": "Dźwięk & Światło",
-        "transport": "Transport",
-        "vendors": "Podwykonawcy"
-      },
-      "inv_col_concert": "Wydarzenie",
-      "inv_col_email": "E-mail",
-      "inv_col_person": "Osoba",
-      "inv_col_phone": "Telefon",
-      "inv_details_link": "Szczegóły",
-      "inv_empty": "Brak uczestników do wyświetlenia",
-      "inv_loading": "Ładowanie listy...",
-      "inv_modal_subtitle_one": "Aktywne projekty · {{count}} uczestnik",
-      "inv_modal_subtitle_few": "Aktywne projekty · {{count}} uczestników",
-      "inv_modal_subtitle_many": "Aktywne projekty · {{count}} uczestników",
-      "inv_modal_subtitle_other": "Aktywne projekty · {{count}} uczestników",
-      "inv_modal_title": "Status Zaproszeń",
-      "inv_open_details_aria": "Otwórz szczegółową listę zaproszeń",
-      "kpi_invitations": "Status Zaproszeń",
-      "modules": {
-        "archive_title": "Biblioteka",
-        "artists_title": "Baza Artystów",
-        "contracts_title": "Kadry i Płace",
-        "crew_title": "Ekipa Techniczna",
-        "logistics_title": "Logistyka",
-        "projects_title": "Zarządzanie Projektami"
-      },
       "roster": {
         "confirmed": "Potwierdzili",
         "declined": "Odmówili",
@@ -2994,72 +2958,13 @@
         "open_project": "Otwórz projekt",
         "pending": "Oczekują na odpowiedź",
         "subtitle": "Status zaproszeń"
-      },
-      "setup": {
-        "steps": {
-          "concert": {
-            "cta": "Zaplanuj koncert",
-            "desc": "Stwórz produkcję — wokół niej zbudujesz datę, miejsce i obsadę całego sezonu.",
-            "label": "Zaplanuj pierwszy koncert"
-          },
-          "repertoire": {
-            "cta": "Otwórz bibliotekę",
-            "desc": "Wgraj nuty i nagrania do biblioteki, by przypisać je do koncertów i prób.",
-            "label": "Zbuduj repertuar"
-          },
-          "singers": {
-            "cta": "Zbuduj skład",
-            "desc": "Dodaj chórzystów do bazy i wyślij zaproszenia — sami aktywują swoje konta.",
-            "label": "Zaproś śpiewaków"
-          }
-        }
       }
     },
     "artist": {
-      "absence_status": "Status absencji",
-      "badge_absence_reported": "Zgłoszono absencję",
-      "badge_concert": "Wydarzenie Główne",
-      "badge_confirmed": "Potwierdzona",
-      "badge_late": "Spóźnienie",
-      "badge_rehearsal": "Próba",
-      "btn_confirm_presence": "Potwierdź Obecność",
-      "btn_edit_report": "Edytuj zgłoszenie",
-      "btn_materials": "Nuty i Audio",
-      "btn_report_issue": "Zgłoś problem",
-      "features": {
-        "absences": "Zgłaszanie Absencji",
-        "audio_tracks": "Ścieżki Audio",
-        "dress_code": "Dress-code",
-        "events": "Próby i Koncerty",
-        "logistics": "Logistyka",
-        "pdf_scores": "Partytury PDF"
-      },
-      "general_work": "Praca bieżąca",
-      "label_call_time": "Zbiórka: ",
-      "modules": {
-        "materials_title": "Repertuar",
-        "resources_title": "Moja Karta",
-        "schedule_title": "Harmonogram"
-      },
-      "nav_aria": "Nawigacja artysty",
-      "next_challenges": "Na horyzoncie",
-      "note_dashboard_confirm": "Obecność potwierdzona z Dashboardu",
-      "notes_placeholder": "Powód / Uwagi...",
-      "personal_modules": "Moduły Osobiste",
-      "status_absent": "Nie będę",
-      "status_late": "Spóźnię się",
-      "title_main": "Przestrzeń chórzysty",
-      "toast_confirm_success": "Obecność potwierdzona!",
-      "toast_confirming": "Potwierdzanie obecności...",
-      "toast_report_success": "Zgłoszenie zostało wysłane",
-      "toast_saving_report": "Zapisywanie zgłoszenia...",
-      "validation_notes_min": "Proszę podać powód/uwagi (min. 3 znaki).",
       "welcome": {
-        "dismiss": "Zaczynam",
         "enter": "Wejdź do swojej przestrzeni",
         "eyebrow": "Witamy w zespole",
         "install_cta": "Zainstaluj aplikację",
-        "intro": "To Twoja przestrzeń: zobaczysz tu najbliższą próbę, przećwiczysz swoją partię i potwierdzisz obecność. Zacznij od jednego z trzech miejsc poniżej.",
         "invitation": {
           "eyebrow": "Czeka na Ciebie zaproszenie",
           "later": "Zdecyduję później"
@@ -3067,7 +2972,6 @@
         "overlay_intro": "To Twoja przestrzeń — najbliższa próba, Twoja partia i obecność w jednym miejscu. A zaczyna się tak, jak każda próba: od jednego tonu.",
         "overlay_skip": "Pomiń",
         "settings_cta": "Dokończ konfigurację",
-        "settings_desc": "Powiadomienia o próbach · synchronizacja kalendarza · zdjęcie profilowe",
         "title": "Dobrze, że jesteś",
         "tone_cta": "Zagraj ton A",
         "tone_hint": "Dotknij, by usłyszeć ton, od którego zaczyna się każda próba.",
@@ -3887,10 +3791,7 @@
     "title": "Wiadomości"
   },
   "nav": {
-    "settings": "Ustawienia",
-    "sheet": {
-      "accessibility_label": "Rozwinięta nawigacja mobilna"
-    }
+    "settings": "Ustawienia"
   },
   "notifications": {
     "all_read": "Wszystko przeczytane",

@@ -8,8 +8,8 @@
  * Two tones share one body:
  *  - `fullscreen` — a catastrophic / shell-level fault. Paints its own ambient
  *    backdrop so it stands alone even when the app shell is gone.
- *  - `panel`      — a single view stumbled; the surrounding chrome (sidebar,
- *    nav) is still alive, so this renders as a contained card with no backdrop.
+ *  - `panel`      — a single view stumbled; the cover around the sheet is
+ *    still alive, so this renders as a contained card with no backdrop.
  *
  * Deliberately self-contained: it depends only on i18n (global, loaded before
  * first paint) and pure presentational primitives — never on app stores,

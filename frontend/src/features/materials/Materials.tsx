@@ -1,3 +1,14 @@
+/**
+ * @file Materials.tsx
+ * @description A singer's songbook (`/panel/materials`): the music of every
+ * project they are cast in, grouped by project, on two tabs, the projects in
+ * preparation and the archive of finished ones (`?widok=archiwum`, the address
+ * the cover's `Archiwum` opens). A search narrows the pieces, and "Do
+ * przećwiczenia" keeps only what the singer has not marked ready. The artist
+ * preview renders the same page as the singer it previews, without that filter.
+ * @module features/materials/Materials
+ */
+
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";

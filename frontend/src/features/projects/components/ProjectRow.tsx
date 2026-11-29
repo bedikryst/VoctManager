@@ -37,7 +37,8 @@ import { Button } from "@/shared/ui/primitives/Button";
 
 import { PROJECT_STATUS } from "../constants/projectDomain";
 import type { ProjectStatusChange } from "../hooks/useProjectDashboard";
-import { PROJECTS_PATH, isProjectOverdue } from "../lib/projectListScope";
+import { projectHubPath } from "../lib/projectHubRoutes";
+import { isProjectOverdue } from "../lib/projectListScope";
 import { getArtistDisplayName, getLocationLabel } from "../lib/projectPresentation";
 
 /** The programme (wide lists only), rehearsals, cast, crew. */
@@ -131,7 +132,7 @@ export const ProjectRow = React.memo(function ProjectRow({
 
   return (
     <RecordRow
-      open={{ to: `${PROJECTS_PATH}/${project.id}` }}
+      open={{ to: projectHubPath(project.id) }}
       title={project.title}
       voice="work"
       flags={flags.length > 0 ? flags : null}

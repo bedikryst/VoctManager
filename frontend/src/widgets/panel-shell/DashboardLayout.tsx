@@ -94,7 +94,7 @@ const transitionKeyOf = (pathname: string): string => {
 };
 
 const DashboardRouteFallback = (): React.JSX.Element => (
-  <div className="flex min-h-[420px] w-full items-center justify-center">
+  <div className="flex min-h-105 w-full items-center justify-center">
     <EtherealLoader fullHeight={false} />
   </div>
 );
@@ -266,7 +266,7 @@ export const DashboardLayout = ({
         className={
           isBleed
             ? "relative flex min-h-full w-full flex-col"
-            : "relative flex min-h-full w-full max-w-[1500px] flex-col px-4 pb-8 pt-5 sm:px-6 lg:px-16 lg:pb-12 lg:pt-10"
+            : "relative flex min-h-full w-full max-w-375 flex-col px-4 pb-8 pt-5 sm:px-6 lg:px-16 lg:pb-12 lg:pt-10"
         }
       >
         <PanelErrorBoundary resetKey={location.pathname}>
@@ -299,7 +299,7 @@ export const DashboardLayout = ({
       {pushNudgeSheet}
       {/* The shell's ambient column — offline badge, install prompt, and the
           permanent feedback button — stacked so they can never overlap each other,
-          clear of the mobile nav (safe-area aware). Lives at body level already,
+          clear of the phone's bottom bar (safe-area aware). Lives at body level already,
           so no Portal is needed here.
 
           `--dock-bar-h` is the measured height of whatever contextual bar (save,

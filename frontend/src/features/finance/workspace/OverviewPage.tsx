@@ -12,6 +12,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CalendarClock, CircleAlert, HandCoins, ListTodo } from "lucide-react";
 
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { useNow } from "@/shared/lib/dom/useNow";
 import { MetricBlock } from "@/shared/ui/composites/MetricBlock";
 import { SectionCard } from "@/shared/ui/composites/SectionCard";
@@ -195,7 +196,7 @@ export default function OverviewPage(): React.JSX.Element {
                   return (
                     <Link
                       key={project.project.id}
-                      to={`/panel/projects/${project.project.id}/budget`}
+                      to={projectHubPath(project.project.id, "budget")}
                       state={{ financeReturn }}
                       className="flex items-start justify-between gap-4 px-5 py-3 transition-colors hover:bg-ethereal-marble/50 focus-ring-inset"
                     >

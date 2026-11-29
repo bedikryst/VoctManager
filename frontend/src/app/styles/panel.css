@@ -17,6 +17,22 @@
   --text-overline-sm: 0.625rem;
   --text-overline-sm--line-height: 1.15;
 
+  /* The sheet's type, from the shell's mock (`.ai/04` § "Cover and shelf").
+     Size only: each use sets its own leading, so these carry no line-height.
+     `meta` is the small sans line of the cover and its pages: a date, a
+     count, a tool's word, a piece's place in the programme. `sign` is the
+     ensemble's word beside the mark, `tab` a project's title on the shelf.
+     The display rungs are the page heads in Cormorant, one rung per width
+     (34 on a phone, then 48 or 56 from 1024, then 56 or 64 from 1600), and
+     the figure a project's first page exists to show. */
+  --text-meta: 0.8125rem;
+  --text-tab: 1.3125rem;
+  --text-sign: 1.375rem;
+  --text-display-sm: 2.125rem;
+  --text-display-md: 3rem;
+  --text-display-lg: 3.5rem;
+  --text-display-xl: 4rem;
+
   /* =========================================
      ETHEREAL UI COLOR PALETTE
      The ground is the desk (`--color-score-desk`, below); the paper on
@@ -114,11 +130,14 @@
      BOTH themes, because the open tab reads as paper joined to the sheet only
      against a ground that contrasts with it; on dark it sits a step below the
      sheet's paper. Its ink, quiet ink and hairline are its own, as an island's
-     are, and do not follow the ladder. Mirrored in `shared/lib/tailwindMerge.ts`. */
-  --color-cover: #2b2621;
-  --color-cover-ink: #efe9df;
-  --color-cover-quiet: #a59d92;
-  --color-cover-rule: rgba(239, 233, 223, 0.16);
+     are, and do not follow the ladder. The material is named for the choir's
+     black folder it is drawn from, not for the object: `bg-cover` is Tailwind's
+     `background-size: cover`, and `cn()` would merge one into the other.
+     Mirrored in `shared/lib/tailwindMerge.ts`. */
+  --color-folder: #2b2621;
+  --color-folder-ink: #efe9df;
+  --color-folder-quiet: #a59d92;
+  --color-folder-rule: rgba(239, 233, 223, 0.16);
 
   /* Hairlines. Every 1px rule inside an in-flow surface — card headers, list
      dividers, form section splits — comes from these two and nothing else.
@@ -209,20 +228,23 @@
   --radius-nested: 1rem;
   --radius-control: 0.75rem;
   --radius-chip: 0.5rem;
+  /* The cover's two corners, outside the scale because they are not boxes in
+     a layout: the sheet laid in the cover, and a tab of paper joined to it
+     (the open shelf tab, the slip it drops, the closed folder). */
+  --radius-sheet: 1.125rem;
+  --radius-tab: 0.875rem;
 
   /* =========================================
      SPATIAL, LAYOUT & Z-INDEX TOKENS
-     The mobile nav-dock clearance lives in :root (base layer) as --nav-dock-h,
-     not here: it depends on env(safe-area-inset-bottom) and is overridden per
-     pointer modality, neither of which belongs in a static @theme token.
+     The phone's bottom-bar clearance lives in :root (base layer) as
+     --nav-dock-h, not here: it depends on env(safe-area-inset-bottom) and
+     changes with the width, neither of which belongs in a static @theme token.
      ========================================= */
-  --spacing-sheet-expanded: 85dvh;
 
   /* The ladder, bottom to top. Each step is a KIND of surface, not a guess:
-     the dock the page scrolls under, the bars that ride above it, the modal
-     navigation sheet, the dialogs the user opened, and the announcements that
-     arrive from outside the task. `dock-bar` sits BELOW `nav-sheet` on purpose:
-     a save bar's job is to clear the nav dock, and the sheet is a modal surface
+     the bars that ride above the page, the phone's shelf slip, the dialogs the
+     user opened, and the announcements that arrive from outside the task.
+     `dock-bar` sits BELOW `nav-sheet` on purpose: the slip is a modal surface
      with a full-viewport scrim — a bar painting through it is the same defect
      as a bar painting over a confirmation modal.
      `popover` sits ABOVE `focus-trap` because a listbox, a menu or a calendar is
@@ -230,7 +252,6 @@
      it under them and the popup renders behind the panel that spawned it — still
      mounted, still hit-testable (Radix drops `pointer-events` on the body while
      it is open), so the field can be changed by a click nobody can see. */
-  --z-nav-dock: 70;
   --z-dock-bar: 75;
   --z-nav-sheet: 80;
   --z-focus-trap: 90;
@@ -468,8 +489,8 @@
 
     /* The cover a step below the sheet's dark paper (#2a2521), so the open tab
        still reads as paper joined to it. */
-    --color-cover: #100e0c;
-    --color-cover-quiet: #8a8279;
+    --color-folder: #100e0c;
+    --color-folder-quiet: #8a8279;
 
     /* A dark hairline is not the light one inverted at the same alpha: light
        ink on a dark ground reads weaker than dark ink on a light one, so both
@@ -584,10 +605,6 @@
 /* @theme alone doesn't generate classes for  */
 /* compound names with hyphens in Tailwind v4 */
 /* ========================================== */
-@utility z-nav-dock {
-  z-index: var(--z-nav-dock);
-}
-
 @utility z-dock-bar {
   z-index: var(--z-dock-bar);
 }
@@ -610,31 +627,31 @@
 
 /* The open shelf tab's paper (`ShelfTab`): the sheet's marble with its top
    corners rounded, and its outer foot curving out into the sheet below, so tab
-   and sheet read as one piece of paper. Each curve is a 14 px quarter-circle of
-   cover cut out of a square of paper beside the tab's foot. The tab clips
+   and sheet read as one piece of paper. Each curve is a quarter-circle of the tab's radius,
+   cut out of a square of paper beside the tab's foot. The tab clips
    everything below its own foot, so when the paper slides down it goes into
    the sheet rather than over it. */
 @layer components {
   .shelf-paper {
     position: relative;
     background-color: var(--color-ethereal-marble);
-    border-radius: 14px 14px 0 0;
+    border-radius: var(--radius-tab) var(--radius-tab) 0 0;
   }
   .shelf-paper::before,
   .shelf-paper::after {
     content: "";
     position: absolute;
     bottom: 0;
-    width: 14px;
-    height: 14px;
+    width: var(--radius-tab);
+    height: var(--radius-tab);
   }
   .shelf-paper::before {
-    left: -14px;
-    background: radial-gradient(circle at 0 0, transparent 13.5px, var(--color-ethereal-marble) 14px);
+    left: calc(-1 * var(--radius-tab));
+    background: radial-gradient(circle at 0 0, transparent calc(var(--radius-tab) - 0.5px), var(--color-ethereal-marble) var(--radius-tab));
   }
   .shelf-paper::after {
-    right: -14px;
-    background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--color-ethereal-marble) 14px);
+    right: calc(-1 * var(--radius-tab));
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--radius-tab) - 0.5px), var(--color-ethereal-marble) var(--radius-tab));
   }
   .shelf-tab-clip {
     clip-path: inset(-4px -16px 0 -16px);
@@ -906,8 +923,8 @@ html body[data-scroll-locked] {
  * stagger leave transforms on the sheet's ancestors, and the shell (`main`,
  * its centring column, the page's own wrapper) is `position: relative` all
  * the way down. Either one makes an ancestor the containing block an absolute
- * sheet resolves against — so the stand copy would print inside the shell's
- * sidebar padding and the centred column, offset by however far the entrance
+ * sheet resolves against — so the stand copy would print inside the cover's
+ * margin around the sheet, offset by however far the entrance
  * animation had travelled, instead of at the page's own corner. The sheet's
  * subtree keeps its positioning: the plan's spine hangs its dots on it.
  */

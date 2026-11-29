@@ -441,8 +441,8 @@ export const router = createBrowserRouter(
             />
             <Route path="projects" element={<ProjectDashboard />} />
             <Route path="projects/new" element={<ProjectNewPage />} />
-            {/* Every path here is built by `projectHubPath`
-                (`features/projects/lib/projectHubRoutes.ts`); change both. */}
+            {/* Every path here is built in
+                `features/projects/lib/projectHubRoutes.ts`; change both. */}
             <Route path="projects/:id" element={<ProjectHubLayout />} handle={BLEED_ROUTE_HANDLE}>
               <Route index element={<ProjectFirstPage />} />
               <Route path="piece/:pieceId" element={<ProjectPiecePage />} />

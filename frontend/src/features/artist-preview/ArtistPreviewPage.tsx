@@ -162,7 +162,7 @@ const PreviewFirstPage = (): React.JSX.Element => {
   const nextAt = next ? (next.type === "REHEARSAL" ? next.rehearsal.date_time : next.project.date_time) : null;
   return (
     <div className="flex flex-col gap-3 py-6">
-      <Heading as="h2" size={null} weight="medium" className="text-[34px] leading-[1.04] tracking-normal text-balance">
+      <Heading as="h2" size={null} weight="medium" className="text-display-sm leading-[1.04] tracking-normal text-balance">
         {t("dashboard.empty.title", "Żaden projekt nie jest teraz w przygotowaniu.")}
       </Heading>
       <Text as="p" size="md" color="graphite">

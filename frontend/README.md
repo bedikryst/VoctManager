@@ -33,9 +33,9 @@ src/
 │   └── panel/        # Authenticated ERP panel routes
 │
 ├── widgets/          ← Composite UI blocks built from features + shared
-│   ├── domain/       # Cross-feature domain widgets (dashboards, summary cards)
-│   ├── panel-shell/  # Panel chrome (sidebar, navbar, breadcrumbs)
-│   └── utility/      # Generic widgets (error boundaries, empty states)
+│   ├── office/       # Biuro: the office's index beside its page
+│   ├── panel-shell/  # The cover: shelf of project tabs, rooms, the sheet, command palette
+│   └── utility/      # Generic widgets (dual time display)
 │
 ├── features/         ← Self-contained domain slices
 │   ├── archive/      # Repertoire archive + AI score-compiler review (pieces, editions)
@@ -122,7 +122,7 @@ npm run extract-i18n
 * **Named exports only.** Default exports are reserved for page components (the convention React Router expects).
 * **No `any`.** Strict TypeScript across the codebase; types either come from `shared/types/`, generated OpenAPI types in `shared/api/`, or feature-local `types/` folders.
 * **No raw HTML typography.** Use `<Heading>`, `<Text>`, `<Eyebrow>`, `<Metric>` from `shared/ui/primitives/typography/`.
-* **No magic Tailwind values.** Use Ethereal tokens (`text-ethereal-gold`, `z-nav-dock`, `shadow-glass-ethereal`) defined in `app/styles/index.css`.
+* **No magic Tailwind values.** Use Ethereal tokens (`text-ethereal-gold`, `z-dock-bar`, `shadow-paper`) defined in `app/styles/panel.css`.
 * **React list keys** must be stable database identifiers (`artist.id`), never array indices — prevents UI corruption during soft-deletion and reordering.
 * **File header comment** required on every file (see project-root `CLAUDE.md` §5).
 * **Environment variables** — copy `.env.example` to `.env` and point `VITE_API_URL` at your backend origin (default: `http://localhost:8000`; the `/api/` suffix is appended by the Axios client).

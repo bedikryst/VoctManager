@@ -16,6 +16,7 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FolderKanban, HandCoins } from "lucide-react";
 
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import {
   DataTable,
@@ -228,7 +229,7 @@ export default function ProjectsPage(): React.JSX.Element {
             columns={columns}
             rowKey={(rollup) => rollup.project.id}
             rowLink={(rollup) => ({
-              to: `/panel/projects/${rollup.project.id}/budget`,
+              to: projectHubPath(rollup.project.id, "budget"),
               state: { financeReturn },
             })}
             sort={sort}

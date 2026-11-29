@@ -91,7 +91,7 @@ const ProjectStateLine = ({ project }: { readonly project: Project }): React.JSX
     <div className="flex flex-wrap items-baseline gap-x-6.5 gap-y-1.5 text-ethereal-graphite">
       {days !== null && days > 0 && (
         <Text as="span" size={null} color="inherit" className="font-serif text-[22px] italic leading-none">
-          <Metric as="span" size={null} weight="medium" color="default" className="mr-1.5 text-[56px] not-italic leading-none cover-wide:text-[64px]">
+          <Metric as="span" size={null} weight="medium" color="default" className="mr-1.5 text-display-lg not-italic leading-none cover-wide:text-display-xl">
             {days}
           </Metric>
           {t("projects.first.days", { count: days, defaultValue: "dni" })}{" "}
@@ -99,7 +99,7 @@ const ProjectStateLine = ({ project }: { readonly project: Project }): React.JSX
         </Text>
       )}
       {days === 0 && (
-        <Text as="span" size={null} color="default" className="font-serif text-[34px] italic leading-none">
+        <Text as="span" size={null} color="default" className="font-serif text-display-sm italic leading-none">
           {t(`projects.first.day_of.${kind}`, "Dzień koncertu")}
         </Text>
       )}
@@ -199,11 +199,14 @@ const ProjectFirstPageMenus = ({
       {isWide && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" casing="sentence" className="h-10 py-0" isLoading={actions.isDownloading}>
-              <span className="inline-flex items-center gap-1.5">
-                {t("projects.exports.menu", "Dokumenty")}
-                <ChevronDown size={14} aria-hidden="true" />
-              </span>
+            <Button
+              variant="ghost"
+              casing="sentence"
+              className="h-10 py-0"
+              isLoading={actions.isDownloading}
+              rightIcon={<ChevronDown size={14} aria-hidden="true" />}
+            >
+              {t("projects.exports.menu", "Dokumenty")}
             </Button>
           </DropdownMenuTrigger>
           {/* Grouped by what the entry is, each PDF once, its second line

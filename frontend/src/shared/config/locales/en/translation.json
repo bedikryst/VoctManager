@@ -1774,7 +1774,9 @@
       "T": "Tenor",
       "B": "Bass",
       "V": "Voice"
-    }
+    },
+    "yes": "Yes",
+    "no": "No"
   },
   "contact_filters": {
     "no_phone": "No phone",
@@ -2886,44 +2888,6 @@
   },
   "dashboard": {
     "admin": {
-      "directory_nav_aria": "Main System Modules",
-      "directory_sub": "06 Modules",
-      "features": {
-        "audio": "Ref. Audio",
-        "budget": "Budget",
-        "locations": "Locations",
-        "pdf_scores": "PDF Scores",
-        "profiles": "Profiles",
-        "rates": "Rates",
-        "satb": "SATB",
-        "schedules": "Schedules",
-        "setlists": "Setlists",
-        "sound": "Sound & Light",
-        "transport": "Transport",
-        "vendors": "Vendors"
-      },
-      "inv_col_concert": "Event",
-      "inv_col_email": "Email",
-      "inv_col_person": "Person",
-      "inv_col_phone": "Phone",
-      "inv_details_link": "Details",
-      "inv_empty": "No participants to display",
-      "inv_loading": "Loading list...",
-      "inv_modal_subtitle_one": "Active projects · {{count}} participant",
-      "inv_modal_subtitle_few": "Active projects · {{count}} participants",
-      "inv_modal_subtitle_many": "Active projects · {{count}} participants",
-      "inv_modal_subtitle_other": "Active projects · {{count}} participants",
-      "inv_modal_title": "Invitation Status",
-      "inv_open_details_aria": "Open detailed invitation list",
-      "kpi_invitations": "Invitation Status",
-      "modules": {
-        "archive_title": "Library",
-        "artists_title": "Artist Database",
-        "contracts_title": "HR & Payroll",
-        "crew_title": "Technical Crew",
-        "logistics_title": "Logistics",
-        "projects_title": "Project Management"
-      },
       "roster": {
         "confirmed": "Confirmed",
         "declined": "Declined",
@@ -2933,72 +2897,13 @@
         "open_project": "Open project",
         "pending": "Awaiting response",
         "subtitle": "Invitation status"
-      },
-      "setup": {
-        "steps": {
-          "concert": {
-            "cta": "Schedule a concert",
-            "desc": "Create a production — you'll build the date, venue, and casting of the whole season around it.",
-            "label": "Schedule your first concert"
-          },
-          "repertoire": {
-            "cta": "Open the library",
-            "desc": "Upload scores and recordings to the library so you can assign them to concerts and rehearsals.",
-            "label": "Build the repertoire"
-          },
-          "singers": {
-            "cta": "Build the roster",
-            "desc": "Add choristers to the directory and send invitations — they activate their own accounts.",
-            "label": "Invite your singers"
-          }
-        }
       }
     },
     "artist": {
-      "absence_status": "Absence status",
-      "badge_absence_reported": "Absence reported",
-      "badge_concert": "Main Event",
-      "badge_confirmed": "Confirmed",
-      "badge_late": "Late",
-      "badge_rehearsal": "Rehearsal",
-      "btn_confirm_presence": "Confirm Presence",
-      "btn_edit_report": "Edit report",
-      "btn_materials": "Scores and Audio",
-      "btn_report_issue": "Report an issue",
-      "features": {
-        "absences": "Report Absence",
-        "audio_tracks": "Audio Tracks",
-        "dress_code": "Dress-code",
-        "events": "Rehearsals & Concerts",
-        "logistics": "Logistics",
-        "pdf_scores": "PDF Scores"
-      },
-      "general_work": "General work",
-      "label_call_time": "Call time: ",
-      "modules": {
-        "materials_title": "Repertoire",
-        "resources_title": "My Card",
-        "schedule_title": "Schedule"
-      },
-      "nav_aria": "Artist navigation",
-      "next_challenges": "On the horizon",
-      "note_dashboard_confirm": "Presence confirmed from Dashboard",
-      "notes_placeholder": "Reason / Notes...",
-      "personal_modules": "Personal Modules",
-      "status_absent": "I will be absent",
-      "status_late": "I will be late",
-      "title_main": "Artist navigation",
-      "toast_confirm_success": "Presence confirmed!",
-      "toast_confirming": "Confirming presence...",
-      "toast_report_success": "Report submitted",
-      "toast_saving_report": "Saving report...",
-      "validation_notes_min": "Please provide a reason/notes (min. 3 characters).",
       "welcome": {
-        "dismiss": "Let's begin",
         "enter": "Step into your space",
         "eyebrow": "Welcome to the ensemble",
         "install_cta": "Install the app",
-        "intro": "This is your space: you'll find your next rehearsal here, practise your part, and confirm your attendance. Start from one of the three places below.",
         "invitation": {
           "eyebrow": "An invitation awaits you",
           "later": "I'll decide later"
@@ -3006,7 +2911,6 @@
         "overlay_intro": "This is your space — your next rehearsal, your part, and your attendance in one place. And it begins the way every rehearsal does: with a single tone.",
         "overlay_skip": "Skip",
         "settings_cta": "Finish setting up",
-        "settings_desc": "Rehearsal reminders · calendar sync · profile photo",
         "title": "Good to have you",
         "tone_cta": "Play the A",
         "tone_hint": "Tap to hear the tone every rehearsal starts from.",
@@ -3824,10 +3728,7 @@
     "title": "Messages"
   },
   "nav": {
-    "settings": "Settings",
-    "sheet": {
-      "accessibility_label": "Expanded mobile navigation"
-    }
+    "settings": "Settings"
   },
   "notifications": {
     "all_read": "All caught up",

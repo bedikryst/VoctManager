@@ -35,7 +35,7 @@ import { OfflineReadyCard } from "./OfflineReadyCard";
 
 const DAY_MS = 86_400_000;
 
-const PAGE_TITLE_CLASS = "text-[26px] leading-[1.05] lining-nums lg:text-[48px] lg:leading-[1.02] cover-wide:text-[56px]";
+const PAGE_TITLE_CLASS = "text-[26px] leading-[1.05] lining-nums lg:text-display-md lg:leading-[1.02] cover-wide:text-display-lg";
 
 const daysUntil = (value: string): number => {
   const day = new Date(value);
@@ -100,7 +100,7 @@ export const SingerNextRehearsal = ({ projectId }: { readonly projectId: string 
 
   return (
     <div className="flex max-w-190 flex-col">
-      <Text as="p" size={null} weight="medium" color="muted" className="mb-3.5 text-[13px] leading-none">
+      <Text as="p" size={null} weight="medium" color="muted" className="mb-3.5 text-meta leading-none">
         {eyebrow}
       </Text>
       <Heading as="h1" size={null} weight="medium" className={`mb-2 ${PAGE_TITLE_CLASS}`}>

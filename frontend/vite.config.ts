@@ -89,7 +89,6 @@ export default defineConfig(({ mode }) => {
           "assets/**/*.{js,mjs,css,wasm}",
           "fonts/*.woff2",
           "icons/*.png",
-          "logo_{gold,ink}.png",
           // Only the favicon; the other brand/ files are masters for scripts/generate-pwa-icons.mjs.
           "brand/favicon.svg",
         ],

@@ -2,8 +2,7 @@
  * @file SegmentedTabs.tsx
  * @description The one control for choosing a value among a few: a theme, a
  * density, a parity, a tri-state. The chosen segment is a slip of the sheet's
- * paper (`shadow-folio`) on a recessed parchment track, its label ink, the
- * same material that marks the current place in the rail. Tabs that switch
+ * paper (`shadow-folio`) on a recessed parchment track, its label ink. Tabs that switch
  * what a sheet shows are not a value; they are `SheetTabs` (or `RouteTabs`
  * when they change the address).
  *

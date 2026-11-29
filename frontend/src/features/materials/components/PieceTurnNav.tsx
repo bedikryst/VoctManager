@@ -55,9 +55,15 @@ const TurnLink = ({
   const { t } = useTranslation();
   const forward = direction === 1;
   const key = (
-    <kbd className="mx-1 rounded-chip border border-hairline-strong px-1.25 py-0.5 font-sans text-[10.5px] leading-none">
+    <Text
+      as="kbd"
+      size={null}
+      weight="medium"
+      color="inherit"
+      className="mx-1 rounded-chip border border-hairline-strong px-1.25 py-0.5 text-[10.5px] leading-none"
+    >
       {forward ? "]" : "["}
-    </kbd>
+    </Text>
   );
 
   return (
@@ -84,7 +90,7 @@ const TurnLink = ({
       </Text>
       <Heading as="span" size={null} weight="medium" color="inherit" className="block text-[19px] leading-[1.2] tracking-normal text-balance lining-nums">
         {target.number && (
-          <Text as="span" size={null} color="muted" className="mr-2 font-sans text-[13px] tabular-nums">
+          <Text as="span" size={null} color="muted" className="mr-2 font-sans text-meta tabular-nums">
             {target.number}
           </Text>
         )}
@@ -155,7 +161,7 @@ const RunningHead = ({ pieceId, turn }: { readonly pieceId: string; readonly tur
           exit={{ opacity: 0, transition: { duration: 0.12 } }}
           className="min-w-0 truncate text-center"
         >
-          <Text as="span" size={null} weight="medium" color="graphite" className="text-[13px] tabular-nums">
+          <Text as="span" size={null} weight="medium" color="graphite" className="text-meta tabular-nums">
             {position}
             {" · "}
           </Text>

@@ -2,9 +2,9 @@
  * @file CommandPaletteProvider.tsx
  * @description Owns the global command-palette state and the keyboard contract
  * (⌘K / Ctrl+K to toggle, "/" to open from anywhere outside a text field) and
- * renders the palette itself. Any shell control — the sidebar search button,
- * a future quick-action — opens it via `useCommandPalette()`, so the trigger and
- * the surface stay decoupled.
+ * renders the palette itself. Any shell control — the cover's search field or
+ * glyph (`CoverTools`) among them — opens it via `useCommandPalette()`, so the
+ * trigger and the surface stay decoupled.
  * @module widgets/panel-shell/command
  */
 

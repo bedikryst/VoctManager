@@ -2,7 +2,7 @@
  * @file MiniPlayerBar.tsx
  * @description Docked transport that keeps practice audio alive while the
  * reader moves through the songbook or a project's sheet. Sits above the
- * mobile nav dock, and above a piece page's running head while one stands
+ * phone's bottom bar, and above a piece page's running head while one stands
  * (`--running-head-clear`); hidden on the page of the currently playing piece
  * (the full mixer owns the surface).
  */
