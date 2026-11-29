@@ -5,10 +5,10 @@
  * sideways when the row is wider than its column, keeping the current section
  * in view, and lights that section with a marker that slides under it
  * (transform only). A section may carry a count of outstanding work. An edge
- * with links beyond it fades and carries a chevron, so the sections out of
- * sight are signalled even when the row happens to end between two labels; the
- * chevron scrolls the row by most of its width. The row's end can hold an
- * action that stays reachable once the page's header has scrolled away.
+ * with links beyond it fades and carries a chevron (`ScrollRowEdges`), so the
+ * sections out of sight are signalled even when the row happens to end between
+ * two labels. The row's end can hold an action that stays reachable once the
+ * page's header has scrolled away.
  *
  * The caller says which section is current (`useScrollSpy`) and scrolls to a
  * chosen one; the index only renders and reports the choice.
@@ -16,10 +16,10 @@
  */
 
 import React, { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import { Text } from "@/shared/ui/primitives/typography";
+import { EdgeChevron, edgeMaskClass, useScrollRowEdges } from "./ScrollRowEdges";
 
 export interface SectionIndexItem {
   readonly id: string;
@@ -47,36 +47,6 @@ interface MarkerBox {
   readonly width: number;
 }
 
-interface HiddenEdges {
-  readonly start: boolean;
-  readonly end: boolean;
-}
-
-/** Slack for subpixel scroll positions. */
-const EDGE_SLACK_PX = 1;
-
-/** Share of the row's width one chevron press scrolls, leaving a label of context. */
-const PAGE_SHARE = 0.7;
-
-/**
- * A pointer shortcut over a faded edge. Hidden from the keyboard and from
- * assistive tech, which reach every link in order anyway.
- */
-const EdgeChevron = ({ side, onPress }: { side: "start" | "end"; onPress: () => void }) => (
-  <button
-    type="button"
-    tabIndex={-1}
-    aria-hidden="true"
-    onClick={onPress}
-    className={cn(
-      "absolute inset-y-0 z-10 flex w-7 items-center text-ethereal-graphite transition-colors hover:text-ethereal-ink",
-      side === "start" ? "left-0 justify-start" : "right-0 justify-end",
-    )}
-  >
-    {side === "start" ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
-  </button>
-);
-
 export const SectionIndex = ({
   items,
   activeId,
@@ -89,7 +59,6 @@ export const SectionIndex = ({
   const rowRef = useRef<HTMLDivElement>(null);
   const linkRefs = useRef(new Map<string, HTMLAnchorElement>());
   const [marker, setMarker] = useState<MarkerBox | null>(null);
-  const [hidden, setHidden] = useState<HiddenEdges>({ start: false, end: false });
   // What the links' boxes depend on. A caller rebuilds `items` on every render,
   // and re-placing on each would scroll back a row the reader moved by hand.
   const itemsKey = items.map((item) => `${item.id}\u0000${item.label}\u0000${item.count ?? 0}`).join("\u0001");
@@ -111,31 +80,15 @@ export const SectionIndex = ({
       if (start < row.scrollLeft) row.scrollTo({ left: start });
       else if (end > row.scrollLeft + row.clientWidth) row.scrollTo({ left: end - row.clientWidth });
     };
-    const measureEdges = (): void => {
-      const start = row.scrollLeft > EDGE_SLACK_PX;
-      const end = row.scrollLeft + row.clientWidth < row.scrollWidth - EDGE_SLACK_PX;
-      setHidden((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-    };
-    const update = (): void => {
-      place();
-      measureEdges();
-    };
-    update();
-    row.addEventListener("scroll", measureEdges, { passive: true });
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    place();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
     observer?.observe(row);
-    return () => {
-      row.removeEventListener("scroll", measureEdges);
-      observer?.disconnect();
-    };
+    return () => observer?.disconnect();
   }, [activeId, itemsKey]);
 
-  const scrollPage = (direction: 1 | -1): void => {
-    const row = rowRef.current;
-    if (!row) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    row.scrollBy({ left: direction * row.clientWidth * PAGE_SHARE, behavior: reduce ? "auto" : "smooth" });
-  };
+  // Declared after the placement, so the edges are measured once the row has
+  // scrolled the current link into view.
+  const { hidden, scrollPage } = useScrollRowEdges(rowRef, `${activeId ?? ""}\u0002${itemsKey}`);
 
   return (
     <nav aria-label={ariaLabel} className={cn("flex min-w-0 items-center gap-3", className)}>
@@ -146,11 +99,7 @@ export const SectionIndex = ({
         {hidden.end && <EdgeChevron side="end" onPress={() => scrollPage(1)} />}
         <div
           ref={rowRef}
-          className={cn(
-            "no-scrollbar relative overflow-x-auto",
-            hidden.start && "mask-l-from-80%",
-            hidden.end && "mask-r-from-75%",
-          )}
+          className={cn("no-scrollbar relative overflow-x-auto", edgeMaskClass(hidden))}
         >
           <div className="flex w-max items-stretch gap-1">
             {items.map((item) => {

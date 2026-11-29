@@ -11,6 +11,8 @@
  * A second view, "Utwory", reads the same rehearsals across the programme —
  * pieces × evenings — full width, since its columns are the rehearsals and the
  * compose form has nothing to say to it. Both views open the one plan sheet.
+ * The view is the address's (`view`): the hub's Próby row switches it beside
+ * Frekwencja, so the section has one row of views, not two stacked.
  * @module features/projects/editors/tabs/RehearsalsTab
  */
 
@@ -43,7 +45,6 @@ import { BottomSheet } from "@/shared/ui/composites/BottomSheet";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { SectionCard } from "@/shared/ui/composites/SectionCard";
 import { SegmentedTabs, type SegmentedTabItem } from "@/shared/ui/composites/SegmentedTabs";
-import { SheetTabs, type SheetTabItem } from "@/shared/ui/composites/SheetTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { AutosaveStatus } from "@/shared/ui/composites/AutosaveStatus";
 import { Button } from "@/shared/ui/primitives/Button";
@@ -74,14 +75,17 @@ const CONDUCTOR_LEADS = "__conductor__";
 /** The column's length (`Rehearsal.focus`); the server stores no more. */
 const FOCUS_MAX_LENGTH = 200;
 
-type RehearsalsView = "timeline" | "pieces";
+export type RehearsalsView = "timeline" | "pieces";
 
 interface RehearsalsTabProps {
   projectId: string;
+  /** Chosen by the address: the hub's Próby row names the two views Oś and Utwory. */
+  view: RehearsalsView;
 }
 
 export const RehearsalsTab = ({
   projectId,
+  view,
 }: RehearsalsTabProps): React.JSX.Element | null => {
   const { t } = useTranslation();
 
@@ -117,18 +121,6 @@ export const RehearsalsTab = ({
   const isEditing = editingRehearsal !== null;
   const focusHoldsLines = /\r?\n/u.test(editingRehearsal?.focus?.trim() ?? "");
   const focusIsPlan = useMemo(() => planTextOfFocus(formData.focus) !== null, [formData.focus]);
-
-  const [view, setView] = useState<RehearsalsView>("timeline");
-  const viewOptions: readonly SheetTabItem<RehearsalsView>[] = [
-    {
-      id: "timeline",
-      label: t("projects.rehearsals.view.timeline", "Oś"),
-    },
-    {
-      id: "pieces",
-      label: t("projects.rehearsals.view.pieces", "Utwory"),
-    },
-  ];
 
   // The plan is laid out on a SAVED rehearsal, in a sheet over the runway —
   // the phone flow — never inside the compose form, which has no rehearsal
@@ -382,15 +374,6 @@ export const RehearsalsTab = ({
 
   return (
     <>
-      <div className="mb-5">
-        <SheetTabs
-          items={viewOptions}
-          value={view}
-          onChange={setView}
-          ariaLabel={t("projects.rehearsals.view.aria", "Widok prób")}
-        />
-      </div>
-
       {view === "pieces" ? (
         <div className="w-full pb-12">
           <Suspense

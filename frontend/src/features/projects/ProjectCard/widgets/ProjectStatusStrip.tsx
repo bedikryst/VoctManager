@@ -27,6 +27,7 @@ import {
   useProjectParticipations,
 } from "../../api/project.read.queries";
 import { isPastProjectDate } from "../../lib/projectPresentation";
+import { projectHubPath } from "../../lib/projectHubRoutes";
 import { useProgramFulfillment } from "../hooks/useProgramFulfillment";
 
 type ToneName = "neutral" | "gold" | "sage" | "crimson";
@@ -119,7 +120,6 @@ export const ProjectStatusStrip = ({
 }: ProjectStatusStripProps): React.JSX.Element => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const base = `/panel/projects/${project.id}`;
 
   const { data: rehearsals } = useProjectRehearsals(String(project.id));
   const { data: participations } = useProjectParticipations(String(project.id));
@@ -206,7 +206,7 @@ export const ProjectStatusStrip = ({
         unit={countdown.unit}
         tone={countdown.tone}
         icon={CalendarClock}
-        onClick={() => navigate(`${base}/details`)}
+        onClick={() => navigate(projectHubPath(project.id, "details"))}
         ariaLabel={t("projects.overview.kpi.countdown_aria", "Szczegóły terminu")}
       />
       <StatusTile
@@ -219,7 +219,7 @@ export const ProjectStatusStrip = ({
             : 0
         }
         icon={CalendarRange}
-        onClick={() => navigate(`${base}/rehearsals`)}
+        onClick={() => navigate(projectHubPath(project.id, "rehearsals"))}
         ariaLabel={t("projects.overview.kpi.rehearsals_aria", "Przejdź do prób")}
       />
       <StatusTile
@@ -231,7 +231,7 @@ export const ProjectStatusStrip = ({
         }
         tone={programTone}
         icon={ListChecks}
-        onClick={() => navigate(`${base}/divisi`)}
+        onClick={() => navigate(projectHubPath(project.id, "divisi"))}
         ariaLabel={t("projects.overview.kpi.program_aria", "Przejdź do divisi")}
       />
       <StatusTile
@@ -239,7 +239,7 @@ export const ProjectStatusStrip = ({
         value={String(ensembleSize)}
         unit={t("projects.overview.kpi.artists", "artystów")}
         icon={Users}
-        onClick={() => navigate(`${base}/cast`)}
+        onClick={() => navigate(projectHubPath(project.id, "cast"))}
         ariaLabel={t("projects.overview.kpi.ensemble_aria", "Przejdź do obsady")}
       />
     </div>

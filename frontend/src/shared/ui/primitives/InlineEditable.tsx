@@ -54,8 +54,10 @@ export const inlineEditableTextProps = (
   switch (variant) {
     case "display":
       return { weight: "semibold", className: "font-serif" };
+    // The caller sizes a headline, line-height included; body text's relaxed
+    // leading would part a title that wraps like two paragraphs.
     case "headline":
-      return { weight: "medium", className: "font-serif" };
+      return { weight: "medium", className: "font-serif leading-[inherit]" };
     case "subtitle":
       return { className: "font-serif italic" };
     case "title":
@@ -204,7 +206,7 @@ export const InlineEditable = ({
         })}
         className={cn(
           "group/edit inline-flex items-baseline gap-1.5 rounded-chip py-0.5 text-left transition-colors",
-          !disabled && "hover:bg-ethereal-gold/10 hover:text-ethereal-ink cursor-text",
+          !disabled && "hover:bg-ethereal-ink/5 hover:text-ethereal-ink cursor-text",
           isEmpty && "text-ethereal-graphite/60 italic",
           variant === "title" && "text-base",
           variant === "display" && "text-2xl tracking-tight",

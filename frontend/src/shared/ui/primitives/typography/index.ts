@@ -7,3 +7,4 @@ export * from "./Unit";
 export * from "./Emphasis";
 export * from "./Caption";
 export type { TypographyProps } from "./Typography";
+export { PAGE_TITLE_SIZE } from "./Typography";

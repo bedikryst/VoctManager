@@ -4689,7 +4689,6 @@
     "actions": {
       "delete_project": "Delete project",
       "manage": "Manage",
-      "mark_active": "Mark as Active",
       "mark_done": "Complete project",
       "publish": "Publish project"
     },
@@ -4965,12 +4964,8 @@
         "cast": "Cast",
         "crew": "Crew",
         "details": "Details",
-        "divisi": "Divisi",
-        "matrix": "Attendance Matrix",
-        "micro_cast": "Micro Cast",
         "program": "Program",
-        "rehearsals": "Rehearsals",
-        "score": "Score"
+        "rehearsals": "Rehearsals"
       },
       "tabs_aria": "Project editor tabs",
       "unsaved_changes_desc": "You have unsaved changes in this tab. Leaving the view will discard local data.",
@@ -5006,7 +5001,25 @@
       "unsaved_modal_desc": "Leaving this section will discard unsaved changes. Do you want to continue?",
       "unsaved_modal_title": "You have unsaved changes",
       "draft_hint": "The cast knows nothing about this project — nothing leaves the app until you publish.",
-      "declined_with_seats": "Declined after being cast: {{names}}. The seats they left stand open in the divisi."
+      "declined_with_seats": "Declined after being cast: {{names}}. The seats they left stand open in the divisi.",
+      "title_label": "Project title",
+      "title_required": "A title is required.",
+      "title_too_long": "A title can be at most {{max}} characters.",
+      "flag_done": "Completed",
+      "views": {
+        "program": "Pieces",
+        "score": "Score",
+        "cast": "People",
+        "divisi": "Divisi",
+        "rehearsals": "Timeline",
+        "rehearsal_pieces": "Pieces",
+        "attendance": "Attendance"
+      },
+      "views_aria": {
+        "program": "Program views",
+        "cast": "Cast views",
+        "rehearsals": "Rehearsal views"
+      }
     },
     "matrix": {
       "action_bar": {
@@ -5384,11 +5397,6 @@
         "title": "Rehearsal schedule",
         "group_upcoming": "Upcoming",
         "group_past": "Past"
-      },
-      "view": {
-        "aria": "Rehearsals view",
-        "timeline": "Timeline",
-        "pieces": "Pieces"
       },
       "modal": {
         "delete_desc": "Attendance lists associated with this rehearsal will be permanently deleted. This operation cannot be undone.",

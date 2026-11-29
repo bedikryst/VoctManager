@@ -18,6 +18,7 @@ import { Button } from "@/shared/ui/primitives/Button";
 import { Caption } from "@/shared/ui/primitives/typography";
 
 import { useScorePackageState } from "../api/project.score-package";
+import { projectHubPath } from "../lib/projectHubRoutes";
 
 interface ScorePackageBridgeProps {
   projectId: string;
@@ -84,7 +85,7 @@ export function ScorePackageBridge({
       </div>
       <Button asChild variant="secondary" size="sm">
         <Link
-          to={`/panel/projects/${projectId}/partytura`}
+          to={projectHubPath(projectId, "score")}
           className="inline-flex items-center gap-1.5"
         >
           {t("projects.score_package.bridge.open", "Otwórz generator")}

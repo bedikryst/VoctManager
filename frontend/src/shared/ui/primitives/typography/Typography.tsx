@@ -8,6 +8,13 @@ import React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/shared/lib/utils";
 
+/**
+ * A page's title on the desk, above its sheet: 34 px on a phone, 46 px from
+ * `md`. Exported for a title that is a control and not a `Heading` (the
+ * project hub's editable title), so both keep one size.
+ */
+export const PAGE_TITLE_SIZE = "text-[34px] leading-tight md:text-[46px]";
+
 export const typographyVariants = cva("transition-colors duration-500", {
   variants: {
     variant: {
@@ -52,7 +59,7 @@ export const typographyVariants = cva("transition-colors duration-500", {
       // has to carry a row is set here: 20.5 px on a phone, 23 px from `md`.
       work: "text-[20.5px] md:text-[23px]",
       // A page's title on the desk, above its sheet (`PageHeader size="compact"`).
-      page: "text-[34px] leading-tight md:text-[46px]",
+      page: PAGE_TITLE_SIZE,
       "3xl": "text-3xl",
       "4xl": "text-3xl lg:text-4xl",
       "5xl": "text-4xl lg:text-5xl",

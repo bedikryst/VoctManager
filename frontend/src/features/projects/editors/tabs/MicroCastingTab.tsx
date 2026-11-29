@@ -49,6 +49,7 @@ import { PROJECT_STATUS } from "../../constants/projectDomain";
 import { byCastOrder } from "../../lib/castOrder";
 import { soloCoverage } from "../../lib/soloAssignments";
 import { sectionOf } from "../../lib/voiceFamilies";
+import { projectHubPath } from "../../lib/projectHubRoutes";
 import {
   VOICE_FAMILY_ORDER,
   voiceFamilyOf,
@@ -519,7 +520,7 @@ export const MicroCastingTab = ({
           )}
           actions={
             <Button asChild variant="outline" size="sm">
-              <Link to="../program">
+              <Link to={projectHubPath(projectId, "program")}>
                 {t("projects.micro_cast.empty.pieces_action", "Otwórz program")}
               </Link>
             </Button>

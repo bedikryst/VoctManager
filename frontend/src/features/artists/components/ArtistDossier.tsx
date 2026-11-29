@@ -42,6 +42,7 @@ import { isPositiveAmount, toGrosze } from "@/features/finance/lib/money";
 import type { DecimalString } from "@/features/finance/types/finance.dto";
 import { PROJECT_STATUS } from "@/features/projects/constants/projectDomain";
 import { getProjectStatusPresentation } from "@/features/projects/lib/projectPresentation";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { useArtistDossier } from "../api/artist.queries";
 import { getSectionPresentation } from "../constants/voiceSections";
 import {
@@ -366,7 +367,7 @@ const ProjectHistoryRow = ({
   const status = getProjectStatusPresentation(project.status);
   return (
     <RecordRow
-      open={{ to: `/panel/projects/${project.project_id}/divisi` }}
+      open={{ to: projectHubPath(project.project_id, "divisi") }}
       title={project.title}
       voice="name"
       flags={

@@ -380,17 +380,21 @@ export const DetailsTab = ({
             title={t("projects.details_tab.sections.event", "Wydarzenie")}
           >
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <div className="md:col-span-2">
-                <Input
-                  label={t("projects.details_tab.fields.title", "Tytuł projektu *")}
-                  type="text"
-                  required
-                  value={formData.title}
-                  onChange={(event) =>
-                    setFormData({ ...formData, title: event.target.value })
-                  }
-                />
-              </div>
+              {/* A new project is named here. Once it exists, its title is
+                  edited where it stands, at the head of the hub. */}
+              {!project && (
+                <div className="md:col-span-2">
+                  <Input
+                    label={t("projects.details_tab.fields.title", "Tytuł projektu *")}
+                    type="text"
+                    required
+                    value={formData.title}
+                    onChange={(event) =>
+                      setFormData({ ...formData, title: event.target.value })
+                    }
+                  />
+                </div>
+              )}
 
               {/* The whole width: a venue's name is the longest value in the
                   section, and the one a half column clipped mid-word. */}

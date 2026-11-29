@@ -1,7 +1,8 @@
 /**
  * @file ProjectRehearsalsPage.tsx
- * @description Route wrapper for the rehearsal scheduling work area.
- * Mounts the existing RehearsalsTab with the project resolved by the hub layout.
+ * @description Route wrapper for the rehearsal scheduling work area: Próby's
+ * Oś (`rehearsals`) and Utwory (`rehearsals/pieces`), one `RehearsalsTab`
+ * told by its route which view to show.
  * @module features/projects/ProjectRehearsalsPage
  */
 
@@ -9,9 +10,15 @@ import React from "react";
 import { useOutletContext } from "react-router-dom";
 
 import type { ProjectHubContext } from "./ProjectHubLayout";
-import { RehearsalsTab } from "./editors/tabs/RehearsalsTab";
+import { RehearsalsTab, type RehearsalsView } from "./editors/tabs/RehearsalsTab";
 
-export default function ProjectRehearsalsPage(): React.JSX.Element {
+interface ProjectRehearsalsPageProps {
+  readonly view: RehearsalsView;
+}
+
+export default function ProjectRehearsalsPage({
+  view,
+}: ProjectRehearsalsPageProps): React.JSX.Element {
   const { project } = useOutletContext<ProjectHubContext>();
-  return <RehearsalsTab projectId={project.id} />;
+  return <RehearsalsTab projectId={project.id} view={view} />;
 }

@@ -7,7 +7,11 @@
  * current tab in ink over the gold bar. It may also partition one route by a
  * query parameter (the roster's `?sekcja=`). A `NavLink` matches the path
  * alone, so every such tab would read as current; the caller states which one
- * is (`active`).
+ * is (`active`). A row wider than its column scrolls in itself: the current
+ * tab is brought to the row's middle on every change of address, so its
+ * neighbours show on both sides, and an edge that hides tabs fades and
+ * carries a chevron (`ScrollRowEdges`). The first placement is instant, since
+ * arriving on the last tab should not play a slide across the others.
  *
  * `places`: a vertical set of places in a workspace's side column. The current
  * one is a slip of the sheet's paper (alabaster, `shadow-folio`), the mark the
@@ -18,11 +22,12 @@
  * @module shared/ui/composites/RouteTabs
  */
 
-import React from "react";
-import { Link, NavLink } from "react-router-dom";
+import React, { useLayoutEffect, useRef } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { cn } from "@/shared/lib/utils";
 import { Text } from "@/shared/ui/primitives/typography";
+import { EdgeChevron, edgeMaskClass, useScrollRowEdges } from "./ScrollRowEdges";
 import {
   UNDERLINE_TAB_SCROLLER,
   UnderlineTabContent,
@@ -60,47 +65,73 @@ const UnderlineTabs = ({
   items,
   ariaLabel,
   className,
-}: Omit<RouteTabsProps, "variant">): React.JSX.Element => (
-  <nav aria-label={ariaLabel} className={cn(underlineTabRowClass(), className)}>
-    <div className={UNDERLINE_TAB_SCROLLER}>
-      {items.map((item) =>
-        item.active === undefined ? (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) => underlineTabClass(isActive)}
-          >
-            {({ isActive }) => (
-              <UnderlineTabContent
-                label={item.label}
-                shortLabel={item.shortLabel}
-                mark={item.mark}
-                count={item.count}
-                isActive={isActive}
-              />
-            )}
-          </NavLink>
-        ) : (
-          <Link
-            key={item.to}
-            to={item.to}
-            aria-current={item.active ? "page" : undefined}
-            className={underlineTabClass(item.active)}
-          >
-            <UnderlineTabContent
-              label={item.label}
-              shortLabel={item.shortLabel}
-              mark={item.mark}
-              count={item.count}
-              isActive={item.active}
-            />
-          </Link>
-        ),
-      )}
-    </div>
-  </nav>
-);
+}: Omit<RouteTabsProps, "variant">): React.JSX.Element => {
+  const { pathname, search } = useLocation();
+  const rowRef = useRef<HTMLDivElement>(null);
+  const hasPlaced = useRef(false);
+  const itemsKey = items.map((item) => `${item.to}\u0000${item.label}\u0000${item.count ?? ""}`).join("\u0001");
+
+  // Sideways only: scrollIntoView would also move the page under the row.
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const current = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!row || !current) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollTo({
+      left: current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2,
+      behavior: hasPlaced.current && !reduce ? "smooth" : "auto",
+    });
+    hasPlaced.current = true;
+  }, [pathname, search, itemsKey]);
+
+  const { hidden, scrollPage } = useScrollRowEdges(rowRef, `${pathname}${search}\u0002${itemsKey}`);
+
+  return (
+    <nav aria-label={ariaLabel} className={cn(underlineTabRowClass(), className)}>
+      <div className="relative">
+        {hidden.start && <EdgeChevron side="start" onPress={() => scrollPage(-1)} />}
+        {hidden.end && <EdgeChevron side="end" onPress={() => scrollPage(1)} />}
+        <div ref={rowRef} className={cn(UNDERLINE_TAB_SCROLLER, "relative", edgeMaskClass(hidden))}>
+          {items.map((item) =>
+            item.active === undefined ? (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) => underlineTabClass(isActive)}
+              >
+                {({ isActive }) => (
+                  <UnderlineTabContent
+                    label={item.label}
+                    shortLabel={item.shortLabel}
+                    mark={item.mark}
+                    count={item.count}
+                    isActive={isActive}
+                  />
+                )}
+              </NavLink>
+            ) : (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={item.active ? "page" : undefined}
+                className={underlineTabClass(item.active)}
+              >
+                <UnderlineTabContent
+                  label={item.label}
+                  shortLabel={item.shortLabel}
+                  mark={item.mark}
+                  count={item.count}
+                  isActive={item.active}
+                />
+              </Link>
+            ),
+          )}
+        </div>
+      </div>
+    </nav>
+  );
+};
 
 const PlacesTabs = ({
   items,

@@ -4702,7 +4702,6 @@
     "actions": {
       "delete_project": "Supprimer le projet",
       "manage": "Gérer",
-      "mark_active": "Marquer comme actif",
       "mark_done": "Clore le projet",
       "publish": "Publier le projet"
     },
@@ -4980,12 +4979,8 @@
         "cast": "Distribution",
         "crew": "Équipe",
         "details": "Détails",
-        "divisi": "Divisi",
-        "matrix": "Matrice de présence",
-        "micro_cast": "Micro-distribution",
         "program": "Programme",
-        "rehearsals": "Répétitions",
-        "score": "Partition"
+        "rehearsals": "Répétitions"
       },
       "tabs_aria": "Onglets de l’éditeur de projet",
       "unsaved_changes_desc": "Vous avez des modifications non enregistrées dans cet onglet. Quitter la vue supprimera les données locales.",
@@ -5021,7 +5016,25 @@
       "unsaved_modal_desc": "Quitter cette section annulera les modifications non enregistrées. Voulez-vous continuer ?",
       "unsaved_modal_title": "Vous avez des modifications non enregistrées",
       "draft_hint": "Les chanteurs ignorent tout de ce projet — rien ne sort de l'application avant la publication.",
-      "declined_with_seats": "Refus après distribution : {{names}}. Les places libérées attendent dans le divisi."
+      "declined_with_seats": "Refus après distribution : {{names}}. Les places libérées attendent dans le divisi.",
+      "title_label": "Titre du projet",
+      "title_required": "Le titre est obligatoire.",
+      "title_too_long": "Le titre ne peut dépasser {{max}} caractères.",
+      "flag_done": "Terminé",
+      "views": {
+        "program": "Œuvres",
+        "score": "Partition",
+        "cast": "Personnes",
+        "divisi": "Divisi",
+        "rehearsals": "Chronologie",
+        "rehearsal_pieces": "Œuvres",
+        "attendance": "Présences"
+      },
+      "views_aria": {
+        "program": "Vues du programme",
+        "cast": "Vues de la distribution",
+        "rehearsals": "Vues des répétitions"
+      }
     },
     "matrix": {
       "action_bar": {
@@ -5399,11 +5412,6 @@
         "title": "Calendrier des répétitions",
         "group_upcoming": "À venir",
         "group_past": "Passées"
-      },
-      "view": {
-        "aria": "Vue des répétitions",
-        "timeline": "Chronologie",
-        "pieces": "Œuvres"
       },
       "modal": {
         "delete_desc": "Les listes de présence liées à cette répétition seront supprimées définitivement. Cette opération est irréversible.",

@@ -4804,7 +4804,6 @@
     "actions": {
       "delete_project": "Usuń projekt",
       "manage": "Zarządzaj",
-      "mark_active": "Oznacz jako Aktywny",
       "mark_done": "Zakończ projekt",
       "publish": "Opublikuj projekt"
     },
@@ -5082,14 +5081,10 @@
       "tabs": {
         "budget": "Budżet",
         "cast": "Obsada",
-        "crew": "Zespół",
+        "crew": "Ekipa",
         "details": "Szczegóły",
-        "divisi": "Divisi",
-        "matrix": "Macierz frekwencji",
-        "micro_cast": "Mikro-obsada",
         "program": "Program",
-        "rehearsals": "Próby",
-        "score": "Partytura"
+        "rehearsals": "Próby"
       },
       "tabs_aria": "Zakładki panelu projektu",
       "unsaved_changes_desc": "Masz niezapisane zmiany w tej zakładce. Opuszczenie widoku spowoduje utratę lokalnych danych.",
@@ -5125,7 +5120,25 @@
       "unsaved_modal_desc": "Opuszczenie tej sekcji odrzuci niezapisane zmiany. Czy chcesz kontynuować?",
       "unsaved_modal_title": "Masz niezapisane zmiany",
       "draft_hint": "Obsada nic o tym projekcie nie wie — nic nie wychodzi na zewnątrz aż do publikacji.",
-      "declined_with_seats": "Odmowa po obsadzeniu: {{names}}. Zwolnione miejsca w divisi czekają puste."
+      "declined_with_seats": "Odmowa po obsadzeniu: {{names}}. Zwolnione miejsca w divisi czekają puste.",
+      "title_label": "Tytuł projektu",
+      "title_required": "Tytuł jest wymagany.",
+      "title_too_long": "Tytuł może mieć najwyżej {{max}} znaków.",
+      "flag_done": "Zakończony",
+      "views": {
+        "program": "Utwory",
+        "score": "Partytura",
+        "cast": "Osoby",
+        "divisi": "Divisi",
+        "rehearsals": "Oś",
+        "rehearsal_pieces": "Utwory",
+        "attendance": "Frekwencja"
+      },
+      "views_aria": {
+        "program": "Widoki programu",
+        "cast": "Widoki obsady",
+        "rehearsals": "Widoki prób"
+      }
     },
     "matrix": {
       "action_bar": {
@@ -5503,11 +5516,6 @@
         "title": "Harmonogram prób",
         "group_upcoming": "Najbliższe",
         "group_past": "Zakończone"
-      },
-      "view": {
-        "aria": "Widok prób",
-        "timeline": "Oś",
-        "pieces": "Utwory"
       },
       "modal": {
         "delete_desc": "Powiązane z tą próbą listy obecności zostaną bezpowrotnie wykasowane. Tej operacji nie można cofnąć.",

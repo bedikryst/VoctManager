@@ -72,6 +72,7 @@ import {
   type BookCopyAudience,
 } from "../api/project.score-marks";
 import { sourceNumberingOff } from "../lib/sourceFolios";
+import { projectHubPath } from "../lib/projectHubRoutes";
 import { CardElementPills } from "./CardElementPills";
 import { EditionFolioPreview } from "./EditionFolioPreview";
 import { ScoreManualUploadRail } from "./ScoreManualUploadRail";
@@ -449,7 +450,7 @@ export function ScorePackagePanel({
           )}
           actions={
             <Button asChild variant="outline" size="sm">
-              <Link to="../program">
+              <Link to={projectHubPath(projectId, "program")}>
                 {t("projects.score_package.empty_action", "Otwórz program")}
               </Link>
             </Button>

@@ -41,6 +41,7 @@ import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { SectionCard } from "@/shared/ui/composites/SectionCard";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { Button } from "@/shared/ui/primitives/Button";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { Caption, Eyebrow, Metric, Text, Unit } from "@/shared/ui/primitives/typography";
 import {
   useProjectPlanGrid,
@@ -386,7 +387,7 @@ export const ProjectPlanGrid = ({
           )}
           actions={
             <Button asChild variant="outline" size="sm">
-              <Link to="../program">
+              <Link to={projectHubPath(projectId, "program")}>
                 {t("rehearsals.plan.grid.empty.program_action", "Otwórz program")}
               </Link>
             </Button>

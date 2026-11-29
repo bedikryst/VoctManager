@@ -1,10 +1,13 @@
 /**
  * @file ProjectHubLayout.tsx
- * @description Persistent shell for a single project. Loads the hydrated project
- * from the shared enrichment hook, renders the project-level action cluster
- * (exports, score PDF, lifecycle status, delete) and the sub-route tab nav, then
- * yields to the active work area through `<Outlet>`. Replaces the old slide-over
- * `ProjectEditorPanel` — every section is now a real, deep-linkable route.
+ * @description Persistent shell for a single project, laid out as the desk
+ * lays a page out: the header on the desk (`ProjectHubHeader`: the way back,
+ * the editable title, the byline and the project's actions), then a sheet of
+ * paper whose head is the hub's tab row (`ProjectTabs`) and whose body is the
+ * open section, through `<Outlet>`. Every section is a route of its own
+ * (`projectHubPath`). The shell loads the hydrated project, owns the
+ * documents' viewers, the publication and announcement sheets, and guards
+ * unsaved edits and an unannounced queue on the way out.
  * @module features/projects/ProjectHubLayout
  */
 
@@ -22,24 +25,6 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  AlignLeft,
-  ArrowLeft,
-  BookOpen,
-  CheckCircle2,
-  ChevronDown,
-  ClipboardList,
-  Download,
-  FileText,
-  FolderOpen,
-  Megaphone,
-  MoreHorizontal,
-  Music2,
-  RotateCcw,
-  Send,
-  Trash2,
-  UserX,
-} from "lucide-react";
 
 import { useAuth } from "@/app/providers/AuthProvider";
 import { toastApiError } from "@/shared/api/errors";
@@ -47,20 +32,9 @@ import { ScheduleService } from "@/features/schedule/api/schedule.service";
 import type { Project } from "@/shared/types";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
-import { Button } from "@/shared/ui/primitives/Button";
-import { Badge } from "@/shared/ui/primitives/Badge";
-import { Caption, Heading } from "@/shared/ui/primitives/typography";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
+import { LIST_PAGE_COLUMN, ListSheet } from "@/shared/ui/composites/ListPage";
 import { PdfViewerModal } from "@/shared/ui/composites/PdfViewerModal";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-} from "@/shared/ui/composites/DropdownMenu";
-import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { useUnsavedChangesWarning } from "@/shared/lib/dom/useUnsavedChangesWarning";
 
 import { useEnrichedProject } from "./hooks/useEnrichedProjects";
@@ -79,14 +53,17 @@ import {
   PROJECT_RELATION_STALE_TIME,
 } from "./api/project.query-utils";
 import { PROJECT_STATUS } from "./constants/projectDomain";
-import {
-  getArtistDisplayName,
-  getConductorArtistId,
-  getProjectStatusPresentation,
-  isProjectDraft,
-} from "./lib/projectPresentation";
+import type { ProjectStatusChange } from "./hooks/useProjectDashboard";
+import { useTodayStart } from "./hooks/useTodayStart";
+import { getConductorArtistId } from "./lib/projectPresentation";
 import { projectListPath } from "./lib/projectListScope";
+import { projectHubPath, projectHubSectionOf } from "./lib/projectHubRoutes";
 import { ProjectTabs } from "./components/ProjectTabs";
+import {
+  ProjectHubHeader,
+  type ProjectHubDataExport,
+  type ProjectHubDocument,
+} from "./components/ProjectHubHeader";
 import { PublishProjectModal } from "./components/PublishProjectModal";
 import { AnnouncementReviewSheet } from "./components/AnnouncementReviewSheet";
 
@@ -126,6 +103,10 @@ export default function ProjectHubLayout(): React.JSX.Element {
   const deleteProject = useDeleteProject();
 
   const { user } = useAuth();
+  const todayStart = useTodayStart();
+  // A section's own views fade inside it (`ProjectHubSection`), so the hub's
+  // entrance is keyed by the section and its second row never blinks.
+  const section = projectHubSectionOf(id, location.pathname);
 
   const [isDayCardOpen, setDayCardOpen] = useState<boolean>(false);
   const [isConductorSheetOpen, setConductorSheetOpen] = useState<boolean>(false);
@@ -231,9 +212,7 @@ export default function ProjectHubLayout(): React.JSX.Element {
   const blocker = useBlocker(({ currentLocation, nextLocation }) => {
     if (currentLocation.pathname === nextLocation.pathname) return false;
     if (isDirty) return true;
-    const leavingHub = !nextLocation.pathname.startsWith(
-      `/panel/projects/${id}`,
-    );
+    const leavingHub = !nextLocation.pathname.startsWith(projectHubPath(id));
     return leavingHub && pendingChangeCount > 0 && !queuePromptAnswered;
   });
   const isQueuePrompt = blocker.state === "blocked" && !isDirty;
@@ -270,37 +249,44 @@ export default function ProjectHubLayout(): React.JSX.Element {
   // by the switch's value rather than naming the layer outright.
   const scoreCopy = useBookCopy(id, isScoreOpen);
 
-  const handleStatusToggle = useCallback(async () => {
-    if (!project) return;
-    const isDone = project.status === PROJECT_STATUS.DONE;
-    const nextStatus = isDone ? PROJECT_STATUS.ACTIVE : PROJECT_STATUS.DONE;
-    const toastId = toast.loading(
-      t("projects.card.updating_status", "Aktualizowanie statusu..."),
-    );
-    try {
-      await updateStatus.mutateAsync({ id: project.id, status: nextStatus });
-      toast.success(
-        isDone
-          ? t(
-              "projects.card.status_active",
-              "Projekt oznaczony jako w przygotowaniu",
-            )
-          : t(
-              "projects.card.status_done",
-              "Projekt oznaczony jako zrealizowany",
-            ),
-        { id: toastId },
+  const handleStatusChange = useCallback(
+    async (nextStatus: ProjectStatusChange) => {
+      const toastId = toast.loading(
+        t("projects.card.updating_status", "Aktualizowanie statusu..."),
       );
-    } catch (error) {
-      toastApiError(error, t, {
-        id: toastId,
-        fallbackDescription: t(
-          "projects.card.status_update_failed",
-          "Nie udało się zmienić statusu.",
-        ),
-      });
-    }
-  }, [project, t, updateStatus]);
+      try {
+        await updateStatus.mutateAsync({ id, status: nextStatus });
+        toast.success(
+          nextStatus === PROJECT_STATUS.ACTIVE
+            ? t(
+                "projects.card.status_active",
+                "Projekt oznaczony jako w przygotowaniu",
+              )
+            : t(
+                "projects.card.status_done",
+                "Projekt oznaczony jako zrealizowany",
+              ),
+          { id: toastId },
+        );
+      } catch (error) {
+        toastApiError(error, t, {
+          id: toastId,
+          fallbackDescription: t(
+            "projects.card.status_update_failed",
+            "Nie udało się zmienić statusu.",
+          ),
+        });
+      }
+    },
+    [id, t, updateStatus],
+  );
+
+  const openDocument = useCallback((document: ProjectHubDocument): void => {
+    if (document === "day-card") setDayCardOpen(true);
+    else if (document === "conductor-sheet") setConductorSheetOpen(true);
+    else if (document === "report") setReportOpen(true);
+    else setScoreOpen(true);
+  }, []);
 
   const handleDelete = useCallback(async () => {
     const toastId = toast.loading(
@@ -330,13 +316,6 @@ export default function ProjectHubLayout(): React.JSX.Element {
     return <Navigate to={projectListPath()} replace />;
   }
 
-  const isDone = project.status === PROJECT_STATUS.DONE;
-  const isDraft = isProjectDraft(project.status);
-  const statusPresentation = getProjectStatusPresentation(project.status);
-  const conductorName = getArtistDisplayName(
-    project.conductor,
-    project.conductor_name,
-  );
   // Mirrors the endpoint's own `<stub>_<title>.pdf`, so a file saved from the
   // viewer and one saved from a direct link land in the folder under one name.
   const fileStub = project.title.replace(/\s+/g, "_");
@@ -353,310 +332,62 @@ export default function ProjectHubLayout(): React.JSX.Element {
     user?.artist_profile_id != null &&
     getConductorArtistId(project) === String(user.artist_profile_id);
 
+  const exportData = (kind: ProjectHubDataExport): void => {
+    if (kind === "zaiks") {
+      downloadReport("export_zaiks", `ZAiKS_${project.title}.csv`, "ZAIKS");
+    } else {
+      downloadReport("export_dtp", `DTP_${project.title}.txt`, "DTP");
+    }
+  };
+
   return (
-    <PageTransition>
-      <div className="relative mx-auto flex max-w-7xl flex-col gap-5 pb-24 pt-6">
-        <header className="flex flex-col gap-5">
-          {/* Utility row — navigation + project-level actions. Labels collapse to
-              icons as the viewport narrows so the cluster never overflows. */}
-          <div className="flex items-center justify-between gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(projectListPath())}
-              leftIcon={<ArrowLeft size={14} aria-hidden="true" />}
-              aria-label={t("projects.hub.back", "Projekty")}
-            >
-              <span className="hidden sm:inline">
-                {t("projects.hub.back", "Projekty")}
-              </span>
-            </Button>
+    <PageTransition className="flex flex-col">
+      <div className={LIST_PAGE_COLUMN}>
+        <ProjectHubHeader
+          project={project}
+          todayStart={todayStart}
+          pendingChangeCount={pendingChangeCount}
+          declinedWithSeats={declinedWithSeats}
+          isViewerConductor={isViewerConductor}
+          isDownloading={isDownloading !== null}
+          onAnnounce={() => setAnnounceOpen(true)}
+          onPublish={() => setPublishOpen(true)}
+          onChangeStatus={handleStatusChange}
+          onDelete={() => setConfirmDelete(true)}
+          onOpenDocument={openDocument}
+          onExportData={exportData}
+        />
 
-            <div className="flex items-center gap-2">
-              {/* The queue's own door. Quiet by design: it states a number and
-                  waits, because an edit the cast has not been told about is a
-                  pending decision, not a fault. Absent when nothing is waiting. */}
-              {pendingChangeCount > 0 && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setAnnounceOpen(true)}
-                  leftIcon={<Megaphone size={14} aria-hidden="true" />}
-                  aria-label={t("projects.announce.pill_aria", {
-                    count: pendingChangeCount,
-                    defaultValue: "Do ogłoszenia: {{count}} zmian",
-                  })}
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="hidden md:inline">
-                      {t("projects.announce.pill", "Do ogłoszenia")}
-                    </span>
-                    <span className="rounded-full bg-ethereal-gold/15 px-1.5 py-0.5 tabular-nums text-ethereal-gold">
-                      {pendingChangeCount}
-                    </span>
-                  </span>
-                </Button>
-              )}
-
-              {/* A draft has no "finish" to offer — the only move forward is
-                  publication, and it is the primary act on this screen. */}
-              {isDraft ? (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => setPublishOpen(true)}
-                  leftIcon={<Send size={14} aria-hidden="true" />}
-                  aria-label={t("projects.actions.publish", "Opublikuj projekt")}
-                >
-                  <span className="hidden md:inline">
-                    {t("projects.actions.publish", "Opublikuj projekt")}
-                  </span>
-                </Button>
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleStatusToggle}
-                  leftIcon={
-                    isDone ? (
-                      <RotateCcw size={14} aria-hidden="true" />
-                    ) : (
-                      <CheckCircle2 size={14} aria-hidden="true" />
-                    )
-                  }
-                  aria-label={
-                    isDone
-                      ? t("projects.actions.mark_active", "Oznacz jako aktywny")
-                      : t("projects.actions.mark_done", "Zakończ projekt")
-                  }
-                >
-                  <span className="hidden md:inline">
-                    {isDone
-                      ? t("projects.actions.mark_active", "Oznacz jako aktywny")
-                      : t("projects.actions.mark_done", "Zakończ projekt")}
-                  </span>
-                </Button>
-              )}
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    isLoading={isDownloading !== null}
-                    leftIcon={<FolderOpen size={14} aria-hidden="true" />}
-                    aria-label={t("projects.exports.menu", "Dokumenty")}
-                  >
-                    <span className="hidden items-center gap-1.5 sm:inline-flex">
-                      {t("projects.exports.menu", "Dokumenty")}
-                      <ChevronDown size={14} aria-hidden="true" />
-                    </span>
-                  </Button>
-                </DropdownMenuTrigger>
-                {/* Grouped by what the entry *is*, not by the verb behind it.
-                    The old split (Podgląd / Pobierz) listed the production
-                    report twice under two different names, and left the day
-                    card — the one document read minutes before the downbeat —
-                    download-only. Every PDF now has exactly one row, and the
-                    second line says who the document is written for, because
-                    the three of them are all "about this concert". */}
-                <DropdownMenuContent>
-                  <DropdownMenuLabel>
-                    {t("projects.exports.documents_group", "Dokumenty (PDF)")}
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    icon={<ClipboardList size={15} aria-hidden="true" />}
-                    description={t(
-                      "projects.exports.day_card_desc",
-                      "Przebieg dnia dla realizacji — na miejscu, przy scenie.",
-                    )}
-                    onSelect={() => setDayCardOpen(true)}
-                  >
-                    {t("projects.exports.day_card", "Karta dnia")}
-                  </DropdownMenuItem>
-                  {isViewerConductor && (
-                    <DropdownMenuItem
-                      icon={<Music2 size={15} aria-hidden="true" />}
-                      description={t(
-                        "projects.exports.conductor_sheet_desc",
-                        "Twój egzemplarz z pulpitu: repertuar, obsada, kto daje ton.",
-                      )}
-                      onSelect={() => setConductorSheetOpen(true)}
-                    >
-                      {t("projects.exports.conductor_sheet", "Karta dyrygenta")}
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem
-                    icon={<FileText size={15} aria-hidden="true" />}
-                    description={t(
-                      "projects.exports.call_sheet_desc",
-                      "Pełny stan przygotowań: braki, obsada, kontakty.",
-                    )}
-                    onSelect={() => setReportOpen(true)}
-                  >
-                    {t("projects.exports.call_sheet", "Raport produkcji")}
-                  </DropdownMenuItem>
-                  {project.score_pdf && (
-                    <DropdownMenuItem
-                      icon={<BookOpen size={15} aria-hidden="true" />}
-                      description={t(
-                        "projects.exports.score_pdf_desc",
-                        "Książka nutowa dla śpiewaków.",
-                      )}
-                      onSelect={() => setScoreOpen(true)}
-                    >
-                      {t("projects.exports.score_pdf", "Partytura (PDF)")}
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel>
-                    {t("projects.exports.data_group", "Dane do wysyłki")}
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    icon={<Download size={15} aria-hidden="true" />}
-                    description={t(
-                      "projects.exports.zaiks_desc",
-                      "Wykaz utworów do raportu ZAiKS.",
-                    )}
-                    onSelect={() =>
-                      downloadReport(
-                        "export_zaiks",
-                        `ZAiKS_${project.title}.csv`,
-                        "ZAIKS",
-                      )
-                    }
-                  >
-                    {t("projects.exports.zaiks", "ZAiKS (CSV)")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    icon={<AlignLeft size={15} aria-hidden="true" />}
-                    description={t(
-                      "projects.exports.dtp_desc",
-                      "Skład zespołu do programu wydarzenia.",
-                    )}
-                    onSelect={() =>
-                      downloadReport(
-                        "export_dtp",
-                        `DTP_${project.title}.txt`,
-                        "DTP",
-                      )
-                    }
-                  >
-                    {t("projects.exports.dtp", "Notka do DTP")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="icon"
-                    size="icon"
-                    aria-label={t("projects.hub.more_actions", "Więcej akcji")}
-                  >
-                    <MoreHorizontal size={16} aria-hidden="true" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem
-                    destructive
-                    icon={<Trash2 size={15} aria-hidden="true" />}
-                    onSelect={() => setConfirmDelete(true)}
-                  >
-                    {t("projects.actions.delete_project", "Usuń projekt")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-
-          {/* Identity row */}
-          <div className="min-w-0">
-            <div className="mb-1.5 flex flex-wrap items-center gap-2">
-              <Badge variant={statusPresentation.variant}>
-                {t(
-                  statusPresentation.labelKey,
-                  statusPresentation.fallbackLabel,
-                )}
-              </Badge>
-              {isDraft && (
-                <Caption color="muted">
-                  {t(
-                    "projects.hub.draft_hint",
-                    "Obsada nic o tym projekcie nie wie — nic nie wychodzi na zewnątrz aż do publikacji.",
-                  )}
-                </Caption>
-              )}
-            </div>
-
-            {/* A seat left by someone who declined stays on the board as a hole on
-                purpose. Gold, not crimson: it is a gap to fill, not an alarm. */}
-            {declinedWithSeats.length > 0 && (
-              <Caption color="muted" className="mb-1.5 flex items-start gap-1.5">
-                <UserX
-                  size={13}
-                  className="mt-0.5 shrink-0 text-ethereal-gold"
-                  aria-hidden="true"
-                />
-                {/* Worded so the sentence never has to agree with the number or
-                    the gender of whoever declined. */}
-                {t("projects.hub.declined_with_seats", {
-                  names: declinedWithSeats.join(", "),
-                  defaultValue:
-                    "Odmowa po obsadzeniu: {{names}}. Zwolnione miejsca w divisi czekają puste.",
-                })}
-              </Caption>
-            )}
-            <Heading as="h1" size="3xl" weight="medium" className="truncate">
-              {project.title}
-            </Heading>
-            <Caption color="muted" className="mt-1 block truncate">
-              {project.date_time
-                ? formatLocalizedDate(
-                    project.date_time,
-                    {
-                      weekday: "short",
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    },
-                    undefined,
-                    project.timezone,
-                  )
-                : t("projects.hub.no_date", "Termin nieustalony")}
-              {conductorName ? ` · ${conductorName}` : ""}
-            </Caption>
-          </div>
-
+        <ListSheet className="flex-1">
           <ProjectTabs projectId={id} />
-        </header>
 
-        <Suspense
-          fallback={
-            <div className="flex min-h-105 items-center justify-center">
-              <EtherealLoader fullHeight={false} />
-            </div>
-          }
-        >
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="min-w-0"
+          <Suspense
+            fallback={
+              <div className="flex min-h-105 items-center justify-center">
+                <EtherealLoader fullHeight={false} />
+              </div>
+            }
           >
-            <Outlet
-              context={
-                {
-                  project,
-                  setDirty,
-                  openScore: () => setScoreOpen(true),
-                  openDayCard: () => setDayCardOpen(true),
-                } satisfies ProjectHubContext
-              }
-            />
-          </motion.div>
-        </Suspense>
+            <motion.div
+              key={section}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="min-w-0"
+            >
+              <Outlet
+                context={
+                  {
+                    project,
+                    setDirty,
+                    openScore: () => setScoreOpen(true),
+                    openDayCard: () => setDayCardOpen(true),
+                  } satisfies ProjectHubContext
+                }
+              />
+            </motion.div>
+          </Suspense>
+        </ListSheet>
       </div>
 
       <PdfViewerModal

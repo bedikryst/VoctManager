@@ -12,7 +12,10 @@
  * as a card.
  *
  * A page that lays something else on the desk beside its list (the locations'
- * map) composes the column (`LIST_PAGE_COLUMN`) and the sheet itself.
+ * map) composes the column (`LIST_PAGE_COLUMN`) and the sheet itself, and so
+ * does a record whose header is more than a title band: the project hub
+ * stands its header on the desk and lays its sections on the sheet, under the
+ * hub's tab row.
  *
  * The caller's `PageTransition` takes `className="flex flex-col"` so the sheet
  * can grow to the window's height.

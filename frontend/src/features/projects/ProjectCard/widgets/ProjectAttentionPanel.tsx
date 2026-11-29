@@ -40,6 +40,7 @@ import {
 } from "../../api/project.read.queries";
 import { useScorePackageState } from "../../api/project.score-package";
 import { countAbsences } from "../../lib/upcomingAbsences";
+import { projectHubPath, type ProjectHubView } from "../../lib/projectHubRoutes";
 import { useProgramFulfillment } from "../hooks/useProgramFulfillment";
 import { useUpcomingAbsences } from "../hooks/useUpcomingAbsences";
 import { UpcomingAbsencesSheet } from "./UpcomingAbsencesSheet";
@@ -56,7 +57,7 @@ interface AttentionItemBase {
 
 /** A row either opens the tab that resolves it, or the list its figure counts. */
 type AttentionItem = AttentionItemBase &
-  ({ readonly segment: string } | { readonly opens: "absences" });
+  ({ readonly view: ProjectHubView } | { readonly opens: "absences" });
 
 interface ProjectAttentionPanelProps {
   project: Project;
@@ -77,7 +78,6 @@ export const ProjectAttentionPanel = ({
 }: ProjectAttentionPanelProps): React.JSX.Element => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const base = `/panel/projects/${project.id}`;
 
   const { data: rehearsals } = useProjectRehearsals(String(project.id));
   const { data: participations } = useProjectParticipations(String(project.id));
@@ -119,7 +119,7 @@ export const ProjectAttentionPanel = ({
         icon: ListChecks,
         label: t("projects.overview.attention.program_gaps", "Luki w obsadzie programu"),
         value: String(programGaps),
-        segment: "divisi",
+        view: "divisi",
       });
     }
 
@@ -145,7 +145,7 @@ export const ProjectAttentionPanel = ({
         tone: "amber",
         icon: Users,
         label: t("projects.overview.attention.no_cast", "Brak obsady wokalnej"),
-        segment: "cast",
+        view: "cast",
       });
     }
 
@@ -155,7 +155,7 @@ export const ProjectAttentionPanel = ({
         tone: "amber",
         icon: ListOrdered,
         label: t("projects.overview.attention.no_program", "Pusty program wydarzenia"),
-        segment: "program",
+        view: "program",
       });
     }
 
@@ -165,7 +165,7 @@ export const ProjectAttentionPanel = ({
         tone: "amber",
         icon: Calendar,
         label: t("projects.overview.attention.no_rehearsals", "Brak zaplanowanych prób"),
-        segment: "rehearsals",
+        view: "rehearsals",
       });
     }
 
@@ -175,7 +175,7 @@ export const ProjectAttentionPanel = ({
         tone: "amber",
         icon: Clock,
         label: t("projects.overview.attention.no_runsheet", "Brak harmonogramu dnia"),
-        segment: "details",
+        view: "details",
       });
     }
 
@@ -185,7 +185,7 @@ export const ProjectAttentionPanel = ({
         tone: "amber",
         icon: FileText,
         label: t("projects.overview.attention.no_score", "Brak partytury (PDF)"),
-        segment: "partytura",
+        view: "score",
       });
     } else if (scorePackage?.is_stale) {
       next.push({
@@ -193,7 +193,7 @@ export const ProjectAttentionPanel = ({
         tone: "amber",
         icon: FileText,
         label: t("projects.overview.attention.stale_score", "Partytura nieaktualna"),
-        segment: "partytura",
+        view: "score",
       });
     }
 
@@ -203,7 +203,7 @@ export const ProjectAttentionPanel = ({
         tone: "amber",
         icon: Shirt,
         label: t("projects.overview.attention.no_dress", "Brak ustalonego dress code'u"),
-        segment: "details",
+        view: "details",
       });
     }
 
@@ -287,7 +287,7 @@ export const ProjectAttentionPanel = ({
               const activate =
                 "opens" in item
                   ? () => setAbsencesOpen(true)
-                  : () => navigate(`${base}/${item.segment}`);
+                  : () => navigate(projectHubPath(project.id, item.view));
               return (
                 <li key={item.id}>
                   <button
@@ -345,7 +345,7 @@ export const ProjectAttentionPanel = ({
         }}
         onOpenMatrix={() => {
           setAbsencesOpen(false);
-          navigate(`${base}/attendance`);
+          navigate(projectHubPath(project.id, "attendance"));
         }}
       />
     </>

@@ -42,6 +42,7 @@ import {
   attendanceMarkLabelKey,
 } from "./components/AttendanceMarker";
 import { AttendanceSessionHeader } from "./components/AttendanceSessionHeader";
+import { projectHubPath } from "../../lib/projectHubRoutes";
 import { EditorActionBar } from "@/shared/ui/composites/EditorActionBar";
 import { SectionCard } from "@/shared/ui/composites/SectionCard";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
@@ -234,7 +235,7 @@ export const AttendanceMatrixTab = ({
           )}
           actions={
             <Button asChild variant="outline" size="sm">
-              <Link to="../rehearsals">
+              <Link to={projectHubPath(projectId, "rehearsals")}>
                 {t("projects.matrix.empty.rehearsals_action", "Otwórz próby")}
               </Link>
             </Button>
@@ -256,7 +257,7 @@ export const AttendanceMatrixTab = ({
           )}
           actions={
             <Button asChild variant="outline" size="sm">
-              <Link to="../cast">
+              <Link to={projectHubPath(projectId, "cast")}>
                 {t("projects.matrix.empty.cast_action", "Otwórz obsadę")}
               </Link>
             </Button>

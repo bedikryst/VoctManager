@@ -408,7 +408,11 @@ export const useDetailsForm = (
       let savedProject: Project;
 
       if (baseline?.id) {
-        const updatePayload: ProjectUpdateDTO = payload;
+        // The hub's header edits an existing project's title in place, and
+        // this form, seeded once on mount, would send back the title it was
+        // seeded with. So an update leaves the title out.
+        const { title: _title, ...fields } = payload;
+        const updatePayload: ProjectUpdateDTO = fields;
         savedProject = await updateProjectMutation.mutateAsync({
           id: String(baseline.id),
           data: updatePayload,

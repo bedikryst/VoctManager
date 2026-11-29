@@ -21,7 +21,6 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 
 import { toastApiError } from "@/shared/api/errors";
-import { useNow } from "@/shared/lib/dom/useNow";
 import type { Project } from "@/shared/types";
 
 import { useDeleteProject, useUpdateProjectStatus } from "../api/project.queries";
@@ -42,6 +41,7 @@ import {
 } from "../lib/projectListScope";
 import { compareProjectDateDesc, compareProjectHorizon } from "../lib/projectPresentation";
 import { useEnrichedProjects } from "./useEnrichedProjects";
+import { useTodayStart } from "./useTodayStart";
 
 /** What a row's menu can set: finished, or back in preparation. */
 export type ProjectStatusChange = typeof PROJECT_STATUS.DONE | typeof PROJECT_STATUS.ACTIVE;
@@ -83,10 +83,7 @@ export const useProjectDashboard = (): UseProjectDashboardReturn => {
   const updateStatus = useUpdateProjectStatus();
   const deleteProject = useDeleteProject();
 
-  // Quantised to the day: "past its day" changes at midnight, not every tick.
-  const now = useNow(60_000);
-  const todayStartMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const todayStart = useMemo(() => new Date(todayStartMs), [todayStartMs]);
+  const todayStart = useTodayStart();
 
   const shelf = shelfFromParams(new URLSearchParams(location.search));
   const [arrivalFilters] = useState<ProjectListFilters>(() =>

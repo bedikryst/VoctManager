@@ -26,6 +26,7 @@ import { RunSheetWidget } from "./ProjectCard/widgets/RunSheetWidget";
 import { ProjectFactsCard } from "./ProjectCard/widgets/ProjectFactsCard";
 import { ProjectPeopleCard } from "./ProjectCard/widgets/ProjectPeopleCard";
 import { ProjectMaterialsCard } from "./ProjectCard/widgets/ProjectMaterialsCard";
+import { projectHubPath, type ProjectHubView } from "./lib/projectHubRoutes";
 
 /**
  * Layout-stable placeholder while a data-backed card streams in. Holds the cell shape so
@@ -68,8 +69,7 @@ export default function ProjectOverviewPage(): React.JSX.Element {
     useOutletContext<ProjectHubContext>();
   const navigate = useNavigate();
 
-  const base = `/panel/projects/${project.id}`;
-  const go = (segment: string) => () => navigate(`${base}/${segment}`);
+  const go = (view: ProjectHubView) => () => navigate(projectHubPath(project.id, view));
 
   return (
     <div className="flex flex-col gap-6">

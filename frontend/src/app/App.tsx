@@ -32,20 +32,21 @@ import { BLEED_ROUTE_HANDLE } from "@/widgets/panel-shell/routeHandle";
 
 import { CSRFProvider } from "@/app/providers/CSRFProvider";
 
-type RouteComponent = React.ComponentType;
-type RouteModule<TComponent extends RouteComponent = RouteComponent> = {
-  default: TComponent;
+// A route's page may take props from its `<Route element>` (the hub's section
+// layouts take the section they lay out).
+type RouteModule<TProps extends object = object> = {
+  default: React.ComponentType<TProps>;
 };
 
-type PreloadableRoute<TComponent extends RouteComponent = RouteComponent> =
-  React.LazyExoticComponent<TComponent> & {
-    preload: () => Promise<RouteModule<TComponent>>;
+type PreloadableRoute<TProps extends object = object> =
+  React.LazyExoticComponent<React.ComponentType<TProps>> & {
+    preload: () => Promise<RouteModule<TProps>>;
   };
 
-function lazyWithPreload<TComponent extends RouteComponent>(
-  factory: () => Promise<RouteModule<TComponent>>,
-): PreloadableRoute<TComponent> {
-  let modulePromise: Promise<RouteModule<TComponent>> | undefined;
+function lazyWithPreload<TProps extends object = object>(
+  factory: () => Promise<RouteModule<TProps>>,
+): PreloadableRoute<TProps> {
+  let modulePromise: Promise<RouteModule<TProps>> | undefined;
 
   // A REJECTED promise must not be memoised. React.lazy re-reads this on every
   // mount, so caching the failure makes a chunk that lost a tunnel, a flaky
@@ -59,7 +60,7 @@ function lazyWithPreload<TComponent extends RouteComponent>(
     return modulePromise;
   };
 
-  const Component = lazy(load) as PreloadableRoute<TComponent>;
+  const Component = lazy(load) as PreloadableRoute<TProps>;
   Component.preload = load;
 
   return Component;
@@ -136,6 +137,9 @@ const ProjectDashboard = lazyWithPreload(() =>
 );
 const ProjectHubLayout = lazyWithPreload(
   () => import("@features/projects/ProjectHubLayout"),
+);
+const ProjectHubSection = lazyWithPreload(
+  () => import("@features/projects/ProjectHubSection"),
 );
 const ProjectOverviewPage = lazyWithPreload(
   () => import("@features/projects/ProjectOverviewPage"),
@@ -273,6 +277,7 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
   { scope: "manager", preload: ArtistManagement.preload },
   { scope: "manager", preload: ProjectDashboard.preload },
   { scope: "manager", preload: ProjectHubLayout.preload },
+  { scope: "manager", preload: ProjectHubSection.preload },
   { scope: "manager", preload: ProjectOverviewPage.preload },
   { scope: "manager", preload: ProjectNewPage.preload },
   { scope: "manager", preload: ProjectProgramPage.preload },
@@ -415,18 +420,24 @@ export const router = createBrowserRouter(
             />
             <Route path="projects" element={<ProjectDashboard />} />
             <Route path="projects/new" element={<ProjectNewPage />} />
+            {/* Every path here is built by `projectHubPath`
+                (`features/projects/lib/projectHubRoutes.ts`); change both. */}
             <Route path="projects/:id" element={<ProjectHubLayout />}>
               <Route index element={<ProjectOverviewPage />} />
-              <Route path="program" element={<ProjectProgramPage />} />
-              <Route path="partytura" element={<ProjectScorePage />} />
-              <Route path="cast" element={<ProjectCastPage />} />
-              <Route path="divisi" element={<ProjectDivisiPage />} />
-              <Route
-                path="casting"
-                element={<Navigate to="../divisi" replace />}
-              />
-              <Route path="rehearsals" element={<ProjectRehearsalsPage />} />
-              <Route path="attendance" element={<ProjectAttendancePage />} />
+              <Route path="details" element={<ProjectDetailsPage />} />
+              <Route path="program" element={<ProjectHubSection section="program" />}>
+                <Route index element={<ProjectProgramPage />} />
+                <Route path="score" element={<ProjectScorePage />} />
+              </Route>
+              <Route path="cast" element={<ProjectHubSection section="cast" />}>
+                <Route index element={<ProjectCastPage />} />
+                <Route path="divisi" element={<ProjectDivisiPage />} />
+              </Route>
+              <Route path="rehearsals" element={<ProjectHubSection section="rehearsals" />}>
+                <Route index element={<ProjectRehearsalsPage view="timeline" />} />
+                <Route path="pieces" element={<ProjectRehearsalsPage view="pieces" />} />
+                <Route path="attendance" element={<ProjectAttendancePage />} />
+              </Route>
               <Route path="crew" element={<ProjectCrewPage />} />
               <Route path="budget" element={<ProjectBudgetPage />}>
                 <Route index element={<BudgetOverviewPage />} />
@@ -435,11 +446,6 @@ export const router = createBrowserRouter(
                 <Route path="costs" element={<BudgetExpensesPage />} />
                 <Route path="funding" element={<BudgetFundingPage />} />
               </Route>
-              <Route path="details" element={<ProjectDetailsPage />} />
-              <Route
-                path="settings"
-                element={<Navigate to="../details" replace />}
-              />
             </Route>
             <Route
               path="archive-management"
