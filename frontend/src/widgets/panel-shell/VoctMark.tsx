@@ -1,8 +1,10 @@
 /**
  * @file VoctMark.tsx
- * @description The ensemble's V (`web/public/voct-mark.svg`, the same drawing:
- * the V, the axis through it and the note under it), the rail's head. A vector in `currentColor`, so it takes the ink of either theme;
- * decorative here, since the rail names the ensemble beside it.
+ * @description The family's V (`web/public/voct-mark.svg`) set as a letter: the
+ * V alone, cropped to its letter box (its top serifs to its vertex), in
+ * `currentColor` so it takes the ink of either theme. The drawing's axis and
+ * note are left out: at text sizes the axis is a fifth of a pixel and the note
+ * a two-pixel speck. Decorative; the caller names the word.
  * @module widgets/panel-shell/VoctMark
  */
 
@@ -18,7 +20,7 @@ interface VoctMarkProps {
 
 export const VoctMark = ({ className, style }: VoctMarkProps): React.JSX.Element => (
   <svg
-    viewBox="0 0 1000 2469.8"
+    viewBox="0 660.1 1000 924.6"
     fill="currentColor"
     aria-hidden="true"
     focusable="false"
@@ -26,8 +28,5 @@ export const VoctMark = ({ className, style }: VoctMarkProps): React.JSX.Element
     style={style}
   >
     <path d={VOCT_MARK_PATH} />
-    {/* The axis through the V and the note hanging under it. */}
-    <rect x="493.5" y="0" width="13" height="2221.7" />
-    <ellipse cx="500" cy="2427.3" rx="60.8" ry="38.5" transform="rotate(-22.7 500 2427.3)" />
   </svg>
 );

@@ -269,6 +269,17 @@
 @custom-variant tool-rail (@media (orientation: landscape) and (min-width: 60rem) and (min-height: 40rem));
 
 /* ========================================== */
+/* TALL WINDOW                                 */
+/* A window with height to spare gives the     */
+/* rail (DesktopSidebar) its open rhythm: the  */
+/* signature on the page title's baseline and  */
+/* the rows a step apart. Shorter windows (a   */
+/* 768 px laptop) keep the compact rhythm, in  */
+/* which every place still shows.              */
+/* ========================================== */
+@custom-variant tall-window (@media (min-height: 54rem));
+
+/* ========================================== */
 /* BASE LAYER: normalization */
 /* ========================================== */
 @layer base {

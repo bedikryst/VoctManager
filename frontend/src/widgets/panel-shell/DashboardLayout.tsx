@@ -255,11 +255,14 @@ export const DashboardLayout = ({
         }
         id="main-content"
       >
+        {/* The column starts at the rail and is not centred: the rail draws no
+            edge of its own, so the sheet's left edge is where the rail ends, at
+            every width. Width past the 1500 px cap stays open desk on the right. */}
         <div
           className={
             isBleed
               ? "relative flex h-full w-full flex-col"
-              : "relative mx-auto flex h-full w-full max-w-[1500px] flex-col"
+              : "relative flex h-full w-full max-w-[1500px] flex-col"
           }
         >
           <PanelErrorBoundary resetKey={location.pathname}>

@@ -10,7 +10,7 @@
  * focus. Nothing expands over the page and nothing is pinned: a label behind a
  * hover hides the place from anyone who has not learned its icon yet.
  *
- * Top to bottom: the ensemble's signature, the search (the command palette, a
+ * Top to bottom: the product's signature, the search (the command palette, a
  * row like the places, so it never reads as a second field beside the page's
  * own search), the places in groups parted by space, then the foot: the bell,
  * the notes and the feedback button, and last the person (a menu holding
@@ -72,17 +72,24 @@ const SHORTCUT_LABEL =
     : "Ctrl K";
 
 /**
- * The V's geometry in the signature. The drawing is 48 px tall (its viewBox,
- * 1000 × 2469.8, makes that 19.44 px wide), and its vertex stands 17.2 px above
- * its foot: dropping the foot that far below the line puts the name's baseline
- * on the vertex, so the axis rises above the name and the note hangs below it.
+ * The family's V as the first letter of "VoctManager", sized as Cormorant's own
+ * V (measured from the panel's woff2): the cap height, 0.625 em, plus the vertex's 0.003 em
+ * overshoot, and the drawing's 1000 × 924.6 box makes that 0.679 em wide. With
+ * the rest of the word beside it, its right edge is pulled in so that the "o"
+ * lands where Cormorant's V–o kern (−72) would put it.
  */
-const MARK_STYLE: React.CSSProperties = {
-  width: "19.44px",
-  height: "48px",
-  marginBottom: "-17.2px",
-  marginRight: "10.56px",
-  verticalAlign: "baseline",
+const INITIAL_STYLE: React.CSSProperties = {
+  width: "0.679em",
+  height: "0.628em",
+  verticalAlign: "-0.003em",
+  marginRight: "-0.086em",
+};
+/** Standing alone in the icon column, the V a size up (about 19 px): at cap
+ * height its thin arm is a quarter pixel beside the icons' 1.6 px strokes. */
+const LONE_INITIAL_STYLE: React.CSSProperties = {
+  width: "0.883em",
+  height: "0.816em",
+  verticalAlign: "-0.004em",
 };
 
 /** Slack for subpixel scroll positions. */
@@ -148,13 +155,14 @@ const EdgeChevron = ({
 /**
  * One row of the rail, a place or the search above them: the glyph on the
  * icon axis (37 px from the window's edge with labels, the 92 px column's
- * centre without) and the label on the label column, 58 px in.
+ * centre without) and the label on the label column, 58 px in. 34 px apart,
+ * 36 px on a tall window.
  */
 const ROW_CLASS =
-  "relative flex h-8.5 w-full items-center gap-3 pl-9.25 text-left text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring-inset xl:pl-7";
+  "relative flex h-8.5 w-full items-center gap-3 pl-9.25 text-left text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring-inset tall-window:h-9 xl:pl-7";
 
 /** Group gap: wide enough with labels to read as a break, not as uneven spacing. */
-const GROUP_GAP_CLASS = "mt-3 xl:mt-5";
+const GROUP_GAP_CLASS = "mt-3 xl:mt-5 tall-window:xl:mt-6";
 
 interface RailLinkProps extends Omit<NavLinkProps, "className"> {
   /** What a wrapping trigger (the tooltip's `Slot`) adds, as a plain string. */
@@ -190,7 +198,7 @@ RailLink.displayName = "RailLink";
  * in a row with labels; in the icon column they keep the places' 34 px pitch,
  * so the foot does not push the last places under the list's edge.
  */
-const TOOL_SLOT_CLASS = "h-8.5 w-10 shrink-0 xl:h-10";
+const TOOL_SLOT_CLASS = "h-8.5 w-10 shrink-0 tall-window:max-xl:h-9 xl:h-10";
 const TOOL_CLASS = cn(
   TOOL_SLOT_CLASS,
   "relative flex items-center justify-center rounded-control text-ethereal-graphite outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-ring",
@@ -228,22 +236,34 @@ export const DesktopSidebar = ({
   return (
     <TooltipProvider delayDuration={10} disableHoverableContent>
       <aside className="fixed inset-y-0 left-0 z-nav-dock hidden w-sidebar flex-col pt-5.5 pb-4.5 fine-pointer:flex">
-        {/* The signature: the ensemble's V in the icon column and its name in
-            the label column, in ink. The slot is the width the final logo
-            will take. */}
+        {/* The signature: the product the member installed, as the sign-in
+            sets it (upright "Voct", italic "Manager"), in ink, its V the
+            family's drawn V standing on the icon column; without labels the V
+            alone, centred. On a tall
+            window its baseline is the page title's (`PageHeader`, 77 px from
+            the window's top: 22 + 37 + 18.8). */}
         <div
           role="img"
-          aria-label="VoctEnsemble"
-          className="mt-1 shrink-0 whitespace-nowrap pl-9 leading-none text-ethereal-ink xl:pl-7"
+          aria-label="VoctManager"
+          className="mt-1 flex shrink-0 justify-center whitespace-nowrap leading-none text-ethereal-ink tall-window:mt-9.25 xl:justify-start xl:pl-7"
         >
-          <VoctMark className="inline-block" style={MARK_STYLE} />
           <Heading
             as="span"
             aria-hidden="true"
             color="default"
-            className="hidden text-[23px] font-[440] leading-none xl:inline"
+            // 360, not the headings' weight: the drawn V's strokes are lighter
+            // than Cormorant's own, and the word has to match its first letter.
+            className="text-[23px] font-[360] leading-none"
           >
-            VoctEnsemble
+            <VoctMark
+              className="inline-block"
+              style={showsLabels ? INITIAL_STYLE : LONE_INITIAL_STYLE}
+            />
+            {showsLabels && (
+              <>
+                oct<span className="italic">Manager</span>
+              </>
+            )}
           </Heading>
         </div>
 
