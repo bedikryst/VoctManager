@@ -1,7 +1,6 @@
 /**
  * @file useNotesPin.ts
- * @description Persisted "lock the notes rail open" state — mirrors
- * `../hooks/useSidebarPin.ts` exactly. Unlike the sidebar, the rail is an
+ * @description Persisted "lock the notes rail open" state. The rail is an
  * overlay by default (zero footprint, `COLLAPSED_PAD`), so it only reflows
  * `<main>` once pinned. Drives the `--rail-pad` CSS var `DashboardLayout`
  * reads for its `wide-shell:pr-*` slot.

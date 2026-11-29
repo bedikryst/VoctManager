@@ -110,15 +110,16 @@ export const ACCENT_MARKER: Record<EtherealAccent, string> = {
 };
 
 /**
- * An avatar's monogram on a section's tint: ink initials on 17 % of the accent
- * inside a 55 % ring, so the section reads at a glance and the initials hold
- * their contrast on every accent.
+ * An avatar's monogram on a section's tint: ink initials on a share of the
+ * accent (`--monogram-tint`: 17 % on light, more on dark, where the same share
+ * reads as grey) inside a 55 % ring, so the section reads at a glance and the
+ * initials hold their contrast on every accent.
  */
 export const ACCENT_MONOGRAM: Record<EtherealAccent, string> = {
-  lapis: "border border-ethereal-lapis/55 bg-ethereal-lapis/17 text-ethereal-ink",
-  amethyst: "border border-ethereal-amethyst/55 bg-ethereal-amethyst/17 text-ethereal-ink",
-  sage: "border border-ethereal-sage/55 bg-ethereal-sage/17 text-ethereal-ink",
-  graphite: "border border-ethereal-graphite/55 bg-ethereal-graphite/17 text-ethereal-ink",
-  incense: "border border-ethereal-incense/55 bg-ethereal-incense/17 text-ethereal-ink",
-  ink: "border border-ethereal-ink/55 bg-ethereal-ink/17 text-ethereal-ink",
+  lapis: "border border-ethereal-lapis/55 bg-ethereal-lapis/(--monogram-tint) text-ethereal-ink",
+  amethyst: "border border-ethereal-amethyst/55 bg-ethereal-amethyst/(--monogram-tint) text-ethereal-ink",
+  sage: "border border-ethereal-sage/55 bg-ethereal-sage/(--monogram-tint) text-ethereal-ink",
+  graphite: "border border-ethereal-graphite/55 bg-ethereal-graphite/(--monogram-tint) text-ethereal-ink",
+  incense: "border border-ethereal-incense/55 bg-ethereal-incense/(--monogram-tint) text-ethereal-ink",
+  ink: "border border-ethereal-ink/55 bg-ethereal-ink/(--monogram-tint) text-ethereal-ink",
 };

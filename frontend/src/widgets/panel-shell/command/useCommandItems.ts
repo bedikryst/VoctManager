@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 
 import type { AuthUser } from "@/shared/auth/auth.types";
-import { canEditSiteCopy, isArtist } from "@/shared/auth/rbac";
+import { isArtist } from "@/shared/auth/rbac";
 import type { Artist, Piece, Project } from "@/shared/types";
 import { ProjectService } from "@/features/projects/api/project.service";
 import { projectKeys } from "@/features/projects/api/project.queries";
@@ -133,7 +133,6 @@ export const useCommandItems = (
   const { t, i18n } = useTranslation();
   const aura = useNavigationAura(user);
   const isManager = aura.isManagerUser;
-  const isCopyEditor = canEditSiteCopy(user);
   const location = useLocation();
   const { favorites, recents } = useProjectQuickAccess();
   const { preference, setPreference } = useTheme();
@@ -208,16 +207,13 @@ export const useCommandItems = (
 
     // ---- Quick actions ----
     // `artist` has always meant "not a manager" rather than `isArtist`, so a
-    // crew member keeps the rows written for the non-manager side; only the
-    // copy-desk row asks a question that is not about the role at all.
+    // crew member keeps the rows written for the non-manager side.
     const canSeeAction = (scope: CommandActionScope): boolean => {
       switch (scope) {
         case "all":
           return true;
         case "manager":
           return isManager;
-        case "copy_editor":
-          return isCopyEditor;
         case "artist":
           return !isManager;
       }
@@ -292,7 +288,6 @@ export const useCommandItems = (
   }, [
     aura.navGroups,
     i18n.language,
-    isCopyEditor,
     isManager,
     location.pathname,
     projects,

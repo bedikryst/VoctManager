@@ -177,7 +177,7 @@ export const CommandPalette = ({
         className={cn(
           "group/cmd flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors duration-150",
           isHighlighted
-            ? "bg-ethereal-gold/[0.14]"
+            ? "bg-ethereal-ink/[0.06]"
             : "hover:bg-ethereal-graphite/[0.04]",
         )}
       >
@@ -185,7 +185,7 @@ export const CommandPalette = ({
           className={cn(
             "relative grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors duration-150",
             isHighlighted
-              ? "bg-ethereal-gold/15 text-ethereal-gold"
+              ? "bg-ethereal-ink/8 text-ethereal-ink"
               : "text-ethereal-graphite/55",
           )}
         >
@@ -195,7 +195,7 @@ export const CommandPalette = ({
             aria-hidden="true"
           />
           {item.hasMessagesBadge && (
-            <UnreadMessagesBadge className="right-0.5 top-0.5" />
+            <UnreadMessagesBadge className="-right-1 -top-1 ring-ethereal-alabaster" />
           )}
         </span>
 
@@ -257,14 +257,14 @@ export const CommandPalette = ({
             className={cn(
               "grid h-7 w-7 shrink-0 place-items-center rounded-md transition-colors",
               isFavorite
-                ? "text-ethereal-gold"
+                ? "text-ethereal-ink"
                 : "text-ethereal-graphite/30 hover:text-ethereal-graphite/70 group-hover/cmd:text-ethereal-graphite/55",
             )}
           >
             <Star
               size={15}
               strokeWidth={2}
-              className={isFavorite ? "fill-ethereal-gold" : ""}
+              className={isFavorite ? "fill-ethereal-ink" : ""}
               aria-hidden="true"
             />
           </button>
@@ -274,7 +274,7 @@ export const CommandPalette = ({
           <CornerDownLeft
             size={15}
             strokeWidth={2}
-            className="shrink-0 text-ethereal-gold"
+            className="shrink-0 text-ethereal-graphite"
             aria-hidden="true"
           />
         )}

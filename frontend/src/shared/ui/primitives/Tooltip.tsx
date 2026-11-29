@@ -1,3 +1,12 @@
+/**
+ * @file Tooltip.tsx
+ * @description A short name for a control that shows only its glyph (the rail
+ * below 1280 px, icon buttons), on hover and keyboard focus. A Radix tooltip,
+ * so it never opens on touch; a term that must reveal on touch is a
+ * `GlossaryTerm`.
+ * @module shared/ui/primitives/Tooltip
+ */
+
 import React, { useState, useEffect } from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { motion, AnimatePresence } from "framer-motion";
@@ -12,19 +21,16 @@ interface TooltipProps {
   disabled?: boolean;
 }
 
+// The transform as one string, so framer hands it to the compositor (WAAPI);
+// `x`/`y`/`scale` as separate keys would run on the main thread.
 const INITIAL_PROPS = {
-  top: { opacity: 0, y: 8, scale: 0.95 },
-  right: { opacity: 0, x: -8, scale: 0.95 },
-  bottom: { opacity: 0, y: -8, scale: 0.95 },
-  left: { opacity: 0, x: 8, scale: 0.95 },
+  top: { opacity: 0, transform: "translateY(6px) scale(0.96)" },
+  right: { opacity: 0, transform: "translateX(-6px) scale(0.96)" },
+  bottom: { opacity: 0, transform: "translateY(-6px) scale(0.96)" },
+  left: { opacity: 0, transform: "translateX(6px) scale(0.96)" },
 } as const;
 
-const ANIMATE_PROPS = {
-  top: { opacity: 1, y: 0, scale: 1 },
-  right: { opacity: 1, x: 0, scale: 1 },
-  bottom: { opacity: 1, y: 0, scale: 1 },
-  left: { opacity: 1, x: 0, scale: 1 },
-} as const;
+const RESTING = { opacity: 1, transform: "translate(0px, 0px) scale(1)" } as const;
 
 export const Tooltip = ({
   children,
@@ -34,7 +40,8 @@ export const Tooltip = ({
 }: TooltipProps): React.JSX.Element => {
   const [isOpen, setIsOpen] = useState(false);
 
-  // Natychmiastowe zdjęcie Tooltipa, gdy np. Sidebar się rozwinie
+  // A tooltip that becomes redundant while open (its label appeared beside the
+  // trigger) closes at once.
   useEffect(() => {
     if (disabled) {
       setIsOpen(false);
@@ -63,33 +70,21 @@ export const Tooltip = ({
             <TooltipPrimitive.Content
               forceMount
               side={side}
-              sideOffset={14}
+              sideOffset={10}
               className="z-popover pointer-events-none"
             >
+              {/* A slip of paper: the sheet's alabaster with paper's small
+                  cast, square, its label in ink. */}
               <motion.div
                 initial={INITIAL_PROPS[side]}
-                animate={ANIMATE_PROPS[side]}
+                animate={RESTING}
                 exit={INITIAL_PROPS[side]}
-                transition={{
-                  type: "spring",
-                  stiffness: 700,
-                  damping: 30,
-                  mass: 0.2,
-                }}
-                className="relative px-3 pb-1 rounded-chip border border-ethereal-gold/50 bg-ethereal-parchment/90 shadow-(--shadow-ethereal-soft)"
+                transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                className="relative bg-ethereal-alabaster px-2.5 py-1.5 shadow-folio"
               >
-                <Label
-                  size="sm"
-                  color="graphite"
-                  className="whitespace-nowrap font-medium tracking-wide"
-                >
+                <Label size="sm" weight="medium" color="default" className="whitespace-nowrap">
                   {content}
                 </Label>
-                <TooltipPrimitive.Arrow
-                  width={12}
-                  height={6}
-                  className="fill-ethereal-gold/50"
-                />
               </motion.div>
             </TooltipPrimitive.Content>
           </TooltipPrimitive.Portal>

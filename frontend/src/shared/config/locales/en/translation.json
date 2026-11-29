@@ -3152,14 +3152,11 @@
     },
     "layout": {
       "actions": {
-        "copy_desk": "Site copy desk",
-        "copy_desk_short": "Copy desk",
         "logout": "Log out",
         "notes": "Notes",
         "open_menu": "Menu",
-        "pin": "Pin panel",
         "settings": "Settings",
-        "unpin": "Unpin panel"
+        "account": "Account: {{name}}"
       },
       "command": {
         "actions": {
@@ -3168,7 +3165,6 @@
           "new_artist": "New artist",
           "new_note": "New note",
           "new_project": "New project",
-          "open_copy_desk": "Site copy desk",
           "report_absence": "Report absence"
         },
         "current": "Here",
@@ -3194,27 +3190,29 @@
         "unpin_project": "Unpin project"
       },
       "groups": {
-        "artist_zone": "Artist Zone",
+        "artist_zone": "Artist zone",
         "data_admin": "Databases",
         "logistics": "Logistics",
-        "my_zone": "My Zone",
+        "my_zone": "My zone",
         "overview": "Overview",
-        "production": "Production"
+        "production": "Production",
+        "site": "Website"
       },
       "links": {
-        "admin_dashboard": "Admin Dashboard",
+        "admin_dashboard": "Dashboard",
         "archive": "Library",
-        "artist_dashboard": "Artist Dashboard",
-        "artists": "Artists Roster",
-        "attendance": "Rehearsals & attendance",
+        "artist_dashboard": "Dashboard",
+        "artists": "Artists",
+        "attendance": "Rehearsals",
         "finance": "Finance",
-        "crew": "Technical Crew",
+        "crew": "Crew",
         "locations": "Locations",
-        "materials": "Practice Materials",
+        "materials": "Materials",
         "messages": "Messages",
-        "projects": "Project Management",
-        "resources": "My Card",
-        "schedule": "My Schedule"
+        "projects": "Projects",
+        "resources": "My card",
+        "schedule": "Calendar",
+        "copy_desk": "Copy desk"
       },
       "mobile_tabs": {
         "alerts": "Alerts",

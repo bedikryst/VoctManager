@@ -17,13 +17,15 @@
  * navigation is a trap, not an affordance, which also means every modal and sheet
  * simply covers it.
  *
- * Side: right with a mouse, where the page's column stops well short of it. On
+ * Touch only. With a mouse the rail's foot holds the same act (`DesktopSidebar`),
+ * permanent and one click away without covering the record's right edge. On
  * touch, where the column runs to the screen's edge, it stands on the left: the
  * right edge is every list row's actions column (`RecordRow`'s menu), and a
  * button parked there took the tap meant for the menu of whichever row passed
- * under it. On the left it covers the start of a title, so on touch it also
- * steps out of the way while the page scrolls down, and returns when the page
- * scrolls back up or comes to rest.
+ * under it. On the left it covers the start of a title, so it also steps out of
+ * the way while the page scrolls down, and returns when the page scrolls back up
+ * or comes to rest. The sheet it opens is mounted here on every pointer, since
+ * the rail's button opens the same store.
  * @module features/feedback/components/FeedbackDock
  */
 
@@ -123,10 +125,11 @@ export const FeedbackDock = (): React.JSX.Element => {
           prefersReducedMotion ? { duration: 0 } : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
         }
         className={cn(
-          "pointer-events-auto ml-4 flex size-12 shrink-0 items-center justify-center self-start rounded-full sm:ml-6",
-          "fine-pointer:ml-0 fine-pointer:mr-6 fine-pointer:self-end",
-          "border border-ethereal-gold/30 bg-ethereal-alabaster/85 text-ethereal-gold shadow-glass-solid backdrop-blur-md",
-          "transition-colors hover:border-ethereal-gold/60 hover:text-ethereal-ink active:scale-[0.94]",
+          "pointer-events-auto ml-4 flex size-12 shrink-0 items-center justify-center self-start rounded-full sm:ml-6 fine-pointer:hidden",
+          // Opaque paper with a slip's cast: over a moving page a translucent
+          // button shows the rows through its glyph.
+          "border border-hairline-strong bg-ethereal-alabaster text-ethereal-graphite shadow-folio",
+          "transition-colors hover:text-ethereal-ink active:scale-[0.94]",
           "focus-ring",
           (isOpen || stepsAside) && "pointer-events-none",
         )}

@@ -3213,14 +3213,11 @@
     },
     "layout": {
       "actions": {
-        "copy_desk": "Redakcja tekstów serwisu",
-        "copy_desk_short": "Redakcja",
         "logout": "Wyloguj",
         "notes": "Notatki",
         "open_menu": "Menu",
-        "pin": "Przypnij panel",
         "settings": "Ustawienia",
-        "unpin": "Odepnij panel"
+        "account": "Konto: {{name}}"
       },
       "command": {
         "actions": {
@@ -3229,7 +3226,6 @@
           "new_artist": "Nowy artysta",
           "new_note": "Nowa notatka",
           "new_project": "Nowy projekt",
-          "open_copy_desk": "Redakcja tekstów serwisu",
           "report_absence": "Zgłoś nieobecność"
         },
         "current": "Tutaj",
@@ -3255,27 +3251,29 @@
         "unpin_project": "Odepnij projekt"
       },
       "groups": {
-        "artist_zone": "Strefa Artysty",
-        "data_admin": "Bazy Danych",
+        "artist_zone": "Strefa artysty",
+        "data_admin": "Bazy danych",
         "logistics": "Logistyka",
-        "my_zone": "Moja Strefa",
+        "my_zone": "Moja strefa",
         "overview": "Przegląd",
-        "production": "Produkcja"
+        "production": "Produkcja",
+        "site": "Serwis"
       },
       "links": {
-        "admin_dashboard": "Pulpit Główny",
+        "admin_dashboard": "Pulpit",
         "archive": "Biblioteka",
-        "artist_dashboard": "Pulpit Artysty",
-        "artists": "Baza Artystów",
-        "attendance": "Próby i obecność",
+        "artist_dashboard": "Pulpit",
+        "artists": "Artyści",
+        "attendance": "Próby",
         "finance": "Finanse",
-        "crew": "Ekipa Techniczna",
+        "crew": "Ekipa",
         "locations": "Miejsca",
-        "materials": "Materiały Ćwiczeniowe",
+        "materials": "Materiały",
         "messages": "Wiadomości",
-        "projects": "Zarządzanie Projektami",
-        "resources": "Moja Karta",
-        "schedule": "Mój Kalendarz"
+        "projects": "Projekty",
+        "resources": "Moja karta",
+        "schedule": "Kalendarz",
+        "copy_desk": "Redakcja"
       },
       "mobile_tabs": {
         "alerts": "Alerty",

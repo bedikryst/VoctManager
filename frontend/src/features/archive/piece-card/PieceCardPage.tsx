@@ -566,7 +566,7 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
   return (
     <div
       {...dropzone.getRootProps({
-        className: "flex flex-col bg-ethereal-alabaster pb-nav-dock lg:h-[calc(100dvh-var(--nav-dock-h))] lg:flex-row lg:bg-score-desk lg:pb-0",
+        className: "flex flex-col bg-ethereal-alabaster pb-nav-dock fine-pointer:flex-row lg:h-[calc(100dvh-var(--nav-dock-h))] lg:flex-row lg:bg-score-desk lg:pb-0",
         onDragEnter: guardDrag,
         onDragOver: guardDrag,
         onDragLeave: guardDrag,
@@ -575,11 +575,13 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
     >
       <input {...dropzone.getInputProps()} />
       <input {...editionPicker.getInputProps()} />
-      {/* The desk runs under the floating rail to the window's edge, so the
-          rail floats on it and the page centres in the room right of it. */}
+      {/* The rail's room: the desk under it at every width with a mouse, so
+          the rail stands on its own margin and the card takes what is right of
+          it. Below `lg` the root runs in a row on a fine pointer for the same
+          reason; on touch there is no rail. */}
       <div
         aria-hidden="true"
-        className="hidden shrink-0 bg-score-desk transition-[width] duration-300 ease-out lg:fine-pointer:block lg:fine-pointer:w-[var(--sidebar-pad,var(--spacing-sidebar))]"
+        className="hidden shrink-0 bg-score-desk fine-pointer:block fine-pointer:w-sidebar"
       />
       <div
         ref={isTwoPane ? scorePane.contentRef : undefined}

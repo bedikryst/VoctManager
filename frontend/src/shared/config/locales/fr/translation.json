@@ -3165,14 +3165,11 @@
     },
     "layout": {
       "actions": {
-        "copy_desk": "Rédaction des textes du site",
-        "copy_desk_short": "Rédaction",
         "logout": "Déconnexion",
         "notes": "Notes",
         "open_menu": "Menu",
-        "pin": "Épingler le panneau",
         "settings": "Paramètres",
-        "unpin": "Détacher le panneau"
+        "account": "Compte : {{name}}"
       },
       "command": {
         "actions": {
@@ -3181,7 +3178,6 @@
           "new_artist": "Nouvel artiste",
           "new_note": "Nouvelle note",
           "new_project": "Nouveau projet",
-          "open_copy_desk": "Rédaction des textes du site",
           "report_absence": "Signaler une absence"
         },
         "current": "Ici",
@@ -3207,27 +3203,29 @@
         "unpin_project": "Détacher le projet"
       },
       "groups": {
-        "artist_zone": "Zone Artiste",
-        "data_admin": "Bases de Données",
+        "artist_zone": "Zone artiste",
+        "data_admin": "Bases de données",
         "logistics": "Logistique",
-        "my_zone": "Ma Zone",
+        "my_zone": "Ma zone",
         "overview": "Aperçu",
-        "production": "Production"
+        "production": "Production",
+        "site": "Site"
       },
       "links": {
-        "admin_dashboard": "Tableau de bord Admin",
+        "admin_dashboard": "Tableau de bord",
         "archive": "Bibliothèque",
-        "artist_dashboard": "Tableau de bord Artiste",
-        "artists": "Base des Artistes",
-        "attendance": "Répétitions et présence",
+        "artist_dashboard": "Tableau de bord",
+        "artists": "Artistes",
+        "attendance": "Répétitions",
         "finance": "Finances",
-        "crew": "Équipe Technique",
+        "crew": "Équipe",
         "locations": "Lieux",
-        "materials": "Matériel d'étude",
+        "materials": "Matériel",
         "messages": "Messages",
-        "projects": "Gestion des Projets",
+        "projects": "Projets",
         "resources": "Ma carte",
-        "schedule": "Mon Calendrier"
+        "schedule": "Calendrier",
+        "copy_desk": "Rédaction"
       },
       "mobile_tabs": {
         "alerts": "Alertes",

@@ -198,7 +198,10 @@
      pointer modality, neither of which belongs in a static @theme token.
      ========================================= */
   --spacing-sheet-expanded: 85dvh;
-  --spacing-sidebar: 104px;
+  /* The rail's width (`DesktopSidebar`): a 92 px column of icons, 220 px with
+     its labels from 1280 px (the override in :root below). Every page that
+     reserves the rail's room reads this one token. */
+  --spacing-sidebar: 92px;
 
   /* The ladder, bottom to top. Each step is a KIND of surface, not a guess:
      the dock the page scrolls under, the bars that ride above it, the modal
@@ -224,13 +227,14 @@
 /* INPUT-MODALITY VARIANT                      */
 /* Gate the app shell by input device, NOT by  */
 /* viewport width. A mouse/trackpad (fine +    */
-/* hover) gets the hover-driven DesktopSidebar; */
+/* hover) gets the rail (DesktopSidebar);      */
 /* every touch surface — iPad portrait AND      */
-/* landscape, regardless of width — falls back  */
-/* to MobileNavigation, since the sidebar's     */
-/* hover-to-expand is unreachable without a     */
-/* pointer. `fine-pointer:` is the mouse state; */
-/* the touch state is the unprefixed base.      */
+/* landscape, regardless of width — gets the   */
+/* dock (MobileNavigation), since the rail's   */
+/* icon column names its places by tooltips,   */
+/* which never open on touch. `fine-pointer:`  */
+/* is the mouse state; the touch state is the  */
+/* unprefixed base.                            */
 /* ========================================== */
 @custom-variant fine-pointer (@media (hover: hover) and (pointer: fine));
 
@@ -296,6 +300,12 @@
     --paper-contact: rgba(60, 48, 32, 0.1);
     --paper-shade: rgba(60, 48, 32, 0.28);
 
+    /* How much of a section's accent fills an avatar's monogram
+       (`ACCENT_MONOGRAM`). Light enough on alabaster that the ink initials
+       lead; the dark theme raises it, because the same share of a muted accent
+       on #221e1a reads as a grey disc and the section is lost. */
+    --monogram-tint: 17%;
+
     /* The inverse island's ink and hairline, resolved once here so a subtree
        that re-points `--color-ink-on-inverse` (the viewer's bands on the score
        desk, `pdf-band-ink`) can hand a dark surface inside it the island's own
@@ -340,13 +350,22 @@
     --floating-dock-gap: calc(var(--nav-dock-h) + 2.25rem);
   }
 
-  /* A fine pointer gets the hover sidebar, not the bottom dock — so there is no
-     dock to clear. Zero the token (floating bars fall back to a plain inset). */
+  /* A fine pointer gets the rail, not the bottom dock — so there is no dock to
+     clear. Zero the token (floating bars fall back to a plain inset). */
   @media (hover: hover) and (pointer: fine) {
     :root {
       --nav-dock-h: 0px;
       --bottom-dock-gap: 2.5rem;
       --floating-dock-gap: 2.5rem;
+    }
+  }
+
+  /* From 1280 px (Tailwind's `xl`) the rail shows its labels and takes 220 px.
+     `@layer base` outranks @theme's `:root`, so this override wins on layer
+     order alone. */
+  @media (min-width: 80rem) {
+    :root {
+      --spacing-sidebar: 220px;
     }
   }
 
@@ -458,6 +477,7 @@
     --glass-shade-strong: rgba(0, 0, 0, 0.6);
     --paper-contact: rgba(0, 0, 0, 0.4);
     --paper-shade: rgba(0, 0, 0, 0.7);
+    --monogram-tint: 32%;
 
     /* The nave at night. The light keeps its warm hue and loses an order of
        magnitude of strength — 55% of a near-white over #14120F is not "light

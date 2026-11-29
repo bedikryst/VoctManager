@@ -1,7 +1,7 @@
 /**
  * @file NotificationCenter.tsx
  * @description Bell trigger + a responsive notification surface in the Ethereal
- * language. On a fine pointer it slides out as a left drawer beside the sidebar;
+ * language. On a fine pointer it is a sheet of paper laid on the desk beside the rail;
  * on touch it rises as a draggable bottom-sheet. Both share one body (header +
  * unread/earlier sections + empty/loading states); each section folds a burst
  * or a thread into one row (lib/notificationFold). Real enter/exit animations:
@@ -42,7 +42,7 @@ import { NotificationItem } from "./NotificationItem";
 import { NotificationItemBoundary } from "./NotificationItemBoundary";
 import { PushInboxRow } from "./PushInboxRow";
 
-import { Heading, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Heading, Eyebrow, Label, Text } from "@/shared/ui/primitives/typography";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
@@ -57,8 +57,8 @@ import { useFocusTrap } from "@/shared/lib/dom/useFocusTrap";
 interface NotificationCenterProps {
   className?: string;
   /**
-   * `"icon"` (default) = a square bell button that fills its container (sidebar
-   * footer). `"tab"` = a labelled, full-height bottom-tab-bar cell with the bell
+   * `"icon"` (default) = a square bell button that fills its container (the
+   * rail's foot). `"tab"` = a labelled, full-height bottom-tab-bar cell with the bell
    * + count rendered inline — so notifications live on the always-visible bar.
    */
   variant?: "icon" | "tab";
@@ -258,20 +258,15 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
 
   const header = (
     <div className="flex shrink-0 items-center justify-between gap-3 px-5 pt-4 pb-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-control border border-ethereal-gold/30 bg-gradient-to-br from-ethereal-gold/20 to-transparent">
-          <Bell size={17} strokeWidth={2} className="text-ethereal-gold" aria-hidden="true" />
-        </div>
-        <div className="flex min-w-0 flex-col">
-          <Heading size="lg" className="leading-tight text-ethereal-ink">
-            {t("notifications.title")}
-          </Heading>
-          <Eyebrow color="muted" className="mt-0.5">
-            {unreadCount > 0
-              ? t("notifications.unread_count", { count: unreadCount })
-              : t("notifications.all_read", "Wszystko przeczytane")}
-          </Eyebrow>
-        </div>
+      <div className="flex min-w-0 flex-col">
+        <Heading size="2xl" className="leading-tight text-ethereal-ink">
+          {t("notifications.title")}
+        </Heading>
+        <Text as="span" size="sm" color="muted" className="mt-0.5">
+          {unreadCount > 0
+            ? t("notifications.unread_count", { count: unreadCount })
+            : t("notifications.all_read", "Wszystko przeczytane")}
+        </Text>
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
@@ -347,14 +342,17 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
     </div>
   );
 
+  // A count is a measurement: an ink pill, ringed in the desk it stands on, the
+  // same as the messages' count beside it.
   const countBadge = newCount > 0 && (
     <motion.span
-      initial={{ scale: 0, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      exit={{ scale: 0, opacity: 0 }}
+      initial={{ transform: "scale(0)", opacity: 0 }}
+      animate={{ transform: "scale(1)", opacity: 1 }}
+      exit={{ transform: "scale(0)", opacity: 0 }}
+      aria-hidden="true"
       className={cn(
-        "absolute flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-ethereal-gold px-1 text-[10px] font-bold leading-none text-ink-on-inverse shadow-[0_0_10px_rgba(194,168,120,0.5)] ring-2 ring-ethereal-alabaster",
-        variant === "tab" ? "-right-2 -top-1" : "right-1.5 top-1",
+        "absolute flex h-4 min-w-4 items-center justify-center rounded-full bg-ethereal-ink px-1 text-[10px] font-semibold leading-none text-ethereal-alabaster tabular-nums ring-2 ring-score-desk",
+        variant === "tab" ? "-right-2 -top-1" : "right-0.5 top-0.5",
       )}
     >
       {newCount > 99 ? "99+" : newCount}
@@ -370,24 +368,17 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           aria-label={label ?? t("notifications.title")}
           aria-haspopup="dialog"
           className={cn(
-            "relative flex flex-1 select-none flex-col items-center justify-center gap-1.5 rounded-control pt-2 pb-1 outline-none transition-colors duration-200 focus-ring active:scale-[0.95]",
-            newCount > 0
-              ? "text-ethereal-gold"
-              : "text-ethereal-graphite/55 hover:text-ethereal-ink",
+            "relative flex flex-1 select-none flex-col items-center gap-0.5 pt-4.25 pb-0.5 text-ethereal-graphite outline-none transition-colors duration-200 hover:text-ethereal-ink focus-ring-inset",
             className,
           )}
         >
-          <span className="relative flex h-8 items-center justify-center">
-            <Bell
-              size={21}
-              strokeWidth={newCount > 0 ? 2.25 : 1.75}
-              aria-hidden="true"
-            />
+          <span className="relative flex items-center justify-center">
+            <Bell size={22} strokeWidth={1.6} aria-hidden="true" />
             <AnimatePresence>{countBadge}</AnimatePresence>
           </span>
-          <span className="max-w-full truncate text-[10.5px] font-medium leading-none tracking-tight">
+          <Label size="caption" weight="normal" color="inherit" className="max-w-full truncate leading-snug">
             {label ?? t("notifications.title")}
-          </span>
+          </Label>
         </button>
       ) : (
         <button
@@ -396,11 +387,11 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           aria-label={t("notifications.title")}
           aria-haspopup="dialog"
           className={cn(
-            "relative flex h-full w-full items-center justify-center rounded-control text-ethereal-graphite/60 outline-none transition-colors hover:bg-ethereal-ink/[0.05] hover:text-ethereal-ink focus-ring",
+            "relative flex h-full w-full items-center justify-center rounded-control text-ethereal-graphite outline-none transition-colors hover:bg-ethereal-ink/[0.05] hover:text-ethereal-ink focus-ring",
             className,
           )}
         >
-          <Bell size={18} strokeWidth={2} aria-hidden="true" />
+          <Bell size={18} strokeWidth={1.6} aria-hidden="true" />
           <AnimatePresence>{countBadge}</AnimatePresence>
         </button>
       )}
@@ -443,7 +434,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   exit={{ opacity: 0, transform: "translateX(-16px) scale(0.98)" }}
                   transition={DRAWER_SPRING}
                   style={{ originX: 0, originY: 0.5 }}
-                  className="fixed bottom-4 left-4 top-4 z-focus-trap flex w-[384px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-surface border border-ethereal-gold/20 bg-ethereal-alabaster shadow-[0_28px_70px_-20px_var(--glass-shade-strong)] outline-none"
+                  className="fixed inset-y-4 left-sidebar z-focus-trap flex w-96 max-w-[calc(100vw-var(--spacing-sidebar)-1rem)] flex-col overflow-hidden bg-ethereal-alabaster shadow-paper outline-none"
                 >
                   <BodyScrollLock />
                   {header}

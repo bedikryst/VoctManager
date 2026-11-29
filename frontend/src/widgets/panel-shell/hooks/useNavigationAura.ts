@@ -12,8 +12,9 @@ import {
   ADMIN_NAV_GROUPS,
   ARTIST_MOBILE_TABS,
   ARTIST_NAV_GROUPS,
+  COPY_DESK_NAV_GROUP,
 } from "@/shared/config/navigation/dashboard.config";
-import { isCrew, isManager } from "@/shared/auth/rbac";
+import { canEditSiteCopy, isCrew, isManager } from "@/shared/auth/rbac";
 import type { AuthUser } from "@/shared/auth/auth.types";
 import { artistRoleLabel } from "@/shared/lib/voiceTypes";
 import type { VoiceType } from "@/shared/types";
@@ -24,10 +25,13 @@ export const useNavigationAura = (user: AuthUser | null) => {
   // 1. Establish core identity
   const isManagerUser = isManager(user);
 
-  // 2. SSOT Navigation Tree: Resolve the exact navigation payload based on RBAC
+  // 2. SSOT Navigation Tree: the role's groups, then the copy desk for an
+  // account that may edit the site's copy (a capability, not a role).
+  const isCopyEditor = canEditSiteCopy(user);
   const navGroups = useMemo(() => {
-    return isManagerUser ? ADMIN_NAV_GROUPS : ARTIST_NAV_GROUPS;
-  }, [isManagerUser]);
+    const roleGroups = isManagerUser ? ADMIN_NAV_GROUPS : ARTIST_NAV_GROUPS;
+    return isCopyEditor ? [...roleGroups, COPY_DESK_NAV_GROUP] : roleGroups;
+  }, [isManagerUser, isCopyEditor]);
 
   // 3. Spatial UI Extraction: Dynamically extract pinned items for the Mobile Dock.
   // This guarantees the Dock NEVER displays unauthorized or mismatched routes.

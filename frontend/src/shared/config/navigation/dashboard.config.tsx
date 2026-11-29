@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   MessageCircle,
   Music,
+  PenLine,
   Users,
   Wrench,
   MapPin,
@@ -189,6 +190,24 @@ export const ARTIST_NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
 ] as const;
+
+/**
+ * The copy desk, last in the list for any account that may edit the site's
+ * copy. It is a capability, not a role (`canEditSiteCopy`), so it is appended
+ * to either role's groups rather than written into them. Like Finanse, it
+ * opens a workspace that takes the shell over.
+ */
+export const COPY_DESK_NAV_GROUP: NavGroup = {
+  labelKey: t("dashboard.layout.groups.site"),
+  links: [
+    {
+      to: "/panel/redakcja",
+      icon: PenLine,
+      labelKey: t("dashboard.layout.links.copy_desk"),
+      isPinned: false,
+    },
+  ],
+};
 
 // ----------------------------------------------------------------------
 // 2b. MOBILE PRIMARY TABS (bottom tab bar)

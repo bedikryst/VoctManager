@@ -251,7 +251,7 @@ export const DashboardLayout = ({
         className={
           isBleed
             ? "relative z-10 flex min-w-0 flex-1 flex-col wide-shell:pr-[var(--rail-pad,0px)]"
-            : "relative z-10 flex min-w-0 flex-1 flex-col px-4 pt-5 pb-nav-dock transition-[padding] duration-300 ease-out sm:px-6 fine-pointer:pl-[calc(var(--sidebar-pad,var(--spacing-sidebar))+1.5rem)] fine-pointer:pt-6 wide-shell:pr-[calc(var(--rail-pad,0px)+1.5rem)]"
+            : "relative z-10 flex min-w-0 flex-1 flex-col px-4 pt-5 pb-nav-dock sm:px-6 fine-pointer:pl-[calc(var(--spacing-sidebar)+1.5rem)] fine-pointer:pt-6 wide-shell:pr-[calc(var(--rail-pad,0px)+1.5rem)]"
         }
         id="main-content"
       >

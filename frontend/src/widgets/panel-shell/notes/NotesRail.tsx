@@ -1,12 +1,9 @@
 /**
  * @file NotesRail.tsx
  * @description Right-side rail for the private scratchpad on `wide-shell`
- * viewports (≥60rem) — mirror of `../DesktopSidebar.tsx` /
- * `../hooks/useSidebarPin.ts`, with one difference that changes the collapsed
- * geometry: the sidebar's collapsed sliver shows the logo and the nav icons,
- * and this rail has no permanent content at all. So it collapses to ZERO width
- * rather than to the sidebar's 88px — a sliver with nothing in it is not a
- * peek, it is an empty column parked over the right edge of every page, and a
+ * viewports (≥60rem). It has no permanent content, so it collapses to ZERO
+ * width — a sliver with nothing in it is not a peek, it is an empty column
+ * parked over the right edge of every page, and a
  * `clipPath` clips hit-testing along with paint, so it would also have eaten
  * every click landing in that strip. `inert` while collapsed is the other half:
  * the panel stays mounted (the composer must survive a plain open with its

@@ -28,7 +28,6 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   ChevronRight,
   LogOut,
-  PenLine,
   Search,
   Settings,
   Star,
@@ -37,7 +36,6 @@ import {
 
 import { cn } from "@/shared/lib/utils";
 import type { AuthUser } from "@/shared/auth/auth.types";
-import { canEditSiteCopy } from "@/shared/auth/rbac";
 import { Eyebrow, Label } from "@/shared/ui/primitives/typography";
 import { FIELD_TEXT_SCALE } from "@/shared/ui/primitives/fieldShell";
 import { Avatar } from "@/shared/ui/composites/Avatar";
@@ -154,7 +152,7 @@ export const MobileNavSheet = ({
           className={cn(
             "relative grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors duration-200",
             item.isCurrent
-              ? "bg-ethereal-gold/12 text-ethereal-gold"
+              ? "bg-ethereal-ink/8 text-ethereal-ink"
               : "bg-ethereal-graphite/[0.06] text-ethereal-graphite/65",
           )}
         >
@@ -164,7 +162,7 @@ export const MobileNavSheet = ({
             aria-hidden="true"
           />
           {item.hasMessagesBadge && (
-            <UnreadMessagesBadge className="-right-1 -top-1" />
+            <UnreadMessagesBadge className="ring-ethereal-alabaster" />
           )}
         </span>
 
@@ -213,14 +211,14 @@ export const MobileNavSheet = ({
             className={cn(
               "grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors active:scale-95",
               isFavorite
-                ? "text-ethereal-gold"
+                ? "text-ethereal-ink"
                 : "text-ethereal-graphite/30 hover:text-ethereal-graphite/65",
             )}
           >
             <Star
               size={16}
               strokeWidth={2}
-              className={isFavorite ? "fill-ethereal-gold" : ""}
+              className={isFavorite ? "fill-ethereal-ink" : ""}
               aria-hidden="true"
             />
           </button>
@@ -302,20 +300,7 @@ export const MobileNavSheet = ({
               onClick={onClose}
               className="group/id flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-1.5 outline-none transition-colors hover:bg-ethereal-graphite/[0.04] focus-ring"
             >
-              {aura.avatarUrl ? (
-                <Avatar
-                  src={aura.avatarUrl}
-                  name={aura.userFullName}
-                  shape="rounded"
-                  className="h-11 w-11 rounded-2xl border border-ethereal-gold/30"
-                />
-              ) : (
-                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-ethereal-gold/30 bg-gradient-to-br from-ethereal-gold/25 to-ethereal-gold/5">
-                  <Label color="default" size="base" weight="semibold">
-                    {aura.initials}
-                  </Label>
-                </div>
-              )}
+              <Avatar src={aura.avatarUrl} name={aura.userFullName} size="md" />
               <div className="flex min-w-0 flex-col">
                 <Label
                   size="base"
@@ -450,29 +435,6 @@ export const MobileNavSheet = ({
                 ariaLabel={aura.t("settings.app.theme.title", "Wygląd")}
               />
             </div>
-
-            {/* Same doorway as the desktop rail's footer, and here for the same
-                reason: `/panel/redakcja` replaces the shell, so it belongs with what
-                leaves the panel rather than in the command list above. Gold
-                rather than the list's neutral rows — it is not one more place
-                inside the panel. */}
-            {canEditSiteCopy(user) && (
-              <NavLink
-                to="/panel/redakcja"
-                onClick={onClose}
-                className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-ethereal-gold outline-none transition-colors hover:bg-ethereal-gold/10 focus-ring active:scale-[0.99]"
-              >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-ethereal-gold/25 bg-ethereal-gold/10">
-                  <PenLine size={18} strokeWidth={2} aria-hidden="true" />
-                </span>
-                <Label size="base" weight="medium" color="inherit">
-                  {aura.t(
-                    "dashboard.layout.actions.copy_desk",
-                    "Redakcja tekstów serwisu",
-                  )}
-                </Label>
-              </NavLink>
-            )}
 
             <button
               type="button"
