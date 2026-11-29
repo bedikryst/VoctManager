@@ -420,7 +420,7 @@ class FeedbackReport(SoftDeleteModel):
     route = models.CharField(
         max_length=300,
         blank=True,
-        help_text=_("SPA path the reporter was on (e.g. /panel/projects/<id>/casting)."),
+        help_text=_("SPA path the reporter was on (e.g. /panel/projects/<id>/cast/divisi)."),
     )
     context = models.JSONField(
         default=dict,
