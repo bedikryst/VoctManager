@@ -1,7 +1,7 @@
 /**
  * @file NotesSheet.tsx
- * @description Bottom sheet anchoring for the scratchpad below `wide-shell`
- * (phone, tablet portrait). Thin composition over the existing `BottomSheet`
+ * @description Bottom sheet anchoring for the scratchpad on the phone's cover
+ * (below 1024 px: phone, tablet portrait). Thin composition over the existing `BottomSheet`
  * primitive — used as-is, per spec: portal to `document.body`,
  * drag-to-dismiss, safe-area padding, `z-focus-trap`, centred modal from `sm:`.
  * @module widgets/panel-shell/notes

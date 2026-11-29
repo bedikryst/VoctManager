@@ -1,8 +1,8 @@
 /**
  * @file NotesPanelProvider.tsx
  * @description Owns the scratchpad's shell wiring: which surface renders
- * (`NotesRail` on `wide-shell`, `NotesSheet` below it — the JS mirror of the
- * CSS breakpoint, via `useMediaQuery`) and the global "n" hotkey, guarded
+ * (`NotesRail` where the cover is a top bar, `NotesSheet` on the phone's
+ * cover — the JS mirror of the shell's `lg:` switch, `useIsShellDesk`) and the global "n" hotkey, guarded
  * against firing while the conductor is typing. Mirrors
  * `command/CommandPaletteProvider.tsx`: the feature owns the pure open/close
  * state (`NotesPanelStateProvider`), this widget composes it with chrome.
@@ -22,7 +22,7 @@ import {
   NotesPanelStateProvider,
   useNotesPanel,
 } from "@/features/notes/hooks/useNotesPanel";
-import { useMediaQuery } from "@/shared/lib/dom/useMediaQuery";
+import { useIsShellDesk } from "@/shared/lib/dom/useMediaQuery";
 import { isFullscreenSurfaceOpen } from "@/shared/lib/dom/fullscreenSurface";
 import { NotesRail } from "./NotesRail";
 import { NotesSheet } from "./NotesSheet";
@@ -42,7 +42,7 @@ const isEditableTarget = (target: EventTarget | null): boolean => {
 
 const NotesPanelChrome = (): React.JSX.Element => {
   const { openToCompose } = useNotesPanel();
-  const isWideShell = useMediaQuery("(min-width: 60rem)");
+  const isWideShell = useIsShellDesk();
 
   // "n" opens and puts the caret in the composer; it never closes. Pressing a
   // letter to capture a thought and finding the panel gone instead is the wrong

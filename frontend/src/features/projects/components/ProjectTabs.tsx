@@ -6,7 +6,10 @@
  * Budżet. `ProjectSectionViews` is the second row inside a section that holds
  * views of its own: Program (Utwory, Partytura), Obsada (Osoby, Divisi) and
  * Próby (Oś, Utwory, Frekwencja). Budżet draws its own second row
- * (`BudgetTabs`). A view is a second row and not a tab beside its section,
+ * (`BudgetTabs`). The section row is where in the project the reader is, so
+ * its current tab takes the screen's one gold stroke (`stroke="place"`); a
+ * view row marks its current view in ink. A view is a second row and not a
+ * tab beside its section,
  * because a row of ten scrolls on every phone and splits one subject across
  * neighbours.
  * @module features/projects/components/ProjectTabs
@@ -47,6 +50,7 @@ export const ProjectTabs = ({ projectId, className }: ProjectTabsProps): React.J
     <RouteTabs
       items={tabs}
       ariaLabel={t("projects.hub.tabs_aria", "Sekcje projektu")}
+      stroke="place"
       className={className}
     />
   );

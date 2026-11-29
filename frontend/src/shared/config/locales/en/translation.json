@@ -3154,7 +3154,6 @@
       "actions": {
         "logout": "Log out",
         "notes": "Notes",
-        "open_menu": "Menu",
         "settings": "Settings",
         "account": "Account: {{name}}"
       },
@@ -3189,21 +3188,10 @@
         "title": "Quick jump",
         "unpin_project": "Unpin project"
       },
-      "groups": {
-        "artist_zone": "Artist zone",
-        "data_admin": "Databases",
-        "my_zone": "My zone",
-        "overview": "Overview",
-        "production": "Production",
-        "site": "Website",
-        "workspaces": "Workspaces"
-      },
       "links": {
         "admin_dashboard": "Dashboard",
-        "archive": "Library",
         "artist_dashboard": "Dashboard",
         "artists": "Artists",
-        "attendance": "Rehearsals",
         "finance": "Finance",
         "crew": "Crew",
         "locations": "Locations",
@@ -3213,17 +3201,6 @@
         "resources": "My card",
         "schedule": "Calendar",
         "copy_desk": "Copy desk"
-      },
-      "mobile_tabs": {
-        "alerts": "Alerts",
-        "attendance": "Rehearsals",
-        "dashboard": "Home",
-        "materials": "Materials",
-        "messages": "Chat",
-        "more": "More",
-        "notes": "Notes",
-        "projects": "Projects",
-        "schedule": "Schedule"
       },
       "nav": {
         "main_menu": "Main menu"
@@ -3258,6 +3235,31 @@
         "OTHER": "Collaborators outside standard categories.",
         "SOUND": "Sound engineering, mixing and stage sound.",
         "VISUALS": "Multimedia, projections, screen materials."
+      }
+    },
+    "shell": {
+      "rooms": {
+        "library": "Library",
+        "ensemble": "Ensemble",
+        "office": "Office",
+        "calendar": "Calendar",
+        "messages": "Messages",
+        "my_card": "My card"
+      },
+      "places": {
+        "pieces": "Pieces",
+        "composers": "Composers",
+        "rehearsals": "Rehearsals and attendance"
+      },
+      "shelf": {
+        "label": "Projects in preparation",
+        "projects": "Projects",
+        "new": "New project",
+        "archive": "Archive",
+        "draft": "Draft",
+        "more_aria_one": "{{count}} more project",
+        "more_aria_other": "{{count}} more projects",
+        "empty": "No project is in preparation right now."
       }
     },
     "shared": {

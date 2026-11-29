@@ -138,6 +138,20 @@ export const useProjects = (enabled = true) =>
   });
 
 /**
+ * The same list for a reader mounted with the shell (the cover's shelf), which
+ * must never suspend the panel around it: one key and one freshness with
+ * `useProjects`, so the two read one cache entry.
+ */
+export const useProjectsQuietly = (enabled = true) =>
+  useQuery<Project[]>({
+    queryKey: projectKeys.projects.all,
+    queryFn: ProjectService.getAll,
+    enabled,
+    ...RECONCILING_REFETCH,
+    staleTime: PROJECT_RELATION_STALE_TIME,
+  });
+
+/**
  * Canonical single-project fetch backing the Project Hub. Reads `GET /api/projects/:id/`
  * so a deep-link (or F5) resolves the project on its own, independent of whether
  * the list query is loaded or paginated. Seeds `initialData` from the list cache so

@@ -109,6 +109,17 @@
      `shared/lib/tailwindMerge.ts`. */
   --color-score-desk: #e3ddd1;
 
+  /* The cover: the dark board that frames the panel (`ShellCover`), with the
+     shelf of project tabs along its top edge and the sheet laid in it. Dark in
+     BOTH themes, because the open tab reads as paper joined to the sheet only
+     against a ground that contrasts with it; on dark it sits a step below the
+     sheet's paper. Its ink, quiet ink and hairline are its own, as an island's
+     are, and do not follow the ladder. Mirrored in `shared/lib/tailwindMerge.ts`. */
+  --color-cover: #2b2621;
+  --color-cover-ink: #efe9df;
+  --color-cover-quiet: #a59d92;
+  --color-cover-rule: rgba(239, 233, 223, 0.16);
+
   /* Hairlines. Every 1px rule inside an in-flow surface — card headers, list
      dividers, form section splits — comes from these two and nothing else.
      `strong` is for structural splits that must survive a busy background
@@ -127,6 +138,14 @@
      near-identically over the already-soft ethereal canvas at a fraction of
      the paint cost of the former 24px. */
   --blur-ethereal: 12px;
+
+  /* The motion law's curves for CSS transitions (`ease-ink`, `ease-std`,
+     `ease-slip`), the same values `motion-presets.ts` hands framer-motion: ink
+     floods and settles, std is a plain crossfade, slip is a slip of paper
+     dropping and coming to rest. `ease-in` is Tailwind's own. */
+  --ease-ink: cubic-bezier(0.34, 0.62, 0.28, 1);
+  --ease-std: cubic-bezier(0.25, 0.1, 0.35, 1);
+  --ease-slip: cubic-bezier(0.2, 0.9, 0.25, 1);
   --color-glass-surface: rgba(243, 243, 243, 0.62);
   --color-glass-border: rgba(194, 168, 120, 0.28);
 
@@ -198,10 +217,6 @@
      pointer modality, neither of which belongs in a static @theme token.
      ========================================= */
   --spacing-sheet-expanded: 85dvh;
-  /* The rail's width (`DesktopSidebar`): a 92 px column of icons, 220 px with
-     its labels from 1280 px (the override in :root below). Every page that
-     reserves the rail's room reads this one token. */
-  --spacing-sidebar: 92px;
 
   /* The ladder, bottom to top. Each step is a KIND of surface, not a guess:
      the dock the page scrolls under, the bars that ride above it, the modal
@@ -225,32 +240,28 @@
 
 /* ========================================== */
 /* INPUT-MODALITY VARIANT                      */
-/* Gate the app shell by input device, NOT by  */
-/* viewport width. A mouse/trackpad (fine +    */
-/* hover) gets the rail (DesktopSidebar);      */
-/* every touch surface — iPad portrait AND      */
-/* landscape, regardless of width — gets the   */
-/* dock (MobileNavigation), since the rail's   */
-/* icon column names its places by tooltips,   */
-/* which never open on touch. `fine-pointer:`  */
-/* is the mouse state; the touch state is the  */
-/* unprefixed base.                            */
+/* A mouse or trackpad (fine + hover). For     */
+/* what only a hovering pointer can use: a     */
+/* tooltip, a popover in place of a sheet, a   */
+/* denser control. The shell itself is gated   */
+/* by width (`lg:`, `ShellCover`), since the   */
+/* cover is words and needs no hover.          */
+/* `fine-pointer:` is the mouse state; touch   */
+/* is the unprefixed base.                     */
 /* ========================================== */
 @custom-variant fine-pointer (@media (hover: hover) and (pointer: fine));
 
 /* ========================================== */
-/* NOTES RAIL BREAKPOINT                       */
-/* Gated on WIDTH, not input modality — unlike */
-/* the sidebar, the notes rail is reachable on */
-/* a touch tablet in landscape (only its pin   */
-/* toggle needs `fine-pointer`, in NotesRail). */
-/* Own variant rather than reusing an existing */
-/* width breakpoint: it names the one surface  */
-/* that uses it. Mirrors `useNotesPanel`'s JS  */
-/* check (`useMediaQuery("(min-width: 60rem)")`) */
-/* — keep the two numbers in lockstep.         */
+/* WIDE COVER                                  */
+/* From 1600 px the cover has room for its     */
+/* whole set: the sign's word, search as a     */
+/* field with its shortcut, and the notes and  */
+/* feedback glyphs beside the avatar. Below    */
+/* it the sign is the mark alone, search is a  */
+/* glyph, and notes and feedback move into the */
+/* avatar menu (`ShellCover`).                 */
 /* ========================================== */
-@custom-variant wide-shell (@media (min-width: 60rem));
+@custom-variant cover-wide (@media (min-width: 100rem));
 
 /* ========================================== */
 /* SCORE TOOL RAIL                             */
@@ -267,17 +278,6 @@
 /* — keep the two in lockstep.                 */
 /* ========================================== */
 @custom-variant tool-rail (@media (orientation: landscape) and (min-width: 60rem) and (min-height: 40rem));
-
-/* ========================================== */
-/* TALL WINDOW                                 */
-/* A window with height to spare gives the     */
-/* rail (DesktopSidebar) its open rhythm: the  */
-/* signature on the page title's baseline and  */
-/* the rows a step apart. Shorter windows (a   */
-/* 768 px laptop) keep the compact rhythm, in  */
-/* which every place still shows.              */
-/* ========================================== */
-@custom-variant tall-window (@media (min-height: 54rem));
 
 /* ========================================== */
 /* BASE LAYER: normalization */
@@ -350,33 +350,29 @@
     --aura-vignette: rgba(22, 20, 18, 0.06);
     --aura-vignette-deep: rgba(46, 38, 26, 0.14);
 
-    /* Real height of the fixed mobile nav dock (icon + label rows + its own
-       safe-area pad). The single source of truth for "how much space the dock
-       eats at the bottom edge", consumed by content padding (pb-nav-dock) and
-       by every bottom-anchored floating surface (bottom-dock) so nothing hides
-       behind the dock. The old --spacing-nav-dock (3rem) was both dead and far
-       too short — the rendered dock is ~4.25rem before any safe-area inset. */
-    --nav-dock-h: calc(4.25rem + max(env(safe-area-inset-bottom), 0.5rem));
+    /* Height of the phone's bottom bar, the back of the cover (`ShellCover`):
+       its 58 px row and the home indicator's inset under it. The one answer to
+       "how much the bar takes at the bottom edge", read by every fixed bar
+       that floats above it (`bottom-dock`) and by the sheet's own height. */
+    --nav-dock-h: calc(3.625rem + env(safe-area-inset-bottom));
     --bottom-dock-gap: calc(var(--nav-dock-h) + 0.875rem);
     --floating-dock-gap: calc(var(--nav-dock-h) + 2.25rem);
+
+    /* The sheet's height on screen: the window less the cover around it, a
+       60 px top bar and the bottom bar on a phone. Pages scroll inside the
+       sheet, so a pane sized to the visible page reads this, never 100dvh. */
+    --sheet-h: calc(100dvh - 3.75rem - env(safe-area-inset-top) - var(--nav-dock-h));
   }
 
-  /* A fine pointer gets the rail, not the bottom dock — so there is no dock to
-     clear. Zero the token (floating bars fall back to a plain inset). */
-  @media (hover: hover) and (pointer: fine) {
+  /* From 1024 px the cover is a 72 px top bar with 28 px of it around the
+     sheet, and there is no bottom bar to clear: floating bars fall back to a
+     plain inset. `@layer base` outranks @theme's `:root` on layer order alone. */
+  @media (min-width: 64rem) {
     :root {
       --nav-dock-h: 0px;
       --bottom-dock-gap: 2.5rem;
       --floating-dock-gap: 2.5rem;
-    }
-  }
-
-  /* From 1280 px (Tailwind's `xl`) the rail shows its labels and takes 220 px.
-     `@layer base` outranks @theme's `:root`, so this override wins on layer
-     order alone. */
-  @media (min-width: 80rem) {
-    :root {
-      --spacing-sidebar: 220px;
+      --sheet-h: calc(100dvh - 4.5rem - 1.75rem);
     }
   }
 
@@ -459,6 +455,11 @@
     /* A step under the record's alabaster (#221e1a): the desk recedes and the
        paper on it comes forward. */
     --color-score-desk: #1a1714;
+
+    /* The cover a step below the sheet's dark paper (#2a2521), so the open tab
+       still reads as paper joined to it. */
+    --color-cover: #100e0c;
+    --color-cover-quiet: #8a8279;
 
     /* A dark hairline is not the light one inverted at the same alpha: light
        ink on a dark ground reads weaker than dark ink on a light one, so both
@@ -597,16 +598,45 @@
   z-index: var(--z-toast);
 }
 
-/* Bottom clearance for the mobile nav dock. `pb-nav-dock` keeps scrollable page
-   content from ending underneath the dock; `bottom-dock` anchors fixed floating
-   bars just above it. Both collapse to a plain inset on fine-pointer (no dock).
-   NOTE: a `position: fixed` bar only escapes the page's stacking context — and
-   thus only paints above the dock — when portalled to <body>. Offset alone is
-   not enough; pair `bottom-dock` with the shared <Portal>. */
-@utility pb-nav-dock {
-  padding-bottom: calc(var(--nav-dock-h) + 1.5rem);
+/* The open shelf tab's paper (`ShelfTab`): the sheet's marble with its top
+   corners rounded, and its outer foot curving out into the sheet below, so tab
+   and sheet read as one piece of paper. Each curve is a 14 px quarter-circle of
+   cover cut out of a square of paper beside the tab's foot. The tab clips
+   everything below its own foot, so when the paper slides down it goes into
+   the sheet rather than over it. */
+@layer components {
+  .shelf-paper {
+    position: relative;
+    background-color: var(--color-ethereal-marble);
+    border-radius: 14px 14px 0 0;
+  }
+  .shelf-paper::before,
+  .shelf-paper::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 14px;
+    height: 14px;
+  }
+  .shelf-paper::before {
+    left: -14px;
+    background: radial-gradient(circle at 0 0, transparent 13.5px, var(--color-ethereal-marble) 14px);
+  }
+  .shelf-paper::after {
+    right: -14px;
+    background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--color-ethereal-marble) 14px);
+  }
+  .shelf-tab-clip {
+    clip-path: inset(-4px -16px 0 -16px);
+  }
 }
 
+/* `bottom-dock` anchors a fixed floating bar just above the phone's bottom bar,
+   and at a plain inset from 1024 px, where there is none. The sheet ends above
+   the bottom bar, so no page pads for it.
+   NOTE: a `position: fixed` bar only escapes the page's stacking context — and
+   thus only paints above the bar — when portalled to <body>. Offset alone is
+   not enough; pair `bottom-dock` with the shared <Portal>. */
 @utility bottom-dock {
   bottom: var(--bottom-dock-gap);
 }

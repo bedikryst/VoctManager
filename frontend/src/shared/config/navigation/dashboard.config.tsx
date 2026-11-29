@@ -1,8 +1,14 @@
 /**
  * @file dashboard.config.tsx
- * @description Centralised navigation schema for the authenticated Dashboard.
- * Implements strict RBAC structures, i18next extraction marking, and pure component references
- * to ensure zero Layout Projection warping and flawless React rendering cycles.
+ * @description The panel's places outside any project, per role. The cover
+ * (`ShellCover`) sets each room as its word: a manager's registers (Biblioteka,
+ * Zespół, Biuro), then the person's streams (Kalendarz, Wiadomości); a singer's
+ * streams, then Moja karta. Every room lists the places it holds, its entry
+ * first. The command palette offers each place and each extra place, which is
+ * why a place keeps an icon: the palette's rows carry one, the cover never does.
+ *
+ * Gates do not live here. A place's route keeps its own (`ManagerRoute`,
+ * `canEditSiteCopy`); this file only decides where a destination stands.
  * @module shared/config/navigation/dashboard
  */
 
@@ -11,268 +17,185 @@ import {
   Briefcase,
   Calendar,
   CalendarCheck,
+  Feather,
   Headphones,
   IdCard,
   LayoutDashboard,
+  MapPin,
   MessageCircle,
   Music,
   PenLine,
   Users,
   Wrench,
-  MapPin,
   type LucideIcon,
 } from "lucide-react";
 
 // Marker for i18next-parser to extract keys (and optionally default values).
-// This remains a pure utility function.
 const t = (key: string, _defaultValue?: string): string => key;
 
-// ----------------------------------------------------------------------
-// 1. CORE INTERFACES (Strict TypeScript 7.0 Protocols)
-// ----------------------------------------------------------------------
-
-export interface NavLinkItem {
-  readonly to: string;
-  readonly labelKey: string;
-  // Crucial paradigm shift: We store the reference, not the instance.
-  readonly icon: LucideIcon;
-  readonly isPinned: boolean;
-}
-
-export interface NavGroup {
-  readonly labelKey: string;
-  readonly links: readonly NavLinkItem[];
-}
-
-// ----------------------------------------------------------------------
-// 2. STANDARD NAVIGATION (Sidebar / Mobile Command Centre)
-// ----------------------------------------------------------------------
-
-/** The group of places that take the shell over; the copy desk joins it. */
-const WORKSPACES_GROUP_KEY = t("dashboard.layout.groups.workspaces");
+export type ShellRoomId = "library" | "ensemble" | "office" | "calendar" | "messages" | "my-card";
 
 /**
- * The rail parts groups by space alone, with no labels, so each group has to
- * read as one kind of place on sight: the day's work, the registers (people,
- * crew, places, pieces), the account's own singer pages, and the workspaces
- * that take the shell over. A group's `labelKey` still feeds search.
+ * Which run of the cover a room stands in. The runs are parted by a hairline:
+ * a manager's registers before the streams every member has, a singer's
+ * streams before their own card.
  */
-export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
-  {
-    labelKey: t("dashboard.layout.groups.production"),
-    links: [
-      {
-        to: "/panel",
-        icon: LayoutDashboard,
-        labelKey: t("dashboard.layout.links.admin_dashboard"),
-        isPinned: true,
-      },
-      {
-        to: "/panel/projects",
-        icon: Briefcase,
-        labelKey: t("dashboard.layout.links.projects"),
-        isPinned: true,
-      },
-      {
-        to: "/panel/rehearsals",
-        icon: CalendarCheck,
-        labelKey: t("dashboard.layout.links.attendance"),
-        isPinned: true,
-      },
-      {
-        to: "/panel/messages",
-        icon: MessageCircle,
-        labelKey: t("dashboard.layout.links.messages"),
-        isPinned: true,
-      },
-    ],
-  },
-  {
-    labelKey: t("dashboard.layout.groups.data_admin"),
-    links: [
-      {
-        to: "/panel/artists",
-        icon: Users,
-        labelKey: t("dashboard.layout.links.artists"),
-        isPinned: false,
-      },
-      {
-        to: "/panel/crew",
-        icon: Wrench,
-        labelKey: t("dashboard.layout.links.crew"),
-        isPinned: false,
-      },
-      {
-        to: "/panel/locations",
-        icon: MapPin,
-        labelKey: t("dashboard.layout.links.locations"),
-        isPinned: false,
-      },
-      {
-        to: "/panel/archive-management",
-        icon: Music,
-        labelKey: t("dashboard.layout.links.archive"),
-        isPinned: true,
-      },
-    ],
-  },
-  {
-    labelKey: t("dashboard.layout.groups.artist_zone"),
-    links: [
-      {
-        to: "/panel/schedule",
-        icon: Calendar,
-        labelKey: t("dashboard.layout.links.schedule"),
-        isPinned: false,
-      },
-      {
-        to: "/panel/materials",
-        icon: Headphones,
-        labelKey: t("dashboard.layout.links.materials"),
-        isPinned: false,
-      },
-      {
-        to: "/panel/resources",
-        icon: IdCard,
-        labelKey: t("dashboard.layout.links.resources"),
-        isPinned: false,
-      },
-    ],
-  },
-  {
-    labelKey: WORKSPACES_GROUP_KEY,
-    links: [
-      {
-        to: "/panel/finance",
-        icon: Banknote,
-        labelKey: t("dashboard.layout.links.finance"),
-        isPinned: false,
-      },
-    ],
-  },
-] as const;
+export type ShellRoomKind = "register" | "stream" | "person";
 
-export const ARTIST_NAV_GROUPS: readonly NavGroup[] = [
-  {
-    labelKey: t("dashboard.layout.groups.overview"),
-    links: [
-      {
-        to: "/panel",
-        icon: LayoutDashboard,
-        labelKey: t("dashboard.layout.links.artist_dashboard"),
-        isPinned: true,
-      },
-      {
-        to: "/panel/messages",
-        icon: MessageCircle,
-        labelKey: t("dashboard.layout.links.messages"),
-        isPinned: true,
-      },
-    ],
-  },
-  {
-    labelKey: t("dashboard.layout.groups.my_zone"),
-    links: [
-      {
-        to: "/panel/schedule",
-        icon: Calendar,
-        labelKey: t("dashboard.layout.links.schedule"),
-        isPinned: true,
-      },
-      {
-        to: "/panel/materials",
-        icon: Headphones,
-        labelKey: t("dashboard.layout.links.materials"),
-        isPinned: true,
-      },
-      {
-        to: "/panel/resources",
-        icon: IdCard,
-        labelKey: t("dashboard.layout.links.resources"),
-        isPinned: true,
-      },
-    ],
-  },
-] as const;
-
-const COPY_DESK_LINK: NavLinkItem = {
-  to: "/panel/redakcja",
-  icon: PenLine,
-  labelKey: t("dashboard.layout.links.copy_desk"),
-  isPinned: false,
-};
-
-/**
- * The copy desk, last in the list for any account that may edit the site's
- * copy. It is a capability, not a role (`canEditSiteCopy`), so it is added to
- * either role's groups rather than written into them. Like Finanse it opens a
- * workspace that takes the shell over, so it joins Finanse's group where the
- * role has one, and stands as its own group last where it does not.
- */
-export const withCopyDesk = (groups: readonly NavGroup[]): readonly NavGroup[] => {
-  const last = groups.at(-1);
-  if (last?.labelKey === WORKSPACES_GROUP_KEY) {
-    return [...groups.slice(0, -1), { ...last, links: [...last.links, COPY_DESK_LINK] }];
-  }
-  return [...groups, { labelKey: t("dashboard.layout.groups.site"), links: [COPY_DESK_LINK] }];
-};
-
-// ----------------------------------------------------------------------
-// 2b. MOBILE PRIMARY TABS (bottom tab bar)
-// A deliberately small, role-scoped set of the most-used destinations,
-// with SHORT labels purpose-built for a five-slot bar (the sidebar's
-// descriptive labels are far too long for a tab). The fifth slot ("Więcej")
-// opens the full sheet, so the long tail never needs to live in the bar.
-// ----------------------------------------------------------------------
-
-export interface MobilePrimaryTab {
+export interface ShellPlace {
   readonly to: string;
-  readonly icon: LucideIcon;
   readonly labelKey: string;
+  readonly icon: LucideIcon;
 }
 
-export const ADMIN_MOBILE_TABS: readonly MobilePrimaryTab[] = [
-  {
-    to: "/panel",
-    icon: LayoutDashboard,
-    labelKey: t("dashboard.layout.mobile_tabs.dashboard"),
+export interface ShellRoom {
+  readonly id: ShellRoomId;
+  readonly kind: ShellRoomKind;
+  /** The room's word on the cover. */
+  readonly labelKey: string;
+  readonly icon: LucideIcon;
+  /** Address prefixes inside the room: on any of them the room is the current place. */
+  readonly owns: readonly string[];
+  /** The places the room holds, its entry first. */
+  readonly places: readonly ShellPlace[];
+}
+
+const LIBRARY_PATH = "/panel/archive-management";
+const FINANCE_PATH = "/panel/finance";
+const COPY_DESK_PATH = "/panel/redakcja";
+
+const PLACE = {
+  pieces: { to: LIBRARY_PATH, labelKey: t("dashboard.shell.places.pieces"), icon: Music },
+  composers: {
+    to: `${LIBRARY_PATH}/composers`,
+    labelKey: t("dashboard.shell.places.composers"),
+    icon: Feather,
   },
-  {
-    to: "/panel/projects",
-    icon: Briefcase,
-    labelKey: t("dashboard.layout.mobile_tabs.projects"),
-  },
-  {
+  artists: { to: "/panel/artists", labelKey: t("dashboard.layout.links.artists"), icon: Users },
+  crew: { to: "/panel/crew", labelKey: t("dashboard.layout.links.crew"), icon: Wrench },
+  finance: { to: FINANCE_PATH, labelKey: t("dashboard.layout.links.finance"), icon: Banknote },
+  locations: { to: "/panel/locations", labelKey: t("dashboard.layout.links.locations"), icon: MapPin },
+  copyDesk: { to: COPY_DESK_PATH, labelKey: t("dashboard.layout.links.copy_desk"), icon: PenLine },
+  schedule: { to: "/panel/schedule", labelKey: t("dashboard.layout.links.schedule"), icon: Calendar },
+  rehearsals: {
     to: "/panel/rehearsals",
+    labelKey: t("dashboard.shell.places.rehearsals"),
     icon: CalendarCheck,
-    labelKey: t("dashboard.layout.mobile_tabs.attendance"),
   },
-  {
-    to: "/panel/messages",
-    icon: MessageCircle,
-    labelKey: t("dashboard.layout.mobile_tabs.messages"),
-  },
-] as const;
+  messages: { to: "/panel/messages", labelKey: t("dashboard.layout.links.messages"), icon: MessageCircle },
+  myCard: { to: "/panel/resources", labelKey: t("dashboard.layout.links.resources"), icon: IdCard },
+  materials: { to: "/panel/materials", labelKey: t("dashboard.layout.links.materials"), icon: Headphones },
+  projects: { to: "/panel/projects", labelKey: t("dashboard.layout.links.projects"), icon: Briefcase },
+  home: { to: "/panel", labelKey: t("dashboard.layout.links.admin_dashboard"), icon: LayoutDashboard },
+} as const satisfies Record<string, ShellPlace>;
 
-export const ARTIST_MOBILE_TABS: readonly MobilePrimaryTab[] = [
-  {
-    to: "/panel",
-    icon: LayoutDashboard,
-    labelKey: t("dashboard.layout.mobile_tabs.dashboard"),
-  },
-  {
-    to: "/panel/schedule",
-    icon: Calendar,
-    labelKey: t("dashboard.layout.mobile_tabs.schedule"),
-  },
-  {
-    to: "/panel/materials",
-    icon: Headphones,
-    labelKey: t("dashboard.layout.mobile_tabs.materials"),
-  },
-  {
-    to: "/panel/messages",
-    icon: MessageCircle,
-    labelKey: t("dashboard.layout.mobile_tabs.messages"),
-  },
-] as const;
+const roomFrom = (
+  id: ShellRoomId,
+  kind: ShellRoomKind,
+  labelKey: string,
+  icon: LucideIcon,
+  places: readonly ShellPlace[],
+): ShellRoom => ({ id, kind, labelKey, icon, places, owns: places.map((place) => place.to) });
+
+const calendarRoom = (places: readonly ShellPlace[]): ShellRoom =>
+  roomFrom("calendar", "stream", t("dashboard.shell.rooms.calendar"), Calendar, places);
+const MESSAGES_ROOM = roomFrom("messages", "stream", t("dashboard.shell.rooms.messages"), MessageCircle, [
+  PLACE.messages,
+]);
+
+/**
+ * A manager: the registers outside any project, then the streams. Rehearsals
+ * across projects stand in Kalendarz, since which rehearsal comes next is a
+ * question of time, not of office work.
+ */
+export const MANAGER_ROOMS: readonly ShellRoom[] = [
+  roomFrom("library", "register", t("dashboard.shell.rooms.library"), Music, [
+    PLACE.pieces,
+    PLACE.composers,
+  ]),
+  roomFrom("ensemble", "register", t("dashboard.shell.rooms.ensemble"), Users, [
+    PLACE.artists,
+    PLACE.crew,
+  ]),
+  roomFrom("office", "register", t("dashboard.shell.rooms.office"), Banknote, [
+    PLACE.finance,
+    PLACE.locations,
+  ]),
+  calendarRoom([PLACE.schedule, PLACE.rehearsals]),
+  MESSAGES_ROOM,
+];
+
+/** A singer: the streams, then their own card. */
+export const SINGER_ROOMS: readonly ShellRoom[] = [
+  calendarRoom([PLACE.schedule]),
+  MESSAGES_ROOM,
+  roomFrom("my-card", "person", t("dashboard.shell.rooms.my_card"), IdCard, [PLACE.myCard]),
+];
+
+/**
+ * Places that are no room's: the projects' whole shelf, the songbook, and (for
+ * a manager) their own singer's card, which the avatar menu opens. The palette
+ * offers them beside the rooms' places.
+ */
+export const MANAGER_EXTRA_PLACES: readonly ShellPlace[] = [
+  PLACE.home,
+  PLACE.projects,
+  PLACE.materials,
+  PLACE.myCard,
+];
+
+export const SINGER_EXTRA_PLACES: readonly ShellPlace[] = [
+  { ...PLACE.home, labelKey: t("dashboard.layout.links.artist_dashboard") },
+  PLACE.materials,
+];
+
+/**
+ * The copy desk, for any account that may edit the site's copy. It is a
+ * capability, not a role (`canEditSiteCopy`), so it is added to either role's
+ * rooms rather than written into them: last in Biuro, or as a Biuro of its own
+ * for an account that has none.
+ */
+export const withCopyDesk = (rooms: readonly ShellRoom[]): readonly ShellRoom[] => {
+  const office = rooms.find((room) => room.id === "office");
+  if (office) {
+    return rooms.map((room) =>
+      room === office
+        ? { ...room, places: [...room.places, PLACE.copyDesk], owns: [...room.owns, COPY_DESK_PATH] }
+        : room,
+    );
+  }
+  return [
+    roomFrom("office", "register", t("dashboard.shell.rooms.office"), PenLine, [PLACE.copyDesk]),
+    ...rooms,
+  ];
+};
+
+/**
+ * The phone's bottom bar, the back of the cover: at most four words. Biuro is
+ * desk work, so on a phone it waits at the foot of the shelf slip with every
+ * other room the bar does not hold.
+ */
+export const MANAGER_BACK_ROOMS: readonly ShellRoomId[] = ["calendar", "messages", "ensemble", "library"];
+export const SINGER_BACK_ROOMS: readonly ShellRoomId[] = ["calendar", "messages", "my-card"];
+
+/** True when `pathname` lies inside `prefix` (the prefix itself, or below it). */
+export const isUnderPath = (pathname: string, prefix: string): boolean =>
+  pathname === prefix || pathname.startsWith(`${prefix}/`);
+
+/** The room `pathname` stands in, if any. The longest claim wins. */
+export const roomOfPath = (
+  rooms: readonly ShellRoom[],
+  pathname: string,
+): ShellRoom | undefined => {
+  let found: ShellRoom | undefined;
+  let length = 0;
+  for (const room of rooms) {
+    for (const prefix of room.owns) {
+      if (prefix.length > length && isUnderPath(pathname, prefix)) {
+        found = room;
+        length = prefix.length;
+      }
+    }
+  }
+  return found;
+};

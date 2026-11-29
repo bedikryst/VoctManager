@@ -232,12 +232,11 @@ const MessagesPage: React.FC = () => {
   ) : null;
 
   return (
-    // Bound to the viewport minus <main>'s own chrome — its vertical padding
-    // (~3rem) plus, on touch, the mobile nav dock (--nav-dock-h, 0 on a fine
-    // pointer). Everything above the panes lives INSIDE this box, so the header's
-    // height is subtracted by flexbox instead of guessed: the constant it
-    // replaces (13rem) was ~70px short on a phone and ~90px long on a desktop.
-    <div className="mx-auto flex h-[calc(100dvh-var(--nav-dock-h)-3rem)] w-full max-w-300 flex-col">
+    // Bound to the sheet's visible height (`--sheet-h`) less the shell column's
+    // own vertical padding (3.25rem on a phone, 5.5rem from 1024 px).
+    // Everything above the panes lives INSIDE this box, so the header's height
+    // is subtracted by flexbox instead of guessed.
+    <div className="mx-auto flex h-[calc(var(--sheet-h)-3.25rem)] w-full max-w-300 flex-col lg:h-[calc(var(--sheet-h)-5.5rem)]">
       <PageHeader
         size="compact"
         roleText={t("messages.eyebrow", "Komunikacja")}

@@ -387,7 +387,7 @@ export const RehearsalRail = ({
         }
         scroll
         bodyClassName="space-y-2 p-3"
-        className={cn("lg:max-h-[calc(100dvh-7rem)]", isFolded && "max-lg:hidden")}
+        className={cn("lg:max-h-[calc(var(--sheet-h)-7rem)]", isFolded && "max-lg:hidden")}
       >
         {projectRehearsals.length > 0 ? (
           projectRehearsals.map((rehearsal) => (

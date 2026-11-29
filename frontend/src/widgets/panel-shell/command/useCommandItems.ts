@@ -1,7 +1,8 @@
 /**
  * @file useCommandItems.ts
  * @description Assembles every command-palette row from five sources — quick
- * actions, navigation destinations, projects, artists and the repertoire —
+ * actions, the places of the cover's rooms (`useShellNavigation`), projects,
+ * artists and the repertoire —
  * plus the conductor's pinned/recent projects. Every data source is fetched
  * **lazily and non-blocking** (plain useQuery gated on `enabled`, sharing the
  * feature cache keys) so the always-mounted palette never suspends the shell
@@ -47,8 +48,10 @@ import { useTheme } from "@/shared/theme/useTheme";
 import type { ThemePreference } from "@/shared/theme/themeController";
 import { useNotesPanel } from "@/features/notes/hooks/useNotesPanel";
 
-import { useNavigationAura } from "../hooks/useNavigationAura";
+import { useShellNavigation } from "../hooks/useShellNavigation";
 import { foldSearchText } from "../lib/navSearch";
+import { isUnderPath } from "@/shared/config/navigation/dashboard.config";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { COMMAND_ACTIONS, type CommandActionScope } from "./commandActions";
 import { useProjectQuickAccess } from "./quickAccessStore";
 
@@ -131,8 +134,8 @@ export const useCommandItems = (
   query: string,
 ): CommandItemsResult => {
   const { t, i18n } = useTranslation();
-  const aura = useNavigationAura(user);
-  const isManager = aura.isManagerUser;
+  const shell = useShellNavigation(user);
+  const isManager = shell.isManagerUser;
   const location = useLocation();
   const { favorites, recents } = useProjectQuickAccess();
   const { preference, setPreference } = useTheme();
@@ -234,27 +237,28 @@ export const useCommandItems = (
     });
 
     // ---- Navigation destinations ----
-    const navItems: CommandItem[] = aura.navGroups.flatMap((group) =>
-      group.links.map((link) => {
-        const label = t(link.labelKey);
-        const isCurrent =
-          link.to === "/panel"
-            ? location.pathname === "/panel"
-            : location.pathname.startsWith(link.to);
-        return {
-          id: `nav:${link.to}`,
-          kind: "nav",
-          label,
-          icon: link.icon,
-          to: link.to,
-          keywords: foldSearchText(
-            `${label} ${t(group.labelKey)} ${link.to.replace(/[/-]/g, " ")}`,
-          ),
-          isCurrent,
-          hasMessagesBadge: link.to === "/panel/messages",
-        };
-      }),
-    );
+    // A place inside a room is found by the room's word too ("biuro" finds
+    // Miejsca), and the room is its hint where the two words differ.
+    const navItems: CommandItem[] = shell.searchPlaces.map(({ place, room }) => {
+      const label = t(place.labelKey);
+      const roomLabel = room ? t(room.labelKey) : "";
+      const isCurrent =
+        place.to === "/panel"
+          ? location.pathname === "/panel"
+          : isUnderPath(location.pathname, place.to);
+      return {
+        id: `nav:${place.to}`,
+        kind: "nav",
+        label,
+        hint: roomLabel && roomLabel !== label ? roomLabel : undefined,
+        hintCasing: "natural",
+        icon: place.icon,
+        to: place.to,
+        keywords: foldSearchText(`${label} ${roomLabel} ${place.to.replace(/[/-]/g, " ")}`),
+        isCurrent,
+        hasMessagesBadge: place.to === "/panel/messages",
+      };
+    });
 
     // ---- Projects ----
     const projectItems: CommandItem[] = projectList.map((project) => {
@@ -265,14 +269,14 @@ export const useCommandItems = (
         label: project.title,
         hint: formatDate(project.date_time),
         icon: CalendarDays,
-        to: `/panel/projects/${id}`,
+        to: projectHubPath(id),
         projectId: id,
         keywords: foldSearchText(
           `${project.title} ${project.location?.name ?? ""} ${
             project.conductor_name ?? ""
           }`,
         ),
-        isCurrent: location.pathname.startsWith(`/panel/projects/${id}`),
+        isCurrent: isUnderPath(location.pathname, projectHubPath(id)),
       };
     });
     const projectById = new Map(
@@ -286,7 +290,7 @@ export const useCommandItems = (
       projectById,
     };
   }, [
-    aura.navGroups,
+    shell.searchPlaces,
     i18n.language,
     isManager,
     location.pathname,

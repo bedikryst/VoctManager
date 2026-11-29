@@ -808,7 +808,7 @@ export const CastTab = ({ project }: CastTabProps): React.JSX.Element => {
           as="h2"
           scroll
           className={cn(
-            "max-h-[70dvh] lg:col-span-2 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-9rem)]",
+            "max-h-[70dvh] lg:col-span-2 lg:sticky lg:top-6 lg:max-h-[calc(var(--sheet-h)-9rem)]",
             mobileView === "AVAILABLE" ? "flex" : "hidden lg:flex",
           )}
           bodyClassName="p-0 pt-2 [scrollbar-gutter:stable]"

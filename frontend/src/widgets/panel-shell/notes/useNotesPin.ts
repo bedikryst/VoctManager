@@ -2,8 +2,8 @@
  * @file useNotesPin.ts
  * @description Persisted "lock the notes rail open" state. The rail is an
  * overlay by default (zero footprint, `COLLAPSED_PAD`), so it only reflows
- * `<main>` once pinned. Drives the `--rail-pad` CSS var `DashboardLayout`
- * reads for its `wide-shell:pr-*` slot.
+ * the sheet once pinned. Drives the `--rail-pad` CSS var the shell reads for
+ * the sheet's right margin (`ShellCover`).
  * @module widgets/panel-shell/notes
  */
 
@@ -13,8 +13,8 @@ const STORAGE_KEY = "voct.notes.pinned";
 
 /** Overlay footprint: unpinned, the rail reflows nothing. */
 const COLLAPSED_PAD = "0px";
-/** Pinned rail footprint: 16px inset + the rail's own `w-88` (352px). */
-const PINNED_PAD = "368px";
+/** Pinned rail footprint: the rail's own `w-88` (352px) and the 28px of cover between it and the sheet. */
+const PINNED_PAD = "380px";
 
 const readInitialPin = (): boolean => {
   if (typeof window === "undefined") return false;

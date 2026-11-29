@@ -372,7 +372,7 @@ export const LocationsManager = (): React.JSX.Element => {
                 padded={false}
                 className={cn(
                   "sticky top-6 w-110 flex-none",
-                  showRailDetail ? "h-[calc(100dvh-11rem)]" : "max-h-[calc(100dvh-11rem)]",
+                  showRailDetail ? "h-[calc(var(--sheet-h)-11rem)]" : "max-h-[calc(var(--sheet-h)-11rem)]",
                 )}
               >
                 {showRailDetail && activeLocation ? (

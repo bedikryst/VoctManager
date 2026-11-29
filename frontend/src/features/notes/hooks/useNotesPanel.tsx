@@ -21,7 +21,7 @@ interface NotesPanelContextValue {
   /**
    * Raised only by the explicit "new note" action, never by a plain open, and
    * cleared by whoever acts on it. A latch rather than a counter the composer
-   * compares against its own first render: below `wide-shell` the panel lives
+   * compares against its own first render: on the phone's cover the panel lives
    * in a `BottomSheet`, which unmounts its children when closed, so the
    * composer mounts FRESH on that open — a counter it has never seen before
    * looks identical to one it has already consumed, and the field never takes

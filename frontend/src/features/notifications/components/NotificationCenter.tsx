@@ -1,8 +1,9 @@
 /**
  * @file NotificationCenter.tsx
- * @description Bell trigger + a responsive notification surface in the Ethereal
- * language. On a fine pointer it is a sheet of paper laid on the desk beside the rail;
- * on touch it rises as a draggable bottom-sheet. Both share one body (header +
+ * @description The bell on the cover (`ShellCover`) and the surface it opens.
+ * Where the cover is a top bar (from 1024 px) it is a slip of paper dropping
+ * from under the bell at the sheet's right edge; on the phone it rises as a
+ * draggable bottom sheet. Both share one body (header +
  * unread/earlier sections + empty/loading states); each section folds a burst
  * or a thread into one row (lib/notificationFold). Real enter/exit animations:
  * the scrim and panel are direct `AnimatePresence` children (motion elements),
@@ -42,31 +43,20 @@ import { NotificationItem } from "./NotificationItem";
 import { NotificationItemBoundary } from "./NotificationItemBoundary";
 import { PushInboxRow } from "./PushInboxRow";
 
-import { Heading, Eyebrow, Label, Text } from "@/shared/ui/primitives/typography";
+import { Heading, Eyebrow, Text } from "@/shared/ui/primitives/typography";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { cn } from "@/shared/lib/utils";
 import { useAuth } from "@/app/providers/AuthProvider";
-import { useIsFinePointer } from "@/shared/lib/dom/useMediaQuery";
+import { useIsShellDesk } from "@/shared/lib/dom/useMediaQuery";
 import { BodyScrollLock } from "@/shared/lib/dom/useBodyScrollLock";
 import { useCloseWatcher } from "@/shared/lib/dom/useCloseWatcher";
 import { useFocusTrap } from "@/shared/lib/dom/useFocusTrap";
 
 interface NotificationCenterProps {
   className?: string;
-  /**
-   * `"icon"` (default) = a square bell button that fills its container (the
-   * rail's foot). `"tab"` = a labelled, full-height bottom-tab-bar cell with the bell
-   * + count rendered inline — so notifications live on the always-visible bar.
-   * `"row"` = the word and, when anything is new, its count as a bare figure at
-   * the row's end: the rail's foot from 1280 px, where its tools are words.
-   * The caller's `className` sets the row's box and type.
-   */
-  variant?: "icon" | "tab" | "row";
-  /** The label of `variant="tab"` and `variant="row"`. */
-  label?: string;
 }
 
 const DRAWER_SPRING: Transition = {
@@ -152,13 +142,11 @@ const FallbackRow: React.FC = () => {
 
 export const NotificationCenter: React.FC<NotificationCenterProps> = ({
   className,
-  variant = "icon",
-  label,
 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const isFinePointer = useIsFinePointer();
+  const isDesk = useIsShellDesk();
 
   const panelRef = useRef<HTMLDivElement>(null);
   const dragControls = useDragControls();
@@ -345,18 +333,15 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
     </div>
   );
 
-  // A count is a measurement: an ink pill, ringed in the desk it stands on, the
-  // same as the messages' count beside it.
+  // A count is a measurement: a pill in the cover's ink, ringed in the cover it
+  // stands on, as the messages' count beside the rooms is.
   const countBadge = newCount > 0 && (
     <motion.span
       initial={{ transform: "scale(0)", opacity: 0 }}
       animate={{ transform: "scale(1)", opacity: 1 }}
       exit={{ transform: "scale(0)", opacity: 0 }}
       aria-hidden="true"
-      className={cn(
-        "absolute flex h-4 min-w-4 items-center justify-center rounded-full bg-ethereal-ink px-1 text-[10px] font-semibold leading-none text-ethereal-alabaster tabular-nums ring-2 ring-score-desk",
-        variant === "tab" ? "-right-2 -top-1" : "right-0.5 top-0.5",
-      )}
+      className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-cover-ink px-1 text-[10px] font-semibold leading-none text-cover tabular-nums ring-2 ring-cover"
     >
       {newCount > 99 ? "99+" : newCount}
     </motion.span>
@@ -364,61 +349,19 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
 
   return (
     <>
-      {variant === "row" ? (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-haspopup="dialog"
-          className={cn("flex items-center outline-none", className)}
-        >
-          <Label size={null} weight={null} color="inherit" className="truncate leading-none">
-            {label ?? t("notifications.title")}
-          </Label>
-          {newCount > 0 && (
-            <Label
-              size={null}
-              weight="medium"
-              color="default"
-              className="ml-auto pl-3 leading-none tabular-nums"
-            >
-              {newCount > 99 ? "99+" : newCount}
-            </Label>
-          )}
-        </button>
-      ) : variant === "tab" ? (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label={label ?? t("notifications.title")}
-          aria-haspopup="dialog"
-          className={cn(
-            "relative flex flex-1 select-none flex-col items-center gap-0.5 pt-4.25 pb-0.5 text-ethereal-graphite outline-none transition-colors duration-200 hover:text-ethereal-ink focus-ring-inset",
-            className,
-          )}
-        >
-          <span className="relative flex items-center justify-center">
-            <Bell size={22} strokeWidth={1.6} aria-hidden="true" />
-            <AnimatePresence>{countBadge}</AnimatePresence>
-          </span>
-          <Label size="caption" weight="normal" color="inherit" className="max-w-full truncate leading-snug">
-            {label ?? t("notifications.title")}
-          </Label>
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label={t("notifications.title")}
-          aria-haspopup="dialog"
-          className={cn(
-            "relative flex h-full w-full items-center justify-center rounded-control text-ethereal-graphite outline-none transition-colors hover:bg-ethereal-ink/[0.05] hover:text-ethereal-ink focus-ring",
-            className,
-          )}
-        >
-          <Bell size={18} strokeWidth={1.6} aria-hidden="true" />
-          <AnimatePresence>{countBadge}</AnimatePresence>
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        aria-label={t("notifications.title")}
+        aria-haspopup="dialog"
+        className={cn(
+          "relative flex size-9 items-center justify-center rounded-full text-cover-quiet outline-none transition-colors hover:text-cover-ink focus-ring-inverse",
+          className,
+        )}
+      >
+        <Bell size={18} strokeWidth={1.5} aria-hidden="true" />
+        <AnimatePresence>{countBadge}</AnimatePresence>
+      </button>
 
       {typeof document !== "undefined" &&
         createPortal(
@@ -438,7 +381,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   // a rung. Desktop gets a tenth of one because the panel there
                   // is a dropdown beside its trigger rather than a sheet over
                   // the whole screen.
-                  isFinePointer
+                  isDesk
                     ? "bg-black/10"
                     : "bg-black/45 backdrop-blur-[3px]",
                 )}
@@ -446,19 +389,19 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             )}
 
             {isOpen &&
-              (isFinePointer ? (
+              (isDesk ? (
                 <motion.div
                   key="notif-drawer"
                   ref={panelRef}
                   role="dialog"
                   aria-modal="true"
                   aria-label={t("notifications.title")}
-                  initial={{ opacity: 0, transform: "translateX(-16px) scale(0.98)" }}
-                  animate={{ opacity: 1, transform: "translateX(0px) scale(1)" }}
-                  exit={{ opacity: 0, transform: "translateX(-16px) scale(0.98)" }}
+                  initial={{ opacity: 0, transform: "translateY(-8px) scale(0.985)" }}
+                  animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
+                  exit={{ opacity: 0, transform: "translateY(-8px) scale(0.985)" }}
                   transition={DRAWER_SPRING}
-                  style={{ originX: 0, originY: 0.5 }}
-                  className="fixed inset-y-4 left-sidebar z-focus-trap flex w-96 max-w-[calc(100vw-var(--spacing-sidebar)-1rem)] flex-col overflow-hidden bg-ethereal-alabaster shadow-paper outline-none"
+                  style={{ originX: 1, originY: 0 }}
+                  className="fixed right-7 top-18 bottom-7 z-focus-trap flex w-96 flex-col overflow-hidden rounded-nested bg-ethereal-alabaster shadow-folio outline-none"
                 >
                   <BodyScrollLock />
                   {header}

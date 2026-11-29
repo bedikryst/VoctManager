@@ -1,12 +1,12 @@
 /**
  * @file DashboardLayout.tsx
  * @description Master shell for the VoctManager Dashboard.
- * Implements the Persistent App Shell pattern. Every route stands on the desk,
- * which the body paints (`body.theme-panel` in panel.css), and owns its own
- * entrance (`PageTransition`) — the shell decides only WHEN a route is a new
- * mount. A route's `handle` picks its layout (`routeHandle.ts`): the default
- * keeps the page's padding and width cap; `bleed` drops both and composes the
- * desk edge to edge.
+ * Implements the Persistent App Shell pattern. The cover (`ShellCover`) frames
+ * every route and the page is laid in its sheet, where it scrolls; each page
+ * owns its own entrance (`PageTransition`), and the shell decides only WHEN a
+ * route is a new mount. A route's `handle` picks its layout (`routeHandle.ts`):
+ * the default keeps the page's padding and width cap inside the sheet; `bleed`
+ * drops both and fills the sheet edge to edge.
  * @module widgets/panel-shell/DashboardLayout
  */
 
@@ -17,8 +17,7 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/app/providers/AuthProvider";
 import type { AuthUser } from "@/shared/auth/auth.types";
 import { isArtist, isManager } from "@/shared/auth/rbac";
-import { DesktopSidebar } from "./DesktopSidebar";
-import { MobileNavigation } from "./mobile/MobileNavigation";
+import { ShellCover } from "./ShellCover";
 import { panelLayoutOf } from "./routeHandle";
 import { PanelErrorBoundary } from "@/app/router/PanelErrorBoundary";
 import { CommandPaletteProvider } from "./command/CommandPaletteProvider";
@@ -244,56 +243,31 @@ export const DashboardLayout = ({
   return (
     <NotesPanelProvider>
     <CommandPaletteProvider user={user}>
-    <div className="relative flex min-h-screen w-full bg-transparent font-sans text-ethereal-ink antialiased">
-      <DesktopSidebar user={user} logout={logout} />
-      <MobileNavigation user={user} logout={logout} />
-      <main
+    <>
+    <ShellCover user={user} logout={logout}>
+      {/* The column starts at the sheet's left edge and is not centred, so the
+          page's edge stays where the index column will stand; width past the
+          1500 px cap stays open paper on the right. */}
+      <div
         className={
           isBleed
-            ? "relative z-10 flex min-w-0 flex-1 flex-col wide-shell:pr-[var(--rail-pad,0px)]"
-            : "relative z-10 flex min-w-0 flex-1 flex-col px-4 pt-5 pb-nav-dock sm:px-6 fine-pointer:pl-[calc(var(--spacing-sidebar)+1.5rem)] fine-pointer:pt-6 wide-shell:pr-[calc(var(--rail-pad,0px)+1.5rem)]"
+            ? "relative flex min-h-full w-full flex-col"
+            : "relative flex min-h-full w-full max-w-[1500px] flex-col px-4 pb-8 pt-5 sm:px-6 lg:px-16 lg:pb-12 lg:pt-10"
         }
-        id="main-content"
       >
-        {/* The column starts at the rail and is not centred: the rail draws no
-            edge of its own, so the sheet's left edge is where the rail ends, at
-            every width. Width past the 1500 px cap stays open desk on the right. */}
-        <div
-          className={
-            isBleed
-              ? "relative flex h-full w-full flex-col"
-              : "relative flex h-full w-full max-w-[1500px] flex-col"
-          }
-        >
-          <PanelErrorBoundary resetKey={location.pathname}>
-            <Suspense fallback={<DashboardRouteFallback />}>
-              {/* The key is the remount boundary and NOTHING ELSE — see the
-                  `transitionKey` note above for which routes share one.
-
-                  The shell used to fade and lift this subtree on every route
-                  change, which made it the outermost of a nested chain: each
-                  page then ran `PageTransition` inside it, and the dashboard a
-                  third ramp inside that. Nested opacity ramps multiply, so the
-                  entrance the law wants (half-ink to full, one ramp per
-                  surface) was unreadable underneath them. The page owns its own
-                  arrival now; the shell owns only the swap.
-
-                  It was also the wrong owner on the path that matters most:
-                  this sat INSIDE `Suspense` with `initial={false}`, so a route
-                  whose chunk had not been fetched — the first load of the
-                  dashboard, every time — remounted the presence wrapper and
-                  skipped the animation entirely. `PageTransition` lives inside
-                  the page, so it runs cold and warm alike. */}
-              <div
-                key={transitionKey}
-                className="flex-1 flex flex-col w-full h-full"
-              >
-                {outlet}
-              </div>
-            </Suspense>
-          </PanelErrorBoundary>
-        </div>
-      </main>
+        <PanelErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<DashboardRouteFallback />}>
+            {/* The key is the remount boundary and nothing else; see the
+                `transitionKey` note above for which routes share one. The page
+                owns its own arrival (`PageTransition`), which runs whether or
+                not the route's chunk had to be fetched first. */}
+            <div key={transitionKey} className="flex w-full flex-1 flex-col">
+              {outlet}
+            </div>
+          </Suspense>
+        </PanelErrorBoundary>
+      </div>
+    </ShellCover>
       {/* Mounted here, not on the dashboard, because the prompt is due at any
           route the panel opens on; the welcome that precedes it hands over
           through `useFirstRunTakeover`. */}
@@ -322,11 +296,10 @@ export const DashboardLayout = ({
           and every child re-arms its own hit area, so without this it would
           swallow taps meant for the page beneath.
 
-          On a wide shell its right edge stops at a pinned notes rail, the same
-          `--rail-pad` `<main>` reflows by: the feedback button sits beside the
-          rail instead of under it, and the pills centre over the page. */}
+          From 1024 px its right edge stops at a pinned notes rail, the same
+          `--rail-pad` the sheet's margin reads: the pills centre over the page. */}
       <div
-        className="pointer-events-none floating-dock fixed inset-x-0 z-40 flex flex-col items-center gap-2 wide-shell:right-[var(--rail-pad,0px)]"
+        className="pointer-events-none floating-dock fixed inset-x-0 z-40 flex flex-col items-center gap-2 lg:right-[var(--rail-pad,0px)]"
         style={{ "--dock-bar-h": `${dockBarHeight}px` } as React.CSSProperties}
       >
         <OfflineStatusBadge {...offlineSync} />
@@ -340,7 +313,7 @@ export const DashboardLayout = ({
         {/* Last, so the transient pills rise above it rather than over it. */}
         <FeedbackDock />
       </div>
-    </div>
+    </>
     </CommandPaletteProvider>
     </NotesPanelProvider>
   );

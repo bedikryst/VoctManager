@@ -18,7 +18,7 @@ import {
 
 /**
  * Who an action is offered to. The copy desk is not here: it is a destination
- * in the navigation (`useNavigationAura`), offered by capability.
+ * in Biuro (`withCopyDesk` in `dashboard.config.tsx`), offered by capability.
  */
 export type CommandActionScope = "manager" | "artist" | "all";
 

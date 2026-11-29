@@ -3215,7 +3215,6 @@
       "actions": {
         "logout": "Wyloguj",
         "notes": "Notatki",
-        "open_menu": "Menu",
         "settings": "Ustawienia",
         "account": "Konto: {{name}}"
       },
@@ -3250,21 +3249,10 @@
         "title": "Szybkie przejście",
         "unpin_project": "Odepnij projekt"
       },
-      "groups": {
-        "artist_zone": "Strefa artysty",
-        "data_admin": "Bazy danych",
-        "my_zone": "Moja strefa",
-        "overview": "Przegląd",
-        "production": "Produkcja",
-        "site": "Serwis",
-        "workspaces": "Przestrzenie robocze"
-      },
       "links": {
         "admin_dashboard": "Pulpit",
-        "archive": "Biblioteka",
         "artist_dashboard": "Pulpit",
         "artists": "Artyści",
-        "attendance": "Próby",
         "finance": "Finanse",
         "crew": "Ekipa",
         "locations": "Miejsca",
@@ -3274,17 +3262,6 @@
         "resources": "Moja karta",
         "schedule": "Kalendarz",
         "copy_desk": "Redakcja"
-      },
-      "mobile_tabs": {
-        "alerts": "Alerty",
-        "attendance": "Próby",
-        "dashboard": "Pulpit",
-        "materials": "Materiały",
-        "messages": "Czat",
-        "more": "Więcej",
-        "notes": "Notatki",
-        "projects": "Projekty",
-        "schedule": "Kalendarz"
       },
       "nav": {
         "main_menu": "Menu główne"
@@ -3319,6 +3296,33 @@
         "OTHER": "Współpracownicy spoza standardowych kategorii.",
         "SOUND": "Realizacja dźwięku, miks i nagłośnienie sceniczne.",
         "VISUALS": "Multimedia, projekcje, materiał ekranowy."
+      }
+    },
+    "shell": {
+      "rooms": {
+        "library": "Biblioteka",
+        "ensemble": "Zespół",
+        "office": "Biuro",
+        "calendar": "Kalendarz",
+        "messages": "Wiadomości",
+        "my_card": "Moja karta"
+      },
+      "places": {
+        "pieces": "Utwory",
+        "composers": "Kompozytorzy",
+        "rehearsals": "Próby i obecność"
+      },
+      "shelf": {
+        "label": "Projekty w przygotowaniu",
+        "projects": "Projekty",
+        "new": "Nowy projekt",
+        "archive": "Archiwum",
+        "draft": "Szkic",
+        "more_aria_one": "Jeszcze {{count}} projekt",
+        "more_aria_few": "Jeszcze {{count}} projekty",
+        "more_aria_many": "Jeszcze {{count}} projektów",
+        "more_aria_other": "Jeszcze {{count}} projektu",
+        "empty": "Żaden projekt nie jest teraz w przygotowaniu."
       }
     },
     "shared": {

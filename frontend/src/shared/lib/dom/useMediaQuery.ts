@@ -30,3 +30,12 @@ export const useMediaQuery = (query: string): boolean => {
 /** True on a mouse/trackpad (hover-capable, fine pointer); false on touch. */
 export const useIsFinePointer = (): boolean =>
   useMediaQuery("(hover: hover) and (pointer: fine)");
+
+/**
+ * The width from which the panel's cover is a top bar with the sheet laid in
+ * it, rather than the phone's two bars: Tailwind's `lg`, the `lg:` the shell's
+ * classes use. Whatever drops from under the cover follows the same switch.
+ */
+export const SHELL_DESK_QUERY = "(min-width: 64rem)";
+
+export const useIsShellDesk = (): boolean => useMediaQuery(SHELL_DESK_QUERY);

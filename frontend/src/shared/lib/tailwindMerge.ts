@@ -59,6 +59,10 @@ export const etherealTwMerge = extendTailwindMerge<"focus-ring">({
         "piano-ivory",
         "piano-ebony",
         "score-desk",
+        "cover",
+        "cover-ink",
+        "cover-quiet",
+        "cover-rule",
         "hairline",
         "hairline-strong",
         "glass-surface",
@@ -79,8 +83,10 @@ export const etherealTwMerge = extendTailwindMerge<"focus-ring">({
       ],
       // --blur-* → the shared backdrop radius (blur-* and backdrop-blur-*).
       blur: ["ethereal"],
-      // --spacing-* → sizing utilities (w-sidebar, h-sheet-expanded, …).
-      spacing: ["sheet-expanded", "sidebar"],
+      // --ease-* → the motion law's curves for CSS transitions.
+      ease: ["ink", "std", "slip"],
+      // --spacing-* → sizing utilities (h-sheet-expanded).
+      spacing: ["sheet-expanded"],
     },
 
     // Hand-written `@utility` classes. These have no theme namespace to be
@@ -101,13 +107,12 @@ export const etherealTwMerge = extendTailwindMerge<"focus-ring">({
           ],
         },
       ],
-      // Nav-dock clearance: a real padding-bottom / bottom offset, and must
-      // therefore be overridable by (and override) a stock one. `floating-dock`
-      // is named here rather than derived, since its class carries no `bottom-`
-      // prefix; it also sets a transform, which this ledger cannot express — one
-      // more reason it stays the shell's own utility and not a general-purpose
-      // one handed a caller's className.
-      pb: [{ pb: ["nav-dock"] }],
+      // Bottom-bar clearance: a real bottom offset, and must therefore be
+      // overridable by (and override) a stock one. `floating-dock` is named here
+      // rather than derived, since its class carries no `bottom-` prefix; it
+      // also sets a transform, which this ledger cannot express — one more
+      // reason it stays the shell's own utility and not a general-purpose one
+      // handed a caller's className.
       bottom: [{ bottom: ["dock"] }, "floating-dock"],
       animate: ["ethereal-breath"],
       // The one focus recipe, in its four placements: a control takes one, and

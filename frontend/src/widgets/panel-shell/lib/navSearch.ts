@@ -1,90 +1,15 @@
 /**
  * @file navSearch.ts
- * @description Diacritic-insensitive navigation filtering shared by the desktop
- * Command Palette and the mobile search sheet, so both surfaces resolve a query
- * to the exact same destination set (one matching contract, zero drift).
+ * @description The fold every palette row's keywords and the typed query go
+ * through, so a place, a project and a piece match by one contract.
  * @module widgets/panel-shell/lib
  */
 
-import type { TFunction } from "i18next";
-
 import { foldDiacritics } from "@/shared/lib/text";
-import type { NavGroup, NavLinkItem } from "@/shared/config/navigation/dashboard.config";
-
-export interface NavSearchHit {
-  readonly group: NavGroup;
-  readonly link: NavLinkItem;
-}
-
-type Translate = TFunction;
 
 /**
- * Nav queries are typed, so they arrive with the whitespace a paste or a
- * trailing space leaves behind; the fold itself is the shared one.
+ * Queries are typed, so they arrive with the whitespace a paste or a trailing
+ * space leaves behind; the fold itself is the shared one.
  */
 export const foldSearchText = (value: string): string =>
   foldDiacritics(value).trim();
-
-const buildLinkHaystack = (
-  group: NavGroup,
-  link: NavLinkItem,
-  t: Translate,
-): string =>
-  foldSearchText(
-    [t(link.labelKey), t(group.labelKey), link.to.replace(/[/-]/g, " ")].join(
-      " ",
-    ),
-  );
-
-/**
- * Every authorised destination as a flat, ordered hit list. Used for keyboard
- * traversal (a single highlighted index across all groups).
- */
-export const flattenNavGroups = (
-  groups: readonly NavGroup[],
-): readonly NavSearchHit[] =>
-  groups.flatMap((group) => group.links.map((link) => ({ group, link })));
-
-/**
- * Filter the flat hit list by a free-text query. Every whitespace-separated
- * token must match somewhere in the link's label / group / path (AND semantics),
- * which keeps multi-word queries ("proby obec") precise without a fuzzy library.
- * Empty query returns the full ordered list untouched.
- */
-export const searchNavGroups = (
-  groups: readonly NavGroup[],
-  query: string,
-  t: Translate,
-): readonly NavSearchHit[] => {
-  const tokens = foldSearchText(query).split(/\s+/).filter(Boolean);
-  const hits = flattenNavGroups(groups);
-  if (tokens.length === 0) return hits;
-
-  return hits.filter(({ group, link }) => {
-    const haystack = buildLinkHaystack(group, link, t);
-    return tokens.every((token) => haystack.includes(token));
-  });
-};
-
-/**
- * Re-group a flat hit list back into ordered, non-empty groups for sectioned
- * rendering (the mobile sheet keeps its grouped layout while filtering).
- */
-export const groupNavHits = (
-  hits: readonly NavSearchHit[],
-): readonly { readonly group: NavGroup; readonly links: readonly NavLinkItem[] }[] => {
-  const order: NavGroup[] = [];
-  const byGroup = new Map<NavGroup, NavLinkItem[]>();
-
-  for (const { group, link } of hits) {
-    const bucket = byGroup.get(group);
-    if (bucket) {
-      bucket.push(link);
-    } else {
-      order.push(group);
-      byGroup.set(group, [link]);
-    }
-  }
-
-  return order.map((group) => ({ group, links: byGroup.get(group) ?? [] }));
-};

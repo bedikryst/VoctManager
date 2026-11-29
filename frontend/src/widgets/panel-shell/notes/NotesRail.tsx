@@ -1,7 +1,8 @@
 /**
  * @file NotesRail.tsx
- * @description Right-side rail for the private scratchpad on `wide-shell`
- * viewports (≥60rem). It has no permanent content, so it collapses to ZERO
+ * @description Right-side rail for the private scratchpad where the cover is a
+ * top bar (from 1024 px), laid under the bar beside the sheet with the cover's
+ * 28 px around it. It has no permanent content, so it collapses to ZERO
  * width — a sliver with nothing in it is not a peek, it is an empty column
  * parked over the right edge of every page, and a
  * `clipPath` clips hit-testing along with paint, so it would also have eaten
@@ -91,7 +92,7 @@ export const NotesRail = (): React.JSX.Element => {
         aria-expanded={isExpanded}
         inert={!isExpanded}
         isHoverable={false}
-        className="fixed bottom-4 right-4 top-4 z-60 hidden w-88 flex-col border-none bg-ethereal-marble will-change-[clip-path,box-shadow] wide-shell:flex"
+        className="fixed bottom-7 right-7 top-18 z-60 hidden w-88 flex-col border-none bg-ethereal-marble will-change-[clip-path,box-shadow] lg:flex"
       >
         <motion.div
           initial={false}

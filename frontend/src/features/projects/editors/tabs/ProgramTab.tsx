@@ -331,7 +331,7 @@ export const ProgramTab = ({
       <SectionCard
         as="h2"
         scroll
-        className="max-h-[70dvh] lg:col-span-2 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-9rem)]"
+        className="max-h-[70dvh] lg:col-span-2 lg:sticky lg:top-6 lg:max-h-[calc(var(--sheet-h)-9rem)]"
         bodyClassName="p-0 pt-2"
         icon={<Library size={15} aria-hidden="true" />}
         title={t("projects.program.sections.database", "Baza kompozycji")}

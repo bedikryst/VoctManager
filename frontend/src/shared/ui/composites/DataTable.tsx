@@ -387,7 +387,7 @@ export function DataTable<T>({
         <>
           {/* The scroll region is what the header pins against: a card around
               the table clips overflow, so the page itself cannot. */}
-          <div className="hidden max-h-[calc(100dvh-10rem)] overflow-auto md:block">
+          <div className="hidden max-h-[calc(var(--sheet-h)-10rem)] overflow-auto md:block">
             <table aria-label={label} className="w-full border-separate border-spacing-0 tabular-nums">
               <thead>
                 <tr>

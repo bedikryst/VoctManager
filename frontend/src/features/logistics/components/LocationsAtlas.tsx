@@ -345,7 +345,7 @@ const AtlasSurface = ({
             "relative w-full overflow-hidden bg-ethereal-alabaster/40",
             fullscreen
               ? "h-[100dvh]"
-              : "h-[480px] sm:h-[560px] lg:h-[calc(100dvh-11rem)]",
+              : "h-[480px] sm:h-[560px] lg:h-[calc(var(--sheet-h)-11rem)]",
           )}
         >
           <Map

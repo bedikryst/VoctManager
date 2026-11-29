@@ -51,6 +51,7 @@ import { toastApiError } from "@/shared/api/errors";
 import { useBottomBarHeight, useBottomBarSlot } from "@/shared/lib/dom/useBottomBarSlot";
 import { useMediaQuery } from "@/shared/lib/dom/useMediaQuery";
 import { useScrollSpy } from "@/shared/lib/dom/useScrollSpy";
+import { pageScrollRoot, scrollPageToTop } from "@/shared/lib/dom/pageScroller";
 import { Portal } from "@/shared/lib/dom/Portal";
 import { cn } from "@/shared/lib/utils";
 import { AutosaveStatus } from "@/shared/ui/composites/AutosaveStatus";
@@ -299,7 +300,7 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
   // before anything else would reset it. Beside the score the record pane is
   // its own scroller and starts at the top with this component.
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
+    scrollPageToTop();
   }, []);
   const { data: allPieces = [] } = usePieces();
   const autosave = usePieceAutosave(id);
@@ -393,12 +394,16 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
 
   // The phone's top bar names the piece once its title has scrolled under it;
   // beside the score the index takes the publish action once the header has.
-  const [titleRef, isTitleAway] = useScrolledAway(null, TOP_BAR_CLEARANCE, !isTwoPane);
+  // Without the score beside it the record scrolls with the page, in the
+  // shell's sheet; the observers watch that, not the window.
+  const [pageRoot, setPageRoot] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => setPageRoot(pageScrollRoot()), []);
+  const [titleRef, isTitleAway] = useScrolledAway(pageRoot, TOP_BAR_CLEARANCE, !isTwoPane);
   const [headerRef, isHeaderAway] = useScrolledAway(recordPane, INDEX_CLEARANCE, isTwoPane);
   const sections = piece ? recordSections(piece) : [];
   const spy = useScrollSpy({
     ids: sections.map((entry) => entry.anchor),
-    root: isTwoPane ? recordPane : null,
+    root: isTwoPane ? recordPane : pageRoot,
     offset: isTwoPane ? SPY_LINE_DESKTOP_PX : SPY_LINE_PHONE_PX,
   });
   const pinSection = spy.pin;
@@ -566,7 +571,7 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
   return (
     <div
       {...dropzone.getRootProps({
-        className: "flex flex-col bg-ethereal-alabaster pb-nav-dock fine-pointer:flex-row lg:h-[calc(100dvh-var(--nav-dock-h))] lg:flex-row lg:bg-score-desk lg:pb-0",
+        className: "flex flex-col bg-ethereal-alabaster lg:h-(--sheet-h) lg:flex-row lg:bg-score-desk",
         onDragEnter: guardDrag,
         onDragOver: guardDrag,
         onDragLeave: guardDrag,
@@ -575,14 +580,6 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
     >
       <input {...dropzone.getInputProps()} />
       <input {...editionPicker.getInputProps()} />
-      {/* The rail's room: the desk under it at every width with a mouse, so
-          the rail stands on its own margin and the card takes what is right of
-          it. Below `lg` the root runs in a row on a fine pointer for the same
-          reason; on touch there is no rail. */}
-      <div
-        aria-hidden="true"
-        className="hidden shrink-0 bg-score-desk fine-pointer:block fine-pointer:w-sidebar"
-      />
       <div
         ref={isTwoPane ? scorePane.contentRef : undefined}
         className="flex min-w-0 flex-1 flex-col lg:flex-row"

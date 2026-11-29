@@ -19,17 +19,15 @@ import React, { useEffect } from "react";
 import { motion } from "framer-motion";
 
 import { cn } from "@/shared/lib/utils";
+import { scrollPageToTop } from "@/shared/lib/dom/pageScroller";
 import { INK } from "./motion-presets";
 
 interface PageTransitionProps {
   children: React.ReactNode;
   /**
-   * Layout escape hatch, merged through `cn()`. The `min-h-screen` below is
-   * this component owning something that belongs to the caller: it is right
-   * under the panel shell, where the page starts at the top of the viewport,
-   * and wrong under any shell that puts a band above it — there the short
-   * states scroll by exactly the height of that band. A caller in that position
-   * passes `min-h-0`; everyone else passes nothing and renders as before.
+   * Layout escape hatch, merged through `cn()`. The page grows to fill the
+   * column it stands in (the shell's sheet), so a short page still reaches the
+   * sheet's foot; outside a flex column the growth does nothing.
    */
   className?: string;
 }
@@ -39,7 +37,7 @@ export const PageTransition = ({
   className,
 }: PageTransitionProps): React.JSX.Element => {
   useEffect(() => {
-    window.scrollTo(0, 0);
+    scrollPageToTop();
   }, []);
 
   return (
@@ -47,7 +45,7 @@ export const PageTransition = ({
       initial={{ opacity: INK.half }}
       animate={{ opacity: 1 }}
       transition={{ duration: INK.in, ease: INK.ease }}
-      className={cn("w-full min-h-screen", className)}
+      className={cn("w-full flex-1", className)}
     >
       {children}
     </motion.div>

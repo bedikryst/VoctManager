@@ -17,15 +17,16 @@
  * navigation is a trap, not an affordance, which also means every modal and sheet
  * simply covers it.
  *
- * Touch only. With a mouse the rail's foot holds the same act (`DesktopSidebar`),
- * permanent and one click away without covering the record's right edge. On
- * touch, where the column runs to the screen's edge, it stands on the left: the
+ * On the phone's cover only. From 1024 px the cover holds the same act (a glyph
+ * beside the bell, or a row in the avatar menu below 1600 px), permanent and one
+ * click away without covering the record's right edge. On the phone, where the
+ * column runs to the screen's edge, it stands on the left: the
  * right edge is every list row's actions column (`RecordRow`'s menu), and a
  * button parked there took the tap meant for the menu of whichever row passed
  * under it. On the left it covers the start of a title, so it also steps out of
  * the way while the page scrolls down, and returns when the page scrolls back up
- * or comes to rest. The sheet it opens is mounted here on every pointer, since
- * the rail's button opens the same store.
+ * or comes to rest. The sheet it opens is mounted here at every width, since
+ * the cover's glyph opens the same store.
  * @module features/feedback/components/FeedbackDock
  */
 
@@ -36,11 +37,11 @@ import { MessageCircleHeart } from "lucide-react";
 
 import { useFeedbackStore } from "@/app/store/useFeedbackStore";
 import { cn } from "@/shared/lib/utils";
+import { SHELL_DESK_QUERY } from "@/shared/lib/dom/useMediaQuery";
+import { pageScroller } from "@/shared/lib/dom/pageScroller";
 import { installErrorTrail } from "../lib/errorTrail";
 import { FeedbackSheet } from "./FeedbackSheet";
 
-/** Matches the `fine-pointer:` variant in `panel.css`: a mouse never hides it. */
-const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 /** Movement smaller than this is a finger settling, not a direction. */
 const SCROLL_JITTER_PX = 6;
 /** Near the top nothing sits under the button yet. */
@@ -49,33 +50,35 @@ const TOP_ZONE_PX = 80;
 const REST_DELAY_MS = 700;
 
 /**
- * True while a touch page is being scrolled down. The shell scrolls the window
- * itself, so the window's offset is the one to follow; a page that scrolls an
- * inner element never hides the button, which is the safe failure.
+ * True while the phone's page is being scrolled down. The page scrolls in the
+ * shell's sheet (`pageScroller`), so that offset is the one to follow; a page
+ * that scrolls an inner element never hides the button, which is the safe
+ * failure.
  */
 const useScrollingDown = (): boolean => {
   const [scrollingDown, setScrollingDown] = useState(false);
 
   useEffect(() => {
-    const finePointer = window.matchMedia(FINE_POINTER);
-    let lastY = window.scrollY;
+    const desk = window.matchMedia(SHELL_DESK_QUERY);
+    const scroller = pageScroller();
+    let lastY = scroller.element.scrollTop;
     let restTimer: number | undefined;
 
     const onScroll = (): void => {
-      const y = window.scrollY;
+      const y = scroller.element.scrollTop;
       const delta = y - lastY;
       if (Math.abs(delta) < SCROLL_JITTER_PX) return;
       lastY = y;
-      if (finePointer.matches) return;
+      if (desk.matches) return;
 
       setScrollingDown(delta > 0 && y > TOP_ZONE_PX);
       window.clearTimeout(restTimer);
       restTimer = window.setTimeout(() => setScrollingDown(false), REST_DELAY_MS);
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    scroller.events.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      scroller.events.removeEventListener("scroll", onScroll);
       window.clearTimeout(restTimer);
     };
   }, []);
@@ -125,7 +128,7 @@ export const FeedbackDock = (): React.JSX.Element => {
           prefersReducedMotion ? { duration: 0 } : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
         }
         className={cn(
-          "pointer-events-auto ml-4 flex size-12 shrink-0 items-center justify-center self-start rounded-full sm:ml-6 fine-pointer:hidden",
+          "pointer-events-auto ml-4 flex size-12 shrink-0 items-center justify-center self-start rounded-full sm:ml-6 lg:hidden",
           // Opaque paper with a slip's cast: over a moving page a translucent
           // button shows the rows through its glyph.
           "border border-hairline-strong bg-ethereal-alabaster text-ethereal-graphite shadow-folio",

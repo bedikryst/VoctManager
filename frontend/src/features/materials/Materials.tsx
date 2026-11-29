@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { Archive, CalendarClock, ListChecks, Music, Search } from "lucide-react";
 
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -9,6 +10,7 @@ import { useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
 import { useMaterialsData } from "./hooks/useMaterialsData";
 import { ProjectMaterialGroup } from "./components/ProjectMaterialGroup";
 import { practisedProgram } from "./lib/readiness";
+import { materialsViewFromParams, withMaterialsView, type MaterialsView } from "./lib/materialsViews";
 
 import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
@@ -20,8 +22,6 @@ import { Input } from "@/shared/ui/primitives/Input";
 import { cn } from "@/shared/lib/utils";
 import type { MaterialsDashboardGroup } from "./types/materials.dto";
 
-type MaterialsView = "upcoming" | "archive";
-
 export const Materials = (): React.JSX.Element => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -30,7 +30,11 @@ export const Materials = (): React.JSX.Element => {
   // practised. A control with nothing to control does not belong on the screen.
   const { isPreview } = useArtistPreview();
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [view, setView] = useState<MaterialsView>("upcoming");
+  // The view lives in the address, so the cover's `Archiwum` opens it.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = materialsViewFromParams(searchParams);
+  const setView = (next: MaterialsView): void =>
+    setSearchParams((params) => withMaterialsView(params, next), { replace: true });
   const [onlyUnpracticed, setOnlyUnpracticed] = useState<boolean>(false);
 
   const { isLoading, isError, filteredGroups } = useMaterialsData(

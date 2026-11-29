@@ -12,6 +12,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { pageScrollRoot } from "./pageScroller";
 
 /** Inputs that only a reader produces; a programmatic scroll fires none. */
 const HAND_EVENTS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
@@ -61,15 +62,17 @@ export const useScrollSpy = ({ ids, root, offset }: ScrollSpyOptions): ScrollSpy
 
   useEffect(() => {
     const sectionIds = idsKey ? idsKey.split("|") : [];
+    // No root means the page, which scrolls in the shell's sheet where there is one.
+    const scrollRoot = root ?? pageScrollRoot();
     const measure = (): void => {
       frame.current = null;
-      setComputed(currentSection(sectionIds, root, offset));
+      setComputed(currentSection(sectionIds, scrollRoot, offset));
     };
     const schedule = (): void => {
       if (frame.current === null) frame.current = requestAnimationFrame(measure);
     };
     const release = (): void => setPinned(null);
-    const scroller: HTMLElement | Window = root ?? window;
+    const scroller: HTMLElement | Window = scrollRoot ?? window;
     measure();
     scroller.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);

@@ -3167,7 +3167,6 @@
       "actions": {
         "logout": "Déconnexion",
         "notes": "Notes",
-        "open_menu": "Menu",
         "settings": "Paramètres",
         "account": "Compte : {{name}}"
       },
@@ -3202,21 +3201,10 @@
         "title": "Accès rapide",
         "unpin_project": "Détacher le projet"
       },
-      "groups": {
-        "artist_zone": "Zone artiste",
-        "data_admin": "Bases de données",
-        "my_zone": "Ma zone",
-        "overview": "Aperçu",
-        "production": "Production",
-        "site": "Site",
-        "workspaces": "Espaces de travail"
-      },
       "links": {
         "admin_dashboard": "Tableau de bord",
-        "archive": "Bibliothèque",
         "artist_dashboard": "Tableau de bord",
         "artists": "Artistes",
-        "attendance": "Répétitions",
         "finance": "Finances",
         "crew": "Équipe",
         "locations": "Lieux",
@@ -3226,17 +3214,6 @@
         "resources": "Ma carte",
         "schedule": "Calendrier",
         "copy_desk": "Rédaction"
-      },
-      "mobile_tabs": {
-        "alerts": "Alertes",
-        "attendance": "Répétitions",
-        "dashboard": "Accueil",
-        "materials": "Matériel",
-        "messages": "Chat",
-        "more": "Plus",
-        "notes": "Notes",
-        "projects": "Projets",
-        "schedule": "Agenda"
       },
       "nav": {
         "main_menu": "Menu principal"
@@ -3271,6 +3248,31 @@
         "OTHER": "Collaborateurs hors catégories standard.",
         "SOUND": "Ingénierie son, mixage et amplification scénique.",
         "VISUALS": "Multimédia, projections et contenus écran."
+      }
+    },
+    "shell": {
+      "rooms": {
+        "library": "Bibliothèque",
+        "ensemble": "Ensemble",
+        "office": "Bureau",
+        "calendar": "Calendrier",
+        "messages": "Messages",
+        "my_card": "Ma carte"
+      },
+      "places": {
+        "pieces": "Œuvres",
+        "composers": "Compositeurs",
+        "rehearsals": "Répétitions et présences"
+      },
+      "shelf": {
+        "label": "Projets en préparation",
+        "projects": "Projets",
+        "new": "Nouveau projet",
+        "archive": "Archives",
+        "draft": "Brouillon",
+        "more_aria_one": "{{count}} autre projet",
+        "more_aria_other": "{{count}} autres projets",
+        "empty": "Aucun projet n’est en préparation en ce moment."
       }
     },
     "shared": {
