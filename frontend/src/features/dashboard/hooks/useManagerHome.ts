@@ -9,11 +9,13 @@
  * finished project is what the empty page lays in its column.
  *
  * The rehearsals are read per project under the hub's own keys, so the sheet
- * home opens on is already warm.
+ * home opens on is already warm. A failed rehearsal read only leaves that
+ * project ranked by its own date; a failed projects read, with nothing cached,
+ * is `isError`, and home offers `retry` instead of waiting.
  * @module features/dashboard/hooks/useManagerHome
  */
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useQueries, type UseQueryResult } from "@tanstack/react-query";
 
 import type { Project, Rehearsal } from "@/shared/types";
@@ -28,6 +30,9 @@ const EVENT_GRACE_MS = 4 * 60 * 60 * 1000;
 
 export interface ManagerHome {
   readonly isLoaded: boolean;
+  /** The shelf could not be read and nothing is cached. */
+  readonly isError: boolean;
+  readonly retry: () => void;
   /** The project home opens, or null when the shelf is empty. */
   readonly projectId: string | null;
   /** The last finished project, for the empty shelf's closed folder. */
@@ -75,6 +80,12 @@ export const useManagerHome = (enabled: boolean): ManagerHome => {
     combine: combineRehearsals,
   });
 
+  const { refetch } = projects;
+  const retry = useCallback((): void => {
+    void refetch();
+  }, [refetch]);
+  const isError = projects.isError && projects.data === undefined;
+
   return useMemo(() => {
     const now = Date.now();
     const rank = (project: Project, index: number): readonly [number, number] => {
@@ -97,8 +108,10 @@ export const useManagerHome = (enabled: boolean): ManagerHome => {
 
     return {
       isLoaded: projects.data !== undefined && rehearsals.settled,
+      isError,
+      retry,
       projectId: ranked[0] ? String(ranked[0].project.id) : null,
       lastClosed,
     };
-  }, [projects.data, shelf, rehearsals]);
+  }, [projects.data, shelf, rehearsals, isError, retry]);
 };

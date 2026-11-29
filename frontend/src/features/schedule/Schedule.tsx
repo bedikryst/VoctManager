@@ -200,9 +200,9 @@ export default function Schedule(): React.JSX.Element {
               size="standard"
               room="calendar"
               className="!mb-0"
-              roleText={t("schedule.dashboard.subtitle", "Osobisty Kalendarz")}
+              roleText={t("schedule.dashboard.subtitle", "Osobisty kalendarz")}
               title={t("schedule.dashboard.title", "Mój")}
-              titleHighlight={t("schedule.dashboard.title_highlight", "Harmonogram.")}
+              titleHighlight={t("schedule.dashboard.title_highlight", "harmonogram")}
               rightContent={subscribeLink}
             />
           </StaggeredBentoItem>

@@ -4,7 +4,9 @@
  * to the sheet below it (`shelf-paper` in panel.css), so the project it opened
  * and the tab read as one piece of paper; the others are words on the cover.
  * The open tab is marked by paper alone, never by gold: inside a project the
- * screen's one gold stroke belongs to the project's own index.
+ * screen's one gold stroke belongs to the project's own index. A draft or an
+ * overdue project carries a chip in the second line, beside its date, so the
+ * chip never widens the tab.
  *
  * Below the index column's width the open tab also carries that index
  * (`shellIndexFold`): it becomes a button with a caret after the title, and
@@ -55,7 +57,8 @@ interface ShelfTabProps {
   readonly title: string;
   /** The weekday and the date, already set for the reader's language. */
   readonly when: string;
-  readonly draftLabel: string | null;
+  /** The chip before the date (`Szkic`, `Po terminie`), or null. */
+  readonly flagLabel: string | null;
   readonly to: string;
   readonly isOpen: boolean;
   readonly rest: ShelfPaperRest;
@@ -66,14 +69,14 @@ interface ShelfTabProps {
 const TabLabel = ({
   title,
   when,
-  draftLabel,
+  flagLabel,
   onPaper,
   caret,
   className,
 }: {
   readonly title: string;
   readonly when: string;
-  readonly draftLabel: string | null;
+  readonly flagLabel: string | null;
   readonly onPaper: boolean;
   /** The caret after the title, turned over while the index is down. */
   readonly caret: "closed" | "open" | null;
@@ -117,14 +120,14 @@ const TabLabel = ({
         onPaper ? "text-ethereal-graphite" : "text-cover-quiet",
       )}
     >
-      {draftLabel && (
+      {flagLabel && (
         <Eyebrow
           as="span"
           size="overline-sm"
           color="inherit"
           className="mr-1.5 rounded-full border border-current px-1.5 py-0.5 leading-none"
         >
-          {draftLabel}
+          {flagLabel}
         </Eyebrow>
       )}
       {when}
@@ -135,7 +138,7 @@ const TabLabel = ({
 export const ShelfTab = ({
   title,
   when,
-  draftLabel,
+  flagLabel,
   to,
   isOpen,
   rest,
@@ -148,7 +151,7 @@ export const ShelfTab = ({
       <TabLabel
         title={title}
         when={when}
-        draftLabel={draftLabel}
+        flagLabel={flagLabel}
         onPaper={false}
         caret={caret}
         className={cn(LABEL_FADE, isOpen ? "opacity-0" : "opacity-100")}
@@ -156,7 +159,7 @@ export const ShelfTab = ({
       <TabLabel
         title={title}
         when={when}
-        draftLabel={draftLabel}
+        flagLabel={flagLabel}
         onPaper
         caret={caret}
         className={cn(LABEL_FADE, isOpen ? "opacity-100" : "opacity-0")}

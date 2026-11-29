@@ -12,6 +12,13 @@
  * it), so it needs no measured offset to start under the top bar. The motion
  * is the accepted mock's: the scrim fades in 260 ms, the slip drops 340 ms on
  * the slip curve; closing, the scrim fades 200 ms and the slip rises 220 ms.
+ *
+ * It stays mounted so it can rise out of view, and it stays mounted on the
+ * desk too, hidden. So it is a modal dialog only while it is down: every check
+ * for an open overlay (`[` `]`, the piece card's review keys, the push offer)
+ * reads `aria-modal` or `role="dialog"`, and a closed slip carrying them would
+ * hold all of them off for good. While down it keeps Tab inside itself, as
+ * `aria-modal` promises; while rising it is already inert.
  * @module widgets/panel-shell/cover/ShelfSlip
  */
 
@@ -21,6 +28,7 @@ import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { ShellRoom } from "@/shared/config/navigation/dashboard.config";
+import { useFocusTrap } from "@/shared/lib/dom/useFocusTrap";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
@@ -29,7 +37,8 @@ export interface ShelfSlipProject {
   readonly id: string;
   readonly title: string;
   readonly when: string;
-  readonly isDraft: boolean;
+  /** The chip before the date (`Szkic`, `Po terminie`), or null. */
+  readonly flagLabel: string | null;
   readonly to: string;
 }
 
@@ -72,9 +81,12 @@ export const ShelfSlip = ({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, onClose]);
+  // After the focus above, so the trap finds focus already inside and keeps it.
+  useFocusTrap(slipRef, isOpen);
 
   return (
     <div
+      inert={!isOpen}
       className={cn(
         "relative z-nav-sheet overflow-hidden",
         isOpen ? "visible" : "invisible [transition:visibility_0s_linear_220ms]",
@@ -92,9 +104,9 @@ export const ShelfSlip = ({
       />
       <div
         ref={slipRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("dashboard.shell.shelf.projects")}
+        role={isOpen ? "dialog" : undefined}
+        aria-modal={isOpen ? true : undefined}
+        aria-label={isOpen ? t("dashboard.shell.shelf.projects") : undefined}
         tabIndex={-1}
         className={cn(
           "absolute inset-x-0 top-0 max-h-full overflow-y-auto rounded-b-[18px] bg-ethereal-marble px-4.5 pb-4 pt-3.5 text-ethereal-ink shadow-folio outline-none",
@@ -126,7 +138,7 @@ export const ShelfSlip = ({
                     {project.title}
                   </Heading>
                   <Text as="span" size="sm" color="graphite">
-                    {project.isDraft ? `${t("dashboard.shell.shelf.draft")} · ${project.when}` : project.when}
+                    {project.flagLabel ? `${project.flagLabel} · ${project.when}` : project.when}
                   </Text>
                 </Link>
               </li>

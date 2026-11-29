@@ -1686,6 +1686,10 @@
     }
   },
   "common": {
+    "load_error": {
+      "title": "Cette page n’a pas pu être chargée.",
+      "description": "Le serveur n’a pas répondu. Vérifiez votre connexion et réessayez."
+    },
     "actions": {
       "cancel": "Annuler",
       "clear": "Effacer",
@@ -3135,6 +3139,7 @@
         "new": "Nouveau projet",
         "archive": "Archives",
         "draft": "Brouillon",
+        "overdue": "Date passée",
         "more_aria_one": "{{count}} autre projet",
         "more_aria_other": "{{count}} autres projets",
         "empty": "Aucun projet n’est en préparation en ce moment."
@@ -3656,13 +3661,7 @@
       "open_rehearsal": "Ouvrir la répétition",
       "no_rehearsal": "Aucune répétition n'attend au calendrier.",
       "open_calendar": "Ouvrir le calendrier",
-      "empty_program": "Le programme se dessine encore.",
-      "next": {
-        "today": "Aujourd'hui",
-        "tomorrow": "Demain",
-        "later": "Dans {{days}} jours",
-        "hours": "Répétition {{hours}}"
-      }
+      "empty_program": "Le programme se dessine encore."
     },
     "readiness": {
       "group_label": "Votre préparation",
@@ -6016,7 +6015,7 @@
       "subscribe_ics": "S'abonner au calendrier",
       "subtitle": "Calendrier personnel",
       "title": "Mon",
-      "title_highlight": "Planning"
+      "title_highlight": "planning"
     },
     "day": {
       "today": "Aujourd'hui",

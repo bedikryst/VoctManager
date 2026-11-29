@@ -5,7 +5,8 @@
  * (`useManagerHome`, `useSingerHome`) and replaces the address with that
  * project's first page, so the address names the project. A manager lands on
  * the hub, a singer on their project page. With nothing in preparation it
- * lays out the empty shelf (`EmptyShelf`).
+ * lays out the empty shelf (`EmptyShelf`). When the reads it resolves from
+ * fail, it says so and offers to ask again (`SheetLoadError`).
  *
  * A singer's one-time welcome is held here, on home, before anything
  * resolves: it greets them by name over the panel, and home is where it is
@@ -22,6 +23,7 @@ import { useAuth } from "@/app/providers/AuthProvider";
 import type { AuthUser } from "@/shared/auth/auth.types";
 import { isArtist, isManager } from "@/shared/auth/rbac";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
+import { SheetLoadError } from "@/shared/ui/composites/SheetLoadError";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { artistKeys } from "@/features/artists/api/artist.queries";
@@ -63,6 +65,7 @@ const nextDateOf = (item: ScheduleDashboardItem | null): string | null => {
 const ManagerHome = (): React.JSX.Element => {
   const home = useManagerHome(true);
 
+  if (home.isError) return <SheetLoadError onRetry={home.retry} />;
   if (!home.isLoaded) return <HomeLoader />;
   if (home.projectId) return <Navigate to={projectHubPath(home.projectId)} replace />;
 
@@ -106,6 +109,7 @@ const SingerHome = ({ user }: { readonly user: AuthUser | null }): React.JSX.Ele
   const name = useWelcomeName(user);
 
   if (takeover === "welcome") return <WelcomeMoment name={name} />;
+  if (home.isError) return <SheetLoadError onRetry={home.retry} />;
   if (!home.isLoaded) return <HomeLoader />;
   if (home.projectId) return <Navigate to={materialsProjectPath(home.projectId)} replace />;
 

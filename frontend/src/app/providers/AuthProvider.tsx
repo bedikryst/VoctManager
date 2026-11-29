@@ -328,6 +328,13 @@ export const AuthProvider = ({
       // The tray entries and the app-icon count are this user's too. Awaited so
       // the navigation cannot cut it short; it never throws.
       await clearPushTray();
+      // The tab's session memory (the shell's places, the project list's
+      // filters) holds this user's addresses; the tab outlives the session.
+      try {
+        window.sessionStorage.clear();
+      } catch {
+        // Storage refused: the places are keyed by the account anyway.
+      }
       window.location.href = "/panel/login";
     }
   };

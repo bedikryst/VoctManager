@@ -52,8 +52,8 @@ const NotesPanelChrome = (): React.JSX.Element => {
   //
   // The autofocus needs no viewport gate — pressing "n" proves a physical
   // keyboard, so the on-screen one that would eat a third of a phone screen is
-  // not in play. The mobile dock's button, which can be tapped without one,
-  // deliberately calls plain `open()` instead.
+  // not in play. The phone's avatar menu, which is tapped without one,
+  // deliberately calls plain `open()` instead (`CoverTools`).
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (

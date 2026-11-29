@@ -12,8 +12,8 @@
  * page, a piece page leads back to it, and a swipe turns the piece pages
  * (`PieceSwipe`, through `PieceTurnChrome`).
  *
- * A project the reader is not cast in sends them to the songbook. Default
- * export for the lazy route.
+ * A project the reader is not cast in sends them to the songbook; a failed
+ * read says so and offers to ask again. Default export for the lazy route.
  * @module features/materials/SingerProjectLayout
  */
 
@@ -27,6 +27,7 @@ import { cn } from "@/shared/lib/utils";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PAGE_TURN_VARIANTS } from "@/shared/ui/kinematics/pageTurnMotion";
+import { SheetLoadError } from "@/shared/ui/composites/SheetLoadError";
 import { ShellBackLink, ShellSheet } from "@/shared/ui/composites/ShellSheet";
 
 import { useSingerProject } from "./hooks/useSingerProject";
@@ -41,7 +42,7 @@ const pieceOfPath = (projectId: string, pathname: string): string | null =>
 export default function SingerProjectLayout(): React.JSX.Element {
   const { projectId = "" } = useParams<{ projectId: string }>();
   const location = useLocation();
-  const { isLoaded, entry, next } = useSingerProject(projectId);
+  const { isLoaded, isError, retry, entry } = useSingerProject(projectId);
   const pieceId = pieceOfPath(projectId, location.pathname);
   const turnMotion = pageTurnOf(location.state);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -49,6 +50,8 @@ export default function SingerProjectLayout(): React.JSX.Element {
   // Taken here, not as `<Outlet>` inside the page's motion: a page that is
   // leaving keeps the element it was rendered with, so it leaves as itself.
   const outlet = useOutlet();
+
+  if (isError) return <SheetLoadError onRetry={retry} />;
 
   if (!isLoaded) {
     return (
@@ -62,7 +65,7 @@ export default function SingerProjectLayout(): React.JSX.Element {
     return <Navigate to={MATERIALS_PATH} replace />;
   }
 
-  const index = <SingerProjectIndex entry={entry} next={next} />;
+  const index = <SingerProjectIndex entry={entry} />;
   const phoneTop = pieceId ? (
     <ShellBackLink to={materialsProjectPath(projectId)} label={entry.project.title} />
   ) : (

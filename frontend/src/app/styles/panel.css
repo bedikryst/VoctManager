@@ -852,21 +852,6 @@
   }
 }
 
-html {
-  /*
-   * Defense-in-depth against the body.threshold-open overflow:hidden toggle:
-   *  - `scrollbar-gutter: stable` reserves space for the scrollbar so its
-   *    appearance/disappearance never narrows the viewport.
-   *  - `overflow-y: scroll` belt-and-suspenders for browsers that ignore
-   *    `scrollbar-gutter` when classic scrollbars are not the default
-   *    (notably Chromium on certain platforms / overlay-scrollbar modes).
-   * Together these keep the viewport width pinned across modal lifecycles,
-   * eliminating the CLS chain rooted at `.threshold::after`.
-   */
-  scrollbar-gutter: stable;
-  overflow-y: scroll;
-}
-
 /*
  * The horizontal guard, and it may never be `hidden`. A box with one axis
  * `hidden` and the other `visible` computes the visible axis to `auto`, which

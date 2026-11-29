@@ -3507,6 +3507,21 @@ class DraftInvisibleToCastTests(APITestCase):
         self.assertEqual(row["cast_confirmed"], 1)
         self.assertEqual(row["cast_pending"], 0)
 
+    def test_a_declined_seat_is_not_counted_in_the_cast(self) -> None:
+        # The list's figure is the ensemble on stage, the hub index's number.
+        alto = Artist.objects.create(
+            first_name="Ola", last_name="Alt", email="dinva@test.pl",
+            voice_type=VoiceType.ALTO,
+        )
+        Participation.objects.create(
+            artist=alto, project=self.draft,
+            status=Participation.Status.DECLINED,
+        )
+        self.client.force_authenticate(user=self.maestro_user)
+        (row,) = self.client.get("/api/projects/").data
+        self.assertEqual(row["cast_total"], 1)
+        self.assertEqual(row["cast_declined"], 1)
+
     def test_publishing_reveals_the_project_to_the_singer(self) -> None:
         self.draft.status = Project.Status.ACTIVE
         self.draft.save(update_fields=["status"])

@@ -693,7 +693,13 @@ class ProjectViewSet(viewsets.ModelViewSet):
                 filter=Q(rehearsals__date_time__gt=now),
                 distinct=True
             ),
-            cast_total=Count('participations', filter=_active_parts, distinct=True),
+            # The ensemble on stage, as the hub's index counts it: a declined
+            # seat is not part of it (it stays in `cast_declined`).
+            cast_total=Count(
+                'participations',
+                filter=_active_parts & ~Q(participations__status='DEC'),
+                distinct=True,
+            ),
             cast_confirmed=Count(
                 'participations',
                 filter=_active_parts & Q(participations__status='CON'),

@@ -1673,6 +1673,10 @@
     }
   },
   "common": {
+    "load_error": {
+      "title": "This page could not be loaded.",
+      "description": "The server did not answer. Check your connection and try again."
+    },
     "actions": {
       "cancel": "Cancel",
       "clear": "Clear",
@@ -3122,6 +3126,7 @@
         "new": "New project",
         "archive": "Archive",
         "draft": "Draft",
+        "overdue": "Past its date",
         "more_aria_one": "{{count}} more project",
         "more_aria_other": "{{count}} more projects",
         "empty": "No project is in preparation right now."
@@ -3643,13 +3648,7 @@
       "open_rehearsal": "Open the rehearsal",
       "no_rehearsal": "No rehearsal is waiting in the calendar.",
       "open_calendar": "Open the calendar",
-      "empty_program": "The programme is still taking shape.",
-      "next": {
-        "today": "Today",
-        "tomorrow": "Tomorrow",
-        "later": "In {{days}} days",
-        "hours": "Rehearsal {{hours}}"
-      }
+      "empty_program": "The programme is still taking shape."
     },
     "readiness": {
       "group_label": "Your readiness",
@@ -5994,9 +5993,9 @@
     "dashboard": {
       "description": "Check rehearsals, report absences, and track concert plans.",
       "subscribe_ics": "Subscribe to calendar",
-      "subtitle": "Personal Calendar",
+      "subtitle": "Personal calendar",
       "title": "My",
-      "title_highlight": "Schedule"
+      "title_highlight": "schedule"
     },
     "day": {
       "today": "Today",

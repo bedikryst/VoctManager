@@ -52,6 +52,7 @@ import { getReferenceRecordingLinks } from "@/features/archive/constants/referen
 import { getArchiveEpochLabel } from "@/features/archive/constants/archiveEpochs";
 import { getPiecePdfLinks, type PiecePdfLink } from "@/features/archive/constants/piecePdfs";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
+import { NotAPlace } from "@/shared/lib/navigation/shellMemory";
 
 import { useMaterialsData } from "./hooks/useMaterialsData";
 import { useSetPieceReadiness } from "./api/materials.queries";
@@ -138,6 +139,7 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
   if (!group || !programItem) {
     return (
       <PieceFrame inSheet={inSheet}>
+        <NotAPlace />
         <div className="max-w-3xl pt-10">
           <StatePanel
             icon={<Music2 size={26} aria-hidden="true" />}

@@ -226,12 +226,23 @@ export const PieceSwipe = ({ pageRef, turn }: PieceSwipeProps): React.JSX.Elemen
       setLeaf(null);
     };
 
+    // A navigation that did not replace the page (a prompt held it, or it led
+    // to the same address) leaves the page where the finger let go of it.
+    const restoreIfKept = (page: HTMLDivElement): void => {
+      if (pageRef.current !== page) return;
+      page.style.transform = "";
+      page.style.willChange = "";
+    };
+
     const turnPage = (done: Gesture, geometry: SheetGeometry, way: Way, target: PieceTurnTarget): void => {
       const leafElement = leafRef.current;
       const from = leafX(way, done.offset, geometry.width);
       navigate(target.to, { state: pageTurnState(way, geometry.width + GAP_PX - Math.abs(done.offset)) });
       if (!leafElement) {
-        finish();
+        void pageReplaced(done.page).then(() => {
+          restoreIfKept(done.page);
+          finish();
+        });
         return;
       }
       const arrive = leafElement.animate([{ transform: translate(from) }, { transform: translate(0) }], {
@@ -240,11 +251,12 @@ export const PieceSwipe = ({ pageRef, turn }: PieceSwipeProps): React.JSX.Elemen
         fill: "forwards",
       });
       void Promise.all([arrive.finished, pageReplaced(done.page)])
-        .then(
-          () =>
-            leafElement.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: "linear", fill: "forwards" })
-              .finished,
-        )
+        .then(() => {
+          // Behind the leaf, which then fades off the page that stayed.
+          restoreIfKept(done.page);
+          return leafElement.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: "linear", fill: "forwards" })
+            .finished;
+        })
         .catch(() => undefined)
         .then(finish);
     };
@@ -317,6 +329,11 @@ export const PieceSwipe = ({ pageRef, turn }: PieceSwipeProps): React.JSX.Elemen
     // Not passive: once the drag is taken as a swipe, its moves are kept from
     // the browser, which would otherwise pan whatever sideways scroller lies
     // under the finger (a row of tabs is one even when nothing in it overflows).
+    // Registered for as long as a piece page is open, not from a qualifying
+    // touchstart: a touch sequence is classed as blocking or not when it
+    // starts, and Safari gives a `touchmove` listener added during that
+    // touchstart moves it cannot cancel (WebKit bug 184251), so the swipe would
+    // never take hold.
     const onTouchMove = (event: TouchEvent): void => {
       const touch = ownTouch(event);
       if (!gesture || !touch) return;

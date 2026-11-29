@@ -19,9 +19,14 @@
  * rooms as words.
  *
  * Each tab and each room remembers the last address inside it, so a click
- * returns to the page left there (`shellMemory.ts`). From 1024 px to 1280 px
- * the open tab also holds its sheet's index (`shellIndexFold`): the cover owns
- * that fold and hands it to the sheet below, and it hands the account's rooms
+ * returns to the page left there (`shared/lib/navigation/shellMemory`). Where
+ * the page already offers a new project (the empty shelf's gold button, the
+ * project list's, the new project's own form), the cover leaves its
+ * `Nowy projekt` pill out.
+ *
+ * From 1024 px to 1280 px the open tab also holds its sheet's index
+ * (`shellIndexFold`): the cover owns that fold and hands it to the sheet
+ * below, and it hands the account's rooms
  * down too (`shellRooms`), so a room's page and Biuro's index know what the
  * room holds without reading the role again.
  * @module widgets/panel-shell/ShellCover
@@ -42,27 +47,32 @@ import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { TooltipProvider } from "@/shared/ui/primitives/Tooltip";
 import { UnreadMessagesBadge } from "@/features/messages/components/UnreadMessagesBadge";
 import { useUnreadThreadCount } from "@/features/messages/api/messages.queries";
-import { projectListHref, projectListQuery } from "@/features/projects/lib/projectListScope";
+import { PROJECTS_PATH, projectListHref, projectListQuery } from "@/features/projects/lib/projectListScope";
 import { MATERIALS_ARCHIVE_PATH, MATERIALS_PATH } from "@/features/materials/lib/materialsViews";
+import {
+  placeAddress,
+  recallShellPlace,
+  rememberShellPlace,
+  roomMemoryKey,
+} from "@/shared/lib/navigation/shellMemory";
 import { useShellNavigation } from "./hooks/useShellNavigation";
 import { VoctMark } from "./VoctMark";
 import { CoverTools } from "./cover/CoverTools";
 import { ShelfSlip } from "./cover/ShelfSlip";
 import { ShelfTab, type ShelfPaperRest } from "./cover/ShelfTab";
 import { formatShelfDate } from "./cover/shelfDate";
-import {
-  projectMemoryKey,
-  recallShellPlace,
-  rememberShellPlace,
-  roomMemoryKey,
-} from "./cover/shellMemory";
 import { useCoverFit } from "./cover/useCoverFit";
-import { projectIdOfPath, useShelf, type ShelfProject } from "./cover/useShelf";
+import { projectPlaceOfPath, useShelf, type ShelfFlag, type ShelfProject } from "./cover/useShelf";
 
 /** The sign's word. The ensemble's name, not a string to translate. */
 const SIGN_WORD = "VoctEnsemble";
 
 const NEW_PROJECT_PATH = "/panel/projects/new";
+
+const FLAG_KEYS: Readonly<Record<ShelfFlag, string>> = {
+  draft: "dashboard.shell.shelf.draft",
+  overdue: "dashboard.shell.shelf.overdue",
+};
 
 /** A step of the cover's fit, in the order the steps apply. */
 type FitStep = { readonly kind: "new" } | { readonly kind: "tab"; readonly id: string } | { readonly kind: "archive" };
@@ -139,28 +149,33 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
   const { data: unread = 0 } = useUnreadThreadCount();
   const isManager = nav.isManagerUser;
   const currentRoom = roomOfPath(nav.rooms, pathname) ?? null;
+  // The places are this account's: a second sign-in on the tab starts afresh.
+  const owner = user ? String(user.id) : "";
 
   useEffect(() => {
-    const address = `${pathname}${search}`;
-    const projectId = projectIdOfPath(pathname);
-    if (projectId) rememberShellPlace(projectMemoryKey(projectId), address);
-    if (currentRoom) rememberShellPlace(roomMemoryKey(currentRoom.id), address);
-  }, [pathname, search, currentRoom]);
+    if (!owner) return;
+    const address = placeAddress(pathname, search);
+    const place = projectPlaceOfPath(pathname);
+    if (place) rememberShellPlace(owner, place.key, address);
+    if (currentRoom) rememberShellPlace(owner, roomMemoryKey(currentRoom.id), address);
+  }, [owner, pathname, search, currentRoom]);
 
   const roomHref = (room: ShellRoom): string =>
-    recallShellPlace(roomMemoryKey(room.id)) ?? room.places[0]?.to ?? "/panel";
-  const tabHref = (project: ShelfProject): string =>
-    recallShellPlace(projectMemoryKey(project.id)) ?? project.entry;
+    recallShellPlace(owner, roomMemoryKey(room.id)) ?? room.places[0]?.to ?? "/panel";
+  const tabHref = (project: ShelfProject): string => recallShellPlace(owner, project.memoryKey) ?? project.entry;
 
   const archiveTo = isManager
     ? projectListHref(projectListQuery("archive", { search: "", only: "" }))
     : MATERIALS_ARCHIVE_PATH;
   const shelfAllTo = isManager ? projectListHref("") : MATERIALS_PATH;
-  // With an empty shelf the page's own gold button offers the first project.
-  const showsNewProject = isManager && shelf.projects.length > 0;
+  // The page offers a new project itself: the empty shelf's gold button, the
+  // list's, the form's own page.
+  const pageOffersNewProject =
+    shelf.projects.length === 0 || pathname === PROJECTS_PATH || pathname === NEW_PROJECT_PATH;
+  const showsNewProject = isManager && !pageOffersNewProject;
   const rest: ShelfPaperRest = currentRoom ? "room" : "away";
   const dateOf = (project: ShelfProject): string => formatShelfDate(project.dateTime, i18n.language);
-  const draftLabel = t("dashboard.shell.shelf.draft");
+  const flagOf = (project: ShelfProject): string | null => (project.flag ? t(FLAG_KEYS[project.flag]) : null);
 
   // ---- The desk's fit ----
   const barRef = useRef<HTMLElement>(null);
@@ -173,10 +188,14 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
       .map((project) => ({ kind: "tab", id: project.id }) as const),
     { kind: "archive" },
   ];
+  // Everything that changes the bar's width but not the window's. The open
+  // tab's caret comes with the fold, after the sheet below has mounted.
   const contentKey = [
     i18n.language,
     shelf.openId ?? "",
-    shelf.projects.map((project) => `${project.id}:${project.title}:${project.isDraft}`).join(","),
+    fold.hasIndex ? "fold" : "",
+    showsNewProject ? "new" : "",
+    shelf.projects.map((project) => `${project.id}:${project.title}:${project.flag ?? ""}`).join(","),
     nav.rooms.map((room) => room.id).join(","),
     Math.min(unread, 10),
   ].join("|");
@@ -240,7 +259,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
                   key={project.id}
                   title={project.title}
                   when={dateOf(project)}
-                  draftLabel={project.isDraft ? draftLabel : null}
+                  flagLabel={flagOf(project)}
                   to={tabHref(project)}
                   isOpen={project.id === shelf.openId}
                   rest={rest}
@@ -417,7 +436,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
             id: project.id,
             title: project.title,
             when: dateOf(project),
-            isDraft: project.isDraft,
+            flagLabel: flagOf(project),
             to: tabHref(project),
           }))}
           openId={shelf.openId}

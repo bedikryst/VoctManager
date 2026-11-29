@@ -35,7 +35,6 @@ import { CalendarClock, MapPin, MapPinPlusInside } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import { foldDiacritics } from "@/shared/lib/text";
-import { useBodyScrollLock } from "@/shared/lib/dom/useBodyScrollLock";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
 import { LIST_PAGE_COLUMN, ListSheet } from "@/shared/ui/composites/ListPage";
@@ -111,11 +110,6 @@ export const LocationsManager = (): React.JSX.Element => {
   const wantsPhoneAtlas = showsMap || mobileFocus;
   const [isPhoneAtlasMounted, setIsPhoneAtlasMounted] = useState<boolean>(wantsPhoneAtlas);
   if (wantsPhoneAtlas && !isPhoneAtlasMounted) setIsPhoneAtlasMounted(true);
-
-  // The overlays (editor, archive confirm, the phone's venue sheet) hold their
-  // own locks while they are on screen; the desktop rail detail is no overlay,
-  // so the page locks for it.
-  useBodyScrollLock(showRailDetail);
 
   useEffect(() => {
     if (!isError) return;

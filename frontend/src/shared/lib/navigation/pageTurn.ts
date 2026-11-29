@@ -8,11 +8,13 @@
  * A turn made by a swipe carries one more number, the sweep: how far the old
  * page still has to travel to leave the sheet, since the finger has already
  * carried it part of the way and the page that replaces it has been laid in
- * place by the swipe (`usePieceSwipe`).
+ * place by the swipe (`PieceSwipe`).
  *
  * `usePageTurnKeys` turns a page from the keyboard: `[` back, `]` forward.
- * It stands aside while the reader types, while a dialog is open over the
- * page (the score stand has keys of its own), and under a modifier.
+ * It stands aside while the reader types, while a dialog or a menu is open
+ * over the page (the score stand has keys of its own), and under a modifier.
+ * AltGr is not a modifier here: it is how `[` and `]` are typed on a French
+ * keyboard, and Windows reports it as Ctrl+Alt.
  * @module shared/lib/navigation/pageTurn
  */
 
@@ -50,10 +52,16 @@ const isTypingTarget = (target: EventTarget | null): boolean =>
   (target.isContentEditable || target.closest("input, textarea, select, [contenteditable='true']") !== null);
 
 /**
- * A modal laid over the page owns the keyboard while it is open. A non-modal
- * panel beside the page (a sheet with `aria-modal="false"`) does not.
+ * A modal laid over the page owns the keyboard while it is open, and so does
+ * an open menu (Radix mounts its `role="menu"` only while open, and sets no
+ * `aria-modal`). A non-modal panel beside the page (a sheet with
+ * `aria-modal="false"`) does not.
  */
-const OVERLAY_SELECTOR = "[aria-modal='true'], [role='alertdialog']";
+const OVERLAY_SELECTOR = "[aria-modal='true'], [role='alertdialog'], [role='menu']";
+
+/** Ctrl or Alt pressed as a shortcut, not as the AltGr that types the key. */
+const hasShortcutModifier = (event: KeyboardEvent): boolean =>
+  event.metaKey || ((event.ctrlKey || event.altKey) && !event.getModifierState("AltGraph"));
 
 /** `[` and `]` turn to these addresses; null leaves that key to the page. */
 export const usePageTurnKeys = (previous: string | null, next: string | null, enabled = true): void => {
@@ -63,7 +71,7 @@ export const usePageTurnKeys = (previous: string | null, next: string | null, en
     if (!enabled) return undefined;
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== "[" && event.key !== "]") return;
-      if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.defaultPrevented || event.repeat || hasShortcutModifier(event)) return;
       if (isTypingTarget(event.target) || document.querySelector(OVERLAY_SELECTOR)) return;
       const back = event.key === "[";
       const to = back ? previous : next;

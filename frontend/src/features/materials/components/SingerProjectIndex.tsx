@@ -1,10 +1,14 @@
 /**
  * @file SingerProjectIndex.tsx
  * @description A project's index as a singer reads it: the title (the first
- * page's entry), the day, the hour and the venue, their next rehearsal of it
- * as the column's one alabaster surface, and the programme in the order it
- * will be sung, each piece an entry to its page. A singer's index stops
- * there: the preparation (cast, crew, budget) is the office's.
+ * page's entry), the day, the hour and the venue, then the programme in the
+ * order it will be sung, each piece an entry to its page. A singer's index
+ * stops there: the preparation (cast, crew, budget) is the office's.
+ *
+ * It carries no next-rehearsal card, unlike a manager's. A singer's first page
+ * is that rehearsal (`SingerNextRehearsal`), so the card would repeat the page
+ * beside it; and the index stands while the pages turn, so a card shown only
+ * beside the piece pages would move the programme under the travelling stroke.
  * @module features/materials/components/SingerProjectIndex
  */
 
@@ -15,34 +19,21 @@ import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
 import {
   ShellIndex,
-  ShellIndexCard,
   ShellIndexEntry,
   ShellIndexHeading,
   ShellIndexPiece,
   ShellIndexPieces,
 } from "@/shared/ui/composites/ShellIndex";
 
-import type { ScheduleDashboardRehearsalItem } from "@/features/schedule/types/schedule.dto";
 import { formatClockDuration } from "@/features/projects/lib/programDuration";
 import type { MaterialsDashboardItem } from "../types/materials.dto";
 import { materialsPiecePath, materialsProjectPath } from "../lib/materialsViews";
 
-const DAY_MS = 86_400_000;
-
-const daysUntil = (value: string): number => {
-  const day = new Date(value);
-  day.setHours(0, 0, 0, 0);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return Math.round((day.getTime() - today.getTime()) / DAY_MS);
-};
-
 interface SingerProjectIndexProps {
   readonly entry: MaterialsDashboardItem;
-  readonly next: ScheduleDashboardRehearsalItem | null;
 }
 
-export const SingerProjectIndex = ({ entry, next }: SingerProjectIndexProps): React.JSX.Element => {
+export const SingerProjectIndex = ({ entry }: SingerProjectIndexProps): React.JSX.Element => {
   const { t } = useTranslation();
   const { project } = entry;
   const zone = project.location?.timezone;
@@ -85,8 +76,6 @@ export const SingerProjectIndex = ({ entry, next }: SingerProjectIndexProps): Re
         )}
       </Text>
 
-      {next && <NextRehearsalCard next={next} />}
-
       <ShellIndexHeading>{t("projects.editor.tabs.program", "Program")}</ShellIndexHeading>
       {programme.length > 0 ? (
         <ShellIndexPieces label={t("projects.index.programme_aria", "Utwory w programie")}>
@@ -107,36 +96,5 @@ export const SingerProjectIndex = ({ entry, next }: SingerProjectIndexProps): Re
         </Text>
       )}
     </ShellIndex>
-  );
-};
-
-const NextRehearsalCard = ({ next }: { readonly next: ScheduleDashboardRehearsalItem }): React.JSX.Element => {
-  const { t } = useTranslation();
-  const { rehearsal } = next;
-  const zone = rehearsal.timezone;
-  const clock = (value: string): string =>
-    formatLocalizedDate(value, { hour: "2-digit", minute: "2-digit" }, undefined, zone);
-  const days = daysUntil(rehearsal.date_time);
-  const label =
-    days <= 0
-      ? t("materials.project.next.today", "Dziś")
-      : days === 1
-        ? t("materials.project.next.tomorrow", "Jutro")
-        : t("materials.project.next.later", "Za {{days}} dni", { days });
-  const hours = [clock(rehearsal.date_time), rehearsal.end_date_time ? clock(rehearsal.end_date_time) : null]
-    .filter(Boolean)
-    .join("–");
-  const line =
-    days <= 0
-      ? t("materials.project.next.hours", "Próba {{hours}}", { hours })
-      : `${formatLocalizedDate(rehearsal.date_time, { weekday: "long", day: "numeric", month: "long" }, undefined, zone)}, ${clock(rehearsal.date_time)}`;
-
-  return (
-    <ShellIndexCard
-      to={`/panel/schedule/rehearsal/${rehearsal.id}`}
-      label={label}
-      line={line}
-      detail={rehearsal.location?.name}
-    />
   );
 };

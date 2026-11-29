@@ -1732,6 +1732,10 @@
     }
   },
   "common": {
+    "load_error": {
+      "title": "Nie udało się wczytać tej strony.",
+      "description": "Serwer nie odpowiedział. Sprawdź połączenie i spróbuj ponownie."
+    },
     "actions": {
       "cancel": "Anuluj",
       "clear": "Wyczyść",
@@ -3183,6 +3187,7 @@
         "new": "Nowy projekt",
         "archive": "Archiwum",
         "draft": "Szkic",
+        "overdue": "Po terminie",
         "more_aria_one": "Jeszcze {{count}} projekt",
         "more_aria_few": "Jeszcze {{count}} projekty",
         "more_aria_many": "Jeszcze {{count}} projektów",
@@ -3706,13 +3711,7 @@
       "open_rehearsal": "Otwórz próbę",
       "no_rehearsal": "Żadna próba nie czeka teraz w kalendarzu.",
       "open_calendar": "Otwórz kalendarz",
-      "empty_program": "Program jeszcze się układa.",
-      "next": {
-        "today": "Dziś",
-        "tomorrow": "Jutro",
-        "later": "Za {{days}} dni",
-        "hours": "Próba {{hours}}"
-      }
+      "empty_program": "Program jeszcze się układa."
     },
     "readiness": {
       "group_label": "Twoja gotowość",
@@ -6138,9 +6137,9 @@
     "dashboard": {
       "description": "Sprawdzaj próby, zgłaszaj nieobecności i śledź plany koncertowe.",
       "subscribe_ics": "Subskrybuj kalendarz",
-      "subtitle": "Osobisty Kalendarz",
+      "subtitle": "Osobisty kalendarz",
       "title": "Mój",
-      "title_highlight": "Harmonogram"
+      "title_highlight": "harmonogram"
     },
     "day": {
       "today": "Dziś",

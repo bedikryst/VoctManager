@@ -11,10 +11,15 @@
  * - `useSingerHome` resolves home: the project in preparation whose next event
  *   (a rehearsal or the performance) comes soonest, the last finished project,
  *   and the next date anywhere in the calendar for an empty shelf.
+ *
+ * Either read failing with nothing cached is `isError`: the answer would be
+ * wrong without it (no project, or no date in the calendar), so the page
+ * offers `retry`, which asks again only for what failed.
  * @module features/materials/hooks/useSingerProject
  */
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useScheduleDashboard } from "@/features/schedule/api/schedule.queries";
 import { useScheduleSubject } from "@/features/schedule/hooks/useScheduleSubject";
@@ -49,8 +54,32 @@ const projectOf = (item: ScheduleDashboardItem): string =>
 const ahead = (items: readonly ScheduleDashboardItem[], now: number): ScheduleDashboardItem[] =>
   items.filter((item) => endOf(item) >= now).sort((a, b) => startOf(a) - startOf(b));
 
+type Read = Pick<UseQueryResult<unknown>, "isError" | "data" | "refetch">;
+
+/** A read that failed and left nothing to show. */
+const failed = (query: Read): boolean => query.isError && query.data === undefined;
+
+/** Whether the two reads failed, and a retry that asks again for what failed. */
+const useReadsRecovery = (
+  materials: Read,
+  schedule: Read,
+): { readonly isError: boolean; readonly retry: () => void } => {
+  const materialsFailed = failed(materials);
+  const scheduleFailed = failed(schedule);
+  const { refetch: refetchMaterials } = materials;
+  const { refetch: refetchSchedule } = schedule;
+  const retry = useCallback((): void => {
+    if (materialsFailed) void refetchMaterials();
+    if (scheduleFailed) void refetchSchedule();
+  }, [materialsFailed, scheduleFailed, refetchMaterials, refetchSchedule]);
+  return { isError: materialsFailed || scheduleFailed, retry };
+};
+
 export interface SingerProject {
   readonly isLoaded: boolean;
+  /** A read failed and nothing is cached. */
+  readonly isError: boolean;
+  readonly retry: () => void;
   /** The songbook's entry, or null when this reader is not cast in it. */
   readonly entry: MaterialsDashboardItem | null;
   /** The reader's rehearsals of this project, in date order. */
@@ -63,6 +92,7 @@ export const useSingerProject = (projectId: string): SingerProject => {
   const subject = useScheduleSubject();
   const materials = useArtistMaterialsDashboard();
   const schedule = useScheduleDashboard(subject?.key);
+  const { isError, retry } = useReadsRecovery(materials, schedule);
 
   return useMemo(() => {
     const entry = (materials.data ?? []).find((item) => String(item.project.id) === projectId) ?? null;
@@ -74,15 +104,20 @@ export const useSingerProject = (projectId: string): SingerProject => {
     const next = rehearsals.find((item) => endOf(item) >= now) ?? null;
     return {
       isLoaded: materials.data !== undefined && (schedule.data !== undefined || subject === undefined),
+      isError,
+      retry,
       entry,
       rehearsals,
       next,
     };
-  }, [materials.data, schedule.data, subject, projectId]);
+  }, [materials.data, schedule.data, subject, projectId, isError, retry]);
 };
 
 export interface SingerHome {
   readonly isLoaded: boolean;
+  /** A read failed and nothing is cached. */
+  readonly isError: boolean;
+  readonly retry: () => void;
   /** The project home opens, or null when the shelf is empty. */
   readonly projectId: string | null;
   /** The last finished project, for the empty shelf's closed folder. */
@@ -99,6 +134,7 @@ export const useSingerHome = (withSongbook = true): SingerHome => {
   const subject = useScheduleSubject();
   const materials = useArtistMaterialsDashboard(withSongbook);
   const schedule = useScheduleDashboard(subject?.key);
+  const { isError, retry } = useReadsRecovery(materials, schedule);
 
   return useMemo(() => {
     const items = materials.data ?? [];
@@ -130,9 +166,11 @@ export const useSingerHome = (withSongbook = true): SingerHome => {
     return {
       isLoaded:
         (!withSongbook || materials.data !== undefined) && (schedule.data !== undefined || subject === undefined),
+      isError,
+      retry,
       projectId: ranked[0] ? String(ranked[0].project.id) : null,
       lastClosed,
       nextInCalendar: events[0] ?? null,
     };
-  }, [materials.data, schedule.data, subject, withSongbook]);
+  }, [materials.data, schedule.data, subject, withSongbook, isError, retry]);
 };

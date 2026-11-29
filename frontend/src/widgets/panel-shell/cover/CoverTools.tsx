@@ -65,7 +65,11 @@ export const CoverTools = forwardRef<HTMLDivElement, CoverToolsProps>(
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { open: openCommandPalette } = useCommandPalette();
-    const { openToCompose: openNotes } = useNotesPanel();
+    const notesPanel = useNotesPanel();
+    // The desk has a keyboard, so the notes open on the composer. The phone
+    // opens the list: a caret in the composer would raise the on-screen
+    // keyboard over a third of the screen before anything was decided.
+    const openNotes = form === "desk" ? notesPanel.openToCompose : notesPanel.open;
     const { data: notes } = useNotes();
     const openNotesCount = (notes ?? []).filter((note) => !note.is_done).length;
     const openFeedback = useFeedbackStore((state) => state.openFeedback);

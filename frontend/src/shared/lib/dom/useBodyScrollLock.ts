@@ -40,9 +40,9 @@ const acquireBodyScrollLock = (): void => {
     // along with the payback it exists for.
     const hasClassicScrollbar = window.innerWidth - html.clientWidth > 0;
 
-    // Lock both <html> and <body>. The shell root is `min-h-screen`, so the
-    // document scroller is <html>; locking <body> alone leaves the page
-    // scrollable behind overlays on tall pages.
+    // Lock both <html> and <body>: where the document scrolls (the pages
+    // outside the panel's shell, whose own pages scroll inside the sheet), its
+    // scroller is <html>, and locking <body> alone leaves it scrollable.
     if (!hasClassicScrollbar) {
       html.style.overflow = "hidden";
       body.style.overflow = "hidden";
@@ -55,9 +55,8 @@ const acquireBodyScrollLock = (): void => {
       html.style.overflow = "hidden";
       body.style.overflow = "hidden";
 
-      // Pay back only the width the lock actually took. `html` declares
-      // `scrollbar-gutter: stable` (panel.css), so wherever that is honoured the
-      // gutter survives `overflow: hidden` and the body keeps its width. Measure
+      // Pay back only the width the lock actually took, which is none where a
+      // stable scrollbar gutter survives `overflow: hidden`. Measure
       // the body, not `html.clientWidth`: Chromium reports the root's clientWidth
       // as the full viewport once overflow is hidden, while the gutter is still
       // reserved in layout. Padding the body anyway narrows the page under the

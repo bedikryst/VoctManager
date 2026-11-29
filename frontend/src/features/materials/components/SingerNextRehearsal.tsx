@@ -9,6 +9,10 @@
  * to the call and the rest; the page links there. Last, taking the music
  * offline, since that is done before leaving for the church.
  *
+ * On the phone the page follows the project's index on one sheet, so its
+ * title steps below the project's (30 px there); on the desk it heads its own
+ * page beside the column and takes the page title's size.
+ *
  * Inside a member preview the page reads the member's evenings, and its links
  * stay out: they would open the manager's own songbook and calendar.
  * @module features/materials/components/SingerNextRehearsal
@@ -31,7 +35,7 @@ import { OfflineReadyCard } from "./OfflineReadyCard";
 
 const DAY_MS = 86_400_000;
 
-const PAGE_TITLE_CLASS = "text-[34px] leading-[1.02] lining-nums lg:text-[48px] cover-wide:text-[56px]";
+const PAGE_TITLE_CLASS = "text-[26px] leading-[1.05] lining-nums lg:text-[48px] lg:leading-[1.02] cover-wide:text-[56px]";
 
 const daysUntil = (value: string): number => {
   const day = new Date(value);
@@ -92,7 +96,7 @@ export const SingerNextRehearsal = ({ projectId }: { readonly projectId: string 
         : plan.length > 0
           ? t("materials.project.whole", "Śpiewasz całą próbę.")
           : null;
-  const byline = [rehearsal.location?.name ? `${rehearsal.location.name}.` : null, part].filter(Boolean).join(" ");
+  const place = rehearsal.location?.name ?? null;
 
   return (
     <div className="flex max-w-190 flex-col">
@@ -102,9 +106,11 @@ export const SingerNextRehearsal = ({ projectId }: { readonly projectId: string 
       <Heading as="h1" size={null} weight="medium" className={`mb-2 ${PAGE_TITLE_CLASS}`}>
         {title}
       </Heading>
-      {byline && (
+      {(place || part) && (
         <Heading as="p" size={null} weight="normal" color="graphite" className="mb-6 text-[22px] italic leading-[1.2] tracking-normal lg:text-[25px]">
-          {byline}
+          {place}
+          {place && part && <br />}
+          {part}
         </Heading>
       )}
 

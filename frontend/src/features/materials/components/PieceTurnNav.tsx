@@ -11,8 +11,10 @@
  *   text alone changes (120 ms out, 200 ms in). The running head floats over
  *   the phone's bottom bar (`bottom-dock`) and, while it stands, publishes its
  *   clearance as `--running-head-clear` so the practice player rides above
- *   it rather than over it. On a phone it also holds the swipe that turns the
- *   page under the finger (`PieceSwipe`).
+ *   it rather than over it. It takes the thumb row (`thumbRow`), where the
+ *   shell's feedback button then stands at its left, so it starts after the
+ *   room the button publishes (`--thumb-lead`). On a phone it also holds the
+ *   swipe that turns the page under the finger (`PieceSwipe`).
  *
  * Every link carries the turn's direction (`pageTurnState`), which the sheet
  * reads to turn the page the right way.
@@ -28,6 +30,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { useIsShellDesk } from "@/shared/lib/dom/useMediaQuery";
 import { useBottomBarSlot } from "@/shared/lib/dom/useBottomBarSlot";
+import { useRunningHeadPresence } from "@/shared/lib/dom/thumbRow";
 import { pageTurnState, usePageTurnKeys } from "@/shared/lib/navigation/pageTurn";
 import { cn } from "@/shared/lib/utils";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
@@ -38,6 +41,9 @@ import { PieceSwipe } from "./PieceSwipe";
 
 /** The running head's 52 px and the gap kept above it. */
 const RUNNING_HEAD_CLEAR = "3.75rem";
+
+/** The screen's 10 px edge, then whatever stands before it in the thumb row. */
+const RUNNING_HEAD_LEFT = { left: "calc(0.625rem + var(--thumb-lead, 0px))" } as const;
 
 const TurnLink = ({
   target,
@@ -113,6 +119,7 @@ const RunningHead = ({ pieceId, turn }: { readonly pieceId: string; readonly tur
   const { t } = useTranslation();
   const slotRef = useBottomBarSlot();
   const position = usePositionLabel(turn);
+  useRunningHeadPresence();
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -129,7 +136,8 @@ const RunningHead = ({ pieceId, turn }: { readonly pieceId: string; readonly tur
     <nav
       ref={slotRef}
       aria-label={t("materials.piece_page.running_head_aria", "Pagina")}
-      className="fixed inset-x-2.5 bottom-dock z-dock-bar grid h-13 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center rounded-nested border border-hairline-strong bg-ethereal-marble/85 shadow-paper backdrop-blur-md"
+      style={RUNNING_HEAD_LEFT}
+      className="fixed right-2.5 bottom-dock z-dock-bar grid h-13 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center rounded-nested border border-hairline-strong bg-ethereal-marble/85 shadow-paper backdrop-blur-md"
     >
       <Link
         to={turn.previous.to}
