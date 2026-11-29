@@ -442,7 +442,7 @@ class ProjectSerializer(serializers.ModelSerializer):
     leaders = serializers.SerializerMethodField()
     location = LocationSnippetSerializer(read_only=True)
     location_id = serializers.UUIDField(write_only=True, required=False, allow_null=True)
-    conductor_name = serializers.CharField(source='conductor.__str__', read_only=True)
+    conductor_name = serializers.SerializerMethodField()
     score_pdf = serializers.SerializerMethodField()
     has_unannounced_changes = serializers.SerializerMethodField()
     rehearsals_total = serializers.IntegerField(read_only=True, default=0)
@@ -460,6 +460,18 @@ class ProjectSerializer(serializers.ModelSerializer):
         # Moved only by "Powiadom chór": it opens the window of marks the choir
         # is told about next, and the notice's cooldown runs from it.
         read_only_fields = ['marks_notified_at']
+
+    def get_conductor_name(self, obj) -> str | None:
+        """The conductor as a person is named: first and last name.
+
+        `Artist.__str__` appends the voice type for the admin's lists, and every
+        screen that prints this field already says it names the conductor, so
+        "Jan Kowalski (Dyrygent)" said it twice.
+        """
+        conductor = obj.conductor
+        if conductor is None:
+            return None
+        return f"{conductor.first_name} {conductor.last_name}".strip() or None
 
     def get_score_pdf(self, obj) -> str | None:
         """
