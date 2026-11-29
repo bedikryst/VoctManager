@@ -6,6 +6,10 @@
  * The open tab is marked by paper alone, never by gold: inside a project the
  * screen's one gold stroke belongs to the project's own index.
  *
+ * Below the index column's width the open tab also carries that index
+ * (`shellIndexFold`): it becomes a button with a caret after the title, and
+ * clicking it drops the index from under the tab instead of following a link.
+ *
  * How the paper moves is the accepted mock's (`brand-lab/project-shell/`):
  * between two tabs it crossfades (200 ms); into a room it retracts into the
  * sheet (240 ms, ease-in) and comes back out of it (280 ms, ease-ink). The
@@ -16,6 +20,7 @@
 
 import React from "react";
 import { Link } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import { Eyebrow, Heading, Text } from "@/shared/ui/primitives/typography";
@@ -37,6 +42,15 @@ const PAPER_STATE: Readonly<Record<"open" | ShelfPaperRest, string>> = {
 
 const LABEL_FADE = "transition-opacity duration-200 ease-std";
 
+const TAB_CLASS = "shelf-tab-clip relative grid h-14.5 shrink-0 rounded-t-[14px] outline-none focus-ring-inverse";
+
+/** The open tab holding its sheet's index, folded below the column's width. */
+export interface ShelfTabFold {
+  readonly isOpen: boolean;
+  readonly onToggle: () => void;
+  readonly anchorRef: React.RefObject<HTMLElement | null>;
+}
+
 interface ShelfTabProps {
   readonly title: string;
   /** The weekday and the date, already set for the reader's language. */
@@ -45,6 +59,8 @@ interface ShelfTabProps {
   readonly to: string;
   readonly isOpen: boolean;
   readonly rest: ShelfPaperRest;
+  /** Given only to the open tab, and only while its index is folded. */
+  readonly fold?: ShelfTabFold;
 }
 
 const TabLabel = ({
@@ -52,12 +68,15 @@ const TabLabel = ({
   when,
   draftLabel,
   onPaper,
+  caret,
   className,
 }: {
   readonly title: string;
   readonly when: string;
   readonly draftLabel: string | null;
   readonly onPaper: boolean;
+  /** The caret after the title, turned over while the index is down. */
+  readonly caret: "closed" | "open" | null;
   readonly className: string;
 }): React.JSX.Element => (
   <span
@@ -67,18 +86,28 @@ const TabLabel = ({
       className,
     )}
   >
-    <Heading
-      as="span"
-      size={null}
-      weight="medium"
-      color="inherit"
-      className={cn(
-        "max-w-72 truncate text-[21px] leading-[1.1] tracking-normal",
-        onPaper ? "text-ethereal-ink" : "text-cover-ink",
+    <span className={cn("flex min-w-0 items-center", onPaper ? "text-ethereal-ink" : "text-cover-ink")}>
+      <Heading
+        as="span"
+        size={null}
+        weight="medium"
+        color="inherit"
+        className="max-w-72 truncate text-[21px] leading-[1.1] tracking-normal"
+      >
+        {title}
+      </Heading>
+      {caret && (
+        <ChevronDown
+          size={16}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className={cn(
+            "ml-1.5 shrink-0 transition-transform duration-240 ease-ink",
+            caret === "open" && "rotate-180",
+          )}
+        />
       )}
-    >
-      {title}
-    </Heading>
+    </span>
     <Text
       as="span"
       size={null}
@@ -110,26 +139,51 @@ export const ShelfTab = ({
   to,
   isOpen,
   rest,
-}: ShelfTabProps): React.JSX.Element => (
-  <Link
-    to={to}
-    aria-current={isOpen ? "page" : undefined}
-    className="shelf-tab-clip relative grid h-14.5 shrink-0 rounded-t-[14px] outline-none focus-ring-inverse"
-  >
-    <span aria-hidden="true" className={cn("shelf-paper col-start-1 row-start-1", PAPER_STATE[isOpen ? "open" : rest])} />
-    <TabLabel
-      title={title}
-      when={when}
-      draftLabel={draftLabel}
-      onPaper={false}
-      className={cn(LABEL_FADE, isOpen ? "opacity-0" : "opacity-100")}
-    />
-    <TabLabel
-      title={title}
-      when={when}
-      draftLabel={draftLabel}
-      onPaper
-      className={cn(LABEL_FADE, isOpen ? "opacity-100" : "opacity-0")}
-    />
-  </Link>
-);
+  fold,
+}: ShelfTabProps): React.JSX.Element => {
+  const caret = fold ? (fold.isOpen ? "open" : "closed") : null;
+  const content = (
+    <>
+      <span aria-hidden="true" className={cn("shelf-paper col-start-1 row-start-1", PAPER_STATE[isOpen ? "open" : rest])} />
+      <TabLabel
+        title={title}
+        when={when}
+        draftLabel={draftLabel}
+        onPaper={false}
+        caret={caret}
+        className={cn(LABEL_FADE, isOpen ? "opacity-0" : "opacity-100")}
+      />
+      <TabLabel
+        title={title}
+        when={when}
+        draftLabel={draftLabel}
+        onPaper
+        caret={caret}
+        className={cn(LABEL_FADE, isOpen ? "opacity-100" : "opacity-0")}
+      />
+    </>
+  );
+
+  if (fold) {
+    return (
+      <button
+        ref={(node) => {
+          fold.anchorRef.current = node;
+        }}
+        type="button"
+        onClick={fold.onToggle}
+        aria-expanded={fold.isOpen}
+        aria-current="page"
+        className={cn(TAB_CLASS, "text-left")}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <Link to={to} aria-current={isOpen ? "page" : undefined} className={TAB_CLASS}>
+      {content}
+    </Link>
+  );
+};

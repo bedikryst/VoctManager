@@ -1,30 +1,37 @@
 /**
  * @file ProjectHubLayout.tsx
- * @description Persistent shell for a single project, laid out as the desk
- * lays a page out: the header on the desk (`ProjectHubHeader`: the way back,
- * the editable title, the byline and the project's actions), then a sheet of
- * paper whose head is the hub's tab row (`ProjectTabs`) and whose body is the
- * open section, through `<Outlet>`. Every section is a route of its own
- * (`projectHubPath`). The shell loads the hydrated project, owns the
- * documents' viewers, the publication and announcement sheets, and guards
- * unsaved edits and an unannounced queue on the way out.
+ * @description A project's sheet: its index (`ProjectIndex`) beside the open
+ * page (`ShellSheet`), the page being the first page or one of the sections,
+ * each a route of its own (`projectHubPath`). A section's page opens under its
+ * own title; the first page's title is the index's. The layout loads the
+ * hydrated project, owns the documents' viewers, the publication and
+ * announcement sheets and the status and delete acts the first page offers,
+ * and guards unsaved edits and an unannounced queue on the way out.
+ *
+ * Only the page moves when the index is used, as the accepted mock turns it:
+ * the old page leaves in 140 ms (ease-in), the new one rises 6 px into place
+ * in 340 ms (ease-ink), while the index's stroke travels to its entry. A
+ * section's own views change inside it (`ProjectHubSection`), so its second
+ * row never blinks.
  * @module features/projects/ProjectHubLayout
  */
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import {
+  Link,
   Navigate,
-  Outlet,
   useBlocker,
   useLocation,
   useNavigate,
+  useOutlet,
   useParams,
   useSearchParams,
 } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
+import { ChevronLeft } from "lucide-react";
 
 import { useAuth } from "@/app/providers/AuthProvider";
 import { toastApiError } from "@/shared/api/errors";
@@ -32,9 +39,11 @@ import { ScheduleService } from "@/features/schedule/api/schedule.service";
 import type { Project } from "@/shared/types";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
+import { INK } from "@/shared/ui/kinematics/motion-presets";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
-import { LIST_PAGE_COLUMN, ListSheet } from "@/shared/ui/composites/ListPage";
 import { PdfViewerModal } from "@/shared/ui/composites/PdfViewerModal";
+import { ShellSheet } from "@/shared/ui/composites/ShellSheet";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { useUnsavedChangesWarning } from "@/shared/lib/dom/useUnsavedChangesWarning";
 
 import { useEnrichedProject } from "./hooks/useEnrichedProjects";
@@ -58,36 +67,57 @@ import { useTodayStart } from "./hooks/useTodayStart";
 import { getConductorArtistId } from "./lib/projectPresentation";
 import { projectListPath } from "./lib/projectListScope";
 import { projectHubPath, projectHubSectionOf } from "./lib/projectHubRoutes";
-import { ProjectTabs } from "./components/ProjectTabs";
-import {
-  ProjectHubHeader,
-  type ProjectHubDataExport,
-  type ProjectHubDocument,
-} from "./components/ProjectHubHeader";
+import { ProjectIndex } from "./components/ProjectIndex";
 import { PublishProjectModal } from "./components/PublishProjectModal";
 import { AnnouncementReviewSheet } from "./components/AnnouncementReviewSheet";
+
+export type ProjectHubDocument = "day-card" | "conductor-sheet" | "report" | "score";
+
+export type ProjectHubDataExport = "zaiks" | "dtp";
+
+/** What the first page offers; owned here, where the viewers and sheets are. */
+export interface ProjectHubActions {
+  /** Midnight today: a published project whose day ended before it is past its date. */
+  readonly todayStart: Date;
+  /** Who declined after being cast, leaving seats open in the divisi. */
+  readonly declinedWithSeats: readonly string[];
+  /** Only the project's own conductor is offered their sheet. */
+  readonly isViewerConductor: boolean;
+  readonly isDownloading: boolean;
+  readonly publish: () => void;
+  readonly changeStatus: (next: ProjectStatusChange) => void;
+  readonly remove: () => void;
+  readonly openDocument: (document: ProjectHubDocument) => void;
+  readonly exportData: (kind: ProjectHubDataExport) => void;
+}
 
 export interface ProjectHubContext {
   project: Project;
   /**
    * Lets a work-area route report unsaved edits up to the hub so it can guard
-   * soft navigation (tab switch, back) and arm the hard-navigation prompt.
+   * soft navigation (an index entry, back) and arm the hard-navigation prompt.
    */
   setDirty: (dirty: boolean) => void;
-  /**
-   * Opens the shared score-PDF viewer that lives in the hub shell, so the
-   * Overview's Materials card can surface the partytura without duplicating
-   * the modal. No-op when the project has no score uploaded.
-   */
-  openScore: () => void;
-  /**
-   * Opens the stage manager's concert-day card in the same shared viewer. The
-   * document leads with the run sheet, so the Overview's run-sheet card offers
-   * it in place — the export menu is the catalogue, this is the shortcut from
-   * where the question is actually asked.
-   */
-  openDayCard: () => void;
+  actions: ProjectHubActions;
 }
+
+interface SectionHead {
+  readonly titleKey: string;
+  readonly titleFallback: string;
+  /** The section stands under the index's "Przygotowanie". */
+  readonly underPreparation: boolean;
+}
+
+const SECTION_HEADS: Readonly<Record<string, SectionHead>> = {
+  program: { titleKey: "projects.editor.tabs.program", titleFallback: "Program", underPreparation: false },
+  rehearsals: { titleKey: "projects.editor.tabs.rehearsals", titleFallback: "Próby", underPreparation: true },
+  cast: { titleKey: "projects.editor.tabs.cast", titleFallback: "Obsada", underPreparation: true },
+  crew: { titleKey: "projects.editor.tabs.crew", titleFallback: "Ekipa", underPreparation: true },
+  budget: { titleKey: "projects.editor.tabs.budget", titleFallback: "Budżet", underPreparation: true },
+  details: { titleKey: "projects.editor.tabs.details", titleFallback: "Szczegóły", underPreparation: true },
+};
+
+const PAGE_EASE_IN = [0.4, 0, 1, 1] as const;
 
 export default function ProjectHubLayout(): React.JSX.Element {
   const { id = "" } = useParams<{ id: string }>();
@@ -104,9 +134,9 @@ export default function ProjectHubLayout(): React.JSX.Element {
 
   const { user } = useAuth();
   const todayStart = useTodayStart();
-  // A section's own views fade inside it (`ProjectHubSection`), so the hub's
-  // entrance is keyed by the section and its second row never blinks.
+  // The page turns by section; a section's own views change inside it.
   const section = projectHubSectionOf(id, location.pathname);
+  const head = SECTION_HEADS[section];
 
   const [isDayCardOpen, setDayCardOpen] = useState<boolean>(false);
   const [isConductorSheetOpen, setConductorSheetOpen] = useState<boolean>(false);
@@ -147,16 +177,16 @@ export default function ProjectHubLayout(): React.JSX.Element {
 
   // Someone who declined after being cast leaves their seats behind as a deliberate
   // hole in the divisi (Stage 0b). The board shows it, but only if the conductor
-  // opens that tab — so the hub says it out loud.
+  // opens that view — so the first page says it out loud.
   const declinedWithSeats = useDeclinedWithSeats(id);
 
   // Unsaved-changes guard. A deferred-save work area (program, budget,
   // micro-casting, details) reports its dirty state through `setDirty`. The hub
   // then arms the native prompt for hard navigation (reload / tab close) and,
   // via the data router's `useBlocker`, intercepts ALL soft navigation away from
-  // the current work area — tab switches, the back button AND the global sidebar
-  // — behind one confirm dialog. Resetting on every pathname change keeps the
-  // flag honest per route, independent of whether a tab clears it on unmount.
+  // the current work area — the index, the back button AND the cover — behind
+  // one confirm dialog. Resetting on every pathname change keeps the flag
+  // honest per route, independent of whether a page clears it on unmount.
   const [isDirty, setDirty] = useState<boolean>(false);
 
   useUnsavedChangesWarning(isDirty);
@@ -166,9 +196,9 @@ export default function ProjectHubLayout(): React.JSX.Element {
   }, [location.pathname]);
 
   // Warm every per-project query on entry (background prefetch, non-blocking) so
-  // switching tabs is instant — no per-tab suspense flash. The Overview already
-  // pulls most of these; this guarantees the rest (e.g. attendances, only used by
-  // the matrix) are ready before that tab is ever opened.
+  // moving through the index is instant, with no suspense flash per page. The
+  // index itself reads most of these; this guarantees the rest (attendances,
+  // read by the matrix alone) are ready before that page is ever opened.
   useEffect(() => {
     if (!id) return;
     void Promise.allSettled([
@@ -312,6 +342,40 @@ export default function ProjectHubLayout(): React.JSX.Element {
     }
   }, [deleteProject, id, navigate, t]);
 
+  // A conductor is frequently a manager too, and the hub always asks for the
+  // production shape of the day card, so without this the maestro's own sheet,
+  // a document the backend renders for exactly one person, was reachable only
+  // from their personal schedule. Offered strictly to that one person: anyone
+  // else selecting it would be refused by the endpoint.
+  const isViewerConductor =
+    user?.artist_profile_id != null &&
+    project !== undefined &&
+    project !== null &&
+    getConductorArtistId(project) === String(user.artist_profile_id);
+
+  const actions: ProjectHubActions = {
+    todayStart,
+    declinedWithSeats,
+    isViewerConductor,
+    isDownloading: isDownloading !== null,
+    publish: () => setPublishOpen(true),
+    changeStatus: (next) => void handleStatusChange(next),
+    remove: () => setConfirmDelete(true),
+    openDocument,
+    exportData: (kind) => {
+      if (!project) return;
+      if (kind === "zaiks") {
+        downloadReport("export_zaiks", `ZAiKS_${project.title}.csv`, "ZAIKS");
+      } else {
+        downloadReport("export_dtp", `DTP_${project.title}.txt`, "DTP");
+      }
+    },
+  };
+
+  // Taken here, not as `<Outlet>` inside the page's motion: a page that is
+  // leaving keeps the element it was rendered with, so it leaves as itself.
+  const outlet = useOutlet(project ? ({ project, setDirty, actions } satisfies ProjectHubContext) : undefined);
+
   if (!project) {
     return <Navigate to={projectListPath()} replace />;
   }
@@ -323,72 +387,79 @@ export default function ProjectHubLayout(): React.JSX.Element {
   const reportFileName = `Raport_${fileStub}.pdf`;
   const conductorSheetFileName = `KartaDyrygenta_${fileStub}.pdf`;
 
-  // A conductor is frequently a manager too, and the hub always asks for the
-  // production shape of the day card — so without this the maestro's own sheet,
-  // a document the backend renders for exactly one person, was reachable only
-  // from their personal schedule. Offered strictly to that one person: anyone
-  // else selecting it would be refused by the endpoint.
-  const isViewerConductor =
-    user?.artist_profile_id != null &&
-    getConductorArtistId(project) === String(user.artist_profile_id);
+  const index = (
+    <ProjectIndex
+      project={project}
+      todayStart={todayStart}
+      pendingChangeCount={pendingChangeCount}
+      onAnnounce={() => setAnnounceOpen(true)}
+    />
+  );
 
-  const exportData = (kind: ProjectHubDataExport): void => {
-    if (kind === "zaiks") {
-      downloadReport("export_zaiks", `ZAiKS_${project.title}.csv`, "ZAIKS");
-    } else {
-      downloadReport("export_dtp", `DTP_${project.title}.txt`, "DTP");
-    }
-  };
+  // On a phone the first page IS the index; any other page leads back to it.
+  const phoneTop = head ? (
+    <Link
+      to={projectHubPath(id)}
+      className="mb-4 inline-flex max-w-full items-center gap-1 rounded-chip text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring"
+    >
+      <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+      <Text as="span" size="base" color="inherit" className="truncate">
+        {project.title}
+      </Text>
+    </Link>
+  ) : (
+    <div className="mb-8">{index}</div>
+  );
 
   return (
-    <PageTransition className="flex flex-col">
-      <div className={LIST_PAGE_COLUMN}>
-        <ProjectHubHeader
-          project={project}
-          todayStart={todayStart}
-          pendingChangeCount={pendingChangeCount}
-          declinedWithSeats={declinedWithSeats}
-          isViewerConductor={isViewerConductor}
-          isDownloading={isDownloading !== null}
-          onAnnounce={() => setAnnounceOpen(true)}
-          onPublish={() => setPublishOpen(true)}
-          onChangeStatus={handleStatusChange}
-          onDelete={() => setConfirmDelete(true)}
-          onOpenDocument={openDocument}
-          onExportData={exportData}
-        />
-
-        <ListSheet className="flex-1">
-          <ProjectTabs projectId={id} />
-
-          <Suspense
-            fallback={
-              <div className="flex min-h-105 items-center justify-center">
-                <EtherealLoader fullHeight={false} />
-              </div>
-            }
+    <PageTransition className="flex min-h-full flex-col">
+      <ShellSheet index={index} phoneTop={phoneTop}>
+        {/* `mode="wait"`: the page leaves before the next one arrives. */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={section}
+            initial={{ opacity: 0, transform: "translateY(6px)" }}
+            animate={{
+              opacity: 1,
+              transform: "translateY(0px)",
+              transition: { duration: 0.34, ease: INK.ease },
+            }}
+            exit={{
+              opacity: 0,
+              transform: "translateY(0px)",
+              transition: { duration: 0.14, ease: PAGE_EASE_IN },
+            }}
+            className="min-w-0"
           >
-            <motion.div
-              key={section}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="min-w-0"
+            {head && (
+              <header className="mb-5.5">
+                {head.underPreparation && (
+                  <Text as="p" size={null} weight="medium" color="muted" className="mb-3.5 text-[13px] leading-none">
+                    {t("projects.index.preparation", "Przygotowanie")}
+                  </Text>
+                )}
+                <Heading
+                  as="h1"
+                  size={null}
+                  weight="medium"
+                  className="text-[34px] leading-[1.02] lining-nums lg:text-[48px] cover-wide:text-[56px]"
+                >
+                  {t(head.titleKey, head.titleFallback)}
+                </Heading>
+              </header>
+            )}
+            <Suspense
+              fallback={
+                <div className="flex min-h-105 items-center justify-center">
+                  <EtherealLoader fullHeight={false} />
+                </div>
+              }
             >
-              <Outlet
-                context={
-                  {
-                    project,
-                    setDirty,
-                    openScore: () => setScoreOpen(true),
-                    openDayCard: () => setDayCardOpen(true),
-                  } satisfies ProjectHubContext
-                }
-              />
-            </motion.div>
-          </Suspense>
-        </ListSheet>
-      </div>
+              {outlet}
+            </Suspense>
+          </motion.div>
+        </AnimatePresence>
+      </ShellSheet>
 
       <PdfViewerModal
         isOpen={isDayCardOpen}

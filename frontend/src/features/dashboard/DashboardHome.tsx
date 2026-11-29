@@ -1,44 +1,138 @@
 /**
  * @file DashboardHome.tsx
- * @description Dashboard view router — picks the manager console or the
- * chorister dashboard once the session is known, and does nothing else. The
- * entrance belongs to whichever of the two it hands over to: both open with
- * `PageTransition`, which under the ink law is the single ramp this surface is
- * allowed. A fade of its own here would sit directly above that one and
- * multiply with it.
+ * @description The panel's home, `/panel`, which is not a page of its own:
+ * it resolves to the project in preparation whose next event comes soonest
+ * (`useManagerHome`, `useSingerHome`) and replaces the address with that
+ * project's first page, so the address names the project. A manager lands on
+ * the hub, a singer on their project page. With nothing in preparation it
+ * lays out the empty shelf (`EmptyShelf`).
+ *
+ * A singer's one-time welcome is held here, on home, before anything
+ * resolves: it greets them by name over the panel, and home is where it is
+ * owed (`useFirstRunTakeover`). Home resolves once the welcome is done.
  * @module features/dashboard/DashboardHome
  */
 
 import React from "react";
+import { Navigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "@/app/providers/AuthProvider";
-import { isManager } from "@/shared/auth/rbac";
 
+import { useAuth } from "@/app/providers/AuthProvider";
+import type { AuthUser } from "@/shared/auth/auth.types";
+import { isArtist, isManager } from "@/shared/auth/rbac";
+import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
-import AdminDashboard from "./AdminDashboard";
-import ArtistDashboard from "./ArtistDashboard";
+import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
+import { artistKeys } from "@/features/artists/api/artist.queries";
+import { ArtistService } from "@/features/artists/api/artist.service";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
+import { getLocationLabel } from "@/features/projects/lib/projectPresentation";
+import { useSingerHome } from "@/features/materials/hooks/useSingerProject";
+import { materialsProjectPath } from "@/features/materials/lib/materialsViews";
+import type { ScheduleDashboardItem } from "@/features/schedule/types/schedule.dto";
+
+import { EmptyShelf } from "./components/EmptyShelf";
+import { WelcomeMoment } from "./components/WelcomeMoment";
+import { useFirstRunTakeover } from "./hooks/useFirstRunTakeover";
+import { useManagerHome } from "./hooks/useManagerHome";
+
+const PROFILE_STALE_TIME = 1000 * 60 * 5;
+
+const HomeLoader = (): React.JSX.Element => (
+  <div className="flex min-h-(--sheet-h) items-center justify-center">
+    <EtherealLoader fullHeight={false} />
+  </div>
+);
+
+/** "wtorek, 1 grudnia, 18:00" in the event's own zone. */
+const whenOf = (value: string, timeZone?: string): string =>
+  `${formatLocalizedDate(value, { weekday: "long", day: "numeric", month: "long" }, undefined, timeZone)}, ${formatLocalizedDate(
+    value,
+    { hour: "2-digit", minute: "2-digit" },
+    undefined,
+    timeZone,
+  )}`;
+
+const nextDateOf = (item: ScheduleDashboardItem | null): string | null => {
+  if (!item) return null;
+  if (item.type === "REHEARSAL") return whenOf(item.rehearsal.date_time, item.rehearsal.timezone);
+  return whenOf(item.project.date_time, item.project.timezone);
+};
+
+const ManagerHome = (): React.JSX.Element => {
+  const home = useManagerHome(true);
+
+  if (!home.isLoaded) return <HomeLoader />;
+  if (home.projectId) return <Navigate to={projectHubPath(home.projectId)} replace />;
+
+  const closed = home.lastClosed;
+  return (
+    <PageTransition className="flex min-h-full flex-col">
+      <EmptyShelf
+        role="manager"
+        lastClosed={
+          closed
+            ? {
+                title: closed.title,
+                when: whenOf(closed.date_time, closed.timezone),
+                place: getLocationLabel(closed.location),
+                to: projectHubPath(closed.id),
+              }
+            : null
+        }
+      />
+    </PageTransition>
+  );
+};
+
+/** The singer's name as the welcome says it: the vocative in Polish. */
+const useWelcomeName = (user: AuthUser | null): string => {
+  const { t } = useTranslation();
+  const artistId = user?.artist_profile_id ?? null;
+  const { data: profile } = useQuery({
+    queryKey: artistKeys.artists.details(artistId ?? "anonymous"),
+    queryFn: () => ArtistService.getById(String(artistId)),
+    enabled: artistId !== null,
+    staleTime: PROFILE_STALE_TIME,
+  });
+  if (user?.profile?.language === "pl" && profile?.first_name_vocative) return profile.first_name_vocative;
+  return user?.first_name || t("common.artist_generic", "Artysty");
+};
+
+const SingerHome = ({ user }: { readonly user: AuthUser | null }): React.JSX.Element => {
+  const takeover = useFirstRunTakeover();
+  const home = useSingerHome(isArtist(user));
+  const name = useWelcomeName(user);
+
+  if (takeover === "welcome") return <WelcomeMoment name={name} />;
+  if (!home.isLoaded) return <HomeLoader />;
+  if (home.projectId) return <Navigate to={materialsProjectPath(home.projectId)} replace />;
+
+  const closed = home.lastClosed;
+  return (
+    <PageTransition className="flex min-h-full flex-col">
+      <EmptyShelf
+        role="singer"
+        lastClosed={
+          closed
+            ? {
+                title: closed.project.title,
+                when: whenOf(closed.project.date_time, closed.project.location?.timezone),
+                place: closed.project.location?.name ?? null,
+                to: null,
+              }
+            : null
+        }
+        nextDate={nextDateOf(home.nextInCalendar)}
+      />
+    </PageTransition>
+  );
+};
 
 export default function DashboardHome(): React.JSX.Element {
   const { user, isLoading } = useAuth();
-  const { t } = useTranslation();
 
-  // The loader is cut, not faded, on both edges: it is the thing being waited
-  // out, and animating its departure only postpones the screen behind it. The
-  // dashboard that replaces it starts at half-ink rather than at nothing, so
-  // there is no hole between the two.
-  if (isLoading) {
-    return (
-      <div className="absolute inset-0 z-50 flex items-center justify-center">
-        <EtherealLoader
-          message={t("dashboard.shared.authorizing", "Synchronizing...")}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex w-full flex-1 flex-col">
-      {isManager(user) ? <AdminDashboard /> : <ArtistDashboard />}
-    </div>
-  );
+  if (isLoading) return <HomeLoader />;
+  return isManager(user) ? <ManagerHome /> : <SingerHome user={user} />;
 }

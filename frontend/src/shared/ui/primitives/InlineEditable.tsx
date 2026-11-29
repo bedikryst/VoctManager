@@ -99,6 +99,14 @@ export interface InlineEditableProps {
    */
   readonly variant?: InlineEditableVariant;
   readonly disabled?: boolean;
+  /**
+   * Opens in the input rather than as text: for a caller that keeps its own
+   * way in (the project index's pencil, apart from the title's link) and
+   * mounts the field only once it is asked for. `onExit` hands it back.
+   */
+  readonly autoEdit?: boolean;
+  /** After a save or a cancel has closed the input. */
+  readonly onExit?: () => void;
   /** When true, the empty input shows the placeholder dimmed instead of "—". */
   readonly emptyDisplay?: string;
   readonly className?: string;
@@ -115,10 +123,12 @@ export const InlineEditable = ({
   ariaLabel,
   variant = "default",
   disabled = false,
+  autoEdit = false,
+  onExit,
   emptyDisplay,
   className,
 }: InlineEditableProps): React.JSX.Element => {
-  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [isEditing, setIsEditing] = useState<boolean>(autoEdit);
   const [draft, setDraft] = useState<string>(value == null ? "" : String(value));
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -144,7 +154,8 @@ export const InlineEditable = ({
     setIsEditing(false);
     setError(null);
     onDraftChange?.(null);
-  }, [onDraftChange]);
+    onExit?.();
+  }, [onDraftChange, onExit]);
 
   const cancel = useCallback(() => {
     setDraft(value == null ? "" : String(value));

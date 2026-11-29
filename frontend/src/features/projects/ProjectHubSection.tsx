@@ -15,7 +15,7 @@ import { motion } from "framer-motion";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 
 import type { ProjectHubContext } from "./ProjectHubLayout";
-import { ProjectSectionViews } from "./components/ProjectTabs";
+import { ProjectSectionViews } from "./components/ProjectSectionViews";
 import type { ProjectHubSectionWithViews } from "./lib/projectHubRoutes";
 
 interface ProjectHubSectionProps {

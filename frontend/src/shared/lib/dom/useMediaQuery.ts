@@ -39,3 +39,13 @@ export const useIsFinePointer = (): boolean =>
 export const SHELL_DESK_QUERY = "(min-width: 64rem)";
 
 export const useIsShellDesk = (): boolean => useMediaQuery(SHELL_DESK_QUERY);
+
+/**
+ * The width from which a sheet's index stands as a column beside its page:
+ * Tailwind's `xl`. Between the desk's switch and this one the index folds into
+ * the open shelf tab and drops from it as a slip (`ShellSheet`). At 1366 a
+ * piece page still has 950 px beside the column; at 1280 it would have 864.
+ */
+export const SHELL_INDEX_QUERY = "(min-width: 80rem)";
+
+export const useIsShellIndexColumn = (): boolean => useMediaQuery(SHELL_INDEX_QUERY);

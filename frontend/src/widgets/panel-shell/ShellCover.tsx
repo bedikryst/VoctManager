@@ -19,7 +19,9 @@
  * rooms as words.
  *
  * Each tab and each room remembers the last address inside it, so a click
- * returns to the page left there (`shellMemory.ts`).
+ * returns to the page left there (`shellMemory.ts`). From 1024 px to 1280 px
+ * the open tab also holds its sheet's index (`shellIndexFold`): the cover owns
+ * that fold and hands it to the sheet below.
  * @module widgets/panel-shell/ShellCover
  */
 
@@ -32,6 +34,7 @@ import { motion } from "framer-motion";
 import type { AuthUser } from "@/shared/auth/auth.types";
 import { roomOfPath, type ShellRoom } from "@/shared/config/navigation/dashboard.config";
 import { cn } from "@/shared/lib/utils";
+import { ShellIndexFoldProvider, useShellIndexFoldState } from "@/shared/lib/navigation/shellIndexFold";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { TooltipProvider } from "@/shared/ui/primitives/Tooltip";
 import { UnreadMessagesBadge } from "@/features/messages/components/UnreadMessagesBadge";
@@ -129,6 +132,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
   const { pathname, search } = useLocation();
   const nav = useShellNavigation(user);
   const shelf = useShelf(user);
+  const fold = useShellIndexFoldState(shelf.openId !== null);
   const { data: unread = 0 } = useUnreadThreadCount();
   const isManager = nav.isManagerUser;
   const currentRoom = roomOfPath(nav.rooms, pathname) ?? null;
@@ -196,6 +200,7 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
   const newProjectLabel = t("dashboard.shell.shelf.new");
 
   return (
+    <ShellIndexFoldProvider value={fold}>
     <TooltipProvider delayDuration={10} disableHoverableContent>
       {/* One column held to the window: a column sized by its content would
           grow to the whole shelf, and the bar would never measure as full. */}
@@ -235,6 +240,11 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
                   to={tabHref(project)}
                   isOpen={project.id === shelf.openId}
                   rest={rest}
+                  fold={
+                    project.id === shelf.openId && fold.hasIndex
+                      ? { isOpen: fold.isOpen, onToggle: fold.toggle, anchorRef: fold.anchorRef }
+                      : undefined
+                  }
                 />
               ))}
             {hiddenTabs.size > 0 && (
@@ -414,5 +424,6 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
         />
       </div>
     </TooltipProvider>
+    </ShellIndexFoldProvider>
   );
 };

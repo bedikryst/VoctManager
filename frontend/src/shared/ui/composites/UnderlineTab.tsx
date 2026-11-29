@@ -3,10 +3,9 @@
  * @description The look every tab row shares, routed (`RouteTabs`) or not
  * (`SheetTabs`): sentence-case labels at reading size on a hairline, the
  * current one in ink at weight 600 over a 2 px bar. A screen carries one gold
- * stroke, on the current place (a room's word on the cover, a project's
- * index), so a row of tabs inside the sheet marks its current view in ink;
- * only a row that IS the place's mark takes gold (`stroke="place"`). The bar
- * is never the only signal: the label is also ink and heavier. A tab may
+ * stroke, on the current place (a room's word on the cover, the entry in a
+ * project's index), so a row of tabs inside the sheet marks its current view
+ * in ink. The bar is never the only signal: the label is also ink and heavier. A tab may
  * carry a mark before its label (only the roster's section dot) and a shorter
  * label for a phone (S, A, T, B), so a row of five fits one line at 390 px.
  *
@@ -27,12 +26,6 @@ import { Text } from "@/shared/ui/primitives/typography";
  * themes (the concert card), where the labels take the island's ink.
  */
 export type UnderlineTabTone = "light" | "dark";
-
-/**
- * `view` (the default): the current view of a sheet, in ink. `place`: the
- * row that marks where on the panel the reader is, in gold, the screen's one.
- */
-export type UnderlineTabStroke = "view" | "place";
 
 /** The row: a hairline under tabs that scroll in themselves when they overflow. */
 export const underlineTabRowClass = (tone: UnderlineTabTone = "light"): string =>
@@ -67,7 +60,6 @@ interface UnderlineTabContentProps {
   readonly mark?: React.ReactNode;
   readonly count?: number;
   readonly isActive: boolean;
-  readonly stroke?: UnderlineTabStroke;
 }
 
 /** The label stacked over an invisible copy at the current weight, so a tab
@@ -110,7 +102,6 @@ export const UnderlineTabContent = ({
   mark,
   count,
   isActive,
-  stroke = "view",
 }: UnderlineTabContentProps): React.JSX.Element => (
   <>
     {mark}
@@ -133,8 +124,7 @@ export const UnderlineTabContent = ({
     <span
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-x-2 bottom-0 h-0.5 transition-opacity duration-200",
-        stroke === "place" ? "bg-ethereal-gold" : "bg-ethereal-ink",
+        "pointer-events-none absolute inset-x-2 bottom-0 h-0.5 bg-ethereal-ink transition-opacity duration-200",
         isActive ? "opacity-100" : "opacity-0",
       )}
     />

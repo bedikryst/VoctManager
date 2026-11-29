@@ -264,6 +264,16 @@
 @custom-variant cover-wide (@media (min-width: 100rem));
 
 /* ========================================== */
+/* TALL SHEET                                  */
+/* From a 1000 px window the index column has  */
+/* room for each piece's composer under its    */
+/* title. Below it the programme is titles     */
+/* alone, so a programme of nine still fits    */
+/* the column at 1366 × 768 (`ShellIndex`).    */
+/* ========================================== */
+@custom-variant tall-sheet (@media (min-height: 62.5rem));
+
+/* ========================================== */
 /* SCORE TOOL RAIL                             */
 /* A landscape screen, tablet-sized and up,    */
 /* gives the annotation tools a vertical rail  */

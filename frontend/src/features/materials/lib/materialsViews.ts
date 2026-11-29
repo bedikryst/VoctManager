@@ -1,9 +1,9 @@
 /**
  * @file materialsViews.ts
- * @description The songbook's two views in its address: the music in
+ * @description The songbook's addresses. Its two views: the music in
  * preparation at the bare path, the finished projects at `?widok=archiwum`,
- * the same word the project list uses. The cover's `Archiwum` opens a singer's
- * archive by this address.
+ * the same word the project list uses (the cover's `Archiwum` opens a singer's
+ * archive by this address). Below it, a project's own page and its pieces.
  * @module features/materials/lib/materialsViews
  */
 
@@ -15,6 +15,14 @@ const VIEW_PARAM = "widok";
 const ARCHIVE_SLUG = "archiwum";
 
 export const MATERIALS_ARCHIVE_PATH = `${MATERIALS_PATH}?${VIEW_PARAM}=${ARCHIVE_SLUG}`;
+
+/** A singer's first page of a project: its index and the plan of its next rehearsal. */
+export const materialsProjectPath = (projectId: string | number): string =>
+  `${MATERIALS_PATH}/${projectId}`;
+
+/** A piece's page inside a project. */
+export const materialsPiecePath = (projectId: string | number, pieceId: string | number): string =>
+  `${MATERIALS_PATH}/${projectId}/${pieceId}`;
 
 export const materialsViewFromParams = (params: URLSearchParams): MaterialsView =>
   params.get(VIEW_PARAM) === ARCHIVE_SLUG ? "archive" : "upcoming";

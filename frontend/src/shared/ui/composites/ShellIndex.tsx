@@ -1,0 +1,281 @@
+/**
+ * @file ShellIndex.tsx
+ * @description A sheet's index: the column a project (and, later, a room with
+ * more than two parts) lists itself in, laid beside its page by `ShellSheet`.
+ * The parts are domain-free; a feature composes them into its own index.
+ *
+ * - `ShellIndexEntry` is a place in the index: a link that is current while
+ *   the address is inside it. The current entry takes the screen's one gold
+ *   stroke, a 2 px vertical bar in the column's margin beside it. The bar is
+ *   one element that moves between entries (280 ms, ease-ink, transform only),
+ *   as the accepted mock plays it; its first placement is instant.
+ * - `ShellIndexHeading` is an italic heading; given an address it is itself an
+ *   entry (the programme's heading opens the programme).
+ * - `ShellIndexPiece` is a row of the programme: its number, the title in
+ *   Cormorant, the composer under it while the window is tall enough.
+ * - `ShellIndexPlace` is a plain row with an optional count (Próby 9).
+ * - `ShellIndexCard` is the one alabaster surface in the column, the next
+ *   rehearsal: a link, never an entry, so it never takes the stroke.
+ *
+ * The column is the page's own paper, divided from it by a hairline. Titles
+ * wrap balanced and are never cut.
+ * @module shared/ui/composites/ShellIndex
+ */
+
+import React, { useLayoutEffect, useRef } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+
+import { cn } from "@/shared/lib/utils";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
+
+/** Marks the elements the stroke may stand beside. */
+const ENTRY_ATTRIBUTE = "data-index-entry";
+
+/** The stroke's resting height; a placement scales it to the entry. */
+const STROKE_BASE_PX = 100;
+
+/** How far into the column's margin the stroke stands from an entry's edge. */
+const STROKE_OFFSET_PX = 14;
+
+/** Trimmed from the entry's box at each end, so the stroke spans its text. */
+const STROKE_INSET_PX = 3;
+
+interface ShellIndexProps {
+  readonly label: string;
+  readonly children: React.ReactNode;
+  readonly className?: string;
+}
+
+/**
+ * The index's landmark and its stroke. The stroke is placed after every
+ * commit and whenever the index changes size (fonts arriving, a title edited
+ * onto two lines), by writing its transform directly, so a placement never
+ * renders the index again.
+ */
+export const ShellIndex = ({ label, children, className }: ShellIndexProps): React.JSX.Element => {
+  const navRef = useRef<HTMLElement>(null);
+  const strokeRef = useRef<HTMLSpanElement>(null);
+  const hasPlaced = useRef(false);
+  // Read so the index commits on every move of the address; the entries'
+  // `aria-current` is already written when its layout effect runs.
+  useLocation();
+
+  const place = (): void => {
+    const nav = navRef.current;
+    const stroke = strokeRef.current;
+    if (!nav || !stroke) return;
+    const entry = nav.querySelector<HTMLElement>(`[${ENTRY_ATTRIBUTE}][aria-current="page"]`);
+    if (!entry) {
+      stroke.style.opacity = "0";
+      hasPlaced.current = false;
+      return;
+    }
+    const box = nav.getBoundingClientRect();
+    const rect = entry.getBoundingClientRect();
+    const x = rect.left - box.left - STROKE_OFFSET_PX;
+    const y = rect.top - box.top + STROKE_INSET_PX;
+    const scale = Math.max(rect.height - STROKE_INSET_PX * 2, 1) / STROKE_BASE_PX;
+    stroke.style.transition = hasPlaced.current
+      ? "transform 280ms var(--ease-ink), opacity 200ms var(--ease-std)"
+      : "none";
+    stroke.style.transform = `translate(${x}px, ${y}px) scaleY(${scale})`;
+    stroke.style.opacity = "1";
+    hasPlaced.current = true;
+  };
+  const placeRef = useRef(place);
+
+  useLayoutEffect(() => {
+    placeRef.current = place;
+    place();
+  });
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return undefined;
+    const observer = new ResizeObserver(() => placeRef.current());
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <nav ref={navRef} aria-label={label} className={cn("relative flex flex-col", className)}>
+      <span
+        ref={strokeRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 h-25 w-0.5 origin-top bg-ethereal-gold opacity-0"
+      />
+      {children}
+    </nav>
+  );
+};
+
+interface ShellIndexEntryProps {
+  readonly to: string;
+  /** Current only at this exact address, not inside it. */
+  readonly end?: boolean;
+  readonly className?: string;
+  readonly children: React.ReactNode | ((state: { readonly isActive: boolean }) => React.ReactNode);
+}
+
+export const ShellIndexEntry = ({ to, end, className, children }: ShellIndexEntryProps): React.JSX.Element => (
+  <NavLink
+    to={to}
+    end={end}
+    {...{ [ENTRY_ATTRIBUTE]: "" }}
+    className={cn("relative block rounded-sm outline-none focus-ring", className)}
+  >
+    {children}
+  </NavLink>
+);
+
+const HEADING_CLASS = "text-[19px] italic leading-none text-ethereal-graphite";
+
+/** An italic heading over a group; given `to`, the heading is itself an entry. */
+export const ShellIndexHeading = ({
+  children,
+  to,
+  className,
+}: {
+  readonly children: React.ReactNode;
+  readonly to?: string;
+  readonly className?: string;
+}): React.JSX.Element =>
+  to ? (
+    <ShellIndexEntry to={to} className={cn("mb-1.5 self-start py-1", className)}>
+      {({ isActive }) => (
+        <Heading
+          as="span"
+          size={null}
+          weight="medium"
+          color="inherit"
+          className={cn(HEADING_CLASS, isActive && "text-ethereal-ink")}
+        >
+          {children}
+        </Heading>
+      )}
+    </ShellIndexEntry>
+  ) : (
+    <Heading as="h3" size={null} weight="medium" color="inherit" className={cn("mb-1.5 py-1", HEADING_CLASS, className)}>
+      {children}
+    </Heading>
+  );
+
+interface ShellIndexPieceProps {
+  /** "1", "2", … or the encore's word. */
+  readonly number: string;
+  readonly title: string;
+  readonly composer?: string;
+  /** The piece's page; a row without one is read, not followed. */
+  readonly to?: string;
+}
+
+const PieceBody = ({
+  number,
+  title,
+  composer,
+  isActive,
+}: Omit<ShellIndexPieceProps, "to"> & { readonly isActive: boolean }): React.JSX.Element => (
+  <span className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-baseline py-1 tall-sheet:py-1.25">
+    <Text as="span" size={null} weight="medium" color="muted" className="text-[12.5px] leading-none tabular-nums">
+      {number}
+    </Text>
+    <Heading
+      as="span"
+      size={null}
+      weight={isActive ? "semibold" : "medium"}
+      color="default"
+      className="text-[19.5px] leading-[1.2] tracking-normal text-balance lining-nums"
+    >
+      {title}
+    </Heading>
+    {composer && (
+      <Text
+        as="span"
+        size={null}
+        color="muted"
+        className="col-start-2 hidden text-[12.5px] leading-[1.3] tall-sheet:block"
+      >
+        {composer}
+      </Text>
+    )}
+  </span>
+);
+
+export const ShellIndexPiece = ({ to, ...body }: ShellIndexPieceProps): React.JSX.Element => (
+  <li>
+    {to ? (
+      <ShellIndexEntry to={to}>{({ isActive }) => <PieceBody {...body} isActive={isActive} />}</ShellIndexEntry>
+    ) : (
+      <PieceBody {...body} isActive={false} />
+    )}
+  </li>
+);
+
+/** The programme's rows, in the order they are sung. */
+export const ShellIndexPieces = ({
+  label,
+  children,
+}: {
+  readonly label: string;
+  readonly children: React.ReactNode;
+}): React.JSX.Element => (
+  <ol aria-label={label} className="mb-5.5 flex flex-col">
+    {children}
+  </ol>
+);
+
+interface ShellIndexPlaceProps {
+  readonly to: string;
+  readonly label: string;
+  readonly count?: number;
+}
+
+export const ShellIndexPlace = ({ to, label, count }: ShellIndexPlaceProps): React.JSX.Element => (
+  <ShellIndexEntry to={to}>
+    {({ isActive }) => (
+      <span
+        className={cn(
+          "flex items-baseline justify-between gap-4 py-1.5 transition-colors duration-200",
+          isActive ? "text-ethereal-ink" : "text-ethereal-graphite hover:text-ethereal-ink",
+        )}
+      >
+        <Text as="span" size={null} weight={isActive ? "semibold" : "medium"} color="inherit" className="text-sm leading-[1.4]">
+          {label}
+        </Text>
+        {count !== undefined && (
+          <Text as="span" size={null} color="muted" className="text-sm leading-[1.4] tabular-nums">
+            {count}
+          </Text>
+        )}
+      </span>
+    )}
+  </ShellIndexEntry>
+);
+
+interface ShellIndexCardProps {
+  readonly to: string;
+  /** What the card is, in sans: "Dziś, próba 3 z 9". */
+  readonly label: string;
+  /** The fact, in Cormorant: "18:15–21:00". */
+  readonly line: string;
+  readonly detail?: string;
+}
+
+export const ShellIndexCard = ({ to, label, line, detail }: ShellIndexCardProps): React.JSX.Element => (
+  <Link
+    to={to}
+    className="mb-6 block rounded-xl bg-ethereal-alabaster px-4 py-3.25 outline-none transition-colors duration-200 hover:bg-ethereal-parchment focus-ring"
+  >
+    <Text as="span" size={null} weight="medium" color="muted" className="mb-1.5 block text-xs leading-none">
+      {label}
+    </Text>
+    <Heading as="span" size={null} weight="medium" color="default" className="block text-xl leading-[1.2] tracking-normal lining-nums">
+      {line}
+    </Heading>
+    {detail && (
+      <Text as="span" size={null} color="graphite" className="mt-1 block text-[13px] leading-[1.35]">
+        {detail}
+      </Text>
+    )}
+  </Link>
+);

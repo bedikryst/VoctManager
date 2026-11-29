@@ -15,11 +15,11 @@ import type { UIMatch } from "react-router-dom";
  * `page`: the default. The route's title and sheet sit inside the shell's page
  * padding and width cap.
  *
- * `bleed`: the route is a work surface that composes the desk itself, edge to
- * edge. The shell drops the page padding and the width cap, and the route owns
- * its whole geometry: the clearance for the rail on the left and for the nav
- * dock below. The rail, a pinned notes rail and the shell's floating column
- * still sit over it.
+ * `bleed`: the route takes the sheet edge to edge and owns its whole geometry:
+ * a work surface that composes its own desk (the piece card), or a sheet laid
+ * out as an index beside its page (`ShellSheet`: a project, home). The shell
+ * drops the page padding and the width cap; its floating column still sits
+ * over the route.
  */
 export type PanelLayout = "page" | "bleed";
 

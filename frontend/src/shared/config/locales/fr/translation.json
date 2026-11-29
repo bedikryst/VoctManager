@@ -1696,7 +1696,6 @@
       "clear": "Effacer",
       "close": "Fermer",
       "close_panel": "Fermer le panneau (ESC)",
-      "collapse": "Réduire",
       "confirmDelete": "Oui, supprimer le compte",
       "delete": "Supprimer",
       "delete_error": "Erreur de suppression",
@@ -1723,7 +1722,6 @@
     "cancel": "Annuler",
     "close": "Fermer",
     "close_aria": "Fermer le panneau",
-    "conductor_prefix": "Maestro",
     "create": "Créer",
     "currency": "PLN",
     "edit": "Modifier",
@@ -2359,10 +2357,6 @@
         }
       }
     },
-    "facts": {
-      "cost": "Coût des cachets",
-      "unpriced": "sans cachet : {{count}} pers."
-    },
     "expenses": {
       "title": "Dépenses",
       "closed": "Le budget est clôturé.",
@@ -2909,12 +2903,6 @@
   },
   "dashboard": {
     "admin": {
-      "absences_one": "{{count}} absence signalée",
-      "absences_few": "{{count}} absences signalées",
-      "absences_many": "{{count}} absences signalées",
-      "absences_other": "{{count}} absences signalées",
-      "aria_open_project": "Ouvrir les détails de la directive : {{title}}",
-      "aria_open_rehearsal": "Ouvrir les détails de la prochaine répétition",
       "directory_nav_aria": "Modules principaux du système",
       "directory_sub": "06 Modules",
       "features": {
@@ -2935,10 +2923,6 @@
       "inv_col_email": "E-mail",
       "inv_col_person": "Personne",
       "inv_col_phone": "Téléphone",
-      "inv_confirmed": "Confirmés",
-      "inv_confirmed_short": "oui",
-      "inv_declined": "Déclinés",
-      "inv_declined_short": "non",
       "inv_details_link": "Détails",
       "inv_empty": "Aucun participant à afficher",
       "inv_loading": "Chargement de la liste...",
@@ -2948,13 +2932,7 @@
       "inv_modal_subtitle_other": "Projets actifs · {{count}} participants",
       "inv_modal_title": "Statut des Invitations",
       "inv_open_details_aria": "Ouvrir la liste détaillée des invitations",
-      "inv_pending": "En attente",
-      "inv_pending_short": "en attente",
-      "kpi_active_projects": "Projets actifs",
-      "kpi_ensemble": "L'ensemble",
       "kpi_invitations": "Statut des Invitations",
-      "kpi_pieces": "Pièces de la bibliothèque",
-      "kpi_voice_balance": "Équilibre des voix",
       "modules": {
         "archive_title": "Bibliothèque",
         "artists_title": "Base artistes",
@@ -2963,50 +2941,6 @@
         "logistics_title": "Logistique",
         "projects_title": "Gestion de projets"
       },
-      "next_rehearsal_badge": "Prochaine répétition",
-      "rehearsal_today_badge": "Répétition aujourd’hui",
-      "absences": "Absences : {{count}}",
-      "absences_open_aria": "Voir qui ne viendra pas à la répétition : {{count}}",
-      "absences_sheet_title": "Absents à la répétition",
-      "open_plan": "Plan",
-      "open_plan_aria": "Lire le plan de la répétition",
-      "pipeline": {
-        "empty": "Aucune production active. Il est temps de planifier le prochain concert.",
-        "no_score": "Sans partition",
-        "pending_short": "en attente",
-        "narrowed": "{{visible}} productions sur {{total}} — les plus proches par date.",
-        "pieces": "{{count}} œuv.",
-        "pieces_one": "{{count}} pièce",
-        "pieces_few": "{{count}} pièces",
-        "pieces_many": "{{count}} pièces",
-        "pieces_other": "{{count}} pièces",
-        "rehearsals_left": "{{count}} rép.",
-        "rehearsals_left_one": "{{count}} répétition",
-        "rehearsals_left_few": "{{count}} répétitions",
-        "rehearsals_left_many": "{{count}} répétitions",
-        "rehearsals_left_other": "{{count}} répétitions",
-        "see_all": "Tous les projets",
-        "status_active": "En production",
-        "status_prep": "En préparation",
-        "title": "Ligne de production"
-      },
-      "quick": {
-        "archive": "Bibliothèque",
-        "archive_hint": "Partitions et œuvres",
-        "aria": "Modules du système",
-        "artists": "Artistes",
-        "artists_hint": "Effectif et voix",
-        "finance": "Finances",
-        "finance_hint": "Cachets et contrats",
-        "locations": "Lieux",
-        "locations_hint": "Salles et lieux",
-        "projects": "Projets",
-        "projects_hint": "Productions et distribution",
-        "rehearsals": "Répétitions",
-        "rehearsals_hint": "Présences et assiduité",
-        "title": "Centre de commande"
-      },
-      "role": "Tableau de bord principal du chef d'orchestre",
       "roster": {
         "confirmed": "Confirmés",
         "declined": "Ont décliné",
@@ -3017,17 +2951,7 @@
         "pending": "En attente de réponse",
         "subtitle": "Statut des invitations"
       },
-      "satb_distribution": "Distribution vocale SATB",
-      "satb_scope": "Tous les chanteurs actifs de l'effectif",
-      "satb_total_aria": "Nombre total de voix dans l'ensemble",
       "setup": {
-        "eyebrow": "Première saison",
-        "finish": "Terminer la configuration",
-        "intro": "Trois étapes vous séparent d'une console vivante : programmez votre premier concert, invitez vos chanteurs et constituez le répertoire. Chaque étape mène directement au bon outil.",
-        "intro_done": "Vous avez un concert au calendrier, des chanteurs dans l'effectif et du répertoire dans la bibliothèque. Votre console est prête à travailler.",
-        "progress": "Étape {{done}} sur {{total}}",
-        "snooze": "Je le ferai plus tard",
-        "step_done": "Terminé",
         "steps": {
           "concert": {
             "cta": "Programmer un concert",
@@ -3044,32 +2968,8 @@
             "desc": "Ajoutez des choristes à l'annuaire et envoyez les invitations — ils activent eux-mêmes leur compte.",
             "label": "Invitez vos chanteurs"
           }
-        },
-        "title": "Posons les fondations",
-        "title_done": "Saison fondée",
-        "tone_cta": "Diapason · le la",
-        "tone_playing": "Il résonne… coupez-le",
-        "tone_stop": "Couper le son"
-      },
-      "spotlight": {
-        "cast": "Distribution",
-        "confirmed": "Confirmés",
-        "pending": "{{count}} en attente",
-        "pending_aria": "Voir qui n'a pas encore répondu : {{count}}",
-        "empty_cta": "Planifier un concert",
-        "empty_desc": "Vous n'avez aucun concert programmé. C'est le bon moment pour préparer la prochaine représentation.",
-        "empty_eyebrow": "Aucun concert à venir",
-        "empty_title": "Horizon dégagé",
-        "program": "Répertoire",
-        "remaining": "Avant la première",
-        "status_active": "En production",
-        "status_prep": "En préparation",
-        "unit_cast": "voix",
-        "unit_confirmed": "sur {{total}}",
-        "unit_program": "partitions",
-        "unit_remaining": "répétitions"
-      },
-      "unknown_project": "Projet inconnu"
+        }
+      }
     },
     "artist": {
       "absence_status": "Statut d'absence",
@@ -3082,8 +2982,6 @@
       "btn_edit_report": "Modifier le signalement",
       "btn_materials": "Partitions et audio",
       "btn_report_issue": "Signaler un problème",
-      "empty_events_desc": "Reposez-vous. Votre calendrier musical est actuellement vide. Le temps de régénérer votre voix.",
-      "empty_events_title": "Aucun événement à venir",
       "features": {
         "absences": "Signaler une absence",
         "audio_tracks": "Pistes audio",
@@ -3093,21 +2991,6 @@
         "pdf_scores": "Partitions PDF"
       },
       "general_work": "Travail général",
-      "goal": {
-        "days_away": "Dans {{count}} jours",
-        "days_away_one": "Dans {{count}} jour",
-        "days_away_few": "Dans {{count}} jours",
-        "days_away_many": "Dans {{count}} jours",
-        "days_away_other": "Dans {{count}} jours",
-        "eyebrow": "Vous vous préparez pour",
-        "open_songbook": "Ouvrir le Recueil",
-        "today": "Aujourd'hui",
-        "tomorrow": "Demain"
-      },
-      "greeting_afternoon": "Bon après-midi",
-      "greeting_evening": "Bonsoir",
-      "greeting_morning": "Bonjour",
-      "greeting_night": "Bonne nuit",
       "label_call_time": "Convocation : ",
       "modules": {
         "materials_title": "Répertoire",
@@ -3126,19 +3009,6 @@
       "toast_confirming": "Confirmation de la présence...",
       "toast_report_success": "Signalement envoyé",
       "toast_saving_report": "Enregistrement du signalement...",
-      "tools": {
-        "aria": "Outils du choriste",
-        "my_card": "Ma Carte",
-        "my_card_hint": "Ensemble et essentiels",
-        "schedule": "Calendrier",
-        "schedule_hint": "Répétitions et concerts",
-        "songbook": "Recueil",
-        "songbook_hint": "Partitions et audio",
-        "title": "À portée",
-        "tuning_fork": "Diapason",
-        "tuning_fork_hint": "Donnez le ton",
-        "tuning_fork_sheet_subtitle": "Accordez votre voix à tout moment"
-      },
       "validation_notes_min": "Veuillez fournir une raison/notes (min. 3 caractères).",
       "welcome": {
         "dismiss": "Je commence",
@@ -3275,16 +3145,13 @@
         "empty": "Aucun projet n’est en préparation en ce moment."
       }
     },
-    "shared": {
-      "authorizing": "Autorisation...",
-      "error": {
-        "action": "Relancer la synchronisation",
-        "description": "Les données ne sont pas arrivées du serveur. Réessayez de synchroniser.",
-        "eyebrow": "Tableau de bord injoignable",
-        "title": "Impossible de charger le tableau de bord."
-      },
-      "load": "Synchronisation...",
-      "syncing": "Synchronisation du tableau de bord..."
+    "empty": {
+      "title": "Aucun projet n'est en préparation pour le moment.",
+      "last_closed": "Dernier terminé",
+      "open_archive": "Ouvrir dans les archives",
+      "music_returned": "Les partitions sont retournées à la bibliothèque.",
+      "next_date": "Prochaine date au calendrier : {{when}}.",
+      "no_date": "Rien n'est au calendrier pour le moment."
     }
   },
   "document_viewer": {
@@ -3763,7 +3630,25 @@
       "event": "Événement :",
       "readiness_caption": "{{ready}} parties prêtes sur {{total}}",
       "readiness_withheld": "Préparation masquée",
-      "readiness_withheld_hint": "La préparation des parties est la note privée du choriste — nous ne la montrons à personne d'autre."
+      "readiness_withheld_hint": "La préparation des parties est la note privée du choriste — nous ne la montrons à personne d'autre.",
+      "today": "Aujourd'hui, {{day}}",
+      "tomorrow": "Demain, {{day}}",
+      "rehearsal_hours": "Répétition {{start}}–{{end}}",
+      "rehearsal_at": "Répétition à {{start}}",
+      "not_called": "Le plan ne prévoit pas votre voix.",
+      "my_part": "Vous chantez {{window}}.",
+      "whole": "Vous chantez toute la répétition.",
+      "no_plan": "Le plan de cette répétition n'est pas encore rédigé.",
+      "open_rehearsal": "Ouvrir la répétition",
+      "no_rehearsal": "Aucune répétition n'attend au calendrier.",
+      "open_calendar": "Ouvrir le calendrier",
+      "empty_program": "Le programme se dessine encore.",
+      "next": {
+        "today": "Aujourd'hui",
+        "tomorrow": "Demain",
+        "later": "Dans {{days}} jours",
+        "hours": "Répétition {{hours}}"
+      }
     },
     "readiness": {
       "group_label": "Votre préparation",
@@ -3796,14 +3681,6 @@
     }
   },
   "messages": {
-    "alert": {
-      "aria": "Ouvrir les messages",
-      "count_one": "Vous avez {{count}} conversation non lue",
-      "count_few": "Vous avez {{count}} conversations non lues",
-      "count_many": "Vous avez {{count}} conversations non lues",
-      "count_other": "Vous avez {{count}} conversations non lues",
-      "title": "Messages non lus"
-    },
     "bubble": {
       "sending": "envoi…"
     },
@@ -4731,7 +4608,6 @@
       "updating_status": "Mise à jour du statut..."
     },
     "cast": {
-      "aria_label": "Gérer la distribution vocale",
       "card": {
         "a_vista": "déchiffrage {{score}}/5",
         "add_aria": "Ajouter {{name}} à la distribution",
@@ -4750,7 +4626,6 @@
         "summary_many": "{{count}} membres de la distribution sont hors de l'application et ne verront ni les changements ni les informations. Transmettez-les en personne.",
         "summary_other": "{{count}} membres de la distribution sont hors de l'application et ne verront ni les changements ni les informations. Transmettez-les en personne."
       },
-      "empty": "Aucune distribution vocale.",
       "empty_assigned": "La distribution est vide",
       "empty_available": "Tout l'ensemble est distribué",
       "mobile": {
@@ -4775,7 +4650,6 @@
         "assigned": "Distribution du projet",
         "available": "Base artistes"
       },
-      "title": "Distribution vocale",
       "voice_unknown": "Sans voix",
       "empty_assigned_desc": "Ajoutez des chanteurs depuis la base pour constituer la distribution.",
       "empty_no_matches": "Aucun résultat",
@@ -4801,9 +4675,6 @@
       }
     },
     "crew": {
-      "aria_label": "Gérer l'équipe technique",
-      "empty": "Aucune équipe technique assignée.",
-      "title": "Équipe technique",
       "sections": {
         "assigned": "Équipe technique",
         "available": "Base de collaborateurs"
@@ -4863,13 +4734,8 @@
     },
     "details": {
       "date_title": "Date",
-      "description_title": "Description de l'événement",
-      "dress_code_female": "Femmes :",
-      "dress_code_male": "Hommes :",
-      "dress_code_title": "Dress code",
       "location_title": "Lieu",
       "no_description": "Aucune note supplémentaire pour cet événement.",
-      "no_dress_code": "Aucune exigence vestimentaire.",
       "time_title": "Heure locale",
       "toast": {
         "create_success": "Nouveau projet et planning créés",
@@ -5011,14 +4877,8 @@
       "back": "Projets",
       "more_actions": "Plus d'actions",
       "no_date": "Date non définie",
-      "tabs": {
-        "overview": "Aperçu"
-      },
-      "tabs_aria": "Sections du projet",
       "unsaved_modal_desc": "Quitter cette section annulera les modifications non enregistrées. Voulez-vous continuer ?",
       "unsaved_modal_title": "Vous avez des modifications non enregistrées",
-      "draft_hint": "Les chanteurs ignorent tout de ce projet — rien ne sort de l'application avant la publication.",
-      "declined_with_seats": "Refus après distribution : {{names}}. Les places libérées attendent dans le divisi.",
       "title_label": "Titre du projet",
       "title_required": "Le titre est obligatoire.",
       "title_too_long": "Le titre ne peut dépasser {{max}} caractères.",
@@ -5233,7 +5093,21 @@
         "no_score": "Aucune partition (PDF)",
         "program_gaps": "Lacunes dans la distribution du programme",
         "stale_score": "Partition périmée",
-        "title": "Requiert attention"
+        "title": "Requiert attention",
+        "declined": "Refus après distribution",
+        "declined_desc": "{{names}}. Les places libérées dans le divisi restent vides.",
+        "program_gaps_desc": "Œuvres sans divisi complet : {{n}}.",
+        "absences_desc": "Aux prochaines répétitions : {{n}}.",
+        "absences_open": "Afficher",
+        "draft": "Brouillon : la distribution ne le voit pas encore",
+        "draft_desc": "Rien ne sort avant la publication. Les chanteurs verront le projet une fois que vous l'aurez publié.",
+        "no_cast_desc": "Personne n'est encore invité à ce projet.",
+        "no_program_desc": "Le programme ne compte encore aucune œuvre.",
+        "no_rehearsals_desc": "Aucune répétition n'est encore au calendrier.",
+        "no_runsheet_desc": "Le jour de l'événement n'a pas encore de déroulé.",
+        "no_score_desc": "Le recueil de partitions des chanteurs n'est pas encore assemblé.",
+        "stale_score_desc": "Le programme ou les partitions ont changé depuis le dernier assemblage du recueil.",
+        "no_dress_desc": "La tenue pour l'événement n'est pas encore fixée."
       },
       "absences_sheet": {
         "empty": "Personne n'a signalé d'absence aux prochaines répétitions.",
@@ -5243,45 +5117,6 @@
         "open_matrix": "Voir dans la matrice de présence",
         "open_rehearsal": "Ouvrir la répétition : {{moment}}",
         "title": "Absences aux prochaines répétitions"
-      },
-      "facts": {
-        "aria": "Modifier les détails de l'événement",
-        "conductor": "Chef de chœur",
-        "leader": "Assistant du chef",
-        "title": "Détails",
-        "venue": "Lieu",
-        "onsite_contact": "Contact sur place",
-        "when": "Date"
-      },
-      "kpi": {
-        "artists": "artistes",
-        "countdown": "Avant l’événement",
-        "countdown_aria": "Détails de la date",
-        "days": "jours",
-        "ensemble": "Ensemble",
-        "ensemble_aria": "Aller à la distribution",
-        "past": "Passé",
-        "program": "Distribution du programme",
-        "program_aria": "Aller aux divisi",
-        "rehearsals": "Répétitions",
-        "rehearsals_aria": "Aller aux répétitions",
-        "today": "Aujourd'hui"
-      },
-      "materials": {
-        "no_score": "Aucune partition importée",
-        "score_distributed": "distribuée",
-        "score_manual": "Importée manuellement",
-        "score_stale": "Périmée — régénérez",
-        "score_version": "Version {{v}} · prête",
-        "spotify": "Références Spotify",
-        "title": "Supports"
-      },
-      "people": {
-        "show_all_one": "+{{count}} de plus",
-        "show_all_few": "+{{count}} de plus",
-        "show_all_many": "+{{count}} de plus",
-        "show_all_other": "+{{count}} de plus",
-        "title": "Personnes"
       }
     },
     "program": {
@@ -5293,11 +5128,6 @@
         "remove_encore": "Retirer la mention bis",
         "remove_from_program": "Retirer du programme"
       },
-      "and_more_one": "et 1 de plus...",
-      "and_more_few": "et {{count}} de plus...",
-      "and_more_many": "et {{count}} de plus...",
-      "and_more_other": "et {{count}} de plus...",
-      "aria_label": "Gérer le programme de l’événement",
       "badges": {
         "encore": "BIS"
       },
@@ -5332,7 +5162,6 @@
         "database": "Base des compositions",
         "setlist": "Setlist de l'événement"
       },
-      "title": "Programme de l’événement",
       "toast": {
         "add_error": "Impossible d'ajouter la pièce.",
         "add_success": "Ajouté à la setlist",
@@ -5352,7 +5181,6 @@
       "gaps_count_few": "{{count}} à pourvoir",
       "gaps_count_many": "{{count}} à pourvoir",
       "gaps_count_other": "{{count}} à pourvoir",
-      "soloists": "Solo : {{names}}",
       "duration_label": "Durée",
       "footer": {
         "pieces_one": "{{count}} pièce",
@@ -5370,13 +5198,11 @@
       }
     },
     "rehearsals": {
-      "absences_reported": "Absences signalées :",
       "actions": {
         "delete": "Supprimer la répétition",
         "edit": "Modifier la répétition",
         "plan": "Plan de répétition"
       },
-      "aria_label": "Gérer les répétitions du projet",
       "empty": {
         "no_rehearsals": "Aucune répétition planifiée",
         "no_rehearsals_desc": "La première répétition enregistrée apparaîtra dans ce calendrier, avant la date de l’événement."
@@ -5443,7 +5269,6 @@
         "update_success": "Répétition mise à jour avec succès",
         "updating": "Mise à jour de la répétition..."
       },
-      "upcoming": "Prochaines répétitions",
       "voices": {
         "altos": "Altos",
         "basses": "Basses",
@@ -5480,13 +5305,6 @@
       "soundcheck": "Balance",
       "until": "jusqu'à {{time}}",
       "travellers_only": "pour ceux qui voyagent"
-    },
-    "run_sheet": {
-      "aria_label": "Gérer le déroulé de la journée",
-      "empty": "Aucune feuille de route",
-      "title": "Feuille de route du jour",
-      "open_day_card_aria": "Ouvrir la feuille de jour (PDF)",
-      "title_trip": "Programme du voyage"
     },
     "spotify": {
       "consent_note": "Le lecteur intégré se connecte aux serveurs de Spotify (cookies et données). Il ne se charge qu'après votre consentement.",
@@ -5638,6 +5456,39 @@
         "personal": "Mon crayon",
         "personal_hint": "Vos propres notes. Personne d'autre ne les verra."
       }
+    },
+    "index": {
+      "label": "Sommaire du projet",
+      "edit_title": "Renommer",
+      "programme_aria": "Œuvres au programme",
+      "encore": "bis",
+      "empty_program": "Le programme ne compte encore aucune œuvre.",
+      "preparation": "Préparation",
+      "next": {
+        "today": "Aujourd'hui, répétition {{n}} sur {{total}}",
+        "tomorrow": "Demain, répétition {{n}} sur {{total}}",
+        "later": "Dans {{days}} jours, répétition {{n}} sur {{total}}"
+      }
+    },
+    "first": {
+      "until": {
+        "CONCERT": "avant le concert",
+        "MASS": "avant la messe",
+        "WEDDING": "avant le mariage",
+        "OTHER": "avant l'événement"
+      },
+      "day_of": {
+        "CONCERT": "Jour du concert",
+        "MASS": "Jour de la messe",
+        "WEDDING": "Jour du mariage",
+        "OTHER": "Jour de l'événement"
+      },
+      "rehearsals": "répétitions",
+      "cast": "distribution",
+      "of": "{{done}} sur {{total}}",
+      "days_one": "jour",
+      "days_many": "jours",
+      "days_other": "jours"
     }
   },
   "pwa": {
@@ -6893,7 +6744,7 @@
     },
     "tabs": {
       "aria_label": "Surfaces du choriste",
-      "desk": "Accueil",
+      "desk": "Première page",
       "schedule": "Calendrier",
       "materials": "Matériel",
       "card": "Carte"

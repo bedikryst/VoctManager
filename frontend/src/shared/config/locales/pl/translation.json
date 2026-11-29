@@ -1742,7 +1742,6 @@
       "clear": "Wyczyść",
       "close": "Zamknij",
       "close_panel": "Zamknij panel (ESC)",
-      "collapse": "Zwiń",
       "confirmDelete": "Tak, usuń konto",
       "delete": "Usuń",
       "delete_error": "Błąd usuwania",
@@ -1769,7 +1768,6 @@
     "cancel": "Anuluj",
     "close": "Zamknij",
     "close_aria": "Zamknij panel",
-    "conductor_prefix": "Maestro",
     "create": "Utwórz",
     "currency": "PLN",
     "edit": "Edytuj",
@@ -2405,10 +2403,6 @@
         }
       }
     },
-    "facts": {
-      "cost": "Koszt honorariów",
-      "unpriced": "bez stawki: {{count}} os."
-    },
     "expenses": {
       "title": "Wydatki",
       "closed": "Budżet jest zamknięty.",
@@ -2957,12 +2951,6 @@
   },
   "dashboard": {
     "admin": {
-      "absences_one": "{{count}} zgłoszona nieobecność",
-      "absences_few": "{{count}} zgłoszone nieobecności",
-      "absences_many": "{{count}} zgłoszonych nieobecności",
-      "absences_other": "{{count}} zgłoszonych nieobecności",
-      "aria_open_project": "Otwórz szczegóły dyrektywy: {{title}}",
-      "aria_open_rehearsal": "Otwórz szczegóły najbliższej próby",
       "directory_nav_aria": "Główne Moduły Systemu",
       "directory_sub": "06 Modułów",
       "features": {
@@ -2983,10 +2971,6 @@
       "inv_col_email": "E-mail",
       "inv_col_person": "Osoba",
       "inv_col_phone": "Telefon",
-      "inv_confirmed": "Potwierdzeni",
-      "inv_confirmed_short": "tak",
-      "inv_declined": "Odrzucili",
-      "inv_declined_short": "nie",
       "inv_details_link": "Szczegóły",
       "inv_empty": "Brak uczestników do wyświetlenia",
       "inv_loading": "Ładowanie listy...",
@@ -2996,13 +2980,7 @@
       "inv_modal_subtitle_other": "Aktywne projekty · {{count}} uczestników",
       "inv_modal_title": "Status Zaproszeń",
       "inv_open_details_aria": "Otwórz szczegółową listę zaproszeń",
-      "inv_pending": "Oczekujący",
-      "inv_pending_short": "czeka",
-      "kpi_active_projects": "Aktywne projekty",
-      "kpi_ensemble": "Zespół",
       "kpi_invitations": "Status Zaproszeń",
-      "kpi_pieces": "Utwory w bibliotece",
-      "kpi_voice_balance": "Proporcje głosów",
       "modules": {
         "archive_title": "Biblioteka",
         "artists_title": "Baza Artystów",
@@ -3011,50 +2989,6 @@
         "logistics_title": "Logistyka",
         "projects_title": "Zarządzanie Projektami"
       },
-      "next_rehearsal_badge": "Najbliższa Próba",
-      "rehearsal_today_badge": "Próba dziś",
-      "absences": "Nieobecni: {{count}}",
-      "absences_open_aria": "Pokaż, kto nie przyjdzie na próbę: {{count}}",
-      "absences_sheet_title": "Nieobecni na próbie",
-      "open_plan": "Plan",
-      "open_plan_aria": "Przeczytaj plan próby",
-      "pipeline": {
-        "empty": "Brak aktywnych produkcji. Czas zaplanować kolejny koncert.",
-        "no_score": "Bez partytury",
-        "pending_short": "czeka",
-        "narrowed": "Pokazano {{visible}} z {{total}} produkcji — najbliższe terminem.",
-        "pieces": "{{count}} utw.",
-        "pieces_one": "{{count}} utw.",
-        "pieces_few": "{{count}} utw.",
-        "pieces_many": "{{count}} utw.",
-        "pieces_other": "{{count}} utw.",
-        "rehearsals_left": "{{count}} prób",
-        "rehearsals_left_one": "{{count}} prób",
-        "rehearsals_left_few": "{{count}} prób",
-        "rehearsals_left_many": "{{count}} prób",
-        "rehearsals_left_other": "{{count}} prób",
-        "see_all": "Wszystkie projekty",
-        "status_active": "W produkcji",
-        "status_prep": "Przygotowanie",
-        "title": "Linia produkcji"
-      },
-      "quick": {
-        "archive": "Biblioteka",
-        "archive_hint": "Nuty i utwory",
-        "aria": "Moduły systemu",
-        "artists": "Artyści",
-        "artists_hint": "Skład i głosy",
-        "finance": "Finanse",
-        "finance_hint": "Honoraria i umowy",
-        "locations": "Lokalizacje",
-        "locations_hint": "Sale i miejsca",
-        "projects": "Projekty",
-        "projects_hint": "Produkcje i obsada",
-        "rehearsals": "Próby",
-        "rehearsals_hint": "Obecności i frekwencja",
-        "title": "Centrum dowodzenia"
-      },
-      "role": "Główny Pulpit Dyrygenta",
       "roster": {
         "confirmed": "Potwierdzili",
         "declined": "Odmówili",
@@ -3065,17 +2999,7 @@
         "pending": "Oczekują na odpowiedź",
         "subtitle": "Status zaproszeń"
       },
-      "satb_distribution": "Dystrybucja Głosów SATB",
-      "satb_scope": "Wszyscy aktywni śpiewacy w bazie",
-      "satb_total_aria": "Łączna liczba głosów w zespole",
       "setup": {
-        "eyebrow": "Pierwszy sezon",
-        "finish": "Zakończ konfigurację",
-        "intro": "Trzy kroki dzielą Cię od żywego pulpitu: zaplanuj pierwszy koncert, zaproś śpiewaków i zbuduj repertuar. Każdy krok prowadzi prosto do właściwego narzędzia.",
-        "intro_done": "Masz koncert w kalendarzu, śpiewaków w składzie i repertuar w bibliotece. Twój pulpit jest gotowy do pracy.",
-        "progress": "Krok {{done}} z {{total}}",
-        "snooze": "Zrobię to później",
-        "step_done": "Gotowe",
         "steps": {
           "concert": {
             "cta": "Zaplanuj koncert",
@@ -3092,32 +3016,8 @@
             "desc": "Dodaj chórzystów do bazy i wyślij zaproszenia — sami aktywują swoje konta.",
             "label": "Zaproś śpiewaków"
           }
-        },
-        "title": "Załóżmy fundamenty",
-        "title_done": "Sezon założony",
-        "tone_cta": "Kamerton · ton A",
-        "tone_playing": "Brzmi… wycisz",
-        "tone_stop": "Wycisz ton"
-      },
-      "spotlight": {
-        "cast": "Obsada",
-        "confirmed": "Potwierdzeni",
-        "pending": "{{count}} czeka",
-        "pending_aria": "Pokaż, kto jeszcze nie odpowiedział: {{count}}",
-        "empty_cta": "Zaplanuj koncert",
-        "empty_desc": "Nie masz zaplanowanego żadnego nadchodzącego koncertu. To dobry moment, by przygotować kolejny występ.",
-        "empty_eyebrow": "Brak nadchodzących koncertów",
-        "empty_title": "Czysty horyzont",
-        "program": "Repertuar",
-        "remaining": "Do Premiery",
-        "status_active": "W Produkcji",
-        "status_prep": "W Przygotowaniu",
-        "unit_cast": "głosów",
-        "unit_confirmed": "z {{total}}",
-        "unit_program": "partytur",
-        "unit_remaining": "prób"
-      },
-      "unknown_project": "Nieznany projekt"
+        }
+      }
     },
     "artist": {
       "absence_status": "Status absencji",
@@ -3130,8 +3030,6 @@
       "btn_edit_report": "Edytuj zgłoszenie",
       "btn_materials": "Nuty i Audio",
       "btn_report_issue": "Zgłoś problem",
-      "empty_events_desc": "Odpocznij. Twój muzyczny kalendarz jest obecnie pusty. Czas na regenerację głosu.",
-      "empty_events_title": "Brak nadchodzących wydarzeń",
       "features": {
         "absences": "Zgłaszanie Absencji",
         "audio_tracks": "Ścieżki Audio",
@@ -3141,21 +3039,6 @@
         "pdf_scores": "Partytury PDF"
       },
       "general_work": "Praca bieżąca",
-      "goal": {
-        "days_away": "Za {{count}} dni",
-        "days_away_one": "Za {{count}} dni",
-        "days_away_few": "Za {{count}} dni",
-        "days_away_many": "Za {{count}} dni",
-        "days_away_other": "Za {{count}} dni",
-        "eyebrow": "Przygotowujesz się do",
-        "open_songbook": "Otwórz Śpiewnik",
-        "today": "Dziś",
-        "tomorrow": "Jutro"
-      },
-      "greeting_afternoon": "Dobrego popołudnia",
-      "greeting_evening": "Dobry wieczór",
-      "greeting_morning": "Dzień dobry",
-      "greeting_night": "Dobrej nocy",
       "label_call_time": "Zbiórka: ",
       "modules": {
         "materials_title": "Repertuar",
@@ -3174,19 +3057,6 @@
       "toast_confirming": "Potwierdzanie obecności...",
       "toast_report_success": "Zgłoszenie zostało wysłane",
       "toast_saving_report": "Zapisywanie zgłoszenia...",
-      "tools": {
-        "aria": "Narzędzia chórzysty",
-        "my_card": "Moja Karta",
-        "my_card_hint": "Zespół i niezbędnik",
-        "schedule": "Harmonogram",
-        "schedule_hint": "Próby i koncerty",
-        "songbook": "Śpiewnik",
-        "songbook_hint": "Nuty i audio",
-        "title": "Pod ręką",
-        "tuning_fork": "Kamerton",
-        "tuning_fork_hint": "Daj sobie ton",
-        "tuning_fork_sheet_subtitle": "Nastrój głos w każdej chwili"
-      },
       "validation_notes_min": "Proszę podać powód/uwagi (min. 3 znaki).",
       "welcome": {
         "dismiss": "Zaczynam",
@@ -3325,16 +3195,13 @@
         "empty": "Żaden projekt nie jest teraz w przygotowaniu."
       }
     },
-    "shared": {
-      "authorizing": "Autoryzacja...",
-      "error": {
-        "action": "Ponów synchronizację",
-        "description": "Dane nie dotarły z serwera. Spróbuj zsynchronizować ponownie.",
-        "eyebrow": "Pulpit nieosiągalny",
-        "title": "Nie udało się załadować pulpitu."
-      },
-      "load": "Synchronizacja Aury...",
-      "syncing": "Synchronizacja pulpitu..."
+    "empty": {
+      "title": "Żaden projekt nie jest teraz w przygotowaniu.",
+      "last_closed": "Ostatnio zakończony",
+      "open_archive": "Otwórz w archiwum",
+      "music_returned": "Nuty wróciły do biblioteki.",
+      "next_date": "Najbliższy termin w kalendarzu: {{when}}.",
+      "no_date": "W kalendarzu nie ma teraz żadnego terminu."
     }
   },
   "document_viewer": {
@@ -3813,7 +3680,25 @@
       "event": "Wydarzenie:",
       "readiness_caption": "{{ready}} z {{total}} partii gotowych",
       "readiness_withheld": "Gotowość ukryta",
-      "readiness_withheld_hint": "Gotowość partii to prywatna notatka chórzysty — nie pokazujemy jej nikomu innemu."
+      "readiness_withheld_hint": "Gotowość partii to prywatna notatka chórzysty — nie pokazujemy jej nikomu innemu.",
+      "today": "Dziś, {{day}}",
+      "tomorrow": "Jutro, {{day}}",
+      "rehearsal_hours": "Próba {{start}}–{{end}}",
+      "rehearsal_at": "Próba o {{start}}",
+      "not_called": "Plan nie przewiduje Twojego głosu.",
+      "my_part": "Śpiewasz {{window}}.",
+      "whole": "Śpiewasz całą próbę.",
+      "no_plan": "Plan tej próby nie jest jeszcze rozpisany.",
+      "open_rehearsal": "Otwórz próbę",
+      "no_rehearsal": "Żadna próba nie czeka teraz w kalendarzu.",
+      "open_calendar": "Otwórz kalendarz",
+      "empty_program": "Program jeszcze się układa.",
+      "next": {
+        "today": "Dziś",
+        "tomorrow": "Jutro",
+        "later": "Za {{days}} dni",
+        "hours": "Próba {{hours}}"
+      }
     },
     "readiness": {
       "group_label": "Twoja gotowość",
@@ -3846,14 +3731,6 @@
     }
   },
   "messages": {
-    "alert": {
-      "aria": "Otwórz wiadomości",
-      "count_one": "Masz {{count}} nieprzeczytaną rozmowę",
-      "count_few": "Masz {{count}} nieprzeczytane rozmowy",
-      "count_many": "Masz {{count}} nieprzeczytanych rozmów",
-      "count_other": "Masz {{count}} nieprzeczytanych rozmów",
-      "title": "Nieprzeczytane wiadomości"
-    },
     "bubble": {
       "sending": "wysyłanie…"
     },
@@ -4835,7 +4712,6 @@
       "updating_status": "Aktualizowanie statusu..."
     },
     "cast": {
-      "aria_label": "Zarządzaj obsadą wokalną",
       "card": {
         "a_vista": "a vista {{score}}/5",
         "add_aria": "Dodaj {{name}} do obsady",
@@ -4854,7 +4730,6 @@
         "summary_many": "{{count}} osób z obsady jest poza aplikacją i nie zobaczy zmian ani informacji. Przekaż je osobiście.",
         "summary_other": "{{count}} osób z obsady jest poza aplikacją i nie zobaczy zmian ani informacji. Przekaż je osobiście."
       },
-      "empty": "Brak obsady wokalnej.",
       "empty_assigned": "Obsada jest pusta",
       "empty_available": "Cały zespół jest w obsadzie",
       "mobile": {
@@ -4879,7 +4754,6 @@
         "assigned": "Obsada projektu",
         "available": "Baza artystów"
       },
-      "title": "Obsada wokalna",
       "voice_unknown": "Bez głosu",
       "empty_assigned_desc": "Dodaj śpiewaków z bazy, aby zbudować obsadę projektu.",
       "empty_no_matches": "Brak wyników",
@@ -4905,9 +4779,6 @@
       }
     },
     "crew": {
-      "aria_label": "Zarządzaj ekipą techniczną",
-      "empty": "Brak przypisanej ekipy technicznej.",
-      "title": "Ekipa techniczna",
       "sections": {
         "assigned": "Ekipa techniczna",
         "available": "Baza współpracowników"
@@ -4969,13 +4840,8 @@
     },
     "details": {
       "date_title": "Data",
-      "description_title": "Opis wydarzenia",
-      "dress_code_female": "Panie:",
-      "dress_code_male": "Panowie:",
-      "dress_code_title": "Dress Code",
       "location_title": "Lokalizacja",
       "no_description": "Nie ma żadnych dodatkowych uwag do tego wydarzenia.",
-      "no_dress_code": "Nie ma wymagań co do ubioru.",
       "time_title": "Czas lokalny",
       "toast": {
         "create_success": "Utworzono nowy projekt z harmonogramem",
@@ -5117,14 +4983,8 @@
       "back": "Projekty",
       "more_actions": "Więcej akcji",
       "no_date": "Termin nieustalony",
-      "tabs": {
-        "overview": "Przegląd"
-      },
-      "tabs_aria": "Sekcje projektu",
       "unsaved_modal_desc": "Opuszczenie tej sekcji odrzuci niezapisane zmiany. Czy chcesz kontynuować?",
       "unsaved_modal_title": "Masz niezapisane zmiany",
-      "draft_hint": "Obsada nic o tym projekcie nie wie — nic nie wychodzi na zewnątrz aż do publikacji.",
-      "declined_with_seats": "Odmowa po obsadzeniu: {{names}}. Zwolnione miejsca w divisi czekają puste.",
       "title_label": "Tytuł projektu",
       "title_required": "Tytuł jest wymagany.",
       "title_too_long": "Tytuł może mieć najwyżej {{max}} znaków.",
@@ -5339,7 +5199,21 @@
         "no_score": "Brak partytury (PDF)",
         "program_gaps": "Luki w obsadzie programu",
         "stale_score": "Partytura nieaktualna",
-        "title": "Wymaga uwagi"
+        "title": "Wymaga uwagi",
+        "declined": "Odmowa po obsadzeniu",
+        "declined_desc": "{{names}}. Zwolnione miejsca w divisi czekają puste.",
+        "program_gaps_desc": "Utwory bez pełnego divisi: {{n}}.",
+        "absences_desc": "Na nadchodzących próbach: {{n}}.",
+        "absences_open": "Pokaż",
+        "draft": "Szkic: obsada go jeszcze nie widzi",
+        "draft_desc": "Nic nie wychodzi na zewnątrz aż do publikacji. Śpiewacy zobaczą projekt, kiedy go opublikujesz.",
+        "no_cast_desc": "Nikt nie jest jeszcze zaproszony do tego projektu.",
+        "no_program_desc": "Program nie ma jeszcze żadnego utworu.",
+        "no_rehearsals_desc": "Żadna próba nie jest jeszcze w kalendarzu.",
+        "no_runsheet_desc": "Dzień wydarzenia nie ma jeszcze rozpisanego przebiegu.",
+        "no_score_desc": "Książka nutowa dla śpiewaków nie jest jeszcze złożona.",
+        "stale_score_desc": "Program albo nuty zmieniły się od ostatniego złożenia książki nutowej.",
+        "no_dress_desc": "Strój na wydarzenie nie jest jeszcze ustalony."
       },
       "absences_sheet": {
         "empty": "Na nadchodzących próbach nikt nie zgłosił nieobecności.",
@@ -5349,45 +5223,6 @@
         "open_matrix": "Pokaż w macierzy frekwencji",
         "open_rehearsal": "Otwórz próbę: {{moment}}",
         "title": "Nieobecności na nadchodzących próbach"
-      },
-      "facts": {
-        "aria": "Edytuj szczegóły wydarzenia",
-        "conductor": "Dyrygent",
-        "leader": "Asystent dyrygenta",
-        "title": "Szczegóły",
-        "venue": "Miejsce",
-        "onsite_contact": "Kontakt na miejscu",
-        "when": "Termin"
-      },
-      "kpi": {
-        "artists": "artystów",
-        "countdown": "Do wydarzenia",
-        "countdown_aria": "Szczegóły terminu",
-        "days": "dni",
-        "ensemble": "Zespół",
-        "ensemble_aria": "Przejdź do obsady",
-        "past": "Po terminie",
-        "program": "Obsada programu",
-        "program_aria": "Przejdź do divisi",
-        "rehearsals": "Próby",
-        "rehearsals_aria": "Przejdź do prób",
-        "today": "Dziś"
-      },
-      "materials": {
-        "no_score": "Nie wgrano partytury",
-        "score_distributed": "udostępniona",
-        "score_manual": "Wgrana ręcznie",
-        "score_stale": "Nieaktualna — złóż ponownie",
-        "score_version": "Wersja {{v}} · gotowa",
-        "spotify": "Referencje Spotify",
-        "title": "Materiały"
-      },
-      "people": {
-        "show_all_one": "+{{count}} pokaż",
-        "show_all_few": "+{{count}} pokaż",
-        "show_all_many": "+{{count}} pokaż",
-        "show_all_other": "+{{count}} pokaż",
-        "title": "Ludzie"
       }
     },
     "program": {
@@ -5399,11 +5234,6 @@
         "remove_encore": "Usuń oznaczenie BIS",
         "remove_from_program": "Usuń z programu"
       },
-      "and_more_one": "i jeszcze 1...",
-      "and_more_few": "i jeszcze {{count}}...",
-      "and_more_many": "i jeszcze {{count}}...",
-      "and_more_other": "i jeszcze {{count}}...",
-      "aria_label": "Zarządzaj programem wydarzenia",
       "badges": {
         "encore": "BIS"
       },
@@ -5438,7 +5268,6 @@
         "database": "Baza kompozycji",
         "setlist": "Setlista wydarzenia"
       },
-      "title": "Program wydarzenia",
       "toast": {
         "add_error": "Nie powiodło się dodanie utworu.",
         "add_success": "Dodano do setlisty",
@@ -5458,7 +5287,6 @@
       "gaps_count_few": "{{count}} luki",
       "gaps_count_many": "{{count}} luk",
       "gaps_count_other": "{{count}} luk",
-      "soloists": "Solo: {{names}}",
       "duration_label": "Czas trwania",
       "footer": {
         "pieces_one": "{{count}} utwór",
@@ -5476,13 +5304,11 @@
       }
     },
     "rehearsals": {
-      "absences_reported": "Zgłoszono braki:",
       "actions": {
         "delete": "Usuń próbę",
         "edit": "Edytuj próbę",
         "plan": "Plan próby"
       },
-      "aria_label": "Zarządzaj próbami projektu",
       "empty": {
         "no_rehearsals": "Brak zaplanowanych prób",
         "no_rehearsals_desc": "Pierwsza zapisana próba pojawi się w tym harmonogramie, przed datą wydarzenia."
@@ -5549,7 +5375,6 @@
         "update_success": "Próba zaktualizowana pomyślnie",
         "updating": "Aktualizowanie próby..."
       },
-      "upcoming": "Najbliższe próby",
       "voices": {
         "altos": "Alty",
         "basses": "Basy",
@@ -5588,13 +5413,6 @@
       "soundcheck": "Próba akustyczna",
       "until": "do {{time}}",
       "travellers_only": "dla jadących"
-    },
-    "run_sheet": {
-      "aria_label": "Zarządzaj harmonogramem dnia",
-      "empty": "Brak harmonogramu dnia",
-      "title": "Harmonogram dnia",
-      "open_day_card_aria": "Otwórz kartę dnia (PDF)",
-      "title_trip": "Plan wyjazdu"
     },
     "spotify": {
       "consent_note": "Wbudowany odtwarzacz łączy się z serwerami Spotify (pliki cookie i dane). Załaduje się dopiero po Twojej zgodzie.",
@@ -5755,6 +5573,40 @@
         "personal": "Mój ołówek",
         "personal_hint": "Twoje własne notatki. Nikt inny ich nie zobaczy."
       }
+    },
+    "index": {
+      "label": "Spis projektu",
+      "edit_title": "Zmień tytuł",
+      "programme_aria": "Utwory w programie",
+      "encore": "bis",
+      "empty_program": "Program nie ma jeszcze utworów.",
+      "preparation": "Przygotowanie",
+      "next": {
+        "today": "Dziś, próba {{n}} z {{total}}",
+        "tomorrow": "Jutro, próba {{n}} z {{total}}",
+        "later": "Za {{days}} dni, próba {{n}} z {{total}}"
+      }
+    },
+    "first": {
+      "until": {
+        "CONCERT": "do koncertu",
+        "MASS": "do mszy",
+        "WEDDING": "do ślubu",
+        "OTHER": "do wydarzenia"
+      },
+      "day_of": {
+        "CONCERT": "Dzień koncertu",
+        "MASS": "Dzień mszy",
+        "WEDDING": "Dzień ślubu",
+        "OTHER": "Dzień wydarzenia"
+      },
+      "rehearsals": "próby",
+      "cast": "obsada",
+      "of": "{{done}} z {{total}}",
+      "days_one": "dzień",
+      "days_few": "dni",
+      "days_many": "dni",
+      "days_other": "dni"
     }
   },
   "pwa": {
@@ -7021,7 +6873,7 @@
     },
     "tabs": {
       "aria_label": "Powierzchnie chórzysty",
-      "desk": "Pulpit",
+      "desk": "Pierwsza strona",
       "schedule": "Harmonogram",
       "materials": "Materiały",
       "card": "Kartoteka"

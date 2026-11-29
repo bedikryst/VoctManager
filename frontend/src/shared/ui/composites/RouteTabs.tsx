@@ -4,8 +4,7 @@
  * it stays `NavLink`s; `SheetTabs` is the same row for local view state.
  *
  * `underline` (the default): the panel's tab row, drawn by `UnderlineTab`, the
- * current tab in ink over an ink bar, or a gold one where the row is the
- * place's mark (`stroke="place"`). It may also partition one route by a
+ * current tab in ink over an ink bar. It may also partition one route by a
  * query parameter (the roster's `?sekcja=`). A `NavLink` matches the path
  * alone, so every such tab would read as current; the caller states which one
  * is (`active`). A row wider than its column scrolls in itself: the current
@@ -31,7 +30,6 @@ import { EdgeChevron, edgeMaskClass, useScrollRowEdges } from "./ScrollRowEdges"
 import {
   UNDERLINE_TAB_SCROLLER,
   UnderlineTabContent,
-  type UnderlineTabStroke,
   underlineTabClass,
   underlineTabRowClass,
 } from "./UnderlineTab";
@@ -59,15 +57,12 @@ export interface RouteTabsProps {
   readonly items: readonly RouteTabItem[];
   readonly ariaLabel: string;
   readonly variant?: "underline" | "places";
-  /** `underline` only: which bar marks the current tab (`UnderlineTab`). */
-  readonly stroke?: UnderlineTabStroke;
   readonly className?: string;
 }
 
 const UnderlineTabs = ({
   items,
   ariaLabel,
-  stroke,
   className,
 }: Omit<RouteTabsProps, "variant">): React.JSX.Element => {
   const { pathname, search } = useLocation();
@@ -111,7 +106,6 @@ const UnderlineTabs = ({
                     mark={item.mark}
                     count={item.count}
                     isActive={isActive}
-                    stroke={stroke}
                   />
                 )}
               </NavLink>
@@ -128,7 +122,6 @@ const UnderlineTabs = ({
                   mark={item.mark}
                   count={item.count}
                   isActive={item.active}
-                  stroke={stroke}
                 />
               </Link>
             ),

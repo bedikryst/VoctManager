@@ -4,8 +4,9 @@
  * the manager's session. Default export required for React.lazy route loading.
  *
  * The page owns almost nothing. It resolves who is being looked at, opens the
- * gate, and then hands the screen to the ARTIST components — `ArtistDashboard`,
- * `Schedule`, `Materials`, `ChoristerHubPage` — unchanged and unwrapped. That is
+ * gate, and then hands the screen to the ARTIST components — the first page
+ * home opens for them (`SingerNextRehearsal`), `Schedule`, `Materials`,
+ * `ChoristerHubPage` — unchanged and unwrapped. That is
  * the whole design: a second composition would drift from the real one within a
  * sprint, and then the preview would answer for a screen that no longer exists.
  * What differs is `ArtistPreviewProvider`, which the read-model hooks and the
@@ -51,13 +52,16 @@ import { ArtistService } from "@/features/artists/api/artist.service";
 import { useScheduleDashboard } from "@/features/schedule/api/schedule.queries";
 import { PracticePlayerProvider } from "@/features/materials/player/PracticePlayerProvider";
 
-import ArtistDashboard from "@/features/dashboard/ArtistDashboard";
+import { SingerNextRehearsal } from "@/features/materials/components/SingerNextRehearsal";
+import { useSingerHome } from "@/features/materials/hooks/useSingerProject";
 import Schedule from "@/features/schedule/Schedule";
 import { Materials } from "@/features/materials/Materials";
 import PiecePage from "@/features/materials/PiecePage";
 import ChoristerHubPage from "@/features/chorister-hub/ChoristerHubPage";
 
 import { artistRoleLabel } from "@/shared/lib/voiceTypes";
+import { formatLocalizedDate } from "@/shared/lib/time/intl";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
@@ -143,6 +147,35 @@ const ArtistPreviewResolver = ({
   );
 };
 
+/**
+ * What home opens for the member: the plan of their next rehearsal in the
+ * project home resolves to, or the empty shelf's sentence when nothing is in
+ * preparation for them.
+ */
+const PreviewFirstPage = (): React.JSX.Element => {
+  const { t } = useTranslation();
+  const home = useSingerHome();
+
+  if (!home.isLoaded) return <EtherealLoader fullHeight={false} />;
+  if (home.projectId) return <SingerNextRehearsal projectId={home.projectId} />;
+  const next = home.nextInCalendar;
+  const nextAt = next ? (next.type === "REHEARSAL" ? next.rehearsal.date_time : next.project.date_time) : null;
+  return (
+    <div className="flex flex-col gap-3 py-6">
+      <Heading as="h2" size={null} weight="medium" className="text-[34px] leading-[1.04] tracking-normal text-balance">
+        {t("dashboard.empty.title", "Żaden projekt nie jest teraz w przygotowaniu.")}
+      </Heading>
+      <Text as="p" size="md" color="graphite">
+        {nextAt
+          ? t("dashboard.empty.next_date", "Najbliższy termin w kalendarzu: {{when}}.", {
+              when: formatLocalizedDate(nextAt, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }),
+            })
+          : t("dashboard.empty.no_date", "W kalendarzu nie ma teraz żadnego terminu.")}
+      </Text>
+    </div>
+  );
+};
+
 const ArtistPreviewShell = ({
   artist,
 }: {
@@ -186,7 +219,7 @@ const ArtistPreviewShell = ({
     () => [
       {
         id: "desk" as const,
-        label: t("artist_preview.tabs.desk", "Pulpit"),
+        label: t("artist_preview.tabs.desk", "Pierwsza strona"),
         Icon: LayoutDashboard,
       },
       {
@@ -235,7 +268,7 @@ const ArtistPreviewShell = ({
             {/* The artist surfaces, verbatim. Each brings its own page
                 transition and its own gutter; the shell adds neither. */}
             <Suspense fallback={<EtherealLoader fullHeight={false} />}>
-              {tab === "desk" && <ArtistDashboard />}
+              {tab === "desk" && <PreviewFirstPage />}
               {tab === "schedule" && <Schedule />}
               {tab === "materials" && (
                 <PracticePlayerProvider>

@@ -18,16 +18,14 @@ import { useProjectsQuietly } from "@/features/projects/api/project.queries";
 import { PROJECT_STATUS } from "@/features/projects/constants/projectDomain";
 import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { useArtistMaterialsDashboard } from "@/features/materials/api/materials.queries";
+import { materialsProjectPath } from "@/features/materials/lib/materialsViews";
 
 export interface ShelfProject {
   readonly id: string;
   readonly title: string;
   readonly dateTime: string;
   readonly isDraft: boolean;
-  /**
-   * The project's first page: a manager's hub, a singer's first piece in
-   * programme order (or the songbook while the programme is empty).
-   */
+  /** The project's first page: a manager's hub, a singer's project page. */
   readonly entry: string;
 }
 
@@ -39,17 +37,16 @@ export interface Shelf {
   readonly isLoaded: boolean;
 }
 
-const MATERIALS_PATH = "/panel/materials";
-
 /**
  * The project an address is inside: the hub (`/panel/projects/:id/…`, but not
- * `new`) or a piece page (`/panel/materials/:projectId/:pieceId`).
+ * `new`), or a singer's project page and its piece pages
+ * (`/panel/materials/:projectId/…`).
  */
 export const projectIdOfPath = (pathname: string): string | null => {
   const hub = /^\/panel\/projects\/([^/]+)/.exec(pathname);
   if (hub?.[1] && hub[1] !== "new") return hub[1];
-  const piece = /^\/panel\/materials\/([^/]+)\/[^/]+/.exec(pathname);
-  return piece?.[1] ?? null;
+  const songbook = /^\/panel\/materials\/([^/]+)/.exec(pathname);
+  return songbook?.[1] ?? null;
 };
 
 const byDate = (a: ShelfProject, b: ShelfProject): number => a.dateTime.localeCompare(b.dateTime);
@@ -81,16 +78,13 @@ export const useShelf = (user: AuthUser | null): Shelf => {
     if (singer) {
       return (singerSource.data ?? [])
         .filter((item) => item.project.status === PROJECT_STATUS.ACTIVE)
-        .map((item) => {
-          const first = [...item.program].sort((a, b) => a.order - b.order)[0];
-          return {
-            id: item.project.id,
-            title: item.project.title,
-            dateTime: item.project.date_time,
-            isDraft: false,
-            entry: first ? `${MATERIALS_PATH}/${item.project.id}/${first.piece.id}` : MATERIALS_PATH,
-          };
-        })
+        .map((item) => ({
+          id: item.project.id,
+          title: item.project.title,
+          dateTime: item.project.date_time,
+          isDraft: false,
+          entry: materialsProjectPath(item.project.id),
+        }))
         .sort(byDate);
     }
     return [];

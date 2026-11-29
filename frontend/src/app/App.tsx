@@ -111,6 +111,9 @@ const Materials = lazyWithPreload(() =>
 const PiecePage = lazyWithPreload(
   () => import("@features/materials/PiecePage"),
 );
+const SingerProjectPage = lazyWithPreload(
+  () => import("@features/materials/SingerProjectPage"),
+);
 const ChoristerHubPage = lazyWithPreload(
   () => import("@features/chorister-hub/ChoristerHubPage"),
 );
@@ -141,8 +144,8 @@ const ProjectHubLayout = lazyWithPreload(
 const ProjectHubSection = lazyWithPreload(
   () => import("@features/projects/ProjectHubSection"),
 );
-const ProjectOverviewPage = lazyWithPreload(
-  () => import("@features/projects/ProjectOverviewPage"),
+const ProjectFirstPage = lazyWithPreload(
+  () => import("@features/projects/ProjectFirstPage"),
 );
 const ProjectNewPage = lazyWithPreload(
   () => import("@features/projects/ProjectNewPage"),
@@ -264,6 +267,7 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
   { preload: MaterialsLayout.preload },
   { preload: Materials.preload },
   { preload: PiecePage.preload },
+  { preload: SingerProjectPage.preload },
   { preload: Schedule.preload },
   { preload: RehearsalPage.preload },
   { scope: "manager", preload: FinanceShell.preload },
@@ -278,7 +282,7 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
   { scope: "manager", preload: ProjectDashboard.preload },
   { scope: "manager", preload: ProjectHubLayout.preload },
   { scope: "manager", preload: ProjectHubSection.preload },
-  { scope: "manager", preload: ProjectOverviewPage.preload },
+  { scope: "manager", preload: ProjectFirstPage.preload },
   { scope: "manager", preload: ProjectNewPage.preload },
   { scope: "manager", preload: ProjectProgramPage.preload },
   { scope: "manager", preload: ProjectScorePage.preload },
@@ -404,7 +408,9 @@ export const router = createBrowserRouter(
             </Suspense>
           }
         >
-          <Route index element={<DashboardHome />} />
+          {/* Home resolves to a project's sheet, or lays the empty shelf in
+              the sheet's own geometry; both take the sheet edge to edge. */}
+          <Route index element={<DashboardHome />} handle={BLEED_ROUTE_HANDLE} />
           <Route element={<ManagerRoute />}>
             {/* The settlements workspace's old address, still in bookmarks and
                 in the contract notification's link. */}
@@ -422,8 +428,8 @@ export const router = createBrowserRouter(
             <Route path="projects/new" element={<ProjectNewPage />} />
             {/* Every path here is built by `projectHubPath`
                 (`features/projects/lib/projectHubRoutes.ts`); change both. */}
-            <Route path="projects/:id" element={<ProjectHubLayout />}>
-              <Route index element={<ProjectOverviewPage />} />
+            <Route path="projects/:id" element={<ProjectHubLayout />} handle={BLEED_ROUTE_HANDLE}>
+              <Route index element={<ProjectFirstPage />} />
               <Route path="details" element={<ProjectDetailsPage />} />
               <Route path="program" element={<ProjectHubSection section="program" />}>
                 <Route index element={<ProjectProgramPage />} />
@@ -486,6 +492,7 @@ export const router = createBrowserRouter(
           <Route path="resources" element={<ChoristerHubPage />} />
           <Route path="materials" element={<MaterialsLayout />}>
             <Route index element={<Materials />} />
+            <Route path=":projectId" element={<SingerProjectPage />} handle={BLEED_ROUTE_HANDLE} />
             <Route path=":projectId/:pieceId" element={<PiecePage />} />
           </Route>
           <Route path="schedule" element={<Schedule />} />

@@ -1683,7 +1683,6 @@
       "clear": "Clear",
       "close": "Close",
       "close_panel": "Close panel (ESC)",
-      "collapse": "Collapse",
       "confirmDelete": "Yes, Delete Account",
       "delete": "Delete",
       "delete_error": "Deletion error",
@@ -1710,7 +1709,6 @@
     "cancel": "Cancel",
     "close": "Close",
     "close_aria": "Close",
-    "conductor_prefix": "Maestro",
     "create": "Create",
     "currency": "PLN",
     "edit": "Edit",
@@ -2346,10 +2344,6 @@
         }
       }
     },
-    "facts": {
-      "cost": "Cost of fees",
-      "unpriced": "no fee set: {{count}} people"
-    },
     "expenses": {
       "title": "Expenses",
       "closed": "The budget is closed.",
@@ -2896,12 +2890,6 @@
   },
   "dashboard": {
     "admin": {
-      "absences_one": "{{count}} absence reported",
-      "absences_few": "{{count}} reported absences",
-      "absences_many": "{{count}} reported absences",
-      "absences_other": "{{count}} absences reported",
-      "aria_open_project": "Open directive details: {{title}}",
-      "aria_open_rehearsal": "Open next rehearsal details",
       "directory_nav_aria": "Main System Modules",
       "directory_sub": "06 Modules",
       "features": {
@@ -2922,10 +2910,6 @@
       "inv_col_email": "Email",
       "inv_col_person": "Person",
       "inv_col_phone": "Phone",
-      "inv_confirmed": "Confirmed",
-      "inv_confirmed_short": "yes",
-      "inv_declined": "Declined",
-      "inv_declined_short": "no",
       "inv_details_link": "Details",
       "inv_empty": "No participants to display",
       "inv_loading": "Loading list...",
@@ -2935,13 +2919,7 @@
       "inv_modal_subtitle_other": "Active projects · {{count}} participants",
       "inv_modal_title": "Invitation Status",
       "inv_open_details_aria": "Open detailed invitation list",
-      "inv_pending": "Pending",
-      "inv_pending_short": "waiting",
-      "kpi_active_projects": "Active projects",
-      "kpi_ensemble": "Ensemble",
       "kpi_invitations": "Invitation Status",
-      "kpi_pieces": "Pieces in the library",
-      "kpi_voice_balance": "Voice balance",
       "modules": {
         "archive_title": "Library",
         "artists_title": "Artist Database",
@@ -2950,50 +2928,6 @@
         "logistics_title": "Logistics",
         "projects_title": "Project Management"
       },
-      "next_rehearsal_badge": "Next Rehearsal",
-      "rehearsal_today_badge": "Rehearsal today",
-      "absences": "Absences: {{count}}",
-      "absences_open_aria": "Show who won't come to the rehearsal: {{count}}",
-      "absences_sheet_title": "Absent from the rehearsal",
-      "open_plan": "Plan",
-      "open_plan_aria": "Read the rehearsal plan",
-      "pipeline": {
-        "empty": "No active productions. Time to plan the next concert.",
-        "no_score": "No score",
-        "pending_short": "waiting",
-        "narrowed": "Showing {{visible}} of {{total}} productions — the soonest by date.",
-        "pieces": "{{count}} pcs",
-        "pieces_one": "{{count}} pc",
-        "pieces_few": "{{count}} pcs",
-        "pieces_many": "{{count}} pcs",
-        "pieces_other": "{{count}} pcs",
-        "rehearsals_left": "{{count}} reh.",
-        "rehearsals_left_one": "{{count}} rehearsal",
-        "rehearsals_left_few": "{{count}} rehearsals",
-        "rehearsals_left_many": "{{count}} rehearsals",
-        "rehearsals_left_other": "{{count}} rehearsals",
-        "see_all": "All projects",
-        "status_active": "In production",
-        "status_prep": "In preparation",
-        "title": "Production line"
-      },
-      "quick": {
-        "archive": "Library",
-        "archive_hint": "Scores & pieces",
-        "aria": "System modules",
-        "artists": "Artists",
-        "artists_hint": "Roster & voices",
-        "finance": "Finance",
-        "finance_hint": "Fees and contracts",
-        "locations": "Locations",
-        "locations_hint": "Halls & venues",
-        "projects": "Projects",
-        "projects_hint": "Productions & cast",
-        "rehearsals": "Rehearsals",
-        "rehearsals_hint": "Attendance & reliability",
-        "title": "Command center"
-      },
-      "role": "Conductor's Main Dashboard",
       "roster": {
         "confirmed": "Confirmed",
         "declined": "Declined",
@@ -3004,17 +2938,7 @@
         "pending": "Awaiting response",
         "subtitle": "Invitation status"
       },
-      "satb_distribution": "SATB Voice Distribution",
-      "satb_scope": "Every active singer in the roster",
-      "satb_total_aria": "Total number of voices in the ensemble",
       "setup": {
-        "eyebrow": "First season",
-        "finish": "Finish setup",
-        "intro": "Three steps stand between you and a living console: schedule your first concert, invite your singers, and build the repertoire. Each step leads straight to the right tool.",
-        "intro_done": "You've a concert on the calendar, singers in the roster, and repertoire in the library. Your console is ready to work.",
-        "progress": "Step {{done}} of {{total}}",
-        "snooze": "I'll do this later",
-        "step_done": "Done",
         "steps": {
           "concert": {
             "cta": "Schedule a concert",
@@ -3031,32 +2955,8 @@
             "desc": "Add choristers to the directory and send invitations — they activate their own accounts.",
             "label": "Invite your singers"
           }
-        },
-        "title": "Let's lay the foundations",
-        "title_done": "Season founded",
-        "tone_cta": "Tuning fork · the A",
-        "tone_playing": "Ringing… silence it",
-        "tone_stop": "Silence the tone"
-      },
-      "spotlight": {
-        "cast": "Cast",
-        "confirmed": "Confirmed",
-        "pending": "{{count}} waiting",
-        "pending_aria": "Show who hasn't answered yet: {{count}}",
-        "empty_cta": "Plan a concert",
-        "empty_desc": "You have no upcoming concert scheduled. A good moment to start preparing the next performance.",
-        "empty_eyebrow": "No upcoming concerts",
-        "empty_title": "Clear horizon",
-        "program": "Repertoire",
-        "remaining": "Until Premiere",
-        "status_active": "In Production",
-        "status_prep": "In Preparation",
-        "unit_cast": "voices",
-        "unit_confirmed": "of {{total}}",
-        "unit_program": "scores",
-        "unit_remaining": "rehearsals"
-      },
-      "unknown_project": "Unknown project"
+        }
+      }
     },
     "artist": {
       "absence_status": "Absence status",
@@ -3069,8 +2969,6 @@
       "btn_edit_report": "Edit report",
       "btn_materials": "Scores and Audio",
       "btn_report_issue": "Report an issue",
-      "empty_events_desc": "Rest. Your musical calendar is currently empty. Time to regenerate your voice.",
-      "empty_events_title": "No upcoming events",
       "features": {
         "absences": "Report Absence",
         "audio_tracks": "Audio Tracks",
@@ -3080,21 +2978,6 @@
         "pdf_scores": "PDF Scores"
       },
       "general_work": "General work",
-      "goal": {
-        "days_away": "In {{count}} days",
-        "days_away_one": "In {{count}} day",
-        "days_away_few": "In {{count}} days",
-        "days_away_many": "In {{count}} days",
-        "days_away_other": "In {{count}} days",
-        "eyebrow": "You're preparing for",
-        "open_songbook": "Open Songbook",
-        "today": "Today",
-        "tomorrow": "Tomorrow"
-      },
-      "greeting_afternoon": "Good afternoon",
-      "greeting_evening": "Good evening",
-      "greeting_morning": "Good morning",
-      "greeting_night": "Good night",
       "label_call_time": "Call time: ",
       "modules": {
         "materials_title": "Repertoire",
@@ -3113,19 +2996,6 @@
       "toast_confirming": "Confirming presence...",
       "toast_report_success": "Report submitted",
       "toast_saving_report": "Saving report...",
-      "tools": {
-        "aria": "Chorister tools",
-        "my_card": "My Card",
-        "my_card_hint": "Ensemble & essentials",
-        "schedule": "Schedule",
-        "schedule_hint": "Rehearsals & concerts",
-        "songbook": "Songbook",
-        "songbook_hint": "Scores & audio",
-        "title": "At hand",
-        "tuning_fork": "Pitch pipe",
-        "tuning_fork_hint": "Take a pitch",
-        "tuning_fork_sheet_subtitle": "Tune your voice anytime"
-      },
       "validation_notes_min": "Please provide a reason/notes (min. 3 characters).",
       "welcome": {
         "dismiss": "Let's begin",
@@ -3262,16 +3132,13 @@
         "empty": "No project is in preparation right now."
       }
     },
-    "shared": {
-      "authorizing": "Authorizing...",
-      "error": {
-        "action": "Retry sync",
-        "description": "The data didn't arrive from the server. Try syncing again.",
-        "eyebrow": "Dashboard unreachable",
-        "title": "Couldn't load the dashboard."
-      },
-      "load": "Syncing...",
-      "syncing": "Syncing dashboard..."
+    "empty": {
+      "title": "No project is in preparation right now.",
+      "last_closed": "Last finished",
+      "open_archive": "Open in the archive",
+      "music_returned": "The music has gone back to the library.",
+      "next_date": "Next date in the calendar: {{when}}.",
+      "no_date": "There is nothing in the calendar right now."
     }
   },
   "document_viewer": {
@@ -3750,7 +3617,25 @@
       "event": "Event:",
       "readiness_caption": "{{ready}} of {{total}} parts ready",
       "readiness_withheld": "Readiness hidden",
-      "readiness_withheld_hint": "Part readiness is the singer's private note — we show it to nobody else."
+      "readiness_withheld_hint": "Part readiness is the singer's private note — we show it to nobody else.",
+      "today": "Today, {{day}}",
+      "tomorrow": "Tomorrow, {{day}}",
+      "rehearsal_hours": "Rehearsal {{start}}–{{end}}",
+      "rehearsal_at": "Rehearsal at {{start}}",
+      "not_called": "The plan does not call your voice.",
+      "my_part": "You sing {{window}}.",
+      "whole": "You sing the whole rehearsal.",
+      "no_plan": "This rehearsal's plan is not written yet.",
+      "open_rehearsal": "Open the rehearsal",
+      "no_rehearsal": "No rehearsal is waiting in the calendar.",
+      "open_calendar": "Open the calendar",
+      "empty_program": "The programme is still taking shape.",
+      "next": {
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "later": "In {{days}} days",
+        "hours": "Rehearsal {{hours}}"
+      }
     },
     "readiness": {
       "group_label": "Your readiness",
@@ -3783,14 +3668,6 @@
     }
   },
   "messages": {
-    "alert": {
-      "aria": "Open messages",
-      "count_one": "You have {{count}} unread conversation",
-      "count_few": "You have {{count}} unread conversations",
-      "count_many": "You have {{count}} unread conversations",
-      "count_other": "You have {{count}} unread conversations",
-      "title": "Unread messages"
-    },
     "bubble": {
       "sending": "sending…"
     },
@@ -4718,7 +4595,6 @@
       "updating_status": "Updating status..."
     },
     "cast": {
-      "aria_label": "Manage vocal cast",
       "card": {
         "a_vista": "sight-reading {{score}}/5",
         "add_aria": "Add {{name}} to the cast",
@@ -4737,7 +4613,6 @@
         "summary_many": "{{count}} cast members are outside the app and will not see changes or updates. Pass them on in person.",
         "summary_other": "{{count}} cast members are outside the app and will not see changes or updates. Pass them on in person."
       },
-      "empty": "No vocal cast.",
       "empty_assigned": "The cast is empty",
       "empty_available": "The whole ensemble is cast",
       "mobile": {
@@ -4762,7 +4637,6 @@
         "assigned": "Project Cast",
         "available": "Artist Database"
       },
-      "title": "Vocal Cast",
       "voice_unknown": "No voice",
       "empty_assigned_desc": "Add singers from the database to build the project cast.",
       "empty_no_matches": "No results",
@@ -4788,9 +4662,6 @@
       }
     },
     "crew": {
-      "aria_label": "Manage technical crew",
-      "empty": "No technical crew assigned.",
-      "title": "Crew",
       "sections": {
         "assigned": "Technical crew",
         "available": "Collaborator database"
@@ -4848,13 +4719,8 @@
     },
     "details": {
       "date_title": "Date",
-      "description_title": "Event Description",
-      "dress_code_female": "Women:",
-      "dress_code_male": "Men:",
-      "dress_code_title": "Dress Code",
       "location_title": "Location",
       "no_description": "There are no additional notes for this event.",
-      "no_dress_code": "No dress code requirements.",
       "time_title": "Local Time",
       "toast": {
         "create_success": "New project and schedule created",
@@ -4996,14 +4862,8 @@
       "back": "Projects",
       "more_actions": "More actions",
       "no_date": "Date not set",
-      "tabs": {
-        "overview": "Overview"
-      },
-      "tabs_aria": "Project sections",
       "unsaved_modal_desc": "Leaving this section will discard unsaved changes. Do you want to continue?",
       "unsaved_modal_title": "You have unsaved changes",
-      "draft_hint": "The cast knows nothing about this project — nothing leaves the app until you publish.",
-      "declined_with_seats": "Declined after being cast: {{names}}. The seats they left stand open in the divisi.",
       "title_label": "Project title",
       "title_required": "A title is required.",
       "title_too_long": "A title can be at most {{max}} characters.",
@@ -5218,7 +5078,21 @@
         "no_score": "No score (PDF)",
         "program_gaps": "Gaps in the programme casting",
         "stale_score": "Score out of date",
-        "title": "Needs attention"
+        "title": "Needs attention",
+        "declined": "Declined after casting",
+        "declined_desc": "{{names}}. The seats they left in the divisi stay empty.",
+        "program_gaps_desc": "Pieces without a full divisi: {{n}}.",
+        "absences_desc": "At the coming rehearsals: {{n}}.",
+        "absences_open": "Show",
+        "draft": "Draft: the cast cannot see it yet",
+        "draft_desc": "Nothing goes out until it is published. Singers will see the project once you publish it.",
+        "no_cast_desc": "Nobody has been invited to this project yet.",
+        "no_program_desc": "The programme has no pieces yet.",
+        "no_rehearsals_desc": "No rehearsal is in the calendar yet.",
+        "no_runsheet_desc": "The day of the event has no run sheet yet.",
+        "no_score_desc": "The singers' score book has not been assembled yet.",
+        "stale_score_desc": "The programme or the music has changed since the score book was last assembled.",
+        "no_dress_desc": "The dress code for the event is not set yet."
       },
       "absences_sheet": {
         "empty": "Nobody has reported an absence for an upcoming rehearsal.",
@@ -5228,45 +5102,6 @@
         "open_matrix": "Show in the attendance matrix",
         "open_rehearsal": "Open rehearsal: {{moment}}",
         "title": "Absences at upcoming rehearsals"
-      },
-      "facts": {
-        "aria": "Edit event details",
-        "conductor": "Conductor",
-        "leader": "Assistant conductor",
-        "title": "Details",
-        "venue": "Venue",
-        "onsite_contact": "On-site contact",
-        "when": "Date"
-      },
-      "kpi": {
-        "artists": "artists",
-        "countdown": "To the event",
-        "countdown_aria": "Date details",
-        "days": "days",
-        "ensemble": "Ensemble",
-        "ensemble_aria": "Go to the cast",
-        "past": "Past",
-        "program": "Programme casting",
-        "program_aria": "Go to divisi",
-        "rehearsals": "Rehearsals",
-        "rehearsals_aria": "Go to rehearsals",
-        "today": "Today"
-      },
-      "materials": {
-        "no_score": "No score uploaded",
-        "score_distributed": "distributed",
-        "score_manual": "Uploaded manually",
-        "score_stale": "Out of date — rebuild",
-        "score_version": "Version {{v}} · ready",
-        "spotify": "Spotify references",
-        "title": "Materials"
-      },
-      "people": {
-        "show_all_one": "+{{count}} more",
-        "show_all_few": "+{{count}} more",
-        "show_all_many": "+{{count}} more",
-        "show_all_other": "+{{count}} more",
-        "title": "People"
       }
     },
     "program": {
@@ -5278,11 +5113,6 @@
         "remove_encore": "Remove encore mark",
         "remove_from_program": "Remove from program"
       },
-      "and_more_one": "and 1 more...",
-      "and_more_few": "and {{count}} more…",
-      "and_more_many": "and {{count}} more…",
-      "and_more_other": "and {{count}} more...",
-      "aria_label": "Manage the event programme",
       "badges": {
         "encore": "ENCORE"
       },
@@ -5317,7 +5147,6 @@
         "database": "Composition Database",
         "setlist": "Event Setlist"
       },
-      "title": "Event Programme",
       "toast": {
         "add_error": "Failed to add piece.",
         "add_success": "Added to setlist",
@@ -5337,7 +5166,6 @@
       "gaps_count_few": "{{count}} missing",
       "gaps_count_many": "{{count}} missing",
       "gaps_count_other": "{{count}} missing",
-      "soloists": "Solo: {{names}}",
       "duration_label": "Duration",
       "footer": {
         "pieces_one": "{{count}} piece",
@@ -5355,13 +5183,11 @@
       }
     },
     "rehearsals": {
-      "absences_reported": "Reported absences:",
       "actions": {
         "delete": "Delete rehearsal",
         "edit": "Edit rehearsal",
         "plan": "Rehearsal plan"
       },
-      "aria_label": "Manage project rehearsals",
       "empty": {
         "no_rehearsals": "No rehearsals scheduled",
         "no_rehearsals_desc": "The first rehearsal you save will appear on this schedule, ahead of the event date."
@@ -5428,7 +5254,6 @@
         "update_success": "Rehearsal updated successfully",
         "updating": "Updating rehearsal..."
       },
-      "upcoming": "Next rehearsals",
       "voices": {
         "altos": "Altos",
         "basses": "Basses",
@@ -5463,13 +5288,6 @@
       "soundcheck": "Sound check",
       "until": "until {{time}}",
       "travellers_only": "for the travelling party"
-    },
-    "run_sheet": {
-      "aria_label": "Manage the day schedule",
-      "empty": "No run sheet yet",
-      "title": "Day Run Sheet",
-      "open_day_card_aria": "Open the day card (PDF)",
-      "title_trip": "Trip plan"
     },
     "spotify": {
       "consent_note": "The embedded player connects to Spotify's servers (cookies and data). It only loads after you consent.",
@@ -5621,6 +5439,38 @@
         "personal": "My pencil",
         "personal_hint": "Your own notes. Nobody else will see them."
       }
+    },
+    "index": {
+      "label": "Project index",
+      "edit_title": "Rename",
+      "programme_aria": "Pieces in the programme",
+      "encore": "encore",
+      "empty_program": "The programme has no pieces yet.",
+      "preparation": "Preparation",
+      "next": {
+        "today": "Today, rehearsal {{n}} of {{total}}",
+        "tomorrow": "Tomorrow, rehearsal {{n}} of {{total}}",
+        "later": "In {{days}} days, rehearsal {{n}} of {{total}}"
+      }
+    },
+    "first": {
+      "until": {
+        "CONCERT": "to the concert",
+        "MASS": "to the Mass",
+        "WEDDING": "to the wedding",
+        "OTHER": "to the event"
+      },
+      "day_of": {
+        "CONCERT": "Concert day",
+        "MASS": "Day of the Mass",
+        "WEDDING": "Wedding day",
+        "OTHER": "Event day"
+      },
+      "rehearsals": "rehearsals",
+      "cast": "cast",
+      "of": "{{done}} of {{total}}",
+      "days_one": "day",
+      "days_other": "days"
     }
   },
   "pwa": {
@@ -6873,7 +6723,7 @@
     },
     "tabs": {
       "aria_label": "Member surfaces",
-      "desk": "Home",
+      "desk": "First page",
       "schedule": "Schedule",
       "materials": "Materials",
       "card": "Card"
