@@ -11,8 +11,8 @@ import {
   Briefcase,
   Calendar,
   CalendarCheck,
-  BookMarked,
   Headphones,
+  IdCard,
   LayoutDashboard,
   MessageCircle,
   Music,
@@ -48,9 +48,18 @@ export interface NavGroup {
 // 2. STANDARD NAVIGATION (Sidebar / Mobile Command Centre)
 // ----------------------------------------------------------------------
 
+/** The group of places that take the shell over; the copy desk joins it. */
+const WORKSPACES_GROUP_KEY = t("dashboard.layout.groups.workspaces");
+
+/**
+ * The rail parts groups by space alone, with no labels, so each group has to
+ * read as one kind of place on sight: the day's work, the registers (people,
+ * crew, places, pieces), the account's own singer pages, and the workspaces
+ * that take the shell over. A group's `labelKey` still feeds search.
+ */
 export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
   {
-    labelKey: t("dashboard.layout.groups.overview"),
+    labelKey: t("dashboard.layout.groups.production"),
     links: [
       {
         to: "/panel",
@@ -58,11 +67,6 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
         labelKey: t("dashboard.layout.links.admin_dashboard"),
         isPinned: true,
       },
-    ],
-  },
-  {
-    labelKey: t("dashboard.layout.groups.production"),
-    links: [
       {
         to: "/panel/projects",
         icon: Briefcase,
@@ -84,17 +88,6 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
-    labelKey: t("dashboard.layout.groups.logistics"),
-    links: [
-      {
-        to: "/panel/locations",
-        icon: MapPin,
-        labelKey: t("dashboard.layout.links.locations"),
-        isPinned: false,
-      },
-    ],
-  },
-  {
     labelKey: t("dashboard.layout.groups.data_admin"),
     links: [
       {
@@ -110,9 +103,9 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
         isPinned: false,
       },
       {
-        to: "/panel/finance",
-        icon: Banknote,
-        labelKey: t("dashboard.layout.links.finance"),
+        to: "/panel/locations",
+        icon: MapPin,
+        labelKey: t("dashboard.layout.links.locations"),
         isPinned: false,
       },
       {
@@ -140,8 +133,19 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
       },
       {
         to: "/panel/resources",
-        icon: BookMarked,
+        icon: IdCard,
         labelKey: t("dashboard.layout.links.resources"),
+        isPinned: false,
+      },
+    ],
+  },
+  {
+    labelKey: WORKSPACES_GROUP_KEY,
+    links: [
+      {
+        to: "/panel/finance",
+        icon: Banknote,
+        labelKey: t("dashboard.layout.links.finance"),
         isPinned: false,
       },
     ],
@@ -158,17 +162,17 @@ export const ARTIST_NAV_GROUPS: readonly NavGroup[] = [
         labelKey: t("dashboard.layout.links.artist_dashboard"),
         isPinned: true,
       },
-    ],
-  },
-  {
-    labelKey: t("dashboard.layout.groups.my_zone"),
-    links: [
       {
         to: "/panel/messages",
         icon: MessageCircle,
         labelKey: t("dashboard.layout.links.messages"),
         isPinned: true,
       },
+    ],
+  },
+  {
+    labelKey: t("dashboard.layout.groups.my_zone"),
+    links: [
       {
         to: "/panel/schedule",
         icon: Calendar,
@@ -183,7 +187,7 @@ export const ARTIST_NAV_GROUPS: readonly NavGroup[] = [
       },
       {
         to: "/panel/resources",
-        icon: BookMarked,
+        icon: IdCard,
         labelKey: t("dashboard.layout.links.resources"),
         isPinned: true,
       },
@@ -191,22 +195,26 @@ export const ARTIST_NAV_GROUPS: readonly NavGroup[] = [
   },
 ] as const;
 
+const COPY_DESK_LINK: NavLinkItem = {
+  to: "/panel/redakcja",
+  icon: PenLine,
+  labelKey: t("dashboard.layout.links.copy_desk"),
+  isPinned: false,
+};
+
 /**
  * The copy desk, last in the list for any account that may edit the site's
- * copy. It is a capability, not a role (`canEditSiteCopy`), so it is appended
- * to either role's groups rather than written into them. Like Finanse, it
- * opens a workspace that takes the shell over.
+ * copy. It is a capability, not a role (`canEditSiteCopy`), so it is added to
+ * either role's groups rather than written into them. Like Finanse it opens a
+ * workspace that takes the shell over, so it joins Finanse's group where the
+ * role has one, and stands as its own group last where it does not.
  */
-export const COPY_DESK_NAV_GROUP: NavGroup = {
-  labelKey: t("dashboard.layout.groups.site"),
-  links: [
-    {
-      to: "/panel/redakcja",
-      icon: PenLine,
-      labelKey: t("dashboard.layout.links.copy_desk"),
-      isPinned: false,
-    },
-  ],
+export const withCopyDesk = (groups: readonly NavGroup[]): readonly NavGroup[] => {
+  const last = groups.at(-1);
+  if (last?.labelKey === WORKSPACES_GROUP_KEY) {
+    return [...groups.slice(0, -1), { ...last, links: [...last.links, COPY_DESK_LINK] }];
+  }
+  return [...groups, { labelKey: t("dashboard.layout.groups.site"), links: [COPY_DESK_LINK] }];
 };
 
 // ----------------------------------------------------------------------

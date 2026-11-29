@@ -6,9 +6,10 @@
  * than a subset of it. A count is a measurement, so it is an ink pill, never gold
  * or crimson. Self-gating: renders nothing at zero.
  *
- * `pip` sits on an icon's corner and needs a `relative` slot; its ring is the
- * desk's, so it cuts cleanly out of the glyph under it. `inline` ends a labelled
- * row (the rail from 1280 px).
+ * `pip` sits on an icon's corner and needs a `relative` slot: solid ink, with
+ * the desk's ring, so it cuts cleanly out of the glyph under it. `inline` ends
+ * a labelled row (the rail from 1280 px), where nothing lies under it, so it is
+ * an ink-tinted pill: a solid one would outweigh the current place's slip.
  * @module features/messages/components
  */
 
@@ -34,17 +35,17 @@ export const UnreadMessagesBadge: React.FC<UnreadMessagesBadgeProps> = ({
     <span
       aria-hidden="true"
       className={cn(
-        "flex items-center justify-center rounded-full bg-ethereal-ink text-ethereal-alabaster",
+        "flex items-center justify-center rounded-full",
         placement === "pip"
-          ? "absolute -right-1.5 -top-1.5 h-4 min-w-4 px-1 ring-2 ring-score-desk"
-          : "h-4.5 min-w-5 px-1.5",
+          ? "absolute -right-1.5 -top-1.5 h-4 min-w-4 bg-ethereal-ink px-1 text-ethereal-alabaster ring-2 ring-score-desk"
+          : "h-5 min-w-5.5 bg-ethereal-ink/10 px-1.5 text-ethereal-ink",
         className,
       )}
     >
       <Label
         size={placement === "pip" ? "xs" : "caption"}
         color="inherit"
-        weight="semibold"
+        weight={placement === "pip" ? "semibold" : "medium"}
         className="leading-none tabular-nums"
       >
         {unread > 9 ? "9+" : unread}

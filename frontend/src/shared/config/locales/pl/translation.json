@@ -3253,11 +3253,11 @@
       "groups": {
         "artist_zone": "Strefa artysty",
         "data_admin": "Bazy danych",
-        "logistics": "Logistyka",
         "my_zone": "Moja strefa",
         "overview": "Przegląd",
         "production": "Produkcja",
-        "site": "Serwis"
+        "site": "Serwis",
+        "workspaces": "Przestrzenie robocze"
       },
       "links": {
         "admin_dashboard": "Pulpit",

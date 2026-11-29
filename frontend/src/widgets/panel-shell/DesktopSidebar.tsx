@@ -10,11 +10,14 @@
  * focus. Nothing expands over the page and nothing is pinned: a label behind a
  * hover hides the place from anyone who has not learned its icon yet.
  *
- * Top to bottom: the ensemble's signature, the search (the command palette), the
- * places in groups parted by space, then the foot: the person (a menu holding
- * settings and log-out), the bell, the notes and the feedback button. When the
- * window is too short for every place, the list scrolls and each edge that hides
- * a place fades and carries a chevron, as `SectionIndex` does sideways.
+ * Top to bottom: the ensemble's signature, the search (the command palette, a
+ * row like the places, so it never reads as a second field beside the page's
+ * own search), the places in groups parted by space, then the foot: the bell,
+ * the notes and the feedback button, and last the person (a menu holding
+ * settings and log-out). Every glyph stands on one axis and every label on one
+ * column. When the window is too short for every place, the list scrolls and
+ * each edge that hides a place fades and carries a chevron, as `SectionIndex`
+ * does sideways.
  * @module widgets/panel-shell/DesktopSidebar
  */
 
@@ -142,6 +145,17 @@ const EdgeChevron = ({
   </button>
 );
 
+/**
+ * One row of the rail, a place or the search above them: the glyph on the
+ * icon axis (37 px from the window's edge with labels, the 92 px column's
+ * centre without) and the label on the label column, 58 px in.
+ */
+const ROW_CLASS =
+  "relative flex h-8.5 w-full items-center gap-3 pl-9.25 text-left text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring-inset xl:pl-7";
+
+/** Group gap: wide enough with labels to read as a break, not as uneven spacing. */
+const GROUP_GAP_CLASS = "mt-3 xl:mt-5";
+
 interface RailLinkProps extends Omit<NavLinkProps, "className"> {
   /** What a wrapping trigger (the tooltip's `Slot`) adds, as a plain string. */
   readonly className?: string;
@@ -161,8 +175,8 @@ const RailLink = forwardRef<HTMLAnchorElement, RailLinkProps>(
       {...props}
       className={({ isActive }) =>
         cn(
-          "relative flex h-8.5 items-center gap-3 pl-9.25 text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring-inset xl:pl-7",
-          isActive && "mr-4.5 bg-ethereal-alabaster text-ethereal-ink shadow-folio",
+          ROW_CLASS,
+          isActive && "w-auto mr-4.5 bg-ethereal-alabaster text-ethereal-ink shadow-folio",
           className,
         )
       }
@@ -171,9 +185,16 @@ const RailLink = forwardRef<HTMLAnchorElement, RailLinkProps>(
 );
 RailLink.displayName = "RailLink";
 
-/** The foot's square tools: 40 px, a glyph in graphite, ink under the pointer. */
-const TOOL_CLASS =
-  "relative flex size-10 shrink-0 items-center justify-center rounded-control text-ethereal-graphite outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-ring";
+/**
+ * The foot's tools: a glyph in graphite, ink under the pointer. 40 px squares
+ * in a row with labels; in the icon column they keep the places' 34 px pitch,
+ * so the foot does not push the last places under the list's edge.
+ */
+const TOOL_SLOT_CLASS = "h-8.5 w-10 shrink-0 xl:h-10";
+const TOOL_CLASS = cn(
+  TOOL_SLOT_CLASS,
+  "relative flex items-center justify-center rounded-control text-ethereal-graphite outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-ring",
+);
 
 export const DesktopSidebar = ({
   user,
@@ -232,18 +253,23 @@ export const DesktopSidebar = ({
             onClick={openCommandPalette}
             aria-label={searchLabel}
             aria-keyshortcuts="Control+K Meta+K"
-            className="mx-5.75 mt-5 mb-3 flex h-9.5 shrink-0 items-center justify-center gap-2.5 rounded-control bg-ethereal-marble/55 text-ethereal-graphite ring-1 ring-inset ring-hairline-strong outline-none transition-colors hover:text-ethereal-ink focus-ring xl:mx-4.5 xl:justify-start xl:px-2.5"
+            className={cn(ROW_CLASS, "mt-5 shrink-0")}
           >
-            <Search size={18} strokeWidth={1.6} aria-hidden="true" />
-            <Label size="base" color="inherit" className="hidden xl:inline">
+            <Search size={18} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
+            <Label
+              size="base"
+              weight="normal"
+              color="inherit"
+              className="sr-only text-[14.5px] xl:not-sr-only"
+            >
               {searchLabel}
             </Label>
             <Label
               as="kbd"
               size="caption"
-              weight="medium"
-              color="inherit"
-              className="ml-auto hidden font-sans xl:inline"
+              weight="normal"
+              color="muted"
+              className="ml-auto mr-7 hidden font-sans xl:inline"
             >
               {SHORTCUT_LABEL}
             </Label>
@@ -252,7 +278,7 @@ export const DesktopSidebar = ({
 
         <nav
           aria-label={t("dashboard.layout.nav.main_menu")}
-          className="relative min-h-0 flex-1"
+          className={cn("relative min-h-0 flex-1", GROUP_GAP_CLASS)}
         >
           {hidden.start && <EdgeChevron side="start" onPress={() => scrollPage(-1)} />}
           {hidden.end && <EdgeChevron side="end" onPress={() => scrollPage(1)} />}
@@ -273,7 +299,7 @@ export const DesktopSidebar = ({
                   <li
                     key={link.to}
                     // Groups are parted by space alone, with no labels.
-                    className={groupIndex > 0 && linkIndex === 0 ? "mt-3" : undefined}
+                    className={groupIndex > 0 && linkIndex === 0 ? GROUP_GAP_CLASS : undefined}
                   >
                     <Tooltip content={label} disabled={showsLabels}>
                       <RailLink to={link.to} end={link.to === "/panel"}>
@@ -294,7 +320,9 @@ export const DesktopSidebar = ({
                             {isMessages && (
                               <UnreadMessagesBadge
                                 placement="inline"
-                                className="ml-auto mr-5.5 hidden xl:flex"
+                                // 192 px from the window's edge on every row: the
+                                // current row's slip already stops 18 px short.
+                                className={cn("ml-auto hidden xl:flex", isActive ? "mr-2.5" : "mr-7")}
                               />
                             )}
                           </>
@@ -308,46 +336,11 @@ export const DesktopSidebar = ({
           </ul>
         </nav>
 
-        <div className="flex shrink-0 flex-col items-center gap-2 pt-2 xl:items-stretch xl:px-4.5">
-          <DropdownMenu>
-            <Tooltip content={userFullName} disabled={showsLabels}>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={t("dashboard.layout.actions.account", {
-                    name: userFullName,
-                    defaultValue: "Konto: {{name}}",
-                  })}
-                  className="flex min-w-0 items-center gap-2.5 rounded-control p-1 text-left outline-none transition-colors hover:bg-ethereal-ink/5 focus-ring"
-                >
-                  <Avatar size="sm" src={avatarUrl} name={userFullName} />
-                  <span className="hidden min-w-0 flex-col xl:flex">
-                    <Label size="base" weight="medium" className="truncate text-ethereal-ink">
-                      {userFullName}
-                    </Label>
-                    <Label size="sm" color="muted" className="truncate">
-                      {roleLabel}
-                    </Label>
-                  </span>
-                </button>
-              </DropdownMenuTrigger>
-            </Tooltip>
-            <DropdownMenuContent side="top" align="start">
-              <DropdownMenuItem
-                icon={<Settings size={16} strokeWidth={1.75} />}
-                onSelect={() => navigate("/panel/settings")}
-              >
-                {t("dashboard.layout.actions.settings")}
-              </DropdownMenuItem>
-              <DropdownMenuItem icon={<LogOut size={16} strokeWidth={1.75} />} onSelect={logout}>
-                {t("dashboard.layout.actions.logout")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <div className="flex flex-col items-center gap-1 xl:flex-row">
+        <div className="flex shrink-0 flex-col items-center pt-2 xl:items-stretch">
+          {/* The first tool's glyph on the icon axis: 17 px in, plus half of 40. */}
+          <div className="flex flex-col items-center xl:flex-row xl:gap-1 xl:pl-4.25">
             <Tooltip content={t("notifications.title")}>
-              <div className="size-10">
+              <div className={TOOL_SLOT_CLASS}>
                 <NotificationCenter />
               </div>
             </Tooltip>
@@ -381,6 +374,49 @@ export const DesktopSidebar = ({
               </button>
             </Tooltip>
           </div>
+
+          {/* The person, last. With labels the avatar's centre is on the icon
+              axis (12 + 11 + 14 = 37) and the name on the label column
+              (51 + 7 = 58); the menu's hover tone ends where the slip does. */}
+          <DropdownMenu>
+            <Tooltip content={userFullName} disabled={showsLabels}>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={t("dashboard.layout.actions.account", {
+                    name: userFullName,
+                    defaultValue: "Konto: {{name}}",
+                  })}
+                  className="mt-2 flex min-w-0 items-center gap-1.75 rounded-control p-1 text-left outline-none transition-colors hover:bg-ethereal-ink/5 focus-ring xl:ml-3 xl:mr-4.5 xl:py-1.5 xl:pl-2.75"
+                >
+                  <Avatar size="xs" src={avatarUrl} name={userFullName} />
+                  <span className="hidden min-w-0 flex-col xl:flex">
+                    <Label
+                      size="base"
+                      weight="medium"
+                      className="truncate text-[14.5px] text-ethereal-ink"
+                    >
+                      {userFullName}
+                    </Label>
+                    <Label size="sm" color="muted" className="truncate">
+                      {roleLabel}
+                    </Label>
+                  </span>
+                </button>
+              </DropdownMenuTrigger>
+            </Tooltip>
+            <DropdownMenuContent side="top" align="start">
+              <DropdownMenuItem
+                icon={<Settings size={16} strokeWidth={1.75} />}
+                onSelect={() => navigate("/panel/settings")}
+              >
+                {t("dashboard.layout.actions.settings")}
+              </DropdownMenuItem>
+              <DropdownMenuItem icon={<LogOut size={16} strokeWidth={1.75} />} onSelect={logout}>
+                {t("dashboard.layout.actions.logout")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </aside>
     </TooltipProvider>

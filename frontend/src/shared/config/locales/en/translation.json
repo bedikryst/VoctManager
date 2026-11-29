@@ -3192,11 +3192,11 @@
       "groups": {
         "artist_zone": "Artist zone",
         "data_admin": "Databases",
-        "logistics": "Logistics",
         "my_zone": "My zone",
         "overview": "Overview",
         "production": "Production",
-        "site": "Website"
+        "site": "Website",
+        "workspaces": "Workspaces"
       },
       "links": {
         "admin_dashboard": "Dashboard",

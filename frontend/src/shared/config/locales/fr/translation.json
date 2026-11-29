@@ -3205,11 +3205,11 @@
       "groups": {
         "artist_zone": "Zone artiste",
         "data_admin": "Bases de données",
-        "logistics": "Logistique",
         "my_zone": "Ma zone",
         "overview": "Aperçu",
         "production": "Production",
-        "site": "Site"
+        "site": "Site",
+        "workspaces": "Espaces de travail"
       },
       "links": {
         "admin_dashboard": "Tableau de bord",
