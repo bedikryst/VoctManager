@@ -1,180 +1,217 @@
 /**
  * @file ProjectDashboard.tsx
- * @description Master controller for the Project operations list.
- * Renders projects as a dense, scannable row list (archive PieceRow model);
- * each row inline-edits its title and navigates to the project hub
- * (`/panel/projects/:id`) for all deep editing. No slide-over panel.
+ * @description The project list, a list page on the desk (`ListPage`): the
+ * title "Projekty" with "Nowy projekt" as its one primary action, then the
+ * sheet headed by two tabs that partition every project, "W przygotowaniu"
+ * and "Archiwum", each with its size.
+ *
+ * The toolbar searches the shelf by title, venue and conductor. Its census line
+ * holds the shelf's exceptions as quick filters ("2 szkice", "2 po terminie")
+ * and, only while something narrows the shelf, "2 z 5": at rest the tab
+ * already states the size. Each project is a `ProjectRow` opening its hub;
+ * finishing and deleting live in the row's menu. The address carries the
+ * shelf, the search and the chip (`projectListScope`), so the hub's way back
+ * returns to the list the manager left.
  * @module features/projects/ProjectDashboard
  */
 
-import React, { memo, useDeferredValue, Suspense, useCallback } from "react";
-import { motion } from "framer-motion";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Layers, Plus } from "lucide-react";
+import { Layers, Plus, Search } from "lucide-react";
 
-import { useProjectDashboard } from "./hooks/useProjectDashboard";
-import { ProjectRow } from "./components/ProjectRow";
-import { DashboardFilterMenu } from "./components/DashboardFilterMenu";
-import { PROJECT_FILTER, type ProjectFilterId } from "./constants/projectDomain";
-
-import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
-import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
-import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { Eyebrow } from "@/shared/ui/primitives/typography/Eyebrow";
-import { Text } from "@/shared/ui/primitives/typography/Text";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
-import { Button } from "@/shared/ui/primitives/Button";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
-import type { Project } from "@/shared/types";
+import { FilterToggle, FilterTokens, type FilterToken } from "@/shared/ui/composites/FilterTokens";
+import { ListPage } from "@/shared/ui/composites/ListPage";
+import { ListCensus, ListToolbar, ToolbarButton } from "@/shared/ui/composites/ListToolbar";
+import { PageHeader } from "@/shared/ui/composites/PageHeader";
+import { RecordList } from "@/shared/ui/composites/RecordList";
+import { RouteTabs, type RouteTabItem } from "@/shared/ui/composites/RouteTabs";
+import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
+import { Input } from "@/shared/ui/primitives/Input";
 
-const MemoizedProjectRow = memo(ProjectRow);
-
-const DashboardList = ({
-  filteredProjects,
-  onNewProject,
-  onDelete,
-}: {
-  filteredProjects: Project[];
-  onNewProject: () => void;
-  onDelete: (id: string) => void;
-}) => {
-  const { t } = useTranslation();
-  const deferredProjects = useDeferredValue(filteredProjects);
-
-  if (deferredProjects.length === 0) {
-    return (
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <GlassCard
-          variant="light"
-          padding="lg"
-          isHoverable={false}
-          contentClassName="items-center gap-4 text-center"
-        >
-          <div
-            className="rounded-full border border-ethereal-incense/15 bg-ethereal-alabaster/70 p-4 text-ethereal-graphite/55"
-            aria-hidden="true"
-          >
-            <Layers size={32} />
-          </div>
-          <div className="space-y-2">
-            <Eyebrow color="muted">
-              {t(
-                "projects.dashboard.empty_title",
-                "Brak projektów w tym widoku",
-              )}
-            </Eyebrow>
-            <Text className="mx-auto max-w-md" color="graphite">
-              {t(
-                "projects.dashboard.empty_desc",
-                "Rozpocznij planowanie nowego wydarzenia, korzystając z akcji tworzenia projektu.",
-              )}
-            </Text>
-          </div>
-          <Button
-            variant="secondary"
-            onClick={onNewProject}
-            leftIcon={<Plus size={16} aria-hidden="true" />}
-          >
-            {t("projects.dashboard.btn_new_project", "Nowy Projekt")}
-          </Button>
-        </GlassCard>
-      </motion.div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      {deferredProjects.map((project) => (
-        <MemoizedProjectRow
-          key={project.id}
-          project={project}
-          onDelete={onDelete}
-        />
-      ))}
-    </div>
-  );
-};
+import { PROJECT_COLUMNS, ProjectRow } from "./components/ProjectRow";
+import { useProjectDashboard } from "./hooks/useProjectDashboard";
+import { PROJECT_QUICK_FILTERS, PROJECTS_PATH, type ProjectQuickFilter } from "./lib/projectListScope";
 
 export const ProjectDashboard = (): React.JSX.Element => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
-    filteredProjects,
-    projectStats,
-    listFilter,
-    setListFilter,
+    shelf,
+    shelfHref,
+    shelfCounts,
+    searchTerm,
+    setSearchTerm,
+    quickFilter,
+    toggleQuickFilter,
+    quickFilterCounts,
+    resetFilters,
+    isNarrowed,
+    displayProjects,
+    todayStart,
+    changeStatus,
     projectToDelete,
-    setProjectToDelete,
+    requestDelete,
+    cancelDelete,
     isDeleting,
     executeDelete,
   } = useProjectDashboard();
 
-  const goToNewProject = useCallback(
-    () => navigate("/panel/projects/new"),
-    [navigate],
-  );
-  const filterCounts: Record<ProjectFilterId, number> = {
-    [PROJECT_FILTER.ACTIVE]: projectStats.activeCount,
-    [PROJECT_FILTER.DRAFT]: projectStats.draftCount,
-    [PROJECT_FILTER.DONE]: projectStats.archivedCount,
-    [PROJECT_FILTER.ALL]: projectStats.totalCount,
+  const tabs: readonly RouteTabItem[] = [
+    {
+      to: shelfHref("open"),
+      label: t("projects.dashboard.tab_open", "W przygotowaniu"),
+      count: shelfCounts.open,
+      active: shelf === "open",
+    },
+    {
+      to: shelfHref("archive"),
+      label: t("projects.dashboard.tab_archive", "Archiwum"),
+      count: shelfCounts.archive,
+      active: shelf === "archive",
+    },
+  ];
+
+  const quickFilterLabels: Readonly<Record<ProjectQuickFilter, string>> = {
+    draft: t("projects.dashboard.quick_draft", "{{count}} szkiców", {
+      count: quickFilterCounts.draft,
+    }),
+    overdue: t("projects.dashboard.quick_overdue", "{{count}} po terminie", {
+      count: quickFilterCounts.overdue,
+    }),
   };
 
+  const term = searchTerm.trim();
+  const tokens: FilterToken[] = term
+    ? [
+        {
+          id: "search",
+          label: t("projects.dashboard.search_token", 'Fraza: "{{term}}"', { term }),
+          clear: () => setSearchTerm(""),
+        },
+      ]
+    : [];
+
+  const shelfTotal = shelfCounts[shelf];
+  const census = (
+    <>
+      {isNarrowed && (
+        <ListCensus
+          narrowed={t("projects.dashboard.census_narrowed", "{{visible}} z {{total}}", {
+            visible: displayProjects.length,
+            total: shelfTotal,
+          })}
+        />
+      )}
+      {PROJECT_QUICK_FILTERS.filter((id) => quickFilterCounts[id] > 0).map((id) => (
+        <FilterToggle
+          key={id}
+          label={quickFilterLabels[id]}
+          pressed={quickFilter === id}
+          onToggle={() => toggleQuickFilter(id)}
+        />
+      ))}
+      <FilterTokens tokens={tokens} onClearAll={resetFilters} className="contents" />
+    </>
+  );
+  const hasCensus =
+    isNarrowed || PROJECT_QUICK_FILTERS.some((id) => quickFilterCounts[id] > 0);
+
+  const empty = isNarrowed
+    ? {
+        title: t("projects.dashboard.empty_filtered_title", "Żaden projekt nie pasuje"),
+        description: t(
+          "projects.dashboard.empty_filtered_desc",
+          "Zmień wyszukiwanie albo wyłącz filtr.",
+        ),
+      }
+    : shelf === "archive"
+      ? {
+          title: t("projects.dashboard.empty_archive_title", "Archiwum jest puste"),
+          description: t(
+            "projects.dashboard.empty_archive_desc",
+            "Trafiają tu projekty zakończone i odwołane.",
+          ),
+        }
+      : {
+          title: t("projects.dashboard.empty_open_title", "Nic w przygotowaniu"),
+          description: t(
+            "projects.dashboard.empty_open_desc",
+            "Nowy koncert zaczyna się od przycisku „Nowy projekt”.",
+          ),
+        };
+
   return (
-    <PageTransition>
-      <div className="relative mx-auto flex max-w-6xl flex-col gap-5 pb-24 pt-6">
-        <PageHeader
-          size="standard"
-          roleText={t("projects.dashboard.header_badge", "Centrum Dowodzenia")}
-          title={t("projects.dashboard.header_title_1", "Wydarzenia i")}
-          titleHighlight={t("projects.dashboard.header_title_2", "Produkcja")}
-          rightContent={
-            <Button
-              variant="primary"
-              onClick={goToNewProject}
-              leftIcon={<Plus size={16} aria-hidden="true" />}
-            >
-              {t("projects.dashboard.btn_new_project", "Nowy Projekt")}
-            </Button>
+    <PageTransition className="flex flex-col">
+      <ListPage
+        header={
+          <PageHeader
+            size="compact"
+            title={t("projects.dashboard.title", "Projekty")}
+            rightContent={
+              <ToolbarButton
+                variant="primary"
+                icon={<Plus size={16} aria-hidden="true" />}
+                label={t("projects.dashboard.new_project", "Nowy projekt")}
+                onClick={() => navigate(`${PROJECTS_PATH}/new`)}
+              />
+            }
+          />
+        }
+      >
+        <RouteTabs
+          variant="underline"
+          items={tabs}
+          ariaLabel={t("projects.dashboard.tabs_aria", "Projekty według stanu")}
+        />
+
+        <ListToolbar
+          search={
+            <Input
+              leftIcon={<Search size={16} aria-hidden="true" />}
+              type="search"
+              aria-label={t("projects.dashboard.search_placeholder", "Szukaj projektu…")}
+              placeholder={t("projects.dashboard.search_placeholder", "Szukaj projektu…")}
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+            />
           }
+          census={hasCensus ? census : undefined}
         />
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <DashboardFilterMenu
-            currentFilter={listFilter}
-            counts={filterCounts}
-            onFilterChange={setListFilter}
-          />
-          <Text size="sm" color="graphite" className="tabular-nums">
-            <Text as="span" size="sm" weight="semibold">
-              {projectStats.visibleCount}
-            </Text>{" "}
-            {t("projects.dashboard.visible_count", "widocznych")} /{" "}
-            {projectStats.totalCount}
-          </Text>
-        </div>
+        <RecordList
+          label={
+            shelf === "archive"
+              ? t("projects.dashboard.tab_archive", "Archiwum")
+              : t("projects.dashboard.tab_open", "W przygotowaniu")
+          }
+          columns={PROJECT_COLUMNS}
+          empty={{ icon: <Layers size={32} aria-hidden="true" />, ...empty }}
+        >
+          {displayProjects.map((project) => (
+            <ProjectRow
+              key={project.id}
+              project={project}
+              todayStart={todayStart}
+              onChangeStatus={changeStatus}
+              onDelete={requestDelete}
+            />
+          ))}
+        </RecordList>
+      </ListPage>
 
-        <Suspense fallback={<EtherealLoader className="h-64" />}>
-          <DashboardList
-            filteredProjects={filteredProjects}
-            onNewProject={goToNewProject}
-            onDelete={setProjectToDelete}
-          />
-        </Suspense>
-
-        <ConfirmModal
-          isOpen={projectToDelete !== null}
-          title={t("projects.dashboard.delete_modal_title", "Usunąć projekt?")}
-          description={t(
-            "projects.dashboard.delete_modal_desc",
-            "Ta akcja jest nieodwracalna i usunie również powiązane próby, obsadę oraz przypisania ekipy.",
-          )}
-          onConfirm={executeDelete}
-          onCancel={() => setProjectToDelete(null)}
-          isLoading={isDeleting}
-        />
-      </div>
+      <ConfirmModal
+        isOpen={projectToDelete !== null}
+        title={t("projects.dashboard.delete_modal_title", "Usunąć projekt?")}
+        description={t(
+          "projects.dashboard.delete_modal_desc",
+          "Ta akcja jest nieodwracalna i usunie również powiązane próby, obsadę oraz przypisania ekipy.",
+        )}
+        onConfirm={executeDelete}
+        onCancel={cancelDelete}
+        isLoading={isDeleting}
+      />
     </PageTransition>
   );
 };

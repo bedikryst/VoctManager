@@ -60,18 +60,6 @@ export const isLiturgicalEventKind = (
   eventKind === PROJECT_EVENT_KIND.MASS ||
   eventKind === PROJECT_EVENT_KIND.WEDDING;
 
-export const PROJECT_FILTER = {
-  ACTIVE: "ACTIVE",
-  // Unpublished projects. They also remain under ACTIVE — a draft is genuinely
-  // in preparation — so this is a lens on the same list, not a separate bucket.
-  DRAFT: "DRAFT",
-  DONE: "DONE",
-  ALL: "ALL",
-} as const;
-
-export type ProjectFilterId =
-  (typeof PROJECT_FILTER)[keyof typeof PROJECT_FILTER];
-
 // Two documents with irreconcilable readers: the day card is executed minutes
 // before the downbeat, the report is inspected at a desk weeks out. The backend
 // keys them by `DocumentKind`; the URLs kept their historic names.

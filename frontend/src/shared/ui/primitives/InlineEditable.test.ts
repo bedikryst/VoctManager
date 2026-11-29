@@ -118,8 +118,8 @@ describe("display mode and edit mode agree", () => {
 
 describe("callers can still raise the step", () => {
   it("lets a caller's explicit size beat the variant's own", () => {
-    // What `ProjectRow` does: two pixels over the shared size, because the next
-    // token up (30px) puts a row title level with the page's own heading.
+    // A size between two tokens, set in pixels: the caller's value has to beat
+    // the variant's token, or the step it asked for silently disappears.
     const button = classSet(cn("text-2xl tracking-tight", "text-[26px] leading-tight"));
     expect(button).toContain("text-[26px]");
     expect(button).not.toContain("text-2xl");

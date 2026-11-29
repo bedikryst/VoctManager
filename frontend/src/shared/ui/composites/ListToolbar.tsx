@@ -79,14 +79,25 @@ export const ListToolbar = ({
   </div>
 );
 
-interface ListCensusProps {
-  /** Records in the whole list. */
-  readonly total: number;
-  /** The plural noun for `total` ("utworów"). */
-  readonly noun: string;
-  /** "3 z 16", given while a search or a filter narrows the list. */
-  readonly narrowed?: string | null;
-}
+type ListCensusProps =
+  | {
+      /** Records in the whole list. */
+      readonly total: number;
+      /** The plural noun for `total` ("utworów"). */
+      readonly noun: string;
+      /** "3 z 16", given while a search or a filter narrows the list. */
+      readonly narrowed?: string | null;
+    }
+  | {
+      /**
+       * "2 z 5" alone, for a list whose tabs already state each partition's
+       * size: at rest such a census would only repeat the current tab, so the
+       * caller renders it only while something narrows the tab.
+       */
+      readonly narrowed: string;
+      readonly total?: never;
+      readonly noun?: never;
+    };
 
 /**
  * The list's size. A whole-list figure over a narrowed list reads as the count

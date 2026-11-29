@@ -85,6 +85,7 @@ import {
   getProjectStatusPresentation,
   isProjectDraft,
 } from "./lib/projectPresentation";
+import { projectListPath } from "./lib/projectListScope";
 import { ProjectTabs } from "./components/ProjectTabs";
 import { PublishProjectModal } from "./components/PublishProjectModal";
 import { AnnouncementReviewSheet } from "./components/AnnouncementReviewSheet";
@@ -311,7 +312,7 @@ export default function ProjectHubLayout(): React.JSX.Element {
         t("projects.toast.delete_success", "Projekt usunięty pomyślnie"),
         { id: toastId },
       );
-      navigate("/panel/projects");
+      navigate(projectListPath());
     } catch (error) {
       toastApiError(error, t, {
         id: toastId,
@@ -326,7 +327,7 @@ export default function ProjectHubLayout(): React.JSX.Element {
   }, [deleteProject, id, navigate, t]);
 
   if (!project) {
-    return <Navigate to="/panel/projects" replace />;
+    return <Navigate to={projectListPath()} replace />;
   }
 
   const isDone = project.status === PROJECT_STATUS.DONE;
@@ -362,12 +363,12 @@ export default function ProjectHubLayout(): React.JSX.Element {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => navigate("/panel/projects")}
+              onClick={() => navigate(projectListPath())}
               leftIcon={<ArrowLeft size={14} aria-hidden="true" />}
-              aria-label={t("projects.hub.back", "Wydarzenia")}
+              aria-label={t("projects.hub.back", "Projekty")}
             >
               <span className="hidden sm:inline">
-                {t("projects.hub.back", "Wydarzenia")}
+                {t("projects.hub.back", "Projekty")}
               </span>
             </Button>
 

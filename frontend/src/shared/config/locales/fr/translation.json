@@ -4717,7 +4717,6 @@
       "expand": "Développer",
       "generating_doc": "Génération du document...",
       "logistics_dashboard": "Logistique & Production",
-      "open": "Ouvrir le projet {{title}}",
       "score_pdf_download_aria": "Télécharger le PDF de la partition",
       "score_pdf_downloaded": "Partition téléchargée",
       "score_pdf_downloading": "Téléchargement de la partition...",
@@ -4776,7 +4775,6 @@
         "available": "Base artistes"
       },
       "title": "Distribution vocale",
-      "title_short": "artistes",
       "voice_unknown": "Sans voix",
       "empty_assigned_desc": "Ajoutez des chanteurs depuis la base pour constituer la distribution.",
       "empty_no_matches": "Aucun résultat",
@@ -4805,7 +4803,6 @@
       "aria_label": "Gérer l'équipe technique",
       "empty": "Aucune équipe technique assignée.",
       "title": "Équipe technique",
-      "title_short": "tech",
       "sections": {
         "assigned": "Équipe technique",
         "available": "Base de collaborateurs"
@@ -4840,15 +4837,28 @@
       }
     },
     "dashboard": {
-      "btn_new_project": "Nouveau projet",
       "delete_modal_desc": "Cette action est irréversible. Elle supprimera toutes les répétitions, affectations d'équipe et distributions associées à ce projet.",
       "delete_modal_title": "Supprimer le projet ?",
-      "empty_desc": "Commencez à planifier un nouvel événement en cliquant sur le bouton « Nouveau projet » ci-dessus.",
-      "empty_title": "Aucun projet dans cette vue",
-      "header_badge": "Centre de commandement",
-      "header_title_1": "Événements &",
-      "header_title_2": "Production",
-      "visible_count": "visibles"
+      "title": "Projets",
+      "new_project": "Nouveau projet",
+      "tabs_aria": "Projets par état",
+      "tab_open": "En préparation",
+      "tab_archive": "Archives",
+      "search_placeholder": "Rechercher un projet…",
+      "search_token": "Expression : « {{term}} »",
+      "census_narrowed": "{{visible}} sur {{total}}",
+      "quick_draft_one": "{{count}} brouillon",
+      "quick_draft_many": "{{count}} brouillons",
+      "quick_draft_other": "{{count}} brouillons",
+      "quick_overdue_one": "{{count}} date passée",
+      "quick_overdue_many": "{{count}} dates passées",
+      "quick_overdue_other": "{{count}} dates passées",
+      "empty_open_title": "Rien en préparation",
+      "empty_open_desc": "Un nouveau concert commence par « Nouveau projet ».",
+      "empty_archive_title": "Les archives sont vides",
+      "empty_archive_desc": "Les projets terminés et annulés arrivent ici.",
+      "empty_filtered_title": "Aucun projet ne correspond",
+      "empty_filtered_desc": "Modifiez la recherche ou désactivez le filtre."
     },
     "details": {
       "date_title": "Date",
@@ -4988,7 +4998,6 @@
       "day_card": "Feuille de jour",
       "dtp": "Note pour la PAO",
       "menu": "Documents",
-      "open_score_pdf": "Ouvrir la partition (PDF)",
       "score_pdf": "Partition (PDF)",
       "zaiks": "ZAiKS (CSV)",
       "day_card_desc": "Le déroulé du jour pour l'équipe — sur place, au plateau.",
@@ -5001,15 +5010,8 @@
       "conductor_sheet": "Feuille du chef",
       "conductor_sheet_desc": "Votre exemplaire depuis le pupitre : programme, distribution, qui donne le ton."
     },
-    "filters": {
-      "active": "En préparation",
-      "all": "Tous",
-      "aria_label": "Filtres de statut des projets",
-      "done": "Archive",
-      "draft": "Brouillons"
-    },
     "hub": {
-      "back": "Événements",
+      "back": "Projets",
       "more_actions": "Plus d'actions",
       "no_date": "Date non définie",
       "tabs": {
@@ -5419,7 +5421,6 @@
         "sectional_count": "Pupitres choisis — {{count}} pour l’instant",
         "sectional_empty": "Choisissez les pupitres — qui les rejoint plus tard sera convoqué aussi"
       },
-      "title_short": "répét.",
       "toast": {
         "remove_error_desc": "Impossible de supprimer la répétition. Le serveur a rejeté la requête.",
         "remove_success": "La répétition a été supprimée",
@@ -5447,10 +5448,21 @@
       "maestro": "Maestro"
     },
     "row": {
-      "delete_aria": "Supprimer le projet {{title}}",
-      "edit_title": "Titre du projet",
-      "title_placeholder": "Titre",
-      "title_required": "Le titre est requis"
+      "flag_overdue": "Date passée",
+      "flag_cancelled": "Annulé",
+      "pieces_one": "{{count}} œuvre",
+      "pieces_many": "{{count}} œuvres",
+      "pieces_other": "{{count}} œuvres",
+      "rehearsals_one": "{{held}} sur {{count}} répétition",
+      "rehearsals_many": "{{held}} sur {{count}} répétitions",
+      "rehearsals_other": "{{held}} sur {{count}} répétitions",
+      "cast": "distribution : {{size}}",
+      "crew": "équipe : {{size}}",
+      "menu_aria": "Plus : {{title}}",
+      "reopen": "Remettre en préparation",
+      "delete": "Supprimer le projet",
+      "finished_toast": "« {{title}} » passe aux archives",
+      "reopened_toast": "« {{title}} » est de nouveau en préparation"
     },
     "day_timeline": {
       "call": "Convocation",

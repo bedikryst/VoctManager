@@ -4704,7 +4704,6 @@
       "expand": "Expand",
       "generating_doc": "Generating document...",
       "logistics_dashboard": "Logistics & Production",
-      "open": "Open project {{title}}",
       "score_pdf_download_aria": "Download score PDF",
       "score_pdf_downloaded": "PDF downloaded",
       "score_pdf_downloading": "Downloading score...",
@@ -4763,7 +4762,6 @@
         "available": "Artist Database"
       },
       "title": "Vocal Cast",
-      "title_short": "artists",
       "voice_unknown": "No voice",
       "empty_assigned_desc": "Add singers from the database to build the project cast.",
       "empty_no_matches": "No results",
@@ -4792,7 +4790,6 @@
       "aria_label": "Manage technical crew",
       "empty": "No technical crew assigned.",
       "title": "Crew",
-      "title_short": "tech",
       "sections": {
         "assigned": "Technical crew",
         "available": "Collaborator database"
@@ -4827,15 +4824,26 @@
       }
     },
     "dashboard": {
-      "btn_new_project": "New Project",
       "delete_modal_desc": "This action is irreversible. It will delete all associated rehearsals, crew assignments, and cast for this project.",
       "delete_modal_title": "Delete project?",
-      "empty_desc": "Start planning a new event by clicking the \"New Project\" button above.",
-      "empty_title": "No projects in this view",
-      "header_badge": "Command Center",
-      "header_title_1": "Events &",
-      "header_title_2": "Production",
-      "visible_count": "visible"
+      "title": "Projects",
+      "new_project": "New project",
+      "tabs_aria": "Projects by state",
+      "tab_open": "In preparation",
+      "tab_archive": "Archive",
+      "search_placeholder": "Search projects…",
+      "search_token": "Phrase: \"{{term}}\"",
+      "census_narrowed": "{{visible}} of {{total}}",
+      "quick_draft_one": "{{count}} draft",
+      "quick_draft_other": "{{count}} drafts",
+      "quick_overdue_one": "{{count}} past its date",
+      "quick_overdue_other": "{{count}} past their date",
+      "empty_open_title": "Nothing in preparation",
+      "empty_open_desc": "A new concert starts with “New project”.",
+      "empty_archive_title": "The archive is empty",
+      "empty_archive_desc": "Finished and cancelled projects land here.",
+      "empty_filtered_title": "No project matches",
+      "empty_filtered_desc": "Change the search or turn the filter off."
     },
     "details": {
       "date_title": "Date",
@@ -4975,7 +4983,6 @@
       "day_card": "Day card",
       "dtp": "DTP note",
       "menu": "Documents",
-      "open_score_pdf": "Open Score (PDF)",
       "score_pdf": "Score (PDF)",
       "zaiks": "ZAiKS (CSV)",
       "day_card_desc": "The run of the day for the crew — on site, at the stage.",
@@ -4988,15 +4995,8 @@
       "conductor_sheet": "Conductor sheet",
       "conductor_sheet_desc": "Your own copy from the podium: programme, casting, who gives the pitch."
     },
-    "filters": {
-      "active": "In preparation",
-      "all": "All",
-      "aria_label": "Project status filters",
-      "done": "Archive",
-      "draft": "Drafts"
-    },
     "hub": {
-      "back": "Events",
+      "back": "Projects",
       "more_actions": "More actions",
       "no_date": "Date not set",
       "tabs": {
@@ -5406,7 +5406,6 @@
         "sectional_count": "Selected sections — {{count}} so far",
         "sectional_empty": "Pick sections — whoever joins them later is called too"
       },
-      "title_short": "rehearsals",
       "toast": {
         "remove_error_desc": "Failed to delete rehearsal. The server rejected the request.",
         "remove_success": "Rehearsal has been deleted",
@@ -5434,10 +5433,19 @@
       "maestro": "Maestro"
     },
     "row": {
-      "delete_aria": "Delete project {{title}}",
-      "edit_title": "Project title",
-      "title_placeholder": "Title",
-      "title_required": "Title is required"
+      "flag_overdue": "Past its date",
+      "flag_cancelled": "Cancelled",
+      "pieces_one": "{{count}} piece",
+      "pieces_other": "{{count}} pieces",
+      "rehearsals_one": "{{held}} of {{count}} rehearsal",
+      "rehearsals_other": "{{held}} of {{count}} rehearsals",
+      "cast": "cast of {{size}}",
+      "crew": "crew of {{size}}",
+      "menu_aria": "More: {{title}}",
+      "reopen": "Back to preparation",
+      "delete": "Delete project",
+      "finished_toast": "“{{title}}” moved to the archive",
+      "reopened_toast": "“{{title}}” is back in preparation"
     },
     "day_timeline": {
       "call": "Call",

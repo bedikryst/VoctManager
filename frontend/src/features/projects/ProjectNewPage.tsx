@@ -18,6 +18,7 @@ import { Heading } from "@/shared/ui/primitives/typography";
 import { useUnsavedChangesWarning } from "@/shared/lib/dom/useUnsavedChangesWarning";
 
 import { DetailsTab } from "./editors/tabs/DetailsTab";
+import { projectListPath } from "./lib/projectListScope";
 
 export default function ProjectNewPage(): React.JSX.Element {
   const { t } = useTranslation();
@@ -46,8 +47,8 @@ export default function ProjectNewPage(): React.JSX.Element {
             size="sm"
             leftIcon={<ArrowLeft size={14} aria-hidden="true" />}
           >
-            <Link to="/panel/projects">
-              {t("projects.hub.back", "Wydarzenia")}
+            <Link to={projectListPath()}>
+              {t("projects.hub.back", "Projekty")}
             </Link>
           </Button>
           <ChevronRight

@@ -4819,7 +4819,6 @@
       "expand": "Rozwiń",
       "generating_doc": "Generowanie dokumentu...",
       "logistics_dashboard": "Logistyka i Produkcja",
-      "open": "Otwórz projekt {{title}}",
       "score_pdf_download_aria": "Pobierz plik PDF partytury",
       "score_pdf_downloaded": "Pobrano plik PDF",
       "score_pdf_downloading": "Pobieranie partytury...",
@@ -4878,7 +4877,6 @@
         "available": "Baza artystów"
       },
       "title": "Obsada wokalna",
-      "title_short": "artystów",
       "voice_unknown": "Bez głosu",
       "empty_assigned_desc": "Dodaj śpiewaków z bazy, aby zbudować obsadę projektu.",
       "empty_no_matches": "Brak wyników",
@@ -4907,7 +4905,6 @@
       "aria_label": "Zarządzaj ekipą techniczną",
       "empty": "Brak przypisanej ekipy technicznej.",
       "title": "Ekipa techniczna",
-      "title_short": "technika",
       "sections": {
         "assigned": "Ekipa techniczna",
         "available": "Baza współpracowników"
@@ -4942,15 +4939,30 @@
       }
     },
     "dashboard": {
-      "btn_new_project": "Nowy Projekt",
       "delete_modal_desc": "Ta akcja jest nieodwracalna. Spowoduje usunięcie wszystkich powiązanych prób, przypisań ekipy i obsady dla tego projektu.",
       "delete_modal_title": "Usunąć projekt?",
-      "empty_desc": "Rozpocznij planowanie nowego wydarzenia, klikając przycisk \"Nowy Projekt\" powyżej.",
-      "empty_title": "Brak projektów w tym widoku",
-      "header_badge": "Centrum Dowodzenia",
-      "header_title_1": "Wydarzenia i",
-      "header_title_2": "Produkcja",
-      "visible_count": "widocznych"
+      "title": "Projekty",
+      "new_project": "Nowy projekt",
+      "tabs_aria": "Projekty według stanu",
+      "tab_open": "W przygotowaniu",
+      "tab_archive": "Archiwum",
+      "search_placeholder": "Szukaj projektu…",
+      "search_token": "Fraza: \"{{term}}\"",
+      "census_narrowed": "{{visible}} z {{total}}",
+      "quick_draft_one": "{{count}} szkic",
+      "quick_draft_few": "{{count}} szkice",
+      "quick_draft_many": "{{count}} szkiców",
+      "quick_draft_other": "{{count}} szkicu",
+      "quick_overdue_one": "{{count}} po terminie",
+      "quick_overdue_few": "{{count}} po terminie",
+      "quick_overdue_many": "{{count}} po terminie",
+      "quick_overdue_other": "{{count}} po terminie",
+      "empty_open_title": "Nic w przygotowaniu",
+      "empty_open_desc": "Nowy koncert zaczyna się od przycisku „Nowy projekt”.",
+      "empty_archive_title": "Archiwum jest puste",
+      "empty_archive_desc": "Trafiają tu projekty zakończone i odwołane.",
+      "empty_filtered_title": "Żaden projekt nie pasuje",
+      "empty_filtered_desc": "Zmień wyszukiwanie albo wyłącz filtr."
     },
     "details": {
       "date_title": "Data",
@@ -5090,7 +5102,6 @@
       "day_card": "Karta dnia",
       "dtp": "Notka do DTP",
       "menu": "Dokumenty",
-      "open_score_pdf": "Otwórz Partyturę (PDF)",
       "score_pdf": "Partytura (PDF)",
       "zaiks": "ZAiKS (CSV)",
       "day_card_desc": "Przebieg dnia dla realizacji — na miejscu, przy scenie.",
@@ -5103,15 +5114,8 @@
       "conductor_sheet": "Karta dyrygenta",
       "conductor_sheet_desc": "Twój egzemplarz z pulpitu: repertuar, obsada, kto daje ton."
     },
-    "filters": {
-      "active": "W przygotowaniu",
-      "all": "Wszystkie",
-      "aria_label": "Filtry statusu projektów",
-      "done": "Archiwum",
-      "draft": "Szkice"
-    },
     "hub": {
-      "back": "Wydarzenia",
+      "back": "Projekty",
       "more_actions": "Więcej akcji",
       "no_date": "Termin nieustalony",
       "tabs": {
@@ -5521,7 +5525,6 @@
         "sectional_count": "Wybrane sekcje — obecnie {{count}} os.",
         "sectional_empty": "Wybierz sekcje — kto dołączy do nich później, też zostanie wezwany"
       },
-      "title_short": "prób",
       "toast": {
         "remove_error_desc": "Nie udało się usunąć próby. Serwer odrzucił żądanie.",
         "remove_success": "Próba została usunięta",
@@ -5549,10 +5552,23 @@
       "maestro": "Maestro"
     },
     "row": {
-      "delete_aria": "Usuń projekt {{title}}",
-      "edit_title": "Tytuł projektu",
-      "title_placeholder": "Tytuł",
-      "title_required": "Tytuł jest wymagany"
+      "flag_overdue": "Po terminie",
+      "flag_cancelled": "Odwołany",
+      "pieces_one": "{{count}} utwór",
+      "pieces_few": "{{count}} utwory",
+      "pieces_many": "{{count}} utworów",
+      "pieces_other": "{{count}} utworu",
+      "rehearsals_one": "{{held}} z {{count}} próby",
+      "rehearsals_few": "{{held}} z {{count}} prób",
+      "rehearsals_many": "{{held}} z {{count}} prób",
+      "rehearsals_other": "{{held}} z {{count}} próby",
+      "cast": "{{size}} w obsadzie",
+      "crew": "{{size}} w ekipie",
+      "menu_aria": "Więcej: {{title}}",
+      "reopen": "Przywróć do przygotowania",
+      "delete": "Usuń projekt",
+      "finished_toast": "„{{title}}” w archiwum",
+      "reopened_toast": "„{{title}}” znów w przygotowaniu"
     },
     "day_timeline": {
       "call": "Zbiórka",
