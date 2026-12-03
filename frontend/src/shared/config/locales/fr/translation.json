@@ -3039,7 +3039,9 @@
       "places": {
         "pieces": "Œuvres",
         "composers": "Compositeurs",
-        "my_schedule": "Mon planning"
+        "my_schedule": "Mon planning",
+        "dates": "Dates",
+        "season_attendance": "Présence"
       },
       "office": {
         "index": "Sommaire du Bureau"
@@ -5863,17 +5865,13 @@
   },
   "schedule": {
     "attendance": {
-      "absent": "Absences",
-      "based_on": "Sur la base de {{count}} répétitions",
-      "based_on_one": "Sur la base de {{count}} répétition",
-      "based_on_few": "Sur la base de {{count}} répétitions",
-      "based_on_many": "Sur la base de {{count}} répétitions",
-      "based_on_other": "Sur la base de {{count}} répétitions",
-      "late": "Retards",
-      "present": "Présences",
-      "streak": "Série",
-      "subtitle": "Présence aux répétitions",
-      "title": "Votre assiduité"
+      "heading": "Votre présence aux répétitions",
+      "facts_one": "sur {{count}} répétition : présences {{present}}, retards {{late}}, absences {{absent}}, excusées {{excused}}",
+      "facts_many": "sur {{count}} répétitions : présences {{present}}, retards {{late}}, absences {{absent}}, excusées {{excused}}",
+      "facts_other": "sur {{count}} répétitions : présences {{present}}, retards {{late}}, absences {{absent}}, excusées {{excused}}",
+      "streak_line_one": "{{count}} répétition d'affilée sans absence",
+      "streak_line_many": "{{count}} répétitions d'affilée sans absence",
+      "streak_line_other": "{{count}} répétitions d'affilée sans absence"
     },
     "calendar": {
       "add": "Ajouter au calendrier",
@@ -6117,6 +6115,112 @@
       "report_absence": "Signaler une absence",
       "change_report": "Modifier mon signalement",
       "plan_link": "Plan de répétition et partitions"
+    },
+    "manager": {
+      "all_projects": "Tous les projets",
+      "new_rehearsal": "Nouvelle répétition",
+      "new_rehearsal_for": "Pour le projet",
+      "draft": "Brouillon",
+      "no_plan": "Sans plan",
+      "attended": "{{attended}} présents sur {{called}}",
+      "empty_title": "Rien à venir",
+      "empty_project": "Ce projet n'a plus de dates prévues.",
+      "empty_all": "Aucun projet en préparation n'a de dates prévues.",
+      "rolls": {
+        "label": "Feuilles de présence à compléter",
+        "summary_one": "{{count}} feuille de présence à compléter",
+        "summary_many": "{{count}} feuilles de présence à compléter",
+        "summary_other": "{{count}} feuilles de présence à compléter",
+        "sectional": "{{project}}, {{sections}}",
+        "none_entered": "{{count}} convoqués, aucune saisie",
+        "entered": "{{entered}} sur {{called}} saisis",
+        "excused_one": "{{count}} excusé",
+        "excused_many": "{{count}} excusés",
+        "excused_other": "{{count}} excusés",
+        "open": "Ouvrir",
+        "filled_one": "{{what}}, {{date}} : {{count}} marqué présent.",
+        "filled_many": "{{what}}, {{date}} : {{count}} marqués présents.",
+        "filled_other": "{{what}}, {{date}} : {{count}} marqués présents."
+      },
+      "menu": {
+        "aria": "Plus : {{title}}",
+        "move": "Déplacer…",
+        "next_week": "Une autre une semaine plus tard",
+        "next_week_after_concert": "Tombe le jour du concert ou après",
+        "next_week_taken": "Le projet a déjà une répétition ce jour-là",
+        "next_week_done": "Répétition ajoutée : {{date}}.",
+        "next_week_error": "Impossible d'ajouter la répétition.",
+        "cancel": "Annuler…",
+        "cancelled": "Répétition annulée."
+      },
+      "move": {
+        "title": "Déplacer la répétition",
+        "submit": "Déplacer",
+        "field": "Nouvelle date"
+      },
+      "cancel": {
+        "title": "Annuler la répétition du {{date}} ?",
+        "body": "La répétition disparaît du calendrier. Si le chœur en avait connaissance, il sera prévenu.",
+        "confirm": "Annuler la répétition"
+      }
+    },
+    "season": {
+      "label": "Saison {{from}}/{{to}}",
+      "order": {
+        "name": "Ordre : nom",
+        "rate": "Ordre : présence"
+      },
+      "loading": "Calcul de la saison...",
+      "empty_title": "La saison n'a pas encore commencé",
+      "empty_body": "Dès la première répétition, sa feuille de présence apparaîtra ici.",
+      "sections": "Pupitres",
+      "sections_size": "présence sur la saison",
+      "no_section": "Hors pupitres",
+      "sentence": {
+        "evenings_one": "{{count}} répétition",
+        "evenings_many": "{{count}} répétitions",
+        "evenings_other": "{{count}} répétitions",
+        "base": "Depuis le {{since}} : {{evenings}}, présence {{rate}} %",
+        "no_entries": "Depuis le {{since}} : {{evenings}}, aucune présence saisie",
+        "low_one": "{{count}} personne est sous {{limit}} %",
+        "low_many": "{{count}} personnes sont sous {{limit}} %",
+        "low_other": "{{count}} personnes sont sous {{limit}} %",
+        "open_one": "{{count}} feuille reste à compléter, le chiffre est donc partiel",
+        "open_many": "{{count}} feuilles restent à compléter, le chiffre est donc partiel",
+        "open_other": "{{count}} feuilles restent à compléter, le chiffre est donc partiel"
+      },
+      "facts": {
+        "people_one": "{{count}} personne",
+        "people_many": "{{count}} personnes",
+        "people_other": "{{count}} personnes",
+        "late": "retards {{n}}",
+        "absent": "absences {{n}}",
+        "excused": "excusées {{n}}",
+        "gaps": "non saisies {{n}}"
+      },
+      "col": {
+        "late": "Retards",
+        "absent": "Absences",
+        "excused": "Excusées",
+        "rate": "Présence"
+      },
+      "mark": {
+        "present": "présence",
+        "late": "retard",
+        "late_minutes": "retard de {{minutes}} min",
+        "excused": "absence excusée",
+        "absent": "absence",
+        "gap": "non saisie",
+        "bulk": "saisie groupée le {{date}}"
+      },
+      "legend": {
+        "present": "présence",
+        "late": "retard",
+        "excused": "excusée",
+        "absent": "absence",
+        "gap": "non saisie",
+        "not_called": "non convoqué"
+      }
     }
   },
   "settings": {

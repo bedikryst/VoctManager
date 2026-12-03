@@ -84,6 +84,7 @@ const LogisticsLocationsPage = lazyWithPreload(
   () => import("@pages/panel/LogisticsLocationsPage"),
 );
 const Schedule = lazyWithPreload(() => import("@features/schedule/Schedule"));
+const SeasonAttendancePage = lazyWithPreload(() => import("@features/schedule/SeasonAttendancePage"));
 // An evening as a page of its project, for a singer and a leader who is not a
 // manager (the songbook's address) — the address the plan's push deep-links
 // to. Preloaded with the member routes: it is opened from Kalendarz, from the
@@ -499,6 +500,9 @@ export const router = createBrowserRouter(
               element={<Navigate to=".." replace relative="path" />}
             />
             <Route path="crew" element={<CrewManagement />} />
+            {/* Kalendarz's second view for a manager; Terminy shares
+                `schedule` with a singer's Kalendarz below. */}
+            <Route path="schedule/attendance" element={<SeasonAttendancePage />} />
           </Route>
           {/* Biuro: one sheet around three places, so moving between them keeps
               the index standing (the shell gives the three one transition key).

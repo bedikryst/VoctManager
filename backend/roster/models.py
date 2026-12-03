@@ -1294,6 +1294,29 @@ class Rehearsal(SoftDeleteModel):
             cast = Participation.objects.filter(id__in=called_ids)
         return cast
 
+    def called_among(
+        self,
+        cast: Iterable["Participation"],
+        invited_ids: Collection[uuid.UUID],
+    ) -> list["Participation"]:
+        """`called_participations` read in memory, for a reader that resolves
+        many evenings from one load: ``cast`` is the project's live seats with
+        `artist` selected, ``invited_ids`` this evening's named seats that are
+        still live. The same three steps: the named seats when there are any,
+        else every seat `calls_voice` reaches. Kept beside the queryset form and
+        held to it by `test_called_among_matches_called_participations`."""
+        seats = list(cast)
+        if invited_ids:
+            return [seat for seat in seats if seat.id in invited_ids]
+        return [
+            seat
+            for seat in seats
+            if self.calls_voice(
+                seat.section_letters,
+                instrumentalist=seat.artist.voice_type == VoiceType.INSTRUMENTALIST,
+            )
+        ]
+
     @staticmethod
     def calling_q(seat_ids: Any, *, instrumentalist: bool, section_letters: str) -> models.Q:
         """The `Rehearsal` rows that call a member holding ``seat_ids``.

@@ -4686,6 +4686,10 @@ msgstr ""
 msgid "Solo duties left in the programme without a singer: %(count)s"
 msgstr ""
 
+#: roster/views.py
+msgid "A season is named by the year it starts in."
+msgstr ""
+
 #~ msgid ""
 #~ "%(artist)s is asking to be excused from a run of rehearsals. The dates are "
 #~ "below — approve or decline them in the panel."

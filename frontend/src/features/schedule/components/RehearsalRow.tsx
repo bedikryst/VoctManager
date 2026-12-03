@@ -9,6 +9,7 @@
  * @module features/schedule/components/RehearsalRow
  */
 import React from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
@@ -27,6 +28,35 @@ export interface RehearsalOrdinal {
   readonly of: number;
 }
 
+/** "18:30–21:00", or the start alone when nobody timed the evening. */
+export const eveningHours = (start: Date, end: Date | null, language: string, timeZone?: string): string => {
+  const timeOf = (value: Date): string =>
+    formatLocalizedDate(value, { hour: "2-digit", minute: "2-digit" }, language, timeZone);
+  return end ? `${timeOf(start)}${RANGE_DASH}${timeOf(end)}` : timeOf(start);
+};
+
+/**
+ * A rehearsal row's head and byline, for both roles: what the evening is (its
+ * topic, else "Próba 3 z 3"), and its project, joined by the ordinal when the
+ * topic took the head.
+ */
+export const rehearsalHeading = (
+  t: TFunction,
+  language: string,
+  focus: string | undefined,
+  projectTitle: string,
+  ordinal: RehearsalOrdinal | null,
+): { readonly title: string; readonly byline: string } => {
+  const ordinalLabel = ordinal
+    ? t("schedule.agenda.rehearsal_of", "Próba {{n}} z {{of}}", { n: ordinal.n, of: ordinal.of })
+    : t("schedule.agenda.rehearsal", "Próba");
+  const topic = focus?.trim();
+  return {
+    title: topic || ordinalLabel,
+    byline: topic && ordinal ? `${projectTitle}, ${ordinalLabel.toLocaleLowerCase(language)}` : projectTitle,
+  };
+};
+
 interface RehearsalRowProps {
   readonly event: TimelineEvent;
   readonly ordinal: RehearsalOrdinal | null;
@@ -39,18 +69,9 @@ export const RehearsalRow = ({ event, ordinal, reader, id }: RehearsalRowProps):
   const { t, i18n } = useTranslation();
   const rehearsal = event.rawObj as Rehearsal;
   const timeZone = rehearsal.timezone ?? undefined;
-  const timeOf = (value: Date): string =>
-    formatLocalizedDate(value, { hour: "2-digit", minute: "2-digit" }, i18n.language, timeZone);
-  const hours = event.ends_at ? `${timeOf(event.date_time)}${RANGE_DASH}${timeOf(event.ends_at)}` : timeOf(event.date_time);
+  const hours = eveningHours(event.date_time, event.ends_at ?? null, i18n.language, timeZone);
   const place = event.location?.name ?? null;
-
-  const ordinalLabel = ordinal
-    ? t("schedule.agenda.rehearsal_of", "Próba {{n}} z {{of}}", { n: ordinal.n, of: ordinal.of })
-    : t("schedule.agenda.rehearsal", "Próba");
-  const topic = event.focus?.trim();
-  const title = topic || ordinalLabel;
-  // The project leads the byline; the ordinal joins it when the topic took the head.
-  const project = topic && ordinal ? `${event.title}, ${ordinalLabel.toLocaleLowerCase(i18n.language)}` : event.title;
+  const { title, byline: project } = rehearsalHeading(t, i18n.language, event.focus ?? undefined, event.title, ordinal);
 
   const reported = event.status === "ABSENT" || event.status === "EXCUSED";
   const chips =

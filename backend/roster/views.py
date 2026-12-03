@@ -155,6 +155,7 @@ from .queries import (
     get_led_materials_projects,
     user_has_live_access_to_piece,
 )
+from .queries.calendar_queries import manager_calendar, season_of, season_register
 from .queries.day_plan_queries import point_venue_name
 from .queries.materials_queries import (
     CLOSED_PROJECT_STATUSES,
@@ -3042,6 +3043,27 @@ class RehearsalViewSet(viewsets.ModelViewSet):
                 for dto, invited in prepared
             ]
         return Response(self.get_serializer(created, many=True).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['get'], url_path='calendar', permission_classes=[IsManager])
+    def calendar(self, request) -> Response:
+        """A manager's Terminy: every evening and performance of the projects
+        in preparation, each begun evening with its roll's figures."""
+        return Response(manager_calendar())
+
+    @action(detail=False, methods=['get'], url_path='season', permission_classes=[IsManager])
+    def season(self, request) -> Response:
+        """A manager's Frekwencja: the register of one season
+        (``?season=2026`` is 1 September 2026 to 31 August 2027; the current
+        one without it)."""
+        raw = request.query_params.get('season')
+        if raw is None:
+            return Response(season_register(season_of(timezone.now())))
+        if not raw.isdigit() or not 2000 <= int(raw) <= 2100:
+            return Response(
+                {'season': [_('A season is named by the year it starts in.')]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(season_register(int(raw)))
 
     def update(self, request, *args, **kwargs) -> Response:
         rehearsal = self.get_object()

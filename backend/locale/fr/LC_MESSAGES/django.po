@@ -6150,6 +6150,10 @@ msgstr ""
 msgid "Solo duties left in the programme without a singer: %(count)s"
 msgstr "Parties solistes laissées au programme sans interprète : %(count)s"
 
+#: roster/views.py
+msgid "A season is named by the year it starts in."
+msgstr "Une saison porte le nom de l'année où elle commence."
+
 #~ msgid "Review the request"
 #~ msgstr "Examiner la demande"
 

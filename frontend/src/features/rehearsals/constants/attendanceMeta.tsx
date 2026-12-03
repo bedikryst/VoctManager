@@ -85,9 +85,10 @@ export const SELECTABLE_STATUSES: AttendanceStatus[] = [
 /* ── The attendance rate, and the one scale it is read on ────────────────── */
 
 /**
- * Below this the figure turns gold. There is no sage counterpart on purpose:
- * full attendance is the resting case, and painting the expected outcome green
- * on forty rows is what buries the two rows that need a conversation.
+ * Below this the figure reads as short, in ink. There is no sage counterpart
+ * on purpose: full attendance is the resting case, and painting the expected
+ * outcome green on forty rows is what buries the two rows that need a
+ * conversation.
  *
  * It lives here, with the rest of the attendance vocabulary, because the hub's
  * Frekwencja matrix reads it too — and that module already imports this one, so
@@ -95,6 +96,14 @@ export const SELECTABLE_STATUSES: AttendanceStatus[] = [
  * the product, not one per surface.
  */
 export const LOW_ATTENDANCE_RATE = 70;
+
+/**
+ * Entered evenings a person's rate needs before it may read as short: one
+ * excuse among two evenings is not a problem worth ink. The season's register
+ * and a singer's own figure read it; a section or a whole evening counts many
+ * people and has the evenings already.
+ */
+export const LOW_RATE_MIN_ENTERED = 3;
 
 /**
  * A rate earns a colour only when it is SHORT. This module used to carry two

@@ -10,7 +10,10 @@
  * On the desk the row is four columns: the date, the hours, the title over its
  * byline, the place. Exceptions stand as chips under the byline, so the
  * columns keep one line down the page. On a phone the hours and the place
- * join the byline.
+ * join the byline. A manager's row adds a fifth column, `aside`, for its
+ * exceptions and a past evening's figure (under the byline on a phone), and a
+ * menu (`⋯`) after the row's target, since nothing interactive may stand
+ * inside it.
  *
  * The whole row is one target: a link to the evening's page, or a button that
  * opens the concert's sheet. Inside an artist preview it opens nothing.
@@ -39,6 +42,16 @@ interface AgendaRowProps {
   readonly bylinePhone: string;
   readonly place: string | null;
   readonly chips?: React.ReactNode;
+  /**
+   * A fifth column on the desk (a manager's chips, a past evening's figure);
+   * under the byline on a phone. Rows of one list pass it all or none.
+   */
+  readonly aside?: React.ReactNode;
+  /**
+   * The row's menu, beside its target. `null` keeps the column empty, so a
+   * row without a menu stands in line with those that have one.
+   */
+  readonly menu?: React.ReactNode | null;
   /** The evening's page. */
   readonly href?: string;
   /** Opens what the row stands for in place (a concert's sheet). */
@@ -48,7 +61,9 @@ interface AgendaRowProps {
 }
 
 const ROW_GRID =
-  "grid grid-cols-[2.875rem_minmax(0,1fr)] items-start gap-x-3 py-3.5 md:grid-cols-[4rem_7rem_minmax(0,1fr)_minmax(0,16rem)] md:items-baseline md:gap-x-5";
+  "grid grid-cols-[2.875rem_minmax(0,1fr)] items-start gap-x-3 py-3.5 md:items-baseline md:gap-x-5";
+const DESK_COLUMNS = "md:grid-cols-[4rem_7rem_minmax(0,1fr)_minmax(0,16rem)]";
+const DESK_COLUMNS_ASIDE = "md:grid-cols-[4rem_7rem_minmax(0,1fr)_minmax(0,16rem)_9.5rem]";
 
 export const AgendaRow = ({
   date,
@@ -60,6 +75,8 @@ export const AgendaRow = ({
   bylinePhone,
   place,
   chips,
+  aside,
+  menu,
   href,
   onOpen,
   openLabel,
@@ -94,30 +111,44 @@ export const AgendaRow = ({
           {bylinePhone}
         </Text>
         {chips && <span className="mt-2 flex flex-wrap gap-1.5">{chips}</span>}
+        {aside && <span className="mt-2 flex flex-wrap items-center gap-1.5 md:hidden">{aside}</span>}
       </span>
       <Text as="span" size="sm" color="graphite" className="hidden md:block">
         {place}
       </Text>
+      {aside !== undefined && (
+        <span className="hidden flex-wrap items-center justify-end gap-1.5 md:flex">{aside}</span>
+      )}
     </>
   );
 
+  const grid = cn(ROW_GRID, aside !== undefined ? DESK_COLUMNS_ASIDE : DESK_COLUMNS);
   const targetClass = cn(
-    ROW_GRID,
-    "w-full text-left outline-none transition-colors hover:bg-ethereal-ink/3 focus-ring-inset",
+    grid,
+    "w-full min-w-0 text-left outline-none transition-colors hover:bg-ethereal-ink/3 focus-ring-inset",
+  );
+
+  const target = href ? (
+    <Link to={href} className={targetClass}>
+      {body}
+    </Link>
+  ) : onOpen ? (
+    <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={openLabel} className={targetClass}>
+      {body}
+    </button>
+  ) : (
+    <div className={grid}>{body}</div>
   );
 
   return (
     <li id={id} className="scroll-mt-20 border-b border-hairline">
-      {href ? (
-        <Link to={href} className={targetClass}>
-          {body}
-        </Link>
-      ) : onOpen ? (
-        <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={openLabel} className={targetClass}>
-          {body}
-        </button>
+      {menu !== undefined ? (
+        <div className="flex items-start">
+          <div className="min-w-0 flex-1">{target}</div>
+          <div className="flex w-11 shrink-0 justify-end pt-2 md:pt-2.5">{menu}</div>
+        </div>
       ) : (
-        <div className={ROW_GRID}>{body}</div>
+        target
       )}
     </li>
   );

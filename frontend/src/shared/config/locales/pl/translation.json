@@ -3087,7 +3087,9 @@
       "places": {
         "pieces": "Utwory",
         "composers": "Kompozytorzy",
-        "my_schedule": "Mój harmonogram"
+        "my_schedule": "Mój harmonogram",
+        "dates": "Terminy",
+        "season_attendance": "Frekwencja"
       },
       "office": {
         "index": "Spis Biura"
@@ -6002,17 +6004,15 @@
   },
   "schedule": {
     "attendance": {
-      "absent": "Nieobecności",
-      "based_on": "Na podstawie {{count}} prób",
-      "based_on_one": "Na podstawie {{count}} prób",
-      "based_on_few": "Na podstawie {{count}} prób",
-      "based_on_many": "Na podstawie {{count}} prób",
-      "based_on_other": "Na podstawie {{count}} prób",
-      "late": "Spóźnienia",
-      "present": "Obecności",
-      "streak": "Seria",
-      "subtitle": "Obecność na próbach",
-      "title": "Twoja frekwencja"
+      "heading": "Twoja obecność na próbach",
+      "facts_one": "na podstawie {{count}} próby: obecności {{present}}, spóźnienia {{late}}, nieobecności {{absent}}, usprawiedliwione {{excused}}",
+      "facts_few": "na podstawie {{count}} prób: obecności {{present}}, spóźnienia {{late}}, nieobecności {{absent}}, usprawiedliwione {{excused}}",
+      "facts_many": "na podstawie {{count}} prób: obecności {{present}}, spóźnienia {{late}}, nieobecności {{absent}}, usprawiedliwione {{excused}}",
+      "facts_other": "na podstawie {{count}} prób: obecności {{present}}, spóźnienia {{late}}, nieobecności {{absent}}, usprawiedliwione {{excused}}",
+      "streak_line_one": "{{count}} próba z rzędu bez nieobecności",
+      "streak_line_few": "{{count}} próby z rzędu bez nieobecności",
+      "streak_line_many": "{{count}} prób z rzędu bez nieobecności",
+      "streak_line_other": "{{count}} próby z rzędu bez nieobecności"
     },
     "calendar": {
       "add": "Dodaj do kalendarza",
@@ -6262,6 +6262,119 @@
       "report_absence": "Zgłoś nieobecność",
       "change_report": "Zmień zgłoszenie",
       "plan_link": "Plan próby i nuty"
+    },
+    "manager": {
+      "all_projects": "Wszystkie projekty",
+      "new_rehearsal": "Nowa próba",
+      "new_rehearsal_for": "Dla projektu",
+      "draft": "Szkic",
+      "no_plan": "Bez planu",
+      "attended": "obecnych {{attended}} z {{called}}",
+      "empty_title": "Nic przed nami",
+      "empty_project": "Ten projekt nie ma już zaplanowanych terminów.",
+      "empty_all": "Żaden projekt w przygotowaniu nie ma zaplanowanych terminów.",
+      "rolls": {
+        "label": "Listy obecności do uzupełnienia",
+        "summary_one": "{{count}} lista obecności czeka na uzupełnienie",
+        "summary_few": "{{count}} listy obecności czekają na uzupełnienie",
+        "summary_many": "{{count}} list obecności czeka na uzupełnienie",
+        "summary_other": "{{count}} listy obecności czekają na uzupełnienie",
+        "sectional": "{{project}}, {{sections}}",
+        "none_entered": "wezwanych {{count}}, bez wpisów",
+        "entered": "{{entered}} z {{called}} wpisanych",
+        "excused_one": "{{count}} usprawiedliwienie",
+        "excused_few": "{{count}} usprawiedliwienia",
+        "excused_many": "{{count}} usprawiedliwień",
+        "excused_other": "{{count}} usprawiedliwienia",
+        "open": "Otwórz",
+        "filled_one": "{{what}}, {{date}}: wpisano jako obecną {{count}} osobę.",
+        "filled_few": "{{what}}, {{date}}: wpisano jako obecnych {{count}}.",
+        "filled_many": "{{what}}, {{date}}: wpisano jako obecnych {{count}}.",
+        "filled_other": "{{what}}, {{date}}: wpisano jako obecnych {{count}}."
+      },
+      "menu": {
+        "aria": "Więcej: {{title}}",
+        "move": "Przesuń…",
+        "next_week": "Kolejna za tydzień",
+        "next_week_after_concert": "Wypada w dniu koncertu lub po nim",
+        "next_week_taken": "Tego dnia projekt ma już próbę",
+        "next_week_done": "Dodano próbę {{date}}.",
+        "next_week_error": "Nie udało się dodać próby.",
+        "cancel": "Odwołaj…",
+        "cancelled": "Próba odwołana."
+      },
+      "move": {
+        "title": "Przesuń próbę",
+        "submit": "Przesuń",
+        "field": "Nowy termin"
+      },
+      "cancel": {
+        "title": "Odwołać próbę {{date}}?",
+        "body": "Próba zniknie z kalendarza. Jeśli chór o niej wiedział, dostanie powiadomienie.",
+        "confirm": "Odwołaj próbę"
+      }
+    },
+    "season": {
+      "label": "Sezon {{from}}/{{to}}",
+      "order": {
+        "name": "Kolejność: nazwisko",
+        "rate": "Kolejność: obecność"
+      },
+      "loading": "Liczenie sezonu...",
+      "empty_title": "Sezon jeszcze się nie zaczął",
+      "empty_body": "Gdy odbędzie się pierwsza próba, jej lista stanie tutaj.",
+      "sections": "Sekcje",
+      "sections_size": "obecność w sezonie",
+      "no_section": "Poza sekcjami",
+      "sentence": {
+        "evenings_one": "{{count}} próba",
+        "evenings_few": "{{count}} próby",
+        "evenings_many": "{{count}} prób",
+        "evenings_other": "{{count}} próby",
+        "base": "Od {{since}}: {{evenings}}, obecność {{rate}} %",
+        "no_entries": "Od {{since}}: {{evenings}}, bez wpisanej obecności",
+        "low_one": "{{count}} osoba jest poniżej {{limit}} %",
+        "low_few": "{{count}} osoby są poniżej {{limit}} %",
+        "low_many": "{{count}} osób jest poniżej {{limit}} %",
+        "low_other": "{{count}} osoby są poniżej {{limit}} %",
+        "open_one": "{{count}} lista czeka na uzupełnienie, więc wynik jest niepełny",
+        "open_few": "{{count}} listy czekają na uzupełnienie, więc wynik jest niepełny",
+        "open_many": "{{count}} list czeka na uzupełnienie, więc wynik jest niepełny",
+        "open_other": "{{count}} listy czekają na uzupełnienie, więc wynik jest niepełny"
+      },
+      "facts": {
+        "people_one": "{{count}} osoba",
+        "people_few": "{{count}} osoby",
+        "people_many": "{{count}} osób",
+        "people_other": "{{count}} osoby",
+        "late": "spóźnienia {{n}}",
+        "absent": "nieobecności {{n}}",
+        "excused": "usprawiedliwione {{n}}",
+        "gaps": "bez wpisu {{n}}"
+      },
+      "col": {
+        "late": "Spóźnienia",
+        "absent": "Nieobecności",
+        "excused": "Usprawiedliwione",
+        "rate": "Obecność"
+      },
+      "mark": {
+        "present": "obecność",
+        "late": "spóźnienie",
+        "late_minutes": "spóźnienie {{minutes}} min",
+        "excused": "usprawiedliwiona nieobecność",
+        "absent": "nieobecność",
+        "gap": "bez wpisu",
+        "bulk": "wpisane zbiorczo {{date}}"
+      },
+      "legend": {
+        "present": "obecność",
+        "late": "spóźnienie",
+        "excused": "usprawiedliwiona",
+        "absent": "nieobecność",
+        "gap": "bez wpisu",
+        "not_called": "bez wezwania"
+      }
     }
   },
   "settings": {

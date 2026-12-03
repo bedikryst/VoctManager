@@ -19,6 +19,7 @@ import {
   Banknote,
   Briefcase,
   Calendar,
+  ClipboardCheck,
   Feather,
   Headphones,
   IdCard,
@@ -65,6 +66,7 @@ export interface ShellRoom {
 const LIBRARY_PATH = "/panel/archive-management";
 const FINANCE_PATH = "/panel/finance";
 const COPY_DESK_PATH = "/panel/redakcja";
+const SCHEDULE_PATH = "/panel/schedule";
 
 const PLACE = {
   pieces: { to: LIBRARY_PATH, labelKey: t("dashboard.shell.places.pieces"), icon: Music },
@@ -78,7 +80,13 @@ const PLACE = {
   finance: { to: FINANCE_PATH, labelKey: t("dashboard.layout.links.finance"), icon: Banknote },
   locations: { to: "/panel/locations", labelKey: t("dashboard.layout.links.locations"), icon: MapPin },
   copyDesk: { to: COPY_DESK_PATH, labelKey: t("dashboard.layout.links.copy_desk"), icon: PenLine },
-  schedule: { to: "/panel/schedule", labelKey: t("dashboard.shell.places.my_schedule"), icon: Calendar },
+  schedule: { to: SCHEDULE_PATH, labelKey: t("dashboard.shell.places.my_schedule"), icon: Calendar },
+  dates: { to: SCHEDULE_PATH, labelKey: t("dashboard.shell.places.dates"), icon: Calendar },
+  seasonAttendance: {
+    to: `${SCHEDULE_PATH}/attendance`,
+    labelKey: t("dashboard.shell.places.season_attendance"),
+    icon: ClipboardCheck,
+  },
   messages: { to: "/panel/messages", labelKey: t("dashboard.layout.links.messages"), icon: MessageCircle },
   myCard: { to: "/panel/resources", labelKey: t("dashboard.layout.links.resources"), icon: IdCard },
   materials: { to: "/panel/materials", labelKey: t("dashboard.layout.links.materials"), icon: Headphones },
@@ -104,6 +112,8 @@ const MESSAGES_ROOM = roomFrom("messages", "stream", t("dashboard.shell.rooms.me
  * A manager: the registers outside any project, then the streams. Every
  * project's evenings stand in Kalendarz, since which rehearsal comes next is a
  * question of time, not of office work; each evening is a page of its project.
+ * A manager's Kalendarz holds two views: Terminy, the dates of every project in
+ * preparation, and Frekwencja, the season's register.
  */
 export const MANAGER_ROOMS: readonly ShellRoom[] = [
   roomFrom("library", "register", t("dashboard.shell.rooms.library"), Music, [
@@ -118,7 +128,7 @@ export const MANAGER_ROOMS: readonly ShellRoom[] = [
     PLACE.finance,
     PLACE.locations,
   ]),
-  calendarRoom([PLACE.schedule]),
+  calendarRoom([PLACE.dates, PLACE.seasonAttendance]),
   MESSAGES_ROOM,
 ];
 

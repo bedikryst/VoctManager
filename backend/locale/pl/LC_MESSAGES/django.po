@@ -6111,6 +6111,10 @@ msgstr ""
 msgid "Solo duties left in the programme without a singer: %(count)s"
 msgstr "Partie solowe, które zostaną w programie bez wykonawcy: %(count)s"
 
+#: roster/views.py
+msgid "A season is named by the year it starts in."
+msgstr "Sezon nazywa się rokiem, w którym się zaczyna."
+
 #~ msgid "Review the request"
 #~ msgstr "Rozpatrz prośbę"
 

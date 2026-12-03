@@ -411,6 +411,34 @@ class ArtistDossierQueryTests(TestCase):
         past_entry = next(p for p in dossier["projects"] if p["title"] == "Past Concert")
         self.assertEqual(past_entry["castings"][0]["voice_line_label"], "Tenor")
 
+    def test_dossier_rate_keeps_an_excused_evening_in_the_denominator(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from .models import Artist, Attendance, Participation, Project, Rehearsal
+        from .queries import get_artist_dossier
+
+        artist = Artist.objects.create(
+            first_name="Ewa", last_name="Nowak", email="ewa@example.com", voice_type="SOP"
+        )
+        project = Project.objects.create(
+            title="Season", date_time=timezone.now() - timedelta(days=2),
+            status=Project.Status.COMPLETED,
+        )
+        seat = Participation.objects.create(
+            artist=artist, project=project, status=Participation.Status.CONFIRMED
+        )
+        for days, status in ((20, Attendance.Status.PRESENT), (13, Attendance.Status.EXCUSED)):
+            evening = Rehearsal.objects.create(
+                project=project, date_time=timezone.now() - timedelta(days=days)
+            )
+            Attendance.objects.create(rehearsal=evening, participation=seat, status=status)
+
+        stats = get_artist_dossier(artist)["stats"]
+
+        self.assertEqual(stats["attendance_rate"], 0.5)
+
     def test_dossier_keeps_index_where_the_piece_is_actually_divided(self):
         """A second tenor line on the same piece makes "Tenor 1" true again."""
         from datetime import timedelta

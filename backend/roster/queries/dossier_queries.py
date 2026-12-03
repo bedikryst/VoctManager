@@ -123,8 +123,11 @@ def get_artist_dossier(artist: Artist) -> dict[str, Any]:
     late = att.get(Attendance.Status.LATE, 0)
     absent = att.get(Attendance.Status.ABSENT, 0)
     excused = att.get(Attendance.Status.EXCUSED, 0)
-    # Reliability denominator excludes excused absences — those are agreed in advance.
-    reliability_base = present + late + absent
+    # Evenings attended over evenings called, as every rate in the panel reads:
+    # an excused absence stays in the denominator. The rate decides who can
+    # carry a concert, and someone excused on six evenings of ten has sung four;
+    # the excuse itself is reported apart (`attendance.excused`).
+    reliability_base = present + late + absent + excused
     attendance_rate = ((present + late) / reliability_base) if reliability_base else None
 
     # `Rehearsal.calling_q` — the same rule the schedule, the reminder and the

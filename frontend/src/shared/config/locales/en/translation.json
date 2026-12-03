@@ -3026,7 +3026,9 @@
       "places": {
         "pieces": "Pieces",
         "composers": "Composers",
-        "my_schedule": "My schedule"
+        "my_schedule": "My schedule",
+        "dates": "Dates",
+        "season_attendance": "Attendance"
       },
       "office": {
         "index": "Office index"
@@ -5838,17 +5840,11 @@
   },
   "schedule": {
     "attendance": {
-      "absent": "Absences",
-      "based_on": "Based on {{count}} rehearsals",
-      "based_on_one": "Based on {{count}} rehearsal",
-      "based_on_few": "Based on {{count}} rehearsals",
-      "based_on_many": "Based on {{count}} rehearsals",
-      "based_on_other": "Based on {{count}} rehearsals",
-      "late": "Late arrivals",
-      "present": "Attended",
-      "streak": "Streak",
-      "subtitle": "Rehearsal attendance",
-      "title": "Your attendance"
+      "heading": "Your rehearsal attendance",
+      "facts_one": "from {{count}} rehearsal: present {{present}}, late {{late}}, absent {{absent}}, excused {{excused}}",
+      "facts_other": "from {{count}} rehearsals: present {{present}}, late {{late}}, absent {{absent}}, excused {{excused}}",
+      "streak_line_one": "{{count}} rehearsal in a row without an absence",
+      "streak_line_other": "{{count}} rehearsals in a row without an absence"
     },
     "calendar": {
       "add": "Add to calendar",
@@ -6090,6 +6086,105 @@
       "report_absence": "Report an absence",
       "change_report": "Change my report",
       "plan_link": "Rehearsal plan and scores"
+    },
+    "manager": {
+      "all_projects": "All projects",
+      "new_rehearsal": "New rehearsal",
+      "new_rehearsal_for": "For project",
+      "draft": "Draft",
+      "no_plan": "No plan",
+      "attended": "{{attended}} of {{called}} present",
+      "empty_title": "Nothing ahead",
+      "empty_project": "This project has no more dates planned.",
+      "empty_all": "No project in preparation has any dates planned.",
+      "rolls": {
+        "label": "Rolls to complete",
+        "summary_one": "{{count}} roll waiting to be completed",
+        "summary_other": "{{count}} rolls waiting to be completed",
+        "sectional": "{{project}}, {{sections}}",
+        "none_entered": "{{count}} called, nothing entered",
+        "entered": "{{entered}} of {{called}} entered",
+        "excused_one": "{{count}} excused",
+        "excused_other": "{{count}} excused",
+        "open": "Open",
+        "filled_one": "{{what}}, {{date}}: {{count}} marked present.",
+        "filled_other": "{{what}}, {{date}}: {{count}} marked present."
+      },
+      "menu": {
+        "aria": "More: {{title}}",
+        "move": "Move…",
+        "next_week": "Another a week later",
+        "next_week_after_concert": "Falls on or after the concert",
+        "next_week_taken": "The project already rehearses that day",
+        "next_week_done": "Rehearsal added: {{date}}.",
+        "next_week_error": "Could not add the rehearsal.",
+        "cancel": "Cancel…",
+        "cancelled": "Rehearsal cancelled."
+      },
+      "move": {
+        "title": "Move the rehearsal",
+        "submit": "Move",
+        "field": "New date"
+      },
+      "cancel": {
+        "title": "Cancel the rehearsal on {{date}}?",
+        "body": "The rehearsal leaves the calendar. If the choir knew of it, they will be notified.",
+        "confirm": "Cancel rehearsal"
+      }
+    },
+    "season": {
+      "label": "Season {{from}}/{{to}}",
+      "order": {
+        "name": "Order: surname",
+        "rate": "Order: attendance"
+      },
+      "loading": "Counting the season...",
+      "empty_title": "The season has not started yet",
+      "empty_body": "Once the first rehearsal has been held, its roll will stand here.",
+      "sections": "Sections",
+      "sections_size": "attendance this season",
+      "no_section": "No section",
+      "sentence": {
+        "evenings_one": "{{count}} rehearsal",
+        "evenings_other": "{{count}} rehearsals",
+        "base": "Since {{since}}: {{evenings}}, attendance {{rate}} %",
+        "no_entries": "Since {{since}}: {{evenings}}, no attendance entered",
+        "low_one": "{{count}} person is below {{limit}} %",
+        "low_other": "{{count}} people are below {{limit}} %",
+        "open_one": "{{count}} roll is still open, so the figure is incomplete",
+        "open_other": "{{count}} rolls are still open, so the figure is incomplete"
+      },
+      "facts": {
+        "people_one": "{{count}} person",
+        "people_other": "{{count}} people",
+        "late": "late {{n}}",
+        "absent": "absent {{n}}",
+        "excused": "excused {{n}}",
+        "gaps": "not entered {{n}}"
+      },
+      "col": {
+        "late": "Late",
+        "absent": "Absences",
+        "excused": "Excused",
+        "rate": "Attendance"
+      },
+      "mark": {
+        "present": "present",
+        "late": "late",
+        "late_minutes": "late {{minutes}} min",
+        "excused": "excused absence",
+        "absent": "absent",
+        "gap": "not entered",
+        "bulk": "filled in bulk on {{date}}"
+      },
+      "legend": {
+        "present": "present",
+        "late": "late",
+        "excused": "excused",
+        "absent": "absent",
+        "gap": "not entered",
+        "not_called": "not called"
+      }
     }
   },
   "settings": {

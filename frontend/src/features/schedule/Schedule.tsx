@@ -1,18 +1,20 @@
 /**
  * @file Schedule.tsx
- * @description Kalendarz (`/panel/schedule`): the reader's rehearsals and
- * performances as dates down the page, from the next one (`.ai/04` § Inside
- * the sheet). A singer's next rehearsal lies above the dates as a slip, with
- * the reply it asks for. The past folds into one line above the future and
- * opens with the singer's own attendance over it. Months head the dates in the
- * sheet's italic voice; each row heads with its kind (`RehearsalRow`,
- * `ConcertRow`).
+ * @description Kalendarz (`/panel/schedule`). A manager reads Terminy here
+ * (`ManagerDates`), the dates of every project in preparation; everyone else,
+ * and a manager previewing a singer, reads their own calendar below.
+ *
+ * A singer's Kalendarz: their rehearsals and performances as dates down the
+ * page, from the next one (`.ai/04` § Inside the sheet). Their next rehearsal
+ * lies above the dates as a slip, with the reply it asks for. The past folds
+ * into one line above the future and opens with the singer's own attendance
+ * over it. Months head the dates in the sheet's italic voice; each row heads
+ * with its kind (`RehearsalRow`, `ConcertRow`).
  *
  * `?rehearsal=<id>`, written by a notice about one evening, unfolds the past if
  * the evening is there, scrolls to its row and is spent on arrival. The artist
  * preview mounts the same page for the singer it previews, with every row and
- * reply inert. A manager reads every project's evenings here too, until their
- * own Terminy replace this list.
+ * reply inert.
  * @module features/schedule/Schedule
  */
 
@@ -21,9 +23,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import { CalendarHeart, CalendarPlus, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { useAuth } from "@/app/providers/AuthProvider";
 import { useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
+import { isManager } from "@/shared/auth/rbac";
 import { cn } from "@/shared/lib/utils";
-import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { INERT_SURFACE } from "@/shared/ui/primitives/inertSurface";
 import { Button } from "@/shared/ui/primitives/Button";
 import { FoldLine } from "@/shared/ui/composites/FoldLine";
@@ -41,39 +44,21 @@ import { NextRehearsalSlip } from "./components/NextRehearsalSlip";
 import { ConcertRow } from "./components/ConcertRow";
 import { RehearsalRow, type RehearsalOrdinal } from "./components/RehearsalRow";
 import { MyAttendancePanel } from "./components/MyAttendancePanel";
+import { ManagerDates } from "./manager/ManagerDates";
+import { groupByMonth, type MonthGroup } from "./lib/monthGroups";
 import type { TimelineEvent } from "./types/schedule.dto";
 
 const rehearsalIdOf = (event: TimelineEvent): string => String((event.rawObj as Rehearsal).id);
 const rowAnchor = (event: TimelineEvent): string => `schedule-event-${event.id}`;
-
-interface MonthGroup {
-  readonly key: string;
-  readonly label: string;
-  readonly events: TimelineEvent[];
-}
-
-/** Consecutive events under the month they fall in; the year joins a month outside this one. */
-const groupByMonth = (events: TimelineEvent[], language: string): MonthGroup[] => {
-  const thisYear = new Date().getFullYear();
-  const groups: MonthGroup[] = [];
-  for (const event of events) {
-    const key = `${event.date_time.getFullYear()}-${event.date_time.getMonth()}`;
-    const last = groups.at(-1);
-    if (last && last.key === key) {
-      last.events.push(event);
-      continue;
-    }
-    const month = formatLocalizedDate(
-      event.date_time,
-      event.date_time.getFullYear() === thisYear ? { month: "long" } : { month: "long", year: "numeric" },
-      language,
-    );
-    groups.push({ key, label: month.charAt(0).toLocaleUpperCase(language) + month.slice(1), events: [event] });
-  }
-  return groups;
-};
+const dateOfEvent = (event: TimelineEvent): Date => event.date_time;
 
 export default function Schedule(): React.JSX.Element {
+  const { user } = useAuth();
+  const { isPreview } = useArtistPreview();
+  return isManager(user) && !isPreview ? <ManagerDates /> : <SingerSchedule />;
+}
+
+function SingerSchedule(): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const { isPreview } = useArtistPreview();
   const subject = useScheduleSubject();
@@ -156,9 +141,12 @@ export default function Schedule(): React.JSX.Element {
   const showSlip = nextRehearsal !== null && (Boolean(nextRehearsal.participationId) || isPreview);
   const nextOrdinal = nextRehearsal ? ordinals.get(nextRehearsal.id) : undefined;
 
-  const upcomingMonths = useMemo(() => groupByMonth(upcomingEvents, i18n.language), [upcomingEvents, i18n.language]);
+  const upcomingMonths = useMemo(
+    () => groupByMonth(upcomingEvents, dateOfEvent, i18n.language),
+    [upcomingEvents, i18n.language],
+  );
   const pastMonths = useMemo(
-    () => groupByMonth([...visiblePastEvents].reverse(), i18n.language),
+    () => groupByMonth([...visiblePastEvents].reverse(), dateOfEvent, i18n.language),
     [visiblePastEvents, i18n.language],
   );
 
@@ -195,11 +183,11 @@ export default function Schedule(): React.JSX.Element {
       ),
     );
 
-  const renderMonths = (months: MonthGroup[]): React.ReactNode =>
+  const renderMonths = (months: MonthGroup<TimelineEvent>[]): React.ReactNode =>
     months.map((month) => (
       <section key={month.key} className="mt-8 first:mt-6">
         <SectionLabel>{month.label}</SectionLabel>
-        <ul className="border-t border-hairline">{renderRows(month.events)}</ul>
+        <ul className="border-t border-hairline">{renderRows(month.items)}</ul>
       </section>
     ));
 
