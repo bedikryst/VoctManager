@@ -2084,7 +2084,7 @@
       "select_all": "Select all ({{count}})",
       "deselect_all": "Deselect all",
       "uncharged": "no source {{count}}",
-      "funding_tally": "Sources: {{list}}"
+      "funding_tally": "sources: {{list}}"
     },
     "draft": {
       "description": "Fee changes. Issuing contracts and payments wait until you save.",
@@ -2147,7 +2147,16 @@
       "csv": "Settlement (CSV)",
       "zip_hint": "Issued contracts with annexes, one PDF per person: {{count}}.",
       "zip": "Contracts (ZIP)",
-      "zip_empty": "The contracts package appears once you issue the first contract under Fees."
+      "zip_empty": "The contracts package appears once you issue the first contract under Fees.",
+      "attention": "Needs attention",
+      "fact_fees": "fees {{amount}}",
+      "fact_expenses": "expenses {{amount}}",
+      "fact_paid": "paid {{amount}}",
+      "fact_outstanding": "to pay {{amount}}",
+      "fact_funded": "from sources {{amount}}",
+      "fact_in_kind": "volunteers' contribution {{amount}}",
+      "fact_unpriced_one": "{{count}} person without a fee",
+      "fact_unpriced_other": "{{count}} people without a fee"
     },
     "reports": {
       "title": "Reports",
@@ -2240,7 +2249,16 @@
         "work": "Needs attention",
         "problems": "problems: {{count}}",
         "work_count": "to do: {{count}}",
-        "work_empty": "No budget requires attention now."
+        "work_empty": "No budget requires attention now.",
+        "all_payments_count": "All ({{count}})",
+        "overdue_row": "overdue",
+        "source_deadlines": "Source deadlines",
+        "payments_one": "{{count}} payment",
+        "payments_other": "{{count}} payments",
+        "problems_count_one": "{{count}} problem",
+        "problems_count_other": "{{count}} problems",
+        "work_items_one": "{{count}} thing to do",
+        "work_items_other": "{{count}} things to do"
       },
       "exports": {
         "office_title": "Ledger for the office",
@@ -2362,7 +2380,10 @@
         "incurred_document": "Cost date: {{date}}, the document's date. Grant eligibility is judged by it.",
         "incurred_concert": "Cost date: the concert day, until you enter the document's date. Grant eligibility is judged by it."
       },
-      "delete_with_sources": "It also leaves the sources it was charged to: {{sources}}."
+      "delete_with_sources": "It also leaves the sources it was charged to: {{sources}}.",
+      "fact_total": "total {{amount}} {{currency}}",
+      "fact_paid": "paid {{amount}} {{currency}}",
+      "fact_outstanding": "to pay {{amount}} {{currency}}"
     },
     "plan": {
       "title": "Cost plan",
@@ -2428,7 +2449,10 @@
       "split": "Split between sources",
       "delete_with_sources": "Its split between sources goes too; the amounts expected of the sources stay as they are.",
       "sources": "Sources: {{sources}}",
-      "within_tolerance": "within tolerance {{pct}}"
+      "within_tolerance": "within tolerance {{pct}}",
+      "from_cast_hint": "A line from the cast size and the most common fee",
+      "over_tolerance_note": "{{difference}}, past {{pct}}",
+      "sources_fact": "sources: {{sources}}"
     },
     "standing": {
       "planning": "The cost plan can be changed. The board approves it once the plan is ready — costs are recorded in every state but closed.",
@@ -2597,7 +2621,14 @@
         "AWARDED": "Awarded",
         "REJECTED": "Rejected",
         "SETTLED": "Settled"
-      }
+      },
+      "fact_charged": "from sources {{amount}}",
+      "fact_uncovered": "own or uncovered {{amount}}",
+      "fact_expected": "expected from sources {{amount}}",
+      "fact_received": "received {{amount}}",
+      "fact_in_kind": "in kind {{amount}}",
+      "fact_plan_over": "sources over the plan {{amount}}",
+      "fact_plan_uncovered": "plan without a source {{amount}}"
     },
     "allocation": {
       "invalid": "That is not an amount.",
@@ -2704,6 +2735,23 @@
       "source_placeholder": "Choose a source",
       "source_required": "Choose a source.",
       "partial_selection": "This source will take {{count}} of the {{total}} selected. The rest are already covered or this source does not accept them."
+    },
+    "figures": {
+      "plan": "Plan",
+      "actual": "Actual",
+      "cost": "Costs",
+      "no_plan": "The project has no cost plan yet.",
+      "over_plan": "{{amount}} {{currency}} over plan",
+      "under_plan": "{{amount}} {{currency}} under plan",
+      "on_plan": "on plan",
+      "over_tolerance_one": "{{count}} line past its sources’ tolerance",
+      "over_tolerance_other": "{{count}} lines past their sources’ tolerance",
+      "outside_plan": "outside the plan {{amount}} {{currency}}"
+    },
+    "head": {
+      "more": "More on the budget",
+      "in_finance": "Project in Finance",
+      "in_finance_hint": "Every project's money, in the Office"
     }
   },
   "crew": {

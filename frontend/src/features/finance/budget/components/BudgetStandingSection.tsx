@@ -1,24 +1,24 @@
 /**
- * @file BudgetStandingCard.tsx
+ * @file BudgetStandingSection.tsx
  * @description Where the budget stands — open without a plan, being planned,
  * approved, or closed — what that state allows, and the board's acts that move
  * it: approve the plan, open it for a correction, close the books, reopen them.
  * Each is one step, and a step back always states its reason, which the
  * history keeps. A budget with no kosztorys has nothing to approve and closes
  * straight away, unless an awarded grant funds the project: a grant is settled
- * against an approved kosztorys, so the card asks for one instead.
+ * against an approved kosztorys, so the section asks for one instead.
  * A manager outside the board sees the state and one sentence saying who acts
  * on it, never a button that would answer 403. Closing is refused by the
- * server while anything is unsettled; the card says so before the click.
- * @module features/finance/budget/components/BudgetStandingCard
+ * server while anything is unsettled; the section says so before the click.
+ * @module features/finance/budget/components/BudgetStandingSection
  */
 
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Lock, LockOpen, Stamp, Undo2 } from "lucide-react";
+import { Lock, LockOpen, Undo2 } from "lucide-react";
 
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Textarea } from "@/shared/ui/primitives/Textarea";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
@@ -31,17 +31,17 @@ import type { BudgetStatus, ProjectBudgetDTO } from "../../types/finance.dto";
 
 type OpenAct = "approve" | "close" | "reopen";
 
-interface BudgetStandingCardProps {
+interface BudgetStandingSectionProps {
   readonly projectId: string;
   readonly budget: ProjectBudgetDTO;
   readonly isBoard: boolean;
 }
 
-export function BudgetStandingCard({
+export function BudgetStandingSection({
   projectId,
   budget,
   isBoard,
-}: BudgetStandingCardProps): React.JSX.Element {
+}: BudgetStandingSectionProps): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const approve = useApproveBudget(projectId);
   const close = useCloseBudget(projectId);
@@ -115,7 +115,9 @@ export function BudgetStandingCard({
   const closeAct = (
     <>
       <Button
-        variant="secondary"
+        variant="outline"
+        casing="sentence"
+        className="self-start"
         onClick={() => setOpenAct("close")}
         disabled={unsettled}
         leftIcon={<Lock size={14} aria-hidden="true" />}
@@ -134,12 +136,9 @@ export function BudgetStandingCard({
   );
 
   return (
-    <SectionCard
-      as="h2"
-      icon={<Stamp size={15} aria-hidden="true" />}
-      title={t("finance.standing.title", "Stan budżetu")}
-      bodyClassName="gap-4"
-    >
+    <section className="flex flex-col">
+      <SectionLabel>{t("finance.standing.title", "Stan budżetu")}</SectionLabel>
+      <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <Text as="span" size="base" weight="semibold">
           {budgetStatusName(t, status, hasPlan)}
@@ -153,7 +152,9 @@ export function BudgetStandingCard({
         <div className="flex flex-col gap-2">
           {status === "PLANNING" && hasPlan && (
             <Button
-              variant="secondary"
+              variant="outline"
+              casing="sentence"
+              className="self-start"
               onClick={() => setOpenAct("approve")}
               leftIcon={<Lock size={14} aria-hidden="true" />}
             >
@@ -166,6 +167,8 @@ export function BudgetStandingCard({
               {closeAct}
               <Button
                 variant="ghost"
+                casing="sentence"
+                className="self-start"
                 onClick={() => setOpenAct("reopen")}
                 leftIcon={<LockOpen size={14} aria-hidden="true" />}
               >
@@ -176,6 +179,8 @@ export function BudgetStandingCard({
           {status === "CLOSED" && (
             <Button
               variant="ghost"
+              casing="sentence"
+              className="self-start"
               onClick={() => setOpenAct("reopen")}
               leftIcon={<Undo2 size={14} aria-hidden="true" />}
             >
@@ -283,6 +288,7 @@ export function BudgetStandingCard({
           />
         </ActSheet>
       )}
-    </SectionCard>
+      </div>
+    </section>
   );
 }

@@ -253,6 +253,11 @@ class PlanLineView:
         return self.actual > self.planned_amount
 
     @property
+    def variance(self) -> Decimal:
+        """The actual against the plan: positive over it, negative under it."""
+        return money(self.actual - self.planned_amount)
+
+    @property
     def allocated(self) -> Decimal:
         return _allocated(self.allocations)
 
@@ -339,8 +344,10 @@ class Totals:
 class Summary:
     """The project's money. `committed`, `paid` and `outstanding` are the whole
     budget — fees and expenses; `fees` and `expenses` split them. `planned` is
-    the plan's total, or None while the budget has no plan lines; `unplanned`
-    is the counted cost charged to no line."""
+    the plan's total, or None while the budget has no plan lines;
+    `actual_total` the counted cost charged to its lines and `variance` the one
+    against the other, both None without a plan. `unplanned` is the counted cost
+    charged to no line, so `committed` is `actual_total` plus `unplanned`."""
 
     committed: Decimal
     paid: Decimal
@@ -349,6 +356,8 @@ class Summary:
     fees: Totals
     expenses: Totals
     planned: Decimal | None
+    actual_total: Decimal | None
+    variance: Decimal | None
     unplanned: Decimal
     by_category: list[CategoryTotal]
     rows: int
@@ -1030,6 +1039,13 @@ def _summary(rows: list[LedgerRow], expenses: list[ExpenseRow], lines: list[Plan
 
     committed = fee_committed + expense_committed
     paid = fee_paid + expense_paid
+    planned: Decimal | None = None
+    actual_total: Decimal | None = None
+    variance: Decimal | None = None
+    if lines:
+        planned = money(sum((line.planned_amount for line in lines), ZERO))
+        actual_total = money(sum((line.actual for line in lines), ZERO))
+        variance = money(actual_total - planned)
     return Summary(
         committed=money(committed),
         paid=money(paid),
@@ -1037,7 +1053,9 @@ def _summary(rows: list[LedgerRow], expenses: list[ExpenseRow], lines: list[Plan
         in_kind=money(in_kind),
         fees=_totals(fee_committed, fee_paid),
         expenses=_totals(expense_committed, expense_paid),
-        planned=money(sum((line.planned_amount for line in lines), ZERO)) if lines else None,
+        planned=planned,
+        actual_total=actual_total,
+        variance=variance,
         unplanned=money(unplanned),
         by_category=[
             CategoryTotal(category=category, committed=money(values[0]), paid=money(values[1]))

@@ -3,9 +3,11 @@
  * @description Any KPI: a label over a display figure and its unit. The label
  * is a field's (`FieldLabel`'s recipe: sentence case at reading size, graphite),
  * so a figure reads as a property of the record it stands in, not as a
- * dashboard tile's overline. The figure is ink, always: a measurement is
- * neither a failure (crimson) nor an action (gold). A shortfall is said in the
- * sentence or the row that owns it, not by recolouring the number.
+ * dashboard tile's overline. The figure is ink: a measurement is neither a
+ * failure (crimson) nor an action (gold). A figure the next one is read
+ * against (a plan beside its actual) is `reference`, in graphite, so the eye
+ * lands on the one the page is about. A shortfall is said in the sentence or
+ * the row that owns it, not by recolouring the number.
  * @module shared/ui/composites/MetricBlock
  */
 
@@ -19,6 +21,8 @@ export interface MetricBlockProps extends React.HTMLAttributes<HTMLElement> {
   unit?: string;
   icon?: React.ReactNode;
   interactiveMode?: "glass" | "minimal";
+  /** The figure another is read against: set in graphite. */
+  reference?: boolean;
 }
 
 export function MetricBlock({
@@ -27,6 +31,7 @@ export function MetricBlock({
   unit,
   icon,
   interactiveMode = "minimal",
+  reference = false,
   className,
   ...props
 }: MetricBlockProps): React.JSX.Element {
@@ -59,7 +64,7 @@ export function MetricBlock({
       </div>
 
       <div className="flex items-baseline gap-2">
-        <Metric color="default">{value}</Metric>
+        <Metric color={reference ? "graphite" : "default"}>{value}</Metric>
         {/* Cormorant's x-height is small: below `xl` an italic unit beside a
             4xl figure reads as a speck, not as "%" or "zł". */}
         {unit && (

@@ -1,13 +1,13 @@
 /**
  * @file BudgetTabs.tsx
- * @description The routed sub-navigation of the project's Budżet tab, on the
+ * @description The routed views of the project's Budżet section, on the
  * shared `RouteTabs` row: Przegląd, Kosztorys, Honoraria, Wydatki,
- * Finansowanie.
+ * Finansowanie. The way into Biuro's Finanse is `Projekt w Finansach` in the
+ * head's `⋯` (`BudgetHeadMenu`), not a view: it leaves the project.
  * @module features/finance/budget/BudgetTabs
  */
 
 import React from "react";
-import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
@@ -19,12 +19,6 @@ interface BudgetTabsProps {
 
 export const BudgetTabs = ({ projectId }: BudgetTabsProps): React.JSX.Element => {
   const { t } = useTranslation();
-  const location = useLocation();
-  const financeReturn = (location.state as { financeReturn?: unknown } | null)?.financeReturn;
-  const returnTo =
-    typeof financeReturn === "string" && financeReturn.startsWith("/panel/finance")
-      ? financeReturn
-      : "/panel/finance/projects";
 
   const tabs: RouteTabItem[] = [
     {
@@ -47,13 +41,6 @@ export const BudgetTabs = ({ projectId }: BudgetTabsProps): React.JSX.Element =>
     {
       to: projectHubPath(projectId, "budget-funding"),
       label: t("finance.nav.funding", "Finansowanie"),
-    },
-    {
-      to: returnTo,
-      label:
-        typeof financeReturn === "string" && financeReturn.startsWith("/panel/finance")
-          ? t("finance.workspace.return_to_finance", "Finanse")
-          : t("finance.workspace.finance_foundation", "Finanse fundacji"),
     },
   ];
 

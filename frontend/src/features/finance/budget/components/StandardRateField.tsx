@@ -1,6 +1,7 @@
 /**
  * @file StandardRateField.tsx
- * @description The toolbar control that prices a whole roster at once. A
+ * @description The control that prices a whole roster at once, the action
+ * beside a Honoraria section's label. A
  * foundation pays one rate per concert and adjusts a couple of exceptions, so
  * typing the same figure into fifteen fields was the actual work this tab
  * asked for.
@@ -16,7 +17,7 @@ import { useTranslation } from "react-i18next";
 
 import { Input } from "@/shared/ui/primitives/Input";
 import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
-import { Caption, Eyebrow } from "@/shared/ui/primitives/typography";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 
 interface StandardRateFieldProps {
   readonly value: string;
@@ -54,9 +55,9 @@ export function StandardRateField({
             className="text-right tabular-nums"
           />
         </span>
-        <Eyebrow size="overline-sm" color="muted">
+        <Text as="span" size="xs" color="muted">
           {t("common.currency", "PLN")}
-        </Eyebrow>
+        </Text>
       </span>
       <Caption color={isTyped ? "default" : "muted"}>
         {isTyped

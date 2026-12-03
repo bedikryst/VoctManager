@@ -21,9 +21,9 @@ import { SectionCard } from "@/shared/ui/composites/SectionCard";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { Select, type SelectOption } from "@/shared/ui/primitives/Select";
 import { useProjectBudget } from "../api/finance.queries";
-import { DocumentsCard } from "../budget/components/DocumentsCard";
-import { GrantorCard } from "../budget/components/GrantorCard";
-import { ReportsCard } from "../budget/components/ReportsCard";
+import { DocumentsSection } from "../budget/components/DocumentsSection";
+import { GrantorSection } from "../budget/components/GrantorSection";
+import { ReportsSection } from "../budget/components/ReportsSection";
 import { BudgetLoadError } from "../components/BudgetLoadError";
 import { OfficeExport } from "./components/OfficeExport";
 import { useFinanceOutlet } from "./financeOutlet";
@@ -45,9 +45,9 @@ function ProjectDocuments({ projectId }: ProjectDocumentsProps): React.JSX.Eleme
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:items-start">
-      <ReportsCard projectId={projectId} budget={budget} />
-      <GrantorCard projectId={projectId} budget={budget} />
-      <DocumentsCard projectId={projectId} contractCount={contractCount} />
+      <ReportsSection projectId={projectId} budget={budget} />
+      <GrantorSection projectId={projectId} budget={budget} />
+      <DocumentsSection projectId={projectId} contractCount={contractCount} />
     </div>
   );
 }

@@ -2143,7 +2143,7 @@
       "select_all": "Zaznacz wszystkich ({{count}})",
       "deselect_all": "Odznacz wszystkich",
       "uncharged": "bez źródła {{count}}",
-      "funding_tally": "Źródła: {{list}}"
+      "funding_tally": "źródła: {{list}}"
     },
     "draft": {
       "description": "Zmiany stawek. Wystawianie umów i wypłaty poczekają na zapis.",
@@ -2206,7 +2206,18 @@
       "csv": "Rozliczenie (CSV)",
       "zip_hint": "Wystawione umowy z aneksami, po jednym PDF na osobę: {{count}}.",
       "zip": "Umowy (ZIP)",
-      "zip_empty": "Paczka umów pojawi się, gdy wystawisz pierwszą umowę w Honorariach."
+      "zip_empty": "Paczka umów pojawi się, gdy wystawisz pierwszą umowę w Honorariach.",
+      "attention": "Wymaga uwagi",
+      "fact_fees": "honoraria {{amount}}",
+      "fact_expenses": "wydatki {{amount}}",
+      "fact_paid": "zapłacono {{amount}}",
+      "fact_outstanding": "do zapłaty {{amount}}",
+      "fact_funded": "ze źródeł {{amount}}",
+      "fact_in_kind": "wkład wolontariuszy {{amount}}",
+      "fact_unpriced_one": "bez stawki: {{count}} os.",
+      "fact_unpriced_few": "bez stawki: {{count}} os.",
+      "fact_unpriced_many": "bez stawki: {{count}} os.",
+      "fact_unpriced_other": "bez stawki: {{count}} os."
     },
     "reports": {
       "title": "Raporty",
@@ -2286,7 +2297,7 @@
         "title": "Dzisiaj w finansach",
         "outstanding": "Do zapłaty",
         "overdue": "Po terminie",
-        "due_soon": "W 14 dni",
+        "due_soon": "W ciągu 14 dni",
         "payments_count": "płatności: {{count}}",
         "next_payments": "Najbliższe płatności",
         "all_payments": "Wszystkie",
@@ -2296,10 +2307,25 @@
         "report_due": "Sprawozdanie",
         "eligibility_ends": "Kwalifikowalność",
         "deadlines_empty": "W ciągu 60 dni nie ma terminu źródła.",
-        "work": "Wymaga pracy",
+        "work": "Wymaga uwagi",
         "problems": "problemy: {{count}}",
         "work_count": "do zrobienia: {{count}}",
-        "work_empty": "Żaden budżet nie wymaga teraz pracy."
+        "work_empty": "Żaden budżet nie wymaga teraz pracy.",
+        "all_payments_count": "Wszystkie ({{count}})",
+        "overdue_row": "po terminie",
+        "source_deadlines": "Terminy źródeł",
+        "payments_one": "{{count}} płatność",
+        "payments_few": "{{count}} płatności",
+        "payments_many": "{{count}} płatności",
+        "payments_other": "{{count}} płatności",
+        "problems_count_one": "{{count}} problem",
+        "problems_count_few": "{{count}} problemy",
+        "problems_count_many": "{{count}} problemów",
+        "problems_count_other": "{{count}} problemów",
+        "work_items_one": "{{count}} sprawa do zrobienia",
+        "work_items_few": "{{count}} sprawy do zrobienia",
+        "work_items_many": "{{count}} spraw do zrobienia",
+        "work_items_other": "{{count}} spraw do zrobienia"
       },
       "exports": {
         "office_title": "Księga dla biura",
@@ -2421,7 +2447,10 @@
         "incurred_document": "Data kosztu: {{date}}, data dokumentu. Według niej ocenia się kwalifikowalność w dotacji.",
         "incurred_concert": "Data kosztu: dzień koncertu, dopóki nie wpiszesz daty dokumentu. Według niej ocenia się kwalifikowalność w dotacji."
       },
-      "delete_with_sources": "Zniknie też z obciążonych nim źródeł: {{sources}}."
+      "delete_with_sources": "Zniknie też z obciążonych nim źródeł: {{sources}}.",
+      "fact_total": "razem {{amount}} {{currency}}",
+      "fact_paid": "zapłacono {{amount}} {{currency}}",
+      "fact_outstanding": "do zapłaty {{amount}} {{currency}}"
     },
     "plan": {
       "title": "Kosztorys",
@@ -2487,7 +2516,10 @@
       "split": "Podziel między źródła",
       "delete_with_sources": "Zniknie też jej podział między źródła; kwoty oczekiwane od źródeł zostają bez zmian.",
       "sources": "Źródła: {{sources}}",
-      "within_tolerance": "w tolerancji {{pct}}"
+      "within_tolerance": "w tolerancji {{pct}}",
+      "from_cast_hint": "Pozycja z liczby osób w obsadzie i najczęstszej stawki",
+      "over_tolerance_note": "{{difference}}, ponad {{pct}}",
+      "sources_fact": "źródła: {{sources}}"
     },
     "standing": {
       "planning": "Kosztorys można zmieniać. Zarząd zatwierdza go, gdy plan jest gotowy — koszty zapisuje się w każdym stanie oprócz zamkniętego.",
@@ -2656,7 +2688,14 @@
         "AWARDED": "Przyznane",
         "REJECTED": "Odrzucone",
         "SETTLED": "Rozliczone"
-      }
+      },
+      "fact_charged": "ze źródeł {{amount}}",
+      "fact_uncovered": "własne lub niepokryte {{amount}}",
+      "fact_expected": "oczekiwane ze źródeł {{amount}}",
+      "fact_received": "wpłynęło {{amount}}",
+      "fact_in_kind": "wkład niefinansowy {{amount}}",
+      "fact_plan_over": "źródła ponad kosztorys {{amount}}",
+      "fact_plan_uncovered": "kosztorys bez źródła {{amount}}"
     },
     "allocation": {
       "invalid": "To nie jest kwota.",
@@ -2763,6 +2802,25 @@
       "source_placeholder": "Wybierz źródło",
       "source_required": "Wybierz źródło.",
       "partial_selection": "To źródło przyjmie {{count}} z {{total}} zaznaczonych. Pozostałe są już pokryte albo to źródło ich nie przyjmuje."
+    },
+    "figures": {
+      "plan": "Plan",
+      "actual": "Wykonanie",
+      "cost": "Koszty",
+      "no_plan": "Projekt nie ma jeszcze kosztorysu.",
+      "over_plan": "{{amount}} {{currency}} ponad plan",
+      "under_plan": "{{amount}} {{currency}} poniżej planu",
+      "on_plan": "zgodnie z planem",
+      "over_tolerance_one": "{{count}} pozycja ponad tolerancję źródeł",
+      "over_tolerance_few": "{{count}} pozycje ponad tolerancję źródeł",
+      "over_tolerance_many": "{{count}} pozycji ponad tolerancję źródeł",
+      "over_tolerance_other": "{{count}} pozycji ponad tolerancję źródeł",
+      "outside_plan": "poza kosztorysem {{amount}} {{currency}}"
+    },
+    "head": {
+      "more": "Więcej o budżecie",
+      "in_finance": "Projekt w Finansach",
+      "in_finance_hint": "Pieniądze wszystkich projektów w Biurze"
     }
   },
   "crew": {

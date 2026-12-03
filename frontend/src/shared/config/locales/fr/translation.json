@@ -2097,7 +2097,7 @@
       "select_all": "Tout sélectionner ({{count}})",
       "deselect_all": "Tout désélectionner",
       "uncharged": "sans source {{count}}",
-      "funding_tally": "Sources : {{list}}"
+      "funding_tally": "sources : {{list}}"
     },
     "draft": {
       "description": "Modifications des cachets. L'émission des contrats et les paiements attendent l'enregistrement.",
@@ -2160,7 +2160,17 @@
       "csv": "Règlement (CSV)",
       "zip_hint": "Contrats émis avec leurs annexes, un PDF par personne : {{count}}.",
       "zip": "Contrats (ZIP)",
-      "zip_empty": "Le dossier des contrats apparaîtra dès le premier contrat émis dans Cachets."
+      "zip_empty": "Le dossier des contrats apparaîtra dès le premier contrat émis dans Cachets.",
+      "attention": "À traiter",
+      "fact_fees": "cachets {{amount}}",
+      "fact_expenses": "dépenses {{amount}}",
+      "fact_paid": "payé {{amount}}",
+      "fact_outstanding": "à payer {{amount}}",
+      "fact_funded": "sur les sources {{amount}}",
+      "fact_in_kind": "apport des bénévoles {{amount}}",
+      "fact_unpriced_one": "{{count}} personne sans cachet",
+      "fact_unpriced_many": "{{count}} personnes sans cachet",
+      "fact_unpriced_other": "{{count}} personnes sans cachet"
     },
     "reports": {
       "title": "Rapports",
@@ -2240,7 +2250,7 @@
         "title": "Les finances aujourd’hui",
         "outstanding": "À payer",
         "overdue": "En retard",
-        "due_soon": "Dans les 14 jours",
+        "due_soon": "Sous 14 jours",
         "payments_count": "paiements : {{count}}",
         "next_payments": "Prochains paiements",
         "all_payments": "Tous",
@@ -2250,10 +2260,22 @@
         "report_due": "Rapport",
         "eligibility_ends": "Éligibilité",
         "deadlines_empty": "Aucune échéance de source dans les 60 jours.",
-        "work": "Demande du travail",
+        "work": "À traiter",
         "problems": "problèmes : {{count}}",
         "work_count": "à faire : {{count}}",
-        "work_empty": "Aucun budget ne demande de travail actuellement."
+        "work_empty": "Aucun budget ne demande de travail actuellement.",
+        "all_payments_count": "Tous ({{count}})",
+        "overdue_row": "en retard",
+        "source_deadlines": "Échéances des sources",
+        "payments_one": "{{count}} paiement",
+        "payments_many": "{{count}} paiements",
+        "payments_other": "{{count}} paiements",
+        "problems_count_one": "{{count}} problème",
+        "problems_count_many": "{{count}} problèmes",
+        "problems_count_other": "{{count}} problèmes",
+        "work_items_one": "{{count}} chose à faire",
+        "work_items_many": "{{count}} choses à faire",
+        "work_items_other": "{{count}} choses à faire"
       },
       "exports": {
         "office_title": "Registre pour le bureau",
@@ -2375,7 +2397,10 @@
         "incurred_document": "Date du coût : {{date}}, la date du document. L'éligibilité à la subvention se juge sur elle.",
         "incurred_concert": "Date du coût : le jour du concert, tant que la date du document n'est pas saisie. L'éligibilité à la subvention se juge sur elle."
       },
-      "delete_with_sources": "Elle quitte aussi les sources auxquelles elle était imputée : {{sources}}."
+      "delete_with_sources": "Elle quitte aussi les sources auxquelles elle était imputée : {{sources}}.",
+      "fact_total": "total {{amount}} {{currency}}",
+      "fact_paid": "payé {{amount}} {{currency}}",
+      "fact_outstanding": "à payer {{amount}} {{currency}}"
     },
     "plan": {
       "title": "Budget prévisionnel",
@@ -2441,7 +2466,10 @@
       "split": "Répartir entre les sources",
       "delete_with_sources": "Sa répartition entre les sources disparaît aussi ; les montants attendus des sources restent inchangés.",
       "sources": "Sources : {{sources}}",
-      "within_tolerance": "dans la tolérance {{pct}}"
+      "within_tolerance": "dans la tolérance {{pct}}",
+      "from_cast_hint": "Une ligne à partir de la distribution et du cachet le plus fréquent",
+      "over_tolerance_note": "{{difference}}, au-delà de {{pct}}",
+      "sources_fact": "sources : {{sources}}"
     },
     "standing": {
       "planning": "Le budget prévisionnel peut être modifié. Le conseil l'approuve quand il est prêt — les coûts s'enregistrent dans tous les états sauf clôturé.",
@@ -2610,7 +2638,14 @@
         "AWARDED": "Accordée",
         "REJECTED": "Refusée",
         "SETTLED": "Soldée"
-      }
+      },
+      "fact_charged": "sur les sources {{amount}}",
+      "fact_uncovered": "fonds propres ou non couverts {{amount}}",
+      "fact_expected": "attendu des sources {{amount}}",
+      "fact_received": "reçu {{amount}}",
+      "fact_in_kind": "apport en nature {{amount}}",
+      "fact_plan_over": "sources au-delà du budget {{amount}}",
+      "fact_plan_uncovered": "budget sans source {{amount}}"
     },
     "allocation": {
       "invalid": "Ce n'est pas un montant.",
@@ -2717,6 +2752,24 @@
       "source_placeholder": "Choisir une source",
       "source_required": "Choisissez une source.",
       "partial_selection": "Cette source prendra {{count}} des {{total}} lignes sélectionnées. Les autres sont déjà couvertes ou cette source ne les accepte pas."
+    },
+    "figures": {
+      "plan": "Prévu",
+      "actual": "Réalisé",
+      "cost": "Coûts",
+      "no_plan": "Le projet n'a pas encore de budget prévisionnel.",
+      "over_plan": "{{amount}} {{currency}} au-dessus du prévu",
+      "under_plan": "{{amount}} {{currency}} en dessous du prévu",
+      "on_plan": "conforme au prévu",
+      "over_tolerance_one": "{{count}} ligne au-delà de la tolérance des sources",
+      "over_tolerance_many": "{{count}} lignes au-delà de la tolérance des sources",
+      "over_tolerance_other": "{{count}} lignes au-delà de la tolérance des sources",
+      "outside_plan": "hors budget {{amount}} {{currency}}"
+    },
+    "head": {
+      "more": "Plus sur le budget",
+      "in_finance": "Le projet dans Finances",
+      "in_finance_hint": "Les finances de tous les projets, au Bureau"
     }
   },
   "crew": {

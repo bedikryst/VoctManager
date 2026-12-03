@@ -122,8 +122,12 @@ const IDB_KEY = "client";
  * 2026-12-channel-state: a channel carries `project_status`. A snapshot from
  * before holds none, so a finished project's channel would stand above the
  * inbox's `Archiwum` fold until the refetch.
+ *
+ * 2026-12-budget-variance: a budget summary carries `actual_total` and
+ * `variance`, a plan line `variance`. A snapshot from before holds none, so
+ * Budżet's figures would read an empty actual until the refetch.
  */
-export const QUERY_CACHE_BUSTER = "2026-12-channel-state";
+export const QUERY_CACHE_BUSTER = "2026-12-budget-variance";
 
 export const QUERY_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 

@@ -507,6 +507,90 @@ export function RecordList({
   );
 }
 
+/**
+ * A cell's figure with a second line under it: the difference a ledger reads
+ * beside its amount ("4 100,00" over "+200,00"). `noteTone` `ink` sets the
+ * second line at full ink and weight, for a difference that is work.
+ */
+export function RecordCellLines({
+  children,
+  note,
+  noteTone = "muted",
+}: {
+  readonly children: ReactNode;
+  readonly note?: ReactNode;
+  readonly noteTone?: "muted" | "ink";
+}): React.JSX.Element {
+  return (
+    <span className="flex flex-col items-end">
+      <span>{children}</span>
+      {isPresent(note) && (
+        <Text
+          as="span"
+          size="xs"
+          color={noteTone === "ink" ? "default" : "muted"}
+          weight={noteTone === "ink" ? "medium" : undefined}
+          className="tabular-nums"
+        >
+          {note}
+        </Text>
+      )}
+    </span>
+  );
+}
+
+/** The heads of a list's declared columns, standing over the cells as a row lays them out. */
+function ColumnHeadCells({
+  columns,
+  headMeta,
+}: {
+  readonly columns: readonly RecordColumn[];
+  readonly headMeta: readonly ReactNode[];
+}): React.JSX.Element {
+  return (
+    <span aria-hidden="true" className="hidden shrink-0 items-center gap-4 self-stretch md:flex">
+      {columns.map((column, index) => (
+        <span key={index} className={columnCellClass(column)}>
+          {isPresent(headMeta[index]) ? headMeta[index] : null}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * A head row over a list's columns where a `SectionLabel` already names the
+ * run (a kosztorys chapter's `Plan · Wykonanie`): only the cells' names, in
+ * graphite at the byline's size, from `md`. Decorative: each row's cells
+ * carry their own figures.
+ */
+export function RecordColumnHeads({
+  columns,
+  headMeta,
+  reserveActions = false,
+}: {
+  readonly columns: readonly RecordColumn[];
+  readonly headMeta: readonly ReactNode[];
+  readonly reserveActions?: boolean;
+}): React.JSX.Element {
+  return (
+    <Text
+      as="div"
+      size="sm"
+      color="graphite"
+      className={cn("hidden items-center gap-2 pb-1.5 md:flex", columnsContainerClass(columns))}
+    >
+      <span className="flex min-w-0 flex-1 items-center gap-3.5 md:gap-5.5">
+        <span className="flex-1" />
+        <ColumnHeadCells columns={columns} headMeta={headMeta} />
+      </span>
+      {reserveActions && (
+        <span aria-hidden="true" className={cn(recordActionClass, "invisible h-0 fine-pointer:h-0")} />
+      )}
+    </Text>
+  );
+}
+
 export interface RecordGroupProps {
   /** The group's name, its heading ("Soprany"), and its list's label. */
   readonly label: string;
@@ -558,15 +642,7 @@ export function RecordGroup({
               </Text>
             )}
           </span>
-          {columns.length > 0 && (
-            <span aria-hidden="true" className="hidden shrink-0 items-center gap-4 self-stretch md:flex">
-              {columns.map((column, index) => (
-                <span key={index} className={columnCellClass(column)}>
-                  {isPresent(headMeta[index]) ? headMeta[index] : null}
-                </span>
-              ))}
-            </span>
-          )}
+          {columns.length > 0 && <ColumnHeadCells columns={columns} headMeta={headMeta} />}
         </div>
         {/* The actions' width, never their height: the head stays a line of type. */}
         {reserveActions && (

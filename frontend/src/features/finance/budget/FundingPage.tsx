@@ -4,8 +4,9 @@
  * sources it counts on (a grant, a sponsor, tickets, the foundation's own
  * funds, work and gifts in kind), what it expects of each and what has
  * arrived, what is charged to each, and how much of the cost no source of
- * money carries yet. Every figure is the server's; the grant rules a source
- * states come back as warnings on its row.
+ * money carries yet, said as one line of facts over the `Źródła` section.
+ * Every figure is the server's; the grant rules a source states come back as
+ * warnings on its row.
  * What a project expects of a source belongs to the plan and changes while the
  * plan does; what arrives and what is charged are facts, recorded until the
  * budget closes.
@@ -17,7 +18,7 @@ import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { toast } from "sonner";
-import { ExternalLink, HandCoins, Landmark, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, HandCoins, Landmark, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
 import type { ProjectHubContext } from "@/features/projects/ProjectHubLayout";
 import { TabLoadingCard } from "@/features/projects/editors/tabs/components/TabLoadingCard";
@@ -29,23 +30,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/composites/DropdownMenu";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import { StatePanel } from "@/shared/ui/composites/StatePanel";
+import { RecordList, recordActionClass } from "@/shared/ui/composites/RecordList";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
 import { useProjectBudget, useRemoveFunding } from "../api/finance.queries";
 import { ActSheet } from "../components/ActSheet";
 import { BudgetLoadError } from "../components/BudgetLoadError";
-import { CostSummaryCard, type CostFigure } from "../components/CostSummaryCard";
 import { toastFinanceError } from "../lib/financeErrors";
 import { isBudgetWritable, isPlanEditable, warningsFor } from "../lib/financePresentation";
 import { chargeableCosts } from "../lib/funding";
 import { formatAmount, isNegativeAmount, isPositiveAmount } from "../lib/money";
 import type { ProjectBudgetDTO, ProjectFundingDTO } from "../types/finance.dto";
 import { ChargeSheet } from "./components/ChargeSheet";
-import { FundingRow } from "./components/FundingRow";
+import { BudgetHeadMenu } from "./BudgetHeadMenu";
+import { FundingRecord } from "./components/FundingRecord";
 import { FundingSheet } from "./components/FundingSheet";
-import { ROW_CONTROL_CLASS } from "./components/RowActionsMenu";
 
 type OpenSheet =
   | { readonly kind: "add" }
@@ -56,66 +56,35 @@ type OpenSheet =
  * rest earns a slot once it exists — a sum expected, money arrived, a
  * contribution in kind, a plan whose part no source is asked for.
  */
-const fundingFigures = (t: TFunction, budget: ProjectBudgetDTO): CostFigure[] => {
-  const { summary, funding } = budget;
+/** The project's coverage as facts with commas, each only once it says something. */
+const fundingFacts = (t: TFunction, budget: ProjectBudgetDTO): string[] => {
+  const { funding } = budget;
   const currency = t("common.currency", "PLN");
-  const figures: CostFigure[] = [
-    {
-      key: "committed",
-      label: t("finance.funding.cost", "Koszt projektu"),
-      value: formatAmount(summary.committed) ?? "0",
-      unit: currency,
-      tone: "default",
-    },
-    {
-      key: "uncovered",
-      label: t("finance.funding.uncovered", "Własne lub niepokryte"),
-      value: formatAmount(funding.uncovered) ?? "0",
-      unit: currency,
-      tone: "default",
-    },
+  const amount = (value: string): string => `${formatAmount(value) ?? "0"} ${currency}`;
+  const facts = [
+    t("finance.funding.fact_charged", "ze źródeł {{amount}}", { amount: amount(funding.charged) }),
+    t("finance.funding.fact_uncovered", "własne lub niepokryte {{amount}}", { amount: amount(funding.uncovered) }),
   ];
   if (isPositiveAmount(funding.planned)) {
-    figures.push({
-      key: "planned",
-      label: t("finance.funding.expected", "Oczekiwane ze źródeł"),
-      value: formatAmount(funding.planned) ?? "0",
-      unit: currency,
-      tone: "default",
-    });
+    facts.push(t("finance.funding.fact_expected", "oczekiwane ze źródeł {{amount}}", { amount: amount(funding.planned) }));
   }
   if (isPositiveAmount(funding.received)) {
-    figures.push({
-      key: "received",
-      label: t("finance.funding.received", "Wpłynęło"),
-      value: formatAmount(funding.received) ?? "0",
-      unit: currency,
-      tone: "sage",
-    });
+    facts.push(t("finance.funding.fact_received", "wpłynęło {{amount}}", { amount: amount(funding.received) }));
   }
   if (isPositiveAmount(funding.in_kind_contributed)) {
-    figures.push({
-      key: "in_kind",
-      label: t("finance.funding.in_kind", "Wkład niefinansowy"),
-      value: formatAmount(funding.in_kind_contributed) ?? "0",
-      unit: currency,
-      tone: "default",
-    });
+    facts.push(
+      t("finance.funding.fact_in_kind", "wkład niefinansowy {{amount}}", { amount: amount(funding.in_kind_contributed) }),
+    );
   }
   const gap = funding.plan_uncovered;
   if (gap !== null && (isPositiveAmount(gap) || isNegativeAmount(gap))) {
-    const over = isNegativeAmount(gap);
-    figures.push({
-      key: "plan_uncovered",
-      label: over
-        ? t("finance.funding.plan_over", "Źródła ponad kosztorys")
-        : t("finance.funding.plan_uncovered", "Kosztorys bez źródła"),
-      value: formatAmount(gap.replace(/^-/, "")) ?? "0",
-      unit: currency,
-      tone: over ? "default" : "graphite",
-    });
+    facts.push(
+      isNegativeAmount(gap)
+        ? t("finance.funding.fact_plan_over", "źródła ponad kosztorys {{amount}}", { amount: amount(gap.slice(1)) })
+        : t("finance.funding.fact_plan_uncovered", "kosztorys bez źródła {{amount}}", { amount: amount(gap) }),
+    );
   }
-  return figures;
+  return facts;
 };
 
 interface FundingWorkspaceProps {
@@ -193,15 +162,16 @@ function FundingWorkspace({ projectId }: FundingWorkspaceProps): React.JSX.Eleme
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            className={ROW_CONTROL_CLASS}
+          <Button
+            variant="icon"
+            size="icon"
+            className={recordActionClass}
             aria-label={t("finance.funding.menu_aria", "Działania — {{name}}", {
               name: funding.source.name,
             })}
           >
             <MoreHorizontal size={16} aria-hidden="true" />
-          </button>
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-72">
           {writable && !settled && (
@@ -258,58 +228,59 @@ function FundingWorkspace({ projectId }: FundingWorkspaceProps): React.JSX.Eleme
 
   return (
     <>
-      <div className="w-full space-y-5 pb-24">
-        <CostSummaryCard
-          title={t("finance.funding.title", "Finansowanie")}
-          headlineLabel={t("finance.funding.headline", "Pokryte ze źródeł")}
-          headline={formatAmount(budget.funding.charged) ?? "0"}
-          figures={fundingFigures(t, budget)}
-          note={note}
-        />
+      <BudgetHeadMenu projectId={projectId} />
+      <div className="flex w-full flex-col gap-6 pb-24">
+        <div className="flex max-w-4xl flex-col gap-1">
+          <Text as="p" size="md" color="graphite" className="first-letter:uppercase">
+            {fundingFacts(t, budget).join(", ")}.
+          </Text>
+          {note && (
+            <Text as="p" size="sm" color="muted">
+              {note}
+            </Text>
+          )}
+        </div>
 
-        <SectionCard
-          as="h2"
-          icon={<Landmark size={15} aria-hidden="true" />}
-          title={t("finance.funding.sources", "Źródła")}
-          action={
-            writable ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setOpenSheet({ kind: "add" })}
-                leftIcon={<Plus size={14} aria-hidden="true" />}
-              >
-                {t("finance.funding.add", "Dodaj źródło")}
-              </Button>
-            ) : undefined
-          }
-          bodyClassName="p-0"
-        >
+        <section>
+          <SectionLabel
+            count={fundings.length > 0 ? fundings.length : undefined}
+            action={
+              writable ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  casing="sentence"
+                  onClick={() => setOpenSheet({ kind: "add" })}
+                >
+                  {t("finance.funding.add", "Dodaj źródło")}
+                </Button>
+              ) : undefined
+            }
+          >
+            {t("finance.funding.sources", "Źródła")}
+          </SectionLabel>
           {fundings.length === 0 ? (
-            <StatePanel
-              variant="inline"
-              className="px-5 py-10"
-              icon={<Landmark size={22} strokeWidth={1.5} />}
-              title={t("finance.funding.empty", "Projekt nie ma jeszcze źródeł finansowania")}
-              description={t(
+            <Text as="p" size="md" color="graphite" className="max-w-3xl">
+              {t(
                 "finance.funding.empty_desc",
                 "Dodaj dotację, sponsora, bilety albo środki własne i wpisz, ile projekt z każdego oczekuje. Potem rozpiszesz między nie pozycje kosztorysu i obciążysz je kosztami — z tego powstaje rozliczenie grantu.",
               )}
-            />
+            </Text>
           ) : (
-            <ul className="divide-y divide-hairline">
+            <RecordList label={t("finance.funding.sources", "Źródła")}>
               {fundings.map((funding) => (
-                <FundingRow
+                <FundingRecord
                   key={funding.id}
                   funding={funding}
                   warnings={warningsFor(budget.warnings, funding.id)}
-                  isFocused={funding.id === focusId}
+                  current={funding.id === focusId}
+                  onOpen={writable ? () => setOpenSheet({ kind: "edit", funding }) : undefined}
                   menu={renderMenu(funding)}
                 />
               ))}
-            </ul>
+            </RecordList>
           )}
-        </SectionCard>
+        </section>
       </div>
 
       {(openSheet?.kind === "add" || openSheet?.kind === "edit") && (

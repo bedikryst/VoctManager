@@ -1,5 +1,5 @@
 /**
- * @file GrantorCard.tsx
+ * @file GrantorSection.tsx
  * @description What a grant's settlement is typed and written from: the
  * kosztorys as a CSV in the public-benefit layout, planned or as it came out,
  * and the notes for the back of every accounting document charged to a
@@ -7,15 +7,15 @@
  * the kosztorys and the source whose documents get a note. Left empty, the
  * column gathers every public grant and the notes cover every funder but the
  * foundation's own money. Each download is offered once there is something
- * in it; before that the card says what brings it.
- * @module features/finance/budget/components/GrantorCard
+ * in it; before that the section says what brings it.
+ * @module features/finance/budget/components/GrantorSection
  */
 
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FileDown, FileSpreadsheet, Landmark } from "lucide-react";
+import { FileDown, FileSpreadsheet } from "lucide-react";
 
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Select } from "@/shared/ui/primitives/Select";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
@@ -26,12 +26,12 @@ import type { AllocationDTO, KosztorysVariant, ProjectBudgetDTO } from "../../ty
 
 type Download = KosztorysVariant | "notes";
 
-interface GrantorCardProps {
+interface GrantorSectionProps {
   readonly projectId: string;
   readonly budget: ProjectBudgetDTO;
 }
 
-export function GrantorCard({ projectId, budget }: GrantorCardProps): React.JSX.Element {
+export function GrantorSection({ projectId, budget }: GrantorSectionProps): React.JSX.Element {
   const { t } = useTranslation();
   const [sourceId, setSourceId] = useState("");
   const [downloading, setDownloading] = useState<Download | null>(null);
@@ -67,12 +67,9 @@ export function GrantorCard({ projectId, budget }: GrantorCardProps): React.JSX.
   const source = sourceId || undefined;
 
   return (
-    <SectionCard
-      as="h2"
-      icon={<Landmark size={15} aria-hidden="true" />}
-      title={t("finance.grantor.title", "Dla grantodawcy")}
-      bodyClassName="gap-5"
-    >
+    <section className="flex flex-col">
+      <SectionLabel>{t("finance.grantor.title", "Dla grantodawcy")}</SectionLabel>
+      <div className="flex flex-col gap-5">
       {moneySources.length > 0 && (
         <div className="flex flex-col gap-2">
           <Select
@@ -110,7 +107,9 @@ export function GrantorCard({ projectId, budget }: GrantorCardProps): React.JSX.
         {hasPlan ? (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
             <Button
-              variant="secondary"
+              variant="outline"
+              casing="sentence"
+              className="self-start"
               onClick={() =>
                 void run("plan", () => FinanceService.downloadKosztorys(projectId, "plan", source))
               }
@@ -120,7 +119,9 @@ export function GrantorCard({ projectId, budget }: GrantorCardProps): React.JSX.
               {t("finance.grantor.kosztorys_plan", "Kosztorys — plan (CSV)")}
             </Button>
             <Button
-              variant="secondary"
+              variant="outline"
+              casing="sentence"
+              className="self-start"
               onClick={() =>
                 void run("actual", () => FinanceService.downloadKosztorys(projectId, "actual", source))
               }
@@ -140,7 +141,7 @@ export function GrantorCard({ projectId, budget }: GrantorCardProps): React.JSX.
         )}
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-hairline pt-4">
+      <div className="flex flex-col gap-2 border-t border-hairline pt-5">
         <Text size="sm" color="graphite">
           {t(
             "finance.grantor.notes_hint",
@@ -149,7 +150,9 @@ export function GrantorCard({ projectId, budget }: GrantorCardProps): React.JSX.
         </Text>
         {hasNotes ? (
           <Button
-            variant="secondary"
+            variant="outline"
+            casing="sentence"
+            className="self-start"
             onClick={() => void run("notes", () => FinanceService.downloadDocumentNotes(projectId, source))}
             isLoading={downloading === "notes"}
             leftIcon={<FileDown size={14} aria-hidden="true" />}
@@ -165,6 +168,7 @@ export function GrantorCard({ projectId, budget }: GrantorCardProps): React.JSX.
           </Caption>
         )}
       </div>
-    </SectionCard>
+      </div>
+    </section>
   );
 }

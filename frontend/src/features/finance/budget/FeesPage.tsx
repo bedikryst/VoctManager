@@ -1,9 +1,10 @@
 /**
  * @file FeesPage.tsx
- * @description Honoraria — the project's fee ledger, in three cards: the cast,
- * the crew, and payees from outside both. Two kinds of change live here and
+ * @description Honoraria — the project's fee ledger, in three sections: the
+ * cast, the crew, and payees from outside both, each a `SectionLabel` with its
+ * size and, as its action, the standard rate (or adding a payee). Two kinds of change live here and
  * they behave differently on purpose:
- *  - amounts and forms are DRAFTS. They preview in the rail and the rows, and
+ *  - amounts and forms are DRAFTS. They preview in the rows, and
  *    the shared save bar commits them as one atomic batch, so a whole repricing
  *    can be looked at before it lands.
  *  - issuing a contract, marking it signed, marking a fee paid and charging it
@@ -22,7 +23,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { AlertTriangle, RefreshCw, UserPlus, Users, Wallet, Wrench } from "lucide-react";
+import { AlertTriangle, RefreshCw, UserPlus, Wallet } from "lucide-react";
 
 import { useAuth } from "@/app/providers/AuthProvider";
 import type { ProjectHubContext } from "@/features/projects/ProjectHubLayout";
@@ -36,15 +37,12 @@ import { Button } from "@/shared/ui/primitives/Button";
 import { useIssueContract, useReleaseFee } from "../api/finance.queries";
 import { FinanceService } from "../api/finance.service";
 import { CostAllocationSheet } from "../components/AllocationSheet";
-import { CostSummaryCard, type CostFigure } from "../components/CostSummaryCard";
 import { toastFinanceError } from "../lib/financeErrors";
-import { allocationSummary, categoryLabel, isBudgetWritable } from "../lib/financePresentation";
+import { allocationSummary, isBudgetWritable } from "../lib/financePresentation";
 import { canAllocateRow, canChargeRow, fundingTally, isValuationRow } from "../lib/funding";
 import { canIssue, canPay, canSign, isSelectable } from "../lib/ledgerActs";
 import { isPriceEditable } from "../lib/feeDraft";
-import { formatAmount, formatGrosze, isPositiveAmount, toGrosze } from "../lib/money";
 import {
-  isFeeCategory,
   type FeeForm,
   type LedgerRowDTO,
   type ProjectFundingDTO,
@@ -53,7 +51,8 @@ import { ChargeSelectionSheet } from "./components/ChargeSheet";
 import { FeeDetailsSheet } from "./components/FeeDetailsSheet";
 import { FeeRow } from "./components/FeeRow";
 import { HoursSheet, PaySheet, ReasonSheet, SignSheet } from "./components/ActSheets";
-import { LedgerCard, type LedgerSelectAll } from "./components/LedgerCard";
+import { BudgetHeadMenu } from "./BudgetHeadMenu";
+import { LedgerSection, type LedgerSelectAll } from "./components/LedgerSection";
 import { OneOffPayeeSheet } from "./components/OneOffPayeeSheet";
 import { RowActionsMenu } from "./components/RowActionsMenu";
 import { SelectionBar } from "./components/SelectionBar";
@@ -102,7 +101,7 @@ function FeesWorkspace({
   const concertAt = ledger.budget ? Date.parse(ledger.budget.project.date_time) : Number.NaN;
   const concertPassed = Number.isFinite(concertAt) && concertAt <= nowMinute;
 
-  const { rows, summary, isDirty } = ledger;
+  const { rows, isDirty } = ledger;
   const fundings = ledger.budget?.fundings ?? NO_FUNDINGS;
 
   // A selection only holds rows that can still take a bulk act; a row that
@@ -274,84 +273,6 @@ function FeesWorkspace({
     );
   }
 
-  // Honoraria reads the fees' share of the budget; expenses have a tab of their own.
-  const server = ledger.budget.summary;
-  const serverFees = server.fees;
-  const currency = t("common.currency", "PLN");
-  const committedHeadline = isDirty
-    ? formatGrosze(summary.committed)
-    : (formatAmount(serverFees.committed) ?? "0");
-
-  const categoryFigures: CostFigure[] = isDirty
-    ? [...summary.byCategory.entries()]
-        .filter(([, grosze]) => grosze > 0)
-        .map(([category, grosze]) => ({
-          key: category,
-          label: categoryLabel(t, category),
-          value: formatGrosze(grosze),
-          unit: currency,
-          tone: "default" as const,
-        }))
-    : server.by_category
-        .filter((total) => isFeeCategory(total.category) && isPositiveAmount(total.committed))
-        .map((total) => ({
-          key: total.category,
-          label: categoryLabel(t, total.category),
-          value: formatAmount(total.committed) ?? "0",
-          unit: currency,
-          tone: "default" as const,
-        }));
-
-  const unpriced = isDirty ? summary.unpriced : server.unpriced;
-  const figures: CostFigure[] = [
-    // One category is the headline again; the split earns a slot only as a split.
-    ...(categoryFigures.length > 1 ? categoryFigures : []),
-    ...(isPositiveAmount(serverFees.paid)
-      ? [
-          {
-            key: "paid",
-            label: t("finance.summary.paid", "Wypłacone"),
-            value: formatAmount(serverFees.paid) ?? "0",
-            unit: currency,
-            tone: "sage" as const,
-          },
-          {
-            key: "outstanding",
-            label: t("finance.summary.outstanding", "Do wypłaty"),
-            // A draft never touches a paid fee, so what is owed after the save
-            // is the previewed cost less what the server says is paid.
-            value: isDirty
-              ? formatGrosze(Math.max(summary.committed - (toGrosze(serverFees.paid) ?? 0), 0))
-              : (formatAmount(serverFees.outstanding) ?? "0"),
-            unit: currency,
-            tone: "default" as const,
-          },
-        ]
-      : []),
-    ...(isPositiveAmount(server.in_kind)
-      ? [
-          {
-            key: "in_kind",
-            label: t("finance.summary.in_kind", "Wkład wolontariuszy"),
-            value: formatAmount(server.in_kind) ?? "0",
-            unit: currency,
-            tone: "default" as const,
-          },
-        ]
-      : []),
-    ...(unpriced > 0
-      ? [
-          {
-            key: "unpriced",
-            label: t("finance.summary.unpriced", "Bez stawki"),
-            value: String(unpriced),
-            unit: t("common.people_short", "os."),
-            tone: "default" as const,
-          },
-        ]
-      : []),
-  ];
-
   const hasPlan = ledger.budget.lines.length > 0;
   // A closed budget is the record the board closed: its rows read, and every
   // write — a price, an act, a detail, a new payee — waits for it to reopen.
@@ -447,39 +368,26 @@ function FeesWorkspace({
         ? [t("finance.ledger.uncharged", "bez źródła {{count}}", { count: tally.uncharged })]
         : []),
     ];
-    return t("finance.ledger.funding_tally", "Źródła: {{list}}", { list: parts.join(" · ") });
+    return t("finance.ledger.funding_tally", "źródła: {{list}}", { list: parts.join(", ") });
   };
 
   const closeAct = (): void => setOpenAct(null);
 
   return (
     <>
-      <div className="w-full space-y-5 pb-24">
-        <CostSummaryCard
-          title={t("finance.fees.title", "Honoraria")}
-          headlineLabel={t("finance.fees.headline", "Koszt honorariów")}
-          headline={committedHeadline}
-          figures={figures}
-          note={
-            isDirty
-              ? t("finance.fees.preview_note", "Podgląd: tak będzie po zapisaniu zmian.")
-              : undefined
-          }
-        />
-
-        <LedgerCard
+      <BudgetHeadMenu projectId={projectId} />
+      <div className="flex w-full flex-col gap-12 pb-24">
+        <LedgerSection
           title={t("finance.fees.cast", "Obsada")}
-          icon={<Users size={15} aria-hidden="true" />}
           rowCount={ledger.sections.cast.length}
           unpricedCount={unpricedIn(ledger.sections.cast)}
           selectAll={selectAllOf(ledger.sections.cast)}
           fundingNote={fundingNoteOf(ledger.sections.cast)}
-          emptyTitle={t("finance.fees.cast_empty", "Brak obsady")}
-          emptyDescription={t(
+          emptyText={t(
             "finance.fees.cast_empty_desc",
             "Honoraria pojawią się tutaj, gdy dodasz muzyków w zakładce Obsada.",
           )}
-          toolbar={
+          action={
             budgetOpen && ledger.repriceable("cast") > 0 ? (
               <StandardRateField
                 value={ledger.standardRateOf("cast")}
@@ -491,21 +399,19 @@ function FeesWorkspace({
           }
         >
           {ledger.sections.cast.map(renderRow)}
-        </LedgerCard>
+        </LedgerSection>
 
-        <LedgerCard
+        <LedgerSection
           title={t("finance.fees.crew", "Ekipa")}
-          icon={<Wrench size={15} aria-hidden="true" />}
           rowCount={ledger.sections.crew.length}
           unpricedCount={unpricedIn(ledger.sections.crew)}
           selectAll={selectAllOf(ledger.sections.crew)}
           fundingNote={fundingNoteOf(ledger.sections.crew)}
-          emptyTitle={t("finance.fees.crew_empty", "Brak ekipy")}
-          emptyDescription={t(
+          emptyText={t(
             "finance.fees.crew_empty_desc",
             "Stawki współpracowników pojawią się tutaj, gdy zatrudnisz ich w zakładce Ekipa.",
           )}
-          toolbar={
+          action={
             budgetOpen && ledger.repriceable("crew") > 0 ? (
               <StandardRateField
                 value={ledger.standardRateOf("crew")}
@@ -517,17 +423,15 @@ function FeesWorkspace({
           }
         >
           {ledger.sections.crew.map(renderRow)}
-        </LedgerCard>
+        </LedgerSection>
 
-        <LedgerCard
+        <LedgerSection
           title={t("finance.fees.one_off", "Spoza obsady")}
-          icon={<UserPlus size={15} aria-hidden="true" />}
           rowCount={ledger.sections.oneOff.length}
           unpricedCount={unpricedIn(ledger.sections.oneOff)}
           selectAll={selectAllOf(ledger.sections.oneOff)}
           fundingNote={fundingNoteOf(ledger.sections.oneOff)}
-          emptyTitle={t("finance.fees.one_off_empty", "Nikt spoza obsady")}
-          emptyDescription={t(
+          emptyText={t(
             "finance.fees.one_off_empty_desc",
             "Ktoś, komu fundacja płaci, choć nie występuje ani nie pracuje przy koncercie — np. tłumacz tekstów programu.",
           )}
@@ -536,6 +440,7 @@ function FeesWorkspace({
               <Button
                 variant="outline"
                 size="sm"
+                casing="sentence"
                 // Live even offline: the sheet it opens says why it cannot save.
                 onClick={() => setOpenAct({ kind: "one_off" })}
                 leftIcon={<UserPlus size={14} aria-hidden="true" />}
@@ -546,7 +451,7 @@ function FeesWorkspace({
           }
         >
           {ledger.sections.oneOff.map(renderRow)}
-        </LedgerCard>
+        </LedgerSection>
       </div>
 
       <EditorActionBar

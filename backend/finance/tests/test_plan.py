@@ -67,6 +67,25 @@ class PlanLineTests(APITestCase):
         self.assertEqual(lines[0].planned_amount, Decimal("3300.00"))
         self.assertEqual(BudgetService.build(self.project).summary.planned, Decimal("4600.00"))
 
+    def test_the_summary_sets_the_lines_actuals_beside_the_plan_and_keeps_the_rest_outside(self) -> None:
+        empty = self.client.get(f"{self.base}/budget/").json()["summary"]
+        self.assertEqual((empty["planned"], empty["actual_total"], empty["variance"]), (None, None, None))
+
+        church = _line(self.project, "Kościół", unit_cost="1000")
+        _line(self.project, "Sala prób", unit_cost="400")
+        _expense(self.project, amount="1100", budget_line=str(church.pk))
+        _expense(self.project, amount="250")
+
+        body = self.client.get(f"{self.base}/budget/").json()
+        summary = body["summary"]
+        self.assertEqual(
+            (summary["planned"], summary["actual_total"], summary["variance"], summary["unplanned"]),
+            ("1400.00", "1100.00", "-300.00", "250.00"),
+        )
+        self.assertEqual(summary["committed"], "1350.00")
+        variances = {line["name"]: line["variance"] for line in body["lines"]}
+        self.assertEqual(variances, {"Kościół": "100.00", "Sala prób": "-400.00"})
+
     def test_reordering_renumbers_within_a_category_and_names_every_line(self) -> None:
         first, second = _line(self.project, "Kościół"), _line(self.project, "Sala prób")
 

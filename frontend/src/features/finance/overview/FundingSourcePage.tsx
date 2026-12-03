@@ -37,7 +37,7 @@ import { Button } from "@/shared/ui/primitives/Button";
 import { Caption, Eyebrow, Heading, Text } from "@/shared/ui/primitives/typography";
 import { useDeleteSource, useFundingSource } from "../api/finance.queries";
 import { ActSheet } from "../components/ActSheet";
-import { CostSummaryCard, type CostFigure } from "../components/CostSummaryCard";
+import { MetricBlock } from "@/shared/ui/composites/MetricBlock";
 import { SourceSheet } from "../components/SourceSheet";
 import { toastFinanceError } from "../lib/financeErrors";
 import { costItemHref } from "../lib/links";
@@ -276,15 +276,14 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
   const facts = useFacts(source);
   const currency = t("common.currency", "PLN");
 
-  const rail: CostFigure[] = [
+  /** What the source carries, then the figures it is read against. */
+  const rail: { readonly key: string; readonly label: string; readonly value: string }[] = [
     ...(source.awarded_amount !== null
       ? [
           {
             key: "awarded",
             label: t("finance.source_page.awarded", "Przyznano"),
             value: formatAmount(source.awarded_amount) ?? "0",
-            unit: currency,
-            tone: "default" as const,
           },
         ]
       : []),
@@ -292,8 +291,6 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
       key: "planned",
       label: t("finance.source_page.planned", "Oczekują projekty"),
       value: formatAmount(figures.planned) ?? "0",
-      unit: currency,
-      tone: "default",
     },
     ...(isPositiveAmount(figures.received)
       ? [
@@ -301,8 +298,6 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
             key: "received",
             label: t("finance.funding.received", "Wpłynęło"),
             value: formatAmount(figures.received) ?? "0",
-            unit: currency,
-            tone: "sage" as const,
           },
         ]
       : []),
@@ -312,8 +307,6 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
             key: "remaining",
             label: t("finance.portfolio.remaining", "Zostało"),
             value: formatDifference(figures.remaining) ?? "0",
-            unit: currency,
-            tone: figures.over_awarded ? ("default" as const) : ("graphite" as const),
           },
         ]
       : []),
@@ -350,20 +343,32 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:items-start">
         <div className="flex flex-col gap-5 lg:col-span-2">
-          <CostSummaryCard
-            title={t("finance.source_page.money", "Pieniądze")}
-            headlineLabel={t("finance.portfolio.charged", "Obciążono")}
-            headline={formatAmount(figures.charged) ?? "0"}
-            figures={rail}
-            note={
-              figures.over_awarded
-                ? t(
-                    "finance.source_page.over_awarded",
-                    "Projekty oczekują albo obciążyły więcej, niż źródło przyznało. Zmniejsz oczekiwane kwoty w projektach albo zdejmij część kosztów.",
-                  )
-                : undefined
-            }
-          />
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap gap-x-12 gap-y-4">
+              <MetricBlock
+                label={t("finance.portfolio.charged", "Obciążono")}
+                value={formatAmount(figures.charged) ?? "0"}
+                unit={currency}
+              />
+              {rail.map((figure) => (
+                <MetricBlock
+                  key={figure.key}
+                  reference
+                  label={figure.label}
+                  value={figure.value}
+                  unit={currency}
+                />
+              ))}
+            </div>
+            {figures.over_awarded && (
+              <Text as="p" size="sm" weight="medium" color="default">
+                {t(
+                  "finance.source_page.over_awarded",
+                  "Projekty oczekują albo obciążyły więcej, niż źródło przyznało. Zmniejsz oczekiwane kwoty w projektach albo zdejmij część kosztów.",
+                )}
+              </Text>
+            )}
+          </div>
 
           <SectionCard
             as="h2"

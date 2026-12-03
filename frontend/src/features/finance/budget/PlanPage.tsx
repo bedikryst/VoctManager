@@ -1,16 +1,20 @@
 /**
  * @file PlanPage.tsx
- * @description Kosztorys — the project's plan: lines grouped by the two
- * sections of a public-benefit kosztorys ("I. Koszty realizacji działań",
- * "II. Koszty administracyjne") and, inside them, by category, each with what
- * has actually been charged to it. Numbers, planned amounts and totals are the
- * server's; the page previews only the line being typed.
+ * @description Kosztorys — the project's plan: its lines under the two
+ * chapters of a public-benefit kosztorys ("I. Koszty realizacji działań",
+ * "II. Koszty administracyjne"), each chapter a `SectionLabel` with its
+ * `Dodaj pozycję`, each line a row with its category in the byline and two
+ * figure columns, the plan and what has actually been charged to it (the
+ * difference under it, in ink once past the sources' tolerance). Numbers,
+ * planned amounts, actuals and differences are the server's; the page
+ * previews only the line being typed. `?focus=<line id>` marks a line current
+ * and brings it into view, for a warning that points at it.
  * The plan is edited while the budget is being planned — its lines and how each
  * is split between the project's funding sources, the kosztorys's "z dotacji /
  * z innych środków" columns. Once the board has approved it the page reads,
  * and says who can open it for a correction.
- * The "from the cast" helper proposes a line — billable cast × the most common
- * fee — and opens it in the form; it never writes one on its own.
+ * "Honoraria z obsady", in the head's `⋯`, proposes a line (billable cast ×
+ * the most common fee) and opens it in the form; it never writes one on its own.
  * @module features/finance/budget/PlanPage
  */
 
@@ -26,7 +30,6 @@ import {
   Link2,
   MoreHorizontal,
   Pencil,
-  Plus,
   Trash2,
   Users,
 } from "lucide-react";
@@ -41,11 +44,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/composites/DropdownMenu";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import { StatePanel } from "@/shared/ui/composites/StatePanel";
-import { Badge } from "@/shared/ui/primitives/Badge";
+import {
+  RecordColumnHeads,
+  RecordList,
+  recordActionClass,
+  type RecordColumn,
+} from "@/shared/ui/composites/RecordList";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 import {
   useChargeLine,
   useDeleteLine,
@@ -55,17 +62,14 @@ import {
 import { ActSheet } from "../components/ActSheet";
 import { LineAllocationSheet } from "../components/AllocationSheet";
 import { BudgetLoadError } from "../components/BudgetLoadError";
-import { CostSummaryCard, type CostFigure } from "../components/CostSummaryCard";
 import { toastFinanceError } from "../lib/financeErrors";
 import {
   allocationSummary,
-  budgetStatusLabel,
-  categoryLabel,
   formatFinanceDate,
   isPlanEditable,
   sectionLabel,
 } from "../lib/financePresentation";
-import { formatAmount, formatGrosze, isPositiveAmount, toAmountInput, toGrosze } from "../lib/money";
+import { formatGrosze, toAmountInput, toGrosze } from "../lib/money";
 import type {
   CostCategory,
   PlanLineDTO,
@@ -73,8 +77,14 @@ import type {
   ProjectBudgetDTO,
 } from "../types/finance.dto";
 import { EMPTY_LINE, LineSheet, draftOfLine, type LineDraft } from "./components/LineSheet";
-import { PlanLineRow } from "./components/PlanLineRow";
-import { ROW_CONTROL_CLASS } from "./components/RowActionsMenu";
+import { BudgetHeadMenu } from "./BudgetHeadMenu";
+import { PlanLineRecord } from "./components/PlanLineRecord";
+
+/** The plan, then what is charged: amounts up to 9 999 999,99 in their cells. */
+const PLAN_COLUMNS: readonly RecordColumn[] = [
+  { width: "lg", compact: "drop" },
+  { width: "lg", compact: "stack" },
+];
 
 type OpenSheet =
   | { readonly kind: "line"; readonly line?: PlanLineDTO; readonly initial: LineDraft; readonly note?: string }
@@ -159,7 +169,7 @@ function PlanWorkspace({ projectId }: PlanWorkspaceProps): React.JSX.Element {
 
   const status = budget.budget?.status ?? "PLANNING";
   const editable = isPlanEditable(status) && isOnline;
-  const { summary, lines } = budget;
+  const { lines } = budget;
   const currency = t("common.currency", "PLN");
   const unplanned = unplannedByCategory(budget);
   const offlineReason = isOnline
@@ -180,27 +190,6 @@ function PlanWorkspace({ projectId }: PlanWorkspaceProps): React.JSX.Element {
       : status === "CLOSED"
         ? t("finance.plan.locked_closed", "Budżet jest zamknięty.")
         : (offlineReason ?? undefined);
-
-  const figures: CostFigure[] = [
-    {
-      key: "committed",
-      label: t("finance.plan.actual_total", "Wykonanie"),
-      value: formatAmount(summary.committed) ?? "0",
-      unit: currency,
-      tone: "default",
-    },
-    ...(lines.length > 0 && isPositiveAmount(summary.unplanned)
-      ? [
-          {
-            key: "unplanned",
-            label: t("finance.plan.unplanned", "Poza kosztorysem"),
-            value: formatAmount(summary.unplanned) ?? "0",
-            unit: currency,
-            tone: "default" as const,
-          },
-        ]
-      : []),
-  ];
 
   const move = (line: PlanLineDTO, direction: -1 | 1): void => {
     const index = lines.findIndex((entry) => entry.id === line.id);
@@ -257,21 +246,25 @@ function PlanWorkspace({ projectId }: PlanWorkspaceProps): React.JSX.Element {
     });
   };
 
-  const renderMenu = (line: PlanLineDTO, index: number): React.JSX.Element | null => {
+  const renderMenu = (line: PlanLineDTO, index: number): React.JSX.Element => {
     const charges = unplanned.get(line.category) ?? 0;
     const canMoveUp = lines[index - 1]?.category === line.category;
     const canMoveDown = lines[index + 1]?.category === line.category;
-    if (!editable && (charges === 0 || status === "CLOSED" || !isOnline)) return null;
+    // Every row keeps the menu's width, so the figure columns stand in one line.
+    if (!editable && (charges === 0 || status === "CLOSED" || !isOnline)) {
+      return <span aria-hidden="true" className={recordActionClass} />;
+    }
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            className={ROW_CONTROL_CLASS}
+          <Button
+            variant="icon"
+            size="icon"
+            className={recordActionClass}
             aria-label={t("finance.plan.menu_aria", "Działania — {{name}}", { name: line.name })}
           >
             <MoreHorizontal size={16} aria-hidden="true" />
-          </button>
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-72">
           {editable && (
@@ -336,110 +329,85 @@ function PlanWorkspace({ projectId }: PlanWorkspaceProps): React.JSX.Element {
     );
   };
 
-  // Lines arrive in kosztorys order; the page only draws the section and
-  // category headings where they change.
+  // Lines arrive in kosztorys order; each chapter heads its own run.
   const sections: { readonly section: PlanSection; readonly lines: PlanLineDTO[] }[] = [];
   for (const line of lines) {
     const last = sections[sections.length - 1];
     if (last?.section === line.section) last.lines.push(line);
     else sections.push({ section: line.section, lines: [line] });
   }
+  if (sections.length === 0) sections.push({ section: "I", lines: [] });
 
   const hasCast = budget.ledger.some((row) => row.origin === "cast" && row.billable);
   const hasCastLine = lines.some((line) => line.category === "PERSONNEL_ARTISTIC");
-  const actions = editable ? (
-    <span className="flex flex-wrap items-center gap-2">
-      {hasCast && !hasCastLine && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={proposeCastLine}
-          leftIcon={<Users size={14} aria-hidden="true" />}
-        >
-          {t("finance.plan.from_cast", "Honoraria z obsady")}
-        </Button>
-      )}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setOpenSheet({ kind: "line", initial: EMPTY_LINE })}
-        leftIcon={<Plus size={14} aria-hidden="true" />}
-      >
-        {t("finance.plan.add", "Dodaj pozycję")}
-      </Button>
-    </span>
-  ) : undefined;
+  const addLine = (section: PlanSection): void =>
+    setOpenSheet({
+      kind: "line",
+      initial: { ...EMPTY_LINE, category: section === "II" ? "ADMINISTRATION" : EMPTY_LINE.category },
+    });
 
-  const statusLabel = budgetStatusLabel(t, status);
+  const headMeta = [t("finance.figures.plan", "Plan"), t("finance.figures.actual", "Wykonanie")];
 
   return (
     <>
-      <div className="w-full space-y-5 pb-24">
-        <CostSummaryCard
-          title={t("finance.plan.title", "Kosztorys")}
-          headlineLabel={t("finance.plan.headline", "Plan")}
-          headline={summary.planned === null ? "–" : (formatAmount(summary.planned) ?? "0")}
-          figures={figures}
-          note={lockNote}
-          action={statusLabel ? <Badge variant="neutral">{statusLabel}</Badge> : undefined}
-        />
+      <BudgetHeadMenu projectId={projectId}>
+        {editable && hasCast && !hasCastLine && (
+          <DropdownMenuItem
+            icon={<Users size={16} />}
+            description={t("finance.plan.from_cast_hint", "Pozycja z liczby osób w obsadzie i najczęstszej stawki")}
+            onSelect={proposeCastLine}
+          >
+            {t("finance.plan.from_cast", "Honoraria z obsady")}
+          </DropdownMenuItem>
+        )}
+      </BudgetHeadMenu>
 
-        <SectionCard
-          as="h2"
-          icon={<ClipboardList size={15} aria-hidden="true" />}
-          title={t("finance.plan.lines", "Pozycje")}
-          action={actions}
-          bodyClassName="p-0"
-        >
-          {lines.length === 0 ? (
-            <StatePanel
-              variant="inline"
-              className="px-5 py-10"
-              icon={<ClipboardList size={22} strokeWidth={1.5} />}
-              title={t("finance.plan.empty", "Kosztorys jest pusty")}
-              description={t(
-                "finance.plan.empty_desc",
-                "Rozpisz koszty koncertu na pozycje — tak jak we wniosku o grant: ilość, jednostka, cena. Potem zobaczysz tu, ile z każdej pozycji już wydano.",
-              )}
-            />
-          ) : (
-            <div className="flex flex-col">
-              {sections.map(({ section, lines: sectionLines }) => (
-                <div key={section} className="border-b border-hairline last:border-b-0">
-                  <div className="px-5 pb-1 pt-4">
-                    <Eyebrow color="muted">
-                      {`${section}. ${sectionLabel(t, section)}`}
-                    </Eyebrow>
-                  </div>
-                  <ul className="divide-y divide-hairline pb-1">
-                    {sectionLines.map((line) => {
-                      const index = lines.indexOf(line);
-                      const previous = lines[index - 1];
-                      const firstOfCategory = previous?.category !== line.category;
-                      return (
-                        <React.Fragment key={line.id}>
-                          {firstOfCategory && (
-                            <li className="px-5 pb-1 pt-3">
-                              <Text as="span" size="xs" color="muted" weight="medium">
-                                {categoryLabel(t, line.category)}
-                              </Text>
-                            </li>
-                          )}
-                          <PlanLineRow
-                            line={line}
-                            sources={allocationSummary(line.allocations, budget.fundings)}
-                            isFocused={line.id === focusId}
-                            menu={renderMenu(line, index)}
-                          />
-                        </React.Fragment>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
-        </SectionCard>
+      <div className="flex w-full flex-col gap-10 pb-24">
+        {lockNote && (
+          <Text as="p" size="sm" color="graphite" className="max-w-3xl">
+            {lockNote}
+          </Text>
+        )}
+        {sections.map(({ section, lines: sectionLines }) => (
+          <section key={section}>
+            <SectionLabel
+              count={sectionLines.length > 0 ? sectionLines.length : undefined}
+              action={
+                editable ? (
+                  <Button variant="outline" size="sm" casing="sentence" onClick={() => addLine(section)}>
+                    {t("finance.plan.add", "Dodaj pozycję")}
+                  </Button>
+                ) : undefined
+              }
+            >
+              {`${section}. ${sectionLabel(t, section)}`}
+            </SectionLabel>
+            {sectionLines.length === 0 ? (
+              <Text as="p" size="md" color="graphite" className="max-w-3xl">
+                {t(
+                  "finance.plan.empty_desc",
+                  "Rozpisz koszty koncertu na pozycje — tak jak we wniosku o grant: ilość, jednostka, cena. Potem zobaczysz tu, ile z każdej pozycji już wydano.",
+                )}
+              </Text>
+            ) : (
+              <>
+                <RecordColumnHeads columns={PLAN_COLUMNS} headMeta={headMeta} reserveActions />
+                <RecordList label={sectionLabel(t, section)} columns={PLAN_COLUMNS}>
+                  {sectionLines.map((line) => (
+                    <PlanLineRecord
+                      key={line.id}
+                      line={line}
+                      sources={allocationSummary(line.allocations, budget.fundings)}
+                      current={line.id === focusId}
+                      onOpen={editable ? () => setOpenSheet({ kind: "line", line, initial: draftOfLine(line) }) : undefined}
+                      menu={renderMenu(line, lines.indexOf(line))}
+                    />
+                  ))}
+                </RecordList>
+              </>
+            )}
+          </section>
+        ))}
       </div>
 
       {openSheet?.kind === "line" && (

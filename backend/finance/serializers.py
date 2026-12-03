@@ -132,6 +132,7 @@ class PlanLineSerializer(serializers.Serializer):
     paid = _amount()
     cost_count = serializers.IntegerField()
     over_plan = serializers.BooleanField()
+    variance = _amount()
     allocations = AllocationSerializer(many=True)
     allocated = _amount()
     unallocated = _amount()
@@ -238,7 +239,9 @@ class SummarySerializer(serializers.Serializer):
     """What the project card and the overview read: committed is every counted
     cost — fees and expenses — outstanding is what of it is not yet paid, and
     `fees`/`expenses` split both. In-kind is the value of volunteer work (never
-    a cost); planned is the plan's total, null while there is no plan."""
+    a cost); planned is the plan's total, actual_total what its lines carry and
+    variance the one against the other, all three null while there is no plan.
+    unplanned is the counted cost outside the plan."""
 
     committed = _amount()
     paid = _amount()
@@ -247,6 +250,8 @@ class SummarySerializer(serializers.Serializer):
     fees = TotalsSerializer()
     expenses = TotalsSerializer()
     planned = _amount(allow_null=True)
+    actual_total = _amount(allow_null=True)
+    variance = _amount(allow_null=True)
     unplanned = _amount()
     by_category = CategoryTotalSerializer(many=True)
     rows = serializers.IntegerField()

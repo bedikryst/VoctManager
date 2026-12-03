@@ -1,26 +1,26 @@
 /**
- * @file ReportsCard.tsx
+ * @file ReportsSection.tsx
  * @description The project's two printed reports. The board's is the whole
  * budget with names. The patron's says what the concert cost, what the money
  * paid for and where it came from — never a person or a single fee: the
  * server merges any figure that would sum fewer than three people's fees. It
  * opens with a few sentences the manager writes here, and may single out one
  * source to show what that patron's money covered. Until the budget is closed
- * the paper is marked as a draft, and the card says so before the download.
- * @module features/finance/budget/components/ReportsCard
+ * the paper is marked as a draft, and the section says so before the download.
+ * @module features/finance/budget/components/ReportsSection
  */
 
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { FileDown, FileText } from "lucide-react";
+import { FileDown } from "lucide-react";
 
 import { useIsOnline } from "@/shared/lib/dom/useIsOnline";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Select } from "@/shared/ui/primitives/Select";
 import { Textarea } from "@/shared/ui/primitives/Textarea";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 import { useSavePatronSummary } from "../../api/finance.queries";
 import { FinanceService } from "../../api/finance.service";
 import { toastFinanceError } from "../../lib/financeErrors";
@@ -29,12 +29,12 @@ import type { ProjectBudgetDTO, ReportAudience } from "../../types/finance.dto";
 /** The server's limit on the patron report's opening sentences. */
 const SUMMARY_MAX_LENGTH = 1500;
 
-interface ReportsCardProps {
+interface ReportsSectionProps {
   readonly projectId: string;
   readonly budget: ProjectBudgetDTO;
 }
 
-export function ReportsCard({ projectId, budget }: ReportsCardProps): React.JSX.Element {
+export function ReportsSection({ projectId, budget }: ReportsSectionProps): React.JSX.Element {
   const { t } = useTranslation();
   const isOnline = useIsOnline();
   const saveSummary = useSavePatronSummary(projectId);
@@ -71,14 +71,11 @@ export function ReportsCard({ projectId, budget }: ReportsCardProps): React.JSX.
   };
 
   return (
-    <SectionCard
-      as="h2"
-      icon={<FileText size={15} aria-hidden="true" />}
-      title={t("finance.reports.title", "Raporty")}
-      bodyClassName="gap-5"
-    >
+    <section className="flex flex-col">
+      <SectionLabel>{t("finance.reports.title", "Raporty")}</SectionLabel>
+      <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <Eyebrow color="muted">{t("finance.reports.board", "Dla zarządu")}</Eyebrow>
+        <Text as="h3" size="base" weight="medium">{t("finance.reports.board", "Dla zarządu")}</Text>
         <Text size="sm" color="graphite">
           {t(
             "finance.reports.board_hint",
@@ -86,7 +83,9 @@ export function ReportsCard({ projectId, budget }: ReportsCardProps): React.JSX.
           )}
         </Text>
         <Button
-          variant="secondary"
+          variant="outline"
+          casing="sentence"
+          className="self-start"
           onClick={() => void download("board")}
           isLoading={downloading === "board"}
           leftIcon={<FileDown size={14} aria-hidden="true" />}
@@ -95,8 +94,8 @@ export function ReportsCard({ projectId, budget }: ReportsCardProps): React.JSX.
         </Button>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-hairline pt-4">
-        <Eyebrow color="muted">{t("finance.reports.patron", "Dla mecenasa")}</Eyebrow>
+      <div className="flex flex-col gap-3 border-t border-hairline pt-5">
+        <Text as="h3" size="base" weight="medium">{t("finance.reports.patron", "Dla mecenasa")}</Text>
         <Text size="sm" color="graphite">
           {t(
             "finance.reports.patron_hint",
@@ -117,6 +116,8 @@ export function ReportsCard({ projectId, budget }: ReportsCardProps): React.JSX.
         {isDirty && (
           <Button
             variant="ghost"
+            casing="sentence"
+            className="self-start"
             onClick={save}
             isLoading={saveSummary.isPending}
             disabled={!isOnline}
@@ -143,7 +144,9 @@ export function ReportsCard({ projectId, budget }: ReportsCardProps): React.JSX.
           />
         )}
         <Button
-          variant="secondary"
+          variant="outline"
+          casing="sentence"
+          className="self-start"
           onClick={() => void download("patron")}
           isLoading={downloading === "patron"}
           leftIcon={<FileDown size={14} aria-hidden="true" />}
@@ -164,6 +167,7 @@ export function ReportsCard({ projectId, budget }: ReportsCardProps): React.JSX.
           </Caption>
         )}
       </div>
-    </SectionCard>
+      </div>
+    </section>
   );
 }

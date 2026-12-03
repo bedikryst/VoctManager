@@ -1,33 +1,42 @@
 /**
  * @file OverviewPage.tsx
- * @description Przegląd finansów — the board's immediate unpaid work from B3,
- * the live grant deadlines and budget warnings. It intentionally has no
- * cross-grant balance: an agreement's remaining amount is meaningful only on
- * that agreement's own page.
+ * @description Finanse → Przegląd: what the office pays and what the board
+ * must not miss, as sections of the sheet rather than cards (`.ai/04`
+ * § Inside the sheet). Three figures open it: everything owed, what is past
+ * its due date (in ink, the one that is work) and what falls due within
+ * fourteen days, each with its count. Under them, two columns once the page
+ * is wide enough: `Najbliższe płatności`, each row a cost with its project in
+ * the byline and its due date beside its amount (`po terminie` under a date
+ * that has passed), opening the cost in its project; then `Terminy źródeł`
+ * and `Wymaga uwagi`, the budgets with open work. It has no cross-grant
+ * balance: an agreement's remaining amount means something only on that
+ * agreement's own page. A payment carries no quantity, so a row states none.
  * @module features/finance/workspace/OverviewPage
  */
 
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarClock, CircleAlert, HandCoins, ListTodo } from "lucide-react";
 
 import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { useNow } from "@/shared/lib/dom/useNow";
 import { MetricBlock } from "@/shared/ui/composites/MetricBlock";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import { StatePanel } from "@/shared/ui/composites/StatePanel";
-import { StaggeredBentoContainer, StaggeredBentoItem } from "@/shared/ui/kinematics/StaggeredBentoGrid";
+import { RecordList, RecordRow, type RecordColumn } from "@/shared/ui/composites/RecordList";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Caption, Text } from "@/shared/ui/primitives/typography";
-import { formatFinanceDate } from "../lib/financePresentation";
-import { formatAmount } from "../lib/money";
+import { Text } from "@/shared/ui/primitives/typography";
+import { formatFinanceDate, todayIsoDate } from "../lib/financePresentation";
+import { costItemHref } from "../lib/links";
+import { formatAmount, formatTableAmount } from "../lib/money";
 import { projectsRequiringWork, sourceDeadlines } from "../lib/portfolio";
 import type { PayableDTO } from "../types/finance.dto";
 import { useFinanceOutlet } from "./financeOutlet";
 
 const PAYABLES_PATH = "/panel/finance/payables";
+
+/** The due date, then the amount. */
+const PAYMENT_COLUMNS: readonly RecordColumn[] = [{ width: "xl", compact: "stack" }];
 
 const payableName = (payable: PayableDTO): string =>
   payable.kind === "FEE" ? payable.payee_name : payable.vendor_name;
@@ -35,200 +44,195 @@ const payableName = (payable: PayableDTO): string =>
 const payableDetail = (payable: PayableDTO): string =>
   payable.kind === "FEE" ? payable.payee_role : payable.description;
 
+interface FigureProps {
+  readonly label: string;
+  readonly total: string;
+  readonly count: string;
+  readonly work?: boolean;
+}
+
+/** One of the three figures with its count under it; the one that is work reads in ink. */
+const Figure = ({ label, total, count, work = false }: FigureProps): React.JSX.Element => (
+  <div className="flex flex-col gap-1">
+    <MetricBlock label={label} value={total} unit="PLN" reference={!work} />
+    <Text as="span" size="sm" color={work ? "default" : "muted"}>
+      {count}
+    </Text>
+  </div>
+);
+
 export default function OverviewPage(): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const { overview } = useFinanceOutlet();
-  const { pathname, search } = useLocation();
   const now = useNow(60_000);
   const deadlines = sourceDeadlines(overview.sources, now);
   const projects = projectsRequiringWork(overview.projects);
-  const financeReturn = pathname + search;
   const summary = overview.payables_summary;
+  const today = todayIsoDate();
   const date = (value: string): string => formatFinanceDate(value, i18n.language);
+  const payments = (count: number): string =>
+    t("finance.workspace.overview.payments", { count, defaultValue: "{{count}} płatności" });
 
   return (
     <PageTransition>
-      <StaggeredBentoContainer className="grid grid-cols-1 gap-5 pb-24 lg:grid-cols-2">
-        <StaggeredBentoItem className="lg:col-span-2">
-          <SectionCard
-            as="h2"
-            icon={<HandCoins size={15} aria-hidden="true" />}
-            title={t("finance.workspace.overview.title", "Dzisiaj w finansach")}
-            bodyClassName="grid grid-cols-1 gap-5 sm:grid-cols-3"
-          >
-            <MetricBlock
-              label={t("finance.workspace.overview.outstanding", "Do zapłaty")}
-              value={formatAmount(summary.total) ?? "–"}
-              unit="PLN"
-            />
-            <div className="flex flex-col gap-1">
-              <MetricBlock
-                label={t("finance.workspace.overview.overdue", "Po terminie")}
-                value={formatAmount(summary.overdue_total) ?? "–"}
-                unit="PLN"
-              />
-              <Caption as="span" color="default">
-                {t("finance.workspace.overview.payments_count", "płatności: {{count}}", {
-                  count: summary.overdue_count,
-                })}
-              </Caption>
-            </div>
-            <div className="flex flex-col gap-1">
-              <MetricBlock
-                label={t("finance.workspace.overview.due_soon", "W 14 dni")}
-                value={formatAmount(summary.due_soon_total) ?? "–"}
-                unit="PLN"
-              />
-              <Caption as="span" color="default">
-                {t("finance.workspace.overview.payments_count", "płatności: {{count}}", {
-                  count: summary.due_soon_count,
-                })}
-              </Caption>
-            </div>
-          </SectionCard>
-        </StaggeredBentoItem>
+      <div className="flex flex-col gap-12 pb-24 @container">
+        <div className="flex flex-wrap gap-x-16 gap-y-6">
+          <Figure
+            label={t("finance.workspace.overview.outstanding", "Do zapłaty")}
+            total={formatAmount(summary.total) ?? "–"}
+            count={payments(summary.count)}
+          />
+          <Figure
+            label={t("finance.workspace.overview.overdue", "Po terminie")}
+            total={formatAmount(summary.overdue_total) ?? "–"}
+            count={payments(summary.overdue_count)}
+            work={summary.overdue_count > 0}
+          />
+          <Figure
+            label={t("finance.workspace.overview.due_soon", "W ciągu 14 dni")}
+            total={formatAmount(summary.due_soon_total) ?? "–"}
+            count={payments(summary.due_soon_count)}
+          />
+        </div>
 
-        <StaggeredBentoItem>
-          <SectionCard
-            as="h2"
-            icon={<HandCoins size={15} aria-hidden="true" />}
-            title={t("finance.workspace.overview.next_payments", "Najbliższe płatności")}
-            action={
-              <Button variant="ghost" size="sm" asChild>
-                <Link to={PAYABLES_PATH}>
-                  {t("finance.workspace.overview.all_payments", "Wszystkie")}
-                </Link>
-              </Button>
-            }
-            bodyClassName="p-0"
-          >
-            {overview.payables.results.length > 0 ? (
-              <div className="divide-y divide-hairline">
-                {overview.payables.results.map((payable) => (
-                  <Link
-                    key={payable.cost_item_id}
-                    to={PAYABLES_PATH}
-                    className="flex items-start justify-between gap-4 px-5 py-3 transition-colors hover:bg-ethereal-marble/50 focus-ring-inset"
-                  >
-                    <div className="min-w-0">
-                      <Text as="span" size="sm" weight="medium" truncate className="block">
-                        {payableName(payable)}
-                      </Text>
-                      <Caption as="span" color="muted" className="block truncate">
-                        {[payableDetail(payable), payable.project_title].filter(Boolean).join(" · ")}
-                      </Caption>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <Text as="span" size="sm" weight="medium" className="block">
-                        {formatAmount(payable.cost_amount) ?? "–"} PLN
-                      </Text>
-                      <Caption as="span" color="muted" className="block">
-                        {payable.due_on
-                          ? date(payable.due_on)
-                          : t("finance.workspace.overview.no_due_date", "Bez terminu")}
-                      </Caption>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <StatePanel
-                variant="inline"
-                icon={<HandCoins size={22} strokeWidth={1.5} />}
-                title={t("finance.workspace.overview.payments_empty", "Fundacja nie ma płatności do wykonania.")}
-              />
-            )}
-          </SectionCard>
-        </StaggeredBentoItem>
-
-        <StaggeredBentoItem>
-          <SectionCard
-            as="h2"
-            icon={<CalendarClock size={15} aria-hidden="true" />}
-            title={t("finance.workspace.overview.deadlines", "Terminy")}
-            bodyClassName="p-0"
-          >
-            {deadlines.length > 0 ? (
-              <div className="divide-y divide-hairline">
-                {deadlines.map((deadline) => (
-                  <Link
-                    key={`${deadline.source.id}-${deadline.kind}-${deadline.date}`}
-                    to={`/panel/finance/sources/${deadline.source.id}`}
-                    className="flex items-start justify-between gap-4 px-5 py-3 transition-colors hover:bg-ethereal-marble/50 focus-ring-inset"
-                  >
-                    <div className="min-w-0">
-                      <Text as="span" size="sm" weight="medium" truncate className="block">
-                        {deadline.source.name}
-                      </Text>
-                      <Caption as="span" color="muted" className="block">
-                        {deadline.kind === "report"
-                          ? t("finance.workspace.overview.report_due", "Sprawozdanie")
-                          : t("finance.workspace.overview.eligibility_ends", "Kwalifikowalność")}
-                      </Caption>
-                    </div>
-                    <Text as="span" size="sm" color="default" className="shrink-0">
-                      {date(deadline.date)}
-                    </Text>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <StatePanel
-                variant="inline"
-                icon={<CalendarClock size={22} strokeWidth={1.5} />}
-                title={t("finance.workspace.overview.deadlines_empty", "W ciągu 60 dni nie ma terminu źródła.")}
-              />
-            )}
-          </SectionCard>
-        </StaggeredBentoItem>
-
-        <StaggeredBentoItem className="lg:col-span-2">
-          <SectionCard
-            as="h2"
-            icon={<ListTodo size={15} aria-hidden="true" />}
-            title={t("finance.workspace.overview.work", "Wymaga pracy")}
-            bodyClassName="p-0"
-          >
-            {projects.length > 0 ? (
-              <div className="divide-y divide-hairline">
-                {projects.map((project) => {
-                  const { problem, work } = project.warning_counts;
-                  return (
-                    <Link
-                      key={project.project.id}
-                      to={projectHubPath(project.project.id, "budget")}
-                      state={{ financeReturn }}
-                      className="flex items-start justify-between gap-4 px-5 py-3 transition-colors hover:bg-ethereal-marble/50 focus-ring-inset"
-                    >
-                      <Text as="span" size="sm" weight="medium" truncate>
-                        {project.project.title}
-                      </Text>
-                      <Caption as="span" color={problem > 0 ? "crimson" : "default"} className="shrink-0 text-right">
-                        {[
-                          problem > 0
-                            ? t("finance.workspace.overview.problems", "problemy: {{count}}", { count: problem })
-                            : null,
-                          work > 0
-                            ? t("finance.workspace.overview.work_count", "do zrobienia: {{count}}", { count: work })
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </Caption>
+        <div className="grid grid-cols-1 gap-x-16 gap-y-12 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @4xl:items-start">
+          <section>
+            <SectionLabel
+              action={
+                overview.payables.count > 0 ? (
+                  <Button variant="ghost" size="sm" casing="sentence" asChild>
+                    <Link to={PAYABLES_PATH}>
+                      {t("finance.workspace.overview.all_payments_count", "Wszystkie ({{count}})", {
+                        count: overview.payables.count,
+                      })}
                     </Link>
+                  </Button>
+                ) : undefined
+              }
+            >
+              {t("finance.workspace.overview.next_payments", "Najbliższe płatności")}
+            </SectionLabel>
+            {overview.payables.results.length > 0 ? (
+              <RecordList
+                label={t("finance.workspace.overview.next_payments", "Najbliższe płatności")}
+                columns={PAYMENT_COLUMNS}
+              >
+                {overview.payables.results.map((payable) => {
+                  const overdue = payable.due_on !== null && payable.due_on < today;
+                  return (
+                    <RecordRow
+                      key={payable.cost_item_id}
+                      open={{ to: costItemHref(payable) }}
+                      title={payableName(payable)}
+                      voice="name"
+                      facts={[payableDetail(payable) || null, payable.project_title]}
+                      meta={[
+                        <span key="due" className="flex flex-col items-end">
+                          <Text
+                            as="span"
+                            size="sm"
+                            color={overdue ? "default" : "graphite"}
+                            weight={overdue ? "medium" : undefined}
+                          >
+                            {payable.due_on
+                              ? date(payable.due_on)
+                              : t("finance.workspace.overview.no_due_date", "Bez terminu")}
+                          </Text>
+                          {overdue && (
+                            <Text as="span" size="xs" color="muted">
+                              {t("finance.workspace.overview.overdue_row", "po terminie")}
+                            </Text>
+                          )}
+                        </span>,
+                      ]}
+                      figure={
+                        <Text as="span" size="sm" weight="medium" className="tabular-nums">
+                          {formatTableAmount(payable.cost_amount) ?? "–"} PLN
+                        </Text>
+                      }
+                    />
                   );
                 })}
-              </div>
+              </RecordList>
             ) : (
-              <StatePanel
-                variant="inline"
-                icon={<CircleAlert size={22} strokeWidth={1.5} />}
-                title={t("finance.workspace.overview.work_empty", "Żaden budżet nie wymaga teraz pracy.")}
-              />
+              <Text as="p" size="md" color="graphite">
+                {t("finance.workspace.overview.payments_empty", "Fundacja nie ma płatności do wykonania.")}
+              </Text>
             )}
-          </SectionCard>
-        </StaggeredBentoItem>
-      </StaggeredBentoContainer>
+          </section>
+
+          <div className="flex flex-col gap-12">
+            <section>
+              <SectionLabel>{t("finance.workspace.overview.source_deadlines", "Terminy źródeł")}</SectionLabel>
+              {deadlines.length > 0 ? (
+                <RecordList label={t("finance.workspace.overview.source_deadlines", "Terminy źródeł")}>
+                  {deadlines.map((deadline) => (
+                    <RecordRow
+                      key={`${deadline.source.id}-${deadline.kind}-${deadline.date}`}
+                      open={{ to: `/panel/finance/sources/${deadline.source.id}` }}
+                      title={deadline.source.name}
+                      voice="name"
+                      facts={[
+                        deadline.kind === "report"
+                          ? t("finance.workspace.overview.report_due", "Sprawozdanie")
+                          : t("finance.workspace.overview.eligibility_ends", "Kwalifikowalność"),
+                      ]}
+                      figure={
+                        <Text as="span" size="sm">
+                          {date(deadline.date)}
+                        </Text>
+                      }
+                    />
+                  ))}
+                </RecordList>
+              ) : (
+                <Text as="p" size="md" color="graphite">
+                  {t("finance.workspace.overview.deadlines_empty", "W ciągu 60 dni nie ma terminu źródła.")}
+                </Text>
+              )}
+            </section>
+
+            <section>
+              <SectionLabel count={projects.length > 0 ? projects.length : undefined}>
+                {t("finance.workspace.overview.work", "Wymaga uwagi")}
+              </SectionLabel>
+              {projects.length > 0 ? (
+                <RecordList label={t("finance.workspace.overview.work", "Wymaga uwagi")}>
+                  {projects.map((project) => {
+                    const { problem, work } = project.warning_counts;
+                    return (
+                      <RecordRow
+                        key={project.project.id}
+                        open={{ to: projectHubPath(project.project.id, "budget") }}
+                        title={project.project.title}
+                        voice="work"
+                        facts={[
+                          problem > 0
+                            ? t("finance.workspace.overview.problems_count", {
+                                count: problem,
+                                defaultValue: "{{count}} problemów",
+                              })
+                            : null,
+                          work > 0
+                            ? t("finance.workspace.overview.work_items", {
+                                count: work,
+                                defaultValue: "{{count}} spraw do zrobienia",
+                              })
+                            : null,
+                        ]}
+                      />
+                    );
+                  })}
+                </RecordList>
+              ) : (
+                <Text as="p" size="md" color="graphite">
+                  {t("finance.workspace.overview.work_empty", "Żaden budżet nie wymaga teraz pracy.")}
+                </Text>
+              )}
+            </section>
+          </div>
+        </div>
+      </div>
     </PageTransition>
   );
 }

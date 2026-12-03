@@ -10,6 +10,10 @@
  * silent until the concert has passed, and only then turn into ink work.
  * The currency sits outside the field in every state, which is the only way
  * the amounts line up when some rows are fields and some are text.
+ * A typed ledger row, not a `RecordRow`: an amount is typed into it, and a
+ * record row holds nothing interactive in its body. It keeps that row's look:
+ * hairlines on the column, facts joined by commas, the current row an ink
+ * edge, a pending price an ink tint (`.ai/04` § Lists).
  * @module features/finance/budget/components/FeeRow
  */
 
@@ -21,7 +25,7 @@ import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Checkbox } from "@/shared/ui/primitives/Checkbox";
 import { Input } from "@/shared/ui/primitives/Input";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 import type { RowPreview } from "../../lib/feeDraft";
 import { isPriceEditable } from "../../lib/feeDraft";
 import {
@@ -32,7 +36,7 @@ import {
 import { formatLedgerAmount } from "../../lib/money";
 import type { LedgerRowDTO } from "../../types/finance.dto";
 
-type CaptionTone = "muted" | "default" | "sage" | "crimson";
+type CaptionTone = "muted" | "default" | "crimson";
 
 interface RowFact {
   readonly key: string;
@@ -115,7 +119,7 @@ export function FeeRow({
       text: t("finance.row.paid_on", "wypłacone {{date}}", {
         date: formatFinanceDate(row.paid_on, i18n.language),
       }),
-      tone: "sage",
+      tone: "muted",
     });
   } else if (
     concertPassed &&
@@ -137,9 +141,11 @@ export function FeeRow({
     <li
       id={`fee-row-${row.key}`}
       className={cn(
-        "flex scroll-mt-24 items-center gap-3 px-5 py-1.5 transition-colors",
-        preview.isPending ? "bg-ethereal-gold/6" : "hover:bg-ethereal-ink/3",
-        isFocused && "bg-ethereal-gold/10 ring-1 ring-inset ring-ethereal-gold/40",
+        "relative isolate flex scroll-mt-24 items-center gap-3 py-2",
+        "before:pointer-events-none before:absolute before:inset-y-0 before:-inset-x-2 before:-z-10 before:transition-colors",
+        preview.isPending ? "before:bg-ethereal-ink/4" : "hover:before:bg-ethereal-ink/3",
+        isFocused &&
+          "after:pointer-events-none after:absolute after:inset-y-2 after:-left-2 after:w-0.5 after:rounded-full after:bg-ethereal-ink",
       )}
     >
       <span className="flex w-4 shrink-0 justify-center">
@@ -155,31 +161,31 @@ export function FeeRow({
       </span>
 
       <span className="flex min-w-0 flex-1 flex-col">
-        <Text as="span" size="sm" weight="medium" truncate>
+        <Text as="span" size="base" weight="medium" truncate>
           {row.payee_name ||
             t("finance.row.unknown_payee", "Osoba bez nazwiska")}
         </Text>
         {facts.length > 0 && (
-          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+          <Text as="span" size="sm" color="muted" className="block truncate">
             {facts.map((fact, index) => (
               <React.Fragment key={fact.key}>
-                {index > 0 && (
-                  <Caption as="span" color="muted" aria-hidden="true">
-                    ·
-                  </Caption>
-                )}
-                <Caption as="span" color={fact.tone} className="truncate">
+                {index > 0 && ", "}
+                <Caption
+                  as="span"
+                  color={fact.tone}
+                  className={cn("text-sm", fact.tone === "default" && "font-medium")}
+                >
                   {fact.text}
                 </Caption>
               </React.Fragment>
             ))}
-          </span>
+          </Text>
         )}
       </span>
 
       {chipForm && (
         <Badge
-          variant={chipForm === "VOLUNTEER" ? "incense" : "neutral"}
+          variant="neutral"
           className="hidden shrink-0 sm:inline-flex"
         >
           {formShortLabel(t, chipForm)}
@@ -206,7 +212,7 @@ export function FeeRow({
             // each amount is the affordance a column of figures wants.
             className={cn(
               "border-b border-hairline-strong text-right tabular-nums",
-              preview.isPending && "bg-ethereal-gold/10",
+              preview.isPending && "bg-ethereal-ink/5",
             )}
           />
         </span>
@@ -221,7 +227,7 @@ export function FeeRow({
             <Check
               size={12}
               strokeWidth={3}
-              className="shrink-0 text-ethereal-sage"
+              className="shrink-0 text-ethereal-graphite"
               aria-hidden="true"
             />
           ) : contract ? (
@@ -230,7 +236,7 @@ export function FeeRow({
           <Text
             as="span"
             size="sm"
-            color={row.is_paid ? "sage" : row.orphaned ? "muted" : "default"}
+            color={row.orphaned ? "muted" : "default"}
             className="tabular-nums"
           >
             {stated ?? "–"}
@@ -238,9 +244,9 @@ export function FeeRow({
         </span>
       )}
 
-      <Eyebrow size="overline-sm" color="muted" className="w-7 shrink-0">
+      <Text as="span" size="xs" color="muted" className="w-7 shrink-0">
         {currency}
-      </Eyebrow>
+      </Text>
 
       {menu}
     </li>

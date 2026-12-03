@@ -8,6 +8,8 @@
  * A project with nothing on its books is left out unless `?all=1` asks for it;
  * the nav's count is the default list, so it never jumps when the toggle
  * flips. Sort is `?ordering=` and in-memory: the overview carries every project.
+ * `?projekt=<id>` marks the row a budget's "Projekt w Finansach" came from,
+ * and lists it even while it has no costs.
  * @module features/finance/workspace/ProjectsPage
  */
 
@@ -36,6 +38,7 @@ import { useFinanceOutlet } from "./financeOutlet";
 
 const CANCELLED = "CANC";
 const SHOW_ALL_PARAM = "all";
+const PROJECT_PARAM = "projekt";
 
 /** A figure that is zero reads as a dash, so the column shows where money is. */
 function AmountCell({
@@ -61,7 +64,10 @@ export default function ProjectsPage(): React.JSX.Element {
   const [sort, setSort] = useSearchParamSort();
 
   const showAll = searchParams.get(SHOW_ALL_PARAM) === "1";
-  const withCosts = overview.projects.filter(hasCosts);
+  const currentId = searchParams.get(PROJECT_PARAM);
+  const withCosts = overview.projects.filter(
+    (rollup) => hasCosts(rollup) || rollup.project.id === currentId,
+  );
   const hidden = overview.projects.length - withCosts.length;
 
   const toggleAll = (): void =>
@@ -234,6 +240,7 @@ export default function ProjectsPage(): React.JSX.Element {
             })}
             sort={sort}
             onSortChange={setSort}
+            isCurrent={(rollup) => rollup.project.id === currentId}
             empty={{
               icon: <FolderKanban size={22} strokeWidth={1.5} />,
               title: t("finance.workspace.projects.empty", "Żaden projekt nie ma jeszcze kosztów."),

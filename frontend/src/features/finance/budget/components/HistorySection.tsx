@@ -1,25 +1,23 @@
 /**
- * @file HistoryCard.tsx
+ * @file HistorySection.tsx
  * @description The budget's history, newest first: who did what, to which
  * cost, line or contract, what it changed, and — for every act that undid a
  * settled fact — why. The log is append-only on the server; this card only
  * reads it, a page at a time.
- * @module features/finance/budget/components/HistoryCard
+ * @module features/finance/budget/components/HistorySection
  */
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { History } from "lucide-react";
 
 import { formatLocalizedDateTime } from "@/shared/lib/time/intl";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import { StatePanel } from "@/shared/ui/composites/StatePanel";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
 import { useBudgetHistory } from "../../api/finance.queries";
 import { historyActionLabel, historyChange } from "../../lib/financePresentation";
 
-interface HistoryCardProps {
+interface HistorySectionProps {
   readonly projectId: string;
 }
 
@@ -31,7 +29,7 @@ const MOMENT_FORMAT: Intl.DateTimeFormatOptions = {
   minute: "2-digit",
 };
 
-export function HistoryCard({ projectId }: HistoryCardProps): React.JSX.Element {
+export function HistorySection({ projectId }: HistorySectionProps): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const query = useBudgetHistory(projectId);
   const pages = query.data?.pages ?? [];
@@ -39,26 +37,18 @@ export function HistoryCard({ projectId }: HistoryCardProps): React.JSX.Element 
   const total = pages[0]?.count ?? 0;
 
   return (
-    <SectionCard
-      as="h2"
-      icon={<History size={15} aria-hidden="true" />}
-      title={t("finance.history.title", "Historia")}
-      bodyClassName="p-0"
-    >
+    <section className="flex flex-col">
+      <SectionLabel count={total > 0 ? total : undefined}>{t("finance.history.title", "Historia")}</SectionLabel>
+      <div className="flex flex-col">
       {events.length === 0 ? (
-        <StatePanel
-          variant="inline"
-          className="px-5 py-8"
-          icon={<History size={22} strokeWidth={1.5} />}
-          title={
-            query.isLoading
-              ? t("finance.history.loading", "Wczytuję historię…")
-              : t("finance.history.empty", "Nic się jeszcze nie wydarzyło.")
-          }
-        />
+        <Text as="p" size="md" color="graphite">
+          {query.isLoading
+            ? t("finance.history.loading", "Wczytuję historię…")
+            : t("finance.history.empty", "Nic się jeszcze nie wydarzyło.")}
+        </Text>
       ) : (
         <>
-          <ul className="divide-y divide-hairline">
+          <ul className="[&>li]:border-t [&>li]:border-hairline [&>li:last-child]:border-b">
             {events.map((event) => {
               const change = historyChange(t, event, i18n.language);
               const facts = [
@@ -67,19 +57,19 @@ export function HistoryCard({ projectId }: HistoryCardProps): React.JSX.Element 
                 change,
               ].filter(Boolean);
               return (
-                <li key={event.id} className="flex flex-col gap-0.5 px-5 py-3">
+                <li key={event.id} className="flex flex-col gap-0.5 py-3">
                   <Text as="span" size="sm">
                     <Text as="span" size="sm" weight="medium">
                       {historyActionLabel(t, event.action)}
                     </Text>
                     {event.subject_label && (
                       <Text as="span" size="sm" color="graphite">
-                        {` · ${event.subject_label}`}
+                        {`, ${event.subject_label}`}
                       </Text>
                     )}
                   </Text>
                   <Caption as="span" color="muted" className="tabular-nums">
-                    {facts.join(" · ")}
+                    {facts.join(", ")}
                   </Caption>
                   {event.reason && (
                     <Caption as="span" color="graphite">
@@ -91,10 +81,11 @@ export function HistoryCard({ projectId }: HistoryCardProps): React.JSX.Element 
             })}
           </ul>
           {query.hasNextPage && (
-            <div className="border-t border-hairline px-5 py-3">
+            <div className="pt-3">
               <Button
                 variant="ghost"
                 size="sm"
+                casing="sentence"
                 isLoading={query.isFetchingNextPage}
                 onClick={() => void query.fetchNextPage()}
               >
@@ -106,6 +97,7 @@ export function HistoryCard({ projectId }: HistoryCardProps): React.JSX.Element 
           )}
         </>
       )}
-    </SectionCard>
+      </div>
+    </section>
   );
 }

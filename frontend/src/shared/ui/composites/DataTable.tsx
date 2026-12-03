@@ -117,6 +117,8 @@ export interface DataTableProps<T> {
   readonly sort?: DataTableSort | null;
   readonly onSortChange?: (sort: DataTableSort) => void;
   readonly selection?: DataTableSelection<T>;
+  /** The row the reader came from or is on: an ink edge and `aria-current`. */
+  readonly isCurrent?: (row: T) => boolean;
   /** Below the rows: a count, a total, a pager. */
   readonly footer?: React.ReactNode;
   readonly className?: string;
@@ -290,11 +292,13 @@ function TableRow<T>({
   columns,
   link,
   selection,
+  current,
 }: {
   readonly row: T;
   readonly columns: readonly DataTableColumn<T>[];
   readonly link: DataTableRowLink;
   readonly selection?: DataTableSelection<T>;
+  readonly current: boolean;
 }): React.JSX.Element {
   const selected = selection?.isSelected(row) ?? false;
   const replayOnLink = (event: React.MouseEvent<HTMLTableRowElement>): void => {
@@ -338,6 +342,10 @@ function TableRow<T>({
           className={cn(
             "border-b border-hairline px-3 py-3 align-top first:pl-5 last:pr-5",
             column.numeric && "whitespace-nowrap text-right",
+            // The current row's ink edge, RecordRow's, on the row's first cell.
+            current &&
+              index === 0 &&
+              "relative after:pointer-events-none after:absolute after:inset-y-2 after:left-0 after:w-0.5 after:rounded-full after:bg-ethereal-ink",
             column.className,
           )}
         >
@@ -345,6 +353,7 @@ function TableRow<T>({
             <Link
               to={link.to}
               state={link.state}
+              aria-current={current ? "true" : undefined}
               data-row-link=""
               className={cn("-m-1 block rounded-control p-1", LINK_FOCUS)}
             >
@@ -370,6 +379,7 @@ export function DataTable<T>({
   sort,
   onSortChange,
   selection,
+  isCurrent,
   footer,
   className,
 }: DataTableProps<T>): React.JSX.Element {
@@ -410,6 +420,7 @@ export function DataTable<T>({
                     columns={columns}
                     link={rowLink(row)}
                     selection={selection}
+                    current={isCurrent?.(row) ?? false}
                   />
                 ))}
               </tbody>
@@ -427,6 +438,7 @@ export function DataTable<T>({
                 facts={mobile.facts?.(row)}
                 figure={mobile.figure?.(row)}
                 actions={mobile.action?.(row)}
+                current={isCurrent?.(row) ?? false}
                 select={
                   selection && {
                     checked: selection.isSelected(row),

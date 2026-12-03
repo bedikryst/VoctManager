@@ -297,6 +297,8 @@ export interface PlanLineDTO {
   readonly paid: DecimalString;
   readonly cost_count: number;
   readonly over_plan: boolean;
+  /** The actual against the plan: positive over it, negative under it. */
+  readonly variance: DecimalString;
   readonly allocations: readonly AllocationDTO[];
   readonly allocated: DecimalString;
   readonly unallocated: DecimalString;
@@ -397,8 +399,10 @@ export interface TotalsDTO {
 /**
  * Committed is every counted cost — fees and expenses — outstanding what of it
  * is unpaid; `fees` and `expenses` split both. In-kind is the valuation of
- * volunteer work (never a cost). `planned` is the plan's total, null while the
- * budget has no plan lines; `unplanned` is the cost charged to no line.
+ * volunteer work (never a cost). `planned` is the plan's total, `actual_total`
+ * the counted cost its lines carry and `variance` the one against the other,
+ * all three null while the budget has no plan lines; `unplanned` is the cost
+ * charged to no line, so `committed` is `actual_total` plus `unplanned`.
  */
 export interface BudgetSummaryDTO {
   readonly committed: DecimalString;
@@ -408,6 +412,8 @@ export interface BudgetSummaryDTO {
   readonly fees: TotalsDTO;
   readonly expenses: TotalsDTO;
   readonly planned: DecimalString | null;
+  readonly actual_total: DecimalString | null;
+  readonly variance: DecimalString | null;
   readonly unplanned: DecimalString;
   readonly by_category: readonly CategoryTotalDTO[];
   readonly rows: number;
