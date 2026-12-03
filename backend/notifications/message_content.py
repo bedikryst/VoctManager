@@ -297,52 +297,81 @@ def _projects_url(ctx: MessageContext) -> str:
     return "/panel/projects" if ctx.is_manager else "/panel/schedule"
 
 
-def _rehearsals_url(ctx: MessageContext) -> str:
-    return "/panel/rehearsals" if ctx.is_manager else "/panel/schedule"
+# The calendar, every reader's: a manager's Kalendarz and a singer's season
+# share the address.
+_CALENDAR_URL = "/panel/schedule"
+
+
+def _evening_url(project_id: object, rehearsal_id: object, *, as_manager: bool) -> str:
+    """An evening's own page, the address `rehearsalPagePath` builds in the
+    frontend (`features/projects/lib/projectHubRoutes.ts`); change both.
+
+    A manager reads it in the project's hub, a leader and a singer at the
+    songbook's address, since the hub is a manager's. Without both ids there is
+    no page to name, and the calendar answers.
+    """
+    if not (project_id and rehearsal_id):
+        return _CALENDAR_URL
+    if as_manager:
+        return f"/panel/projects/{project_id}/rehearsals/{rehearsal_id}"
+    return f"/panel/materials/{project_id}/rehearsals/{rehearsal_id}"
+
+
+def _calendar_row_url(rehearsal_id: object) -> str:
+    """The calendar opened on one evening's row: it spends `?rehearsal=` on
+    arrival and falls back to itself when the id matches nothing, which is
+    what a reader dropped from the cast should see."""
+    return f"{_CALENDAR_URL}?rehearsal={rehearsal_id}" if rehearsal_id else _CALENDAR_URL
 
 
 def _rehearsal_page_url(ctx: MessageContext) -> str:
-    """Where a notice about ONE evening lands for its reader.
+    """Where a notice about ONE evening lands for its reader: that evening's
+    page, at the reader's own address.
 
-    A member goes to that evening's own page: it is the only surface that
-    states which part of the plan is theirs, and a schedule full of cards
-    makes them look for the evening they were just told about. A manager
-    keeps the workspace, where the plan is laid out rather than read.
+    For a member it is the only surface that states which part of the plan is
+    theirs; for a manager it is where the evening is planned and its roll taken.
     """
-    rehearsal_id = ctx.metadata.get("rehearsal_id")
-    if ctx.is_manager or not rehearsal_id:
-        return _rehearsals_url(ctx)
-    return f"/panel/schedule/rehearsal/{rehearsal_id}"
+    m = ctx.metadata
+    return _evening_url(m.get("project_id"), m.get("rehearsal_id"), as_manager=ctx.is_manager)
 
 
-def _attendance_report_url(ctx: MessageContext) -> str:
+def _attendance_report_url(
+    ctx: MessageContext, report: Mapping[str, Any] | None = None,
+) -> str:
     """Where a singer's report about ONE evening lands for the reader.
 
-    The workspace (or, for a reader without it, the schedule) opened on that
-    evening: the report names a rehearsal, and both surfaces spend
-    `?rehearsal=` on arrival. A span is opened on its first evening. Kept out of
-    `_rehearsals_url`, which other notices reach for as a bare address.
+    A manager on that evening's page, where the roll is; a member, or a report
+    carrying no project, on its row of the calendar. `report` names the report
+    to open when the notice holds several (a fold opens on its first evening);
+    without it the notice's own metadata is the report. A span is opened on its
+    first evening.
     """
-    rehearsal_id = ctx.metadata.get("rehearsal_id")
-    base = _rehearsals_url(ctx)
-    return f"{base}?rehearsal={rehearsal_id}" if rehearsal_id else base
+    source = ctx.metadata if report is None else report
+    rehearsal_id = source.get("rehearsal_id")
+    project_id = source.get("project_id")
+    if ctx.is_manager and rehearsal_id and project_id:
+        return _evening_url(project_id, rehearsal_id, as_manager=True)
+    return _calendar_row_url(rehearsal_id)
 
 
 _ABSENCE_LIST_QUERY = "?absences=1"
 
 
-def _absence_request_url(ctx: MessageContext, project_id: object) -> str:
+def _absence_request_url(
+    ctx: MessageContext, project_id: object, report: Mapping[str, Any] | None = None,
+) -> str:
     """Where a singer's absence request lands for a manager.
 
     The project's list of absences on its upcoming rehearsals, which the hub
     opens on `?absences=1`: whether one more absence matters is read against the
-    others on the same evenings, each evening there opens the workspace in one
-    tap, and an absence is accepted there. A reader without the project hub, or
-    a request carrying no project, keeps the evening it names.
+    others on the same evenings, each evening there opens its page in one tap,
+    and an absence is accepted there. A reader without the project hub, or a
+    request carrying no project, keeps the evening it names (`report`, as in
+    `_attendance_report_url`).
     """
     if ctx.is_manager and project_id:
         return f"/panel/projects/{project_id}{_ABSENCE_LIST_QUERY}"
-    return _attendance_report_url(ctx)
+    return _attendance_report_url(ctx, report)
 
 
 def _opens_absence_list(url: str) -> bool:
@@ -360,17 +389,15 @@ def _absences_action(url: str) -> PushAction:
 def _schedule_card_url(ctx: MessageContext) -> str:
     """Where a notice about WHEN an evening happens lands for its reader.
 
-    The season, opened on that evening's card. A date — a new one, or a moved
-    one — means something only read against the other dates, so the list is
-    right and the evening's own page is not; but a member told about one
-    evening should not then have to find it among twenty. The schedule spends
-    `?rehearsal=` on arrival and falls back to itself when the id matches
-    nothing, which is what a reader dropped from the cast should see.
+    A member: the calendar, opened on that evening's row. A date — a new one,
+    or a moved one — means something only read against the other dates, so the
+    list is right and the evening's own page is not; but a member told about
+    one evening should not then have to find it among twenty. A manager lands
+    on the evening's page, where its date and room are changed.
     """
-    rehearsal_id = ctx.metadata.get("rehearsal_id")
-    if ctx.is_manager or not rehearsal_id:
-        return _rehearsals_url(ctx)
-    return f"{_rehearsals_url(ctx)}?rehearsal={rehearsal_id}"
+    if ctx.is_manager:
+        return _rehearsal_page_url(ctx)
+    return _calendar_row_url(ctx.metadata.get("rehearsal_id"))
 
 
 def _materials_url(ctx: MessageContext) -> str:
@@ -1232,7 +1259,7 @@ def _compose_rehearsal_scheduled(ctx: MessageContext) -> MessageContent:
             " mark it in the panel so we know who to count on."
         ) % {"project": project},
         details=tuple(details),
-        cta_label=_("View schedule"),
+        cta_label=_("Open the rehearsal") if ctx.is_manager else _("View schedule"),
     )
 
 
@@ -1340,7 +1367,7 @@ def _compose_rehearsal_updated(ctx: MessageContext) -> MessageContent:
             " arrangement still works for you."
         ) % {"project": project},
         details=tuple(details),
-        cta_label=_("View schedule"),
+        cta_label=_("Open the rehearsal") if ctx.is_manager else _("View schedule"),
     )
 
 
@@ -1359,7 +1386,7 @@ def _compose_rehearsal_cancelled(ctx: MessageContext) -> MessageContent:
             else _("Rehearsal cancelled")
         ),
         body=_("%(project)s — don't set off.") % {"project": project},
-        url_path=_rehearsals_url(ctx),
+        url_path=_CALENDAR_URL,
         tag=f"rehearsal-cancelled:{m.get('rehearsal_id') or ''}",
         actions=(_open_action(),),
         subject=(
@@ -1477,7 +1504,7 @@ def _compose_rehearsal_reminder(ctx: MessageContext) -> MessageContent:
             " below — see you at the stands."
         ) % {"project": project},
         details=tuple(details),
-        cta_label=_("View schedule") if ctx.is_manager else _("Open the rehearsal"),
+        cta_label=_("Open the rehearsal"),
     )
 
 
@@ -1553,12 +1580,16 @@ def _compose_rehearsal_delegated(ctx: MessageContext) -> MessageContent:
     # The push carries the note after the sentence: it is what the conductor
     # wrote to this reader. The e-mail keeps it as a detail row.
     note = _quoted(m.get("note"))
+    # The next evening this leader runs, at the leader's address, when there is
+    # one yet; a grant made weeks ahead has none, and the calendar answers.
+    next_rehearsal = m.get("next_rehearsal")
+    next_id = next_rehearsal.get("rehearsal_id") if isinstance(next_rehearsal, dict) else None
     return MessageContent(
         notification_type=ctx.notification_type,
         level=ctx.level,
         title=_("You assist the conductor — %(project)s") % {"project": project},
         body=f"{sentence} {note}" if note else sentence,
-        url_path=_rehearsals_url(ctx),
+        url_path=_evening_url(m.get("project_id"), next_id, as_manager=False),
         tag=f"rehearsal-delegated:{m.get('project_id') or ''}",
         actions=(_open_action(),),
         subject=_("You are the assistant conductor on %(project)s") % {"project": project},
@@ -1569,7 +1600,7 @@ def _compose_rehearsal_delegated(ctx: MessageContext) -> MessageContent:
             " requests stay with them."
         ) % {"body": sentence},
         details=tuple(details),
-        cta_label=_("Open the schedule"),
+        cta_label=_("Open the evening") if next_id else _("Open the schedule"),
     )
 
 
@@ -1596,7 +1627,7 @@ def _compose_rehearsal_delegation_ended(ctx: MessageContext) -> MessageContent:
             "You are no longer the assistant conductor on %(project)s. Your own"
             " pencil marks stay where they are."
         ) % {"project": project},
-        url_path=_rehearsals_url(ctx),
+        url_path=_CALENDAR_URL,
         tag=f"rehearsal-delegation-ended:{m.get('project_id') or ''}",
         actions=(_open_action(),),
         subject=_("Your appointment on %(project)s has ended") % {"project": project},
@@ -1650,9 +1681,7 @@ def _compose_rehearsal_lead_assigned(ctx: MessageContext) -> MessageContent:
         level=ctx.level,
         title=title,
         body=_facts(sectional_call_label(codes) if codes else "", project, venue) or project,
-        url_path=(
-            f"/panel/schedule/lead/{rehearsal_id}" if rehearsal_id else "/panel/schedule"
-        ),
+        url_path=_evening_url(m.get("project_id"), rehearsal_id, as_manager=False),
         # Keyed on the evening, not the project: a reassignment of the same
         # rehearsal replaces the earlier push instead of stacking beside it.
         tag=f"rehearsal-lead:{rehearsal_id or ''}",
@@ -1679,9 +1708,7 @@ def _compose_rehearsal_debrief_posted(ctx: MessageContext) -> MessageContent:
 
     The author is the title — a manager triaging the bell decides by whose
     account this is — and the excerpt is the body: enough of the text to know
-    whether to open the card, which is where the whole of it is read. The
-    deep-link names the rehearsal so the workspace opens on that evening
-    rather than on the list.
+    whether to open the evening's page, at whose foot the whole of it is read.
     """
     m = ctx.metadata
     author = m.get("author_name") or _("The assistant")
@@ -1698,9 +1725,7 @@ def _compose_rehearsal_debrief_posted(ctx: MessageContext) -> MessageContent:
     if excerpt:
         details.append(_row(_("Debrief"), excerpt))
 
-    url_path = (
-        f"/panel/rehearsals?rehearsal={rehearsal_id}" if rehearsal_id else "/panel/rehearsals"
-    )
+    url_path = _rehearsal_page_url(ctx)
     return MessageContent(
         notification_type=ctx.notification_type,
         level=ctx.level,
@@ -1735,7 +1760,7 @@ def _compose_piece_casting_assigned(ctx: MessageContext) -> MessageContent:
     score_url = _materials_url(ctx)
     actions = (
         _open_action(score_url),
-        PushAction(action="schedule", title=_("Schedule"), url=_rehearsals_url(ctx)),
+        PushAction(action="schedule", title=_("Schedule"), url=_CALENDAR_URL),
     )
     title = (
         _("You're singing %(voice)s — %(piece)s") % {"voice": voice, "piece": piece}
@@ -2126,7 +2151,7 @@ def _compose_absence_requested(ctx: MessageContext) -> MessageContent:
         ) % {"artist": artist},
         details=tuple(details),
         cta_label=(
-            _("See absences") if _opens_absence_list(absences_url) else _("Open rehearsals")
+            _("See absences") if _opens_absence_list(absences_url) else _("Open the rehearsal")
         ),
     )
 
@@ -2148,7 +2173,7 @@ def _compose_absence_approved(ctx: MessageContext) -> MessageContent:
             if _is_span(m)
             else _("You're not expected at this rehearsal.")
         ),
-        url_path=_rehearsals_url(ctx),
+        url_path=_CALENDAR_URL,
         tag=f"absence-approved:{m.get('rehearsal_id') or ''}",
         actions=(_open_action(),),
         subject=_excusal_verdict(m, project, granted=True),
@@ -2180,7 +2205,7 @@ def _compose_absence_rejected(ctx: MessageContext) -> MessageContent:
             if _is_span(m)
             else _("We're counting on you at this rehearsal.")
         ),
-        url_path=_rehearsals_url(ctx),
+        url_path=_CALENDAR_URL,
         tag=f"absence-rejected:{m.get('rehearsal_id') or ''}",
         actions=(_open_action(),),
         subject=_excusal_verdict(m, project, granted=False),
@@ -2248,7 +2273,7 @@ def _compose_attendance_submitted(ctx: MessageContext) -> MessageContent:
         eyebrow=_("Attendance"),
         email_lead=_("%(headline)s.") % {"headline": headline},
         details=tuple(details),
-        cta_label=_("Open rehearsals"),
+        cta_label=_("Open the rehearsal"),
     )
 
 
@@ -2352,11 +2377,13 @@ def _compose_attendance_fold(ctx: MessageContext) -> MessageContent:
 
     ids = [str(nid) for nid in m.get(NOTIFICATION_IDS_KEY) or ()]
     # A burst holding an absence lands where a lone absence request does, on its
-    # first absence's project; a burst of attendance alone keeps the workspace.
+    # first absence's project; a burst of attendance alone, or a reader without
+    # the hub, opens on the first evening it lists, as a lone report would.
+    first = items[0] if items else m
     target_url = (
-        _absence_request_url(ctx, absences[0].get("project_id"))
+        _absence_request_url(ctx, absences[0].get("project_id"), first)
         if absences
-        else _rehearsals_url(ctx)
+        else _attendance_report_url(ctx, first)
     )
 
     details: list[DetailRow] = [_row(_("Singer"), artist)]
@@ -2396,7 +2423,7 @@ def _compose_attendance_fold(ctx: MessageContext) -> MessageContent:
         email_lead=lead,
         details=tuple(details),
         cta_label=(
-            _("See absences") if _opens_absence_list(target_url) else _("Open rehearsals")
+            _("See absences") if _opens_absence_list(target_url) else _("Open the rehearsal")
         ),
     )
 

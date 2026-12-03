@@ -51,7 +51,7 @@ from support.cli_runner import (
 REPORT = ReportInput(
     sent='2026-01-05 21:00 (Monday, Warsaw time)',
     filed_as='Something is unclear',
-    screen='/panel/rehearsals',
+    screen='/panel/projects/<id>/rehearsals/<id>',
     reporter_role='the conductor',
     body='Co robi ten przycisk?',
 )

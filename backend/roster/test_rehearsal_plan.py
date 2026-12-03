@@ -592,13 +592,14 @@ class RehearsalPlanApiTests(APITestCase):
     def test_announce_lands_the_member_on_the_evening_not_the_schedule(self) -> None:
         """The window is per reader, so the notice has to land where it is
         stated. A schedule full of cards makes the reader look for the evening
-        they were just told about; a manager keeps the workspace, where the
-        plan is laid out rather than read."""
+        they were just told about. Each reader opens the evening's page at
+        their own address: a member at the songbook's, a manager in the hub."""
         from notifications.message_content import MessageContentBuilder
         from notifications.models import NotificationLevel, NotificationType
 
         metadata = {
             "rehearsal_id": str(self.rehearsal.id),
+            "project_id": str(self.project.id),
             "project_name": "Laudes",
             "changes": [{"field": "plan", "old": None, "new": None}],
         }
@@ -610,7 +611,8 @@ class RehearsalPlanApiTests(APITestCase):
             is_manager=False,
         )
         self.assertEqual(
-            member.url_path, f"/panel/schedule/rehearsal/{self.rehearsal.id}",
+            member.url_path,
+            f"/panel/materials/{self.project.id}/rehearsals/{self.rehearsal.id}",
         )
 
         manager = MessageContentBuilder.build(
@@ -619,29 +621,45 @@ class RehearsalPlanApiTests(APITestCase):
             metadata=metadata,
             is_manager=True,
         )
-        self.assertEqual(manager.url_path, "/panel/rehearsals")
+        self.assertEqual(
+            manager.url_path,
+            f"/panel/projects/{self.project.id}/rehearsals/{self.rehearsal.id}",
+        )
 
     def test_a_move_still_lands_on_the_schedule(self) -> None:
-        """Only the plan diff is redirected to the evening's own page: an
+        """Only the plan diff takes a member to the evening's own page: an
         evening that actually moved is about a date, and the date is read
-        against every other one. The schedule is handed the evening's id so it
-        can open on that card, which saves the reader the hunt without taking
-        the season off the screen."""
+        against every other one. The calendar is handed the evening's id so it
+        can open on that row, which saves the reader the hunt without taking
+        the season off the screen. A manager lands on the evening's page, where
+        its date and room are changed."""
         from notifications.message_content import MessageContentBuilder
         from notifications.models import NotificationLevel, NotificationType
 
+        metadata = {
+            "rehearsal_id": str(self.rehearsal.id),
+            "project_id": str(self.project.id),
+            "project_name": "Laudes",
+            "changes": [{"field": "date_time", "old": None, "new": None}],
+        }
         content = MessageContentBuilder.build(
             notification_type=NotificationType.REHEARSAL_UPDATED,
             level=NotificationLevel.WARNING,
-            metadata={
-                "rehearsal_id": str(self.rehearsal.id),
-                "project_name": "Laudes",
-                "changes": [{"field": "date_time", "old": None, "new": None}],
-            },
+            metadata=metadata,
             is_manager=False,
         )
         self.assertEqual(
             content.url_path, f"/panel/schedule?rehearsal={self.rehearsal.id}",
+        )
+        manager = MessageContentBuilder.build(
+            notification_type=NotificationType.REHEARSAL_UPDATED,
+            level=NotificationLevel.WARNING,
+            metadata=metadata,
+            is_manager=True,
+        )
+        self.assertEqual(
+            manager.url_path,
+            f"/panel/projects/{self.project.id}/rehearsals/{self.rehearsal.id}",
         )
 
     # --- reminder, calendar, statistics ------------------------------------
@@ -775,7 +793,8 @@ class RehearsalPlanApiTests(APITestCase):
             )
         self.assertIn("19:00", content.body)
         self.assertEqual(
-            content.url_path, f"/panel/schedule/rehearsal/{self.rehearsal.id}",
+            content.url_path,
+            f"/panel/materials/{self.project.id}/rehearsals/{self.rehearsal.id}",
         )
         labels = {row.label: row.value for row in content.details}
         self.assertIn("Orff", labels["Plan"])
@@ -1254,7 +1273,10 @@ class RehearsalPlanApiTests(APITestCase):
                 is_manager=False,
             )
         self.assertIn("Zmiana planu próby", content.title)
-        self.assertEqual(content.url_path, f"/panel/schedule/rehearsal/{self.rehearsal.id}")
+        self.assertEqual(
+            content.url_path,
+            f"/panel/materials/{self.project.id}/rehearsals/{self.rehearsal.id}",
+        )
 
     def test_a_resend_the_cast_has_not_heard_before_is_still_the_plan(self) -> None:
         """A send is held while the evening's own creation is unannounced.

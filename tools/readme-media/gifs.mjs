@@ -89,7 +89,7 @@ const TAKES = {
     size: "desktop",
     viewport: { width: 1280, height: 800 },
     async run(page, ids, now, say) {
-      await page.goto(`${BASE}/panel/rehearsals?rehearsal=${ids.planned_rehearsal}`);
+      await page.goto(`${BASE}/panel/projects/${ids.showcase}/rehearsals/${ids.planned_rehearsal}`);
       await page.getByText(say("Jeśli starczy czasu", "If time allows")).first().waitFor();
       await settle(page, 400);
       const header = page.getByText(say("Plan próby", "Rehearsal plan"), { exact: true }).first();

@@ -37,7 +37,7 @@ from support.code_reader import CodeReaderError
 REPORT = ReportInput(
     sent='2026-01-05 21:00 (Monday, Warsaw time)',
     filed_as='Something is unclear',
-    screen='/panel/rehearsals',
+    screen='/panel/projects/<id>/rehearsals/<id>',
     reporter_role='the conductor',
     body='What does this button do?',
 )

@@ -488,7 +488,7 @@ const TAKES = {
     scale: 2,
     theme: "light",
     async run(page, film, ids, say) {
-      await page.goto(`${BASE}/panel/rehearsals?rehearsal=${ids.planned_rehearsal}`);
+      await page.goto(`${BASE}/panel/projects/${ids.showcase}/rehearsals/${ids.planned_rehearsal}`);
       await page.getByText(say("Jeśli starczy czasu", "If time allows")).first().waitFor();
       await settle(page, 600);
       await bringTo(page.getByText(say("Plan próby", "Rehearsal plan"), { exact: true }).first(), 16);

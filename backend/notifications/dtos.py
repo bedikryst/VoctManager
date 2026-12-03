@@ -268,7 +268,7 @@ class RehearsalScheduledMetadata(EventMomentMetadata):
 
 class RehearsalUpdatedMetadata(EventMomentMetadata):
     rehearsal_id: UUID
-    project_id: UUID | None = None
+    project_id: UUID
     project_name: str
     location: str = ""
     focus: str = ""
@@ -508,8 +508,8 @@ class ProjectReminderMetadata(EventMomentMetadata):
 
 
 class RehearsalReminderMetadata(EventMomentMetadata):
-    rehearsal_id: UUID | None = None
-    project_id: UUID | None = None
+    rehearsal_id: UUID
+    project_id: UUID
     project_name: str
     rehearsal_date: str | None = None
     location: str | None = None

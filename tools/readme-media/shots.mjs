@@ -84,7 +84,7 @@ const SHOTS = [
     as: "tenor",
     langs: ["pl", "en"],
     go: async (page, ids, say) => {
-      await page.goto(`${BASE}/panel/schedule/rehearsal/${ids.planned_rehearsal}`);
+      await page.goto(`${BASE}/panel/materials/${ids.showcase}/rehearsals/${ids.planned_rehearsal}`);
       await page.getByText(say("Twoja część", "Your part")).first().waitFor();
     },
   },
@@ -122,7 +122,7 @@ const SHOTS = [
     size: "desktop",
     go: async (page, ids) => {
       await page.setViewportSize({ width: 1440, height: 2600 });
-      await page.goto(`${BASE}/panel/rehearsals?rehearsal=${ids.planned_rehearsal}`);
+      await page.goto(`${BASE}/panel/projects/${ids.showcase}/rehearsals/${ids.planned_rehearsal}`);
       await page.getByText("Jeśli starczy czasu").first().waitFor();
     },
     // From the panel's header down to the add-row controls under the reserve.
@@ -211,7 +211,7 @@ const SHOTS = [
     langs: ["pl", "en"],
     showFeedback: true,
     go: async (page, ids, say) => {
-      await page.goto(`${BASE}/panel/schedule/rehearsal/${ids.planned_rehearsal}`);
+      await page.goto(`${BASE}/panel/materials/${ids.showcase}/rehearsals/${ids.planned_rehearsal}`);
       await page.getByText(say("Twoja część", "Your part")).first().waitFor();
       await settle(page);
       await page.getByRole("button", { name: say("Zgłoś problem lub pomysł", "Report a problem or an idea") })

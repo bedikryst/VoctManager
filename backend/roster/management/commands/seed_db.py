@@ -2753,12 +2753,21 @@ class Command(BaseCommand):
             return
         self._log("11b. Feedback reports and support runs...")
         kind = FeedbackKind
+        # A report records `location.pathname`, so one filed on an evening's
+        # page names that evening: a singer's address of a planned one.
+        planned = (
+            Rehearsal.objects.filter(plan_announced_at__isnull=False).order_by("date_time").first()
+        )
+        evening = (
+            f"/panel/materials/{planned.project_id}/rehearsals/{planned.id}"
+            if planned else "/panel/materials"
+        )
         # (kind, route, body, the agent's reply or None when it stayed silent)
         reports: tuple[tuple[str, str, str, str | None], ...] = (
             (kind.BUG, "/panel/materials", "The score for Ave verum opens on a blank page on my phone.",
              "The page draws once the whole PDF has arrived, which takes a while on mobile data. "
              "I'm passing on that it shows nothing in the meantime."),
-            (kind.IDEA, "/panel/schedule/rehearsal", "Could the player remember the speed for each piece?",
+            (kind.IDEA, evening, "Could the player remember the speed for each piece?",
              "It doesn't yet: the speed goes back to 100% when you open another piece. I'm passing the idea on."),
             (kind.CONFUSING, "/panel/schedule", "Where do I say I can't come on Thursday?",
              "Open Thursday's rehearsal in Schedule and tap \"I can't come\". The conductor sees it at once."),
@@ -2775,7 +2784,7 @@ class Command(BaseCommand):
             (kind.IDEA, "/panel/schedule", "Could the calendar show the dress rehearsal in a different colour?", None),
             (kind.BUG, "/panel/messages", "My reply in Messages disappeared after I sent it.",
              "It was saved; the list showed the older copy until it refreshed. I'm passing that on."),
-            (kind.PRAISE, "/panel/schedule/rehearsal", "Love seeing the plan before the rehearsal!", None),
+            (kind.PRAISE, evening, "Love seeing the plan before the rehearsal!", None),
             (kind.CONFUSING, "/panel/projects", "Why does the cast list show me twice?",
              "You sing two parts in this project, the alto line and the solo, and each has its own row."),
             (kind.BUG, "/panel/materials", "The page turn on the music stand skips two pages.",
@@ -2787,7 +2796,7 @@ class Command(BaseCommand):
              "The marks keep their colours on a page that stays white, but the grey pencil is pale. "
              "I'm passing it on."),
             (kind.PRAISE, "/panel", "The new home screen is so much clearer.", None),
-            (kind.CONFUSING, "/panel/schedule/rehearsal", "What does \"not your voice\" mean in the plan?",
+            (kind.CONFUSING, evening, "What does \"not your voice\" mean in the plan?",
              "That part of the rehearsal is for other voices, so you can come later or stay quiet."),
             (kind.BUG, "/panel/materials", "The recording stops when my screen locks.",
              "Your phone stops the page when it locks. Adding the app to the home screen keeps it playing."),
@@ -2805,8 +2814,8 @@ class Command(BaseCommand):
              "account can read it, apart from your private notes."),
             (kind.BUG, "/panel/materials", "Lyrics in the Ave Maria translation are cut off at the end.",
              "The last verse is in the text but the panel stopped a line short. I'm passing it on."),
-            (kind.PRAISE, "/panel/schedule/rehearsal", "Thank you for the attendance reminders.", None),
-            (kind.CONFUSING, "/panel/schedule/rehearsal", "Where can I see my part for the sectional?",
+            (kind.PRAISE, evening, "Thank you for the attendance reminders.", None),
+            (kind.CONFUSING, evening, "Where can I see my part for the sectional?",
              "In the rehearsal's plan: rows for your voice are marked \"Your part\"."),
             (kind.BUG, "/panel/messages", "The unread badge stays after I read everything.",
              "One thread was opened on your other device and this one hadn't caught up. I'm passing it on."),

@@ -172,10 +172,11 @@ class MessageContentCompositionTests(SimpleTestCase):
                 [row.value for row in c.details if row.label == "Changed by"],
             )
 
-    def test_an_evening_handed_over_names_its_sections_and_lands_on_its_card(self) -> None:
+    def test_an_evening_handed_over_names_its_sections_and_lands_on_its_page(self) -> None:
         """The date is the message; a sectional says which sections at the head
         of the body (in the title a lock screen cuts them off), and the one
-        action opens THAT evening's register."""
+        action opens THAT evening's page at the leader's address, the
+        songbook's."""
         meta = {
             "rehearsal_id": "3f8f6f2a-0000-4000-8000-000000000009",
             "project_id": "3f8f6f2a-0000-4000-8000-000000000001",
@@ -193,7 +194,9 @@ class MessageContentCompositionTests(SimpleTestCase):
             self.assertTrue(c.body.startswith("Sectional: sopranos, altos"), c.body)
             self.assertIn("Adwent", c.body)
             self.assertEqual(
-                c.url_path, "/panel/schedule/lead/3f8f6f2a-0000-4000-8000-000000000009",
+                c.url_path,
+                "/panel/materials/3f8f6f2a-0000-4000-8000-000000000001"
+                "/rehearsals/3f8f6f2a-0000-4000-8000-000000000009",
             )
             self.assertEqual(c.tag, "rehearsal-lead:3f8f6f2a-0000-4000-8000-000000000009")
             self.assertIn(
@@ -203,7 +206,7 @@ class MessageContentCompositionTests(SimpleTestCase):
 
     def test_a_debrief_names_its_author_and_opens_that_evening(self) -> None:
         """The author is the title, the excerpt is the body, and the link
-        lands the manager on the rehearsal rather than on the list."""
+        lands the manager on the evening's page in the project's hub."""
         meta = {
             "rehearsal_id": "3f8f6f2a-0000-4000-8000-000000000009",
             "project_id": "3f8f6f2a-0000-4000-8000-000000000001",
@@ -222,7 +225,8 @@ class MessageContentCompositionTests(SimpleTestCase):
             self.assertEqual(c.body, "Gloria stands. Kyrie needs another pass.")
             self.assertEqual(
                 c.url_path,
-                "/panel/rehearsals?rehearsal=3f8f6f2a-0000-4000-8000-000000000009",
+                "/panel/projects/3f8f6f2a-0000-4000-8000-000000000001"
+                "/rehearsals/3f8f6f2a-0000-4000-8000-000000000009",
             )
             self.assertEqual(c.tag, "rehearsal-debrief:3f8f6f2a-0000-4000-8000-000000000009")
             self.assertIn("Adwent", c.subject)
@@ -232,35 +236,48 @@ class MessageContentCompositionTests(SimpleTestCase):
             )
 
     def test_a_singers_report_opens_the_evening_it_names(self) -> None:
-        """An attendance report carries the rehearsal to the workspace, and so
-        does an absence request with no project to open; a notice without a
-        rehearsal keeps the bare list."""
+        """An attendance report takes a manager to the evening's page, where
+        the roll is; a report or an absence request with no project to open
+        lands on the evening's row of the calendar, and a notice without a
+        rehearsal on the calendar itself."""
         meta = {
             "rehearsal_id": "3f8f6f2a-0000-4000-8000-000000000009",
+            "project_id": "3f8f6f2a-0000-4000-8000-000000000001",
             "project_name": "Adwent",
             "artist_name": "Kasia Nowak",
             "status": "ABSENT",
             "rehearsal_date": "2026-10-03T18:00:00+02:00",
             "timezone": "Europe/Warsaw",
         }
-        evening = "/panel/rehearsals?rehearsal=3f8f6f2a-0000-4000-8000-000000000009"
+        page = (
+            "/panel/projects/3f8f6f2a-0000-4000-8000-000000000001"
+            "/rehearsals/3f8f6f2a-0000-4000-8000-000000000009"
+        )
+        report = MessageContentBuilder.build(
+            NotificationType.ATTENDANCE_SUBMITTED, NotificationLevel.INFO, meta, is_manager=True,
+        )
+        self.assertEqual(report.url_path, page)
+        self.assertEqual([action.url for action in report.actions if action.url], [page])
+
+        projectless = {key: value for key, value in meta.items() if key != "project_id"}
+        row = "/panel/schedule?rehearsal=3f8f6f2a-0000-4000-8000-000000000009"
         for notification_type in (
             NotificationType.ABSENCE_REQUESTED,
             NotificationType.ATTENDANCE_SUBMITTED,
         ):
             with self.subTest(notification_type=notification_type):
                 c = MessageContentBuilder.build(
-                    notification_type, NotificationLevel.INFO, meta, is_manager=True,
+                    notification_type, NotificationLevel.INFO, projectless, is_manager=True,
                 )
-                self.assertEqual(c.url_path, evening)
-                self.assertEqual([action.url for action in c.actions if action.url], [evening])
+                self.assertEqual(c.url_path, row)
+                self.assertEqual([action.url for action in c.actions if action.url], [row])
 
         bare = MessageContentBuilder.build(
             NotificationType.ABSENCE_REQUESTED, NotificationLevel.INFO,
-            {key: value for key, value in meta.items() if key != "rehearsal_id"},
+            {key: value for key, value in projectless.items() if key != "rehearsal_id"},
             is_manager=True,
         )
-        self.assertEqual(bare.url_path, "/panel/rehearsals")
+        self.assertEqual(bare.url_path, "/panel/schedule")
 
     def test_an_absence_request_opens_its_projects_absence_list(self) -> None:
         """A manager lands on the project's absences on upcoming rehearsals;
@@ -292,7 +309,37 @@ class MessageContentCompositionTests(SimpleTestCase):
             NotificationType.ATTENDANCE_SUBMITTED, NotificationLevel.INFO, meta, is_manager=True,
         )
         self.assertEqual(
-            report.url_path, "/panel/rehearsals?rehearsal=3f8f6f2a-0000-4000-8000-000000000009",
+            report.url_path,
+            "/panel/projects/3f8f6f2a-0000-4000-8000-000000000001"
+            "/rehearsals/3f8f6f2a-0000-4000-8000-000000000009",
+        )
+
+    def test_a_burst_of_reports_opens_its_first_evening(self) -> None:
+        """A fold of attendance alone opens on the first evening it lists, as a
+        lone report would: the page for a manager, the calendar's row for a
+        reader without the hub."""
+        def item(rehearsal: str) -> dict[str, object]:
+            return {
+                "notification_type": NotificationType.ATTENDANCE_SUBMITTED,
+                "rehearsal_id": f"3f8f6f2a-0000-4000-8000-00000000000{rehearsal}",
+                "project_id": "3f8f6f2a-0000-4000-8000-000000000001",
+                "project_name": "Adwent",
+                "status": "PRESENT",
+            }
+        meta = {"artist_id": "a1", "artist_name": "Kasia Nowak", "fold": [item("7"), item("8")]}
+        manager = MessageContentBuilder.build(
+            NotificationType.ATTENDANCE_SUBMITTED, NotificationLevel.INFO, meta, is_manager=True,
+        )
+        self.assertEqual(
+            manager.url_path,
+            "/panel/projects/3f8f6f2a-0000-4000-8000-000000000001"
+            "/rehearsals/3f8f6f2a-0000-4000-8000-000000000007",
+        )
+        member = MessageContentBuilder.build(
+            NotificationType.ATTENDANCE_SUBMITTED, NotificationLevel.INFO, meta, is_manager=False,
+        )
+        self.assertEqual(
+            member.url_path, "/panel/schedule?rehearsal=3f8f6f2a-0000-4000-8000-000000000007",
         )
 
     def test_push_projection_is_faithful(self) -> None:
