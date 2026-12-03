@@ -1,10 +1,10 @@
 /**
  * @file castStanding.ts
  * @description Where each cast seat stands on the invitation — confirmed,
- * awaiting an answer, or declined — and the one rule every count on the cast
- * tab reads it through: the status filter's segments and rows, the section
- * headers and the balance rail. A segment's count is the rows it shows, and a
- * section header and the rail's figure for that section are the same number.
+ * awaiting an answer, or declined — and the one rule every count on Obsada
+ * reads it through: the list at rest and its quick filters, the sentence over
+ * the choir system and the system's figures. A filter's chip counts the rows
+ * it lists, and a section's figure is the same number wherever it stands.
  * @module features/projects/lib/castStanding
  */
 
@@ -18,23 +18,22 @@ export const castStandingOf = (status: ParticipationStatus): CastStanding => {
   return "awaiting";
 };
 
-/** The cast tab's status segment. */
-export type CastStatusFilter = "ALL" | "AWAITING" | "DECLINED";
+/**
+ * Which rows Obsada lists. At rest the cast without the declined (`ENGAGED`),
+ * since a singer who said no is not singing; a quick filter narrows it to the
+ * unanswered or lists the declined, the list a conductor re-invites from.
+ */
+export type CastStatusFilter = "ENGAGED" | "AWAITING" | "DECLINED";
 
-export const CAST_STATUS_FILTERS: readonly CastStatusFilter[] = [
-  "ALL",
-  "AWAITING",
-  "DECLINED",
-];
-
-/** Whether a seat is a row under this segment — and so part of its count. */
+/** Whether a seat is a row under this filter — and so part of its count. */
 export const matchesCastStatusFilter = (
   status: ParticipationStatus,
   filter: CastStatusFilter,
 ): boolean => {
-  if (filter === "AWAITING") return castStandingOf(status) === "awaiting";
-  if (filter === "DECLINED") return castStandingOf(status) === "declined";
-  return true;
+  const standing = castStandingOf(status);
+  if (filter === "AWAITING") return standing === "awaiting";
+  if (filter === "DECLINED") return standing === "declined";
+  return standing !== "declined";
 };
 
 export interface StandingTally {

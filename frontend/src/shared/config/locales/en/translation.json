@@ -4483,104 +4483,130 @@
     },
     "cast": {
       "card": {
-        "a_vista": "sight-reading {{score}}/5",
+        "unknown": "Unknown participant",
         "add_aria": "Add {{name}} to the cast",
-        "declined": "Declined",
+        "a_vista": "sight-reading {{score}}/5",
         "pending": "Awaiting",
-        "remove_aria": "Remove {{name}} from the cast",
-        "unknown": "Unknown participant"
+        "leader": "Leads the section",
+        "on_site": "Joins at the venue"
       },
       "reach": {
         "no_email": "No e-mail",
         "no_email_title": "Added without an e-mail address: receives nothing from the app. Changes have to be passed on in person.",
         "not_activated": "Not activated",
-        "not_activated_title": "Account not activated: receives no notifications until it is. Pass changes on in person, or resend the invitation from the roster.",
         "summary_one": "{{count}} cast member is outside the app and will not see changes or updates. Pass them on in person.",
         "summary_few": "{{count}} cast members are outside the app and will not see changes or updates. Pass them on in person.",
         "summary_many": "{{count}} cast members are outside the app and will not see changes or updates. Pass them on in person.",
-        "summary_other": "{{count}} cast members are outside the app and will not see changes or updates. Pass them on in person."
-      },
-      "empty_assigned": "The cast is empty",
-      "empty_available": "The whole ensemble is cast",
-      "mobile": {
-        "assigned": "Cast",
-        "available": "Database",
-        "switch_aria": "Switch cast list"
-      },
-      "leader": {
-        "aria": "Section lead: {{name}}"
-      },
-      "search_placeholder": "Search artist...",
-      "order": {
-        "drag_aria": "Drag to reorder: {{name}}"
+        "summary_other": "{{count}} cast members are outside the app and will not see changes or updates. Pass them on in person.",
+        "not_activated_title": "Account not activated: receives no notifications until it is. Pass changes on in person, or resend the invitation from their record.",
+        "label": "Outside the app"
       },
       "seat": {
-        "aria": "Line-up seat: {{name}}",
         "clear": "From voice type",
-        "hint": "Drag to arrange a section — the divisi board, the songbook and every printout read it the same way. The line-up seat is the singer's section in this concert and the line they take when a piece's divisi is filled automatically. Star whoever leads the section.",
-        "placeholder": "—"
+        "aria": "Line-up seat: {{name}}",
+        "title": "Line-up seat",
+        "from_voice": "from voice type",
+        "hint": "This person's section in this concert and the line a piece's divisi fill gives them. Without a seat, both follow the voice type."
       },
-      "sections": {
-        "assigned": "Project Cast",
-        "available": "Artist Database"
+      "order": {
+        "drag_aria": "Drag to reorder: {{name}}",
+        "start": "Set the order",
+        "nothing": "No section has two people yet",
+        "done": "Done",
+        "hint": "Drag a handle within its section. The divisi board, the songbook and the printouts read this order.",
+        "bar_aria": "Cast order"
       },
-      "voice_unknown": "No voice",
-      "empty_assigned_desc": "Add singers from the database to build the project cast.",
+      "search_placeholder": "Search artist...",
+      "empty_available": "The whole ensemble is cast",
       "empty_no_matches": "No results",
-      "on_site": {
-        "aria": "Joins on site: {{name}}",
-        "counts": "Travelling: {{travelling}} · joining on site: {{onSite}}",
-        "hint": "Mark with the house pin anyone who does not travel with the group and joins on site — they will see the travelling party's points greyed out."
+      "row": {
+        "menu_aria": "More: {{name}}",
+        "reinvite": "Invite again",
+        "seat": "Line-up seat…",
+        "leader_on": "Make section lead",
+        "leader_off": "Remove as section lead",
+        "on_site": "Joins at the venue",
+        "travels": "Travels with the group",
+        "remove": "Remove from the cast"
       },
-      "status_filter": {
-        "aria": "Cast by answer",
-        "all": "Everyone",
-        "awaiting": "Awaiting",
-        "declined": "Declined",
-        "empty_awaiting": "Everyone has answered",
-        "empty_declined": "Nobody has declined"
-      },
-      "balance": {
+      "sentence": {
+        "empty": "The cast is empty.",
+        "draft_one": "{{count}} person in the cast.",
+        "draft_other": "{{count}} people in the cast.",
+        "confirmed_one": "{{count}} confirmed",
+        "confirmed_other": "{{count}} confirmed",
+        "none_confirmed": "Nobody has confirmed yet",
         "awaiting_one": "{{count}} awaiting an answer",
-        "awaiting_few": "{{count}} awaiting an answer",
-        "awaiting_many": "{{count}} awaiting an answer",
-        "awaiting_other": "{{count}} awaiting an answer",
-        "legend": "Confirmed; after the plus, invited with no answer yet."
+        "awaiting_other": "{{count}} awaiting an answer"
+      },
+      "system": {
+        "awaiting_one": "and {{count}} awaiting",
+        "awaiting_other": "and {{count}} awaiting",
+        "add_S": "Add a soprano",
+        "add_A": "Add an alto",
+        "add_T": "Add a tenor",
+        "add_B": "Add a bass",
+        "none_in_roster": "nobody in the ensemble sings this section"
+      },
+      "filter": {
+        "awaiting_one": "{{count}} awaiting",
+        "awaiting_other": "{{count}} awaiting",
+        "declined_one": "{{count}} declined",
+        "declined_other": "{{count}} declined"
+      },
+      "more": "More about the cast",
+      "add": {
+        "title": "Add to the cast",
+        "one": "Add",
+        "done": "Done",
+        "sections_aria": "Ensemble sections"
+      },
+      "columns": {
+        "range": "Range",
+        "seat": "Line"
+      },
+      "on_site": {
+        "counts": "Travelling: {{travelling}}, joining at the venue: {{onSite}}"
       }
     },
     "crew": {
-      "sections": {
-        "assigned": "Technical crew",
-        "available": "Collaborator database"
-      },
-      "search_placeholder": "Search by name, company or specialty...",
-      "specialty_unknown": "No specialty",
-      "empty_assigned": "Nobody is running this event yet",
-      "empty_assigned_desc": "Hire collaborators from the database — the crew gets no accounts and no notifications, this is a production note for the conductor.",
-      "empty_available": "The whole database is already on the crew",
-      "empty_no_matches": "No results",
-      "empty_base": "The collaborator database is empty",
-      "empty_base_action": "Open the database",
       "card": {
         "unknown": "Unknown collaborator",
         "add_aria": "Add {{name}} to the crew",
-        "remove_aria": "Remove {{name}} from the crew",
-        "confirm": "Mark this booking as confirmed",
-        "unconfirm": "Undo the booking confirmation",
-        "role_aria": "Role for this concert — {{name}}",
         "role_placeholder": "e.g., FOH Engineer",
-        "role_empty": "Add a role"
+        "role_aria": "Role for this concert: {{name}}"
       },
-      "footer": {
-        "confirmed": "Confirmed: {{count}}",
-        "tentative": "Tentative: {{count}}"
-      },
+      "search_placeholder": "Search by name, company or specialty...",
+      "empty_available": "The whole database is already on the crew",
+      "empty_no_matches": "No results",
+      "empty_base": "The collaborator database is empty",
       "toast": {
         "assign_error_desc": "Failed to assign crew member to the project.",
         "remove_error_desc": "Failed to unassign crew member from the project.",
         "role_error_desc": "Failed to save the role for this concert.",
         "status_error_desc": "Failed to change the booking status."
-      }
+      },
+      "row": {
+        "tentative": "Tentative",
+        "confirm": "Confirm",
+        "unconfirm": "Mark as tentative",
+        "role": "Role…",
+        "remove": "Remove from the crew"
+      },
+      "add": {
+        "title": "Add to the crew",
+        "one": "Add",
+        "done": "Done",
+        "new": "New collaborator"
+      },
+      "pool": {
+        "title": "From the collaborator database",
+        "many": "Search them from “Add to the crew”."
+      },
+      "role": {
+        "title": "Role for this concert"
+      },
+      "empty": "Nobody is running this event yet. The crew gets no accounts and no notifications: this is a production note."
     },
     "dashboard": {
       "delete_modal_desc": "This action is irreversible. It will delete all associated rehearsals, crew assignments, and cast for this project.",
@@ -4866,11 +4892,11 @@
         "unknown": "Unknown member"
       },
       "board": {
-        "cast_label": "Cast",
         "define_requirements": "Add requirements",
-        "free_mode": "Open assignment",
-        "free_mode_hint": "This piece has no voice requirements on record — assign singers to any line.",
-        "title": "Piece casting"
+        "free_mode": "open assignment",
+        "free_mode_hint": "This piece has no voice requirements on record: assign singers to any line.",
+        "title": "Piece casting",
+        "cast_count": "{{filled}} of {{required}} cast"
       },
       "bucket": {
         "aria": "Drop zone",
@@ -4888,11 +4914,11 @@
         "no_matches": "No matches",
         "pieces": "The programme is empty",
         "pieces_action": "Open programme",
-        "pieces_desc": "Divisi splits the voices of one piece — build the programme first.",
+        "pieces_desc": "Divisi splits the voices of one piece, so build the programme first.",
         "unassigned": "Everyone is assigned"
       },
       "label": {
-        "pieces_in_program": "Pieces in programme"
+        "pieces_in_program": "Programme"
       },
       "piece_switch": {
         "description": "Switching the piece will discard all unsaved assignments in this section. Do you want to continue?",
@@ -4900,7 +4926,7 @@
         "title": "Unsaved casting changes"
       },
       "program": {
-        "ready": "Pieces cast: {{done}} of {{total}}"
+        "ready": "{{done}} of {{total}} cast"
       },
       "program_fill": {
         "announced": "This project is no longer a draft — the casting will go to the announcement queue.",

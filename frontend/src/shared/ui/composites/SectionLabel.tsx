@@ -3,7 +3,8 @@
  * @description A section's label inside the shell's sheet: an italic Cormorant
  * line naming what sits under it, the voice the sheet's index uses for its own
  * groups (`.ai/04` § Inside the sheet). Beside it the section's size, and at
- * most one action at its right. No glyph and no card: the rows under it carry
+ * most one action at its right, which wraps to a line of its own before it
+ * would break the label. No glyph and no card: the rows under it carry
  * their own hairlines, and the page's one gold mark is its primary action.
  * @module shared/ui/composites/SectionLabel
  */
@@ -31,7 +32,7 @@ export const SectionLabel = ({
   id,
   className,
 }: SectionLabelProps): React.JSX.Element => (
-  <div className={cn("mb-2.5 flex items-baseline gap-2.5", className)}>
+  <div className={cn("mb-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1", className)}>
     <Heading
       as={as}
       id={id}

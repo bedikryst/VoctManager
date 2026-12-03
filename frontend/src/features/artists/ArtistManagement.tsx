@@ -16,7 +16,8 @@
  * proposals awaiting the conductor, the archive, members without push);
  * archived members leave the default list and stand on their own under their
  * chip. "Zaznacz wiele" turns the rows into toggles for the bulk archive and
- * restore. One message composer serves every row.
+ * restore. The dossier, the editor and the one message composer every row
+ * serves are `ArtistDossierHost`'s, shared with a project's Obsada.
  * @module features/artists/ArtistManagement
  */
 
@@ -39,11 +40,9 @@ import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { Button } from "@/shared/ui/primitives/Button";
-import { NewThreadModal } from "@/features/messages/components/NewThreadModal";
 
 import { useArtistDuplicates } from "./api/artist.queries";
-import ArtistEditorPanel from "./components/ArtistEditorPanel";
-import { ArtistDossier } from "./components/ArtistDossier";
+import { ArtistDossierHost } from "./components/ArtistDossierHost";
 import { ARTIST_COLUMNS, ArtistRow } from "./components/ArtistRow";
 import { BulkActionBar } from "./components/BulkActionBar";
 import { DuplicateReview } from "./components/DuplicateReview";
@@ -68,7 +67,6 @@ export default function ArtistManagement(): React.JSX.Element {
   const {
     isLoading,
     isError,
-    voiceTypes,
     section,
     filters,
     searchTerm,
@@ -85,20 +83,12 @@ export default function ArtistManagement(): React.JSX.Element {
     baseTotal,
     isNarrowed,
     displayArtists,
-    isPanelOpen,
-    editingArtist,
-    initialSearchContext,
     artistToToggle,
     setArtistToToggle,
     isTogglingStatus,
-    messageTarget,
-    isMessageOpen,
+    overlays,
     openMessage,
-    closeMessage,
-    dossierTarget,
-    isDossierOpen,
     openDossier,
-    closeDossier,
     selectionMode,
     toggleSelectionMode,
     selectedIds,
@@ -112,7 +102,6 @@ export default function ArtistManagement(): React.JSX.Element {
     executeBulkToggle,
     isBulkPending,
     openPanel,
-    closePanel,
     handleToggleRequest,
     executeStatusToggle,
     handleResendActivation,
@@ -333,13 +322,7 @@ export default function ArtistManagement(): React.JSX.Element {
         )}
       </ListPage>
 
-      <ArtistEditorPanel
-        isOpen={isPanelOpen}
-        onClose={closePanel}
-        artist={editingArtist}
-        voiceTypes={voiceTypes}
-        initialSearchContext={initialSearchContext}
-      />
+      <ArtistDossierHost overlays={overlays} />
 
       <ConfirmModal
         isOpen={!!artistToToggle}
@@ -362,36 +345,6 @@ export default function ArtistManagement(): React.JSX.Element {
         onConfirm={executeStatusToggle}
         onCancel={() => setArtistToToggle(null)}
         isLoading={isTogglingStatus}
-      />
-
-      {messageTarget && (
-        <NewThreadModal
-          isOpen={isMessageOpen}
-          onClose={closeMessage}
-          isManager
-          presetArtistId={messageTarget.id}
-          presetArtistName={`${messageTarget.first_name} ${messageTarget.last_name}`}
-        />
-      )}
-
-      <ArtistDossier
-        isOpen={isDossierOpen}
-        onClose={closeDossier}
-        artist={dossierTarget}
-        // The dossier is modal and leaves first: a sheet opened over it from
-        // the page would sit outside its layer, shown and unreachable.
-        onEdit={(artist) => {
-          closeDossier();
-          openPanel(artist);
-        }}
-        onMessage={(artist) => {
-          closeDossier();
-          openMessage(artist);
-        }}
-        onResendActivation={handleResendActivation}
-        isResending={
-          dossierTarget !== null && resendingIds.has(dossierTarget.id)
-        }
       />
 
       <ConfirmModal

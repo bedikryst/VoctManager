@@ -25,23 +25,15 @@ import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
 import { SegmentedTabs, type SegmentedTabItem } from "@/shared/ui/composites/SegmentedTabs";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
 import type { Artist, Attendance, Participation, Rehearsal } from "@/shared/types";
+import { SectionDot } from "@/features/artists/components/SectionDot";
 
 import { EVENING_SECTION_ORDER, eveningSectionOf, type EveningSectionKey } from "../../lib/eveningCensus";
 import type { AttendanceTally } from "../../lib/attendanceStats";
 import { AbsenceSpanSheet } from "../AbsenceSpanSheet";
 import { ArtistRow } from "../ArtistRow";
-import { useEveningSectionName } from "./ComingSystem";
+import { eveningSectionAccent, useEveningSectionName } from "./ComingSystem";
 
 type DensityId = "LIST" | "ROLL_CALL";
-
-const SECTION_DOT: Readonly<Record<EveningSectionKey, string>> = {
-  S: "bg-ethereal-incense",
-  A: "bg-ethereal-amethyst",
-  T: "bg-ethereal-lapis",
-  B: "bg-ethereal-sage",
-  players: "bg-ethereal-graphite",
-  other: "bg-ethereal-graphite",
-};
 
 interface RollCallProps {
   readonly rehearsal: Rehearsal;
@@ -133,7 +125,7 @@ export const RollCall = ({
       {groups.map((group) => (
         <section key={group.key} aria-label={sectionName(group.key)}>
           <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-hairline bg-ethereal-marble/95 py-2.5">
-            <span aria-hidden="true" className={cn("size-2 rounded-full", SECTION_DOT[group.key])} />
+            <SectionDot accent={eveningSectionAccent(group.key)} />
             <Text as="span" size="base" weight="medium">
               {sectionName(group.key)}
             </Text>

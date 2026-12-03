@@ -15,7 +15,7 @@ import { Check } from "lucide-react";
 import type { PieceCasting } from "@/shared/types";
 import type { CastMember } from "../../hooks/useMicroCasting";
 import { cn } from "@/shared/lib/utils";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 import { CastMemberChip } from "./CastMemberChip";
 import { DroppableBucket } from "./DroppableBucket";
 
@@ -63,9 +63,9 @@ export const DivisiBucket = ({
         )}
       >
         <div className="flex items-center justify-between gap-2 border-b border-hairline pb-2">
-          <Eyebrow color="graphite" className="truncate">
+          <Text as="span" size="sm" weight="semibold" color="graphite" truncate>
             {title}
-          </Eyebrow>
+          </Text>
 
           {requirement === null ? (
             <Text
@@ -116,12 +116,12 @@ export const DivisiBucket = ({
           })}
 
           {missing > 0 && (
-            <div className="flex items-center justify-center rounded-control border border-dashed border-ethereal-gold/35 bg-ethereal-gold/5 px-2 py-1.5">
-              <Eyebrow size="overline-sm" color="default">
+            <div className="flex items-center justify-center rounded-control border border-dashed border-ethereal-ink/30 px-2 py-1.5">
+              <Text as="span" size="sm" weight="medium" color="default">
                 {t("projects.micro_cast.status.missing", "Brakuje {{count}}", {
                   count: missing,
                 })}
-              </Eyebrow>
+              </Text>
             </div>
           )}
 

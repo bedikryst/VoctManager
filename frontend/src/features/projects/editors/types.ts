@@ -82,5 +82,3 @@ export interface EnrichedParticipation extends Participation {
 export interface EnrichedCrewAssignment extends CrewAssignment {
   crewData: Collaborator;
 }
-
-export type CastTabMobileView = "AVAILABLE" | "ASSIGNED";

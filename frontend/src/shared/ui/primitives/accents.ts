@@ -72,6 +72,29 @@ export const ACCENT_FILL: Record<EtherealAccent, string> = {
   ink: "bg-ethereal-ink",
 };
 
+/**
+ * The accent at 40 %, the second state of a choir system's mark or bar: a
+ * seat that comes but has not confirmed, an invitation still unanswered.
+ */
+export const ACCENT_PALE: Record<EtherealAccent, string> = {
+  lapis: "bg-ethereal-lapis/40",
+  amethyst: "bg-ethereal-amethyst/40",
+  sage: "bg-ethereal-sage/40",
+  graphite: "bg-ethereal-graphite/40",
+  incense: "bg-ethereal-incense/40",
+  ink: "bg-ethereal-ink/40",
+};
+
+/** The accent as a hollow mark's outline: a seat reported away. */
+export const ACCENT_OUTLINE: Record<EtherealAccent, string> = {
+  lapis: "border border-ethereal-lapis",
+  amethyst: "border border-ethereal-amethyst",
+  sage: "border border-ethereal-sage",
+  graphite: "border border-ethereal-graphite",
+  incense: "border border-ethereal-incense",
+  ink: "border border-ethereal-ink",
+};
+
 /** Balance tile when it is the active filter. */
 export const ACCENT_TILE_ACTIVE: Record<EtherealAccent, string> = {
   lapis:

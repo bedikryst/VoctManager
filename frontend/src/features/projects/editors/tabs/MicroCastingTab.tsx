@@ -6,7 +6,8 @@
  * save through the shared `EditorActionBar`, and switching pieces while the
  * draft is dirty is gated behind a confirmation.
  * The pool stays pinned beside the board rather than under it, so a long piece
- * can be scrolled while the people to place remain a short drag away.
+ * can be scrolled while the people to place remain a short drag away. Each
+ * part is a section of the sheet under its `SectionLabel`, with no card.
  * Both the pool and every voice line read in the order the Cast tab arranged
  * each section — the board shows the choir as it stands, not as it was dragged.
  * Named solos sit under the board as a second layer with its own draft; one
@@ -30,10 +31,8 @@ import {
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import {
-  Info,
   ListChecks,
   ListOrdered,
-  MicVocal,
   PlayCircleIcon,
   Search,
   Users,
@@ -68,18 +67,13 @@ import {
 import { SoloAssignmentsEditor } from "./components/SoloAssignmentsEditor";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { EditorActionBar } from "@/shared/ui/composites/EditorActionBar";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import { TabLoadingCard } from "./components/TabLoadingCard";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
+import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
-import {
-  Caption,
-  Eyebrow,
-  Heading,
-  Text,
-} from "@/shared/ui/primitives/typography";
+import { Caption, Heading, Text } from "@/shared/ui/primitives/typography";
 import {
   StaggeredBentoContainer,
   StaggeredBentoItem,
@@ -495,38 +489,31 @@ export const MicroCastingTab = ({
 
   if (isLoading) {
     return (
-      <TabLoadingCard
-        icon={<MicVocal size={15} aria-hidden="true" />}
-        title={t("projects.micro_cast.board.title", "Obsada utworu")}
-      />
+      <div className="flex min-h-105 items-center justify-center">
+        <EtherealLoader fullHeight={false} />
+      </div>
     );
   }
 
   if (program.length === 0) {
     return (
-      <SectionCard
-        as="h2"
-        icon={<MicVocal size={15} aria-hidden="true" />}
-        title={t("projects.micro_cast.board.title", "Obsada utworu")}
-      >
-        <StatePanel
-          variant="inline"
-          className="py-10"
-          icon={<ListOrdered size={24} aria-hidden="true" />}
-          title={t("projects.micro_cast.empty.pieces", "Program jest pusty")}
-          description={t(
-            "projects.micro_cast.empty.pieces_desc",
-            "Divisi rozdziela głosy w konkretnym utworze — najpierw ułóż program.",
-          )}
-          actions={
-            <Button asChild variant="outline" size="sm">
-              <Link to={projectHubPath(projectId, "program")}>
-                {t("projects.micro_cast.empty.pieces_action", "Otwórz program")}
-              </Link>
-            </Button>
-          }
-        />
-      </SectionCard>
+      <StatePanel
+        variant="inline"
+        className="py-10"
+        icon={<ListOrdered size={24} aria-hidden="true" />}
+        title={t("projects.micro_cast.empty.pieces", "Program jest pusty")}
+        description={t(
+          "projects.micro_cast.empty.pieces_desc",
+          "Divisi rozdziela głosy w konkretnym utworze, więc najpierw ułóż program.",
+        )}
+        actions={
+          <Button asChild variant="outline" size="sm" casing="sentence">
+            <Link to={projectHubPath(projectId, "program")}>
+              {t("projects.micro_cast.empty.pieces_action", "Otwórz program")}
+            </Link>
+          </Button>
+        }
+      />
     );
   }
 
@@ -552,38 +539,22 @@ export const MicroCastingTab = ({
               onSelect={requestSelectPiece}
             />
 
-            <SectionCard
-              as="h2"
-              scroll
-              className="max-h-[42dvh]"
-              bodyClassName="p-0"
-              icon={<Users size={15} aria-hidden="true" />}
-              title={t(
-                "projects.micro_cast.sections.unassigned",
-                "Nieprzypisani",
+            <section>
+              <SectionLabel count={unassignedMembers.length}>
+                {t("projects.micro_cast.sections.unassigned", "Nieprzypisani")}
+              </SectionLabel>
+              {unassignedMembers.length > POOL_SEARCH_THRESHOLD && (
+                <Input
+                  type="text"
+                  className="mb-2"
+                  value={poolQuery}
+                  onChange={(event) => setPoolQuery(event.target.value)}
+                  leftIcon={<Search size={16} aria-hidden="true" />}
+                  placeholder={t("projects.micro_cast.search.placeholder", "Szukaj osoby...")}
+                  aria-label={t("projects.micro_cast.search.placeholder", "Szukaj osoby...")}
+                />
               )}
-              action={
-                <Badge variant="neutral">{unassignedMembers.length}</Badge>
-              }
-              toolbar={
-                unassignedMembers.length > POOL_SEARCH_THRESHOLD ? (
-                  <Input
-                    type="text"
-                    value={poolQuery}
-                    onChange={(event) => setPoolQuery(event.target.value)}
-                    leftIcon={<Search size={16} aria-hidden="true" />}
-                    placeholder={t(
-                      "projects.micro_cast.search.placeholder",
-                      "Szukaj osoby...",
-                    )}
-                    aria-label={t(
-                      "projects.micro_cast.search.placeholder",
-                      "Szukaj osoby...",
-                    )}
-                  />
-                ) : undefined
-              }
-            >
+              <div className="max-h-[42dvh] overflow-y-auto border-y border-hairline">
               <DroppableBucket
                 id="UNASSIGNED"
                 title={t(
@@ -594,12 +565,12 @@ export const MicroCastingTab = ({
               >
                 {poolGroups.map((group) => (
                   <section key={group.key}>
-                    <div className="sticky top-0 z-10 border-b border-hairline bg-ethereal-alabaster/92 px-4 py-1.5 backdrop-blur-sm">
-                      <Eyebrow size="overline-sm" color="muted">
+                    <div className="sticky top-0 z-10 border-b border-hairline bg-ethereal-marble px-1 py-1.5">
+                      <Text as="span" size="sm" weight="semibold" color="graphite">
                         {group.label}
-                      </Eyebrow>
+                      </Text>
                     </div>
-                    <div className="flex flex-col gap-1.5 px-3 py-2.5">
+                    <div className="flex flex-col gap-1.5 px-1 py-2.5">
                       {group.members.map((member) => (
                         <CastMemberChip
                           key={member.participationId}
@@ -630,60 +601,42 @@ export const MicroCastingTab = ({
                   />
                 )}
               </DroppableBucket>
-            </SectionCard>
+              </div>
+            </section>
           </StaggeredBentoItem>
 
           {/* ── The open piece ────────────────────────────────────────────── */}
           <StaggeredBentoItem className="col-span-1 lg:col-span-8 xl:col-span-9">
-            <SectionCard
-              as="h2"
-              scroll
-              className="max-h-[78dvh]"
-              icon={<MicVocal size={15} aria-hidden="true" />}
-              title={t("projects.micro_cast.board.title", "Obsada utworu")}
-              action={
-                progress?.hasRequirements ? (
-                  <div className="flex items-baseline gap-2">
-                    <Eyebrow size="overline-sm" color="muted">
-                      {t("projects.micro_cast.board.cast_label", "Obsadzone")}
-                    </Eyebrow>
-                    <Text
-                      as="span"
-                      size="base"
-                      weight="medium"
-                      color={progress.missing === 0 ? "sage" : "default"}
-                      className="tabular-nums"
-                    >
-                      {progress.filled}/{progress.required}
-                    </Text>
-                  </div>
-                ) : (
-                  <Badge variant="neutral">
-                    {t("projects.micro_cast.board.free_mode", "Tryb dowolny")}
-                  </Badge>
-                )
-              }
-              toolbar={
-                selectedPiece ? (
-                  <div className="flex flex-wrap items-end justify-between gap-3 border-b border-hairline pb-4">
+            <section>
+              <SectionLabel
+                count={
+                  progress?.hasRequirements
+                    ? t("projects.micro_cast.board.cast_count", "obsadzone {{filled}} z {{required}}", {
+                        filled: progress.filled,
+                        required: progress.required,
+                      })
+                    : t("projects.micro_cast.board.free_mode", "tryb dowolny")
+                }
+              >
+                {t("projects.micro_cast.board.title", "Obsada utworu")}
+              </SectionLabel>
+              {selectedPiece && (
+                  <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-hairline pb-4">
                     <div className="min-w-0">
-                      <Heading as="h3" size="lg" weight="normal" truncate>
+                      <Heading as="h3" size="work" truncate>
                         {selectedPiece.title}
                       </Heading>
                       {composerLabel && (
-                        <Eyebrow
-                          size="overline-sm"
-                          color="muted"
-                          className="mt-1 block"
-                        >
+                        <Text as="p" size="sm" color="muted" className="mt-1">
                           {composerLabel}
-                        </Eyebrow>
+                        </Text>
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Button
                         variant="outline"
                         size="sm"
+                        casing="sentence"
                         leftIcon={<Wand2 size={12} aria-hidden="true" />}
                         onClick={handleFillPiece}
                         disabled={pieceFill.seats.length === 0 || isSaving}
@@ -700,6 +653,7 @@ export const MicroCastingTab = ({
                       <Button
                         variant="ghost"
                         size="sm"
+                        casing="sentence"
                         leftIcon={<ListChecks size={12} aria-hidden="true" />}
                         onClick={() => setIsProgramFillOpen(true)}
                         disabled={programFill.seats === 0 || isDirty || isSaving}
@@ -725,6 +679,7 @@ export const MicroCastingTab = ({
                           asChild
                           variant="outline"
                           size="sm"
+                          casing="sentence"
                           leftIcon={
                             <PlayCircleIcon size={12} aria-hidden="true" />
                           }
@@ -744,25 +699,18 @@ export const MicroCastingTab = ({
                       )}
                     </div>
                   </div>
-                ) : undefined
-              }
-            >
+              )}
               {requirements.length === 0 ? (
                 <div className="flex flex-col gap-6">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-nested border border-hairline bg-ethereal-alabaster/60 px-3 py-2">
-                    <Info
-                      size={14}
-                      className="shrink-0 text-ethereal-graphite/40"
-                      aria-hidden="true"
-                    />
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <Caption color="muted" className="min-w-0 flex-1">
                       {t(
                         "projects.micro_cast.board.free_mode_hint",
-                        "Ten utwór nie ma zapisanych wymagań głosowych — przypisz śpiewaków do dowolnych linii.",
+                        "Ten utwór nie ma zapisanych wymagań głosowych: przypisz śpiewaków do dowolnych linii.",
                       )}
                     </Caption>
                     {selectedPieceId && (
-                      <Button asChild variant="ghost" size="sm">
+                      <Button asChild variant="ghost" size="sm" casing="sentence">
                         <Link
                           to={`/panel/archive-management/${selectedPieceId}`}
                         >
@@ -777,10 +725,10 @@ export const MicroCastingTab = ({
 
                   {freeModeGroups.map((group) => (
                     <section key={group.family} className="flex flex-col gap-3">
-                      <div className="border-b border-hairline-strong pb-1.5">
-                        <Eyebrow color="default">
+                      <div className="border-b border-hairline pb-1.5">
+                        <Text as="h4" size="sm" weight="semibold" color="graphite">
                           {familyLabels[group.family]}
-                        </Eyebrow>
+                        </Text>
                       </div>
                       <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-3">
                         {group.lines.map((line) => (
@@ -847,7 +795,7 @@ export const MicroCastingTab = ({
                   />
                 </div>
               )}
-            </SectionCard>
+            </section>
           </StaggeredBentoItem>
         </StaggeredBentoContainer>
 

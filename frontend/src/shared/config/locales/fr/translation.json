@@ -4496,104 +4496,136 @@
     },
     "cast": {
       "card": {
-        "a_vista": "déchiffrage {{score}}/5",
+        "unknown": "Participant inconnu",
         "add_aria": "Ajouter {{name}} à la distribution",
-        "declined": "Refusé",
+        "a_vista": "déchiffrage {{score}}/5",
         "pending": "En attente",
-        "remove_aria": "Retirer {{name}} de la distribution",
-        "unknown": "Participant inconnu"
+        "leader": "Dirige le pupitre",
+        "on_site": "Rejoint sur place"
       },
       "reach": {
         "no_email": "Sans e-mail",
         "no_email_title": "Ajouté sans adresse e-mail : ne reçoit rien de l'application. Les changements doivent être transmis en personne.",
         "not_activated": "Non activé",
-        "not_activated_title": "Compte non activé : aucune notification tant qu'il ne l'est pas. Transmettez les changements en personne, ou renvoyez l'invitation depuis la liste de l'ensemble.",
         "summary_one": "{{count}} membre de la distribution est hors de l'application et ne verra ni les changements ni les informations. Transmettez-les en personne.",
         "summary_few": "{{count}} membres de la distribution sont hors de l'application et ne verront ni les changements ni les informations. Transmettez-les en personne.",
         "summary_many": "{{count}} membres de la distribution sont hors de l'application et ne verront ni les changements ni les informations. Transmettez-les en personne.",
-        "summary_other": "{{count}} membres de la distribution sont hors de l'application et ne verront ni les changements ni les informations. Transmettez-les en personne."
-      },
-      "empty_assigned": "La distribution est vide",
-      "empty_available": "Tout l'ensemble est distribué",
-      "mobile": {
-        "assigned": "Distribution",
-        "available": "Base",
-        "switch_aria": "Changer de liste"
-      },
-      "leader": {
-        "aria": "Direction du pupitre : {{name}}"
-      },
-      "search_placeholder": "Rechercher un artiste...",
-      "order": {
-        "drag_aria": "Faire glisser pour réordonner : {{name}}"
+        "summary_other": "{{count}} membres de la distribution sont hors de l'application et ne verront ni les changements ni les informations. Transmettez-les en personne.",
+        "not_activated_title": "Compte non activé : aucune notification tant qu'il ne l'est pas. Transmettez les changements en personne, ou renvoyez l'invitation depuis sa fiche.",
+        "label": "Hors de l'application"
       },
       "seat": {
-        "aria": "Place dans l'effectif : {{name}}",
         "clear": "D'après le type de voix",
-        "hint": "L'ordre du pupitre se règle en faisant glisser — le divisi, le recueil et les impressions le lisent de la même façon. La place dans l'effectif est le pupitre du chanteur pour ce concert et la ligne qu'il prend lorsque le divisi d'une pièce est rempli automatiquement. L'étoile désigne qui dirige le pupitre.",
-        "placeholder": "—"
+        "aria": "Place dans l'effectif : {{name}}",
+        "title": "Place dans l'effectif",
+        "from_voice": "d'après le type de voix",
+        "hint": "Le pupitre de cette personne pour ce concert et la ligne que lui donne le remplissage du divisi. Sans place, les deux suivent le type de voix."
       },
-      "sections": {
-        "assigned": "Distribution du projet",
-        "available": "Base artistes"
+      "order": {
+        "drag_aria": "Faire glisser pour réordonner : {{name}}",
+        "start": "Fixer l'ordre",
+        "nothing": "Aucun pupitre ne compte encore deux personnes",
+        "done": "Terminé",
+        "hint": "Faites glisser une poignée dans son pupitre. Le divisi, le recueil et les impressions lisent cet ordre.",
+        "bar_aria": "Ordre de la distribution"
       },
-      "voice_unknown": "Sans voix",
-      "empty_assigned_desc": "Ajoutez des chanteurs depuis la base pour constituer la distribution.",
+      "search_placeholder": "Rechercher un artiste...",
+      "empty_available": "Tout l'ensemble est distribué",
       "empty_no_matches": "Aucun résultat",
+      "row": {
+        "menu_aria": "Plus : {{name}}",
+        "reinvite": "Inviter à nouveau",
+        "seat": "Place dans l'effectif…",
+        "leader_on": "Confier la direction du pupitre",
+        "leader_off": "Retirer la direction du pupitre",
+        "on_site": "Rejoint sur place",
+        "travels": "Voyage avec le groupe",
+        "remove": "Retirer de la distribution"
+      },
+      "sentence": {
+        "empty": "La distribution est vide.",
+        "draft_one": "{{count}} personne dans la distribution.",
+        "draft_many": "{{count}} personnes dans la distribution.",
+        "draft_other": "{{count}} personnes dans la distribution.",
+        "confirmed_one": "{{count}} personne a confirmé",
+        "confirmed_many": "{{count}} personnes ont confirmé",
+        "confirmed_other": "{{count}} personnes ont confirmé",
+        "none_confirmed": "Personne n'a encore confirmé",
+        "awaiting_one": "{{count}} attend une réponse",
+        "awaiting_many": "{{count}} attendent une réponse",
+        "awaiting_other": "{{count}} attendent une réponse"
+      },
+      "system": {
+        "awaiting_one": "et {{count}} en attente",
+        "awaiting_many": "et {{count}} en attente",
+        "awaiting_other": "et {{count}} en attente",
+        "add_S": "Ajouter une soprano",
+        "add_A": "Ajouter une alto",
+        "add_T": "Ajouter un ténor",
+        "add_B": "Ajouter une basse",
+        "none_in_roster": "personne de ce pupitre dans l'ensemble"
+      },
+      "filter": {
+        "awaiting_one": "{{count}} en attente",
+        "awaiting_many": "{{count}} en attente",
+        "awaiting_other": "{{count}} en attente",
+        "declined_one": "{{count}} refus",
+        "declined_many": "{{count}} refus",
+        "declined_other": "{{count}} refus"
+      },
+      "more": "Plus sur la distribution",
+      "add": {
+        "title": "Ajouter à la distribution",
+        "one": "Ajouter",
+        "done": "Terminé",
+        "sections_aria": "Pupitres de l'ensemble"
+      },
+      "columns": {
+        "range": "Tessiture",
+        "seat": "Ligne"
+      },
       "on_site": {
-        "aria": "Rejoint sur place : {{name}}",
-        "counts": "Voyagent : {{travelling}} · rejoignent sur place : {{onSite}}",
-        "hint": "Marquez avec l'épingle maison les personnes qui ne voyagent pas avec le groupe et rejoignent sur place — elles verront grisés les points réservés à ceux qui voyagent."
-      },
-      "status_filter": {
-        "aria": "Distribution par réponse",
-        "all": "Tous",
-        "awaiting": "En attente",
-        "declined": "Refusé",
-        "empty_awaiting": "Tout le monde a répondu",
-        "empty_declined": "Personne n'a refusé"
-      },
-      "balance": {
-        "awaiting_one": "{{count}} en attente de réponse",
-        "awaiting_few": "{{count}} en attente de réponse",
-        "awaiting_many": "{{count}} en attente de réponse",
-        "awaiting_other": "{{count}} en attente de réponse",
-        "legend": "Confirmés ; après le plus, invités sans réponse."
+        "counts": "Voyagent : {{travelling}}, rejoignent sur place : {{onSite}}"
       }
     },
     "crew": {
-      "sections": {
-        "assigned": "Équipe technique",
-        "available": "Base de collaborateurs"
-      },
-      "search_placeholder": "Rechercher par nom, société ou spécialité...",
-      "specialty_unknown": "Sans spécialité",
-      "empty_assigned": "Personne n’assure encore cet événement",
-      "empty_assigned_desc": "Engagez des collaborateurs depuis la base — l'équipe n'a ni compte ni notifications, c'est une note de production pour le chef de chœur.",
-      "empty_available": "Toute la base fait déjà partie de l'équipe",
-      "empty_no_matches": "Aucun résultat",
-      "empty_base": "La base de collaborateurs est vide",
-      "empty_base_action": "Ouvrir la base",
       "card": {
         "unknown": "Collaborateur inconnu",
         "add_aria": "Ajouter {{name}} à l'équipe",
-        "remove_aria": "Retirer {{name}} de l'équipe",
-        "confirm": "Marquer la réservation comme confirmée",
-        "unconfirm": "Annuler la confirmation de la réservation",
-        "role_aria": "Rôle pour ce concert — {{name}}",
         "role_placeholder": "ex. ingénieur FOH",
-        "role_empty": "Ajouter un rôle"
+        "role_aria": "Rôle pour ce concert : {{name}}"
       },
-      "footer": {
-        "confirmed": "Confirmés : {{count}}",
-        "tentative": "Provisoires : {{count}}"
-      },
+      "search_placeholder": "Rechercher par nom, société ou spécialité...",
+      "empty_available": "Toute la base fait déjà partie de l'équipe",
+      "empty_no_matches": "Aucun résultat",
+      "empty_base": "La base de collaborateurs est vide",
       "toast": {
         "assign_error_desc": "Impossible d'affecter ce membre d'équipe au projet.",
         "remove_error_desc": "Impossible de retirer ce membre d'équipe du projet.",
         "role_error_desc": "Impossible d'enregistrer le rôle pour ce concert.",
         "status_error_desc": "Impossible de modifier le statut de la réservation."
-      }
+      },
+      "row": {
+        "tentative": "Provisoire",
+        "confirm": "Confirmer",
+        "unconfirm": "Marquer comme provisoire",
+        "role": "Rôle…",
+        "remove": "Retirer de l'équipe"
+      },
+      "add": {
+        "title": "Ajouter à l'équipe",
+        "one": "Ajouter",
+        "done": "Terminé",
+        "new": "Nouveau collaborateur"
+      },
+      "pool": {
+        "title": "Depuis la base de collaborateurs",
+        "many": "Recherchez-les depuis « Ajouter à l'équipe »."
+      },
+      "role": {
+        "title": "Rôle pour ce concert"
+      },
+      "empty": "Personne n'assure encore cet événement. L'équipe n'a ni compte ni notifications : c'est une note de production."
     },
     "dashboard": {
       "delete_modal_desc": "Cette action est irréversible. Elle supprimera toutes les répétitions, affectations d'équipe et distributions associées à ce projet.",
@@ -4881,11 +4913,11 @@
         "unknown": "Participant inconnu"
       },
       "board": {
-        "cast_label": "Distribué",
         "define_requirements": "Compléter les exigences",
-        "free_mode": "Affectation libre",
-        "free_mode_hint": "Cette pièce n'a aucune exigence vocale enregistrée — affectez les chanteurs à n'importe quelle ligne.",
-        "title": "Distribution de la pièce"
+        "free_mode": "affectation libre",
+        "free_mode_hint": "Cette pièce n'a aucune exigence vocale enregistrée : affectez les chanteurs à n'importe quelle ligne.",
+        "title": "Distribution de la pièce",
+        "cast_count": "{{filled}} sur {{required}} distribuées"
       },
       "bucket": {
         "aria": "Zone de dépôt",
@@ -4903,11 +4935,11 @@
         "no_matches": "Aucun résultat",
         "pieces": "Le programme est vide",
         "pieces_action": "Ouvrir le programme",
-        "pieces_desc": "Le divisi répartit les voix d’une pièce — composez d’abord le programme.",
+        "pieces_desc": "Le divisi répartit les voix d'une pièce, composez donc d'abord le programme.",
         "unassigned": "Tout le monde est affecté"
       },
       "label": {
-        "pieces_in_program": "Pièces du programme"
+        "pieces_in_program": "Programme"
       },
       "piece_switch": {
         "description": "Changer de pièce supprimera les affectations non enregistrées. Continuer ?",
@@ -4915,7 +4947,7 @@
         "title": "Modifications de casting"
       },
       "program": {
-        "ready": "Pièces distribuées : {{done}} sur {{total}}"
+        "ready": "{{done}} sur {{total}} distribuées"
       },
       "program_fill": {
         "announced": "Ce projet n'est plus un brouillon — la distribution ira dans la file d'annonces.",

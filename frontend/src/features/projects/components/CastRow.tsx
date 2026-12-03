@@ -1,0 +1,280 @@
+/**
+ * @file CastRow.tsx
+ * @description One seat of a project's cast on Obsada, as a `RecordRow`: the
+ * row opens the member's dossier. It leads with the avatar, a monogram on the
+ * section's tint; under the name, the voice only where it differs from the
+ * section the row stands in ("Mezzosopran" among the altos, "Baryton" among
+ * the basses), and a player's instrument. In the list's columns the tessitura
+ * as a bar on the roster's pitch axis (from `lg`) and in pitch names
+ * (`Skala`), and the seat in the line-up (`Linia`), empty while
+ * the divisi fill reads the line off the voice; while nobody in the cast has
+ * a seat, the page leaves that column out (`CAST_COLUMNS_UNSEATED`).
+ *
+ * Flags speak only for an exception: an answer still owed once the project is
+ * published (`Czeka`), why the app cannot reach the member (`Bez e-maila`,
+ * `Bez aktywacji`: each asks a different act), a section's leader and, on a
+ * trip, a member who joins at the venue. A decline needs no flag: declines
+ * stand only under their own filter.
+ *
+ * The seat, the leader, the trip and the removal are the row's `⋯`; a
+ * declined seat offers to ask again. In the ordering mode (`SortableCastRow`)
+ * a grip stands first and the row opens nothing.
+ * @module features/projects/components/CastRow
+ */
+
+import React, { useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { Armchair, GripVertical, MailX, MapPinHouse, MoreHorizontal, Send, Star, Trash2 } from "lucide-react";
+
+import { sectionPresentationOf, type SectionKey } from "@/features/artists/constants/voiceSections";
+import { TessituraBar, TessituraNames } from "@/features/artists/components/Tessitura";
+import { usePitchNotation } from "@/features/artists/hooks/usePitchNotation";
+import { rowRanges } from "@/features/artists/lib/vocalRangeProposal";
+import { artistRoleLabel, isInstrumentalist, isSingingVoiceType } from "@/shared/lib/voiceTypes";
+import { cn } from "@/shared/lib/utils";
+import { Avatar } from "@/shared/ui/composites/Avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/shared/ui/composites/DropdownMenu";
+import {
+  RecordRow,
+  recordActionClass,
+  type RecordColumn,
+  type RecordRowArrange,
+} from "@/shared/ui/composites/RecordList";
+import { Badge } from "@/shared/ui/primitives/Badge";
+import { Button } from "@/shared/ui/primitives/Button";
+
+import type { CastEntry } from "../hooks/useProjectCast";
+
+/**
+ * Obsada's columns, in `CastRow`'s `meta` order, as the roster's: the
+ * tessitura on the pitch axis from `lg` (a section's head names the axis),
+ * then in pitch names, which stand on a phone too, then the seat.
+ */
+export const CAST_COLUMNS: readonly RecordColumn[] = [
+  { width: "axis", from: "lg" },
+  { width: "xl", align: "start", compact: "stack" },
+  { width: "lg", align: "start" },
+];
+
+/** While nobody in the cast has a seat, the seat's column would be empty from top to bottom. */
+export const CAST_COLUMNS_UNSEATED: readonly RecordColumn[] = CAST_COLUMNS.slice(0, 2);
+
+/** The voice that heads each section, so the row names only a voice that differs from it. */
+const SECTION_HEAD: Readonly<Record<SectionKey, string>> = { S: "SOP", A: "ALT", T: "TEN", B: "BAS" };
+
+export interface CastRowActs {
+  readonly onOpen?: () => void;
+  readonly onSeat: () => void;
+  readonly onToggleLeader: () => void;
+  /** Absent while the plan has no point for the travelling party only: the mark would change nothing. */
+  readonly onToggleOnSite?: () => void;
+  readonly onReinvite: () => void;
+  readonly onRemove: () => void;
+}
+
+interface CastRowProps {
+  readonly entry: CastEntry;
+  /** An answer is owed: the project is published. */
+  readonly showAnswerState: boolean;
+  readonly seatLabel: string | null;
+  readonly isBusy: boolean;
+  readonly acts: CastRowActs;
+  readonly arrange?: RecordRowArrange;
+}
+
+const bylineOf = (entry: CastEntry, role: string): string | null => {
+  if (!entry.voiceType) return entry.voiceLabel || null;
+  if (entry.group !== "outside" && SECTION_HEAD[entry.group] === entry.voiceType) return null;
+  return role || entry.voiceLabel || null;
+};
+
+export const CastRow = ({
+  entry,
+  showAnswerState,
+  seatLabel,
+  isBusy,
+  acts,
+  arrange,
+}: CastRowProps): React.JSX.Element => {
+  const { t } = useTranslation();
+  const notation = usePitchNotation();
+  // A dialog opens once the menu has handed focus back to its trigger, so the
+  // dialog returns focus there when it closes.
+  const chosen = useRef<(() => void) | null>(null);
+
+  const { artist } = entry;
+  const accent = entry.group === "outside" ? undefined : sectionPresentationOf(entry.group).accent;
+  const isDeclined = entry.status === "DEC";
+  const sings = isSingingVoiceType(entry.voiceType);
+  const takesSeat = !isInstrumentalist(entry.voiceType) && entry.voiceType !== "DIR";
+  const name = entry.displayName;
+
+  const reach =
+    isDeclined || entry.outOfReach === null
+      ? null
+      : entry.outOfReach === "no_email"
+        ? {
+            label: t("projects.cast.reach.no_email", "Bez e-maila"),
+            title: t(
+              "projects.cast.reach.no_email_title",
+              "Dodano bez adresu e-mail: nie dostaje niczego z aplikacji. Zmiany trzeba przekazać osobiście.",
+            ),
+          }
+        : {
+            label: t("projects.cast.reach.not_activated", "Bez aktywacji"),
+            title: t(
+              "projects.cast.reach.not_activated_title",
+              "Konto nieaktywowane: nie dostaje powiadomień, dopóki go nie aktywuje. Zmiany trzeba przekazać osobiście albo wysłać zaproszenie ponownie z karty tej osoby.",
+            ),
+          };
+  const isAwaiting = showAnswerState && entry.status === "INV";
+  const leads = !isDeclined && entry.isSectionLeader;
+  const joinsOnSite = !isDeclined && acts.onToggleOnSite !== undefined && entry.joinsOnSite;
+
+  const flags =
+    isAwaiting || reach || leads || joinsOnSite ? (
+      <>
+        {isAwaiting && <Badge variant="neutral">{t("projects.cast.card.pending", "Czeka")}</Badge>}
+        {reach && (
+          <Badge variant="ink" title={reach.title} icon={<MailX size={10} aria-hidden="true" />}>
+            {reach.label}
+          </Badge>
+        )}
+        {leads && (
+          <Badge variant="neutral" icon={<Star size={10} fill="currentColor" aria-hidden="true" />}>
+            {t("projects.cast.card.leader", "Prowadzi sekcję")}
+          </Badge>
+        )}
+        {joinsOnSite && (
+          <Badge variant="neutral" icon={<MapPinHouse size={10} aria-hidden="true" />}>
+            {t("projects.cast.card.on_site", "Dołącza na miejscu")}
+          </Badge>
+        )}
+      </>
+    ) : null;
+
+  const { assessed, proposed } = artist ? rowRanges(artist) : { assessed: null, proposed: null };
+  const axis =
+    sings && accent ? <TessituraBar assessed={assessed} proposed={proposed} accent={accent} /> : null;
+  const tessitura =
+    sings || assessed || proposed ? (
+      <TessituraNames assessed={assessed} proposed={proposed} notation={notation} />
+    ) : null;
+
+  const choose = (act: () => void) => () => {
+    chosen.current = act;
+  };
+
+  return (
+    <RecordRow
+      open={acts.onOpen ? { onOpen: acts.onOpen } : undefined}
+      title={name}
+      voice="name"
+      leading={<Avatar src={artist?.avatar_thumb_url} name={name} size="row" accent={accent} />}
+      flags={flags}
+      facts={[bylineOf(entry, artistRoleLabel(t, entry.voiceType, entry.instrument))]}
+      meta={[axis, tessitura, seatLabel]}
+      arrange={arrange}
+      actions={
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="icon"
+              size="icon"
+              className={cn(recordActionClass, isBusy && "opacity-50")}
+              disabled={isBusy}
+              aria-label={t("projects.cast.row.menu_aria", "Więcej: {{name}}", { name })}
+            >
+              <MoreHorizontal size={16} aria-hidden="true" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            onCloseAutoFocus={() => {
+              const act = chosen.current;
+              chosen.current = null;
+              act?.();
+            }}
+          >
+            {isDeclined ? (
+              <DropdownMenuItem icon={<Send size={16} />} onSelect={acts.onReinvite}>
+                {t("projects.cast.row.reinvite", "Zaproś ponownie")}
+              </DropdownMenuItem>
+            ) : (
+              <>
+                {takesSeat && (
+                  <DropdownMenuItem
+                    icon={<Armchair size={16} />}
+                    description={seatLabel ?? t("projects.cast.seat.from_voice", "z typu głosu")}
+                    onSelect={choose(acts.onSeat)}
+                  >
+                    {t("projects.cast.row.seat", "Miejsce w składzie…")}
+                  </DropdownMenuItem>
+                )}
+                {takesSeat && (
+                  <DropdownMenuItem
+                    icon={<Star size={16} fill={entry.isSectionLeader ? "currentColor" : "none"} />}
+                    onSelect={acts.onToggleLeader}
+                  >
+                    {entry.isSectionLeader
+                      ? t("projects.cast.row.leader_off", "Cofnij prowadzenie sekcji")
+                      : t("projects.cast.row.leader_on", "Powierz prowadzenie sekcji")}
+                  </DropdownMenuItem>
+                )}
+                {acts.onToggleOnSite && (
+                  <DropdownMenuItem icon={<MapPinHouse size={16} />} onSelect={acts.onToggleOnSite}>
+                    {entry.joinsOnSite
+                      ? t("projects.cast.row.travels", "Jedzie z grupą")
+                      : t("projects.cast.row.on_site", "Dołącza na miejscu")}
+                  </DropdownMenuItem>
+                )}
+              </>
+            )}
+            <DropdownMenuItem destructive icon={<Trash2 size={16} />} onSelect={acts.onRemove}>
+              {t("projects.cast.row.remove", "Usuń z obsady")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      }
+    />
+  );
+};
+
+/** A cast row in the ordering mode: the grip is its one drag surface. */
+export const SortableCastRow = (props: Omit<CastRowProps, "arrange">): React.JSX.Element => {
+  const { t } = useTranslation();
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: props.entry.participationId,
+  });
+  const label = t("projects.cast.order.drag_aria", "Przeciągnij, aby zmienić kolejność: {{name}}", {
+    name: props.entry.displayName,
+  });
+
+  return (
+    <CastRow
+      {...props}
+      arrange={{
+        nodeRef: setNodeRef,
+        style: { transform: CSS.Translate.toString(transform), transition },
+        dragging: isDragging,
+        handle: (
+          <span
+            {...attributes}
+            {...listeners}
+            aria-label={label}
+            title={label}
+            className="flex size-11 cursor-grab touch-none items-center justify-center rounded-chip text-ethereal-graphite focus-ring active:cursor-grabbing fine-pointer:size-8"
+          >
+            <GripVertical size={16} aria-hidden="true" />
+          </span>
+        ),
+      }}
+    />
+  );
+};

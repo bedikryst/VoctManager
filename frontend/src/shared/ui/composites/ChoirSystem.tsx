@@ -5,7 +5,8 @@
  * section with its name, its measure, its figure and what stands behind the
  * figure. The frame only: the caller passes each row's measure and tone, so an
  * evening's "Kto przyjdzie" draws a mark per summoned seat in the section's
- * hue, and an attendance page a bar on the attendance scale.
+ * hue, an attendance page a bar on the attendance scale, and Obsada a bar of
+ * the confirmed and the unanswered, an empty section's act in its row.
  *
  * On the desk a row is one line; on a phone the name, the measure and the
  * figure stand on one line and the note, where it shows there, under them.
@@ -32,6 +33,12 @@ export interface ChoirSystemRow {
   readonly note?: string;
   /** The note shows on a phone too; by default it waits for the desk. */
   readonly noteOnPhone?: boolean;
+  /**
+   * An empty section's act, after its figure ("Dodaj sopran", dashed). A row
+   * with an act and no measure leaves the measure's cell out, so on a phone
+   * the figure and the act share the name's line.
+   */
+  readonly action?: React.ReactNode;
 }
 
 /** The bracket's stroke with its two hooks. */
@@ -56,7 +63,9 @@ export const ChoirSystem = ({
           <Text as="span" size="base" weight="medium" className="md:w-24 md:shrink-0">
             {row.name}
           </Text>
-          <span className="min-w-0 md:shrink-0">{row.measure}</span>
+          {(row.measure !== undefined || row.action === undefined) && (
+            <span className="min-w-0 md:shrink-0">{row.measure}</span>
+          )}
           <span className="flex items-baseline gap-1.5 md:shrink-0">
             {row.figure && (
               <Metric size="2xl" className={cn("leading-none md:text-3xl", row.figureClassName)}>
@@ -69,6 +78,7 @@ export const ChoirSystem = ({
               </Caption>
             )}
           </span>
+          {row.action !== undefined && <span className="justify-self-end md:shrink-0">{row.action}</span>}
           {row.note && (
             <Caption
               color="muted"

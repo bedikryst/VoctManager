@@ -17,33 +17,21 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-import { VOICE_SECTIONS } from "@/features/artists/constants/voiceSections";
+import { VOICE_SECTIONS, sectionPresentationOf } from "@/features/artists/constants/voiceSections";
 import { ChoirSystem, ChoirSystemMarks, type ChoirSystemRow } from "@/shared/ui/composites/ChoirSystem";
+import { ACCENT_FILL, ACCENT_OUTLINE, ACCENT_PALE, type EtherealAccent } from "@/shared/ui/primitives/accents";
 
 import type { EveningSectionKey, SeatMarkState, SectionCensus } from "../../lib/eveningCensus";
 
-interface SectionTone {
-  readonly coming: string;
-  readonly unconfirmed: string;
-  readonly away: string;
-}
+/** A section's accent (`getSectionPresentation`); the players and the unvoiced take the graphite. */
+export const eveningSectionAccent = (key: EveningSectionKey): EtherealAccent =>
+  key === "players" || key === "other" ? "graphite" : sectionPresentationOf(key).accent;
 
-/** The canon's section hues; the players and the unvoiced take the graphite. */
-const SECTION_TONE: Readonly<Record<EveningSectionKey, SectionTone>> = {
-  S: { coming: "bg-ethereal-incense", unconfirmed: "bg-ethereal-incense/40", away: "border border-ethereal-incense" },
-  A: { coming: "bg-ethereal-amethyst", unconfirmed: "bg-ethereal-amethyst/40", away: "border border-ethereal-amethyst" },
-  T: { coming: "bg-ethereal-lapis", unconfirmed: "bg-ethereal-lapis/40", away: "border border-ethereal-lapis" },
-  B: { coming: "bg-ethereal-sage", unconfirmed: "bg-ethereal-sage/40", away: "border border-ethereal-sage" },
-  players: {
-    coming: "bg-ethereal-graphite",
-    unconfirmed: "bg-ethereal-graphite/40",
-    away: "border border-ethereal-graphite",
-  },
-  other: {
-    coming: "bg-ethereal-graphite",
-    unconfirmed: "bg-ethereal-graphite/40",
-    away: "border border-ethereal-graphite",
-  },
+const markTone = (key: EveningSectionKey, state: SeatMarkState): string => {
+  const accent = eveningSectionAccent(key);
+  if (state === "coming") return ACCENT_FILL[accent];
+  if (state === "unconfirmed") return ACCENT_PALE[accent];
+  return ACCENT_OUTLINE[accent];
 };
 
 export const useEveningSectionName = (): ((key: EveningSectionKey) => string) => {
@@ -89,7 +77,6 @@ export const ComingSystem = ({ census }: ComingSystemProps): React.JSX.Element =
   };
 
   const rows: ChoirSystemRow[] = census.map((section) => {
-    const tone = SECTION_TONE[section.key];
     const name = sectionName(section.key);
     const why = whyOf(section);
     return section.called > 0
@@ -103,7 +90,11 @@ export const ComingSystem = ({ census }: ComingSystemProps): React.JSX.Element =
                 expected: section.expected,
                 called: section.called,
               })}
-              marks={section.marks.map((mark) => ({ id: mark.id, title: mark.name, className: tone[mark.state] }))}
+              marks={section.marks.map((mark) => ({
+                id: mark.id,
+                title: mark.name,
+                className: markTone(section.key, mark.state),
+              }))}
             />
           ),
           figure: String(section.expected),

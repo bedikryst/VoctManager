@@ -37,6 +37,10 @@
  * pressed-state button and the actions step aside, so a tap while selecting
  * never leaves the page and drops the selection.
  *
+ * A list whose order means something (a project's cast) is ordered in a mode
+ * its page switches on (`arrange`): a grip stands before each row, the row
+ * opens nothing and its actions step aside. At rest no row has a grip.
+ *
  * A list that stands in runs (the roster's sections) is a `RecordGroup` per
  * run: a head with the run's name, laid out as a row so what it says about a
  * column stands on that column, then the run's own list.
@@ -45,7 +49,7 @@
  * @module shared/ui/composites/RecordList
  */
 
-import React, { Children, createContext, useContext, useId, useMemo, type ReactNode } from "react";
+import React, { Children, createContext, useContext, useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { cn } from "@/shared/lib/utils";
@@ -99,6 +103,19 @@ export interface RecordRowSelect {
   readonly scope?: "box" | "row";
 }
 
+/**
+ * A list's ordering mode, switched on from its page's head: the grip before
+ * the row, and the row's node and motion handed to the sortable that moves it.
+ */
+export interface RecordRowArrange {
+  /** The grip, the row's one drag surface, named for the row it moves. */
+  readonly handle: ReactNode;
+  readonly nodeRef: (node: HTMLElement | null) => void;
+  readonly style?: CSSProperties;
+  /** The row is being dragged: it lifts as a slip of paper over the rows. */
+  readonly dragging: boolean;
+}
+
 export interface RecordRowProps {
   /**
    * What the row opens. Omitted for an entry that is not a record yet (an
@@ -134,6 +151,12 @@ export interface RecordRowProps {
   readonly current?: boolean;
   /** The row's anchor, for the scroll back from the record it opened. */
   readonly id?: string;
+  /**
+   * The list is being ordered: the grip stands first, the row opens nothing
+   * and its actions step aside, so a drag never leaves the page. At rest a
+   * row has no grip.
+   */
+  readonly arrange?: RecordRowArrange;
 }
 
 export interface RecordListEmpty {
@@ -315,8 +338,10 @@ export function RecordRow({
   select,
   current = false,
   id,
+  arrange,
 }: RecordRowProps): React.JSX.Element {
   const { edge: edgeName, columns } = useContext(RecordListContext);
+  const opens = arrange ? undefined : open;
   const edge = ROW_EDGE[edgeName];
   const shownFacts = facts.filter(isPresent);
   const stacked = columns.flatMap((column, index) =>
@@ -381,16 +406,16 @@ export function RecordRow({
     >
       {body}
     </button>
-  ) : open === undefined ? (
+  ) : opens === undefined ? (
     <div className={cn(openClass, "cursor-default")}>{body}</div>
-  ) : "to" in open ? (
-    <Link to={open.to} state={open.state} aria-current={ariaCurrent} className={openClass}>
+  ) : "to" in opens ? (
+    <Link to={opens.to} state={opens.state} aria-current={ariaCurrent} className={openClass}>
       {body}
     </Link>
   ) : (
     <button
       type="button"
-      onClick={open.onOpen}
+      onClick={opens.onOpen}
       aria-current={ariaCurrent}
       className={cn(openClass, "text-left")}
     >
@@ -403,13 +428,16 @@ export function RecordRow({
   return (
     <li
       id={id}
+      ref={arrange?.nodeRef}
+      style={arrange?.style}
       className={cn(
         "relative isolate before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:transition-colors",
         edge.row,
         edge.band,
         select?.checked
           ? "before:bg-ethereal-ink/5"
-          : (open !== undefined || rowToggles) && "hover:before:bg-ethereal-ink/3",
+          : (opens !== undefined || rowToggles) && "hover:before:bg-ethereal-ink/3",
+        arrange?.dragging && "z-10 before:bg-ethereal-alabaster before:shadow-folio",
         current &&
           cn(
             "after:pointer-events-none after:absolute after:inset-y-2 after:w-0.5 after:rounded-full after:bg-ethereal-ink",
@@ -418,6 +446,7 @@ export function RecordRow({
       )}
     >
       <div className="flex items-center gap-2">
+        {arrange && <span className="flex shrink-0 items-center">{arrange.handle}</span>}
         {select && (
           <span className="flex shrink-0 items-center">
             <SelectBox
@@ -429,7 +458,7 @@ export function RecordRow({
           </span>
         )}
         {openElement}
-        {!rowToggles && isPresent(actions) && (
+        {!rowToggles && !arrange && isPresent(actions) && (
           <span className="flex shrink-0 items-center gap-1">{actions}</span>
         )}
       </div>
@@ -483,6 +512,8 @@ export interface RecordGroupProps {
   readonly label: string;
   /** A mark before the name: a section's dot. */
   readonly mark?: ReactNode;
+  /** The group's size, muted beside its name, where no tab already states it. */
+  readonly size?: ReactNode;
   /** What the head shows in the list's declared columns, by position (a pitch axis's names). */
   readonly headMeta?: readonly ReactNode[];
   /**
@@ -505,6 +536,7 @@ export interface RecordGroupProps {
 export function RecordGroup({
   label,
   mark,
+  size,
   headMeta = [],
   reserveActions = false,
   columns = NO_COLUMNS,
@@ -520,6 +552,11 @@ export function RecordGroup({
             <Text as="h2" id={headingId} size="base" weight="semibold" color="graphite" className="truncate">
               {label}
             </Text>
+            {isPresent(size) && (
+              <Text as="span" size="sm" color="muted" className="tabular-nums">
+                {size}
+              </Text>
+            )}
           </span>
           {columns.length > 0 && (
             <span aria-hidden="true" className="hidden shrink-0 items-center gap-4 self-stretch md:flex">

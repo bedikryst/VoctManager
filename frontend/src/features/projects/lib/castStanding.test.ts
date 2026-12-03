@@ -1,6 +1,6 @@
 /**
  * @file castStanding.test.ts
- * @description The cast tab's filter, section headers and balance rail all
+ * @description Obsada's list, its quick filters and its choir system all
  * count seats through `castStanding`; these cases pin the rule they share.
  * @module features/projects/lib/castStanding.test
  */
@@ -9,7 +9,6 @@ import { describe, expect, it } from "vitest";
 
 import type { ParticipationStatus } from "@/shared/types";
 import {
-  CAST_STATUS_FILTERS,
   matchesCastStatusFilter,
   standingFigures,
   tallyStanding,
@@ -22,10 +21,10 @@ const seats = (
 describe("matchesCastStatusFilter", () => {
   const cast = seats("CON", "CON", "INV", "DEC", "INV");
 
-  it("lets every seat through under ALL, declines included", () => {
+  it("lists the cast without the declined at rest", () => {
     expect(
-      cast.filter((seat) => matchesCastStatusFilter(seat.status, "ALL")),
-    ).toHaveLength(5);
+      cast.filter((seat) => matchesCastStatusFilter(seat.status, "ENGAGED")),
+    ).toHaveLength(4);
   });
 
   it("partitions the cast between the three standings", () => {
@@ -42,8 +41,10 @@ describe("matchesCastStatusFilter", () => {
     expect(tally).toEqual({ confirmed: 2, awaiting: 2, declined: 1 });
   });
 
-  it("offers the segments in reading order", () => {
-    expect(CAST_STATUS_FILTERS).toEqual(["ALL", "AWAITING", "DECLINED"]);
+  it("splits the whole cast between the list at rest and the declined", () => {
+    const engaged = cast.filter((seat) => matchesCastStatusFilter(seat.status, "ENGAGED"));
+    const declined = cast.filter((seat) => matchesCastStatusFilter(seat.status, "DECLINED"));
+    expect(engaged.length + declined.length).toBe(cast.length);
   });
 });
 

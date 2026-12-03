@@ -91,6 +91,10 @@ export const getVoiceSection = (
     : null;
 };
 
+/** A section's presentation by its letter. */
+export const sectionPresentationOf = (key: SectionKey): SectionPresentation =>
+  SECTION_PRESENTATION[key];
+
 export const getSectionPresentation = (
   voiceType?: string | null,
 ): SectionPresentation | null => {

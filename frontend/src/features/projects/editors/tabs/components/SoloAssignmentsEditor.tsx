@@ -21,7 +21,8 @@ import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
 import { Select, type SelectOption } from "@/shared/ui/primitives/Select";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 
 import type { CastMember } from "../../hooks/useMicroCasting";
 import {
@@ -116,37 +117,35 @@ export const SoloAssignmentsEditor = ({
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline-strong pb-1.5">
-        <div className="flex items-baseline gap-3">
-          <Eyebrow color="default">
-            {t("projects.micro_cast.solos.title", "Solówki")}
-          </Eyebrow>
-          {coverage.total > 0 && (
-            <Text
-              as="span"
-              size="sm"
-              weight="medium"
-              color={coverage.filled === coverage.total ? "sage" : "default"}
-              className="tabular-nums"
+      <SectionLabel
+        className="mb-0"
+        count={
+          coverage.total > 0 ? (
+            <span
               title={t(
                 "projects.micro_cast.solos.coverage_hint",
                 "Obsadzone solówki spośród wszystkich nazwanych",
               )}
             >
               {coverage.filled}/{coverage.total}
-            </Text>
-          )}
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          leftIcon={<Plus size={12} aria-hidden="true" />}
-          onClick={onAdd}
-          disabled={disabled}
-        >
-          {t("projects.micro_cast.solos.add", "Dodaj solówkę")}
-        </Button>
-      </div>
+            </span>
+          ) : undefined
+        }
+        action={
+          <Button
+            variant="ghost"
+            size="sm"
+            casing="sentence"
+            leftIcon={<Plus size={12} aria-hidden="true" />}
+            onClick={onAdd}
+            disabled={disabled}
+          >
+            {t("projects.micro_cast.solos.add", "Dodaj solówkę")}
+          </Button>
+        }
+      >
+        {t("projects.micro_cast.solos.title", "Solówki")}
+      </SectionLabel>
 
       {declaredCount > coverage.total + coverage.legacy && (
         <Caption color="muted">

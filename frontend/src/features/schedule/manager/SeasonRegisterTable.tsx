@@ -26,6 +26,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { SectionDot } from "@/features/artists/components/SectionDot";
 import { VOICE_SECTIONS } from "@/features/artists/constants/voiceSections";
 import { RATE_TONE_TEXT } from "@/features/rehearsals/constants/attendanceMeta";
 import { cn } from "@/shared/lib/utils";
@@ -33,14 +34,6 @@ import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
 import type { SeasonEvening, SeasonMark } from "../types/managerCalendar.dto";
 import type { RegisterGrid, SeasonSection, SeasonTally } from "./seasonRegister";
-
-/** The dot before a section's name, the one place the register spends its hue. */
-const SECTION_DOT: Readonly<Record<string, string>> = {
-  incense: "bg-ethereal-incense",
-  amethyst: "bg-ethereal-amethyst",
-  lapis: "bg-ethereal-lapis",
-  sage: "bg-ethereal-sage",
-};
 
 interface Density {
   /** The column's width, the phone's and the desk's. */
@@ -329,9 +322,7 @@ export const SeasonRegisterTable = ({
           return (
             <section key={section.key ?? "none"} aria-label={sectionName(section)}>
               <div className="flex items-center gap-2.5 border-b border-hairline pb-2 pt-4.5">
-                {presentation && (
-                  <span aria-hidden="true" className={cn("size-2 rounded-full", SECTION_DOT[presentation.accent])} />
-                )}
+                {presentation && <SectionDot accent={presentation.accent} />}
                 <Text as="span" size="sm" weight="medium" className="text-ethereal-ink">
                   {sectionName(section)}
                 </Text>

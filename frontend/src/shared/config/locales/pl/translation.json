@@ -4600,104 +4600,142 @@
     },
     "cast": {
       "card": {
-        "a_vista": "a vista {{score}}/5",
+        "unknown": "Nieznany uczestnik",
         "add_aria": "Dodaj {{name}} do obsady",
-        "declined": "Odmowa",
+        "a_vista": "a vista {{score}}/5",
         "pending": "Czeka",
-        "remove_aria": "Usuń {{name}} z obsady",
-        "unknown": "Nieznany uczestnik"
+        "leader": "Prowadzi sekcję",
+        "on_site": "Dołącza na miejscu"
       },
       "reach": {
         "no_email": "Bez e-maila",
         "no_email_title": "Dodano bez adresu e-mail: nie dostaje niczego z aplikacji. Zmiany trzeba przekazać osobiście.",
         "not_activated": "Bez aktywacji",
-        "not_activated_title": "Konto nieaktywowane: nie dostaje powiadomień, dopóki go nie aktywuje. Zmiany trzeba przekazać osobiście albo wysłać ponownie zaproszenie z listy zespołu.",
         "summary_one": "{{count}} osoba z obsady jest poza aplikacją i nie zobaczy zmian ani informacji. Przekaż je osobiście.",
         "summary_few": "{{count}} osoby z obsady są poza aplikacją i nie zobaczą zmian ani informacji. Przekaż je osobiście.",
         "summary_many": "{{count}} osób z obsady jest poza aplikacją i nie zobaczy zmian ani informacji. Przekaż je osobiście.",
-        "summary_other": "{{count}} osób z obsady jest poza aplikacją i nie zobaczy zmian ani informacji. Przekaż je osobiście."
-      },
-      "empty_assigned": "Obsada jest pusta",
-      "empty_available": "Cały zespół jest w obsadzie",
-      "mobile": {
-        "assigned": "Obsada",
-        "available": "Baza",
-        "switch_aria": "Przełącz listę obsady"
-      },
-      "leader": {
-        "aria": "Prowadzenie sekcji: {{name}}"
-      },
-      "search_placeholder": "Szukaj artysty...",
-      "order": {
-        "drag_aria": "Przeciągnij, aby zmienić kolejność: {{name}}"
+        "summary_other": "{{count}} osób z obsady jest poza aplikacją i nie zobaczy zmian ani informacji. Przekaż je osobiście.",
+        "not_activated_title": "Konto nieaktywowane: nie dostaje powiadomień, dopóki go nie aktywuje. Zmiany trzeba przekazać osobiście albo wysłać zaproszenie ponownie z karty tej osoby.",
+        "label": "Poza aplikacją"
       },
       "seat": {
-        "aria": "Miejsce w składzie: {{name}}",
         "clear": "Z typu głosu",
-        "hint": "Kolejność w sekcji ustawiasz przeciąganiem — tak samo czytają ją divisi, śpiewnik i wydruki. Miejsce w składzie to sekcja śpiewaka w tym koncercie i linia, na którą trafi przy automatycznym uzupełnianiu divisi. Gwiazdką oznacz osobę prowadzącą sekcję.",
-        "placeholder": "—"
+        "aria": "Miejsce w składzie: {{name}}",
+        "title": "Miejsce w składzie",
+        "from_voice": "z typu głosu",
+        "hint": "Sekcja tej osoby w tym koncercie i linia, na którą trafi przy uzupełnianiu divisi. Bez miejsca obie wynikają z typu głosu."
       },
-      "sections": {
-        "assigned": "Obsada projektu",
-        "available": "Baza artystów"
+      "order": {
+        "drag_aria": "Przeciągnij, aby zmienić kolejność: {{name}}",
+        "start": "Ustal kolejność",
+        "nothing": "Żadna sekcja nie ma jeszcze dwóch osób",
+        "done": "Gotowe",
+        "hint": "Przeciągnij uchwyt w obrębie sekcji. Tę kolejność czytają divisi, śpiewnik i wydruki.",
+        "bar_aria": "Kolejność obsady"
       },
-      "voice_unknown": "Bez głosu",
-      "empty_assigned_desc": "Dodaj śpiewaków z bazy, aby zbudować obsadę projektu.",
+      "search_placeholder": "Szukaj artysty...",
+      "empty_available": "Cały zespół jest w obsadzie",
       "empty_no_matches": "Brak wyników",
+      "row": {
+        "menu_aria": "Więcej: {{name}}",
+        "reinvite": "Zaproś ponownie",
+        "seat": "Miejsce w składzie…",
+        "leader_on": "Powierz prowadzenie sekcji",
+        "leader_off": "Cofnij prowadzenie sekcji",
+        "on_site": "Dołącza na miejscu",
+        "travels": "Jedzie z grupą",
+        "remove": "Usuń z obsady"
+      },
+      "sentence": {
+        "empty": "Obsada jest pusta.",
+        "draft_one": "W obsadzie jest {{count}} osoba.",
+        "draft_few": "W obsadzie są {{count}} osoby.",
+        "draft_many": "W obsadzie jest {{count}} osób.",
+        "draft_other": "W obsadzie jest {{count}} osoby.",
+        "confirmed_one": "{{count}} osoba potwierdziła udział",
+        "confirmed_few": "{{count}} osoby potwierdziły udział",
+        "confirmed_many": "{{count}} osób potwierdziło udział",
+        "confirmed_other": "{{count}} osoby potwierdziły udział",
+        "none_confirmed": "Nikt jeszcze nie potwierdził udziału",
+        "awaiting_one": "{{count}} czeka na odpowiedź",
+        "awaiting_few": "{{count}} czekają na odpowiedź",
+        "awaiting_many": "{{count}} czeka na odpowiedź",
+        "awaiting_other": "{{count}} czeka na odpowiedź"
+      },
+      "system": {
+        "awaiting_one": "i {{count}} czeka",
+        "awaiting_few": "i {{count}} czekają",
+        "awaiting_many": "i {{count}} czeka",
+        "awaiting_other": "i {{count}} czeka",
+        "add_S": "Dodaj sopran",
+        "add_A": "Dodaj alt",
+        "add_T": "Dodaj tenor",
+        "add_B": "Dodaj bas",
+        "none_in_roster": "nikogo z tej sekcji w zespole"
+      },
+      "filter": {
+        "awaiting_one": "{{count}} czeka",
+        "awaiting_few": "{{count}} czekają",
+        "awaiting_many": "{{count}} czeka",
+        "awaiting_other": "{{count}} czeka",
+        "declined_one": "{{count}} odmowa",
+        "declined_few": "{{count}} odmowy",
+        "declined_many": "{{count}} odmów",
+        "declined_other": "{{count}} odmowy"
+      },
+      "more": "Więcej o obsadzie",
+      "add": {
+        "title": "Dodaj do obsady",
+        "one": "Dodaj",
+        "done": "Gotowe",
+        "sections_aria": "Sekcje zespołu"
+      },
+      "columns": {
+        "range": "Skala",
+        "seat": "Linia"
+      },
       "on_site": {
-        "aria": "Dołącza na miejscu: {{name}}",
-        "counts": "Jedzie: {{travelling}} · dołącza na miejscu: {{onSite}}",
-        "hint": "Pinezką z domem oznacz osobę, która nie jedzie z grupą i dołącza na miejscu — punkty planu tylko dla jadących zobaczy wyszarzone."
-      },
-      "status_filter": {
-        "aria": "Obsada według odpowiedzi",
-        "all": "Wszyscy",
-        "awaiting": "Czeka",
-        "declined": "Odmowa",
-        "empty_awaiting": "Wszyscy odpowiedzieli",
-        "empty_declined": "Nikt nie odmówił"
-      },
-      "balance": {
-        "awaiting_one": "{{count}} osoba czeka na odpowiedź",
-        "awaiting_few": "{{count}} osoby czekają na odpowiedź",
-        "awaiting_many": "{{count}} osób czeka na odpowiedź",
-        "awaiting_other": "{{count}} osób czeka na odpowiedź",
-        "legend": "Potwierdzeni, a po plusie: zaproszeni bez odpowiedzi."
+        "counts": "Jedzie: {{travelling}}, dołącza na miejscu: {{onSite}}"
       }
     },
     "crew": {
-      "sections": {
-        "assigned": "Ekipa techniczna",
-        "available": "Baza współpracowników"
-      },
-      "search_placeholder": "Szukaj po nazwisku, firmie lub specjalizacji...",
-      "specialty_unknown": "Bez specjalizacji",
-      "empty_assigned": "Nikt jeszcze nie obsługuje tego wydarzenia",
-      "empty_assigned_desc": "Zatrudnij współpracowników z bazy — ekipa nie dostaje kont ani powiadomień, to notatka produkcyjna dla dyrygenta.",
-      "empty_available": "Cała baza jest już w ekipie",
-      "empty_no_matches": "Brak wyników",
-      "empty_base": "Baza współpracowników jest pusta",
-      "empty_base_action": "Otwórz bazę",
       "card": {
         "unknown": "Nieznany współpracownik",
         "add_aria": "Dodaj {{name}} do ekipy",
-        "remove_aria": "Usuń {{name}} z ekipy",
-        "confirm": "Oznacz rezerwację jako potwierdzoną",
-        "unconfirm": "Cofnij potwierdzenie rezerwacji",
-        "role_aria": "Rola na tym koncercie — {{name}}",
         "role_placeholder": "np. Akustyk FOH",
-        "role_empty": "Dodaj rolę"
+        "role_aria": "Rola na tym koncercie: {{name}}"
       },
-      "footer": {
-        "confirmed": "Potwierdzonych: {{count}}",
-        "tentative": "Wstępnie: {{count}}"
-      },
+      "search_placeholder": "Szukaj po nazwisku, firmie lub specjalizacji...",
+      "empty_available": "Cała baza jest już w ekipie",
+      "empty_no_matches": "Brak wyników",
+      "empty_base": "Baza współpracowników jest pusta",
       "toast": {
         "assign_error_desc": "Nie udało się przypisać członka ekipy do projektu.",
         "remove_error_desc": "Nie udało się odpiąć członka ekipy z projektu.",
         "role_error_desc": "Nie udało się zapisać roli na tym koncercie.",
         "status_error_desc": "Nie udało się zmienić statusu rezerwacji."
-      }
+      },
+      "row": {
+        "tentative": "Wstępnie",
+        "confirm": "Potwierdź",
+        "unconfirm": "Oznacz jako wstępne",
+        "role": "Rola…",
+        "remove": "Usuń z ekipy"
+      },
+      "add": {
+        "title": "Dodaj do ekipy",
+        "one": "Dodaj",
+        "done": "Gotowe",
+        "new": "Nowy współpracownik"
+      },
+      "pool": {
+        "title": "Z bazy współpracowników",
+        "many": "Wyszukasz je przez „Dodaj do ekipy”."
+      },
+      "role": {
+        "title": "Rola na tym koncercie"
+      },
+      "empty": "Nikt jeszcze nie obsługuje tego wydarzenia. Ekipa nie dostaje kont ani powiadomień: to notatka produkcyjna."
     },
     "dashboard": {
       "delete_modal_desc": "Ta akcja jest nieodwracalna. Spowoduje usunięcie wszystkich powiązanych prób, przypisań ekipy i obsady dla tego projektu.",
@@ -4987,11 +5025,11 @@
         "unknown": "Nieznany uczestnik"
       },
       "board": {
-        "cast_label": "Obsadzone",
         "define_requirements": "Uzupełnij wymagania",
-        "free_mode": "Tryb dowolny",
-        "free_mode_hint": "Ten utwór nie ma zapisanych wymagań głosowych — przypisz śpiewaków do dowolnych linii.",
-        "title": "Obsada utworu"
+        "free_mode": "tryb dowolny",
+        "free_mode_hint": "Ten utwór nie ma zapisanych wymagań głosowych: przypisz śpiewaków do dowolnych linii.",
+        "title": "Obsada utworu",
+        "cast_count": "obsadzone {{filled}} z {{required}}"
       },
       "bucket": {
         "aria": "Sekcja upuszczania",
@@ -5009,11 +5047,11 @@
         "no_matches": "Brak wyników",
         "pieces": "Program jest pusty",
         "pieces_action": "Otwórz program",
-        "pieces_desc": "Divisi rozdziela głosy w konkretnym utworze — najpierw ułóż program.",
+        "pieces_desc": "Divisi rozdziela głosy w konkretnym utworze, więc najpierw ułóż program.",
         "unassigned": "Wszyscy są przypisani"
       },
       "label": {
-        "pieces_in_program": "Utwory w programie"
+        "pieces_in_program": "Program"
       },
       "piece_switch": {
         "description": "Przełączenie utworu odrzuci wszystkie niezapisane przypisania w tej sekcji. Czy chcesz kontynuować?",
@@ -5021,7 +5059,7 @@
         "title": "Niezapisane zmiany castingu"
       },
       "program": {
-        "ready": "Obsadzone utwory: {{done}} z {{total}}"
+        "ready": "obsadzone {{done}} z {{total}}"
       },
       "program_fill": {
         "announced": "Projekt nie jest już szkicem — obsada trafi do kolejki ogłoszeń.",

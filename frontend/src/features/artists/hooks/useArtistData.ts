@@ -26,9 +26,9 @@ import { useTranslation } from "react-i18next";
 import {
   useArtists,
   useBulkToggleArtistStatus,
-  useResendActivation,
   useToggleArtistStatus,
 } from "../api/artist.queries";
+import { useArtistOverlays } from "../components/ArtistDossierHost";
 import { useVoiceTypes } from "@/shared/api/options.queries";
 import { foldDiacritics } from "@/shared/lib/text";
 import type { Artist } from "@/shared/types";
@@ -69,16 +69,13 @@ export const useArtistData = () => {
     isError: isArtistsError,
   } = useArtists(true);
 
-  const { data: voiceTypes = [], isLoading: isVoiceTypesLoading } =
-    useVoiceTypes();
+  // The editor reads the voice types; the roster waits for them with the list.
+  const { isLoading: isVoiceTypesLoading } = useVoiceTypes();
 
   const toggleStatusMutation = useToggleArtistStatus();
-  const resendActivationMutation = useResendActivation();
-  // Track resends per-artist so a second click (on a different singer) while one
-  // is in flight is honoured, not silently dropped by a single shared lock.
-  const [resendingIds, setResendingIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
+  // The dossier, the editor and the composer, shared with a project's Obsada.
+  const overlays = useArtistOverlays();
+  const { openPanel, openDossier } = overlays;
 
   const isLoading = isArtistsLoading || isVoiceTypesLoading;
   const isError = isArtistsError;
@@ -99,17 +96,10 @@ export const useArtistData = () => {
   const [rangeFilter, setRangeFilter] = useState<RangeFilter>(arrivalFilters.range);
   const [sortBy, setSortBy] = useState<RosterSort>(arrivalFilters.sort);
   const [quickFilter, setQuickFilter] = useState<RosterQuickFilter | "">(arrivalFilters.only);
-  const [isPanelOpen, setIsPanelOpen] = useState<boolean>(false);
-  const [editingArtist, setEditingArtist] = useState<Artist | null>(null);
-  const [initialSearchContext, setInitialSearchContext] = useState<string>("");
   const [artistToToggle, setArtistToToggle] = useState<{
     id: string;
     willBeActive: boolean;
   } | null>(null);
-  const [messageTarget, setMessageTarget] = useState<Artist | null>(null);
-  const [isMessageOpen, setIsMessageOpen] = useState<boolean>(false);
-  const [dossierTarget, setDossierTarget] = useState<Artist | null>(null);
-  const [isDossierOpen, setIsDossierOpen] = useState<boolean>(false);
 
   const [selectionMode, setSelectionMode] = useState<boolean>(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -233,43 +223,6 @@ export const useArtistData = () => {
     setRangeFilter("all");
   }, []);
 
-  const openPanel = useCallback(
-    (artist: Artist | null = null, initialNameContext: string = "") => {
-      setEditingArtist(artist);
-      setInitialSearchContext(initialNameContext);
-      setIsPanelOpen(true);
-    },
-    [],
-  );
-
-  const closePanel = useCallback(() => {
-    setIsPanelOpen(false);
-    setTimeout(() => {
-      setEditingArtist(null);
-      setInitialSearchContext("");
-    }, 300);
-  }, []);
-
-  const openMessage = useCallback((artist: Artist) => {
-    setMessageTarget(artist);
-    setIsMessageOpen(true);
-  }, []);
-
-  const closeMessage = useCallback(() => {
-    setIsMessageOpen(false);
-    setTimeout(() => setMessageTarget(null), 300);
-  }, []);
-
-  const openDossier = useCallback((artist: Artist) => {
-    setDossierTarget(artist);
-    setIsDossierOpen(true);
-  }, []);
-
-  const closeDossier = useCallback(() => {
-    setIsDossierOpen(false);
-    setTimeout(() => setDossierTarget(null), 300);
-  }, []);
-
   // Read whenever the address carries one, so a palette jump made while the
   // roster is already open works too. The whole roster is searched: a thread
   // can name an archived member.
@@ -368,43 +321,6 @@ export const useArtistData = () => {
     [],
   );
 
-  const handleResendActivation = useCallback(
-    async (artist: Artist) => {
-      // Re-entrancy guard scoped to this artist only (a double-tap), so resends
-      // to other singers can still run in parallel.
-      if (resendingIds.has(artist.id)) return;
-      setResendingIds((prev) => new Set(prev).add(artist.id));
-      const toastId = toast.loading(
-        t("artists.toast.resending_activation", "Wysyłanie zaproszenia..."),
-      );
-      try {
-        await resendActivationMutation.mutateAsync(artist.id);
-        toast.success(
-          t("artists.toast.resent_activation_success", {
-            defaultValue: "Ponownie wysłano zaproszenie na {{email}}.",
-            email: artist.email ?? "",
-          }),
-          { id: toastId },
-        );
-      } catch (err) {
-        toastApiError(err, t, {
-          id: toastId,
-          fallbackDescription: t(
-            "artists.toast.resend_activation_error_desc",
-            "Nie udało się wysłać zaproszenia aktywacyjnego.",
-          ),
-        });
-      } finally {
-        setResendingIds((prev) => {
-          const next = new Set(prev);
-          next.delete(artist.id);
-          return next;
-        });
-      }
-    },
-    [resendActivationMutation, resendingIds, t],
-  );
-
   const executeStatusToggle = async () => {
     if (!artistToToggle) return;
     const toastId = toast.loading(
@@ -440,7 +356,6 @@ export const useArtistData = () => {
   return {
     isLoading,
     isError,
-    voiceTypes,
     section,
     filters,
     searchTerm,
@@ -457,20 +372,12 @@ export const useArtistData = () => {
     baseTotal,
     isNarrowed,
     displayArtists,
-    isPanelOpen,
-    editingArtist,
-    initialSearchContext,
     artistToToggle,
     setArtistToToggle,
     isTogglingStatus: toggleStatusMutation.isPending,
-    messageTarget,
-    isMessageOpen,
-    openMessage,
-    closeMessage,
-    dossierTarget,
-    isDossierOpen,
+    overlays,
+    openMessage: overlays.openMessage,
     openDossier,
-    closeDossier,
     selectionMode,
     toggleSelectionMode,
     selectedIds,
@@ -484,10 +391,9 @@ export const useArtistData = () => {
     executeBulkToggle,
     isBulkPending: bulkToggleMutation.isPending,
     openPanel,
-    closePanel,
     handleToggleRequest,
     executeStatusToggle,
-    handleResendActivation,
-    resendingIds,
+    handleResendActivation: overlays.resendActivation,
+    resendingIds: overlays.resendingIds,
   };
 };
