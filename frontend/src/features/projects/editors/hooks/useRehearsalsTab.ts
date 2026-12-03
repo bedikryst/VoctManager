@@ -1,9 +1,10 @@
 /**
  * @file useRehearsalsTab.ts
- * @description Mutation logic and state for rehearsal scheduling, plus the shape
- * the tab reads: one chronological runway (rehearsals + the concert) split at
- * "now" into what can still be acted on and what is already on the record.
- * Uses explicit location relations and timezone-safe payload construction.
+ * @description The edit form's state and writes for one booked rehearsal, plus
+ * the shape the tab reads: one chronological runway (rehearsals + the concert)
+ * split at "now" into what can still be acted on and what is already on the
+ * record. A new evening is `NewRehearsalDialog`'s. Uses explicit location
+ * relations and timezone-safe payload construction.
  * @module features/projects/editors/hooks/useRehearsalsTab
  */
 
@@ -30,7 +31,6 @@ import { toastApiError } from "@/shared/api/errors";
 import { useLocations } from "@/features/logistics/api/logistics.queries";
 import { resolveInvited } from "@/features/rehearsals/lib/attendanceStats";
 import {
-  useCreateRehearsal,
   useDeleteRehearsal,
   useProjectArtistsDictionary,
   useProjectParticipations,
@@ -64,7 +64,7 @@ export interface RehearsalTimelineEntry {
 
 export interface UseRehearsalsTabResult {
   isSubmitting: boolean;
-  /** The session the form is currently bound to — `null` means "compose new". */
+  /** The session the edit form is bound to; `null` while no row is edited. */
   editingRehearsal: Rehearsal | null;
   rehearsalToDelete: string | null;
   setRehearsalToDelete: Dispatch<SetStateAction<string | null>>;
@@ -209,7 +209,6 @@ export const useRehearsalsTab = (projectId: string): UseRehearsalsTabResult => {
     null;
   const locations = locationsData;
 
-  const createRehearsalMutation = useCreateRehearsal(projectId);
   const updateRehearsalMutation = useUpdateRehearsal(projectId);
   const deleteRehearsalMutation = useDeleteRehearsal(projectId);
 
@@ -475,9 +474,11 @@ export const useRehearsalsTab = (projectId: string): UseRehearsalsTabResult => {
       return;
     }
 
-    const invitedParticipants = buildInvitedPayload();
+    if (editingRehearsalId === null) {
+      return;
+    }
 
-    const isEditing = editingRehearsalId !== null;
+    const invitedParticipants = buildInvitedPayload();
 
     try {
       const absoluteDateTime = fromZonedTime(
@@ -506,17 +507,10 @@ export const useRehearsalsTab = (projectId: string): UseRehearsalsTabResult => {
         led_by_id: formData.led_by_id || null,
       };
 
-      if (isEditing && editingRehearsalId) {
-        await updateRehearsalMutation.mutateAsync({
-          id: editingRehearsalId,
-          data: payload,
-        });
-      } else {
-        await createRehearsalMutation.mutateAsync({
-          ...payload,
-          project_id: projectId,
-        });
-      }
+      await updateRehearsalMutation.mutateAsync({
+        id: editingRehearsalId,
+        data: payload,
+      });
 
       resetForm();
     } catch (error) {
@@ -579,8 +573,7 @@ export const useRehearsalsTab = (projectId: string): UseRehearsalsTabResult => {
   }, []);
 
   return {
-    isSubmitting:
-      createRehearsalMutation.isPending || updateRehearsalMutation.isPending,
+    isSubmitting: updateRehearsalMutation.isPending,
     editingRehearsal:
       projectRehearsals.find(
         (rehearsal) => String(rehearsal.id) === editingRehearsalId,

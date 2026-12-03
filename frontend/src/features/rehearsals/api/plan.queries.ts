@@ -174,3 +174,29 @@ export const useAnnouncePlan = (rehearsalId: string) => {
     onSettled: () => settlePlanReaders(queryClient, rehearsalId),
   });
 };
+
+/**
+ * `Przenieś niezrobione na <data>`: this evening's unfinished points join the
+ * next evening's plan. Both plans' readers settle — the next one changed, and
+ * this one's offer (`carry_over`) is spent.
+ */
+export const useCarryOverPlan = (rehearsalId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => RehearsalsService.carryOverPlan(rehearsalId),
+    onSettled: async (carried) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: rehearsalKeys.rehearsals.plan(rehearsalId) }),
+        settlePlanReaders(queryClient, rehearsalId),
+        ...(carried
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: rehearsalKeys.rehearsals.plan(carried.rehearsal),
+              }),
+              queryClient.invalidateQueries({ queryKey: leadSheetKeys.byRehearsal(carried.rehearsal) }),
+            ]
+          : []),
+      ]);
+    },
+  });
+};

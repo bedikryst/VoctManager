@@ -1,13 +1,12 @@
 /**
  * @file RehearsalsTab.tsx
- * @description Rehearsal-scheduling console: a compose form (left) paired with the
- * project's runway to the concert (right), so a conductor adds a session and sees
- * it land in the schedule without leaving the view. Two columns on desktop, a
- * single stacked scroll on tablet/phone. The schedule is height-capped with
- * internal scroll so it never runs the page off the screen.
+ * @description Rehearsal-scheduling console: the project's runway to the concert,
+ * with `Nowa próba` (`NewRehearsalDialog`, filled from the project's rhythm) on
+ * its head. Editing a booked row opens the edit form beside the runway: two
+ * columns on desktop, a single stacked scroll on tablet/phone. The schedule is
+ * height-capped with internal scroll so it never runs the page off the screen.
  * The form asks four things and states one (the timezone, which follows the room
- * it was booked in); everything else it used to ask was a control competing with
- * the only action on the card.
+ * it was booked in).
  * A second view, "Utwory", reads the same rehearsals across the programme —
  * pieces × evenings — full width, since its columns are the rehearsals and the
  * compose form has nothing to say to it. Both views open the one plan sheet.
@@ -30,6 +29,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { NewRehearsalDialog } from "../../components/NewRehearsalDialog";
 import { useRehearsalsTab } from "../hooks/useRehearsalsTab";
 import { getEventMomentPresentation } from "../../lib/projectPresentation";
 import type { RehearsalTargetType } from "../types";
@@ -126,6 +126,7 @@ export const RehearsalsTab = ({
   // the phone flow — never inside the compose form, which has no rehearsal
   // to hang rows on until it is submitted.
   const [planRehearsal, setPlanRehearsal] = useState<Rehearsal | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
   const [isPlanDirty, setIsPlanDirty] = useState(false);
   const [isDiscardingPlan, setIsDiscardingPlan] = useState(false);
   // The sheet's sticky footer, where the editor renders Anuluj / Zapisz /
@@ -393,25 +394,14 @@ export const RehearsalsTab = ({
         </div>
       ) : (
         <div className="grid w-full grid-cols-1 gap-6 pb-12 lg:grid-cols-12 lg:items-start">
-          {/* ── Compose form ─────────────────────────────────────────────── */}
+          {/* ── The edit form, beside the runway while a row is edited ───── */}
+          {isEditing && (
           <form onSubmit={handleSubmit} className="lg:col-span-5">
             <SectionCard
               as="h2"
               bodyClassName="gap-5"
-              icon={
-                <CalendarClock
-                  size={15}
-                  className={
-                    isEditing ? "text-ethereal-amethyst" : "text-ethereal-gold"
-                  }
-                  aria-hidden="true"
-                />
-              }
-              title={
-                isEditing
-                  ? t("projects.rehearsals.form.title_edit", "Edytuj próbę")
-                  : t("projects.rehearsals.form.title", "Zaplanuj nową próbę")
-              }
+              icon={<CalendarClock size={15} aria-hidden="true" />}
+              title={t("projects.rehearsals.form.title_edit", "Edytuj próbę")}
               // Which session is on the bench. "Edit mode" alone is not enough
               // when the row being edited sits in the other column.
               action={
@@ -448,17 +438,15 @@ export const RehearsalsTab = ({
                   </label>
 
                   <div className="flex gap-2">
-                    {isEditing && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={handleCancelEdit}
-                        disabled={isSubmitting}
-                        className="flex-1 sm:flex-none"
-                      >
-                        {t("common.actions.cancel", "Anuluj")}
-                      </Button>
-                    )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={handleCancelEdit}
+                      disabled={isSubmitting}
+                      className="flex-1 sm:flex-none"
+                    >
+                      {t("common.actions.cancel", "Anuluj")}
+                    </Button>
                     <Button
                       type="submit"
                       variant="primary"
@@ -466,12 +454,7 @@ export const RehearsalsTab = ({
                       isLoading={isSubmitting}
                       className="flex-1 sm:flex-none"
                     >
-                      {isEditing
-                        ? t("projects.rehearsals.form.update", "Aktualizuj")
-                        : t(
-                            "projects.rehearsals.form.submit",
-                            "Zapisz w kalendarzu",
-                          )}
+                      {t("projects.rehearsals.form.update", "Aktualizuj")}
                     </Button>
                   </div>
                 </div>
@@ -771,19 +754,31 @@ export const RehearsalsTab = ({
               </div>
             </SectionCard>
           </form>
+          )}
 
           {/* ── The runway ───────────────────────────────────────────────── */}
           <SectionCard
             as="h2"
             scroll
-            className="max-h-[78dvh] lg:col-span-7"
+            className={cn("max-h-[78dvh]", isEditing ? "lg:col-span-7" : "lg:col-span-12")}
             bodyClassName="p-0"
             icon={<CalendarRange size={15} aria-hidden="true" />}
             title={t("projects.rehearsals.list.title", "Harmonogram prób")}
             action={
-              projectRehearsals.length > 0 ? (
-                <Badge variant="neutral">{projectRehearsals.length}</Badge>
-              ) : undefined
+              <div className="flex items-center gap-3">
+                {projectRehearsals.length > 0 && (
+                  <Badge variant="neutral">{projectRehearsals.length}</Badge>
+                )}
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  casing="sentence"
+                  onClick={() => setIsCreating(true)}
+                >
+                  {t("projects.rehearsals.dialog.title", "Nowa próba")}
+                </Button>
+              </div>
             }
           >
             {projectRehearsals.length > 0 ? (
@@ -890,6 +885,8 @@ export const RehearsalsTab = ({
         onConfirm={discardPlan}
         onCancel={() => setIsDiscardingPlan(false)}
       />
+
+      <NewRehearsalDialog projectId={projectId} isOpen={isCreating} onClose={() => setIsCreating(false)} />
 
       <AutosaveStatus isSaving={isSubmitting || isDeleting} />
     </>

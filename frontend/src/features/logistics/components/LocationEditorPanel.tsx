@@ -3,7 +3,8 @@
  * @description The editor that creates or updates a venue, on `SidePanel`.
  * Opened from the locations page and from `LocationPicker`, in the project and
  * rehearsal editors. The form runs on react-hook-form + Zod through
- * `useLocationForm`; closing with unsaved changes asks first.
+ * `useLocationForm`; closing with unsaved changes asks first (`SidePanel`'s
+ * `isDirty`).
  *
  * Three sections under sans sub-headings, on the panel's own ground: the map
  * first, because the place search fills the fields below it, then the venue's
@@ -11,12 +12,11 @@
  * @module features/logistics/components/LocationEditorPanel
  */
 
-import React, { useCallback, useId, useState } from "react";
+import React, { useId } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Compass, MapPin } from "lucide-react";
 
-import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { FormSection } from "@/shared/ui/composites/FormSection";
 import { SidePanel } from "@/shared/ui/composites/SidePanel";
 import { Button } from "@/shared/ui/primitives/Button";
@@ -51,24 +51,10 @@ export function LocationEditorPanel({
   const { t } = useTranslation();
   const formId = useId();
   const notesHeadingId = useId();
-  const [showExitConfirm, setShowExitConfirm] = useState<boolean>(false);
 
   const { form, handleGooglePlaceSelect, isDirty, isSubmitting, onSubmit } =
     useLocationForm(location, isOpen, onClose, onCreated);
   const { errors } = form.formState;
-
-  const handleCloseRequest = useCallback(() => {
-    if (isDirty) {
-      setShowExitConfirm(true);
-      return;
-    }
-    onClose();
-  }, [isDirty, onClose]);
-
-  const forceClose = (): void => {
-    setShowExitConfirm(false);
-    onClose();
-  };
 
   /** The schema's messages are i18n keys. */
   const errorText = (message: unknown): string | undefined =>
@@ -91,7 +77,8 @@ export function LocationEditorPanel({
   return (
     <SidePanel
       isOpen={isOpen}
-      onCloseRequest={handleCloseRequest}
+      onClose={onClose}
+      isDirty={isDirty}
       size="xl"
       // No record id under the title: a UUID is something the database
       // needs, not the producer editing a venue.
@@ -203,17 +190,6 @@ export function LocationEditorPanel({
           </Text>
         </FormSection>
       </form>
-
-      <ConfirmModal
-        isOpen={showExitConfirm}
-        title={t("common.unsaved_title", "Masz niezapisane zmiany!")}
-        description={t(
-          "common.unsaved_desc",
-          "Wprowadziłeś zmiany w formularzu, które nie zostały zapisane. Zamknięcie edytora spowoduje ich utratę.",
-        )}
-        onConfirm={forceClose}
-        onCancel={() => setShowExitConfirm(false)}
-      />
     </SidePanel>
   );
 }

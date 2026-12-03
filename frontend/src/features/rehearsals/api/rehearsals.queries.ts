@@ -306,63 +306,57 @@ export const useReportAbsenceSpan = () => {
   });
 };
 
-export const useMarkMissingAttendancesPresent = () => {
+/**
+ * `Wszyscy obecni` / `Pozostali obecni`: one request that writes the roll's
+ * gaps present; the server decides which seats are gaps (no row yet), so a
+ * reported absence or a lateness is never overwritten. `gaps` are the seats
+ * this reader sees as gaps, painted at once; a caller without the cast at hand
+ * (a calendar row) passes none and waits for the answer. Resolves with the rows
+ * written, which `useUndoAttendanceFill` takes back.
+ */
+export const useFillAttendanceGaps = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationKey: ATTENDANCE_WRITE_KEY,
-    mutationFn: async (
-      entries: Array<{
-        attendanceId?: string;
-        rehearsalId: string;
-        participationId: string;
-      }>,
-    ) => {
-      await Promise.all(
-        entries.map((entry) => {
-          const payload: AttendanceUpsertDTO = {
-            rehearsal: entry.rehearsalId,
-            participation: entry.participationId,
-            status: "PRESENT",
-            minutes_late: null,
-            excuse_note: "",
-          };
-
-          return entry.attendanceId
-            ? RehearsalsService.updateAttendance(entry.attendanceId, payload)
-            : RehearsalsService.createAttendance(payload);
-        }),
-      );
-    },
-    onMutate: (entries) =>
-      beginOptimistic(queryClient, (current) => {
-        const next = [...current];
-        entries.forEach((entry) => {
-          if (entry.attendanceId) {
-            const index = next.findIndex(
-              (record) => String(record.id) === String(entry.attendanceId),
-            );
-            if (index !== -1) {
-              next[index] = {
-                ...next[index],
-                status: "PRESENT",
-                minutes_late: null,
-                excuse_note: "",
-              };
-              return;
-            }
-          }
-          next.push({
+    mutationFn: ({ rehearsalId }: { rehearsalId: string; gaps?: readonly string[] }) =>
+      RehearsalsService.fillAttendanceGaps(rehearsalId),
+    onMutate: ({ rehearsalId, gaps = [] }) =>
+      beginOptimistic(queryClient, (current) => [
+        ...current,
+        ...gaps.map(
+          (participationId): Attendance => ({
             id: makeOptimisticId(),
-            rehearsal: entry.rehearsalId,
-            participation: entry.participationId,
+            rehearsal: rehearsalId,
+            participation: participationId,
             status: "PRESENT",
             minutes_late: null,
             excuse_note: "",
-          });
-        });
-        return next;
-      }),
+            filled_in_bulk: true,
+          }),
+        ),
+      ]),
+    onError: (_error, _variables, context) =>
+      rollbackOptimistic(queryClient, context),
+    onSettled: () => settleOptimistic(queryClient),
+  });
+};
+
+/**
+ * The fill's undo, from its toast: the rows it wrote go, unless one has been
+ * set by hand since (the server keeps those, and so does the paint here).
+ */
+export const useUndoAttendanceFill = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ATTENDANCE_WRITE_KEY,
+    mutationFn: ({ rehearsalId, ids }: { rehearsalId: string; ids: readonly string[] }) =>
+      RehearsalsService.undoAttendanceFill(rehearsalId, ids),
+    onMutate: ({ ids }) =>
+      beginOptimistic(queryClient, (current) =>
+        current.filter((record) => !(record.filled_in_bulk && ids.includes(String(record.id)))),
+      ),
     onError: (_error, _variables, context) =>
       rollbackOptimistic(queryClient, context),
     onSettled: () => settleOptimistic(queryClient),

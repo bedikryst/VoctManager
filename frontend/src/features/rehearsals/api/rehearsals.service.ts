@@ -18,6 +18,7 @@ import type {
   AttendanceUpsertDTO,
 } from "../types/rehearsals.dto";
 import type {
+  PlanCarriedOver,
   PlanEditorRead,
   RehearsalPlanAnnounced,
   RehearsalPlanDTO,
@@ -99,6 +100,24 @@ export const RehearsalsService = {
     await api.delete(`/api/attendances/${id}/`);
   },
 
+  /** "Wszyscy obecni": the roll's gaps written present in one request; the
+   *  server answers with the rows it wrote, which the undo sends back. */
+  fillAttendanceGaps: async (rehearsalId: string): Promise<Attendance[]> => {
+    const response = await api.post<{ attendances: Attendance[] }>(
+      `/api/rehearsals/${rehearsalId}/attendance/fill/`,
+      {},
+    );
+    return response.data.attendances;
+  },
+
+  undoAttendanceFill: async (rehearsalId: string, ids: readonly string[]): Promise<number> => {
+    const response = await api.post<{ removed: number }>(
+      `/api/rehearsals/${rehearsalId}/attendance/fill/undo/`,
+      { ids },
+    );
+    return response.data.removed;
+  },
+
   /**
    * Which evenings a span would reach for this singer, resolved by the server —
    * across every production they sing in, not only the one on screen. The seat
@@ -177,6 +196,14 @@ export const RehearsalsService = {
   announcePlan: async (rehearsalId: string): Promise<RehearsalPlanAnnounced> => {
     const response = await api.post<RehearsalPlanAnnounced>(
       `/api/rehearsals/${rehearsalId}/plan/announce/`,
+      {},
+    );
+    return response.data;
+  },
+
+  carryOverPlan: async (rehearsalId: string): Promise<PlanCarriedOver> => {
+    const response = await api.post<PlanCarriedOver>(
+      `/api/rehearsals/${rehearsalId}/plan/carry-over/`,
       {},
     );
     return response.data;

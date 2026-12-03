@@ -19,7 +19,7 @@ import type {
   ParticipationCreateDTO,
   ProgramItemCreateDTO,
   ProjectCreateDTO,
-  RehearsalCreateDTO,
+  RehearsalSeriesCreateDTO,
 } from "../types/project.dto";
 
 export const sortRehearsals = (rehearsals: Rehearsal[]): Rehearsal[] =>
@@ -57,13 +57,16 @@ export const buildOptimisticProject = (
   crew_total: 0,
 });
 
+/** One evening of a series being created, on one of its dates. */
 export const buildOptimisticRehearsal = (
-  data: RehearsalCreateDTO,
+  data: RehearsalSeriesCreateDTO,
+  dateTime: string,
   optimisticId: string,
 ): Rehearsal => ({
   id: optimisticId,
   project: data.project_id,
-  date_time: data.date_time,
+  date_time: dateTime,
+  duration_minutes: data.duration_minutes ?? null,
   timezone: data.timezone,
   // Optimistic stub: backend resolves the LocationSnippet on refetch.
   location: null,

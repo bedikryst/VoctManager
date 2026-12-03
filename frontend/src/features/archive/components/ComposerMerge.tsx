@@ -15,16 +15,15 @@
  * @module features/archive/components/ComposerMerge
  */
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import * as Dialog from "@radix-ui/react-dialog";
 import { GitMerge, X } from "lucide-react";
 
 import { toastApiError } from "@/shared/api/errors";
-import { BodyScrollLock } from "@/shared/lib/dom/useBodyScrollLock";
 import type { Composer } from "@/shared/types";
 import { BulkBar } from "@/shared/ui/composites/BulkBar";
+import { SheetDialog } from "@/shared/ui/composites/SheetDialog";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
 
@@ -95,6 +94,7 @@ export const ComposerMergeDialog = ({
 }: ComposerMergeDialogProps): React.JSX.Element => {
   const { t } = useTranslation();
   const { mutateAsync: merge, isPending } = useMergeComposers();
+  const formId = useId();
   const linked = composers.filter((composer) => Boolean(composer.mbid));
   const [targetId, setTargetId] = useState<string>(() =>
     linked.length === 1 ? String(linked[0].id) : "",
@@ -126,26 +126,35 @@ export const ComposerMergeDialog = ({
   };
 
   return (
-    <Dialog.Root open onOpenChange={(open) => { if (!open && !isPending) onClose(); }}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-focus-trap bg-surface-inverse/70" />
-        <Dialog.Content className="fixed inset-x-4 top-1/5 z-focus-trap mx-auto max-h-3/4 max-w-md overflow-y-auto rounded-nested border border-hairline-strong bg-ethereal-alabaster p-5 shadow-glass-solid">
-          <BodyScrollLock />
-          <Dialog.Title asChild>
-            <Text as="h2" size="lg" weight="semibold">
-              {t("archive.composers.merge_title", "Połącz duplikaty")}
-            </Text>
-          </Dialog.Title>
-          <Dialog.Description asChild>
-            <Text as="p" size="sm" color="graphite" className="mt-1">
-              {t(
-                "archive.composers.merge_desc",
-                "Wybierz wpis, który zostaje. Przejdą do niego utwory i brakujące dane pozostałych wpisów, a te wpisy zostaną usunięte.",
-              )}
-            </Text>
-          </Dialog.Description>
-
-          <form className="mt-4 flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
+    <SheetDialog
+      isOpen
+      onClose={onClose}
+      isBusy={isPending}
+      title={t("archive.composers.merge_title", "Połącz duplikaty")}
+      description={t(
+        "archive.composers.merge_desc",
+        "Wybierz wpis, który zostaje. Przejdą do niego utwory i brakujące dane pozostałych wpisów, a te wpisy zostaną usunięte.",
+      )}
+      footer={
+        <>
+          <Button type="button" variant="ghost" casing="sentence" disabled={isPending} onClick={onClose}>
+            {t("common.actions.cancel", "Anuluj")}
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="primary"
+            casing="sentence"
+            isLoading={isPending}
+            disabled={!target || sources.length === 0}
+            leftIcon={<GitMerge size={16} aria-hidden="true" />}
+          >
+            {t("archive.composers.merge_confirm", "Połącz")}
+          </Button>
+        </>
+      }
+    >
+          <form id={formId} className="flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
             <fieldset disabled={isPending}>
               <legend className="sr-only">
                 {t("archive.composers.merge_target_group_aria", "Wpis, który zostaje")}
@@ -213,24 +222,7 @@ export const ComposerMergeDialog = ({
               </Text>
             )}
 
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button type="button" variant="ghost" casing="sentence" disabled={isPending} onClick={onClose}>
-                {t("common.actions.cancel", "Anuluj")}
-              </Button>
-              <Button
-                type="submit"
-                variant="primary"
-                casing="sentence"
-                isLoading={isPending}
-                disabled={!target || sources.length === 0}
-                leftIcon={<GitMerge size={16} aria-hidden="true" />}
-              >
-                {t("archive.composers.merge_confirm", "Połącz")}
-              </Button>
-            </div>
           </form>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    </SheetDialog>
   );
 };

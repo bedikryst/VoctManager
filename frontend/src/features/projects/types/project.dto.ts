@@ -85,9 +85,14 @@ export interface CrewAssignmentCreateDTO {
 
 export type CrewAssignmentUpdateDTO = Partial<CrewAssignmentCreateDTO>;
 
-export interface RehearsalCreateDTO {
+/**
+ * `POST rehearsals/series/`: one evening on each instant of `date_times`
+ * (`Nowa próba`, once or `Co tydzień do koncertu`), everything else shared;
+ * created all or none.
+ */
+export interface RehearsalSeriesCreateDTO {
   project_id: string;
-  date_time: string;
+  date_times: string[];
   /** Length in minutes; null = nobody timed it, and no surface states an end. */
   duration_minutes?: number | null;
   timezone: string;

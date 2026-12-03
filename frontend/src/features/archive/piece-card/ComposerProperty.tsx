@@ -4,18 +4,17 @@
  * the piece. `CreateComposer` is also the composers list's "Dodaj kompozytora".
  */
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import * as Dialog from "@radix-ui/react-dialog";
 import * as Popover from "@radix-ui/react-popover";
 import { ArrowUpRight, Info, Plus } from "lucide-react";
 
 import { toastApiError } from "@/shared/api/errors";
-import { BodyScrollLock } from "@/shared/lib/dom/useBodyScrollLock";
 import { cn } from "@/shared/lib/utils";
 import type { Composer, Piece } from "@/shared/types";
 import { PropertyRow, PROPERTY_CONTROL_CLASS } from "@/shared/ui/composites/PropertyRow";
 import { SearchSelect } from "@/shared/ui/composites/SearchSelect";
+import { SheetDialog } from "@/shared/ui/composites/SheetDialog";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
 import { Text } from "@/shared/ui/primitives/typography";
@@ -113,6 +112,7 @@ export const CreateComposer = ({ initialLastName = "", returnFocusId, onCreated,
   const { mutateAsync: create } = useCreateComposer();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [created, setCreated] = useState<Composer>();
+  const formId = useId();
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -143,51 +143,32 @@ export const CreateComposer = ({ initialLastName = "", returnFocusId, onCreated,
   };
 
   return (
-    <Dialog.Root open onOpenChange={(open) => { if (!open && !isSubmitting) onClose(); }}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-focus-trap bg-surface-inverse/70" />
-        {/* Anchored a fifth from the top, as the library's new-piece dialog
-            is: on a phone the keyboard covers the lower half, and a centred
-            dialog would put its buttons under it. Both side insets plus auto
-            margins centre it under its width cap and keep a gutter on a
-            phone. */}
-        <Dialog.Content
-          aria-describedby={undefined}
-          onCloseAutoFocus={(event) => {
-            if (!returnFocusId) return;
-            event.preventDefault();
-            document.getElementById(returnFocusId)?.focus();
-          }}
-          className="fixed inset-x-4 top-1/5 z-focus-trap mx-auto max-h-3/4 max-w-md overflow-y-auto rounded-nested border border-hairline-strong bg-ethereal-alabaster p-5 shadow-glass-solid"
-        >
-          <BodyScrollLock />
-          <Dialog.Title asChild>
-            <Text as="h2" size="lg" weight="semibold">{t("archive.composers.add_form_title")}</Text>
-          </Dialog.Title>
-          <form className="mt-4 space-y-4" onSubmit={(event) => void submit(event)}>
-            <fieldset disabled={isSubmitting || Boolean(created)} className="grid grid-cols-2 gap-3">
-              <Input
-                name="last_name"
-                label={t("archive.composers.add_last")}
-                defaultValue={initialLastName}
-                required
-              />
-              <Input name="first_name" label={t("archive.composers.add_first")} />
-              <Input name="birth_year" label={t("archive.composers.add_birth")} />
-              <Input name="death_year" label={t("archive.composers.add_death")} />
-            </fieldset>
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button type="button" variant="ghost" casing="sentence" disabled={isSubmitting} onClick={onClose}>
-                {t("common.actions.cancel")}
-              </Button>
-              <Button type="submit" variant="primary" casing="sentence" isLoading={isSubmitting}>
-                {t(created ? "common.actions.retry" : "archive.composers.add_submit")}
-              </Button>
-            </div>
-          </form>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <SheetDialog
+      isOpen
+      onClose={onClose}
+      isBusy={isSubmitting}
+      returnFocusId={returnFocusId}
+      title={t("archive.composers.add_form_title")}
+      footer={
+        <>
+          <Button type="button" variant="ghost" casing="sentence" disabled={isSubmitting} onClick={onClose}>
+            {t("common.actions.cancel")}
+          </Button>
+          <Button type="submit" form={formId} variant="primary" casing="sentence" isLoading={isSubmitting}>
+            {t(created ? "common.actions.retry" : "archive.composers.add_submit")}
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} onSubmit={(event) => void submit(event)}>
+        <fieldset disabled={isSubmitting || Boolean(created)} className="grid grid-cols-2 gap-3">
+          <Input name="last_name" label={t("archive.composers.add_last")} defaultValue={initialLastName} required />
+          <Input name="first_name" label={t("archive.composers.add_first")} />
+          <Input name="birth_year" label={t("archive.composers.add_birth")} />
+          <Input name="death_year" label={t("archive.composers.add_death")} />
+        </fieldset>
+      </form>
+    </SheetDialog>
   );
 };
 

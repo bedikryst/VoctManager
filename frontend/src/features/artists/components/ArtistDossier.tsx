@@ -501,7 +501,7 @@ export const ArtistDossier = ({
   return (
     <SidePanel
       isOpen={isOpen && artist !== null}
-      onCloseRequest={onClose}
+      onClose={onClose}
       size="lg"
       // Sans, like the roster rows this opened from: the serif marks a titled
       // work, and a person is not one.

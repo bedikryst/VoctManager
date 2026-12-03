@@ -17,7 +17,6 @@ import { projectKeys } from "./project.query-keys";
 import {
   buildOptimisticId,
   removeEntityById,
-  replaceOptimisticEntity,
   replaceEntityById,
 } from "./project.query-utils";
 import {
@@ -25,37 +24,40 @@ import {
   sortRehearsals,
 } from "./project.optimistic";
 import type {
-  RehearsalCreateDTO,
+  RehearsalSeriesCreateDTO,
   RehearsalUpdateDTO,
 } from "../types/project.dto";
 
-export const useCreateRehearsal = (projectId: string) => {
+/**
+ * `Nowa próba`: one evening, or a weekly series to the concert, in one
+ * request that creates all or none. The evenings are painted on the project's
+ * list at once and replaced by the server's answer.
+ */
+export const useScheduleRehearsals = (projectId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: RehearsalCreateDTO) =>
-      ProjectService.createRehearsal(data),
+    mutationFn: (data: RehearsalSeriesCreateDTO) => ProjectService.scheduleRehearsals(data),
     onMutate: async (data) => {
-      const optimisticId = buildOptimisticId("rehearsal");
+      const optimisticIds = data.date_times.map(() => buildOptimisticId("rehearsal"));
       const queryKey = projectKeys.rehearsals.byProject(projectId);
 
       await queryClient.cancelQueries({ queryKey });
 
       const previousRehearsals = queryClient.getQueryData<Rehearsal[]>(queryKey);
 
-      queryClient.setQueryData<Rehearsal[]>(
-        queryKey,
-        (currentRehearsals = []) =>
-          sortRehearsals([
-            ...currentRehearsals,
-            buildOptimisticRehearsal(data, optimisticId),
-          ]),
+      queryClient.setQueryData<Rehearsal[]>(queryKey, (currentRehearsals = []) =>
+        sortRehearsals([
+          ...currentRehearsals,
+          ...data.date_times.map((dateTime, index) =>
+            buildOptimisticRehearsal(data, dateTime, optimisticIds[index]),
+          ),
+        ]),
       );
 
-      return { optimisticId, previousRehearsals };
+      return { optimisticIds, previousRehearsals };
     },
-    onError: (error, _variables, context) => {
-      toastApiError(error);
+    onError: (_error, _variables, context) => {
       if (context?.previousRehearsals) {
         queryClient.setQueryData(
           projectKeys.rehearsals.byProject(projectId),
@@ -63,17 +65,15 @@ export const useCreateRehearsal = (projectId: string) => {
         );
       }
     },
-    onSuccess: (rehearsal, _variables, context) => {
+    onSuccess: (created, _variables, context) => {
+      const optimistic = new Set(context?.optimisticIds ?? []);
       queryClient.setQueryData<Rehearsal[]>(
         projectKeys.rehearsals.byProject(projectId),
-        (currentRehearsals) =>
-          sortRehearsals(
-            replaceOptimisticEntity(
-              currentRehearsals,
-              context?.optimisticId,
-              rehearsal,
-            ),
-          ),
+        (currentRehearsals = []) =>
+          sortRehearsals([
+            ...currentRehearsals.filter((rehearsal) => !optimistic.has(String(rehearsal.id))),
+            ...created,
+          ]),
       );
     },
     onSettled: () => {

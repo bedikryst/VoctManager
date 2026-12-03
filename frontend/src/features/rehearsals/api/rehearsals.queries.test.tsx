@@ -4,9 +4,9 @@
  * choir on a tablet held in front of them, so the roster has to react on the tap
  * — which means the row on screen is optimistic and the record behind it may not
  * exist yet. The two failure modes that matter are a tap that shows as marked
- * but never reaches the server, and a bulk "the rest are here" that files a
- * second row beside somebody's existing one. Both are asserted here against the
- * requests actually sent.
+ * but never reaches the server, and a bulk "the rest are here" that touches
+ * somebody's existing row or cannot be taken back exactly. Both are asserted
+ * here against the requests actually sent.
  * @module features/rehearsals/api
  */
 
@@ -20,13 +20,16 @@ import type { Attendance } from "@/shared/types";
 
 import {
   rehearsalKeys,
-  useMarkMissingAttendancesPresent,
+  useFillAttendanceGaps,
+  useUndoAttendanceFill,
   useUpsertAttendanceRecord,
 } from "./rehearsals.queries";
 
 const REHEARSAL_ID = "reh-1";
 const ATTENDANCES_URL = "*/api/attendances/";
 const ATTENDANCE_URL = "*/api/attendances/:attendanceId/";
+const FILL_URL = "*/api/rehearsals/:rehearsalId/attendance/fill/";
+const UNDO_URL = "*/api/rehearsals/:rehearsalId/attendance/fill/undo/";
 
 interface Captured {
   readonly method: string;
@@ -129,51 +132,70 @@ describe("roll-call writes", () => {
     });
   });
 
-  it("closes the roll-call with one write per singer, reusing rows that exist", async () => {
-    const { writes } = arrangeRollCall();
-
-    const { result, queryClient } = renderHookWithPanel(() =>
-      useMarkMissingAttendancesPresent(),
+  it("fills the roll's gaps in one request and leaves an existing row alone", async () => {
+    const writes: Captured[] = [];
+    const filled: Attendance[] = ["part-2", "part-3"].map((participation, index) => ({
+      id: `att-bulk-${index}`,
+      rehearsal: REHEARSAL_ID,
+      participation,
+      status: "PRESENT",
+      minutes_late: null,
+      excuse_note: "",
+      filled_in_bulk: true,
+    }));
+    server.use(
+      http.post(FILL_URL, async ({ request }) => {
+        writes.push({ method: request.method, url: new URL(request.url).pathname, body: await request.json() });
+        return HttpResponse.json({ attendances: filled });
+      }),
+      // The settle re-reads the register; answer as the server now holds it.
+      http.get(ATTENDANCES_URL, () => HttpResponse.json([existingRow, ...filled])),
     );
+
+    const { result, queryClient } = renderHookWithPanel(() => useFillAttendanceGaps());
     queryClient.setQueryData(rehearsalKeys.attendances.all, [existingRow]);
 
+    let written: Attendance[] = [];
     await act(async () => {
-      await result.current.mutateAsync([
-        // Already has a row — must be corrected, not duplicated.
-        {
-          attendanceId: existingRow.id,
-          rehearsalId: REHEARSAL_ID,
-          participationId: "part-1",
-        },
-        { rehearsalId: REHEARSAL_ID, participationId: "part-2" },
-        { rehearsalId: REHEARSAL_ID, participationId: "part-3" },
-      ]);
+      written = await result.current.mutateAsync({
+        rehearsalId: REHEARSAL_ID,
+        gaps: ["part-2", "part-3"],
+      });
     });
 
-    expect(writes).toHaveLength(3);
-    expect(writes.filter((write) => write.method === "PATCH")).toEqual([
+    expect(writes).toHaveLength(1);
+    expect(writes[0].url).toBe(`/api/rehearsals/${REHEARSAL_ID}/attendance/fill/`);
+    expect(written.map((row) => row.id)).toEqual(["att-bulk-0", "att-bulk-1"]);
+    const roster = readRoster(queryClient);
+    expect(roster.find((row) => row.id === existingRow.id)?.status).toBe("ABSENT");
+    expect(roster.filter((row) => row.filled_in_bulk)).toHaveLength(2);
+  });
+
+  it("undoes a fill by sending back exactly the rows it wrote", async () => {
+    const writes: Captured[] = [];
+    const bulkRow: Attendance = { ...existingRow, id: "att-bulk", participation: "part-2", status: "PRESENT", filled_in_bulk: true };
+    server.use(
+      http.post(UNDO_URL, async ({ request }) => {
+        writes.push({ method: request.method, url: new URL(request.url).pathname, body: await request.json() });
+        return HttpResponse.json({ removed: 1 });
+      }),
+      http.get(ATTENDANCES_URL, () => HttpResponse.json([existingRow])),
+    );
+
+    const { result, queryClient } = renderHookWithPanel(() => useUndoAttendanceFill());
+    queryClient.setQueryData(rehearsalKeys.attendances.all, [existingRow, bulkRow]);
+
+    await act(async () => {
+      await result.current.mutateAsync({ rehearsalId: REHEARSAL_ID, ids: [bulkRow.id] });
+    });
+
+    expect(writes).toEqual([
       {
-        method: "PATCH",
-        url: `/api/attendances/${existingRow.id}/`,
-        body: {
-          rehearsal: REHEARSAL_ID,
-          participation: "part-1",
-          status: "PRESENT",
-          minutes_late: null,
-          excuse_note: "",
-        },
+        method: "POST",
+        url: `/api/rehearsals/${REHEARSAL_ID}/attendance/fill/undo/`,
+        body: { ids: [bulkRow.id] },
       },
     ]);
-    expect(
-      writes
-        .filter((write) => write.method === "POST")
-        .map((write) => (write.body as { participation: string }).participation)
-        .sort(),
-    ).toEqual(["part-2", "part-3"]);
-
-    // Three singers, three rows — the pre-existing one flipped in place.
-    const roster = readRoster(queryClient);
-    expect(roster).toHaveLength(3);
-    expect(roster.every((row) => row.status === "PRESENT")).toBe(true);
+    expect(readRoster(queryClient).map((row) => row.id)).toEqual([existingRow.id]);
   });
 });

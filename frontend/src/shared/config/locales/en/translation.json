@@ -5128,8 +5128,7 @@
         "location": "Rehearsal room *",
         "location_placeholder": "Choose a room",
         "mandatory": "Attendance mandatory",
-        "submit": "Save to calendar",
-        "title": "Schedule a rehearsal",
+        "date_time_label": "Date and time",
         "title_edit": "Edit rehearsal",
         "type_custom": "Selected",
         "type_sectional": "Sectional",
@@ -5182,6 +5181,27 @@
       },
       "markers": {
         "rehearsal": "Rehearsal"
+      },
+      "dialog": {
+        "title": "New rehearsal",
+        "where": "Where",
+        "basis": "Like the rehearsal on {{date}}: {{facts}}.",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "call_tutti_one": "The whole cast, {{count}} person.",
+        "call_tutti_other": "The whole cast, {{count}} people.",
+        "call_sections_empty": "Tick the sections.",
+        "call_sections_one": "Chosen sections, {{count}} person.",
+        "call_sections_other": "Chosen sections, {{count}} people.",
+        "call_custom": "People chosen: {{count}}.",
+        "weekly": "Every week until the concert",
+        "taken": "{{date}} already booked",
+        "add": "Add:",
+        "add_focus": "a topic",
+        "add_leader": "who leads",
+        "submit_one": "Add rehearsal",
+        "submit_other": "Add {{count}} rehearsals",
+        "created": "Rehearsals added: {{count}}."
       }
     },
     "roles": {
@@ -5689,7 +5709,6 @@
     "toast": {
       "bulk_error_desc": "Failed to save bulk attendance.",
       "bulk_error_title": "System error",
-      "bulk_marking": "Bulk marking attendance...",
       "save_error_desc": "Save error for:",
       "save_error_title": "Save error"
     },
@@ -5759,7 +5778,13 @@
       },
       "during_unchecked": "{{expected}} of {{called}} called were due; the roll has not been taken yet.",
       "open_roll": "Open the list",
-      "filled": "The rest were marked present.",
+      "filled": "Marked present: {{count}}.",
+      "undo_error": "The entry could not be undone.",
+      "carry": "Carry what was left to {{date}}",
+      "carry_hint_one": "{{titles}} goes to the end of that rehearsal's plan.",
+      "carry_hint_other": "{{titles}} go to the end of that rehearsal's plan.",
+      "carried": "Points added to the plan of {{date}}: {{count}}.",
+      "carry_error": "The plan's points could not be carried over.",
       "tally": {
         "present_one": "{{count}} present",
         "present_other": "{{count}} present",

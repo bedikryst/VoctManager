@@ -42,7 +42,7 @@ import type {
   ProgramItemUpdateDTO,
   ProjectCreateDTO,
   ProjectUpdateDTO,
-  RehearsalCreateDTO,
+  RehearsalSeriesCreateDTO,
   RehearsalUpdateDTO,
 } from "../types/project.dto";
 
@@ -975,8 +975,8 @@ export const ProjectService = {
     return response.data.results ?? response.data ?? [];
   },
 
-  createRehearsal: async (data: RehearsalCreateDTO): Promise<Rehearsal> => {
-    const response = await api.post<Rehearsal>(REHEARSALS_BASE_URL, data);
+  scheduleRehearsals: async (data: RehearsalSeriesCreateDTO): Promise<Rehearsal[]> => {
+    const response = await api.post<Rehearsal[]>(`${REHEARSALS_BASE_URL}series/`, data);
     return response.data;
   },
 

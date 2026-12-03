@@ -9,11 +9,10 @@
  * @module features/crew/components/CrewEditorPanel
  */
 
-import React, { useEffect, useId, useState } from "react";
+import React, { useEffect, useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Collaborator } from "@/shared/types";
-import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { FormSection } from "@/shared/ui/composites/FormSection";
 import { SidePanel } from "@/shared/ui/composites/SidePanel";
 import { Button } from "@/shared/ui/primitives/Button";
@@ -39,7 +38,6 @@ export function CrewEditorPanel({
 }: CrewEditorPanelProps): React.JSX.Element {
   const { t } = useTranslation();
   const formId = useId();
-  const [showExitConfirm, setShowExitConfirm] = useState<boolean>(false);
 
   const {
     formData,
@@ -54,19 +52,6 @@ export function CrewEditorPanel({
     if (isOpen) setFormData(initialFormData);
   }, [initialFormData, isOpen, setFormData]);
 
-  const handleCloseRequest = React.useCallback(() => {
-    if (isFormDirty) {
-      setShowExitConfirm(true);
-      return;
-    }
-    onClose();
-  }, [isFormDirty, onClose]);
-
-  const forceClose = () => {
-    setShowExitConfirm(false);
-    onClose();
-  };
-
   const specialtyOptions = getCrewSpecialtyOptions(t);
   const isNewEntry = !person?.id;
 
@@ -78,7 +63,8 @@ export function CrewEditorPanel({
   return (
     <SidePanel
       isOpen={isOpen}
-      onCloseRequest={handleCloseRequest}
+      onClose={onClose}
+      isDirty={isFormDirty}
       size="md"
       title={
         isNewEntry
@@ -180,17 +166,6 @@ export function CrewEditorPanel({
           />
         </FormSection>
       </form>
-
-      <ConfirmModal
-        isOpen={showExitConfirm}
-        title={t("common.unsaved_title", "Masz niezapisane zmiany!")}
-        description={t(
-          "common.unsaved_desc",
-          "Wprowadziłeś zmiany w formularzu, które nie zostały zapisane. Zamknięcie edytora spowoduje ich utratę.",
-        )}
-        onConfirm={forceClose}
-        onCancel={() => setShowExitConfirm(false)}
-      />
     </SidePanel>
   );
 }

@@ -14,9 +14,11 @@
  * obecność`, and the tuning fork stands in the head on the desk and in the
  * thumb row on a phone. After it: what the roll says, in a sentence, the plan
  * with its ticks, and the debrief; the gold is `Uzupełnij obecność` while the
- * roll has gaps. On the Obecność view the gold is `Wszyscy obecni`
- * (`Pozostali obecni (3)` once anyone is marked), which fills the gaps only and
- * keeps reported absences.
+ * roll has gaps, and `Przenieś niezrobione na <data>` stands under the plan
+ * while the server offers a next evening and points to carry. On the Obecność
+ * view the gold is `Wszyscy obecni` (`Pozostali obecni (3)` once anyone is
+ * marked), one request that fills the gaps only, keeps reported absences and
+ * is undone from its toast.
  *
  * A manager moves a coming evening from its head; a leader reads its facts.
  * The plan editor holds a draft the host guards (`onDirtyChange`).
@@ -33,6 +35,7 @@ import { useUpdateRehearsal } from "@/features/projects/api/project.rehearsal.mu
 import { toastApiError } from "@/shared/api/errors";
 import { useIsShellDesk } from "@/shared/lib/dom/useMediaQuery";
 import { useNow } from "@/shared/lib/dom/useNow";
+import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { cn } from "@/shared/lib/utils";
 import {
   DropdownMenu,
@@ -50,8 +53,8 @@ import type { PitchPipePiece } from "@/shared/ui/instruments/PitchPipe";
 import type { Rehearsal } from "@/shared/types";
 
 import { useUpdateLeadSheet } from "../../api/leadSheet.queries";
-import { useMarkPlanItem, useRehearsalPlan } from "../../api/plan.queries";
-import { useMarkMissingAttendancesPresent } from "../../api/rehearsals.queries";
+import { useCarryOverPlan, useMarkPlanItem, useRehearsalPlan } from "../../api/plan.queries";
+import { useFillAttendanceGaps, useUndoAttendanceFill } from "../../api/rehearsals.queries";
 import { useLeadSheetData } from "../../hooks/useLeadSheetData";
 import { isRegisterOpen, type AttendanceTally } from "../../lib/attendanceStats";
 import { CHOIR_SECTIONS, censusTotals, eveningCensusOf } from "../../lib/eveningCensus";
@@ -199,11 +202,14 @@ const RunnerSheet = ({
   const planQuery = useRehearsalPlan(rehearsalId);
   const publication = usePlanPublication(rehearsal, planQuery.data);
   const markPlanItem = useMarkPlanItem(rehearsalId);
-  const markMissing = useMarkMissingAttendancesPresent();
+  const carryPlan = useCarryOverPlan(rehearsalId);
+  const fillGaps = useFillAttendanceGaps();
+  const undoFill = useUndoAttendanceFill();
   const updateSheet = useUpdateLeadSheet(rehearsalId);
   const updateRehearsal = useUpdateRehearsal(projectId);
 
   const rows = useMemo(() => planQuery.data?.rows ?? rehearsal.plan ?? [], [planQuery.data?.rows, rehearsal.plan]);
+  const carryOffer = planQuery.data?.carry_over ?? null;
   const moment = eveningMomentOf(rehearsal, nowMs);
   const hasStarted = Date.parse(rehearsal.date_time) <= nowMs;
   const currentId = moment === "during" ? currentPlanRowId(rows, rehearsal, nowMs) : null;
@@ -247,26 +253,49 @@ const RunnerSheet = ({
     : `${when.charAt(0).toLocaleUpperCase(i18n.language)}${when.slice(1)}`;
 
   const markAllPresent = async (): Promise<void> => {
-    const entries = cast.flatMap((seat) => {
-      const existing = attendanceMap.get(String(seat.id));
-      if (existing?.status) return [];
-      return [
-        {
-          attendanceId: existing ? String(existing.id) : undefined,
-          rehearsalId,
-          participationId: String(seat.id),
-        },
-      ];
-    });
-    if (entries.length === 0) return;
-    const toastId = toast.loading(t("rehearsals.toast.bulk_marking", "Zbiorcze zaznaczanie obecności..."));
+    const gaps = cast.flatMap((seat) => (attendanceMap.get(String(seat.id)) ? [] : [String(seat.id)]));
+    if (gaps.length === 0) return;
+    const toastId = `evening-fill:${rehearsalId}`;
     try {
-      await markMissing.mutateAsync(entries);
-      toast.success(t("rehearsals.evening.filled", "Pozostali wpisani jako obecni."), { id: toastId });
+      const written = await fillGaps.mutateAsync({ rehearsalId, gaps });
+      const ids = written.map((row) => String(row.id));
+      toast.success(t("rehearsals.evening.filled", "Wpisano jako obecnych: {{count}}.", { count: ids.length }), {
+        id: toastId,
+        action: {
+          label: t("common.actions.undo", "Cofnij"),
+          onClick: () => {
+            undoFill.mutate(
+              { rehearsalId, ids },
+              {
+                onError: (error) =>
+                  toastApiError(error, t, {
+                    fallbackDescription: t("rehearsals.evening.undo_error", "Nie udało się cofnąć wpisu."),
+                  }),
+              },
+            );
+          },
+        },
+      });
     } catch (error) {
       toastApiError(error, t, {
         id: toastId,
         fallbackDescription: t("rehearsals.toast.bulk_error_desc", "Nie udało się zapisać masowej obecności."),
+      });
+    }
+  };
+
+  const carryOver = async (): Promise<void> => {
+    try {
+      const carried = await carryPlan.mutateAsync();
+      toast.success(
+        t("rehearsals.evening.carried", "Na plan próby {{date}} trafiło punktów: {{count}}.", {
+          count: carried.carried,
+          date: formatLocalizedDate(carried.date_time, { day: "numeric", month: "long" }, i18n.language, carried.timezone),
+        }),
+      );
+    } catch (error) {
+      toastApiError(error, t, {
+        fallbackDescription: t("rehearsals.evening.carry_error", "Nie udało się przenieść punktów planu."),
       });
     }
   };
@@ -286,7 +315,7 @@ const RunnerSheet = ({
             ? t("rehearsals.evening.gold.all_present", "Wszyscy obecni")
             : t("rehearsals.evening.gold.rest_present", "Pozostali obecni ({{count}})", { count: stats.none }),
         run: () => void markAllPresent(),
-        busy: markMissing.isPending,
+        busy: fillGaps.isPending,
       };
     }
     if (isEditorOpen) return null;
@@ -457,6 +486,34 @@ const RunnerSheet = ({
         )}
 
         {plan}
+
+        {moment === "after" && carryOffer && (
+          <div className="mt-6 flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-4">
+            <Button
+              variant="outline"
+              casing="sentence"
+              className="shrink-0"
+              onClick={() => void carryOver()}
+              isLoading={carryPlan.isPending}
+              disabled={carryPlan.isPending}
+            >
+              {t("rehearsals.evening.carry", "Przenieś niezrobione na {{date}}", {
+                date: formatLocalizedDate(
+                  carryOffer.date_time,
+                  { day: "numeric", month: "long" },
+                  i18n.language,
+                  carryOffer.timezone,
+                ),
+              })}
+            </Button>
+            <Text as="p" size="sm" color="muted">
+              {t("rehearsals.evening.carry_hint", "{{titles}} trafią na koniec planu tej próby.", {
+                count: carryOffer.titles.length,
+                titles: new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(carryOffer.titles),
+              })}
+            </Text>
+          </div>
+        )}
 
         {moment !== "before" && (
           <div className="mt-10">

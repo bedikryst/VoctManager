@@ -15,16 +15,15 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowUpRight, RefreshCcw, Trash2, X } from "lucide-react";
+import { ArrowUpRight, RefreshCcw, Trash2 } from "lucide-react";
 
 import { toastApiError } from "@/shared/api/errors";
-import { BodyScrollLock } from "@/shared/lib/dom/useBodyScrollLock";
 import { cn } from "@/shared/lib/utils";
 import type { Composer, Piece } from "@/shared/types";
 import { AutosaveStatus } from "@/shared/ui/composites/AutosaveStatus";
 import { PropertyRow, PROPERTY_CONTROL_CLASS } from "@/shared/ui/composites/PropertyRow";
 import { RecordList, RecordRow } from "@/shared/ui/composites/RecordList";
+import { SheetDialog } from "@/shared/ui/composites/SheetDialog";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Select } from "@/shared/ui/primitives/Select";
 import { Text } from "@/shared/ui/primitives/typography";
@@ -188,45 +187,27 @@ export const ComposerRecordDialog = ({
   const piecesHeading = t("archive.composer_record.pieces", "Utwory w bibliotece");
 
   return (
-    <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-focus-trap bg-surface-inverse/70" />
-        {/* Anchored near the top rather than centred, so the record does not
-            move while the refresh or a save changes its height. Its tallest
-            stops short of the phone's bottom bar under the scrim. */}
-        <Dialog.Content
-          aria-describedby={undefined}
-          className="fixed inset-x-4 top-1/12 z-focus-trap mx-auto max-h-4/5 max-w-2xl overflow-y-auto rounded-nested border border-hairline-strong bg-ethereal-alabaster p-5 shadow-glass-solid md:p-6"
-        >
-          <BodyScrollLock />
-          <div className="flex items-start gap-3">
-            {composer.portrait_url && (
-              <img
-                src={composer.portrait_url}
-                alt={t("archive.composer_record.portrait_alt", "Portret: {{name}}", { name })}
-                className="size-12 shrink-0 rounded-full border border-hairline-strong object-cover"
-                loading="lazy"
-              />
-            )}
-            <Dialog.Title asChild>
-              <Text as="h2" size="lg" weight="semibold" className="min-w-0 flex-1 self-center wrap-break-word">
-                {name || composer.last_name}
-              </Text>
-            </Dialog.Title>
-            <AutosaveStatus isSaving={pendingWrites > 0} saveFailed={writeFailed} placement="inline" className="self-center" />
-            <Dialog.Close asChild>
-              <Button
-                variant="icon"
-                size="icon"
-                className="-mr-2 -mt-1 shrink-0"
-                aria-label={t("common.actions.close", "Zamknij")}
-              >
-                <X size={18} aria-hidden="true" />
-              </Button>
-            </Dialog.Close>
-          </div>
-
-          <div className="mt-4">
+    // Anchored as a record, so it does not move while the refresh or a save
+    // changes its height.
+    <SheetDialog
+      isOpen
+      onClose={onClose}
+      anchor="record"
+      size="xl"
+      title={name || composer.last_name}
+      leading={
+        composer.portrait_url ? (
+          <img
+            src={composer.portrait_url}
+            alt={t("archive.composer_record.portrait_alt", "Portret: {{name}}", { name })}
+            className="size-12 rounded-full border border-hairline-strong object-cover"
+            loading="lazy"
+          />
+        ) : undefined
+      }
+      actions={<AutosaveStatus isSaving={pendingWrites > 0} saveFailed={writeFailed} placement="inline" />}
+    >
+          <div>
             {textRow("last_name", t("archive.composer_record.fields.last_name", "Nazwisko"), true)}
             {textRow("first_name", t("archive.composer_record.fields.first_name", "Imię"))}
             {textRow("birth_year", t("archive.composer_record.fields.birth_year", "Rok urodzenia"))}
@@ -346,8 +327,6 @@ export const ComposerRecordDialog = ({
               </div>
             )}
           </section>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    </SheetDialog>
   );
 };

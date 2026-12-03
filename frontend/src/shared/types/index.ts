@@ -476,8 +476,8 @@ export interface RehearsalPlanWindow {
   end: string | null;
 }
 
-// Backend Attendance is a plain models.Model (no soft-delete / timestamps in
-// the API response), and status always has a default — so it's never null.
+// Backend Attendance is a plain models.Model (no soft-delete), and status
+// always has a default — so it's never null.
 export interface Attendance {
   id: string;
   rehearsal: string;
@@ -485,6 +485,11 @@ export interface Attendance {
   status: AttendanceStatus;
   minutes_late?: number | null;
   excuse_note?: string | null;
+  /** Written by "Wszyscy obecni" and not set by hand since: the register's
+   *  mark reads as presence, its tooltip "wpisane zbiorczo <recorded_at>". */
+  filled_in_bulk?: boolean;
+  /** When the row was last written; null on rows older than the stamp. */
+  recorded_at?: string | null;
 }
 
 export interface Collaborator extends BaseModel {

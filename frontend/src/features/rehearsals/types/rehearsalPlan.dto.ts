@@ -55,6 +55,26 @@ export interface RehearsalPlanRead {
   /** What became of the last send; null while the plan was never sent. */
   delivery: PlanDelivery | null;
   rows: RehearsalPlanItem[];
+  /** What `Przenieś niezrobione` would do now, for whoever may write the next
+   *  evening's plan; null with no next evening before the concert or nothing
+   *  left undone. */
+  carry_over: PlanCarryOverOffer | null;
+}
+
+/** The next evening an evening's unfinished points would join, and which. */
+export interface PlanCarryOverOffer {
+  rehearsal: string;
+  date_time: string;
+  timezone: string;
+  titles: string[];
+}
+
+/** `POST rehearsals/<id>/plan/carry-over/`. */
+export interface PlanCarriedOver {
+  rehearsal: string;
+  date_time: string;
+  timezone: string;
+  carried: number;
 }
 
 /**

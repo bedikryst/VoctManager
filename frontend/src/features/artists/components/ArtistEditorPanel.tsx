@@ -12,12 +12,11 @@
  * @module features/artists/components/ArtistEditorPanel
  */
 
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Controller, useWatch } from "react-hook-form";
 
-import { ConfirmModal } from "@ui/composites/ConfirmModal";
 import { FormSection } from "@ui/composites/FormSection";
 import { SidePanel } from "@ui/composites/SidePanel";
 import { Button } from "@ui/primitives/Button";
@@ -136,7 +135,6 @@ export default function ArtistEditorPanel({
   const formId = useId();
   const notation = usePitchNotation();
   const proposal = proposalOf(artist ?? undefined);
-  const [showExitConfirm, setShowExitConfirm] = useState<boolean>(false);
 
   const { form, isDirty, isSubmitting, onSubmit } = useArtistForm(
     artist,
@@ -226,23 +224,11 @@ export default function ArtistEditorPanel({
     if (isSubmitted) void trigger([...ASSESSED_FIELDS]);
   };
 
-  const handleCloseRequest = useCallback(() => {
-    if (isDirty) {
-      setShowExitConfirm(true);
-    } else {
-      onClose();
-    }
-  }, [isDirty, onClose]);
-
-  const forceClose = () => {
-    setShowExitConfirm(false);
-    onClose();
-  };
-
   return (
     <SidePanel
       isOpen={isOpen}
-      onCloseRequest={handleCloseRequest}
+      onClose={onClose}
+      isDirty={isDirty}
       size="lg"
       title={
         isCreating
@@ -636,17 +622,6 @@ export default function ArtistEditorPanel({
           )}
         </FormSection>
       </form>
-
-      <ConfirmModal
-        isOpen={showExitConfirm}
-        title={t("common.unsaved_title", "Masz niezapisane zmiany!")}
-        description={t(
-          "common.unsaved_desc",
-          "Wprowadziłeś zmiany w formularzu, które nie zostały zapisane. Zamknięcie edytora spowoduje ich utratę.",
-        )}
-        onConfirm={forceClose}
-        onCancel={() => setShowExitConfirm(false)}
-      />
     </SidePanel>
   );
 }

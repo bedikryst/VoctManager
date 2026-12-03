@@ -29,6 +29,10 @@
  * below, and it hands the account's rooms
  * down too (`shellRooms`), so a room's page and Biuro's index know what the
  * room holds without reading the role again.
+ *
+ * Side panels and dialogs lie on the sheet (`SheetOverlay`): the cover hosts
+ * their slot over the sheet's cell, keeps the page inert under them, and asks
+ * before a click on the cover drops typed work.
  * @module widgets/panel-shell/ShellCover
  */
 
@@ -43,6 +47,7 @@ import { roomOfPath, type ShellRoom } from "@/shared/config/navigation/dashboard
 import { cn } from "@/shared/lib/utils";
 import { ShellIndexFoldProvider, useShellIndexFoldState } from "@/shared/lib/navigation/shellIndexFold";
 import { ShellRoomsProvider } from "@/shared/lib/navigation/shellRooms";
+import { SheetOverlayHostProvider, useSheetOverlayHost } from "@/shared/ui/composites/SheetOverlay";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { TooltipProvider } from "@/shared/ui/primitives/Tooltip";
 import { UnreadMessagesBadge } from "@/features/messages/components/UnreadMessagesBadge";
@@ -76,6 +81,15 @@ const FLAG_KEYS: Readonly<Record<ShelfFlag, string>> = {
   draft: "dashboard.shell.shelf.draft",
   overdue: "dashboard.shell.shelf.overdue",
 };
+
+/**
+ * The sheet's place in the cover: its grid cell, the cover around it (8 px on
+ * a phone; 28 px from 1024, the pinned notes rail's room on the right) and its
+ * corners. The page and the overlays' slot over it share it, so an overlay
+ * lies exactly on the sheet.
+ */
+const SHEET_CELL =
+  "col-start-1 row-start-2 mx-2 min-h-0 rounded-2xl lg:mb-7 lg:ml-7 lg:mr-[calc(var(--rail-pad,0px)+1.75rem)] lg:rounded-sheet";
 
 /** A step of the cover's fit, in the order the steps apply. */
 type FitStep = { readonly kind: "new" } | { readonly kind: "tab"; readonly id: string } | { readonly kind: "archive" };
@@ -224,13 +238,21 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
 
   const newProjectLabel = t("dashboard.shell.shelf.new");
 
+  // ---- Overlays on the sheet ----
+  const [coverRoot, setCoverRoot] = useState<HTMLDivElement | null>(null);
+  const overlays = useSheetOverlayHost(coverRoot);
+
   return (
     <ShellRoomsProvider value={nav.rooms}>
     <ShellIndexFoldProvider value={fold}>
+    <SheetOverlayHostProvider value={overlays.context}>
     <TooltipProvider delayDuration={10} disableHoverableContent>
       {/* One column held to the window: a column sized by its content would
           grow to the whole shelf, and the bar would never measure as full. */}
-      <div className="relative grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-folder font-sans text-folder-ink antialiased">
+      <div
+        ref={setCoverRoot}
+        className="relative grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-folder font-sans text-folder-ink antialiased"
+      >
         {/* ---- The desk: one top bar ---- */}
         <header
           ref={barRef}
@@ -406,14 +428,24 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
         </header>
 
         {/* ---- The sheet ---- */}
-        {/* `data-page-scroller` is what `pageScroller()` finds. */}
+        {/* `data-page-scroller` is what `pageScroller()` finds. Under an
+            overlay the page is inert: the overlay is not modal, so the cover
+            stays live, and only the veiled page is out of reach. */}
         <main
           id="main-content"
           data-page-scroller=""
-          className="relative col-start-1 row-start-2 mx-2 min-h-0 overflow-y-auto overscroll-contain rounded-2xl bg-ethereal-marble text-ethereal-ink lg:mb-7 lg:ml-7 lg:mr-[calc(var(--rail-pad,0px)+1.75rem)] lg:rounded-sheet"
+          inert={overlays.isCovered}
+          className={cn("relative overflow-y-auto overscroll-contain bg-ethereal-marble text-ethereal-ink", SHEET_CELL)}
         >
           {children}
         </main>
+
+        {/* The overlays' slot: the sheet's cell and corners, over it. It
+            takes no pointer until an overlay's layer lies in it. */}
+        <div
+          ref={overlays.slotRef}
+          className={cn("pointer-events-none relative z-focus-trap overflow-hidden", SHEET_CELL)}
+        />
 
         {/* ---- The phone: the back of the cover ---- */}
         <nav
@@ -449,7 +481,9 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
           className="col-start-1 row-start-2 row-end-4 mx-2 lg:hidden"
         />
       </div>
+      {overlays.confirm}
     </TooltipProvider>
+    </SheetOverlayHostProvider>
     </ShellIndexFoldProvider>
     </ShellRoomsProvider>
   );

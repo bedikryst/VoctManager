@@ -4,7 +4,8 @@
  * Uses a glassmorphism backdrop, portal rendering, and physical spring animations.
  * Strictly decoupled from hardcoded texts via i18next and relies on core primitives.
  * Focus moves in as it opens, Tab stays inside, and focus returns to the opener
- * as it closes. Opened from a `SidePanel`, it portals into the panel's layer.
+ * as it closes. Opened from a side panel or a dialog (`SheetOverlay`), it
+ * portals into that overlay's layer.
  * @module shared/ui/composites/ConfirmModal
  */
 
@@ -102,8 +103,8 @@ export const ConfirmModal = ({
   const handleEscape = useCallback((event: KeyboardEvent) => {
     if (event.key !== "Escape" || isLoading) return;
     // An Escape something below already answered is not this modal's, unless
-    // a side panel answered it only to pass it on. That includes the Escape
-    // that opened it: a side panel asks on Escape, and React registers this
+    // an overlay answered it only to pass it on. That includes the Escape
+    // that opened it: an overlay asks on Escape, and React registers this
     // listener before that same keypress reaches the window.
     if (event.defaultPrevented && !wasEscapePassedOn(event)) return;
     onCancel();

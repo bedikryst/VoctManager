@@ -5143,8 +5143,7 @@
         "location": "Salle de répétition *",
         "location_placeholder": "Choisir une salle",
         "mandatory": "Présence obligatoire",
-        "submit": "Enregistrer au calendrier",
-        "title": "Planifier une répétition",
+        "date_time_label": "Date et heure",
         "title_edit": "Modifier la répétition",
         "type_custom": "Choisis",
         "type_sectional": "Pupitres",
@@ -5197,6 +5196,27 @@
       },
       "markers": {
         "rehearsal": "Répétition"
+      },
+      "dialog": {
+        "title": "Nouvelle répétition",
+        "where": "Où",
+        "basis": "Comme la répétition du {{date}} : {{facts}}.",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "call_tutti_one": "Toute la distribution, {{count}} personne.",
+        "call_tutti_other": "Toute la distribution, {{count}} personnes.",
+        "call_sections_empty": "Cochez les pupitres.",
+        "call_sections_one": "Pupitres choisis, {{count}} personne.",
+        "call_sections_other": "Pupitres choisis, {{count}} personnes.",
+        "call_custom": "Personnes choisies : {{count}}.",
+        "weekly": "Chaque semaine jusqu'au concert",
+        "taken": "{{date}} déjà prévue",
+        "add": "Ajouter :",
+        "add_focus": "un thème",
+        "add_leader": "qui dirige",
+        "submit_one": "Ajouter la répétition",
+        "submit_other": "Ajouter {{count}} répétitions",
+        "created": "Répétitions ajoutées : {{count}}."
       }
     },
     "roles": {
@@ -5709,7 +5729,6 @@
     "toast": {
       "bulk_error_desc": "Impossible d'enregistrer les présences groupées.",
       "bulk_error_title": "Erreur système",
-      "bulk_marking": "Mise à jour groupée des présences...",
       "save_error_desc": "Erreur d'enregistrement pour :",
       "save_error_title": "Erreur d'enregistrement"
     },
@@ -5779,7 +5798,13 @@
       },
       "during_unchecked": "{{expected}} convoqués sur {{called}} étaient attendus ; l'appel n'est pas encore fait.",
       "open_roll": "Ouvrir la liste",
-      "filled": "Les autres ont été marqués présents.",
+      "filled": "Marqués présents : {{count}}.",
+      "undo_error": "Impossible d'annuler la saisie.",
+      "carry": "Reporter ce qui reste au {{date}}",
+      "carry_hint_one": "{{titles}} passe à la fin du plan de cette répétition.",
+      "carry_hint_other": "{{titles}} passent à la fin du plan de cette répétition.",
+      "carried": "Points ajoutés au plan du {{date}} : {{count}}.",
+      "carry_error": "Impossible de reporter les points du plan.",
       "tally": {
         "present_one": "{{count}} personne présente",
         "present_many": "{{count}} personnes présentes",
