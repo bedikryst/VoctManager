@@ -115,7 +115,7 @@ export interface RecordRowProps {
    * (page one is texture at phone size); `keep` (default) keeps it.
    */
   readonly leadingCompact?: "keep" | "drop";
-  /** Exceptions only, in sentence case: `Badge casing="natural"` or a crimson `Caption`. */
+  /** Exceptions only, in sentence case: `Badge` or a crimson `Caption`. */
   readonly flags?: ReactNode;
   /** One muted line under the title, a byline joined by commas, cut at its end. */
   readonly facts?: readonly ReactNode[];

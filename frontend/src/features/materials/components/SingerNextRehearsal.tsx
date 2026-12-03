@@ -31,6 +31,7 @@ import { planWindowLabel } from "@/features/rehearsals/lib/planWindow";
 
 import { useSingerProject } from "../hooks/useSingerProject";
 import { materialsPiecePath } from "../lib/materialsViews";
+import { rehearsalPagePath } from "@/features/projects/lib/projectHubRoutes";
 import { OfflineReadyCard } from "./OfflineReadyCard";
 
 const DAY_MS = 86_400_000;
@@ -128,7 +129,7 @@ export const SingerNextRehearsal = ({ projectId }: { readonly projectId: string 
       {!isPreview && (
         <div className="mt-7">
           <Button variant="ghost" casing="sentence" className="-ml-5" asChild>
-            <Link to={`/panel/schedule/rehearsal/${rehearsal.id}`}>
+            <Link to={rehearsalPagePath({ projectId, rehearsalId: rehearsal.id, as: "singer" })}>
               {t("materials.project.open_rehearsal", "Otwórz próbę")}
             </Link>
           </Button>

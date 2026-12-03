@@ -1,0 +1,124 @@
+/**
+ * @file AgendaRow.tsx
+ * @description One evening in Kalendarz's list, which runs down the calendar
+ * from the next date. The kind leads the row (`.ai/04` § Inside the sheet): a
+ * concert heads with its title in Cormorant and its date on the cover's
+ * material (`AgendaDate concert`); a rehearsal heads with what the evening is,
+ * in the sans, its project in the byline. Rows are parted by hairlines, with
+ * no card around any of them.
+ *
+ * On the desk the row is four columns: the date, the hours, the title over its
+ * byline, the place. Exceptions stand as chips under the byline, so the
+ * columns keep one line down the page. On a phone the hours and the place
+ * join the byline.
+ *
+ * The whole row is one target: a link to the evening's page, or a button that
+ * opens the concert's sheet. Inside an artist preview it opens nothing.
+ * @module features/schedule/components/AgendaRow
+ */
+import React from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+
+import { cn } from "@/shared/lib/utils";
+import { formatLocalizedDate } from "@/shared/lib/time/intl";
+import { AgendaDate } from "@/shared/ui/composites/AgendaDate";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
+
+interface AgendaRowProps {
+  readonly date: Date;
+  readonly timeZone?: string;
+  readonly kind: "concert" | "rehearsal";
+  /** The row's head: a concert's title, or what a rehearsal's evening is. */
+  readonly title: string;
+  /** The hours on the desk's own column ("18:30–21:00", "19:00"). */
+  readonly time: string;
+  /** The byline under the title on the desk. */
+  readonly byline: string;
+  /** The byline on a phone, which also carries the hours and the place. */
+  readonly bylinePhone: string;
+  readonly place: string | null;
+  readonly chips?: React.ReactNode;
+  /** The evening's page. */
+  readonly href?: string;
+  /** Opens what the row stands for in place (a concert's sheet). */
+  readonly onOpen?: () => void;
+  readonly openLabel?: string;
+  readonly id?: string;
+}
+
+const ROW_GRID =
+  "grid grid-cols-[2.875rem_minmax(0,1fr)] items-start gap-x-3 py-3.5 md:grid-cols-[4rem_7rem_minmax(0,1fr)_minmax(0,16rem)] md:items-baseline md:gap-x-5";
+
+export const AgendaRow = ({
+  date,
+  timeZone,
+  kind,
+  title,
+  time,
+  byline,
+  bylinePhone,
+  place,
+  chips,
+  href,
+  onOpen,
+  openLabel,
+  id,
+}: AgendaRowProps): React.JSX.Element => {
+  const { i18n } = useTranslation();
+  const day = formatLocalizedDate(date, { day: "numeric" }, i18n.language, timeZone);
+  const weekday = formatLocalizedDate(date, { weekday: "long" }, i18n.language, timeZone);
+  const weekdayShort = formatLocalizedDate(date, { weekday: "short" }, i18n.language, timeZone);
+  const isConcert = kind === "concert";
+
+  const body = (
+    <>
+      <AgendaDate day={day} weekday={weekday} weekdayShort={weekdayShort} concert={isConcert} />
+      <Text as="span" size="md" weight="medium" color="graphite" className="hidden tabular-nums md:block">
+        {time}
+      </Text>
+      <span className="min-w-0">
+        {isConcert ? (
+          <Heading as="span" size="work" className="block leading-tight">
+            {title}
+          </Heading>
+        ) : (
+          <Text as="span" size="md" weight="medium" className="block text-ethereal-ink">
+            {title}
+          </Text>
+        )}
+        <Text as="span" size="sm" color="muted" className="mt-0.5 hidden md:block">
+          {byline}
+        </Text>
+        <Text as="span" size="sm" color="muted" className="mt-0.5 block md:hidden">
+          {bylinePhone}
+        </Text>
+        {chips && <span className="mt-2 flex flex-wrap gap-1.5">{chips}</span>}
+      </span>
+      <Text as="span" size="sm" color="graphite" className="hidden md:block">
+        {place}
+      </Text>
+    </>
+  );
+
+  const targetClass = cn(
+    ROW_GRID,
+    "w-full text-left outline-none transition-colors hover:bg-ethereal-ink/3 focus-ring-inset",
+  );
+
+  return (
+    <li id={id} className="scroll-mt-20 border-b border-hairline">
+      {href ? (
+        <Link to={href} className={targetClass}>
+          {body}
+        </Link>
+      ) : onOpen ? (
+        <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={openLabel} className={targetClass}>
+          {body}
+        </button>
+      ) : (
+        <div className={ROW_GRID}>{body}</div>
+      )}
+    </li>
+  );
+};

@@ -1,10 +1,19 @@
+/**
+ * @file ConcertRow.tsx
+ * @description A concert in Kalendarz: its row in the list (`AgendaRow`, the
+ * date on the cover's material) and the sheet the row opens, which holds the
+ * day itself: the run sheet and the day card, the logistics and dress code,
+ * the programme with who sings what, and the readiness of the pieces.
+ * Documents are fetched as the caller (the day sheet is written per audience,
+ * the score carries the caller's watermark), so inside a preview they stay
+ * visible and refuse to open.
+ * @module features/schedule/components/ConcertRow
+ */
 import React, { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import {
-  Clock,
   ChevronDown,
-  ChevronRight,
   Shirt,
   Eye,
   Users,
@@ -16,7 +25,6 @@ import { INERT_SURFACE } from "@/shared/ui/primitives/inertSurface";
 import { PdfViewerModal } from "@/shared/ui/composites/PdfViewerModal";
 import { BottomSheet } from "@/shared/ui/composites/BottomSheet";
 import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
-import { DualTimeDisplay } from "@/widgets/utility/DualTimeDisplay";
 import { SpotifyWidget } from "../../projects/ProjectCard/widgets/SpotifyWidget";
 import {
   buildProjectDayTimeline,
@@ -26,10 +34,8 @@ import { getEventMomentPresentation } from "../../projects/lib/projectPresentati
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import type { Project, ProgramItem, PieceCasting } from "@/shared/types";
 import { Button } from "@/shared/ui/primitives/Button";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
-import { Heading, Text, Eyebrow } from "@/shared/ui/primitives/typography";
+import { Text, Eyebrow } from "@/shared/ui/primitives/typography";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
-import { LocationPreview } from "@/features/logistics/components/LocationPreview";
 import { ProjectScoreBook } from "@/features/projects/components/ProjectScoreBook";
 import { useTimelineProjectCard } from "../hooks/useTimelineProjectCard";
 import { useProjectReadiness } from "../hooks/useProjectReadiness";
@@ -42,16 +48,19 @@ import {
 } from "./ConcertDayPlan";
 import { OnSiteFacts, hasOnSiteFacts } from "./OnSiteFacts";
 import { PlanStartChip } from "./PlanStartChip";
+import { AgendaRow } from "./AgendaRow";
 import type { TimelineEvent } from "../types/schedule.dto";
 import { cn } from "@/shared/lib/utils";
 import { onActivate } from "@/shared/lib/dom/a11y";
 import { castRowsByFamily } from "@/shared/lib/voiceFamilies";
 
-interface TimelineProjectCardProps {
+interface ConcertRowProps {
   event: TimelineEvent;
   isExpanded: boolean;
   onToggle: () => void;
   artistId?: string | number;
+  /** The row's anchor, for a notice that scrolls to it. */
+  id?: string;
 }
 
 interface PopulatedParticipation {
@@ -69,13 +78,14 @@ const resolveArtistId = (c: PopulatedPieceCasting): string | undefined =>
 const resolveArtistName = (c: PopulatedPieceCasting): string | undefined =>
   typeof c.participation === "object" ? c.participation.artist_name : undefined;
 
-export const TimelineProjectCard = ({
+export const ConcertRow = ({
   event,
   isExpanded,
   onToggle,
   artistId,
-}: TimelineProjectCardProps): React.JSX.Element => {
-  const { t } = useTranslation();
+  id,
+}: ConcertRowProps): React.JSX.Element => {
+  const { t, i18n } = useTranslation();
   const proj = event.rawObj as Project;
 
   const {
@@ -146,134 +156,36 @@ export const TimelineProjectCard = ({
   const hasOnsiteBlock = hasOnSiteFacts(proj);
   const hasDressCode = Boolean(proj.dress_code_female || proj.dress_code_male);
 
+  const timeOf = (value: string | Date): string =>
+    formatLocalizedDate(value, { hour: "2-digit", minute: "2-digit" }, i18n.language, proj.timezone);
+  const downbeat = timeOf(event.date_time);
+  const callText = proj.call_time
+    ? t("schedule.agenda.call", "zbiórka {{time}}", { time: timeOf(proj.call_time) })
+    : null;
+  const place = event.location?.name ?? null;
+
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.98 }}
-      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative"
-    >
-      <GlassCard
-        variant="dark"
-        glow={true}
-        withNoise={true}
-        padding="none"
-        isHoverable={false}
-        className={cn(
-          "overflow-hidden transition-all duration-300",
-          // The card's own rim is the gold hairline the premium island states
-          // itself with; expanding it turns the hairline up rather than
-          // swapping it for a different hue.
-          isExpanded
-            ? "border-ethereal-gold/55"
-            : "hover:border-ethereal-gold/55",
-        )}
-      >
-        {/* ── hero header ──────────────────────────────────────────── */}
-        <div className="relative flex items-start gap-4 p-4 sm:p-6">
-          {/* stretched click-layer: the whole header opens the detail sheet.
-              A real <button> (not a div[role=button]) sitting *under* the
-              location badge — no nested interactive controls, no tap clash. */}
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-haspopup="dialog"
-            aria-expanded={isExpanded}
-            aria-label={t("schedule.card.open_detail", "Otwórz szczegóły: {{title}}", {
-              title: event.title,
-            })}
-            className="absolute inset-0 z-[1] cursor-pointer rounded-2xl transition-colors hover:bg-ink-on-inverse/5 focus-ring-inverse"
-          />
-          {/* date box */}
-          <div className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border flex flex-col items-center justify-center shadow-glass-ethereal bg-ethereal-incense/20 border-ethereal-incense/40 backdrop-blur-md">
-            <Eyebrow as="span" color="ink-on-inverse">
-              {formatLocalizedDate(
-                event.date_time,
-                { month: "short" },
-                undefined,
-                proj.timezone,
-              )}
-            </Eyebrow>
-            <Heading
-              as="span"
-              size="2xl"
-              weight="black"
-              color="ink-on-inverse"
-              className="leading-none my-0.5"
-            >
-              {formatLocalizedDate(
-                event.date_time,
-                { day: "numeric" },
-                undefined,
-                proj.timezone,
-              )}
-            </Heading>
-          </div>
-
-          {/* title + meta */}
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5 mb-2">
-              <Eyebrow
-                as="span"
-                color="default"
-                className="whitespace-nowrap px-2.5 py-1 bg-ethereal-gold/15 border border-ethereal-gold/40 rounded-md shadow-glass-ethereal"
-              >
-                {eventMoment}
-              </Eyebrow>
-            </div>
-
-            <Heading
-              as="h3"
-              size="2xl"
-              weight="bold"
-              color="ink-on-inverse"
-              className="mb-2.5 leading-tight"
-            >
-              {event.title}
-            </Heading>
-
-            {/* badges row — dress code lives in the expanded Logistics tab */}
-            <div className="flex flex-wrap items-center gap-2">
-              <PlanStartChip
-                event={event}
-                project={proj}
-                className="bg-ethereal-incense/30 border-ethereal-incense/50"
-              />
-              {proj.call_time && (
-                <DualTimeDisplay
-                  value={proj.call_time}
-                  timeZone={proj.timezone}
-                  label={t("schedule.card.call_time", "Zbiórka: ")}
-                  icon={<Clock size={11} aria-hidden="true" />}
-                  variant="dark"
-                  containerClassName="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-ethereal-incense/30 text-ink-on-inverse border border-ethereal-incense/50"
-                  primaryTimeClassName="flex items-center gap-1.5 font-medium"
-                  divider
-                />
-              )}
-              {/* lifted above the stretched click-layer (z-[2]) so the map
-                  popover opens on its own tap; flex+min-w-0 keeps the badge
-                  shrinkable so a long venue name truncates instead of bleeding
-                  past the card edge */}
-              <span className="relative z-[2] flex min-w-0 max-w-full">
-                <LocationPreview
-                  locationRef={event.location}
-                  fallback={t("schedule.card.no_location", "Brak lok.")}
-                  variant="badge"
-                  className="max-w-full text-ink-on-inverse/80 border-ethereal-incense/30 bg-ethereal-incense/10"
-                />
-              </span>
-            </div>
-          </div>
-
-          {/* open-detail affordance (decorative — the stretched button owns
-              the interaction); top-anchored beside the date box */}
-          <div className="shrink-0 self-start mt-1 p-1.5 bg-ethereal-incense/20 border border-ethereal-incense/30 rounded-full text-ink-on-inverse/80 transition-colors">
-            <ChevronRight size={18} aria-hidden="true" />
-          </div>
-        </div>
+    <>
+      <AgendaRow
+        id={id}
+        date={event.date_time}
+        timeZone={proj.timezone}
+        kind="concert"
+        title={event.title}
+        time={downbeat}
+        byline={[eventMoment, callText].filter(Boolean).join(", ")}
+        bylinePhone={[
+          t("schedule.agenda.moment_at", "{{moment}} o {{time}}", { moment: eventMoment, time: downbeat }),
+          callText,
+          place,
+        ]
+          .filter(Boolean)
+          .join(", ")}
+        place={place}
+        chips={<PlanStartChip event={event} project={proj} />}
+        onOpen={onToggle}
+        openLabel={t("schedule.card.open_detail", "Otwórz szczegóły: {{title}}", { title: event.title })}
+      />
 
         {/* ── detail surface — bottom-sheet on touch, centred modal on
              desktop; replaces the former four-level inline accordion ─── */}
@@ -835,7 +747,6 @@ export const TimelineProjectCard = ({
               </div>
           </div>
         </BottomSheet>
-      </GlassCard>
 
       <PdfViewerModal
         isOpen={isDaySheetPreviewOpen}
@@ -857,8 +768,6 @@ export const TimelineProjectCard = ({
           onClose={handleCloseScorePdfPreview}
         />
       )}
-    </motion.div>
+    </>
   );
 };
-
-export default TimelineProjectCard;

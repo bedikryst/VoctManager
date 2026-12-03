@@ -68,8 +68,7 @@ export interface CommandItem {
    * built for — a date, a voice type. `natural` is for a hint carrying human
    * content, and a composer's name is exactly that: the design canon keeps a
    * person in the sans at their own casing, in every view, so an uppercased
-   * overline would read as a machine label. Same axis, same reason, as
-   * `Badge`'s `casing`.
+   * overline would read as a machine label.
    */
   readonly hintCasing?: "overline" | "natural";
   readonly icon: LucideIcon;

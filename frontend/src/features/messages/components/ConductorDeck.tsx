@@ -28,7 +28,7 @@ import { Eyebrow, Heading } from "@/shared/ui/primitives/typography";
 import type { ChannelSummary, ThreadSummary } from "../types/messages.dto";
 import { ThreadList } from "./ThreadList";
 import { ChannelList } from "./ChannelList";
-import { SectionLabel } from "./SectionLabel";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 
 interface ConductorDeckProps {
   threads: ThreadSummary[];

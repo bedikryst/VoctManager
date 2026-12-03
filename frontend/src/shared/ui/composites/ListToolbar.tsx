@@ -190,7 +190,7 @@ export const ToolbarPanelButton = ({
     trailing={
       <>
         {count > 0 && (
-          <Badge variant="ink" casing="natural" className="px-1.5 py-0 tabular-nums">
+          <Badge variant="ink" className="px-1.5 py-0 tabular-nums">
             {count}
           </Badge>
         )}

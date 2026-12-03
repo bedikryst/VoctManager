@@ -1,14 +1,15 @@
 /**
  * @file ThreadList.tsx
- * @description Inbox column. One row per conversation: counterpart avatar, an unread
- * gold marker, name, snippet, relative stamp, and — only when the thread has left
- * OPEN — a status chip. OPEN is the resting state and says nothing.
+ * @description Inbox list of threads, as rows on the sheet parted by hairlines.
+ * One row per conversation: the counterpart's avatar, the subject in the sans
+ * (a thread is a conversation, not a work), an ink unread dot and weight, a
+ * relative stamp, the counterpart and the snippet, and only when the thread has
+ * left OPEN a sentence-case status chip. OPEN is the resting state and says nothing.
  * @module features/messages/components
  */
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
 import { FolderOpen } from "lucide-react";
 
 import { Avatar } from "@/shared/ui/composites/Avatar";
@@ -17,10 +18,11 @@ import { Text, Label } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
 import { relativeStamp } from "../lib/time";
 import type { ThreadStatus, ThreadSummary } from "../types/messages.dto";
+import { InboxUnreadDot, INBOX_ROW } from "./inboxRow";
 
 /** OPEN is deliberately absent: the resting state of a conversation is silence. */
 const STATUS_LABEL: Partial<Record<ThreadStatus, { key: string; fallback: string }>> = {
-  RESOLVED: { key: "messages.status.resolved", fallback: "Zamknięte" },
+  RESOLVED: { key: "messages.status.resolved", fallback: "Zamknięty" },
   ARCHIVED: { key: "messages.status.archived", fallback: "Archiwum" },
 };
 
@@ -39,7 +41,7 @@ export const ThreadList: React.FC<ThreadListProps> = ({
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col">
       {threads.map((thread) => {
         // By side, not by role: a manager can be the artist of a thread.
         const counterpart = thread.viewer_is_party ? thread.assignee : thread.artist;
@@ -49,69 +51,55 @@ export const ThreadList: React.FC<ThreadListProps> = ({
         const status = STATUS_LABEL[thread.status];
 
         return (
-          <motion.button
+          <button
             key={thread.id}
             type="button"
             onClick={() => onSelect(thread.id)}
-            whileTap={{ scale: 0.99 }}
+            aria-current={isActive ? "true" : undefined}
             className={cn(
-              "flex w-full items-center gap-3 rounded-nested border px-3 py-2.5 text-left transition-colors outline-none focus-ring",
-              isActive
-                ? "border-ethereal-gold/40 bg-ethereal-gold/10"
-                : "border-hairline-strong bg-ethereal-alabaster/40 hover:bg-ethereal-alabaster/70",
+              INBOX_ROW,
+              "grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-3",
+              isActive && "bg-ethereal-ink/5",
             )}
           >
-            <Avatar
-              size="sm"
-              src={counterpart?.avatar_url}
-              name={counterpartName}
-            />
+            <Avatar size="sm" src={counterpart?.avatar_url} name={counterpartName} />
 
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <div className="flex items-center gap-2">
+            <span className="flex min-w-0 flex-col">
+              <span className="flex items-baseline gap-2">
                 {thread.unread && (
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-full bg-ethereal-gold"
-                    aria-label={t("messages.list.unread", "Nieprzeczytane")}
-                  />
+                  <InboxUnreadDot label={t("messages.list.unread", "Nieprzeczytane")} />
                 )}
                 {thread.context_type === "PROJECT" && (
                   <FolderOpen
-                    size={11}
-                    className="shrink-0 text-ethereal-gold/70"
+                    size={12}
+                    className="shrink-0 self-center text-ethereal-graphite"
                     aria-label={t("messages.context.project", "Projekt")}
                   />
                 )}
                 <Text
+                  as="span"
                   size="sm"
-                  color="graphite"
+                  color="default"
                   weight={thread.unread ? "semibold" : "medium"}
-                  className="flex-1 truncate"
+                  className="min-w-0 flex-1 truncate"
                 >
                   {thread.subject}
                 </Text>
-                <Label size="xs" color="muted" className="shrink-0 tabular-nums opacity-60">
+                <Label size="xs" color="muted" className="shrink-0 tabular-nums">
                   {relativeStamp(thread.last_message_at, t)}
                 </Label>
-              </div>
+              </span>
 
-              <div className="flex items-center gap-2">
-                <Label size="xs" color="muted" weight="medium" className="shrink-0">
-                  {counterpartName}
-                </Label>
-                {thread.snippet && (
-                  <Text size="xs" color="muted" className="flex-1 truncate opacity-70">
-                    {thread.snippet}
-                  </Text>
-                )}
-                {status && (
-                  <Badge variant="neutral" className="shrink-0 py-0.5">
-                    {t(status.key, status.fallback)}
-                  </Badge>
-                )}
-              </div>
-            </div>
-          </motion.button>
+              <Text as="span" size="xs" color="muted" className="mt-1 block truncate">
+                {thread.snippet ? `${counterpartName}: ${thread.snippet}` : counterpartName}
+              </Text>
+              {status && (
+                <Badge variant="neutral" className="mt-1.5 self-start py-0.5">
+                  {t(status.key, status.fallback)}
+                </Badge>
+              )}
+            </span>
+          </button>
         );
       })}
     </div>

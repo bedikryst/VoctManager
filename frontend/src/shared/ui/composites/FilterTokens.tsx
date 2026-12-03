@@ -4,8 +4,9 @@
  * sits under a search bar. Three features had typed it three times, each as a
  * bare `rounded-full` button — a private chip off the radius scale, which is
  * the shape `Badge` exists to prevent. Here the button is a bare wrapper and
- * the `Badge` draws the chip; a token carries user content (a typed phrase, a
- * company name), so it is `casing="natural"`.
+ * the `Badge` draws the chip, in the sentence case every chip keeps, which
+ * matters here because a token carries user content (a typed phrase, a
+ * company name).
  *
  * `FilterToggle` is the same chip as a quick filter: an exception worth hunting
  * for, named with its size ("2 do przeglądu"), that narrows the list while it
@@ -64,7 +65,6 @@ export const FilterTokens = ({
           className="rounded-chip focus-ring"
         >
           <Badge
-            casing="natural"
             variant="outline"
             className="cursor-pointer hover:border-ethereal-ink/30 hover:text-ethereal-ink"
           >
@@ -107,7 +107,6 @@ export const FilterToggle = ({
     className="relative rounded-chip after:absolute after:inset-x-0 after:-inset-y-2 focus-ring"
   >
     <Badge
-      casing="natural"
       variant="outline"
       className={cn(
         "cursor-pointer tabular-nums hover:border-ethereal-ink/30 hover:text-ethereal-ink",

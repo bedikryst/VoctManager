@@ -1,5 +1,12 @@
-// chorister-hub/components/DocumentCategoryCard.tsx
+/**
+ * @file DocumentCategoryCard.tsx
+ * @description One Niezbędnik category and its documents. A singer reads and
+ * downloads; a manager also edits the category, uploads and removes files, and
+ * sees who the category is shown to.
+ * @module features/chorister-hub/components/DocumentCategoryCard
+ */
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   BookOpen,
   Shirt,
@@ -39,7 +46,15 @@ import type {
   DocumentCategoryDTO,
   DocumentFileDTO,
   DocumentIconKey,
+  DocumentRole,
 } from "../types/chorister-hub.dto";
+
+/** The audience a category is shown to, as words: `ARTIST` reaches everyone signed in. */
+const AUDIENCE_LABEL: Record<DocumentRole, { key: string; fallback: string }> = {
+  ARTIST: { key: "chorister_hub.audience.ARTIST", fallback: "Everyone" },
+  MANAGER: { key: "chorister_hub.audience.MANAGER", fallback: "Management" },
+  CREW: { key: "chorister_hub.audience.CREW", fallback: "Crew" },
+};
 
 const ICON_MAP: Record<DocumentIconKey, LucideIcon> = {
   BookOpen,
@@ -72,8 +87,6 @@ interface DocumentRowProps {
   onDelete: (categoryId: string, doc: DocumentFileDTO) => void;
   onPreview: (doc: DocumentFileDTO) => void;
 }
-
-import { useTranslation } from "react-i18next";
 
 const DocumentRow = ({
   doc,
@@ -118,7 +131,7 @@ const DocumentRow = ({
           <Text
             size="sm"
             weight="semibold"
-            className="text-ethereal-ink truncate block"
+            className="text-ethereal-ink block wrap-break-word"
             title={doc.title}
           >
             {doc.title}
@@ -248,13 +261,17 @@ export const DocumentCategoryCard = ({
                   {category.description}
                 </Text>
               )}
-              <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                {category.allowed_roles.map((role) => (
-                  <Badge key={role} variant="glass">
-                    {role}
-                  </Badge>
-                ))}
-              </div>
+              {/* Who sees the category matters only to whoever decides it: a
+                  singer is shown only what everyone sees. */}
+              {isManager && (
+                <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                  {category.allowed_roles.map((role) => (
+                    <Badge key={role} variant="glass">
+                      {t(AUDIENCE_LABEL[role].key, AUDIENCE_LABEL[role].fallback)}
+                    </Badge>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

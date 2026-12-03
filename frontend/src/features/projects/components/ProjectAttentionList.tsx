@@ -28,7 +28,7 @@ import { useProjectParticipations, useProjectRehearsals } from "../api/project.r
 import { useScorePackageState } from "../api/project.score-package";
 import { PROJECT_STATUS } from "../constants/projectDomain";
 import { countAbsences } from "../lib/upcomingAbsences";
-import { projectHubPath, type ProjectHubView } from "../lib/projectHubRoutes";
+import { projectHubPath, rehearsalPagePath, type ProjectHubView } from "../lib/projectHubRoutes";
 import { useProgramFulfillment } from "../ProjectCard/hooks/useProgramFulfillment";
 import { useUpcomingAbsences } from "../ProjectCard/hooks/useUpcomingAbsences";
 import { UpcomingAbsencesSheet } from "../ProjectCard/widgets/UpcomingAbsencesSheet";
@@ -298,7 +298,7 @@ export const ProjectAttentionList = ({
         groups={absenceGroups}
         onOpenRehearsal={(rehearsalId) => {
           setAbsencesOpen(false);
-          navigate(`/panel/rehearsals?rehearsal=${rehearsalId}`);
+          navigate(rehearsalPagePath({ projectId: id, rehearsalId, as: "manager" }));
         }}
         onOpenMatrix={() => {
           setAbsencesOpen(false);

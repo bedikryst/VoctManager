@@ -1619,7 +1619,9 @@
       "member_inactive": "Członek (nieaktywny)",
       "new_member": "Twoja historia w zespole dopiero się zaczyna.",
       "seasons": "Sezony",
-      "since": "Śpiewa od"
+      "since": "Śpiewa od",
+      "in_ensemble_since": "w zespole od {{year}}",
+      "inactive": "poza składem"
     },
     "category": {
       "delete_aria": "Usuń kategorię {{category}}",
@@ -1709,7 +1711,9 @@
       "title": "Z kim śpiewam",
       "title_curator": "Skład zespołu",
       "upcoming": "Nadchodzące koncerty",
-      "you": "Ty"
+      "you": "Ty",
+      "you_inline": "ty",
+      "only_you": "tylko ty"
     },
     "tabs": {
       "aria_label": "Sekcje karty",
@@ -1729,6 +1733,11 @@
       "document_deleted": "Dokument usunięty.",
       "document_upload_error": "Błąd wgrywania dokumentu.",
       "document_uploaded": "Dokument wgrany."
+    },
+    "audience": {
+      "ARTIST": "Wszyscy",
+      "MANAGER": "Zarząd",
+      "CREW": "Ekipa"
     }
   },
   "common": {
@@ -3728,7 +3737,6 @@
       "summary_clear": "Wszystko ogarnięte.",
       "summary_clear_artist": "Brak nowych wiadomości."
     },
-    "eyebrow": "Komunikacja",
     "filter": {
       "all": "Wszystkie",
       "aria": "Filtruj rozmowy",
@@ -3748,17 +3756,17 @@
       "reset": "Pokaż wszystkie",
       "unread": "Nieprzeczytane"
     },
-    "new": "Nowa",
+    "new": "Nowa wiadomość",
     "search": "Szukaj rozmowy…",
     "section": {
-      "channels": "Kanały projektów",
+      "channels": "Projekty",
       "threads": "Wątki"
     },
     "send": "Wyślij",
     "send_failed": "Nie udało się wysłać wiadomości. Jej tekst wrócił do pola pisania.",
     "status": {
       "archived": "Archiwum",
-      "resolved": "Zamknięte"
+      "resolved": "Zamknięty"
     },
     "text_size": {
       "default": "Standardowy",
@@ -6040,7 +6048,8 @@
       "subscribe_ics": "Subskrybuj kalendarz",
       "subtitle": "Osobisty kalendarz",
       "title": "Mój",
-      "title_highlight": "harmonogram"
+      "title_highlight": "harmonogram",
+      "title_room": "Kalendarz"
     },
     "day": {
       "today": "Dziś",
@@ -6222,6 +6231,33 @@
       "open": "Otwórz (PDF)",
       "open_aria": "Otwórz kartę dnia (PDF)",
       "hint": "Twój egzemplarz: zbiórka, przebieg dnia i Twoja obsada. Do pobrania w podglądzie."
+    },
+    "agenda": {
+      "call": "zbiórka {{time}}",
+      "moment_at": "{{moment}} o {{time}}",
+      "rehearsal": "Próba",
+      "rehearsal_of": "Próba {{n}} z {{of}}",
+      "rehearsal_of_lower": "próba {{n}} z {{of}}",
+      "absence_reported": "Zgłoszona nieobecność",
+      "you_lead": "Prowadzisz",
+      "past_label": "Minione",
+      "past_one": "Minione: {{what}}",
+      "past_both": "Minione: {{first}} i {{second}}",
+      "rehearsals_count_one": "{{count}} próba",
+      "rehearsals_count_few": "{{count}} próby",
+      "rehearsals_count_many": "{{count}} prób",
+      "rehearsals_count_other": "{{count}} próby",
+      "performances_count_one": "{{count}} występ",
+      "performances_count_few": "{{count}} występy",
+      "performances_count_many": "{{count}} występów",
+      "performances_count_other": "{{count}} występu"
+    },
+    "slip": {
+      "under_way": "Trwa próba",
+      "confirm": "Potwierdzam obecność",
+      "report_absence": "Zgłoś nieobecność",
+      "change_report": "Zmień zgłoszenie",
+      "plan_link": "Plan próby i nuty"
     }
   },
   "settings": {

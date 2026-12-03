@@ -13,6 +13,9 @@
  * the column stays put while the pages turn. A singer reads the same page at
  * the songbook's address; `usePiecePagePath` picks the reader's.
  *
+ * An evening is reached through `rehearsalPagePath`, by every reader and from
+ * every surface, so its address changes in one place.
+ *
  * The backend writes only the hub's own address (the announcement queue's
  * `?announce=1`, the absence list's `?absences=1`).
  * @module features/projects/lib/projectHubRoutes
@@ -78,6 +81,34 @@ const PIECE_SEGMENT = "piece";
 /** A piece's page inside the project. */
 export const projectPiecePath = (projectId: string | number, pieceId: string | number): string =>
   `${projectHubPath(projectId)}/${PIECE_SEGMENT}/${pieceId}`;
+
+/**
+ * Who opens an evening, which decides the face of its page: a manager plans it
+ * and takes the roll, a leader holds a delegate's grant, a singer reads it.
+ */
+export type RehearsalReader = "manager" | "leader" | "singer";
+
+interface RehearsalPageTarget {
+  readonly projectId: string | number;
+  readonly rehearsalId: string | number;
+  readonly as: RehearsalReader;
+}
+
+/**
+ * An evening's page, for every reader. Each reader passes the evening's project,
+ * because an evening belongs to its project, so where its page lives is decided
+ * here and nowhere else.
+ */
+export const rehearsalPagePath = ({ rehearsalId, as }: RehearsalPageTarget): string => {
+  switch (as) {
+    case "manager":
+      return `/panel/rehearsals?rehearsal=${rehearsalId}`;
+    case "leader":
+      return `/panel/schedule/lead/${rehearsalId}`;
+    case "singer":
+      return `/panel/schedule/rehearsal/${rehearsalId}`;
+  }
+};
 
 /** The piece whose page a hub address is, or null off the piece pages. */
 export const projectPieceOf = (projectId: string, pathname: string): string | null => {

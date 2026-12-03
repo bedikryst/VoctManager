@@ -58,7 +58,7 @@ import { useMaterialsData } from "./hooks/useMaterialsData";
 import { useSetPieceReadiness } from "./api/materials.queries";
 import { MaterialsService } from "./api/materials.service";
 import { ReadinessControl } from "./components/ReadinessControl";
-import { SectionLabel } from "./components/SectionLabel";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { PieceLyricsViewer } from "./components/PieceLyricsViewer";
 import { PieceDivisiRoster } from "./components/PieceDivisiRoster";
 import { PieceTurnFoot } from "./components/PieceTurnNav";

@@ -8,8 +8,6 @@ import type {
 } from "@/shared/types";
 import type { DayWindowKind } from "@/features/projects/lib/dayTimeline";
 
-export type ScheduleViewMode = "UPCOMING" | "PAST";
-
 export interface EnrichedRehearsal extends Rehearsal {
   absent_count?: number;
 }

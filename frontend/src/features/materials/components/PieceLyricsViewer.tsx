@@ -20,7 +20,7 @@ import { Languages, ScrollText } from "lucide-react";
 import { getLatinPronunciationLabel } from "@/features/archive/constants/latinPronunciation";
 import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
-import { SectionLabel } from "./SectionLabel";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import type {
   MaterialsProgramNote,
   MaterialsTranslation,

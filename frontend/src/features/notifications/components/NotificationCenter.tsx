@@ -228,7 +228,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           {label}
         </Eyebrow>
         {withCount && (
-          <Badge variant="ink" casing="natural" className="tabular-nums">
+          <Badge variant="ink" className="tabular-nums">
             {items.reduce((total, entry) => total + entry.members.length, 0)}
           </Badge>
         )}

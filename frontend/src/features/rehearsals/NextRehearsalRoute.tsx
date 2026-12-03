@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { useScheduleData } from "@/features/schedule/hooks/useScheduleData";
 import { useScheduleSubject } from "@/features/schedule/hooks/useScheduleSubject";
+import { rehearsalPagePath } from "@/features/projects/lib/projectHubRoutes";
 
 /** An evening counts as ahead by the same four-hour grace the schedule's two
  *  tabs divide on — a rehearsal that started an hour ago is still the one the
@@ -52,7 +53,11 @@ export default function NextRehearsalRoute(): React.JSX.Element {
 
   return (
     <Navigate
-      to={`/panel/schedule/rehearsal/${String((next.rawObj as { id: string }).id)}`}
+      to={rehearsalPagePath({
+        projectId: next.project_id,
+        rehearsalId: (next.rawObj as { id: string }).id,
+        as: "singer",
+      })}
       replace
     />
   );

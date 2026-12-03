@@ -181,7 +181,7 @@ export function SetlistRow({
                 against the rest of the programme, so it says "Na Komunię 2"
                 where the picker below can only say "Na Komunię". */}
             {item.slot_label && (
-              <Badge variant="incense" casing="natural" className="shrink-0">
+              <Badge variant="incense" className="shrink-0">
                 {item.slot_label}
               </Badge>
             )}

@@ -372,7 +372,7 @@ const ProjectHistoryRow = ({
       voice="name"
       flags={
         project.led ? (
-          <Badge variant="neutral" casing="natural">
+          <Badge variant="neutral">
             {t("projects.delegates.badge", "Asystent")}
           </Badge>
         ) : null

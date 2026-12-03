@@ -121,7 +121,7 @@ export const DuplicateReview = ({ groups }: DuplicateReviewProps): React.JSX.Ele
                     }
                     flags={
                       artist.account_activated ? (
-                        <Badge variant="success" casing="natural">
+                        <Badge variant="success">
                           {t("artists.duplicates.activated", "Konto aktywne")}
                         </Badge>
                       ) : null

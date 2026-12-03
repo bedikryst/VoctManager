@@ -21,9 +21,7 @@ import { usePieceTurn } from "@/features/materials/hooks/usePieceTurn";
 import type { ProjectHubContext } from "./ProjectHubLayout";
 import { useProjectRehearsals } from "./api/project.read.queries";
 import { PieceVoices } from "./components/PieceVoices";
-import { projectHubPath, projectPiecePath } from "./lib/projectHubRoutes";
-
-const rehearsalPath = (rehearsalId: string): string => `/panel/rehearsals?rehearsal=${rehearsalId}`;
+import { projectHubPath, projectPiecePath, rehearsalPagePath } from "./lib/projectHubRoutes";
 
 const ProjectPieceRehearsals = ({
   projectId,
@@ -33,7 +31,7 @@ const ProjectPieceRehearsals = ({
   readonly pieceId: string;
 }): React.JSX.Element => {
   const { data: rehearsals } = useProjectRehearsals(projectId);
-  return <PieceOnRehearsals pieceId={pieceId} rehearsals={rehearsals} hrefOf={rehearsalPath} asManager />;
+  return <PieceOnRehearsals pieceId={pieceId} rehearsals={rehearsals} hrefOf={(rehearsalId) => rehearsalPagePath({ projectId, rehearsalId, as: "manager" })} asManager />;
 };
 
 export default function ProjectPiecePage(): React.JSX.Element {

@@ -65,7 +65,7 @@ import { useAuth } from "@/app/providers/AuthProvider";
 // The one phrasing of "which part of the evening is mine": the bell reads the
 // window the push and the page read, so one evening cannot be worded three ways.
 import { planWindowLabel } from "@/features/rehearsals/lib/planWindow";
-import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
+import { projectHubPath, rehearsalPagePath } from "@/features/projects/lib/projectHubRoutes";
 import { materialsPiecePath } from "@/features/materials/lib/materialsViews";
 import { isManager } from "@/shared/auth/rbac";
 import { cn } from "@/shared/lib/utils";
@@ -1065,7 +1065,13 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       // card for that evening when there is one.
       const rehearsalId = notification.metadata.next_rehearsal?.rehearsal_id;
       return navigate(
-        rehearsalId ? `/panel/schedule/lead/${rehearsalId}` : "/panel/schedule",
+        rehearsalId
+          ? rehearsalPagePath({
+              projectId: notification.metadata.project_id,
+              rehearsalId,
+              as: "leader",
+            })
+          : "/panel/schedule",
       );
     }
     if (
@@ -1106,16 +1112,24 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     if (notification.notification_type === "REHEARSAL_LEAD_ASSIGNED") {
       // Same reason as above: the evening is the message, so land on its
       // register rather than on the schedule the substring chain would pick.
-      return navigate(`/panel/schedule/lead/${notification.metadata.rehearsal_id}`);
+      return navigate(
+        rehearsalPagePath({
+          projectId: notification.metadata.project_id,
+          rehearsalId: notification.metadata.rehearsal_id,
+          as: "leader",
+        }),
+      );
     }
     if (notification.notification_type === "REHEARSAL_DEBRIEF_POSTED") {
       // The workspace opens on that evening (`?rehearsal=` is its contract);
       // a reader without the workspace reads the same card on the lead sheet.
       const rehearsalId = notification.metadata.rehearsal_id;
       return navigate(
-        isAdmin
-          ? `/panel/rehearsals?rehearsal=${rehearsalId}`
-          : `/panel/schedule/lead/${rehearsalId}`,
+        rehearsalPagePath({
+          projectId: notification.metadata.project_id,
+          rehearsalId,
+          as: isAdmin ? "manager" : "leader",
+        }),
       );
     }
     if (type === "MATERIAL_UPLOADED") {

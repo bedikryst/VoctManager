@@ -684,7 +684,6 @@ const VocalRangeStage = ({
                   {t("vocal_range.voice_label", "Twój głos")}
                 </Eyebrow>
                 <Badge
-                  casing="natural"
                   variant={
                     presentation ? ACCENT_BADGE[presentation.accent] : "outline"
                   }

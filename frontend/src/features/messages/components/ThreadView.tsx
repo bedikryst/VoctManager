@@ -239,7 +239,6 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
                   className="min-w-0"
                 >
                   <Badge
-                    casing="natural"
                     variant="neutral"
                     icon={<FolderOpen size={11} className="text-ethereal-gold" />}
                     className="min-w-0 max-w-full py-0.5 transition-colors hover:border-ethereal-gold/50 hover:bg-ethereal-gold/10"
@@ -249,7 +248,6 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
                 </Link>
               ) : (
                 <Badge
-                  casing="natural"
                   variant="neutral"
                   icon={<FolderOpen size={11} className="text-ethereal-gold/70" />}
                   className="min-w-0 max-w-full py-0.5"

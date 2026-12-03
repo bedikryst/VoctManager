@@ -15,8 +15,7 @@ import { useSingerProject } from "./hooks/useSingerProject";
 import { usePieceTurn } from "./hooks/usePieceTurn";
 import { materialsPiecePath, materialsProjectPath } from "./lib/materialsViews";
 import { PieceOnRehearsals } from "./components/PieceOnRehearsals";
-
-const rehearsalPath = (rehearsalId: string): string => `/panel/schedule/rehearsal/${rehearsalId}`;
+import { rehearsalPagePath } from "@/features/projects/lib/projectHubRoutes";
 
 export default function SingerPiecePage(): React.JSX.Element {
   const { projectId = "", pieceId = "" } = useParams<{ projectId: string; pieceId: string }>();
@@ -34,7 +33,7 @@ export default function SingerPiecePage(): React.JSX.Element {
         turn,
         firstPagePath,
         rehearsals: (
-          <PieceOnRehearsals pieceId={pieceId} rehearsals={evenings} hrefOf={rehearsalPath} asManager={false} />
+          <PieceOnRehearsals pieceId={pieceId} rehearsals={evenings} hrefOf={(rehearsalId) => rehearsalPagePath({ projectId, rehearsalId, as: "singer" })} asManager={false} />
         ),
       }}
     />

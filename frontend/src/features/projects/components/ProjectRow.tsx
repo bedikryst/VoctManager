@@ -76,28 +76,28 @@ export const ProjectRow = React.memo(function ProjectRow({
   const flags: React.ReactNode[] = [];
   if (status === PROJECT_STATUS.DRAFT) {
     flags.push(
-      <Badge key="draft" variant="outline" casing="natural">
+      <Badge key="draft" variant="outline">
         {t("projects.badge_draft", "Szkic")}
       </Badge>,
     );
   }
   if (isProjectOverdue(project, todayStart)) {
     flags.push(
-      <Badge key="overdue" variant="ink" casing="natural">
+      <Badge key="overdue" variant="ink">
         {t("projects.row.flag_overdue", "Po terminie")}
       </Badge>,
     );
   }
   if (project.has_unannounced_changes) {
     flags.push(
-      <Badge key="announce" variant="ink" casing="natural">
+      <Badge key="announce" variant="ink">
         {t("projects.announce.badge", "Do ogłoszenia")}
       </Badge>,
     );
   }
   if (status === PROJECT_STATUS.CANCELLED) {
     flags.push(
-      <Badge key="cancelled" variant="neutral" casing="natural">
+      <Badge key="cancelled" variant="neutral">
         {t("projects.row.flag_cancelled", "Odwołany")}
       </Badge>,
     );

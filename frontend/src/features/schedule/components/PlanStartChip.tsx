@@ -3,10 +3,10 @@
  * @description "Plan starts" beside the call on a singer's project card, shown
  * when the reader is due somewhere before the call: the departure for a
  * traveller, the sound check the evening before for a singer who joins on
- * site. Without it a traveller reads "Zbiórka 12:30" and can reasonably
+ * site. Without it a traveller reads "zbiórka 12:30" and can reasonably
  * conclude they may arrive on concert day. The printed sheet's masthead cell
- * on a chip: the label, the hour, and a note naming the day and what happens
- * then.
+ * as a chip on the concert's row: the label, the hour, and a note naming the
+ * day and what happens then.
  * @module features/schedule/components/PlanStartChip
  */
 
@@ -24,7 +24,6 @@ import type { TimelineEvent } from "../types/schedule.dto";
 interface PlanStartChipProps {
   event: TimelineEvent;
   project: Project;
-  /** The chip's surface, matched to the call chip it sits beside. */
   className?: string;
 }
 
@@ -43,22 +42,21 @@ export const PlanStartChip = ({
   return (
     <span
       className={cn(
-        "flex min-w-0 max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-ink-on-inverse",
+        "flex min-w-0 max-w-full items-center gap-1.5 rounded-chip border border-hairline-strong bg-ethereal-ink/4 px-2.5 py-1 text-xs text-ethereal-graphite",
         className,
       )}
     >
+      <Flag size={11} aria-hidden="true" className="shrink-0" />
+      <span className="shrink-0">{t("schedule.card.plan_start", "Początek planu:")}</span>
       <DualTimeDisplay
         value={event.planStart.at}
         timeZone={project.timezone}
-        label={t("schedule.card.plan_start", "Początek planu:")}
-        icon={<Flag size={11} aria-hidden="true" />}
-        variant="dark"
         containerClassName="flex shrink-0 items-center gap-1.5"
         primaryTimeClassName="flex items-center gap-1.5 font-medium"
         divider
       />
       {noteText && (
-        <Caption color="ink-on-inverse-muted" className="min-w-0 truncate">
+        <Caption color="muted" className="min-w-0 truncate">
           {noteText}
         </Caption>
       )}

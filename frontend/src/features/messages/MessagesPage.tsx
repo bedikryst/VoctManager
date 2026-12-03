@@ -51,7 +51,7 @@ import { ChannelView } from "./components/ChannelView";
 import { ConductorDeck } from "./components/ConductorDeck";
 import { ConversationSurface } from "./components/ConversationSurface";
 import { NewThreadModal } from "./components/NewThreadModal";
-import { SectionLabel } from "./components/SectionLabel";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import type { ChannelSummary, ThreadSummary, UserBrief } from "./types/messages.dto";
 
 type TriageFilter = "all" | "unread" | "unassigned" | "mine";
@@ -239,34 +239,45 @@ const MessagesPage: React.FC = () => {
     <div className="mx-auto flex h-[calc(var(--sheet-h)-3.25rem)] w-full max-w-300 flex-col lg:h-[calc(var(--sheet-h)-5.5rem)]">
       <PageHeader
         size="compact"
-        roleText={t("messages.eyebrow", "Komunikacja")}
         title={t("messages.title", "Wiadomości")}
         className={cn("shrink-0", isImmersive && "hidden")}
         rightContent={
-          <Button
-            type="button"
-            onClick={() => setComposerOpen(true)}
-            className="flex items-center gap-2"
-            leftIcon={<Plus size={16} />}
-          >
-            {t("messages.new", "Nowa")}
-          </Button>
+          // The page's one primary action. On a phone it is the 44 px gold
+          // square of the title row, named for screen readers in full.
+          isTwoPane ? (
+            <Button
+              type="button"
+              variant="primary"
+              casing="sentence"
+              onClick={() => setComposerOpen(true)}
+              leftIcon={<Plus size={16} />}
+            >
+              {t("messages.new", "Nowa wiadomość")}
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="primary"
+              size="icon"
+              onClick={() => setComposerOpen(true)}
+              aria-label={t("messages.new", "Nowa wiadomość")}
+              className="h-11 w-11"
+            >
+              <Plus size={18} aria-hidden="true" />
+            </Button>
+          )
         }
       />
 
       <div className={cn("flex min-h-0 flex-1 gap-4", isImmersive && "hidden")}>
-        {/* Inbox */}
-        <GlassCard
-          variant="ethereal"
-          isHoverable={false}
-          padding="none"
+        {/* Inbox: the list lies on the sheet, with no card of its own. */}
+        <div
           className={cn(
             "h-full w-full min-w-0 flex-col overflow-hidden md:w-85 md:shrink-0",
             hasSelection ? "hidden md:flex" : "flex",
           )}
         >
-          {/* Inbox toolbar */}
-          <div className="flex shrink-0 flex-col gap-2.5 border-b border-hairline-strong p-3">
+          <div className="flex shrink-0 flex-col gap-2.5 pb-3">
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -350,16 +361,18 @@ const MessagesPage: React.FC = () => {
               />
             )
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-2 no-scrollbar">
+            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pt-2 no-scrollbar">
               {showChannels && (
-                <div className="flex flex-col gap-1.5">
-                  <SectionLabel>{t("messages.section.channels", "Kanały projektów")}</SectionLabel>
+                <div className="flex flex-col">
+                  <SectionLabel className="mb-1 px-2">
+                    {t("messages.section.channels", "Projekty")}
+                  </SectionLabel>
                   <ChannelList channels={visibleChannels} activeId={channelId} onSelect={selectChannel} />
                 </div>
               )}
               {visibleThreads.length > 0 && (
-                <div className="flex flex-col gap-1.5">
-                  <SectionLabel>{t("messages.section.threads", "Wątki")}</SectionLabel>
+                <div className="flex flex-col">
+                  <SectionLabel className="mb-1 px-2">{t("messages.section.threads", "Wątki")}</SectionLabel>
                   <ThreadList
                     threads={visibleThreads}
                     activeId={threadId}
@@ -385,7 +398,7 @@ const MessagesPage: React.FC = () => {
               )}
             </div>
           )}
-        </GlassCard>
+        </div>
 
         {/* Conversation / briefing deck — the desktop chassis. */}
         <GlassCard

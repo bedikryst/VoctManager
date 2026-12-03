@@ -196,7 +196,6 @@ export const WelcomeMoment = ({
                     {t("dashboard.artist.welcome.voice_label", "Twój głos")}
                   </Eyebrow>
                   <Badge
-                    casing="natural"
                     variant={
                       voicePresentation
                         ? ACCENT_BADGE[voicePresentation.accent]
@@ -300,7 +299,7 @@ export const WelcomeMoment = ({
                       )}
                     </Eyebrow>
                     {invitation.pendingCount > 1 && (
-                      <Badge variant="neutral" casing="natural" className="tabular-nums">
+                      <Badge variant="neutral" className="tabular-nums">
                         1 / {invitation.pendingCount}
                       </Badge>
                     )}

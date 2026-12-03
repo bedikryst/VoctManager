@@ -204,7 +204,6 @@ export const ProjectInvitationsSheet = ({
         roster.total > 0 ? (
           <Badge
             variant="neutral"
-            casing="natural"
             className="tabular-nums"
             icon={<Users size={11} aria-hidden="true" />}
           >

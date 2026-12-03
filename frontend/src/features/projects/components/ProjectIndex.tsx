@@ -53,7 +53,7 @@ import {
 import { PROJECT_STATUS } from "../constants/projectDomain";
 import { isProjectOverdue } from "../lib/projectListScope";
 import { getLocationLabel } from "../lib/projectPresentation";
-import { projectHubPath, projectPiecePath } from "../lib/projectHubRoutes";
+import { projectHubPath, projectPiecePath, rehearsalPagePath } from "../lib/projectHubRoutes";
 import { formatClockDuration } from "../lib/programDuration";
 
 /** The server's column (`Project.title`); it stores no more. */
@@ -228,7 +228,7 @@ const ProjectIndexByline = ({
   return (
     <Text as="p" size={null} weight="medium" color="graphite" className="mb-5 text-[14.5px] leading-[1.45]">
       {chip && (
-        <Badge variant={chip.variant} casing="natural" className="mr-2 align-[1px]">
+        <Badge variant={chip.variant} className="mr-2 align-[1px]">
           {chip.label}
         </Badge>
       )}
@@ -288,7 +288,7 @@ const ProjectIndexBody = ({ project }: { readonly project: Project }): React.JSX
     <>
       {next && (
         <ShellIndexCard
-          to={`/panel/rehearsals?rehearsal=${next.id}`}
+          to={rehearsalPagePath({ projectId: id, rehearsalId: next.id, as: "manager" })}
           label={nextRehearsalLabel(t, next, nextIndex + 1, ordered.length)}
           line={
             daysUntil(next.date_time) === 0

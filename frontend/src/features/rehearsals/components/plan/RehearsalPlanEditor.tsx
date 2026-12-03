@@ -764,7 +764,6 @@ export const RehearsalPlanEditor = ({
               >
                 <Badge
                   variant="neutral"
-                  casing="natural"
                   icon={<Plus size={11} aria-hidden="true" />}
                   className="max-w-64 cursor-pointer hover:border-ethereal-gold/40"
                 >

@@ -7,6 +7,10 @@
  * category accents. There is no gold tone: gold marks the primary action and
  * the current tab. A second chip component is how a product ends up with two
  * corner radii and two glows for the same sentence.
+ *
+ * One casing: a chip is sentence case and never tracked out, whether it
+ * carries a status the system wrote (`Szkic`, `Zamknięty`) or a person's name.
+ * Caps beside sentence-case chips read as two products on one sheet.
  * @module shared/ui/primitives/Badge
  */
 
@@ -16,20 +20,9 @@ import { motion } from "framer-motion";
 import { cn } from "@/shared/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-chip border transition-colors duration-300",
+  "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-chip border text-xs font-medium tracking-normal transition-colors duration-300",
   {
     variants: {
-      // What the chip CARRIES, which is what decides its type — not its colour.
-      // `overline` is a status the system wrote (overline-sm at the control
-      // tracking 0.1em; the wider 0.14em belongs to `Eyebrow` and must not leak
-      // here, because a chip sits inline with buttons, not with headings).
-      // `natural` is content that owns its own casing — a person's name, a
-      // filename, a role. Set in caps and tracked out, a name stops reading as
-      // a person.
-      casing: {
-        overline: "text-overline-sm font-bold uppercase tracking-widest",
-        natural: "text-xs font-medium tracking-normal",
-      },
       variant: {
         success:
           "bg-ethereal-sage/10 text-ethereal-sage border-ethereal-sage/30 shadow-sm",
@@ -61,7 +54,6 @@ const badgeVariants = cva(
     },
     defaultVariants: {
       variant: "neutral",
-      casing: "overline",
     },
   },
 );
@@ -87,7 +79,6 @@ export interface BadgeProps
 
 export function Badge({
   variant,
-  casing,
   icon,
   pulse = false,
   className,
@@ -111,7 +102,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        badgeVariants({ variant, casing }),
+        badgeVariants({ variant }),
         pulse && "relative overflow-hidden",
         className,
       )}

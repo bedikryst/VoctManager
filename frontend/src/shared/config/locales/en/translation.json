@@ -1560,7 +1560,9 @@
       "member_inactive": "Member (inactive)",
       "new_member": "Your story with the ensemble is just beginning.",
       "seasons": "Seasons",
-      "since": "Singing since"
+      "since": "Singing since",
+      "in_ensemble_since": "in the ensemble since {{year}}",
+      "inactive": "not active"
     },
     "category": {
       "delete_aria": "Delete {{category}}",
@@ -1650,7 +1652,9 @@
       "title": "Singing with",
       "title_curator": "Ensemble roster",
       "upcoming": "Upcoming concerts",
-      "you": "You"
+      "you": "You",
+      "you_inline": "you",
+      "only_you": "only you"
     },
     "tabs": {
       "aria_label": "Card sections",
@@ -1670,6 +1674,11 @@
       "document_deleted": "Document removed.",
       "document_upload_error": "Document upload failed.",
       "document_uploaded": "Document uploaded."
+    },
+    "audience": {
+      "ARTIST": "Everyone",
+      "MANAGER": "Management",
+      "CREW": "Crew"
     }
   },
   "common": {
@@ -3665,7 +3674,6 @@
       "summary_clear": "All caught up.",
       "summary_clear_artist": "No new messages."
     },
-    "eyebrow": "Communication",
     "filter": {
       "all": "All",
       "aria": "Filter conversations",
@@ -3685,10 +3693,10 @@
       "reset": "Show all",
       "unread": "Unread"
     },
-    "new": "New",
+    "new": "New message",
     "search": "Search conversations…",
     "section": {
-      "channels": "Project channels",
+      "channels": "Projects",
       "threads": "Threads"
     },
     "send": "Send",
@@ -5896,7 +5904,8 @@
       "subscribe_ics": "Subscribe to calendar",
       "subtitle": "Personal calendar",
       "title": "My",
-      "title_highlight": "schedule"
+      "title_highlight": "schedule",
+      "title_room": "Calendar"
     },
     "day": {
       "today": "Today",
@@ -6074,6 +6083,29 @@
       "open": "Open (PDF)",
       "open_aria": "Open your day sheet (PDF)",
       "hint": "Your own copy: call time, the run of the day and your casting. Downloadable from the preview."
+    },
+    "agenda": {
+      "call": "call {{time}}",
+      "moment_at": "{{moment}} at {{time}}",
+      "rehearsal": "Rehearsal",
+      "rehearsal_of": "Rehearsal {{n}} of {{of}}",
+      "rehearsal_of_lower": "rehearsal {{n}} of {{of}}",
+      "absence_reported": "Absence reported",
+      "you_lead": "You lead",
+      "past_label": "Past",
+      "past_one": "Past: {{what}}",
+      "past_both": "Past: {{first}} and {{second}}",
+      "rehearsals_count_one": "{{count}} rehearsal",
+      "rehearsals_count_other": "{{count}} rehearsals",
+      "performances_count_one": "{{count}} performance",
+      "performances_count_other": "{{count}} performances"
+    },
+    "slip": {
+      "under_way": "Rehearsal under way",
+      "confirm": "I’ll be there",
+      "report_absence": "Report an absence",
+      "change_report": "Change my report",
+      "plan_link": "Rehearsal plan and scores"
     }
   },
   "settings": {

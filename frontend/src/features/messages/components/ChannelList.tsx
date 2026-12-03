@@ -1,20 +1,21 @@
 /**
  * @file ChannelList.tsx
- * @description Inbox section listing project channels the user belongs to. One row per
- * channel: a rounded project glyph (square = group, vs. circular person avatars), an
- * unread gold marker, project name, member count, snippet, and a relative stamp.
+ * @description Inbox section listing the project channels the user belongs to,
+ * as rows on the sheet parted by hairlines. A channel has no monogram: its title
+ * in Cormorant says it is a project, since a project is a work. Unread is an ink
+ * dot and weight, never gold. The row carries the last message's snippet and a
+ * relative stamp; the member count belongs to the open channel, not the list.
  * @module features/messages/components
  */
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
 
-import { Avatar } from "@/shared/ui/composites/Avatar";
-import { Text, Label } from "@/shared/ui/primitives/typography";
+import { Heading, Text, Label } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
 import { relativeStamp } from "../lib/time";
 import type { ChannelSummary } from "../types/messages.dto";
+import { InboxUnreadDot, INBOX_ROW } from "./inboxRow";
 
 interface ChannelListProps {
   channels: ChannelSummary[];
@@ -26,60 +27,39 @@ export const ChannelList: React.FC<ChannelListProps> = ({ channels, activeId, on
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col">
       {channels.map((channel) => {
         const isActive = channel.id === activeId;
         return (
-          <motion.button
+          <button
             key={channel.id}
             type="button"
             onClick={() => onSelect(channel.id)}
-            whileTap={{ scale: 0.99 }}
-            className={cn(
-              "flex w-full items-center gap-3 rounded-nested border px-3 py-2.5 text-left transition-colors outline-none focus-ring",
-              isActive
-                ? "border-ethereal-gold/40 bg-ethereal-gold/10"
-                : "border-hairline-strong bg-ethereal-alabaster/40 hover:bg-ethereal-alabaster/70",
-            )}
+            aria-current={isActive ? "true" : undefined}
+            className={cn(INBOX_ROW, isActive && "bg-ethereal-ink/5")}
           >
-            <Avatar size="sm" shape="rounded" name={channel.project_name} />
-
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <div className="flex items-center gap-2">
-                {channel.unread && (
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-full bg-ethereal-gold"
-                    aria-label={t("messages.list.unread", "Nieprzeczytane")}
-                  />
-                )}
-                <Text
-                  size="sm"
-                  color="graphite"
-                  weight={channel.unread ? "semibold" : "medium"}
-                  className="flex-1 truncate"
-                >
-                  {channel.project_name}
-                </Text>
-                {channel.last_message_at && (
-                  <Label size="xs" color="muted" className="shrink-0 tabular-nums opacity-60">
-                    {relativeStamp(channel.last_message_at, t)}
-                  </Label>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                <Label size="xs" color="muted" weight="medium" className="shrink-0">
-                  {t("messages.channel.members", "{{count}} uczestników", {
-                    count: channel.member_count,
-                  })}
+            <span className="flex items-baseline gap-2">
+              {channel.unread && <InboxUnreadDot label={t("messages.list.unread", "Nieprzeczytane")} />}
+              <Heading
+                as="span"
+                size="xl"
+                weight={channel.unread ? "semibold" : "medium"}
+                className="min-w-0 flex-1 truncate leading-tight"
+              >
+                {channel.project_name}
+              </Heading>
+              {channel.last_message_at && (
+                <Label size="xs" color="muted" className="shrink-0 tabular-nums">
+                  {relativeStamp(channel.last_message_at, t)}
                 </Label>
-                {channel.snippet && (
-                  <Text size="xs" color="muted" className="flex-1 truncate opacity-70">
-                    {channel.snippet}
-                  </Text>
-                )}
-              </div>
-            </div>
-          </motion.button>
+              )}
+            </span>
+            {channel.snippet && (
+              <Text size="xs" color="muted" className="mt-1 block truncate">
+                {channel.snippet}
+              </Text>
+            )}
+          </button>
         );
       })}
     </div>

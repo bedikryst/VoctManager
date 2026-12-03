@@ -132,7 +132,7 @@ export const ArtistRow = React.memo(
       accountPending || withoutEmail || detached || (isActive && artist.is_project_leader) ? (
         <>
           {accountPending && (
-            <Badge variant={linkExpired ? "danger" : "ink"} casing="natural">
+            <Badge variant={linkExpired ? "danger" : "ink"}>
               {linkExpired
                 ? t("artists.card.link_expired", "Link wygasł")
                 : t("artists.card.pending_activation", "Nie aktywowano")}
@@ -141,7 +141,6 @@ export const ArtistRow = React.memo(
           {withoutEmail && (
             <Badge
               variant="neutral"
-              casing="natural"
               title={t(
                 "artists.card.no_email_title",
                 "Dodano bez adresu e-mail. Ta osoba nie ma dostępu do aplikacji i nie dostaje powiadomień, więc wszystko trzeba jej przekazywać osobiście.",
@@ -151,12 +150,12 @@ export const ArtistRow = React.memo(
             </Badge>
           )}
           {detached && (
-            <Badge variant="danger" casing="natural">
+            <Badge variant="danger">
               {t("artists.card.detached_account", "Konto odłączone")}
             </Badge>
           )}
           {isActive && artist.is_project_leader && (
-            <Badge variant="neutral" casing="natural">
+            <Badge variant="neutral">
               {t("projects.delegates.badge", "Asystent")}
             </Badge>
           )}

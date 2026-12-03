@@ -25,7 +25,7 @@ import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
-import { Eyebrow, Heading, Text } from "@/shared/ui/primitives/typography";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
 
 /**
  * Where a closed tab's paper waits. `room`: a room is the current place, so
@@ -121,14 +121,9 @@ const TabLabel = ({
       )}
     >
       {flagLabel && (
-        <Eyebrow
-          as="span"
-          size="overline-sm"
-          color="inherit"
-          className="mr-1.5 rounded-full border border-current px-1.5 py-0.5 leading-none"
-        >
+        <span className="mr-1.5 rounded-chip border border-current px-1.5 py-0.5 text-overline font-medium leading-none">
           {flagLabel}
-        </Eyebrow>
+        </span>
       )}
       {when}
     </Text>

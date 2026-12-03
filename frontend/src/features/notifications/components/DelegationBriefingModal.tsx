@@ -45,6 +45,7 @@ import { BodyScrollLock } from "@/shared/lib/dom/useBodyScrollLock";
 import { useDelegationBriefingQueue } from "../hooks/useDelegationBriefingQueue";
 import { useProjectInvitationQueue } from "../hooks/useProjectInvitationQueue";
 import { eventKindContext, formatEventMoment } from "../lib/notificationFormat";
+import { rehearsalPagePath } from "@/features/projects/lib/projectHubRoutes";
 
 /** One granted scope, as the briefing states it. */
 interface ScopeRow {
@@ -92,8 +93,12 @@ export const DelegationBriefingModal: React.FC = () => {
   const openSchedule = (): void => {
     acknowledge();
     navigate(
-      nextRehearsal
-        ? `/panel/schedule/lead/${nextRehearsal.rehearsal_id}`
+      nextRehearsal && metadata
+        ? rehearsalPagePath({
+            projectId: metadata.project_id,
+            rehearsalId: nextRehearsal.rehearsal_id,
+            as: "leader",
+          })
         : "/panel/schedule",
     );
   };

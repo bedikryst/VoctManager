@@ -1573,7 +1573,9 @@
       "member_inactive": "Membre (inactif)",
       "new_member": "Votre histoire avec l’ensemble ne fait que commencer.",
       "seasons": "Saisons",
-      "since": "Chante depuis"
+      "since": "Chante depuis",
+      "in_ensemble_since": "dans l’ensemble depuis {{year}}",
+      "inactive": "hors effectif"
     },
     "category": {
       "delete_aria": "Supprimer la catégorie {{category}}",
@@ -1663,7 +1665,9 @@
       "title": "Avec qui je chante",
       "title_curator": "Effectif de l’ensemble",
       "upcoming": "Concerts à venir",
-      "you": "Vous"
+      "you": "Vous",
+      "you_inline": "toi",
+      "only_you": "seulement toi"
     },
     "tabs": {
       "aria_label": "Sections de la carte",
@@ -1683,6 +1687,11 @@
       "document_deleted": "Document supprimé.",
       "document_upload_error": "Échec du téléchargement du document.",
       "document_uploaded": "Document téléchargé."
+    },
+    "audience": {
+      "ARTIST": "Tout le monde",
+      "MANAGER": "Direction",
+      "CREW": "Équipe technique"
     }
   },
   "common": {
@@ -3678,7 +3687,6 @@
       "summary_clear": "Tout est à jour.",
       "summary_clear_artist": "Aucun nouveau message."
     },
-    "eyebrow": "Communication",
     "filter": {
       "all": "Toutes",
       "aria": "Filtrer les conversations",
@@ -3698,10 +3706,10 @@
       "reset": "Tout afficher",
       "unread": "Non lus"
     },
-    "new": "Nouveau",
+    "new": "Nouveau message",
     "search": "Rechercher une conversation…",
     "section": {
-      "channels": "Canaux de projet",
+      "channels": "Projets",
       "threads": "Fils"
     },
     "send": "Envoyer",
@@ -5916,7 +5924,8 @@
       "subscribe_ics": "S'abonner au calendrier",
       "subtitle": "Calendrier personnel",
       "title": "Mon",
-      "title_highlight": "planning"
+      "title_highlight": "planning",
+      "title_room": "Calendrier"
     },
     "day": {
       "today": "Aujourd'hui",
@@ -6094,6 +6103,31 @@
       "open": "Ouvrir (PDF)",
       "open_aria": "Ouvrir votre feuille du jour (PDF)",
       "hint": "Votre exemplaire : convocation, déroulé du jour et votre distribution. Téléchargeable depuis l'aperçu."
+    },
+    "agenda": {
+      "call": "rendez-vous {{time}}",
+      "moment_at": "{{moment}} à {{time}}",
+      "rehearsal": "Répétition",
+      "rehearsal_of": "Répétition {{n}} sur {{of}}",
+      "rehearsal_of_lower": "répétition {{n}} sur {{of}}",
+      "absence_reported": "Absence signalée",
+      "you_lead": "Vous dirigez",
+      "past_label": "Passés",
+      "past_one": "Passés : {{what}}",
+      "past_both": "Passés : {{first}} et {{second}}",
+      "rehearsals_count_one": "{{count}} répétition",
+      "rehearsals_count_many": "{{count}} répétitions",
+      "rehearsals_count_other": "{{count}} répétitions",
+      "performances_count_one": "{{count}} prestation",
+      "performances_count_many": "{{count}} prestations",
+      "performances_count_other": "{{count}} prestations"
+    },
+    "slip": {
+      "under_way": "Répétition en cours",
+      "confirm": "Je serai là",
+      "report_absence": "Signaler une absence",
+      "change_report": "Modifier mon signalement",
+      "plan_link": "Plan de répétition et partitions"
     }
   },
   "settings": {

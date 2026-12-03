@@ -3,7 +3,8 @@
  * @description Builds the artist timeline from the server-joined schedule
  * dashboard (projects + invited rehearsals, each pre-joined with the artist's
  * participation and attendance). The former four-collection client-side join is
- * gone — this is now a thin map into view-ready `TimelineEvent`s plus paging,
+ * gone — this is now a thin map into view-ready `TimelineEvent`s, split into the
+ * coming and the past, plus paging of the past,
  * attendance stats and the RSVP submit.
  *
  * Whose timeline it is arrives as a `ScheduleSubject`, which separates the
@@ -12,7 +13,7 @@
  * the "that line is mine" highlight — absent rather than broken.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { toastApiError } from "@/shared/api/errors";
 import { useTranslation } from "react-i18next";
@@ -31,13 +32,13 @@ import type {
   AbsenceRangePreview,
   AbsenceRangeStatus,
   ScheduleAttendanceStats,
-  ScheduleViewMode,
   TimelineEvent,
 } from "../types/schedule.dto";
 
 // History can span years; render it in pages so a long-serving chorister never
 // pays for hundreds of animated cards on a single scroll.
 const PAST_PAGE_SIZE = 30;
+const PAST_GRACE_MS = 4 * 60 * 60 * 1000;
 
 export const useScheduleData = (subject?: ScheduleSubject) => {
   const { t } = useTranslation();
@@ -45,14 +46,8 @@ export const useScheduleData = (subject?: ScheduleSubject) => {
   // Depended on as a boolean, never as the object: a caller passing a fresh
   // literal each render would otherwise rebuild the whole timeline every time.
   const hasSubject = subject !== undefined;
-  const [viewMode, setViewMode] = useState<ScheduleViewMode>("UPCOMING");
   const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
   const [pastLimit, setPastLimit] = useState(PAST_PAGE_SIZE);
-
-  // A fresh dive into history always starts from the most recent page.
-  useEffect(() => {
-    if (viewMode === "PAST") setPastLimit(PAST_PAGE_SIZE);
-  }, [viewMode]);
 
   const { data = [], isLoading } = useScheduleDashboard(subject?.key);
   const attendanceMutation = useUpsertScheduleAttendance();
@@ -131,22 +126,21 @@ export const useScheduleData = (subject?: ScheduleSubject) => {
     return events;
   }, [hasSubject, isLoading, data, t]);
 
-  const filteredEvents = useMemo(() => {
-    const threshold = new Date(Date.now() - 4 * 60 * 60 * 1000);
-
-    return timelineEvents
-      .filter((event) => !isNaN(event.date_time.getTime()))
-      .filter((event) =>
-        viewMode === "UPCOMING"
-          ? event.date_time >= threshold
-          : event.date_time < threshold,
-      )
-      .sort((left, right) =>
-        viewMode === "UPCOMING"
-          ? left.date_time.getTime() - right.date_time.getTime()
-          : right.date_time.getTime() - left.date_time.getTime(),
-      );
-  }, [timelineEvents, viewMode]);
+  // An evening counts as coming until four hours after its start, so the one
+  // under way tonight still leads the list. The future runs forward from the
+  // next date; the past runs back from the most recent one.
+  const { upcomingEvents, pastEvents } = useMemo(() => {
+    const threshold = Date.now() - PAST_GRACE_MS;
+    const dated = timelineEvents.filter((event) => !isNaN(event.date_time.getTime()));
+    return {
+      upcomingEvents: dated
+        .filter((event) => event.date_time.getTime() >= threshold)
+        .sort((left, right) => left.date_time.getTime() - right.date_time.getTime()),
+      pastEvents: dated
+        .filter((event) => event.date_time.getTime() < threshold)
+        .sort((left, right) => right.date_time.getTime() - left.date_time.getTime()),
+    };
+  }, [timelineEvents]);
 
   // The chorister's own attendance mirror — computed over every past rehearsal
   // they were invited to (not just the windowed/visible page).
@@ -170,7 +164,9 @@ export const useScheduleData = (subject?: ScheduleSubject) => {
       else if (event.status === "EXCUSED") excused += 1;
     }
 
-    const accountable = present + late + absent;
+    // An excused absence stays in the denominator: the rate says how many
+    // called evenings someone sang, and the excuse shows as its own mark.
+    const accountable = present + late + absent + excused;
     const rate =
       accountable > 0
         ? Math.round(((present + late) / accountable) * 100)
@@ -197,14 +193,9 @@ export const useScheduleData = (subject?: ScheduleSubject) => {
     };
   }, [timelineEvents]);
 
-  // PAST is windowed; UPCOMING shows everything (the season ahead is finite).
-  const visibleEvents = useMemo(
-    () =>
-      viewMode === "PAST" ? filteredEvents.slice(0, pastLimit) : filteredEvents,
-    [filteredEvents, viewMode, pastLimit],
-  );
-  const hasMorePast =
-    viewMode === "PAST" && filteredEvents.length > visibleEvents.length;
+  // The past is windowed from its most recent end; the season ahead is finite.
+  const visiblePastEvents = useMemo(() => pastEvents.slice(0, pastLimit), [pastEvents, pastLimit]);
+  const hasMorePast = pastEvents.length > visiblePastEvents.length;
   const loadMorePast = () => setPastLimit((prev) => prev + PAST_PAGE_SIZE);
 
   const handleAbsenceSubmit = async (
@@ -383,18 +374,18 @@ export const useScheduleData = (subject?: ScheduleSubject) => {
 
   return {
     isLoading,
-    viewMode,
-    setViewMode,
     expandedEventId,
     setExpandedEventId,
     /**
      * Every event, past and future, unsorted by view mode — the rehearsal page
-     * looks one evening up by id and has no view mode to filter by. The
-     * schedule itself reads `filteredEvents`.
+     * looks one evening up by id. Kalendarz reads the two lists below.
      */
     allEvents: timelineEvents,
-    filteredEvents,
-    visibleEvents,
+    upcomingEvents,
+    /** Every past event, most recent first. */
+    pastEvents,
+    /** The past's window, most recent first; `loadMorePast` widens it. */
+    visiblePastEvents,
     hasMorePast,
     loadMorePast,
     attendanceStats,

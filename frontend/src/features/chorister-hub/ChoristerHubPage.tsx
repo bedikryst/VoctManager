@@ -1,11 +1,13 @@
-// chorister-hub/ChoristerHubPage.tsx
-// "Moja Karta" — the chorister's membership identity surface. A persistent
-// membership hero anchors three intent-scoped views: my ensemble (people),
-// the knowledge base ("Niezbędnik"), and my long-horizon journey. Mobile-first.
-// Default export required for React.lazy route loading.
+/**
+ * @file ChoristerHubPage.tsx
+ * @description Moja karta: a member's record. Its head (`MemberHead`) over three
+ * views: who I sing with in my concerts, the knowledge base (Niezbędnik), and my
+ * long-horizon journey. Phone first. A manager not previewing gets Niezbędnik's
+ * curation alone. Default export for React.lazy route loading.
+ * @module features/chorister-hub/ChoristerHubPage
+ */
 import React, { Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { History, Library, Users } from 'lucide-react';
 
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useArtistPreview } from '@/app/providers/ArtistPreviewProvider';
@@ -14,7 +16,7 @@ import { ConfirmModal } from '@/shared/ui/composites/ConfirmModal';
 import { PageTransition } from '@/shared/ui/kinematics/PageTransition';
 import { EtherealLoader } from '@/shared/ui/kinematics/EtherealLoader';
 
-import { MembershipCard } from './components/MembershipCard';
+import { MemberHead } from './components/MemberHead';
 import { MySectionModule } from './components/MySectionModule';
 import { KnowledgeBaseModule } from './components/KnowledgeBaseModule';
 import { ArtistIdentityModule } from './components/ArtistIdentityModule';
@@ -67,9 +69,9 @@ export default function ChoristerHubPage(): React.JSX.Element {
   // surface only: knowledge-base curation, no tabs. Choristers get the full set.
   const tabs = useMemo(
     () => [
-      { id: 'team' as const, label: t('chorister_hub.tabs.team', 'Z kim śpiewam'), Icon: Users },
-      { id: 'knowledge' as const, label: t('chorister_hub.tabs.knowledge', 'Niezbędnik'), Icon: Library },
-      { id: 'journey' as const, label: t('chorister_hub.tabs.journey', 'Moja droga'), Icon: History },
+      { id: 'team' as const, label: t('chorister_hub.tabs.team', 'Z kim śpiewam') },
+      { id: 'knowledge' as const, label: t('chorister_hub.tabs.knowledge', 'Niezbędnik') },
+      { id: 'journey' as const, label: t('chorister_hub.tabs.journey', 'Moja droga') },
     ],
     [t],
   );
@@ -100,7 +102,7 @@ export default function ChoristerHubPage(): React.JSX.Element {
     <PageTransition>
       <div className="mx-auto max-w-3xl cursor-default space-y-6 px-1 pb-28 pt-6 sm:px-0">
         <Suspense fallback={<EtherealLoader />}>
-          <MembershipCard />
+          <MemberHead />
         </Suspense>
 
         {isManagerUser ? (

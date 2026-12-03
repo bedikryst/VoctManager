@@ -2,8 +2,8 @@
  * @file MyAttendancePanel.tsx
  * @description The chorister's personal attendance mirror — the singer-facing
  * counterpart to the conductor's reliability board. A reassuring rate ring, a
- * present/late/absent breakdown and a current attendance streak, shown atop the
- * history view so people see their own track record, not just a list of dates.
+ * present/late/absent breakdown and a current attendance streak, shown at the
+ * head of the past in Kalendarz, on the sheet rather than a card, so people see their own track record, not just a list of dates.
  * @module features/schedule/components/MyAttendancePanel
  */
 
@@ -11,7 +11,6 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, Clock, Flame, XCircle } from "lucide-react";
 
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { CompletionRing } from "@/shared/ui/composites/CompletionRing";
 import { Eyebrow, Heading, Text } from "@/shared/ui/primitives/typography";
 import {
@@ -86,7 +85,7 @@ export const MyAttendancePanel = ({
   ];
 
   return (
-    <GlassCard variant="light" padding="md" isHoverable={false}>
+    <div className="border-b border-hairline pb-5 pt-2">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <CompletionRing value={stats.rate} tone={tone} size={64} strokeWidth={6}>
@@ -139,6 +138,6 @@ export const MyAttendancePanel = ({
           )}
         </div>
       </div>
-    </GlassCard>
+    </div>
   );
 };

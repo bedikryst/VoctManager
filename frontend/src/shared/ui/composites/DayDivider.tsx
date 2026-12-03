@@ -3,10 +3,8 @@
  * @description Centred day-group separator for vertical feeds (message streams,
  * schedule timeline). Two hairlines and the day itself between them.
  *
- * The date is content that owns its casing ("dziś", "12 marca"), so the pill is
- * a `natural` `Badge` rather than the machine-label overline — and rather than
- * the private `rounded-full` chip it used to draw, which was the shape `Badge`
- * exists to prevent.
+ * The date ("dziś", "12 marca") is a `Badge`, never a private `rounded-full`
+ * chip, which is the shape `Badge` exists to prevent.
  * @module shared/ui/composites/DayDivider
  */
 
@@ -23,7 +21,7 @@ export const DayDivider: React.FC<DayDividerProps> = ({ label }) => (
     {/* A 1px rule drawn as a background is still a 1px rule: it takes the
         hairline token like every other one in an in-flow surface. */}
     <span className="h-px flex-1 bg-hairline" aria-hidden="true" />
-    <Badge casing="natural" variant="neutral">
+    <Badge variant="neutral">
       {label}
     </Badge>
     <span className="h-px flex-1 bg-hairline" aria-hidden="true" />
