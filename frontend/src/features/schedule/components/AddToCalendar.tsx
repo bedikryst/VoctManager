@@ -44,9 +44,11 @@ interface AddToCalendarProps {
   /**
    * `menu` (default) is a single dropdown trigger. `inline` renders the two
    * options as flat buttons — used inside a BottomSheet, where a portalled
-   * dropdown would otherwise stack *behind* the sheet.
+   * dropdown would otherwise stack *behind* the sheet. `items` renders the
+   * menu's label and its two entries alone, for a caller's own `⋯` menu (an
+   * evening's head keeps one menu beside its answer).
    */
-  layout?: "menu" | "inline";
+  layout?: "menu" | "inline" | "items";
 }
 
 export const AddToCalendar = ({
@@ -170,6 +172,30 @@ export const AddToCalendar = ({
           </Button>
         </div>
       </div>
+    );
+  }
+
+  if (layout === "items") {
+    return (
+      <>
+        <DropdownMenuLabel>
+          {t("schedule.calendar.menu_label", "Zapisz wydarzenie")}
+        </DropdownMenuLabel>
+        <DropdownMenuItem
+          disabled={isPreview}
+          icon={<ExternalLink size={15} aria-hidden="true" />}
+          onSelect={() => window.open(buildGoogleCalendarUrl(input), "_blank", "noopener,noreferrer")}
+        >
+          {t("schedule.calendar.google", "Google Calendar")}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          disabled={isPreview}
+          icon={<Download size={15} aria-hidden="true" />}
+          onSelect={() => downloadIcs(input, safeName)}
+        >
+          {t("schedule.calendar.ics", "Apple / Outlook (.ics)")}
+        </DropdownMenuItem>
+      </>
     );
   }
 

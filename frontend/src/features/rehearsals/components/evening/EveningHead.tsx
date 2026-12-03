@@ -172,14 +172,15 @@ export const EveningHead = ({
         )}
 
         {canMove ? (
-          <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1">
+          // Two controls and the facts, parted by space rather than commas: a
+          // comma after a control's chevron stands alone, away from its word.
+          // The room's field pads its text by 16 px; pulled back by as much, its
+          // name keeps the column's edge when the row wraps on a phone.
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
             <Text as="span" size="md" color="graphite" className="tabular-nums">
               {moveField(<ControlFace>{hours}</ControlFace>, t("rehearsals.evening.move_hours_aria", "Zmień godzinę próby"))}
             </Text>
-            <Text as="span" size="md" color="graphite" aria-hidden="true">
-              ,
-            </Text>
-            <span className="inline-flex w-64 max-w-full">
+            <span className="-ml-4 inline-flex w-64 max-w-full">
               <LocationPicker
                 variant="property"
                 size="sm"

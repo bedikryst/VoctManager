@@ -17,9 +17,9 @@
  * checkbox and the whole row is the label; the dots start as the plan was
  * meant (a main row done, a reserve row not), because the plan is what
  * usually happened and a debrief nobody writes must not read as "nothing was
- * done". Written after the fact, never live — the caller passes `onMark` only
- * once the evening has started. A break is never done or undone, so it has no
- * box.
+ * done". The caller passes `onMark` only once the evening has started; while
+ * it runs, the current point and what follows it start open, since they have
+ * not happened yet. A break is never done or undone, so it has no box.
  *
  * Two sizes: the panel's dense reading, and `stand` — reading size at arm's
  * length for a leader at the music stand, where nobody drags rows. While the
@@ -59,9 +59,12 @@ interface RehearsalPlanTimelineProps {
 /**
  * What a box proposes before anyone taps: the server's verdict, else the plan
  * itself — a main row done, a reserve row not. `done` is still null while the
- * evening runs, and the boxes can be opened then.
+ * evening runs, and the boxes can be opened then; a row still `ahead` of the
+ * clock (the current point and what follows it) proposes nothing done, or a
+ * running evening would read as finished.
  */
-const proposedDone = (row: RehearsalPlanItem): boolean => row.done ?? !row.is_reserve;
+const proposedDone = (row: RehearsalPlanItem, ahead: ReadonlySet<string>): boolean =>
+  row.done ?? (!row.is_reserve && !ahead.has(row.id));
 
 /**
  * A tap answers at once from a local override, which the server's own
@@ -71,6 +74,7 @@ const proposedDone = (row: RehearsalPlanItem): boolean => row.done ?? !row.is_re
 const useTicks = (
   rows: readonly RehearsalPlanItem[],
   onMark: RehearsalPlanTimelineProps["onMark"],
+  ahead: ReadonlySet<string>,
 ): {
   readonly isDone: (row: RehearsalPlanItem) => boolean;
   readonly toggle: (row: RehearsalPlanItem, done: boolean) => Promise<void>;
@@ -85,17 +89,17 @@ const useTicks = (
       let changed = false;
       for (const row of rows) {
         const wanted = next[row.id];
-        if (wanted !== undefined && wanted === proposedDone(row)) {
+        if (wanted !== undefined && wanted === proposedDone(row, ahead)) {
           delete next[row.id];
           changed = true;
         }
       }
       return changed ? next : current;
     });
-  }, [rows]);
+  }, [rows, ahead]);
 
   const isDone = (row: RehearsalPlanItem): boolean =>
-    onMark ? (pending[row.id] ?? proposedDone(row)) : row.done === true;
+    onMark ? (pending[row.id] ?? proposedDone(row, ahead)) : row.done === true;
 
   const toggle = async (row: RehearsalPlanItem, done: boolean): Promise<void> => {
     if (!onMark) return;
@@ -129,7 +133,11 @@ export const RehearsalPlanTimeline = ({
   const isStand = size === "stand";
   const firstReserve = rows.findIndex((row) => row.is_reserve);
   const clocks = useMemo(() => shownClocks(rows), [rows]);
-  const ticks = useTicks(rows, onMark);
+  const ahead = useMemo(() => {
+    const current = currentId === null ? -1 : rows.findIndex((row) => row.id === currentId);
+    return new Set(current < 0 ? [] : rows.slice(current).map((row) => row.id));
+  }, [rows, currentId]);
+  const ticks = useTicks(rows, onMark, ahead);
   const clockWidth = isStand ? "w-14" : "w-11";
   const indent = isStand ? "pl-5" : "pl-4";
 

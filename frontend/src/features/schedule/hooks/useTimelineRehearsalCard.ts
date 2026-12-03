@@ -131,7 +131,8 @@ export const useTimelineRehearsalCard = (
     }
   };
 
-  const enableReportingMode = (eventClick: React.MouseEvent) => {
+  // A click on the row's button or a menu item's select: either stops here.
+  const enableReportingMode = (eventClick: Pick<Event, "stopPropagation">) => {
     eventClick.stopPropagation();
     setReportingMode(true);
 

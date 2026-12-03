@@ -17,8 +17,8 @@
  * index's stroke at Próby), reached through `rehearsalPagePath` by every
  * reader and from every surface: a manager reads it in the hub, a leader and a
  * singer at the songbook's address, since the hub is a manager's.
- * `notifications/message_content.py` (`_rehearsal_page_url`) writes the same
- * two addresses for the push and the e-mail; change both.
+ * `notifications/message_content.py` (`_evening_url`) writes the same two
+ * addresses for the push and the e-mail; change both.
  *
  * The backend also writes the hub's own address (the announcement queue's
  * `?announce=1`, the absence list's `?absences=1`).

@@ -8,9 +8,10 @@
  * reached. A piece row leads to its page in the songbook.
  *
  * The answer is the head's: `Potwierdzam obecność` is the gold until the
- * reader confirms (`.ai/04` § Inside the sheet), `Nie przyjdę` beside it opens
- * the absence form under the head, and once answered the outline reads
- * `Zmień odpowiedź`. A held evening takes no answer: it belongs to the roll
+ * reader confirms (`.ai/04` § Inside the sheet), `Nie przyjdę` beside it (in
+ * `⋯` off the desk, where the gold and `⋯` are the row) opens the absence form
+ * under the head, and once answered the outline reads `Zmień odpowiedź`. The
+ * calendar entry and the printed plan wait in `⋯`. A held evening takes no answer: it belongs to the roll
  * call, and the server refuses a singer's own edit to it.
  *
  * Two sources, deliberately: the rehearsal is read on its own, the only read
@@ -34,12 +35,14 @@ import { AddToCalendar } from "@/features/schedule/components/AddToCalendar";
 import type { useScheduleData } from "@/features/schedule/hooks/useScheduleData";
 import { useTimelineRehearsalCard } from "@/features/schedule/hooks/useTimelineRehearsalCard";
 import type { TimelineEvent } from "@/features/schedule/types/schedule.dto";
+import { useIsShellDesk } from "@/shared/lib/dom/useMediaQuery";
 import { useNow } from "@/shared/lib/dom/useNow";
 import { cn } from "@/shared/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/composites/DropdownMenu";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
@@ -161,18 +164,29 @@ const SingerSheet = ({ rehearsal, evenings, answer }: SingerSheetProps): React.J
     ? t("rehearsals.evening.over", "Próba {{n}} z {{of}}, {{when}}", { n: ordinal.n, of: ordinal.of, when })
     : `${when.charAt(0).toLocaleUpperCase(i18n.language)}${when.slice(1)}`;
 
+  const isDesk = useIsShellDesk();
   const card = answer?.card ?? null;
   // A late arrival is said up to the end, so the answer stays open while the
   // evening runs; confirming is asked for only before it.
   const canAnswer = Boolean(answer?.event.participationId) && moment !== "after";
   const status = card?.currentMaskedStatus ?? null;
+  const hasCalendarEntry = Boolean(answer) && moment === "before";
+  const asksToConfirm = canAnswer && card !== null && moment === "before" && status !== "PRESENT";
+  const declineLabel = status
+    ? t("rehearsals.evening.answer.change", "Zmień odpowiedź")
+    : t("rehearsals.evening.answer.decline", "Nie przyjdę");
+  const offersDecline = canAnswer && card !== null && !card.reportingMode;
+  // Off the desk the head's acts are one row (`.ai/04` § Inside the sheet): the
+  // gold the full width and `⋯` beside it, so while the gold stands the decline
+  // waits in `⋯`. Once answered, the outline takes the gold's place.
+  const declineInMenu = offersDecline && asksToConfirm && !isDesk;
 
   const acts = (
     <div
       inert={isPreview}
       className={cn("flex shrink-0 items-center gap-2 print-hidden", isPreview && INERT_SURFACE)}
     >
-      {canAnswer && card && moment === "before" && status !== "PRESENT" && (
+      {asksToConfirm && card && (
         <Button
           variant="primary"
           casing="sentence"
@@ -184,20 +198,17 @@ const SingerSheet = ({ rehearsal, evenings, answer }: SingerSheetProps): React.J
           {t("rehearsals.evening.answer.confirm", "Potwierdzam obecność")}
         </Button>
       )}
-      {canAnswer && card && !card.reportingMode && (
+      {offersDecline && card && !declineInMenu && (
         <Button
           variant="outline"
           casing="sentence"
-          className="h-11 md:h-10 md:py-0"
+          className={cn("h-11 md:h-10 md:py-0", !asksToConfirm && "flex-1 md:flex-none")}
           onClick={card.enableReportingMode}
         >
-          {status
-            ? t("rehearsals.evening.answer.change", "Zmień odpowiedź")
-            : t("rehearsals.evening.answer.decline", "Nie przyjdę")}
+          {declineLabel}
         </Button>
       )}
-      {answer && moment === "before" && <AddToCalendar event={answer.event} tone="light" />}
-      {rows.length > 0 && (
+      {(declineInMenu || hasCalendarEntry || rows.length > 0) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="icon" size="icon" aria-label={t("rehearsals.evening.more", "Więcej")}>
@@ -205,9 +216,19 @@ const SingerSheet = ({ rehearsal, evenings, answer }: SingerSheetProps): React.J
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => window.print()}>
-              {t("rehearsals.evening.print", "Drukuj plan")}
-            </DropdownMenuItem>
+            {declineInMenu && card && (
+              <>
+                <DropdownMenuItem onSelect={card.enableReportingMode}>{declineLabel}</DropdownMenuItem>
+                {(hasCalendarEntry || rows.length > 0) && <DropdownMenuSeparator />}
+              </>
+            )}
+            {answer && hasCalendarEntry && <AddToCalendar event={answer.event} layout="items" />}
+            {hasCalendarEntry && rows.length > 0 && <DropdownMenuSeparator />}
+            {rows.length > 0 && (
+              <DropdownMenuItem onSelect={() => window.print()}>
+                {t("rehearsals.evening.print", "Drukuj plan")}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       )}
