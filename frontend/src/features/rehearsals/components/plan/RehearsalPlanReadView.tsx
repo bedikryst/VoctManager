@@ -9,6 +9,8 @@
  * button here. Once the evening has started the rows are the debrief's
  * checklist too (`onMarkItem`), so a past evening shows its plan once, with
  * its ticks; while it runs, the row the clock has reached is ruled in ink.
+ * A past evening without a plan says it had none; its one action, where the
+ * caller offers it, writes down afterwards what was rehearsed.
  *
  * The rows come from the plan read the editor writes to, so the read view
  * shows a save the moment it lands; the rehearsal's own copy stands in until
@@ -35,7 +37,10 @@ interface RehearsalPlanReadViewProps {
   readonly rehearsal: Rehearsal;
   /** `stand` for a leader reading it at the music stand. */
   readonly size?: "default" | "stand";
-  readonly onEdit: () => void;
+  /** The evening is over: an empty plan is a record, not a plan still to come. */
+  readonly isOver?: boolean;
+  /** Opens the editor; absent → the section offers no action. */
+  readonly onEdit?: () => void;
   /** Ticks one row off after the fact; absent before the downbeat, or for a reader who may not. */
   readonly onMarkItem?: (itemId: string, done: boolean) => Promise<unknown>;
   /** The row the clock has reached while the evening runs. */
@@ -46,6 +51,7 @@ interface RehearsalPlanReadViewProps {
 export const RehearsalPlanReadView = ({
   rehearsal,
   size = "default",
+  isOver = false,
   onEdit,
   onMarkItem,
   currentId = null,
@@ -80,9 +86,16 @@ export const RehearsalPlanReadView = ({
           )
         }
         action={
-          <Button variant="ghost" casing="sentence" className="h-10 py-0" onClick={onEdit}>
-            {hasRows ? t("rehearsals.plan.edit", "Edytuj plan") : t("rehearsals.plan.compose", "Ułóż plan")}
-          </Button>
+          onEdit &&
+          (!hasRows && isOver ? (
+            <Button variant="outline" casing="sentence" className="h-10 py-0" onClick={onEdit}>
+              {t("rehearsals.plan.record", "Zapisz, co było ćwiczone")}
+            </Button>
+          ) : (
+            <Button variant="ghost" casing="sentence" className="h-10 py-0" onClick={onEdit}>
+              {hasRows ? t("rehearsals.plan.edit", "Edytuj plan") : t("rehearsals.plan.compose", "Ułóż plan")}
+            </Button>
+          ))
         }
       >
         {t("rehearsals.evening.plan", "Plan")}
@@ -104,7 +117,9 @@ export const RehearsalPlanReadView = ({
         />
       ) : (
         <Text size="sm" color="muted" className="italic">
-          {t("rehearsals.evening.plan_empty", "Plan tej próby nie został jeszcze ułożony.")}
+          {isOver
+            ? t("rehearsals.evening.plan_none", "Ta próba nie miała planu.")
+            : t("rehearsals.evening.plan_empty", "Plan tej próby nie został jeszcze ułożony.")}
         </Text>
       )}
     </section>

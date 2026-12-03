@@ -1,10 +1,17 @@
 /**
  * @file ProjectPlanGrid.tsx
- * @description The project's plans read across: rows are the programme's
+ * @description Próby → Utwory: the project's plans read across, in the
+ * sheet's grammar (`.ai/04` § Inside the sheet). Rows are the programme's
  * pieces, columns the rehearsals by date, and each cell what that evening
  * does with the piece — planned, in reserve, done, not done — so a conductor
  * sees which piece has not had an evening yet and gives it one without opening
  * eight plans. Every state has its own glyph; colour only repeats it.
+ *
+ * One sentence over the grid answers "czy zdążę": the minutes the coming
+ * evenings hold against the minutes planned on them, the pieces neither
+ * rehearsed nor planned, and what the figures cannot see. At the right, two
+ * figures per piece: the minutes done and the minutes planned
+ * (`readProjectPlans`).
  *
  * An evening that has not started takes a tap: an empty cell puts the piece
  * on that plan, a filled one takes it off (asking first when the row carries
@@ -14,35 +21,25 @@
  * only reads. The date heading opens that evening's plan either way.
  *
  * Layout follows the attendance register: a frozen name rail, the dates
- * scrolling sideways under it on a phone, the programme's own figure frozen on
- * the right once the project has a verdict to count.
+ * scrolling sideways under it on a phone.
  * @module features/rehearsals/components/plan/ProjectPlanGrid
  */
 
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import {
-  CalendarX2,
-  Check,
-  Circle,
-  CircleDashed,
-  ListMusic,
-  Music,
-  Plus,
-  X,
-} from "lucide-react";
+import { CalendarX2, Check, Circle, CircleDashed, Music, Plus, X } from "lucide-react";
 
 import type { Rehearsal } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
 import { formatLocalizedDate, formatLocalizedTime } from "@/shared/lib/time/intl";
 import { formatShortWeekday } from "@/shared/lib/time/weekday";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
-import { Caption, Eyebrow, Metric, Text, Unit } from "@/shared/ui/primitives/typography";
+import { Caption, Metric, Text } from "@/shared/ui/primitives/typography";
+import type { ProjectPlanReading } from "../../lib/projectPlanReading";
 import {
   useProjectPlanGrid,
   type PlanCellState,
@@ -68,8 +65,7 @@ interface PendingRemoval {
 
 const STATE_ORDER: readonly PlanCellState[] = ["planned", "reserve", "done", "not_done"];
 
-const STICKY_HEAD_CELL =
-  "sticky top-0 z-30 border-b border-hairline-strong bg-ethereal-marble px-4 py-3 text-left align-bottom font-normal";
+const HEAD_CELL = "border-b border-hairline-strong px-4 py-3 text-left align-bottom font-normal";
 
 const CellGlyph = ({ state }: { readonly state: PlanCellState }): React.JSX.Element => {
   switch (state) {
@@ -105,16 +101,69 @@ const CellMark = ({ cell }: { readonly cell: PlanGridCell }): React.JSX.Element 
   );
 };
 
+/** The sentence over the grid: the time ahead, the untouched pieces, the blind spots. */
+const useAheadSentence = (
+  reading: ProjectPlanReading,
+  rows: readonly PlanGridRow[],
+): string => {
+  const { t, i18n } = useTranslation();
+  const { ahead } = reading;
+  const parts: string[] = [];
+  if (ahead.evenings === 0) {
+    parts.push(t("rehearsals.plan.grid.ahead.none", "Do koncertu nie ma już prób."));
+  } else {
+    const evenings = t("schedule.agenda.rehearsals_count", { count: ahead.evenings });
+    const values = { evenings, length: ahead.lengthMinutes, planned: ahead.plannedMinutes, untimed: ahead.untimed };
+    parts.push(
+      ahead.untimed === ahead.evenings
+        ? t("rehearsals.plan.grid.ahead.no_length", "Do koncertu {{evenings}} bez godziny końca; w planach {{planned}} min.", values)
+        : ahead.untimed > 0
+          ? t(
+              "rehearsals.plan.grid.ahead.part_length",
+              "Do koncertu {{evenings}}, razem {{length}} min (bez godziny końca: {{untimed}}); w planach {{planned}} min.",
+              values,
+            )
+          : t("rehearsals.plan.grid.ahead.length", "Do koncertu {{evenings}}, razem {{length}} min; w planach {{planned}} min.", values),
+    );
+  }
+  const untouched = rows
+    .filter((row) => {
+      const piece = reading.pieces.get(row.pieceId);
+      return !piece?.rehearsed && !piece?.planned;
+    })
+    .map((row) => row.title);
+  if (untouched.length > 0) {
+    parts.push(
+      t("rehearsals.plan.grid.ahead.untouched", "Jeszcze bez próby i bez planu: {{titles}}.", {
+        titles: new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(untouched),
+      }),
+    );
+  }
+  if (ahead.unsizedRows > 0) {
+    parts.push(
+      t("rehearsals.plan.grid.ahead.unsized", "Punkty bez czasu: {{count}}; nie wchodzą do minut w planach.", {
+        count: ahead.unsizedRows,
+      }),
+    );
+  }
+  if (reading.pastWithoutPlan > 0) {
+    parts.push(
+      t("rehearsals.plan.grid.ahead.unplanned", "Minione próby bez planu: {{count}}; nie wchodzą do minut przećwiczonych.", {
+        count: reading.pastWithoutPlan,
+      }),
+    );
+  }
+  return parts.join(" ");
+};
+
 export const ProjectPlanGrid = ({
   projectId,
   rehearsals,
   onOpenPlan,
 }: ProjectPlanGridProps): React.JSX.Element => {
   const { t } = useTranslation();
-  const { rows, columns, showStatistics, cellOf, setInPlan } = useProjectPlanGrid(
-    projectId,
-    rehearsals,
-  );
+  const { rows, columns, reading, cellOf, setInPlan } = useProjectPlanGrid(projectId, rehearsals);
+  const sentence = useAheadSentence(reading, rows);
   const [removal, setRemoval] = useState<PendingRemoval | null>(null);
 
   // Resolved once for the grid rather than once per cell.
@@ -220,7 +269,7 @@ export const ProjectPlanGrid = ({
         key={rehearsal.id}
         scope="col"
         title={description}
-        className="sticky top-0 z-20 min-w-16 border-b border-hairline-strong bg-ethereal-marble p-0 align-top font-normal"
+        className="min-w-16 border-b border-hairline-strong p-0 align-top font-normal"
       >
         <button
           type="button"
@@ -228,30 +277,22 @@ export const ProjectPlanGrid = ({
           aria-label={t("rehearsals.plan.grid.open_plan", "Otwórz plan próby: {{date}}", {
             date: description,
           })}
-          className="flex w-full flex-col items-center gap-0.5 px-1 pb-2 pt-3 transition-colors hover:bg-ethereal-gold/10 focus-ring-inset"
+          className="flex w-full flex-col items-center gap-0.5 px-1 pb-2 pt-3 transition-colors hover:bg-ethereal-ink/3 focus-ring-inset"
         >
-          <Eyebrow as="span" size="overline-sm" color="muted">
-            {dates?.weekday}
-          </Eyebrow>
+          <Caption color="muted">{dates?.weekday}</Caption>
           <Metric as="span" size="lg" className="leading-none">
             {dates?.day}
           </Metric>
-          <Eyebrow as="span" size="overline-sm" color="muted">
-            {dates?.month}
-          </Eyebrow>
+          <Caption color="muted">{dates?.month}</Caption>
           <Caption color="muted" className="whitespace-nowrap tabular-nums">
             {detail}
           </Caption>
           {column.sendState && (
-            <Eyebrow
-              as="span"
-              size="overline-sm"
-              color={column.sendState === "unsent" ? "default" : "incense-muted"}
-            >
+            <Caption color={column.sendState === "unsent" ? "default" : "muted"}>
               {column.sendState === "unsent"
                 ? t("rehearsals.plan.grid.unsent", "Niewysłane")
                 : t("rehearsals.plan.grid.draft", "Szkic")}
-            </Eyebrow>
+            </Caption>
           )}
         </button>
       </th>
@@ -276,7 +317,7 @@ export const ProjectPlanGrid = ({
         <td
           key={rehearsalId}
           title={described}
-          className="border-b border-hairline bg-ethereal-parchment/30 p-0"
+          className="border-b border-hairline bg-ethereal-ink/2 p-0"
         >
           <span className="flex h-11 items-center justify-center" aria-hidden="true">
             <CellMark cell={cell} />
@@ -297,19 +338,19 @@ export const ProjectPlanGrid = ({
     return (
       <td
         key={rehearsalId}
-        className="border-b border-hairline p-0 group-hover/row:bg-ethereal-gold/6"
+        className="border-b border-hairline p-0 group-hover/row:bg-ethereal-ink/3"
       >
         <button
           type="button"
           onClick={() => tapCell(column, row, cell)}
           title={label}
           aria-label={label}
-          className="group/cell flex h-11 w-full items-center justify-center transition-colors duration-150 hover:bg-ethereal-gold/12 focus-ring-inset"
+          className="group/cell flex h-11 w-full items-center justify-center transition-colors duration-150 hover:bg-ethereal-ink/6 focus-ring-inset"
         >
           {cell.state === null && !cell.isPending ? (
             <Plus
               size={14}
-              className="text-ethereal-gold opacity-0 transition-opacity group-hover/cell:opacity-100 group-focus-visible/cell:opacity-100"
+              className="text-ethereal-graphite opacity-0 transition-opacity group-hover/cell:opacity-100 group-focus-visible/cell:opacity-100"
               aria-hidden="true"
             />
           ) : (
@@ -320,41 +361,28 @@ export const ProjectPlanGrid = ({
     );
   };
 
-  const renderStatistic = (row: PlanGridRow): React.JSX.Element => {
-    const count = row.rehearsedCount;
-    const description =
-      count === null
-        ? undefined
-        : count === 0
-          ? t("projects.program.rehearsed.never", "Nie ćwiczone")
-          : t("projects.program.rehearsed.count", "Ćwiczone {{times}}× · ostatnio {{date}}", {
-              times: count,
-              // Midday: a bare ISO date parses as UTC midnight, the day before
-              // for a browser west of Greenwich.
-              date: formatLocalizedDate(`${row.lastRehearsedOn}T12:00:00`, {
-                day: "2-digit",
-                month: "2-digit",
-              }),
-            });
+  const minutesLabel = (minutes: number, touched: boolean): string =>
+    minutes > 0
+      ? t("rehearsals.plan.grid.minutes", "{{minutes}} min", { minutes })
+      : touched
+        ? t("rehearsals.plan.grid.untimed", "bez czasu")
+        : "—";
 
+  const renderFigures = (row: PlanGridRow): React.JSX.Element => {
+    const piece = reading.pieces.get(row.pieceId);
     return (
-      <td
-        title={description}
-        className="sticky right-0 z-10 border-b border-l border-hairline border-l-hairline-strong bg-ethereal-alabaster px-3 text-right group-hover/row:bg-ethereal-gold/6"
-      >
-        {count === null ? (
-          <Text size="sm" color="muted">
-            —
+      <>
+        <td className="border-b border-l border-hairline border-l-hairline-strong px-3 text-right group-hover/row:bg-ethereal-ink/3">
+          <Text as="span" size="sm" color={piece?.rehearsed ? "default" : "muted"} className="whitespace-nowrap tabular-nums">
+            {minutesLabel(piece?.doneMinutes ?? 0, piece?.rehearsed ?? false)}
           </Text>
-        ) : (
-          <span className="inline-flex items-baseline gap-0.5">
-            <Metric as="span" size="base" color={count === 0 ? "default" : "graphite"}>
-              {count}
-            </Metric>
-            <Unit size="xs">×</Unit>
-          </span>
-        )}
-      </td>
+        </td>
+        <td className="border-b border-hairline px-3 text-right group-hover/row:bg-ethereal-ink/3">
+          <Text as="span" size="sm" color={piece?.planned ? "default" : "muted"} className="whitespace-nowrap tabular-nums">
+            {minutesLabel(piece?.plannedMinutes ?? 0, piece?.planned ?? false)}
+          </Text>
+        </td>
+      </>
     );
   };
 
@@ -411,28 +439,19 @@ export const ProjectPlanGrid = ({
           <tr>
             <th
               scope="col"
-              className={cn(STICKY_HEAD_CELL, "left-0 min-w-44 border-r border-r-hairline-strong")}
+              className={cn(HEAD_CELL, "sticky left-0 z-10 min-w-44 border-r border-r-hairline-strong bg-ethereal-marble")}
             >
-              <Eyebrow size="overline-sm" color="muted">
-                {t("rehearsals.plan.grid.piece", "Utwór")}
-              </Eyebrow>
+              <Caption color="muted">{t("rehearsals.plan.grid.piece", "Utwór")}</Caption>
             </th>
 
             {columns.map(renderHeader)}
 
-            {showStatistics && (
-              <th
-                scope="col"
-                className={cn(
-                  STICKY_HEAD_CELL,
-                  "right-0 min-w-20 border-l border-l-hairline-strong text-right",
-                )}
-              >
-                <Eyebrow size="overline-sm" color="muted">
-                  {t("rehearsals.plan.grid.rehearsed", "Ćwiczone")}
-                </Eyebrow>
-              </th>
-            )}
+            <th scope="col" className={cn(HEAD_CELL, "border-l border-l-hairline-strong px-3 text-right")}>
+              <Caption color="muted">{t("rehearsals.plan.grid.done_minutes", "Przećwiczone")}</Caption>
+            </th>
+            <th scope="col" className={cn(HEAD_CELL, "px-3 text-right")}>
+              <Caption color="muted">{t("rehearsals.plan.grid.planned_minutes", "W planach")}</Caption>
+            </th>
           </tr>
         </thead>
 
@@ -441,7 +460,7 @@ export const ProjectPlanGrid = ({
             <tr key={row.pieceId} className="group/row">
               <th
                 scope="row"
-                className="sticky left-0 z-10 border-b border-r border-hairline border-r-hairline-strong bg-ethereal-alabaster px-4 text-left font-normal group-hover/row:bg-ethereal-gold/6"
+                className="sticky left-0 z-10 border-b border-r border-hairline border-r-hairline-strong bg-ethereal-marble px-4 text-left font-normal"
               >
                 <Text
                   as="span"
@@ -457,7 +476,7 @@ export const ProjectPlanGrid = ({
 
               {columns.map((column) => renderCell(column, row))}
 
-              {showStatistics && renderStatistic(row)}
+              {renderFigures(row)}
             </tr>
           ))}
         </tbody>
@@ -469,36 +488,30 @@ export const ProjectPlanGrid = ({
 
   return (
     <>
-      <SectionCard
-        as="h2"
-        icon={<ListMusic size={15} aria-hidden="true" />}
-        title={t("rehearsals.plan.grid.title", "Utwory na próbach")}
-        scroll
-        className="max-h-[78dvh]"
-        bodyClassName="overflow-x-auto p-0"
-        footer={
-          hasGrid ? (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              {STATE_ORDER.map((state) => (
-                <span key={state} className="flex items-center gap-1.5">
-                  <span className="flex h-5 w-5 items-center justify-center">
-                    <CellGlyph state={state} />
-                  </span>
-                  <Caption color="graphite">{stateLabels.get(state)}</Caption>
-                </span>
-              ))}
-              <Caption color="muted" className="sm:ml-auto">
-                {t(
-                  "rehearsals.plan.grid.hint",
-                  "Pole przyszłej próby dodaje utwór do planu albo go usuwa · data otwiera plan",
-                )}
-              </Caption>
-            </div>
-          ) : undefined
-        }
-      >
-        {renderBody()}
-      </SectionCard>
+      {hasGrid && (
+        <Text as="p" size="md" color="graphite" className="mb-6 max-w-205">
+          {sentence}
+        </Text>
+      )}
+      <div className="overflow-x-auto">{renderBody()}</div>
+      {hasGrid && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {STATE_ORDER.map((state) => (
+            <span key={state} className="flex items-center gap-1.5">
+              <span className="flex h-5 w-5 items-center justify-center">
+                <CellGlyph state={state} />
+              </span>
+              <Caption color="graphite">{stateLabels.get(state)}</Caption>
+            </span>
+          ))}
+          <Caption color="muted" className="sm:ml-auto">
+            {t(
+              "rehearsals.plan.grid.hint",
+              "Pole przyszłej próby dodaje utwór do planu albo go usuwa; data otwiera próbę",
+            )}
+          </Caption>
+        </div>
+      )}
 
       <ConfirmModal
         isOpen={removal !== null}

@@ -172,10 +172,20 @@ const SingerSheet = ({ rehearsal, evenings, answer }: SingerSheetProps): React.J
   const status = card?.currentMaskedStatus ?? null;
   const hasCalendarEntry = Boolean(answer) && moment === "before";
   const asksToConfirm = canAnswer && card !== null && moment === "before" && status !== "PRESENT";
+  // While the evening runs the only answer left is a late arrival, so the
+  // outline says it and opens the report on it.
+  const isLateAnswer = moment === "during" && !status;
   const declineLabel = status
     ? t("rehearsals.evening.answer.change", "Zmień odpowiedź")
-    : t("rehearsals.evening.answer.decline", "Nie przyjdę");
+    : isLateAnswer
+      ? t("rehearsals.evening.answer.late", "Spóźnię się")
+      : t("rehearsals.evening.answer.decline", "Nie przyjdę");
   const offersDecline = canAnswer && card !== null && !card.reportingMode;
+  const openReport = (eventClick: Pick<Event, "stopPropagation">): void => {
+    if (!card) return;
+    if (isLateAnswer) card.setReportForm({ ...card.reportForm, status: "LATE" });
+    card.enableReportingMode(eventClick);
+  };
   // Off the desk the head's acts are one row (`.ai/04` § Inside the sheet): the
   // gold the full width and `⋯` beside it, so while the gold stands the decline
   // waits in `⋯`. Once answered, the outline takes the gold's place.
@@ -203,7 +213,7 @@ const SingerSheet = ({ rehearsal, evenings, answer }: SingerSheetProps): React.J
           variant="outline"
           casing="sentence"
           className={cn("h-11 md:h-10 md:py-0", !asksToConfirm && "flex-1 md:flex-none")}
-          onClick={card.enableReportingMode}
+          onClick={openReport}
         >
           {declineLabel}
         </Button>
@@ -218,7 +228,7 @@ const SingerSheet = ({ rehearsal, evenings, answer }: SingerSheetProps): React.J
           <DropdownMenuContent align="end">
             {declineInMenu && card && (
               <>
-                <DropdownMenuItem onSelect={card.enableReportingMode}>{declineLabel}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={openReport}>{declineLabel}</DropdownMenuItem>
                 {(hasCalendarEntry || rows.length > 0) && <DropdownMenuSeparator />}
               </>
             )}

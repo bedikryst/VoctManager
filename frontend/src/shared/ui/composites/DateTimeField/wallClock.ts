@@ -131,6 +131,19 @@ export const formatClock = (clock: Clock): string =>
   `${pad(clock.hours)}:${pad(clock.minutes)}`;
 
 /** Wraps rather than clamps: stepping past 23:00 lands on 00:00, as a clock does. */
+/**
+ * Minutes from one wall clock to another ("18:30" → "21:00" is 150). An end at
+ * or before the start is the next morning, not an error; null when either
+ * clock does not parse.
+ */
+export const minutesBetweenClocks = (start: string, end: string): number | null => {
+  const from = parseClock(start);
+  const to = parseClock(end);
+  if (!from || !to) return null;
+  const span = to.hours * 60 + to.minutes - (from.hours * 60 + from.minutes);
+  return span > 0 ? span : span + 24 * 60;
+};
+
 export const wrapValue = (value: number, limit: number): number =>
   ((value % limit) + limit) % limit;
 

@@ -4760,7 +4760,7 @@
         "score": "Score",
         "cast": "People",
         "divisi": "Divisi",
-        "rehearsals": "Timeline",
+        "rehearsals": "Dates",
         "rehearsal_pieces": "Pieces",
         "attendance": "Attendance"
       },
@@ -5169,6 +5169,23 @@
         "submit_one": "Add rehearsal",
         "submit_other": "Add {{count}} rehearsals",
         "created": "Rehearsals added: {{count}}."
+      },
+      "call": {
+        "title": "Who is called",
+        "menu": "Who is called…",
+        "mandatory": "Attendance required"
+      },
+      "axis": {
+        "gaps_one": "{{count}} not entered",
+        "gaps_other": "{{count}} not entered",
+        "unsent": "Plan not sent",
+        "away_one": "{{count}} won't come",
+        "away_other": "{{count}} won't come",
+        "earlier": "Earlier: {{rehearsals}}",
+        "earlier_gaps_one": "{{count}} with gaps in the roll",
+        "earlier_gaps_other": "{{count}} with gaps in the roll",
+        "earlier_label": "Earlier rehearsals",
+        "empty": "The project has no rehearsals yet."
       }
     },
     "roles": {
@@ -5383,6 +5400,17 @@
       "of": "{{done}} of {{total}}",
       "days_one": "day",
       "days_other": "days"
+    },
+    "attendance": {
+      "empty": "Attendance appears here after the first rehearsal.",
+      "sections_size": "attendance in the project",
+      "season_link": "The season in the Calendar",
+      "habits": {
+        "title": "Lateness and absences",
+        "none": "Nobody came late or missed a rehearsal unexcused.",
+        "late": "Late: {{names}}.",
+        "absent": "Unexcused absences: {{names}}."
+      }
     }
   },
   "pwa": {
@@ -5579,7 +5607,7 @@
         "unsent": "Unsent",
         "cell": "{{piece}}, {{date}}: {{state}}",
         "times": "{{times}} times",
-        "hint": "A future rehearsal's cell adds the piece to its plan or takes it off · the date opens the plan",
+        "hint": "A future rehearsal's cell adds the piece to its plan or takes it off; the date opens the rehearsal",
         "state": {
           "planned": "In the plan",
           "reserve": "If time allows",
@@ -5603,8 +5631,22 @@
           "program_title": "The programme is empty",
           "program_desc": "Every piece in the programme gets its own row here.",
           "program_action": "Open the programme"
-        }
-      }
+        },
+        "ahead": {
+          "none": "No rehearsals are left before the concert.",
+          "no_length": "Before the concert: {{evenings}} with no end time; {{planned}} min planned.",
+          "part_length": "Before the concert: {{evenings}}, {{length}} min in all ({{untimed}} with no end time); {{planned}} min planned.",
+          "length": "Before the concert: {{evenings}}, {{length}} min in all; {{planned}} min planned.",
+          "untouched": "Not yet rehearsed or planned: {{titles}}.",
+          "unsized": "Points with no length: {{count}}; not counted in the minutes planned.",
+          "unplanned": "Past rehearsals with no plan: {{count}}; not counted in the minutes rehearsed."
+        },
+        "minutes": "{{minutes}} min",
+        "untimed": "no length",
+        "done_minutes": "Rehearsed",
+        "planned_minutes": "Planned"
+      },
+      "record": "Write down what was rehearsed"
     },
     "dashboard": {
       "sectional_only": "Only: {{sections}}"
@@ -5783,9 +5825,11 @@
         "decline": "I can't come",
         "confirmed": "Attendance confirmed.",
         "away": "Absence reported.",
-        "late": "Late arrival reported."
+        "late": "I'll be late"
       },
-      "my_part": "Your part: {{window}}"
+      "my_part": "Your part: {{window}}",
+      "plan_none": "This rehearsal had no plan.",
+      "leader_aria": "Who leads the rehearsal"
     }
   },
   "score_book": {
@@ -6149,6 +6193,12 @@
         "absent": "absent",
         "gap": "not entered",
         "not_called": "not called"
+      },
+      "open_roll": "Roll: {{date}}",
+      "footing": {
+        "attended": "Present",
+        "attended_of": "{{attended}} of {{called}}",
+        "gaps": "Not entered"
       }
     }
   },
@@ -6661,7 +6711,8 @@
       "next_year": "Next year",
       "today": "Today",
       "done": "Done",
-      "date": "Date"
+      "date": "Date",
+      "end": "End"
     }
   },
   "voice_types": {

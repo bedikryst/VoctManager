@@ -17,7 +17,7 @@ import { Badge } from "@/shared/ui/primitives/Badge";
 import type { Rehearsal } from "@/shared/types";
 import { rehearsalPagePath, type RehearsalReader } from "@/features/projects/lib/projectHubRoutes";
 import type { TimelineEvent } from "../types/schedule.dto";
-import { AgendaRow } from "./AgendaRow";
+import { AgendaRow } from "@/shared/ui/composites/AgendaRow";
 
 /** An en dash held to the hours on both sides, so a range never breaks after it. */
 const RANGE_DASH = "\u2060–\u2060";

@@ -1,7 +1,8 @@
 /**
  * @file AgendaRow.tsx
- * @description One evening in Kalendarz's list, which runs down the calendar
- * from the next date. The kind leads the row (`.ai/04` § Inside the sheet): a
+ * @description One evening in a list of dates: Kalendarz's, which runs down
+ * the calendar from the next date, and a project's Terminy, which runs to its
+ * concert. The kind leads the row (`.ai/04` § Inside the sheet): a
  * concert heads with its title in Cormorant and its date on the cover's
  * material (`AgendaDate concert`); a rehearsal heads with what the evening is,
  * in the sans, its project in the byline. Rows are parted by hairlines, with
@@ -17,7 +18,7 @@
  *
  * The whole row is one target: a link to the evening's page, or a button that
  * opens the concert's sheet. Inside an artist preview it opens nothing.
- * @module features/schedule/components/AgendaRow
+ * @module shared/ui/composites/AgendaRow
  */
 import React from "react";
 import { Link } from "react-router-dom";

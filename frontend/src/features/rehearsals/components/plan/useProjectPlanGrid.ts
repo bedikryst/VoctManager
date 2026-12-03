@@ -6,7 +6,8 @@
  * still one row. Columns are the project's rehearsals by date. A cell is what
  * that evening's plan says of the piece, read off the plan rows and their
  * `done` — never the verdict stamps, which a missed debrief leaves empty.
- * Breaks and free rows are not pieces and never reach a cell.
+ * Breaks and free rows are not pieces and never reach a cell. The minutes
+ * beside the grid (`readProjectPlans`) are read off the same rows.
  *
  * A tap on an evening that has not started writes that plan whole through
  * `PUT plan/`, built from the freshest rows known for it. Taps on one evening
@@ -30,6 +31,7 @@ import type { Rehearsal, RehearsalPlanItem } from "@/shared/types";
 import { useSaveAnyRehearsalPlan } from "../../api/plan.queries";
 import { rehearsalKeys } from "../../api/rehearsals.queries";
 import { RehearsalsService } from "../../api/rehearsals.service";
+import { readProjectPlans, type ProjectPlanReading } from "../../lib/projectPlanReading";
 import type { RehearsalPlanRead, RehearsalPlanRowDTO } from "../../types/rehearsalPlan.dto";
 
 /** What an evening's plan says of one piece. */
@@ -64,16 +66,13 @@ export interface PlanGridColumn {
 export interface PlanGridRow {
   readonly pieceId: string;
   readonly title: string;
-  /** Distinct evenings the piece was done on; null until the project has a verdict. */
-  readonly rehearsedCount: number | null;
-  readonly lastRehearsedOn: string | null;
 }
 
 export interface ProjectPlanGrid {
   readonly rows: readonly PlanGridRow[];
   readonly columns: readonly PlanGridColumn[];
-  /** The programme's figures mean something: some row of the project has a verdict. */
-  readonly showStatistics: boolean;
+  /** The minutes done and planned, per piece and ahead of the concert. */
+  readonly reading: ProjectPlanReading;
   readonly cellOf: (rehearsalId: string, pieceId: string) => PlanGridCell;
   /** Puts the piece on the evening's plan, or takes its one row off it. */
   readonly setInPlan: (rehearsalId: string, pieceId: string, inPlan: boolean) => void;
@@ -217,12 +216,7 @@ export const useProjectPlanGrid = (
       const pieceId = String(item.piece);
       if (seen.has(pieceId)) continue;
       seen.add(pieceId);
-      result.push({
-        pieceId,
-        title: item.piece_title ?? "",
-        rehearsedCount: item.rehearsed_count ?? null,
-        lastRehearsedOn: item.last_rehearsed_on ?? null,
-      });
+      result.push({ pieceId, title: item.piece_title ?? "" });
     }
     return result;
   }, [program]);
@@ -233,6 +227,15 @@ export const useProjectPlanGrid = (
         knownPlanOf(rehearsal, savedPlans[index]?.data),
       ),
     [rehearsals, savedPlans],
+  );
+
+  const reading = useMemo(
+    () =>
+      readProjectPlans(
+        rehearsals.map((rehearsal, index) => ({ rehearsal, rows: knownPlans[index]?.rows ?? null })),
+        Date.now(),
+      ),
+    [rehearsals, knownPlans],
   );
 
   const columns = useMemo<PlanGridColumn[]>(() => {
@@ -345,7 +348,5 @@ export const useProjectPlanGrid = (
     [queryClient, savePlan, t],
   );
 
-  const showStatistics = rows.some((row) => row.rehearsedCount !== null);
-
-  return { rows, columns, showStatistics, cellOf, setInPlan };
+  return { rows, columns, reading, cellOf, setInPlan };
 };

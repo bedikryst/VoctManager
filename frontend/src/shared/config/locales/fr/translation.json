@@ -4775,7 +4775,7 @@
         "score": "Partition",
         "cast": "Personnes",
         "divisi": "Divisi",
-        "rehearsals": "Chronologie",
+        "rehearsals": "Dates",
         "rehearsal_pieces": "Œuvres",
         "attendance": "Présences"
       },
@@ -5184,6 +5184,26 @@
         "submit_one": "Ajouter la répétition",
         "submit_other": "Ajouter {{count}} répétitions",
         "created": "Répétitions ajoutées : {{count}}."
+      },
+      "call": {
+        "title": "Qui est convoqué",
+        "menu": "Qui est convoqué…",
+        "mandatory": "Présence obligatoire"
+      },
+      "axis": {
+        "gaps_one": "{{count}} sans saisie",
+        "gaps_many": "{{count}} sans saisie",
+        "gaps_other": "{{count}} sans saisie",
+        "unsent": "Plan non envoyé",
+        "away_one": "{{count}} ne viendra pas",
+        "away_many": "{{count}} ne viendront pas",
+        "away_other": "{{count}} ne viendront pas",
+        "earlier": "Plus tôt : {{rehearsals}}",
+        "earlier_gaps_one": "{{count}} avec un appel incomplet",
+        "earlier_gaps_many": "{{count}} avec un appel incomplet",
+        "earlier_gaps_other": "{{count}} avec un appel incomplet",
+        "earlier_label": "Répétitions précédentes",
+        "empty": "Le projet n'a pas encore de répétitions."
       }
     },
     "roles": {
@@ -5401,6 +5421,17 @@
       "days_one": "jour",
       "days_many": "jours",
       "days_other": "jours"
+    },
+    "attendance": {
+      "empty": "La présence s'affichera ici après la première répétition.",
+      "sections_size": "présence dans le projet",
+      "season_link": "La saison dans le Calendrier",
+      "habits": {
+        "title": "Retards et absences",
+        "none": "Personne n'est arrivé en retard ni n'a manqué une répétition sans excuse.",
+        "late": "Retards : {{names}}.",
+        "absent": "Absences non excusées : {{names}}."
+      }
     }
   },
   "pwa": {
@@ -5599,7 +5630,7 @@
         "unsent": "Non envoyé",
         "cell": "{{piece}}, {{date}} : {{state}}",
         "times": "{{times}} fois",
-        "hint": "Une case de répétition à venir ajoute l’œuvre au plan ou l’en retire · la date ouvre le plan",
+        "hint": "La case d'une répétition à venir ajoute l'œuvre au plan ou l'en retire ; la date ouvre la répétition",
         "state": {
           "planned": "Au plan",
           "reserve": "Si le temps le permet",
@@ -5623,8 +5654,22 @@
           "program_title": "Le programme est vide",
           "program_desc": "Chaque œuvre du programme aura ici sa ligne.",
           "program_action": "Ouvrir le programme"
-        }
-      }
+        },
+        "ahead": {
+          "none": "Il ne reste plus de répétitions avant le concert.",
+          "no_length": "Avant le concert : {{evenings}} sans heure de fin ; {{planned}} min prévues.",
+          "part_length": "Avant le concert : {{evenings}}, {{length}} min au total ({{untimed}} sans heure de fin) ; {{planned}} min prévues.",
+          "length": "Avant le concert : {{evenings}}, {{length}} min au total ; {{planned}} min prévues.",
+          "untouched": "Ni répété ni prévu : {{titles}}.",
+          "unsized": "Points sans durée : {{count}} ; hors des minutes prévues.",
+          "unplanned": "Répétitions passées sans plan : {{count}} ; hors des minutes répétées."
+        },
+        "minutes": "{{minutes}} min",
+        "untimed": "sans durée",
+        "done_minutes": "Répété",
+        "planned_minutes": "Prévu"
+      },
+      "record": "Noter ce qui a été répété"
     },
     "dashboard": {
       "sectional_only": "Uniquement : {{sections}}"
@@ -5808,9 +5853,11 @@
         "decline": "Je ne viendrai pas",
         "confirmed": "Présence confirmée.",
         "away": "Absence signalée.",
-        "late": "Retard signalé."
+        "late": "Je serai en retard"
       },
-      "my_part": "Votre partie : {{window}}"
+      "my_part": "Votre partie : {{window}}",
+      "plan_none": "Cette répétition n'avait pas de plan.",
+      "leader_aria": "Qui dirige la répétition"
     }
   },
   "score_book": {
@@ -6185,6 +6232,12 @@
         "absent": "absence",
         "gap": "non saisie",
         "not_called": "non convoqué"
+      },
+      "open_roll": "Appel : {{date}}",
+      "footing": {
+        "attended": "Présents",
+        "attended_of": "{{attended}} sur {{called}}",
+        "gaps": "Sans saisie"
       }
     }
   },
@@ -6698,7 +6751,8 @@
       "next_year": "Année suivante",
       "today": "Aujourd'hui",
       "done": "Terminé",
-      "date": "Date"
+      "date": "Date",
+      "end": "Fin"
     }
   },
   "voice_types": {

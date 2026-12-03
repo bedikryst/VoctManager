@@ -4881,7 +4881,7 @@
         "score": "Partytura",
         "cast": "Osoby",
         "divisi": "Divisi",
-        "rehearsals": "Oś",
+        "rehearsals": "Terminy",
         "rehearsal_pieces": "Utwory",
         "attendance": "Frekwencja"
       },
@@ -5298,6 +5298,29 @@
         "submit_many": "Dodaj {{count}} prób",
         "submit_other": "Dodaj {{count}} próby",
         "created": "Dodano prób: {{count}}."
+      },
+      "call": {
+        "title": "Kto jest wezwany",
+        "menu": "Kto jest wezwany…",
+        "mandatory": "Obecność obowiązkowa"
+      },
+      "axis": {
+        "gaps_one": "{{count}} bez wpisu",
+        "gaps_few": "{{count}} bez wpisu",
+        "gaps_many": "{{count}} bez wpisu",
+        "gaps_other": "{{count}} bez wpisu",
+        "unsent": "Plan niewysłany",
+        "away_one": "{{count}} osoba nie przyjdzie",
+        "away_few": "{{count}} osoby nie przyjdą",
+        "away_many": "{{count}} osób nie przyjdzie",
+        "away_other": "{{count}} osoby nie przyjdzie",
+        "earlier": "Wcześniej: {{rehearsals}}",
+        "earlier_gaps_one": "{{count}} z lukami w obecności",
+        "earlier_gaps_few": "{{count}} z lukami w obecności",
+        "earlier_gaps_many": "{{count}} z lukami w obecności",
+        "earlier_gaps_other": "{{count}} z lukami w obecności",
+        "earlier_label": "Wcześniejsze próby",
+        "empty": "Projekt nie ma jeszcze prób."
       }
     },
     "roles": {
@@ -5527,6 +5550,17 @@
       "days_few": "dni",
       "days_many": "dni",
       "days_other": "dni"
+    },
+    "attendance": {
+      "empty": "Frekwencja stanie tu po pierwszej próbie.",
+      "sections_size": "obecność w projekcie",
+      "season_link": "Sezon w Kalendarzu",
+      "habits": {
+        "title": "Spóźnienia i nieobecności",
+        "none": "Nikt się nie spóźnił ani nie opuścił próby bez usprawiedliwienia.",
+        "late": "Spóźnienia: {{names}}.",
+        "absent": "Nieobecności bez usprawiedliwienia: {{names}}."
+      }
     }
   },
   "pwa": {
@@ -5727,7 +5761,7 @@
         "unsent": "Niewysłane",
         "cell": "{{piece}}, {{date}}: {{state}}",
         "times": "{{times}} razy",
-        "hint": "Pole przyszłej próby dodaje utwór do planu albo go usuwa · data otwiera plan",
+        "hint": "Pole przyszłej próby dodaje utwór do planu albo go usuwa; data otwiera próbę",
         "state": {
           "planned": "W planie",
           "reserve": "Jeśli starczy czasu",
@@ -5751,8 +5785,22 @@
           "program_title": "Program jest pusty",
           "program_desc": "Każdy utwór programu dostanie tu swój wiersz.",
           "program_action": "Otwórz program"
-        }
-      }
+        },
+        "ahead": {
+          "none": "Do koncertu nie ma już prób.",
+          "no_length": "Do koncertu {{evenings}} bez godziny końca; w planach {{planned}} min.",
+          "part_length": "Do koncertu {{evenings}}, razem {{length}} min (bez godziny końca: {{untimed}}); w planach {{planned}} min.",
+          "length": "Do koncertu {{evenings}}, razem {{length}} min; w planach {{planned}} min.",
+          "untouched": "Jeszcze bez próby i bez planu: {{titles}}.",
+          "unsized": "Punkty bez czasu: {{count}}; nie wchodzą do minut w planach.",
+          "unplanned": "Minione próby bez planu: {{count}}; nie wchodzą do minut przećwiczonych."
+        },
+        "minutes": "{{minutes}} min",
+        "untimed": "bez czasu",
+        "done_minutes": "Przećwiczone",
+        "planned_minutes": "W planach"
+      },
+      "record": "Zapisz, co było ćwiczone"
     },
     "dashboard": {
       "sectional_only": "Tylko: {{sections}}"
@@ -5947,9 +5995,11 @@
         "decline": "Nie przyjdę",
         "confirmed": "Potwierdzono obecność.",
         "away": "Zgłoszono nieobecność.",
-        "late": "Zgłoszono spóźnienie."
+        "late": "Spóźnię się"
       },
-      "my_part": "Twoja część: {{window}}"
+      "my_part": "Twoja część: {{window}}",
+      "plan_none": "Ta próba nie miała planu.",
+      "leader_aria": "Kto prowadzi próbę"
     }
   },
   "score_book": {
@@ -6339,6 +6389,12 @@
         "absent": "nieobecność",
         "gap": "bez wpisu",
         "not_called": "bez wezwania"
+      },
+      "open_roll": "Lista obecności: {{date}}",
+      "footing": {
+        "attended": "Obecnych",
+        "attended_of": "{{attended}} z {{called}}",
+        "gaps": "Bez wpisu"
       }
     }
   },
@@ -6853,7 +6909,8 @@
       "next_year": "Następny rok",
       "today": "Dziś",
       "done": "Gotowe",
-      "date": "Data"
+      "date": "Data",
+      "end": "Koniec"
     }
   },
   "voice_types": {

@@ -109,24 +109,24 @@ export const readManagerDates = (
  * The day a week after the evening, at its hour on its own clock, and why it
  * cannot be had: on or after the concert, or a day the project already
  * rehearses. Wall-clock arithmetic, so a week across a change of time keeps
- * the hour.
+ * the hour. `siblings` are the project's evenings as instants; Kalendarz and
+ * a project's Terminy each pass their own.
  */
 export const nextWeekOf = (
-  entry: RehearsalEntry,
-  siblings: readonly CalendarEvening[],
+  evening: { readonly date_time: string; readonly timezone: string },
+  concertAt: string | null | undefined,
+  siblings: readonly string[],
   wallClock: (iso: string, zone: string) => string,
 ): { readonly wall: string; readonly refusal: "after_concert" | "taken" | null } => {
-  const zone = entry.evening.timezone;
-  const [day, clock] = wallClock(entry.evening.date_time, zone).split("T");
+  const zone = evening.timezone;
+  const [day, clock] = wallClock(evening.date_time, zone).split("T");
   const shifted = new Date(`${day}T12:00:00Z`);
   shifted.setUTCDate(shifted.getUTCDate() + 7);
   const nextDay = shifted.toISOString().slice(0, 10);
   const wall = `${nextDay}T${clock}`;
 
-  const concert = entry.project.date_time ? wallClock(entry.project.date_time, zone).slice(0, 10) : null;
+  const concert = concertAt ? wallClock(concertAt, zone).slice(0, 10) : null;
   if (concert && nextDay >= concert) return { wall, refusal: "after_concert" };
-  const taken = siblings.some(
-    (evening) => evening.project === entry.evening.project && wallClock(evening.date_time, zone).startsWith(nextDay),
-  );
+  const taken = siblings.some((dateTime) => wallClock(dateTime, zone).startsWith(nextDay));
   return { wall, refusal: taken ? "taken" : null };
 };

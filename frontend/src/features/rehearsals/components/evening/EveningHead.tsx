@@ -9,10 +9,12 @@
  *
  * A fact the state lets change is its own control (`.ai/04` § Inside the
  * sheet): for a manager, a coming evening's date and hours open
- * `DateTimeField` (with "Chór dostanie powiadomienie" in it) and its room the
- * `LocationPicker`, so the page has no `Edytuj`. A picked moment is sent once,
- * when the field closes. A past evening's facts, and every fact for anyone
- * else, are text.
+ * `DateTimeField` (with "Chór dostanie powiadomienie" in it, and the end's
+ * clock under the start's) and its room the `LocationPicker`, whose zone the
+ * evening takes, so the page has no `Edytuj`. While the project has
+ * assistants, who leads is a control in the byline too. A picked moment is
+ * sent once, when the field closes. A past evening's facts, and every fact for
+ * anyone else, are text.
  * @module features/rehearsals/components/evening/EveningHead
  */
 
@@ -23,15 +25,38 @@ import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
 import { LocationPicker } from "@/features/logistics/components/LocationPicker";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
-import { DateTimeField } from "@/shared/ui/composites/DateTimeField/DateTimeField";
+import { DateTimeField, minutesBetweenClocks } from "@/shared/ui/composites/DateTimeField";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/shared/ui/composites/DropdownMenu";
 import { InlineEditable } from "@/shared/ui/primitives/InlineEditable";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
 import type { Rehearsal } from "@/shared/types";
 
-import { sectionNamesLabel } from "../../lib/sectionLabels";
+import { eveningFacts } from "../../lib/eveningFacts";
 
 const WALL_CLOCK = "yyyy-MM-dd'T'HH:mm";
 const FALLBACK_ZONE = "Europe/Warsaw";
+/** The leader menu's value for the resting case (`led_by` null). */
+const CONDUCTOR_LEADS = "__conductor__";
+
+/** What a manager's controls in the head may change. */
+export interface EveningHeadPatch {
+  readonly date_time?: string;
+  readonly duration_minutes?: number | null;
+  readonly location_id?: string | null;
+  readonly timezone?: string;
+  readonly led_by_id?: string | null;
+}
+
+export interface EveningLeader {
+  readonly artistId: string;
+  readonly name: string;
+}
 
 const TITLE_CLASS = "text-display-sm leading-[1.02] lining-nums lg:text-display-md cover-wide:text-display-lg";
 
@@ -41,7 +66,9 @@ interface EveningHeadProps {
   readonly over: string;
   /** A manager on a coming evening: the date, the hours and the room are controls. */
   readonly canMove: boolean;
-  readonly onMove: (patch: { readonly date_time?: string; readonly location_id?: string | null }) => void;
+  readonly onMove: (patch: EveningHeadPatch) => void;
+  /** The project's assistants who may lead; with any, a manager picks the leader in the byline. */
+  readonly leaders?: readonly EveningLeader[];
   /** Saves the topic line; absent → it is read, and only when one was written. */
   readonly onSaveFocus?: (focus: string) => Promise<unknown>;
   /** The page's acts: its gold, the fork and `⋯`. */
@@ -69,6 +96,7 @@ export const EveningHead = ({
   onMove,
   onSaveFocus,
   acts,
+  leaders = [],
 }: EveningHeadProps): React.JSX.Element => {
   const { t, i18n } = useTranslation();
   const zone = rehearsal.timezone || FALLBACK_ZONE;
@@ -76,6 +104,8 @@ export const EveningHead = ({
   // The pick is held while the panel is open and sent once it closes, so a
   // walk through the calendar notifies the choir about one move, not five.
   const [pick, setPick] = useState<string | null>(null);
+  const [pickEnd, setPickEnd] = useState<string | null>(null);
+  const endWall = rehearsal.end_date_time ? formatInTimeZone(rehearsal.end_date_time, zone, "HH:mm") : "";
 
   const dateLabel = formatLocalizedDate(
     rehearsal.date_time,
@@ -91,28 +121,25 @@ export const EveningHead = ({
     .filter(Boolean)
     .join("–");
 
-  const invited = rehearsal.invited_participations ?? [];
-  const call =
-    invited.length > 0
-      ? t("rehearsals.evening.call.picked", "wybrane osoby: {{count}}", { count: invited.length })
-      : rehearsal.called_sections
-        ? t("rehearsals.evening.call.sections", "tylko {{sections}}", {
-            sections: sectionNamesLabel(rehearsal.called_sections, t).toLocaleLowerCase(i18n.language),
-          })
-        : t("rehearsals.evening.call.tutti", "tutti");
-
-  const facts = [
-    call,
-    !rehearsal.is_mandatory ? t("rehearsals.evening.optional", "nieobowiązkowa") : null,
-    rehearsal.led_by_name ? t("rehearsals.evening.led_by", "prowadzi {{name}}", { name: rehearsal.led_by_name }) : null,
-  ].filter((fact): fact is string => Boolean(fact));
+  const picksLeader = canMove && leaders.length > 0;
+  // The leader's control states who leads, so the facts leave the leader out.
+  const facts = eveningFacts(picksLeader ? { ...rehearsal, led_by_name: null } : rehearsal, t, i18n.language, {
+    withTutti: true,
+  });
 
   const commitPick = (): void => {
-    if (pick && pick !== wall) onMove({ date_time: fromZonedTime(pick, zone).toISOString() });
+    const start = pick ?? wall;
+    const patch: { -readonly [Key in keyof EveningHeadPatch]: EveningHeadPatch[Key] } = {};
+    if (pick && pick !== wall) patch.date_time = fromZonedTime(pick, zone).toISOString();
+    if (pickEnd !== null && pickEnd !== endWall) {
+      patch.duration_minutes = pickEnd ? minutesBetweenClocks(start.slice(11, 16), pickEnd) : null;
+    }
+    if (Object.keys(patch).length > 0) onMove(patch);
     setPick(null);
+    setPickEnd(null);
   };
 
-  const moveField = (face: React.ReactNode, ariaLabel: string): React.JSX.Element => (
+  const moveField = (face: React.ReactNode, ariaLabel: string, withEnd = false): React.JSX.Element => (
     <DateTimeField
       value={pick ?? wall}
       onChange={setPick}
@@ -120,8 +147,53 @@ export const EveningHead = ({
       face={face}
       ariaLabel={ariaLabel}
       note={t("rehearsals.evening.move_note", "Chór dostanie powiadomienie")}
+      endValue={withEnd ? (pickEnd ?? endWall) : undefined}
+      onEndChange={withEnd ? setPickEnd : undefined}
     />
   );
+
+  // A room in another zone keeps the evening's wall clock: 18:30 stays 18:30 there.
+  const moveRoom = (locationId: string, roomZone: string | undefined): void => {
+    const nextZone = roomZone || zone;
+    onMove({
+      location_id: locationId || null,
+      ...(nextZone !== zone
+        ? { timezone: nextZone, date_time: fromZonedTime(wall, nextZone).toISOString() }
+        : {}),
+    });
+  };
+
+  const leaderName = rehearsal.led_by_name ?? t("projects.rehearsals.form.led_by_conductor", "Dyrygent").toLocaleLowerCase(i18n.language);
+  const leaderControl = picksLeader ? (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="rounded-chip text-left focus-ring"
+          aria-label={t("rehearsals.evening.leader_aria", "Kto prowadzi próbę")}
+        >
+          <Text as="span" size="md" color="graphite">
+            <ControlFace>{t("rehearsals.evening.led_by", "prowadzi {{name}}", { name: leaderName })}</ControlFace>
+          </Text>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuRadioGroup
+          value={rehearsal.led_by_artist_id ?? CONDUCTOR_LEADS}
+          onValueChange={(next) => onMove({ led_by_id: next === CONDUCTOR_LEADS ? null : next })}
+        >
+          <DropdownMenuRadioItem value={CONDUCTOR_LEADS}>
+            {t("projects.rehearsals.form.led_by_conductor", "Dyrygent")}
+          </DropdownMenuRadioItem>
+          {leaders.map((leader) => (
+            <DropdownMenuRadioItem key={leader.artistId} value={leader.artistId}>
+              {leader.name}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : null;
 
   const focus = rehearsal.focus?.trim() ?? "";
   // A topic written before it became one line can hold several; a single-line
@@ -178,14 +250,18 @@ export const EveningHead = ({
           // name keeps the column's edge when the row wraps on a phone.
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
             <Text as="span" size="md" color="graphite" className="tabular-nums">
-              {moveField(<ControlFace>{hours}</ControlFace>, t("rehearsals.evening.move_hours_aria", "Zmień godzinę próby"))}
+              {moveField(
+                <ControlFace>{hours}</ControlFace>,
+                t("rehearsals.evening.move_hours_aria", "Zmień godzinę próby"),
+                true,
+              )}
             </Text>
             <span className="-ml-4 inline-flex w-64 max-w-full">
               <LocationPicker
                 variant="property"
                 size="sm"
                 value={rehearsal.location?.id ?? ""}
-                onChange={(locationId) => onMove({ location_id: locationId || null })}
+                onChange={(locationId, location) => moveRoom(locationId, location?.timezone)}
                 ariaLabel={t("rehearsals.evening.room_aria", "Sala próby")}
                 placeholder={t("rehearsals.evening.no_room", "bez sali")}
               />
@@ -193,6 +269,7 @@ export const EveningHead = ({
             <Text as="span" size="md" color="graphite">
               {facts.join(", ")}
             </Text>
+            {leaderControl}
           </div>
         ) : (
           <Text as="p" size="md" color="graphite" className="mt-3 tabular-nums">

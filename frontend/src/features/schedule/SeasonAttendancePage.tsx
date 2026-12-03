@@ -18,10 +18,6 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowDownUp, CalendarRange, ClipboardCheck } from "lucide-react";
 
-import { VOICE_SECTIONS } from "@/features/artists/constants/voiceSections";
-import { LOW_ATTENDANCE_RATE, RATE_TONE_BAR, RATE_TONE_TEXT } from "@/features/rehearsals/constants/attendanceMeta";
-import { cn } from "@/shared/lib/utils";
-import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,16 +32,11 @@ import { SheetLoadError } from "@/shared/ui/composites/SheetLoadError";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
-import { Caption, Metric, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 import { useSeasonRegister } from "./api/managerCalendar.queries";
-import { SeasonLegend, SeasonRegisterTable, rateTone } from "./manager/SeasonRegisterTable";
-import {
-  seasonFigures,
-  seasonSections,
-  type SeasonFigures,
-  type SeasonOrder,
-  type SeasonSection,
-} from "./manager/seasonRegister";
+import { SeasonLegend, SeasonRegisterTable } from "./manager/SeasonRegisterTable";
+import { SeasonSentence, SectionSystem } from "./manager/SeasonSummary";
+import { seasonFigures, seasonSections, type SeasonOrder } from "./manager/seasonRegister";
 
 const SEASON_PARAM = "sezon";
 const ORDER_PARAM = "kolejnosc";
@@ -158,93 +149,3 @@ export default function SeasonAttendancePage(): React.JSX.Element {
     </PageTransition>
   );
 }
-
-/** The one sentence over the register: what the season adds up to, and why
- *  it may not be whole yet. */
-const SeasonSentence = ({ figures }: { readonly figures: SeasonFigures }): React.JSX.Element => {
-  const { t, i18n } = useTranslation();
-  const since = figures.firstEvening
-    ? formatLocalizedDate(figures.firstEvening, { day: "numeric", month: "long" }, i18n.language)
-    : "";
-  const evenings = t("schedule.season.sentence.evenings", "{{count}} prób", { count: figures.evenings });
-  const parts = [
-    figures.tally.rate === null
-      ? t("schedule.season.sentence.no_entries", "Od {{since}}: {{evenings}}, bez wpisanej obecności", {
-          since,
-          evenings,
-        })
-      : t("schedule.season.sentence.base", "Od {{since}}: {{evenings}}, obecność {{rate}} %", {
-          since,
-          evenings,
-          rate: figures.tally.rate,
-        }),
-    figures.low > 0
-      ? t("schedule.season.sentence.low", "{{count}} osób poniżej {{limit}} %", {
-          count: figures.low,
-          limit: LOW_ATTENDANCE_RATE,
-        })
-      : null,
-    figures.openRolls > 0
-      ? t("schedule.season.sentence.open", "{{count}} list czeka na uzupełnienie, więc wynik jest niepełny", {
-          count: figures.openRolls,
-        })
-      : null,
-  ].filter((part): part is string => part !== null);
-  return <>{`${parts.join("; ")}.`}</>;
-};
-
-/** The sections as the choir system: a bracket over a row each, the bar on the
- *  canon's attendance scale, the rate, and the facts behind it. */
-const SectionSystem = ({ sections }: { readonly sections: readonly SeasonSection[] }): React.JSX.Element => {
-  const { t } = useTranslation();
-  const nameOf = (section: SeasonSection): string => {
-    const presentation = VOICE_SECTIONS.find((candidate) => candidate.key === section.key);
-    return presentation
-      ? t(presentation.labelKey, presentation.defaultLabel)
-      : t("schedule.season.no_section", "Poza sekcjami");
-  };
-
-  return (
-    <div className="mt-4 flex gap-4">
-      <span
-        aria-hidden="true"
-        className="relative w-1 shrink-0 bg-ethereal-ink before:absolute before:left-0 before:top-0 before:h-0.5 before:w-3 before:bg-ethereal-ink after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-3 after:bg-ethereal-ink"
-      />
-      <ul className="flex min-w-0 flex-1 flex-col gap-2 py-1.5">
-        {sections.map((section) => {
-          const { tally } = section;
-          const tone = rateTone(tally);
-          const facts = [
-            t("schedule.season.facts.people", "{{count}} osób", { count: section.members.length }),
-            tally.late > 0 ? t("schedule.season.facts.late", "spóźnienia {{n}}", { n: tally.late }) : null,
-            tally.absent > 0 ? t("schedule.season.facts.absent", "nieobecności {{n}}", { n: tally.absent }) : null,
-            tally.excused > 0 ? t("schedule.season.facts.excused", "usprawiedliwione {{n}}", { n: tally.excused }) : null,
-            tally.gaps > 0 ? t("schedule.season.facts.gaps", "bez wpisu {{n}}", { n: tally.gaps }) : null,
-          ].filter(Boolean);
-          return (
-            <li
-              key={section.key ?? "none"}
-              className="grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 md:flex md:min-h-9 md:gap-4.5"
-            >
-              <Text as="span" size="base" weight="medium" className="md:w-24 md:shrink-0">
-                {nameOf(section)}
-              </Text>
-              <span className="block h-2 rounded-full bg-ethereal-ink/7 md:w-80 md:shrink-0">
-                <span
-                  className={cn("block h-2 rounded-full", RATE_TONE_BAR[tone])}
-                  style={{ width: `${tally.rate ?? 0}%` }}
-                />
-              </span>
-              <Metric size="2xl" className={cn("leading-none md:w-20 md:shrink-0 md:text-3xl", tone === "low" && RATE_TONE_TEXT.low)}>
-                {tally.rate === null ? "—" : `${tally.rate} %`}
-              </Metric>
-              <Caption color="muted" className="col-span-3 min-w-0 md:col-span-1">
-                {facts.join(", ")}
-              </Caption>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-};

@@ -15,23 +15,32 @@
  * thumb row on a phone. After it: what the roll says, in a sentence, the plan
  * with its ticks, and the debrief; the gold is `Uzupełnij obecność` while the
  * roll has gaps, and `Przenieś niezrobione na <data>` stands under the plan
- * while the server offers a next evening and points to carry. On the Obecność
+ * while the server offers a next evening and points to carry. A past evening
+ * without a plan says so, and a manager may write down afterwards what was
+ * rehearsed, which is what Utwory's minutes count. The debrief is the
+ * leader's, written to the conductor; a manager reads it. On the Obecność
  * view the gold is `Wszyscy obecni` (`Pozostali obecni (3)` once anyone is
  * marked), one request that fills the gaps only, keeps reported absences and
  * is undone from its toast.
  *
- * A manager moves a coming evening from its head; a leader reads its facts.
- * The plan editor holds a draft the host guards (`onDirtyChange`).
+ * A manager moves a coming evening from its head (its date, hours, room and,
+ * with assistants, its leader) and changes whom it calls from `⋯`
+ * (`Kto jest wezwany…`); a leader reads its facts. `?widok=obecnosc` opens
+ * the page on its roll. The plan editor holds a draft the host guards
+ * (`onDirtyChange`).
  * @module features/rehearsals/components/evening/RunnerEvening
  */
 
 import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { CalendarOff, MoreHorizontal } from "lucide-react";
 
+import { useProjectDelegates } from "@/features/projects/api/project.delegates";
 import { useUpdateRehearsal } from "@/features/projects/api/project.rehearsal.mutations";
+import { CallDialog } from "@/features/projects/components/CallDialog";
+import { EVENING_ROLL_VIEW, EVENING_VIEW_PARAM } from "@/features/projects/lib/projectHubRoutes";
 import { toastApiError } from "@/shared/api/errors";
 import { useIsShellDesk } from "@/shared/lib/dom/useMediaQuery";
 import { useNow } from "@/shared/lib/dom/useNow";
@@ -71,7 +80,7 @@ import { RehearsalPlanTimeline } from "../plan/RehearsalPlanTimeline";
 import { usePlanPublication } from "../plan/usePlanPublication";
 import { ComingSystem } from "./ComingSystem";
 import { EveningFork } from "./EveningFork";
-import { EveningHead } from "./EveningHead";
+import { EveningHead, type EveningLeader } from "./EveningHead";
 import { RollCall } from "./RollCall";
 
 type EveningView = "PLAN" | "ATTENDANCE";
@@ -194,10 +203,14 @@ const RunnerSheet = ({
   const isDesk = useIsShellDesk();
   const tallySentence = useTallySentence();
 
-  const [view, setView] = useState<EveningView>("PLAN");
+  const [searchParams] = useSearchParams();
+  const [view, setView] = useState<EveningView>(() =>
+    searchParams.get(EVENING_VIEW_PARAM) === EVENING_ROLL_VIEW ? "ATTENDANCE" : "PLAN",
+  );
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [fillOnOpen, setFillOnOpen] = useState(false);
   const [isForkOpen, setIsForkOpen] = useState(false);
+  const [isCallOpen, setIsCallOpen] = useState(false);
 
   const planQuery = useRehearsalPlan(rehearsalId);
   const publication = usePlanPublication(rehearsal, planQuery.data);
@@ -207,6 +220,14 @@ const RunnerSheet = ({
   const undoFill = useUndoAttendanceFill();
   const updateSheet = useUpdateLeadSheet(rehearsalId);
   const updateRehearsal = useUpdateRehearsal(projectId);
+  const { data: delegates = [] } = useProjectDelegates(projectId, isManager);
+  const leaders = useMemo<EveningLeader[]>(
+    () =>
+      delegates
+        .filter((delegate) => delegate.can_take_roll_call)
+        .map((delegate) => ({ artistId: delegate.artist, name: delegate.artist_name })),
+    [delegates],
+  );
 
   const rows = useMemo(() => planQuery.data?.rows ?? rehearsal.plan ?? [], [planQuery.data?.rows, rehearsal.plan]);
   const carryOffer = planQuery.data?.carry_over ?? null;
@@ -305,6 +326,8 @@ const RunnerSheet = ({
     setIsEditorOpen(true);
   };
 
+  const canCall = isManager && moment === "before";
+
   // The gold walks the evening; at most one, and only while the state asks.
   const gold = ((): { readonly label: string; readonly run: () => void; readonly busy?: boolean } | null => {
     if (view === "ATTENDANCE") {
@@ -354,7 +377,7 @@ const RunnerSheet = ({
           {gold.label}
         </Button>
       )}
-      {forkPlace === "menu" && (
+      {(forkPlace === "menu" || canCall) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="icon" size="icon" aria-label={t("rehearsals.evening.more", "Więcej")}>
@@ -362,9 +385,16 @@ const RunnerSheet = ({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => setIsForkOpen(true)}>
-              {t("rehearsals.evening.fork", "Kamerton")}
-            </DropdownMenuItem>
+            {canCall && (
+              <DropdownMenuItem onSelect={() => setIsCallOpen(true)}>
+                {t("projects.rehearsals.call.menu", "Kto jest wezwany…")}
+              </DropdownMenuItem>
+            )}
+            {forkPlace === "menu" && (
+              <DropdownMenuItem onSelect={() => setIsForkOpen(true)}>
+                {t("rehearsals.evening.fork", "Kamerton")}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       )}
@@ -393,7 +423,10 @@ const RunnerSheet = ({
       <RehearsalPlanReadView
         rehearsal={rehearsal}
         size={isManager ? "default" : "stand"}
-        onEdit={() => openEditor(false)}
+        isOver={moment === "after"}
+        // After the evening an empty plan is written up by a manager only:
+        // the record of what was rehearsed, which Utwory's minutes count.
+        onEdit={moment === "after" && rows.length === 0 && !isManager ? undefined : () => openEditor(false)}
         onMarkItem={hasStarted ? markPlan : undefined}
         currentId={currentId}
       />
@@ -411,7 +444,9 @@ const RunnerSheet = ({
         />
       ) : (
         <Text size="sm" color="muted" className="italic">
-          {t("rehearsals.evening.plan_empty", "Plan tej próby nie został jeszcze ułożony.")}
+          {moment === "after"
+            ? t("rehearsals.evening.plan_none", "Ta próba nie miała planu.")
+            : t("rehearsals.evening.plan_empty", "Plan tej próby nie został jeszcze ułożony.")}
         </Text>
       )}
     </section>
@@ -434,6 +469,7 @@ const RunnerSheet = ({
         over={over}
         canMove={isManager && moment === "before"}
         onMove={(patch) => updateRehearsal.mutate({ id: rehearsalId, data: patch })}
+        leaders={leaders}
         onSaveFocus={saveFocus}
         acts={
           <EveningFork
@@ -517,7 +553,7 @@ const RunnerSheet = ({
 
         {moment !== "before" && (
           <div className="mt-10">
-            <RehearsalDebrief rehearsal={rehearsal} onSave={saveDebrief} />
+            <RehearsalDebrief rehearsal={rehearsal} onSave={isManager ? undefined : saveDebrief} />
           </div>
         )}
       </div>
@@ -532,6 +568,16 @@ const RunnerSheet = ({
           allowSpan={isManager}
         />
       </div>
+
+      {isCallOpen && (
+        <CallDialog
+          projectId={projectId}
+          evening={{ ...rehearsal, id: rehearsalId }}
+          description={over}
+          isOpen
+          onClose={() => setIsCallOpen(false)}
+        />
+      )}
     </div>
   );
 };

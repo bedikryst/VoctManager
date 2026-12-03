@@ -48,7 +48,7 @@ import {
 } from "./ConcertDayPlan";
 import { OnSiteFacts, hasOnSiteFacts } from "./OnSiteFacts";
 import { PlanStartChip } from "./PlanStartChip";
-import { AgendaRow } from "./AgendaRow";
+import { AgendaRow } from "@/shared/ui/composites/AgendaRow";
 import type { TimelineEvent } from "../types/schedule.dto";
 import { cn } from "@/shared/lib/utils";
 import { onActivate } from "@/shared/lib/dom/a11y";

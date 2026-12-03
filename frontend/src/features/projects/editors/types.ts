@@ -44,33 +44,7 @@ export interface ProjectFormData {
   onsite_contact_phone: string;
 }
 
-export interface RehearsalFormData {
-  date_time: string;
-  /**
-   * The closing hour as `HH:mm` in the rehearsal's own zone — what a conductor
-   * actually decides ("do dwudziestej pierwszej"). The API stores a length; the
-   * conversion happens on submit, which is also what lets an end past midnight
-   * be entered as the hour it is rather than as a second date.
-   */
-  end_time: string;
-  timezone: string;
-  location_id: string;
-  focus: string;
-  is_mandatory: boolean;
-  /**
-   * Whether a tutti call also reaches the project's instrumentalists. Read
-   * only when the target is TUTTI — a sectional or a hand-picked list names
-   * its people outright.
-   */
-  calls_instrumentalists: boolean;
-  /**
-   * Who stands in front of the choir: a leader's artist id, or "" for the
-   * project's conductor. Offered only when the project has a leader who may
-   * take the roll call — otherwise the answer cannot vary.
-   */
-  led_by_id: string;
-}
-
+/** Whom an evening calls, as `CallPicker` asks it. */
 export type RehearsalTargetType = "TUTTI" | "SECTIONAL" | "CUSTOM";
 
 export interface ProgramTabItem {

@@ -28,8 +28,15 @@ const SECTION_FALLBACK: Readonly<Record<SectionLetter, string>> = {
   B: "Basy",
 };
 
+/** The four letters in SATB order. */
+export const SECTION_LETTERS_ORDER: readonly SectionLetter[] = SECTION_LETTERS;
+
+/** One section's name: "T" → "Tenory". */
+export const sectionNameOf = (letter: SectionLetter, t: TFunction): string =>
+  t(SECTION_LABEL_KEY[letter], SECTION_FALLBACK[letter]);
+
 /** "SA" → "Soprany, Alty", in SATB order whatever order the letters arrive in. */
 export const sectionNamesLabel = (letters: string, t: TFunction): string =>
   SECTION_LETTERS.filter((letter) => letters.includes(letter))
-    .map((letter) => t(SECTION_LABEL_KEY[letter], SECTION_FALLBACK[letter]))
+    .map((letter) => sectionNameOf(letter, t))
     .join(", ");

@@ -1,12 +1,14 @@
 /**
  * @file EveningMenu.tsx
- * @description A coming evening's `⋯` in Terminy (`.ai/04` § Inside the sheet):
- * `Przesuń…` (a short dialog with the date and hour, "Chór dostanie
- * powiadomienie" under it, since a move goes out as `REHEARSAL_UPDATED`),
+ * @description A coming evening's `⋯` on a list of dates, Kalendarz's
+ * Terminy and a project's (`.ai/04` § Inside the sheet): `Przesuń…` (a short
+ * dialog with the date and hour, "Chór dostanie powiadomienie" under it, since
+ * a move goes out as `REHEARSAL_UPDATED`), `Kto jest wezwany…` (`CallDialog`),
  * `Kolejna za tydzień` (the same evening a week on, at its hour, in its room,
  * calling the same people; disabled with its reason on or after the concert,
  * or on a day the project already rehearses) and `Odwołaj…` (confirmed, since
- * a cancellation reaches everyone who knew of the evening).
+ * a cancellation reaches everyone who knew of the evening). It reads only what
+ * a `Rehearsal` carries, so each list passes its own.
  * @module features/schedule/manager/EveningMenu
  */
 
@@ -14,13 +16,14 @@ import React, { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
-import { CalendarClock, CalendarPlus, MoreHorizontal, X } from "lucide-react";
+import { CalendarClock, CalendarPlus, MoreHorizontal, Users, X } from "lucide-react";
 
 import {
   useDeleteRehearsal,
   useScheduleRehearsals,
   useUpdateRehearsal,
 } from "@/features/projects/api/project.queries";
+import { CallDialog, type CallableEvening } from "@/features/projects/components/CallDialog";
 import { toastApiError } from "@/shared/api/errors";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
@@ -34,29 +37,37 @@ import {
 import { recordActionClass } from "@/shared/ui/composites/RecordList";
 import { SheetDialog } from "@/shared/ui/composites/SheetDialog";
 import { Button } from "@/shared/ui/primitives/Button";
-import type { CalendarEvening } from "../types/managerCalendar.dto";
-import { nextWeekOf, type RehearsalEntry } from "./datesReading";
+import { nextWeekOf } from "./datesReading";
 
 const WALL_CLOCK = "yyyy-MM-dd'T'HH:mm";
 const wallClockOf = (iso: string, zone: string): string => formatInTimeZone(iso, zone, WALL_CLOCK);
 
-interface EveningMenuProps {
-  readonly entry: RehearsalEntry;
-  /** What the row heads with, for the menu's and the dialogs' names. */
-  readonly title: string;
-  /** Every evening of the calendar, for the days the project already holds. */
-  readonly evenings: readonly CalendarEvening[];
+/** What the menu reads of the evening, all of it on a `Rehearsal`. */
+export interface MenuEvening extends CallableEvening {
+  readonly date_time: string;
+  readonly timezone: string;
+  readonly duration_minutes?: number | null;
+  readonly location?: { readonly id: string } | null;
 }
 
-export const EveningMenu = ({ entry, title, evenings }: EveningMenuProps): React.JSX.Element => {
+interface EveningMenuProps {
+  readonly evening: MenuEvening;
+  readonly project: { readonly id: string; readonly title: string; readonly date_time?: string | null };
+  /** What the row heads with, for the menu's and the dialogs' names. */
+  readonly title: string;
+  /** The project's evenings as instants, for the days it already holds. */
+  readonly siblings: readonly string[];
+}
+
+export const EveningMenu = ({ evening, project, title, siblings }: EveningMenuProps): React.JSX.Element => {
   const { t, i18n } = useTranslation();
   const formId = useId();
-  const { evening, project } = entry;
   const zone = evening.timezone;
   const wall = wallClockOf(evening.date_time, zone);
 
   const [moving, setMoving] = useState(false);
   const [pick, setPick] = useState(wall);
+  const [calling, setCalling] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
   const update = useUpdateRehearsal(project.id);
@@ -65,7 +76,7 @@ export const EveningMenu = ({ entry, title, evenings }: EveningMenuProps): React
 
   const dateLabel = (iso: string): string =>
     formatLocalizedDate(iso, { day: "numeric", month: "long" }, i18n.language, zone);
-  const next = nextWeekOf(entry, evenings, wallClockOf);
+  const next = nextWeekOf(evening, project.date_time, siblings, wallClockOf);
   const nextIso = fromZonedTime(next.wall, zone).toISOString();
   const nextRefusal =
     next.refusal === "after_concert"
@@ -79,14 +90,14 @@ export const EveningMenu = ({ entry, title, evenings }: EveningMenuProps): React
       await schedule.mutateAsync({
         project_id: project.id,
         date_times: [nextIso],
-        duration_minutes: evening.duration_minutes,
+        duration_minutes: evening.duration_minutes ?? null,
         timezone: zone,
         location_id: evening.location?.id ?? null,
         focus: "",
         is_mandatory: evening.is_mandatory,
-        calls_instrumentalists: evening.calls_instrumentalists,
-        called_sections: evening.called_sections,
-        invited_participations: [...evening.invited_participations],
+        calls_instrumentalists: evening.calls_instrumentalists ?? false,
+        called_sections: evening.called_sections ?? "",
+        invited_participations: [...(evening.invited_participations ?? [])],
       });
       toast.success(
         t("schedule.manager.menu.next_week_done", "Dodano próbę {{date}}.", { date: dateLabel(nextIso) }),
@@ -143,6 +154,9 @@ export const EveningMenu = ({ entry, title, evenings }: EveningMenuProps): React
           <DropdownMenuItem icon={<CalendarClock size={15} />} onSelect={openMove}>
             {t("schedule.manager.menu.move", "Przesuń…")}
           </DropdownMenuItem>
+          <DropdownMenuItem icon={<Users size={15} />} onSelect={() => setCalling(true)}>
+            {t("projects.rehearsals.call.menu", "Kto jest wezwany…")}
+          </DropdownMenuItem>
           <DropdownMenuItem
             icon={<CalendarPlus size={15} />}
             disabled={next.refusal !== null || schedule.isPending}
@@ -184,6 +198,16 @@ export const EveningMenu = ({ entry, title, evenings }: EveningMenuProps): React
           />
         </form>
       </SheetDialog>
+
+      {calling && (
+        <CallDialog
+          projectId={project.id}
+          evening={evening}
+          description={`${title}, ${dateLabel(evening.date_time)}`}
+          isOpen
+          onClose={() => setCalling(false)}
+        />
+      )}
 
       <ConfirmModal
         isOpen={cancelling}

@@ -47,7 +47,7 @@ import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
 import { useManagerCalendar } from "../api/managerCalendar.queries";
-import { AgendaRow } from "../components/AgendaRow";
+import { AgendaRow } from "@/shared/ui/composites/AgendaRow";
 import { eveningHours, rehearsalHeading } from "../components/RehearsalRow";
 import { groupByMonth, type MonthGroup } from "../lib/monthGroups";
 import type { CalendarProject } from "../types/managerCalendar.dto";
@@ -78,6 +78,13 @@ export const ManagerDates = (): React.JSX.Element => {
     [calendar, projectId, now],
   );
   const openRolls = (view?.openRolls ?? []).filter((entry) => !filling.has(entry.evening.id));
+  const eveningsByProject = useMemo(() => {
+    const byProject = new Map<string, string[]>();
+    for (const evening of calendar?.evenings ?? []) {
+      byProject.set(evening.project, [...(byProject.get(evening.project) ?? []), evening.date_time]);
+    }
+    return byProject;
+  }, [calendar]);
 
   const chooseProject = (value: string): void => {
     setSearchParams(
@@ -206,7 +213,16 @@ export const ManagerDates = (): React.JSX.Element => {
         bylinePhone={[byline, hours, place].filter(Boolean).join(", ")}
         place={place}
         aside={aside}
-        menu={isPast ? null : <EveningMenu entry={entry} title={title} evenings={calendar?.evenings ?? []} />}
+        menu={
+          isPast ? null : (
+            <EveningMenu
+              evening={evening}
+              project={project}
+              title={title}
+              siblings={eveningsByProject.get(project.id) ?? []}
+            />
+          )
+        }
         href={rehearsalPagePath({ projectId: project.id, rehearsalId: evening.id, as: "manager" })}
       />
     );

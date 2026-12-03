@@ -112,6 +112,11 @@ export interface ProjectHubContext {
    */
   setDirty: (dirty: boolean) => void;
   actions: ProjectHubActions;
+  /**
+   * The section head's node for the page's acts (`SectionHeadActions` portals
+   * into it); null on a page with no section head.
+   */
+  headActions: HTMLElement | null;
 }
 
 interface SectionHead {
@@ -213,6 +218,9 @@ function ProjectHub(): React.JSX.Element {
   // one confirm dialog. Resetting on every pathname change keeps the flag
   // honest per route, independent of whether a page clears it on unmount.
   const [isDirty, setDirty] = useState<boolean>(false);
+  // The section head is the layout's and its act the page's: the head holds
+  // the node, the page portals into it.
+  const [headActions, setHeadActions] = useState<HTMLElement | null>(null);
 
   useUnsavedChangesWarning(isDirty);
 
@@ -399,7 +407,9 @@ function ProjectHub(): React.JSX.Element {
 
   // Taken here, not as `<Outlet>` inside the page's motion: a page that is
   // leaving keeps the element it was rendered with, so it leaves as itself.
-  const outlet = useOutlet(project ? ({ project, setDirty, actions } satisfies ProjectHubContext) : undefined);
+  const outlet = useOutlet(
+    project ? ({ project, setDirty, actions, headActions } satisfies ProjectHubContext) : undefined,
+  );
 
   if (!project) {
     return <Navigate to={projectListPath()} replace />;
@@ -448,6 +458,7 @@ function ProjectHub(): React.JSX.Element {
                 <SheetHead
                   title={t(head.titleKey, head.titleFallback)}
                   over={head.underPreparation ? t("projects.index.preparation", "Przygotowanie") : undefined}
+                  actionsRef={setHeadActions}
                 />
               )}
               <Suspense

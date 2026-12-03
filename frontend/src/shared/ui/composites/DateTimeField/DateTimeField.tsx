@@ -8,6 +8,9 @@
  * concert is a moment and not two unrelated answers. The value never leaves the
  * `yyyy-MM-ddTHH:mm` wall-clock contract the forms already speak, so the venue's
  * timezone keeps owning what the hour means.
+ * A moment that runs for a while (an evening's rehearsal) can take its end
+ * in the same panel (`endValue`, `onEndChange`): a second clock under the
+ * first, on the same day, so the hours read and change as one fact.
  * A fact that is a day and not a moment — the date a payment left, the date on
  * a signed paper — takes `granularity="date"`: the same panel without the clock,
  * and a `yyyy-MM-dd` value, so no invented hour ever travels with it.
@@ -85,6 +88,10 @@ export interface DateTimeFieldProps
   readonly note?: string;
   /** The panel closed, so a caller that holds the picks commits them once. */
   readonly onClose?: () => void;
+  /** The moment's end, `HH:mm` on the same day, or `""` when none is set. */
+  readonly endValue?: string;
+  /** Shows the end's clock under the start's; its value is `HH:mm`. */
+  readonly onEndChange?: (next: string) => void;
   readonly id?: string;
   readonly name?: string;
   readonly className?: string;
@@ -109,6 +116,8 @@ export const DateTimeField = ({
   face,
   note,
   onClose,
+  endValue,
+  onEndChange,
   id,
   name,
   variant,
@@ -122,6 +131,7 @@ export const DateTimeField = ({
   const fieldId = id ?? internalId;
   const errorId = `${fieldId}-error`;
   const timeId = `${fieldId}-hours`;
+  const endId = `${fieldId}-end`;
   const hasError = Boolean(error);
 
   const locale = getDateFnsLocale(i18n.language);
@@ -269,6 +279,13 @@ export const DateTimeField = ({
             fallback={defaultTime}
             onChange={handleTimeChange}
           />
+        </div>
+      )}
+
+      {!isDateOnly && onEndChange && (
+        <div className="flex items-center justify-between gap-3">
+          <FieldLabel htmlFor={endId}>{t("shared.datetime.end", "Koniec")}</FieldLabel>
+          <TimeSegments layout="roller" hoursId={endId} value={endValue ?? ""} onChange={onEndChange} />
         </div>
       )}
 

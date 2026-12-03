@@ -97,7 +97,13 @@ interface RehearsalPageTarget {
   readonly projectId: string | number;
   readonly rehearsalId: string | number;
   readonly as: RehearsalReader;
+  /** `roll` opens the page on its Obecność view, for whoever runs the evening. */
+  readonly view?: "roll";
 }
+
+/** The evening page's query for its Obecność view. */
+export const EVENING_VIEW_PARAM = "widok";
+export const EVENING_ROLL_VIEW = "obecnosc";
 
 const REHEARSALS_SEGMENT = "rehearsals";
 
@@ -107,10 +113,13 @@ const REHEARSALS_SEGMENT = "rehearsals";
  * `i_lead`; the reader is still named here, so a caller says whose page it
  * opens.
  */
-export const rehearsalPagePath = ({ projectId, rehearsalId, as }: RehearsalPageTarget): string =>
-  as === "manager"
-    ? `${projectHubPath(projectId)}/${REHEARSALS_SEGMENT}/${rehearsalId}`
-    : materialsRehearsalPath(projectId, rehearsalId);
+export const rehearsalPagePath = ({ projectId, rehearsalId, as, view }: RehearsalPageTarget): string => {
+  const path =
+    as === "manager"
+      ? `${projectHubPath(projectId)}/${REHEARSALS_SEGMENT}/${rehearsalId}`
+      : materialsRehearsalPath(projectId, rehearsalId);
+  return view === "roll" ? `${path}?${EVENING_VIEW_PARAM}=${EVENING_ROLL_VIEW}` : path;
+};
 
 /** The piece whose page a hub address is, or null off the piece pages. */
 export const projectPieceOf = (projectId: string, pathname: string): string | null => {

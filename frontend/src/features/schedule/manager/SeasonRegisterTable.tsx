@@ -13,10 +13,17 @@
  *
  * On a phone a singer is two lines: the name with the rate, the strip under it.
  * A season of many evenings narrows the columns before the register scrolls.
+ *
+ * A project's Frekwencja lays the same table over its own evenings: the runs
+ * are its months rather than projects, each column's day opens that evening's
+ * roll, and a footer gives each evening's figures (`9 z 10`, the seats nobody
+ * entered) on the desk, its columns wide enough to hold them. Figures, not a
+ * bar: a bar would repeat the figure under it and the marks over it.
  * @module features/schedule/manager/SeasonRegisterTable
  */
 
 import React from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { VOICE_SECTIONS } from "@/features/artists/constants/voiceSections";
@@ -24,8 +31,8 @@ import { RATE_TONE_TEXT } from "@/features/rehearsals/constants/attendanceMeta";
 import { cn } from "@/shared/lib/utils";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
-import type { SeasonEvening, SeasonMark, SeasonRegister } from "../types/managerCalendar.dto";
-import type { SeasonSection, SeasonTally } from "./seasonRegister";
+import type { SeasonEvening, SeasonMark } from "../types/managerCalendar.dto";
+import type { RegisterGrid, SeasonSection, SeasonTally } from "./seasonRegister";
 
 /** The dot before a section's name, the one place the register spends its hue. */
 const SECTION_DOT: Readonly<Record<string, string>> = {
@@ -49,6 +56,9 @@ const PHONE_DENSITY = [
   { upTo: Infinity, cell: "w-3", bar: "w-1.5", days: "max-md:invisible" },
 ] as const;
 
+/** A project's register with its footer: columns wide enough for "9 z 10". */
+const FOOTED_DESK_DENSITY = { upTo: 16, cell: "md:w-14", bar: "md:w-2.75", days: "" } as const;
+
 const DESK_DENSITY = [
   { upTo: 18, cell: "md:w-6", bar: "md:w-2.75", days: "" },
   { upTo: 28, cell: "md:w-5", bar: "md:w-2.5", days: "" },
@@ -61,9 +71,12 @@ const DESK_DENSITY = [
  * a singer's line keeps its rate on screen; past the narrowest the register
  * scrolls.
  */
-const densityOf = (evenings: number): Density => {
+const densityOf = (evenings: number, footed: boolean): Density => {
   const phone = PHONE_DENSITY.find((step) => evenings <= step.upTo) ?? PHONE_DENSITY[2];
-  const desk = DESK_DENSITY.find((step) => evenings <= step.upTo) ?? DESK_DENSITY[3];
+  const desk =
+    footed && evenings <= FOOTED_DESK_DENSITY.upTo
+      ? FOOTED_DESK_DENSITY
+      : (DESK_DENSITY.find((step) => evenings <= step.upTo) ?? DESK_DENSITY[3]);
   return {
     cell: cn(phone.cell, desk.cell),
     bar: cn(phone.bar, desk.bar),
@@ -78,26 +91,41 @@ const ROW_GRID =
 export const rateTone = (tally: SeasonTally): "unknown" | "low" | "normal" =>
   tally.rate === null ? "unknown" : tally.low ? "low" : "normal";
 
-/** A project's run of columns; `index` is the evening's place in every strip. */
+/** A run of columns, a project's or a month's; `index` is the evening's place in every strip. */
 interface RunOfColumns {
-  readonly projectId: string;
+  readonly key: string;
   readonly title: string;
+  /** The title where a phone's narrow run cannot hold it ("gru" for "grudzień"). */
+  readonly shortTitle: string;
   readonly evenings: { readonly evening: SeasonEvening; readonly index: number }[];
 }
 
-const runsOf = (register: SeasonRegister): RunOfColumns[] => {
-  const titles = new Map(register.projects.map((project) => [project.id, project.title]));
+const runsOf = (
+  register: RegisterGrid,
+  runOf: (evening: SeasonEvening) => { readonly key: string; readonly title: string; readonly shortTitle: string },
+): RunOfColumns[] => {
   const runs: RunOfColumns[] = [];
   register.evenings.forEach((evening, index) => {
+    const run = runOf(evening);
     const last = runs.at(-1);
-    if (last && last.projectId === evening.project) {
+    if (last && last.key === run.key) {
       last.evenings.push({ evening, index });
       return;
     }
-    runs.push({ projectId: evening.project, title: titles.get(evening.project) ?? "", evenings: [{ evening, index }] });
+    runs.push({ key: run.key, title: run.title, shortTitle: run.shortTitle, evenings: [{ evening, index }] });
   });
   return runs;
 };
+
+/** One evening's figures under its column. */
+export interface EveningFooting {
+  readonly attended: number;
+  readonly called: number;
+  /** Called seats nobody entered. */
+  readonly gaps: number;
+  /** Whether anyone was entered; an evening with no entry states no attendance. */
+  readonly entered: boolean;
+}
 
 interface MarkProps {
   readonly mark: SeasonMark | null;
@@ -127,18 +155,39 @@ const Mark = ({ mark, tip, density }: MarkProps): React.JSX.Element => {
 };
 
 interface SeasonRegisterTableProps {
-  readonly register: SeasonRegister;
+  readonly register: RegisterGrid;
   readonly sections: readonly SeasonSection[];
+  /** `month` for one project's register, whose runs are its months. */
+  readonly runsBy?: "project" | "month";
+  /** Where a column's day leads: the evening's roll. */
+  readonly eveningHref?: (evening: SeasonEvening) => string;
+  /** Each evening's figures, drawn under its column on the desk. */
+  readonly footing?: (evening: SeasonEvening) => EveningFooting | null;
 }
 
-export const SeasonRegisterTable = ({ register, sections }: SeasonRegisterTableProps): React.JSX.Element => {
+export const SeasonRegisterTable = ({
+  register,
+  sections,
+  runsBy = "project",
+  eveningHref,
+  footing,
+}: SeasonRegisterTableProps): React.JSX.Element => {
   const { t, i18n } = useTranslation();
-  const density = densityOf(register.evenings.length);
-  const runs = runsOf(register);
+  const density = densityOf(register.evenings.length, Boolean(footing));
   const titles = new Map(register.projects.map((project) => [project.id, project.title]));
 
   const dateOf = (evening: SeasonEvening, options: Intl.DateTimeFormatOptions): string =>
     formatLocalizedDate(evening.date_time, options, i18n.language, evening.timezone);
+
+  const runs = runsOf(register, (evening) =>
+    runsBy === "month"
+      ? {
+          key: dateOf(evening, { year: "numeric", month: "2-digit" }),
+          title: dateOf(evening, { month: "long" }),
+          shortTitle: dateOf(evening, { month: "short" }),
+        }
+      : { key: evening.project, title: titles.get(evening.project) ?? "", shortTitle: titles.get(evening.project) ?? "" },
+  );
 
   const stateWord = (mark: SeasonMark): string => {
     switch (mark.status) {
@@ -175,7 +224,7 @@ export const SeasonRegisterTable = ({ register, sections }: SeasonRegisterTableP
   const strip = (marks: readonly (SeasonMark | null)[], name: string): React.ReactNode => (
     <span aria-hidden="true" className="flex gap-3 md:gap-5">
       {runs.map((run) => (
-        <span key={run.projectId} className="flex">
+        <span key={run.key} className="flex">
           {run.evenings.map(({ evening, index }) => (
             <Mark key={evening.id} mark={marks[index] ?? null} tip={tipOf(name, marks[index] ?? null, evening)} density={density} />
           ))}
@@ -202,14 +251,15 @@ export const SeasonRegisterTable = ({ register, sections }: SeasonRegisterTableP
             {runs.map((run) => (
               // The run's width is its columns'; the title takes that width
               // and truncates inside it, its whole name in the hover.
-              <span key={run.projectId} className="relative flex flex-col pt-2" title={run.title}>
+              <span key={run.key} className="relative flex flex-col pt-2" title={run.title}>
                 <span className="absolute inset-x-1.5 top-0 h-1 border-x border-t border-ethereal-ink/25" />
                 <Text
                   as="span"
                   size="sm"
                   className="block w-0 min-w-full truncate px-0.5 text-center font-serif italic text-ethereal-graphite"
                 >
-                  {run.title}
+                  <span className="md:hidden">{run.shortTitle}</span>
+                  <span className="hidden md:inline">{run.title}</span>
                 </Text>
                 <span className="flex">
                   {run.evenings.map(({ evening }) => (
@@ -226,19 +276,37 @@ export const SeasonRegisterTable = ({ register, sections }: SeasonRegisterTableP
         </div>
         <div className={cn(ROW_GRID, "border-b border-hairline pb-1.5 pt-1")}>
           <span className="hidden md:block" />
-          <span aria-hidden="true" className="col-span-2 flex gap-3 md:col-span-1 md:gap-5">
+          <span aria-hidden={eveningHref ? undefined : true} className="col-span-2 flex gap-3 md:col-span-1 md:gap-5">
             {runs.map((run) => (
-              <span key={run.projectId} className="flex">
-                {run.evenings.map(({ evening }) => (
-                  <Caption
-                    key={evening.id}
-                    color="muted"
-                    title={dateOf(evening, { day: "numeric", month: "long", weekday: "long" })}
-                    className={cn("text-center tabular-nums", density.cell, density.days)}
-                  >
-                    {dateOf(evening, { day: "numeric" })}
-                  </Caption>
-                ))}
+              <span key={run.key} className="flex">
+                {run.evenings.map(({ evening }) => {
+                  const day = dateOf(evening, { day: "numeric" });
+                  const spoken = dateOf(evening, { day: "numeric", month: "long", weekday: "long" });
+                  return eveningHref ? (
+                    <Link
+                      key={evening.id}
+                      to={eveningHref(evening)}
+                      title={spoken}
+                      aria-label={t("schedule.season.open_roll", "Lista obecności: {{date}}", { date: spoken })}
+                      className={cn(
+                        "rounded-chip text-center text-xs tabular-nums text-ethereal-graphite underline decoration-hairline-strong underline-offset-4 hover:text-ethereal-ink focus-ring",
+                        density.cell,
+                        density.days,
+                      )}
+                    >
+                      {day}
+                    </Link>
+                  ) : (
+                    <Caption
+                      key={evening.id}
+                      color="muted"
+                      title={spoken}
+                      className={cn("text-center tabular-nums", density.cell, density.days)}
+                    >
+                      {day}
+                    </Caption>
+                  );
+                })}
               </span>
             ))}
           </span>
@@ -304,7 +372,54 @@ export const SeasonRegisterTable = ({ register, sections }: SeasonRegisterTableP
             </section>
           );
         })}
+
+        {footing && <FootingRows runs={runs} density={density} footing={footing} />}
       </div>
+    </div>
+  );
+};
+
+interface FootingRowsProps {
+  readonly runs: readonly RunOfColumns[];
+  readonly density: Density;
+  readonly footing: (evening: SeasonEvening) => EveningFooting | null;
+}
+
+/** Under the register on the desk: each evening's attendance, then its seats nobody entered. */
+const FootingRows = ({ runs, density, footing }: FootingRowsProps): React.JSX.Element => {
+  const { t } = useTranslation();
+  const anyGaps = runs.some((run) => run.evenings.some(({ evening }) => (footing(evening)?.gaps ?? 0) > 0));
+  const line = (label: string, cell: (figure: EveningFooting) => string): React.ReactNode => (
+    <div className={cn(ROW_GRID, "hidden py-1 md:grid")}>
+      <Caption color="muted">{label}</Caption>
+      <span className="flex gap-3 md:gap-5">
+        {runs.map((run) => (
+          <span key={run.key} className="flex">
+            {run.evenings.map(({ evening }) => {
+              const figure = footing(evening);
+              return (
+                <Caption key={evening.id} color="graphite" className={cn("text-center tabular-nums", density.cell)}>
+                  {figure ? cell(figure) : ""}
+                </Caption>
+              );
+            })}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+  return (
+    <div className="border-t border-hairline-strong pt-1.5">
+      {line(t("schedule.season.footing.attended", "Obecnych"), (figure) =>
+        figure.entered
+          ? t("schedule.season.footing.attended_of", "{{attended}} z {{called}}", {
+              attended: figure.attended,
+              called: figure.called,
+            })
+          : "—",
+      )}
+      {anyGaps &&
+        line(t("schedule.season.footing.gaps", "Bez wpisu"), (figure) => (figure.gaps > 0 ? String(figure.gaps) : ""))}
     </div>
   );
 };

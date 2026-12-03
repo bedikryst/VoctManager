@@ -9,3 +9,4 @@
 export { DateTimeField, type DateTimeFieldProps } from "./DateTimeField";
 export { TimeField, type TimeFieldProps } from "./TimeField";
 export type { CalendarMarker, CalendarMarkerTone } from "./CalendarGrid";
+export { minutesBetweenClocks } from "./wallClock";

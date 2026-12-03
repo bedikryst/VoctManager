@@ -1,7 +1,9 @@
 /**
  * @file RehearsalDebrief.tsx
- * @description "Po próbie": the evening handed back in words by whoever stood
- * in front of the choir, and read by the conductor where the rehearsal lives.
+ * @description "Po próbie": the evening handed back in words by the leader a
+ * project lent it to, and read by a manager where the rehearsal lives; a
+ * manager reads it and does not write one. In the sheet's grammar (`.ai/04`
+ * § Inside the sheet): a section label, the record under it.
  * The plan's ticks are not here: they are taken on the plan itself, at the
  * head of the card, so a past evening shows its plan once. Written after the
  * fact and never live. One block, two faces — an editor when the caller
@@ -17,13 +19,13 @@
 
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NotebookPen } from "lucide-react";
 import { toast } from "sonner";
 
 import { toastApiError } from "@/shared/api/errors";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Textarea } from "@/shared/ui/primitives/Textarea";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 import { formatLocalizedDateTime } from "@/shared/lib/time/intl";
 import type { Rehearsal } from "@/shared/types";
 
@@ -108,12 +110,12 @@ const DebriefEditor = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Stamp rehearsal={rehearsal} />
         <Button
-          variant="primary"
-          size="sm"
+          variant="outline"
+          casing="sentence"
           onClick={handleSave}
           disabled={!isDirty || isSaving}
           isLoading={isSaving}
-          className="ml-auto"
+          className="ml-auto h-10 py-0"
         >
           {saved
             ? t("rehearsals.lead.debrief.update", "Zapisz zmiany")
@@ -136,13 +138,8 @@ export const RehearsalDebrief = ({
   if (!canEdit && !written) return null;
 
   return (
-    <section className="border-t border-hairline p-5 md:p-6">
-      <div className="mb-3 flex items-center gap-2">
-        <NotebookPen size={12} className="text-ethereal-gold/70" aria-hidden="true" />
-        <Eyebrow as="h3" color="graphite">
-          {t("rehearsals.lead.debrief.title", "Po próbie")}
-        </Eyebrow>
-      </div>
+    <section>
+      <SectionLabel>{t("rehearsals.lead.debrief.title", "Po próbie")}</SectionLabel>
       {canEdit && onSave ? (
         <DebriefEditor
           key={`${rehearsal.id}:${rehearsal.debrief_at ?? ""}`}
@@ -152,7 +149,7 @@ export const RehearsalDebrief = ({
       ) : (
         written && (
           <div className="flex flex-col gap-2">
-            <Text size="md" className="whitespace-pre-wrap">
+            <Text size="md" className="max-w-205 whitespace-pre-wrap">
               {written}
             </Text>
             <Stamp rehearsal={rehearsal} />

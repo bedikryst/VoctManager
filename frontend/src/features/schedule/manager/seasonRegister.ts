@@ -16,6 +16,13 @@ import { getVoiceSection, type SectionKey } from "@/features/artists/constants/v
 import { LOW_ATTENDANCE_RATE, LOW_RATE_MIN_ENTERED } from "@/features/rehearsals/constants/attendanceMeta";
 import type { SeasonRegister, SeasonSinger } from "../types/managerCalendar.dto";
 
+/**
+ * What the register's table and arithmetic read: its runs, evenings and
+ * singers. The season's read carries more; a project's register is built from
+ * the project's caches with these alone.
+ */
+export type RegisterGrid = Pick<SeasonRegister, "projects" | "evenings" | "singers">;
+
 export interface SeasonTally {
   readonly present: number;
   readonly late: number;
@@ -85,10 +92,16 @@ export interface SeasonSection {
 
 const SECTION_ORDER: readonly (SectionKey | null)[] = ["S", "A", "T", "B", null];
 
+/**
+ * The register's singers in the canon's sections. A singer's section is their
+ * voice's by default; a project's register passes `sectionOf` so a declared
+ * seat answers first, as the call does.
+ */
 export const seasonSections = (
-  register: SeasonRegister,
+  register: RegisterGrid,
   order: SeasonOrder,
   language: string,
+  sectionOf: (singer: SeasonSinger) => SectionKey | null = (singer) => getVoiceSection(singer.voice_type),
 ): SeasonSection[] => {
   const byName = (left: SeasonMember, right: SeasonMember): number =>
     left.singer.last_name.localeCompare(right.singer.last_name, language) ||
@@ -101,7 +114,7 @@ export const seasonSections = (
   const members = register.singers.map((singer) => ({ singer, tally: tallySinger(singer) }));
   return SECTION_ORDER.flatMap((key) => {
     const inSection = members
-      .filter((member) => getVoiceSection(member.singer.voice_type) === key)
+      .filter((member) => sectionOf(member.singer) === key)
       .sort(order === "rate" ? byRate : byName);
     if (inSection.length === 0) return [];
     return [{ key, members: inSection, tally: sumTallies(inSection.map((member) => member.tally)) }];
@@ -118,7 +131,7 @@ export interface SeasonFigures {
   readonly openRolls: number;
 }
 
-export const seasonFigures = (register: SeasonRegister, sections: readonly SeasonSection[]): SeasonFigures => {
+export const seasonFigures = (register: RegisterGrid, sections: readonly SeasonSection[]): SeasonFigures => {
   const members = sections.flatMap((section) => section.members);
   return {
     evenings: register.evenings.length,

@@ -8,8 +8,9 @@
  * figure, expected over called, and on the desk names the people behind the
  * pale and hollow marks; on a phone the marks and figures alone stand.
  *
- * Read off the flat attendance register the roll call writes, so an absence
- * reported while the page is open moves the mark on the next refetch.
+ * Drawn on the shared `ChoirSystem` frame, as the attendance pages draw their
+ * bars. Read off the flat attendance register the roll call writes, so an
+ * absence reported while the page is open moves the mark on the next refetch.
  * @module features/rehearsals/components/evening/ComingSystem
  */
 
@@ -17,8 +18,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { VOICE_SECTIONS } from "@/features/artists/constants/voiceSections";
-import { cn } from "@/shared/lib/utils";
-import { Caption, Metric, Text } from "@/shared/ui/primitives/typography";
+import { ChoirSystem, ChoirSystemMarks, type ChoirSystemRow } from "@/shared/ui/composites/ChoirSystem";
 
 import type { EveningSectionKey, SeatMarkState, SectionCensus } from "../../lib/eveningCensus";
 
@@ -88,63 +88,30 @@ export const ComingSystem = ({ census }: ComingSystemProps): React.JSX.Element =
       .join("; ");
   };
 
-  return (
-    <div className="mb-8 flex gap-4">
-      {/* The system's bracket: one stroke over every section, as on a score. */}
-      <span
-        aria-hidden="true"
-        className="relative w-1 shrink-0 bg-ethereal-ink before:absolute before:left-0 before:top-0 before:h-0.5 before:w-3 before:bg-ethereal-ink after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-3 after:bg-ethereal-ink"
-      />
-      <ul className="flex min-w-0 flex-col gap-2 py-1.5">
-        {census.map((section) => {
-          const tone = SECTION_TONE[section.key];
-          const why = whyOf(section);
-          return (
-            <li key={section.key} className="flex min-h-7 items-center gap-3.5 md:min-h-8.5">
-              <Text as="span" size="base" weight="medium" className="w-16 shrink-0 md:w-21 md:text-base">
-                {sectionName(section.key)}
-              </Text>
-              {section.called > 0 && (
-                <>
-                  <span
-                    className="flex shrink-0 gap-0.5"
-                    role="img"
-                    aria-label={t("rehearsals.evening.coming.figure", "{{name}}: przyjdzie {{expected}} z {{called}}", {
-                      name: sectionName(section.key),
-                      expected: section.expected,
-                      called: section.called,
-                    })}
-                  >
-                    {section.marks.map((mark) => (
-                      <span
-                        key={mark.id}
-                        title={mark.name}
-                        className={cn("block h-2 w-4.5 first:rounded-l-full last:rounded-r-full md:w-6", tone[mark.state])}
-                      />
-                    ))}
-                  </span>
-                  <span className="flex shrink-0 items-baseline gap-1.5" aria-hidden="true">
-                    <Metric size="2xl" className="leading-none md:text-3xl">
-                      {section.expected}
-                    </Metric>
-                    <Caption color="muted" className="tabular-nums">
-                      {t("rehearsals.evening.coming.of", "z {{called}}", { called: section.called })}
-                    </Caption>
-                  </span>
-                </>
-              )}
-              {why && (
-                <Caption
-                  color="muted"
-                  className={cn("min-w-0", section.called > 0 && "hidden md:block")}
-                >
-                  {why}
-                </Caption>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
+  const rows: ChoirSystemRow[] = census.map((section) => {
+    const tone = SECTION_TONE[section.key];
+    const name = sectionName(section.key);
+    const why = whyOf(section);
+    return section.called > 0
+      ? {
+          key: section.key,
+          name,
+          measure: (
+            <ChoirSystemMarks
+              label={t("rehearsals.evening.coming.figure", "{{name}}: przyjdzie {{expected}} z {{called}}", {
+                name,
+                expected: section.expected,
+                called: section.called,
+              })}
+              marks={section.marks.map((mark) => ({ id: mark.id, title: mark.name, className: tone[mark.state] }))}
+            />
+          ),
+          figure: String(section.expected),
+          of: t("rehearsals.evening.coming.of", "z {{called}}", { called: section.called }),
+          note: why || undefined,
+        }
+      : { key: section.key, name, note: why, noteOnPhone: true };
+  });
+
+  return <ChoirSystem rows={rows} className="mb-8" />;
 };
