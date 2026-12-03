@@ -3,7 +3,8 @@
  * @description The songbook's addresses. Its two views: the music in
  * preparation at the bare path, the finished projects at `?widok=archiwum`,
  * the same word the project list uses (the cover's `Archiwum` opens a singer's
- * archive by this address). Below it, a project's own page and its pieces.
+ * archive by this address). Below it, a project's own page, its pieces and
+ * its evenings (`rehearsals/<rehearsalId>`).
  * @module features/materials/lib/materialsViews
  */
 
@@ -23,6 +24,28 @@ export const materialsProjectPath = (projectId: string | number): string =>
 /** A piece's page inside a project. */
 export const materialsPiecePath = (projectId: string | number, pieceId: string | number): string =>
   `${MATERIALS_PATH}/${projectId}/${pieceId}`;
+
+const REHEARSALS_SEGMENT = "rehearsals";
+
+/**
+ * An evening's page inside a project, for a singer and for a leader who is not
+ * a manager. Reached through `rehearsalPagePath`, which picks the reader's.
+ */
+export const materialsRehearsalPath = (projectId: string | number, rehearsalId: string | number): string =>
+  `${MATERIALS_PATH}/${projectId}/${REHEARSALS_SEGMENT}/${rehearsalId}`;
+
+/** What a page under the project is: its first page, a piece, or an evening. */
+export type MaterialsProjectPage =
+  | { readonly kind: "first" }
+  | { readonly kind: "piece"; readonly pieceId: string }
+  | { readonly kind: "rehearsal"; readonly rehearsalId: string };
+
+export const materialsProjectPageOf = (projectId: string | number, pathname: string): MaterialsProjectPage => {
+  const [first, second] = pathname.slice(materialsProjectPath(projectId).length).split("/").slice(1);
+  if (!first) return { kind: "first" };
+  if (first === REHEARSALS_SEGMENT && second) return { kind: "rehearsal", rehearsalId: second };
+  return { kind: "piece", pieceId: first };
+};
 
 export const materialsViewFromParams = (params: URLSearchParams): MaterialsView =>
   params.get(VIEW_PARAM) === ARCHIVE_SLUG ? "archive" : "upcoming";

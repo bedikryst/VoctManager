@@ -2999,7 +2999,6 @@
       },
       "command": {
         "actions": {
-          "mark_attendance": "Oznacz obecność",
           "next_rehearsal": "Najbliższa próba",
           "new_artist": "Nowy artysta",
           "new_note": "Nowa notatka",
@@ -3088,7 +3087,6 @@
       "places": {
         "pieces": "Utwory",
         "composers": "Kompozytorzy",
-        "rehearsals": "Próby i obecność",
         "my_schedule": "Mój harmonogram"
       },
       "office": {
@@ -5762,53 +5760,14 @@
       }
     },
     "dashboard": {
-      "bulk_fill_one": "Uzupełnij 1 brak jako 'Obecny'",
-      "bulk_fill_few": "Uzupełnij {{count}} braki jako 'Obecni'",
-      "bulk_fill_many": "Uzupełnij {{count}} braków jako 'Obecni'",
-      "bulk_fill_other": "Uzupełnij {{count}} braków jako 'Obecni'",
-      "bulk_fill_not_yet": "Dostępne od {{hours}} godz. przed próbą",
-      "no_location": "Brak lok.",
-      "no_projects": "Brak projektów w tej zakładce.",
-      "optional": "Opcjonalna",
-      "project_context": "Kontekst Projektu",
-      "sectional_only": "Tylko: {{sections}}",
-      "title": "Próby",
-      "title_highlight": "i obecność"
-    },
-    "empty": {
-      "pick_project_desc": "Wybierz projekt z listy po lewej, aby zobaczyć jego próby.",
-      "pick_project_title": "Wybierz projekt",
-      "pick_rehearsal_desc": "Wskaż próbę z listy po lewej, aby odnotować obecność.",
-      "pick_rehearsal_title": "Wybierz próbę"
-    },
-    "error": {
-      "desc": "Dane obecności nie odpowiedziały. Sprawdź połączenie i odśwież stronę.",
-      "title": "Nie udało się wczytać dziennika"
+      "sectional_only": "Tylko: {{sections}}"
     },
     "inspector": {
-      "all_marked_desc": "Nikt z wezwanych nie czeka już na wpis.",
-      "all_marked_title": "Wszyscy oznaczeni",
-      "composition": "Skład obecności",
       "density": "Widok listy",
       "density_cards": "Karty",
-      "density_list": "Lista",
-      "led_by": "Prowadzi: {{name}}",
-      "no_invited_desc": "Na tej próbie nie ma ani jednego śpiewaka. Sprawdź obsadę projektu.",
-      "no_invited_title": "Nikogo nie wezwano",
-      "only_unmarked": "Tylko nieoznaczeni",
-      "open_cast": "Otwórz obsadę",
-      "pitch_pipe": "Kamerton",
-      "recorded": "Oznaczono",
-      "panes": "Plan albo obecność",
-      "pane_plan": "Plan",
-      "pane_attendance": "Obecność"
+      "density_list": "Lista"
     },
     "lead": {
-      "back": "Harmonogram",
-      "role": "Asystent dyrygenta",
-      "title": "Prowadzisz",
-      "title_highlight": "próbę.",
-      "covering_title": "Prowadzi",
       "focus_label": "Temat próby",
       "focus_placeholder": "np. Antegenerale, Lark z Radu",
       "focus_empty": "Dodaj temat próby",
@@ -5820,49 +5779,9 @@
         "saved": "Zapisano. Dyrygent dostał znać.",
         "save_error": "Nie udało się zapisać podsumowania."
       },
-      "loading": "Otwieram listę...",
       "gone": {
         "title": "Ta próba nie jest już Twoja",
         "description": "Nie jesteś już asystentem w tym projekcie albo próby już nie ma. Zapytaj menedżera, jeśli to pomyłka."
-      }
-    },
-    "pulse": {
-      "empty_desc": "W aktywnych projektach nie ma zaplanowanej żadnej próby.",
-      "empty_title": "Brak nadchodzących prób",
-      "in_days_one": "Za {{count}} dni",
-      "in_days_few": "Za {{count}} dni",
-      "in_days_many": "Za {{count}} dni",
-      "in_days_other": "Za {{count}} dni",
-      "in_hours_one": "Za {{count}} godz.",
-      "in_hours_few": "Za {{count}} godz.",
-      "in_hours_many": "Za {{count}} godz.",
-      "in_hours_other": "Za {{count}} godz.",
-      "in_minutes_one": "Za {{count}} min",
-      "in_minutes_few": "Za {{count}} min",
-      "in_minutes_many": "Za {{count}} min",
-      "in_minutes_other": "Za {{count}} min",
-      "now": "Trwa teraz",
-      "title": "Puls prób",
-      "to_complete": "do uzupełnienia",
-      "today": "dziś",
-      "tomorrow": "Jutro"
-    },
-    "rail": {
-      "live": "Teraz",
-      "plan": {
-        "changed": "zmieniony",
-        "draft": "szkic",
-        "none": "bez planu",
-        "sent": "wysłany"
-      },
-      "no_rehearsals_desc": "Ten projekt nie ma jeszcze zaplanowanych prób. Dodasz je w karcie projektu → Harmonogram.",
-      "no_rehearsals_title": "Brak prób",
-      "project_label": "Projekt",
-      "schedule_cta": "Zaplanuj próbę",
-      "title": "Próby",
-      "ring": {
-        "replies": "odpowiedzi",
-        "attendance": "obecność"
       }
     },
     "reliability": {
@@ -5905,27 +5824,14 @@
     },
     "stats": {
       "absent": "Braki",
-      "present": "Obecni",
-      "rate": "Frekwencja"
-    },
-    "tabs": {
-      "active": "Aktywne",
-      "archive": "Archiwum"
+      "present": "Obecni"
     },
     "toast": {
       "bulk_error_desc": "Nie udało się zapisać masowej obecności.",
       "bulk_error_title": "Błąd systemu",
       "bulk_marking": "Zbiorcze zaznaczanie obecności...",
-      "bulk_success": "Uzupełniono luki jako 'Obecny'.",
       "save_error_desc": "Błąd zapisu dla:",
-      "save_error_title": "Błąd zapisu",
-      "sync_error_desc": "Nie udało się załadować danych.",
-      "sync_error_title": "Błąd synchronizacji"
-    },
-    "views": {
-      "label": "Widok",
-      "reliability": "Frekwencja",
-      "roll_call": "Próba"
+      "save_error_title": "Błąd zapisu"
     },
     "voices": {
       "altos": "Alty",
@@ -5963,11 +5869,85 @@
       "success_other": "Zapisano dla {{count}} prób.",
       "error": "Nie udało się zapisać nieobecności w tym zakresie."
     },
-    "picker": {
-      "previous": "Poprzednia próba",
-      "next": "Następna próba",
-      "all": "Wszystkie próby ({{total}})",
-      "collapse": "Zwiń listę"
+    "evening": {
+      "plan": "Plan",
+      "plan_empty": "Plan tej próby nie został jeszcze ułożony.",
+      "attendance": "Obecność",
+      "views": "Plan albo obecność",
+      "over": "Próba {{n}} z {{of}}, {{when}}",
+      "under_way": "trwa",
+      "fork": "Kamerton",
+      "more": "Więcej",
+      "print": "Drukuj plan",
+      "back": "Wróć do projektu",
+      "move_note": "Chór dostanie powiadomienie",
+      "move_aria": "Przenieś próbę: {{when}}",
+      "move_hours_aria": "Zmień godzinę próby",
+      "room_aria": "Sala próby",
+      "no_room": "bez sali",
+      "optional": "nieobowiązkowa",
+      "led_by": "prowadzi {{name}}",
+      "call": {
+        "picked": "wybrane osoby: {{count}}",
+        "sections": "tylko {{sections}}",
+        "tutti": "tutti"
+      },
+      "coming": {
+        "title": "Kto przyjdzie",
+        "total": "{{expected}} z {{called}} wezwanych",
+        "none_cast": "nikogo z tej sekcji w obsadzie",
+        "unconfirmed": "bez potwierdzenia udziału: {{names}}",
+        "away": "nieobecność: {{names}}",
+        "figure": "{{name}}: przyjdzie {{expected}} z {{called}}",
+        "of": "z {{called}}"
+      },
+      "during_unchecked": "{{expected}} z {{called}} wezwanych miało przyjść; lista jeszcze niesprawdzona.",
+      "open_roll": "Otwórz listę",
+      "filled": "Pozostali wpisani jako obecni.",
+      "tally": {
+        "present_one": "{{count}} osoba obecna",
+        "present_few": "{{count}} osoby obecne",
+        "present_many": "{{count}} osób obecnych",
+        "present_other": "{{count}} osoby obecnej",
+        "late_one": "{{count}} spóźnienie",
+        "late_few": "{{count}} spóźnienia",
+        "late_many": "{{count}} spóźnień",
+        "late_other": "{{count}} spóźnienia",
+        "excused_one": "{{count}} usprawiedliwienie",
+        "excused_few": "{{count}} usprawiedliwienia",
+        "excused_many": "{{count}} usprawiedliwień",
+        "excused_other": "{{count}} usprawiedliwienia",
+        "absent_one": "{{count}} nieobecność",
+        "absent_few": "{{count}} nieobecności",
+        "absent_many": "{{count}} nieobecności",
+        "absent_other": "{{count}} nieobecności",
+        "none_one": "{{count}} osoba bez wpisu",
+        "none_few": "{{count}} osoby bez wpisu",
+        "none_many": "{{count}} osób bez wpisu",
+        "none_other": "{{count}} osoby bez wpisu"
+      },
+      "gold": {
+        "all_present": "Wszyscy obecni",
+        "rest_present": "Pozostali obecni ({{count}})",
+        "from_program": "Ułóż z programu",
+        "send": "Wyślij plan chórowi",
+        "send_changes": "Wyślij zmiany chórowi",
+        "check": "Sprawdź obecność",
+        "complete": "Uzupełnij obecność"
+      },
+      "roll": {
+        "nobody": "Na tę próbę nikogo nie wezwano.",
+        "gaps": "{{count}} bez wpisu"
+      },
+      "answer": {
+        "confirm": "Potwierdzam obecność",
+        "change": "Zmień odpowiedź",
+        "decline": "Nie przyjdę",
+        "confirmed": "Potwierdzono obecność.",
+        "away": "Zgłoszono nieobecność.",
+        "late": "Zgłoszono spóźnienie."
+      },
+      "my_part": "Twoja część: {{window}}"
     }
   },
   "score_book": {
@@ -6109,7 +6089,11 @@
       "custom_stop": "Wycisz ton",
       "hint": "Dotknij nutę, aby usłyszeć ton. Dotknij ponownie, aby wyciszyć.",
       "title": "Kamerton",
-      "unsupported": "Ta przeglądarka nie odtworzy tonu."
+      "unsupported": "Ta przeglądarka nie odtworzy tonu.",
+      "piece": "Utwór",
+      "give_pitches": "Podaj dźwięki",
+      "stop_pitches": "Zatrzymaj",
+      "free_keys": "Dowolny dźwięk"
     },
     "readiness": {
       "cta": "Ćwicz w Śpiewniku",
@@ -6120,12 +6104,8 @@
     },
     "rehearsal": {
       "action": {
-        "confirm_long": "Potwierdź Obecność",
-        "confirm_short": "Potwierdź",
-        "edit": "Edytuj",
-        "report_issue": "Zgłoś problem"
+        "confirm_short": "Potwierdź"
       },
-      "badge": "Próba",
       "details": {
         "materials_button": "Materiały",
         "materials_desc": "Pobierz nuty PDF i przećwicz swoje partie z odtwarzaczem.",
@@ -6136,36 +6116,27 @@
         "no_focus": "Brak szczegółowego planu dla tej próby.",
         "reported_absences": "Zgłoszone nieobecności:"
       },
-      "focus_title": "Temat próby",
       "next": {
         "resolving": "Szukam najbliższej próby..."
       },
       "page": {
-        "back": "Harmonogram",
         "gone": {
           "description": "Ta próba została odwołana albo nie jesteś na nią wezwany. Zajrzyj do harmonogramu.",
           "title": "Nie ma takiej próby"
-        },
-        "loading": "Otwieram próbę…",
-        "title": "Plan",
-        "title_highlight": "próby."
+        }
       },
       "plan": {
-        "empty": "Plan tej próby nie został jeszcze ułożony.",
         "empty_past": "Dla tej próby nie ułożono planu.",
         "more_rows_few": "…i jeszcze {{count}} punkty",
         "more_rows_many": "…i jeszcze {{count}} punktów",
         "more_rows_one": "…i jeszcze {{count}} punkt",
         "more_rows_other": "…i jeszcze {{count}} punktów",
-        "my_part": "Twoja część",
         "my_part_inline": "Twoja część {{window}}",
         "not_called": "Plan nie przewiduje Twojego głosu",
         "not_called_hint": "Wezwanie zostaje w mocy — obecność liczy się jak zwykle.",
         "open": "Otwórz próbę",
         "open_live": "Wejdź w trwającą próbę",
         "open_past": "Zobacz przebieg próby",
-        "print": "Drukuj",
-        "title": "Plan próby",
         "window_open": "od {{start}}",
         "window_range": "{{start}}–{{end}}"
       },
@@ -6183,8 +6154,6 @@
       "lead_action_plan": "Plan próby i obecność",
       "leading_badge": "Prowadzisz",
       "led_by": "Prowadzi: {{name}}",
-      "no_location": "Brak",
-      "optional": "Opcjonalna",
       "range": {
         "awaiting_end": "Wskaż dzień powrotu, aby zobaczyć, ilu prób to dotyczy.",
         "from_label": "Od",

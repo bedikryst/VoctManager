@@ -43,7 +43,7 @@ import {
   usePracticePlayer,
 } from "./PracticePlayerProvider";
 import { formatPlayerTime } from "./PlayerTransport";
-import { playPitchSequence, type PitchSequenceHandle } from "./pitchTones";
+import { playPitchSequence, type PitchSequenceHandle } from "@/shared/lib/audio/pitchTones";
 import { holdsTake, type PracticePreset } from "./practicePlayerEngine";
 
 interface RehearsalSectionProps {

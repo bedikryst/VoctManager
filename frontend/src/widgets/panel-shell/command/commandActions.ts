@@ -8,7 +8,6 @@
  */
 
 import {
-  CalendarCheck,
   CalendarClock,
   CalendarOff,
   Plus,
@@ -42,17 +41,9 @@ export const COMMAND_ACTIONS: readonly CommandActionDef[] = [
     to: NEW_PROJECT_PATH,
     scope: "manager",
   },
-  {
-    id: "mark_attendance",
-    labelKey: "dashboard.layout.command.actions.mark_attendance",
-    defaultLabel: "Oznacz obecność",
-    icon: CalendarCheck,
-    to: "/panel/rehearsals",
-    scope: "manager",
-  },
-  // The evening's read-only page, resolved through the stable address the
-  // home-screen shortcut uses. Offered to everyone: the conductor reading
-  // tonight's plan and the singer checking their part want the same page.
+  // The next evening's page, resolved through the stable address the
+  // home-screen shortcut uses. Offered to everyone: the conductor taking
+  // tonight's roll and the singer checking their part want the same evening.
   {
     id: "next_rehearsal",
     labelKey: "dashboard.layout.command.actions.next_rehearsal",

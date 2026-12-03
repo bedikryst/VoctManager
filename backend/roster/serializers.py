@@ -606,9 +606,13 @@ class RehearsalPlanItemSerializer(serializers.ModelSerializer):
     `clock_derived` whether it follows from minutes rather than an anchor;
     `starts_at` stays the raw anchor the editor writes back. A clock depends
     on every row above it, so the caller passes `plan_clocks` computed over
-    the whole plan (`plan_row_context`)."""
+    the whole plan (`plan_row_context`).
+
+    `piece_starting_pitches` is the piece's own (`Piece.starting_pitches`), so
+    the evening's tuning fork gives each point of the plan its pitches."""
 
     piece_title = serializers.SerializerMethodField()
+    piece_starting_pitches = serializers.SerializerMethodField()
     title = serializers.CharField(read_only=True)
     # A wall clock, in the rehearsal's zone, in the shape the run sheet uses.
     starts_at = serializers.TimeField(format='%H:%M', read_only=True, allow_null=True)
@@ -623,6 +627,7 @@ class RehearsalPlanItemSerializer(serializers.ModelSerializer):
             'position',
             'piece',
             'piece_title',
+            'piece_starting_pitches',
             'label',
             'title',
             'note',
@@ -643,6 +648,11 @@ class RehearsalPlanItemSerializer(serializers.ModelSerializer):
 
     def get_piece_title(self, obj: RehearsalPlanItem) -> str | None:
         return str(obj.piece.title) if obj.piece_id and obj.piece else None
+
+    def get_piece_starting_pitches(self, obj: RehearsalPlanItem) -> list[dict[str, Any]]:
+        if not (obj.piece_id and obj.piece):
+            return []
+        return list(obj.piece.starting_pitches or [])
 
     def _clock(self, obj: RehearsalPlanItem) -> EffectiveClock | None:
         clocks = self.context.get('plan_clocks') or {}

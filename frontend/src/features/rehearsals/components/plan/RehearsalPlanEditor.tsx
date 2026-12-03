@@ -24,13 +24,13 @@
  * the cast has not been sent yet (`usePlanPublication`, shared with the read
  * view).
  *
- * Mounted as a band in `RehearsalInspector` — the manager's workspace, and the
- * lead sheet of a planner the server admits (`access="planner"`, which reads
- * the project through the evening rather than the hub's lists) — where the
- * save bar docks over the page and the band is the edit face of the plan's
- * read view (`onClose`): a successful save or send, and the bar's "Anuluj",
- * hand the band back to it, and "Zamknij" asks first while the draft is
- * dirty. And in a `BottomSheet` from the project's Rehearsals tab, where the
+ * Mounted on an evening's page (`RunnerEvening`) — a manager's, or a planner
+ * the server admits (`access="planner"`, which reads the project through the
+ * evening rather than the hub's lists) — where the save bar docks over the
+ * page and the editor is the edit face of the plan's read view (`onClose`): a
+ * successful save or send, and the bar's "Anuluj", hand the page back to it,
+ * and "Zamknij" asks first while the draft is dirty. `fillProgramOnOpen`
+ * lays the programme in as the editor opens, the page's `Ułóż z programu`. And in a `BottomSheet` from the project's Rehearsals tab, where the
  * docked bar would sit under the sheet's scrim — so the sheet asks for
  * `actions="inline"` and hands over its own footer for the buttons. No done
  * checkbox here: ticking is the debrief's step, taken on the read view.
@@ -131,6 +131,8 @@ interface RehearsalPlanEditorProps {
    * or send, or "Anuluj" in the save bar, closes the editor too.
    */
   readonly onClose?: () => void;
+  /** Lays the whole programme in as the editor opens (the page's "Ułóż z programu"). */
+  readonly fillProgramOnOpen?: boolean;
   readonly className?: string;
 }
 
@@ -229,6 +231,7 @@ export const RehearsalPlanEditor = ({
   actionsSlot = null,
   onDirtyChange,
   onClose,
+  fillProgramOnOpen = false,
   className,
 }: RehearsalPlanEditorProps): React.JSX.Element => {
   const { t } = useTranslation();
@@ -370,6 +373,16 @@ export const RehearsalPlanEditor = ({
     () => editor.programOptions.filter((option) => !presentPieces.has(option.value)),
     [editor.programOptions, presentPieces],
   );
+
+  // Opened by the page's gold "Ułóż z programu": the programme goes in once
+  // its options have loaded, and only once.
+  const { fillProgram } = editor;
+  const hasFilledOnOpen = useRef(false);
+  useEffect(() => {
+    if (!fillProgramOnOpen || hasFilledOnOpen.current || addOptions.length === 0) return;
+    hasFilledOnOpen.current = true;
+    fillProgram();
+  }, [fillProgramOnOpen, addOptions.length, fillProgram]);
 
   /* ── The plan typed as lines ─────────────────────────────────────────── */
   const textProgram = useMemo<PlanTextPiece[]>(

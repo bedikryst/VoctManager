@@ -1060,9 +1060,9 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     }
     if (notification.notification_type === "REHEARSAL_DELEGATED") {
       // Needs its own branch ahead of the substring chain: the type contains
-      // "REHEARSAL" and would land on the schedule, which is not wrong but
-      // discards the evening the metadata is already carrying. Straight to the
-      // card for that evening when there is one.
+      // "REHEARSAL" and would land on the calendar, which is not wrong but
+      // discards the evening the metadata is already carrying. Straight to
+      // that evening's page when there is one.
       const rehearsalId = notification.metadata.next_rehearsal?.rehearsal_id;
       return navigate(
         rehearsalId
@@ -1082,36 +1082,35 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       // the plan is read on the evening's own page — the only surface stating
       // which part of it is this reader's. Everything else here is about WHEN
       // an evening happens, and a date means something only against the other
-      // dates, so the schedule keeps it — opened on that evening's card, so
-      // the reader is not left hunting the list. A manager keeps the
-      // workspace, where the plan is laid out rather than read.
+      // dates, so the calendar keeps it — opened on that evening's row, so the
+      // reader is not left hunting the list. A manager lands on the evening's
+      // page, where its facts are changed. Mirrors the push and the e-mail.
       const isPlanAnnouncement =
         notification.notification_type === "REHEARSAL_UPDATED" &&
         notification.metadata.changes?.length === 1 &&
         notification.metadata.changes[0]?.field === "plan";
-      const rehearsalId = notification.metadata.rehearsal_id;
-      if (isAdmin) return navigate("/panel/rehearsals");
-      if (!rehearsalId) return navigate("/panel/schedule");
-      return navigate(
-        isPlanAnnouncement
-          ? `/panel/schedule/rehearsal/${rehearsalId}`
-          : `/panel/schedule?rehearsal=${rehearsalId}`,
-      );
+      const { rehearsal_id: rehearsalId, project_id: projectId } = notification.metadata;
+      if (isAdmin || isPlanAnnouncement) {
+        return navigate(rehearsalPagePath({ projectId, rehearsalId, as: isAdmin ? "manager" : "singer" }));
+      }
+      return navigate(`/panel/schedule?rehearsal=${rehearsalId}`);
     }
     if (notification.notification_type === "REHEARSAL_REMINDER") {
       // The reminder is the one message addressed to a single person, so it is
       // the one carrying "your part of the evening" — and that sentence is
       // only stated in full on the evening's own page. Mirrors the push, which
       // deep-links to the same place.
-      const rehearsalId = notification.metadata.rehearsal_id;
-      if (rehearsalId && !isAdmin) {
-        return navigate(`/panel/schedule/rehearsal/${rehearsalId}`);
-      }
-      return navigate(isAdmin ? "/panel/rehearsals" : "/panel/schedule");
+      return navigate(
+        rehearsalPagePath({
+          projectId: notification.metadata.project_id,
+          rehearsalId: notification.metadata.rehearsal_id,
+          as: isAdmin ? "manager" : "singer",
+        }),
+      );
     }
     if (notification.notification_type === "REHEARSAL_LEAD_ASSIGNED") {
-      // Same reason as above: the evening is the message, so land on its
-      // register rather than on the schedule the substring chain would pick.
+      // Same reason as above: the evening is the message, so land on its page
+      // rather than on the calendar the substring chain would pick.
       return navigate(
         rehearsalPagePath({
           projectId: notification.metadata.project_id,
@@ -1121,8 +1120,8 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       );
     }
     if (notification.notification_type === "REHEARSAL_DEBRIEF_POSTED") {
-      // The workspace opens on that evening (`?rehearsal=` is its contract);
-      // a reader without the workspace reads the same card on the lead sheet.
+      // The debrief stands at the foot of the evening's page, which a manager
+      // and a leader open at their own addresses.
       const rehearsalId = notification.metadata.rehearsal_id;
       return navigate(
         rehearsalPagePath({
@@ -1164,21 +1163,24 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       if (projectId) return navigate(`${projectHubPath(projectId)}?absences=1`);
     }
     if (type === "ATTENDANCE_SUBMITTED" || type === "ABSENCE_REQUESTED") {
-      // A singer's report names one evening, so it opens on that evening —
-      // both surfaces spend `?rehearsal=` on arrival. Mirrors the push and the
-      // e-mail. Ahead of the substring chain, which would drop the id. A burst
-      // opens on its first evening, the one its list starts with.
-      const rehearsalId =
-        latestPerRehearsal(members)[0]?.metadata.rehearsal_id ??
-        notification.metadata.rehearsal_id;
-      const base = isAdmin ? "/panel/rehearsals" : "/panel/schedule";
-      return navigate(rehearsalId ? `${base}?rehearsal=${rehearsalId}` : base);
+      // A singer's report names one evening, so it opens on that evening: a
+      // manager on its page, where the roll is, a singer on its row of the
+      // calendar, which spends `?rehearsal=` on arrival. Mirrors the push and
+      // the e-mail. Ahead of the substring chain, which would drop the id. A
+      // burst opens on its first evening, the one its list starts with.
+      const first = latestPerRehearsal(members)[0]?.metadata ?? notification.metadata;
+      const rehearsalId = first.rehearsal_id;
+      if (!rehearsalId) return navigate("/panel/schedule");
+      if (isAdmin && first.project_id) {
+        return navigate(rehearsalPagePath({ projectId: first.project_id, rehearsalId, as: "manager" }));
+      }
+      return navigate(`/panel/schedule?rehearsal=${rehearsalId}`);
     }
     if (type === "PARTICIPATION_RESPONSE") {
       return navigate(isAdmin ? "/panel/projects" : "/panel/schedule");
     }
     if (type.includes("REHEARSAL") || type.includes("ABSENCE")) {
-      return navigate(isAdmin ? "/panel/rehearsals" : "/panel/schedule");
+      return navigate("/panel/schedule");
     }
     if (type.includes("PROJECT") || type.includes("CASTING")) {
       return navigate(isAdmin ? "/panel/projects" : "/panel/schedule");

@@ -1,8 +1,8 @@
 /**
  * @file attendanceStats.ts
- * @description Pure, framework-free attendance maths shared by the rail rows,
- * the inspector header, the cross-project pulse and the reliability board.
- * One definition of "invited", "marked" and "rate" keeps every surface honest.
+ * @description Pure, framework-free attendance maths shared by an evening's
+ * page, the project's Frekwencja and its reliability board. One definition of
+ * "invited", "marked" and "rate" keeps every surface honest.
  * @module features/rehearsals/lib/attendanceStats
  */
 
@@ -12,18 +12,11 @@ import {
 } from "@/features/projects/lib/voiceFamilies";
 import { isInstrumentalist } from "@/shared/lib/voiceTypes";
 import type {
-  Artist,
   Attendance,
   AttendanceStatus,
   Participation,
   Rehearsal,
 } from "@/shared/types";
-import {
-  OTHER_SECTION,
-  VOICE_SECTION_ORDER,
-  voiceSectionOf,
-  type VoiceSectionKey,
-} from "../constants/attendanceMeta";
 
 export interface AttendanceTally {
   present: number;
@@ -153,55 +146,8 @@ export const buildAttendanceIndex = (
   return index;
 };
 
-export interface VoiceGroup {
-  key: VoiceSectionKey;
-  participations: Participation[];
-}
-
-/**
- * Bucket participations into ordered vocal sections (high → low), dropping
- * empty sections. Within a section, sort by surname.
- */
-export const groupByVoice = (
-  participations: Participation[],
-  artistMap: Map<string, Artist>,
-): VoiceGroup[] => {
-  const buckets = new Map<VoiceSectionKey, Participation[]>();
-
-  participations.forEach((participation) => {
-    const artist = artistMap.get(String(participation.artist));
-    const key = voiceSectionOf(artist?.voice_type);
-    const bucket = buckets.get(key);
-    if (bucket) bucket.push(participation);
-    else buckets.set(key, [participation]);
-  });
-
-  const sortBySurname = (a: Participation, b: Participation): number => {
-    const left = artistMap.get(String(a.artist))?.last_name ?? "";
-    const right = artistMap.get(String(b.artist))?.last_name ?? "";
-    return left.localeCompare(right);
-  };
-
-  const ordered: VoiceGroup[] = [];
-  [...VOICE_SECTION_ORDER, OTHER_SECTION].forEach((key) => {
-    const bucket = buckets.get(key);
-    if (bucket && bucket.length > 0) {
-      ordered.push({ key, participations: bucket.sort(sortBySurname) });
-    }
-  });
-  return ordered;
-};
-
-/** A rehearsal is "live" within a window around its start (−2h … +3h). */
-export const LIVE_BEFORE_HOURS = 2;
-const LIVE_BEFORE_MS = LIVE_BEFORE_HOURS * 60 * 60 * 1000;
-const LIVE_AFTER_MS = 3 * 60 * 60 * 1000;
-
-export const isRehearsalLive = (dateTimeIso: string, now = Date.now()): boolean => {
-  const start = new Date(dateTimeIso).getTime();
-  if (Number.isNaN(start)) return false;
-  return now >= start - LIVE_BEFORE_MS && now <= start + LIVE_AFTER_MS;
-};
+/** The register opens for a bulk fill two hours before the start. */
+const LIVE_BEFORE_MS = 2 * 60 * 60 * 1000;
 
 /**
  * Whether the register may be filled in bulk: from the opening of the live
@@ -217,15 +163,5 @@ export const isRegisterOpen = (dateTimeIso: string, now = Date.now()): boolean =
 
 export const isPast = (dateTimeIso: string, now = Date.now()): boolean =>
   new Date(dateTimeIso).getTime() < now;
-
-/** Same calendar day in the viewer's local zone. */
-export const isToday = (dateTimeIso: string, now = new Date()): boolean => {
-  const date = new Date(dateTimeIso);
-  return (
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate()
-  );
-};
 
 export type { AttendanceStatus };

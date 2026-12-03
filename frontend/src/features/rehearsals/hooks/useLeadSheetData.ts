@@ -1,36 +1,33 @@
 /**
  * @file useLeadSheetData.ts
- * @description Brain for one evening in a stand-in's hands: the summoned cast,
- * the register, and the same tally the conductor's own inspector reads.
- *
- * A narrower sibling of `useRehearsalsData`, not a second implementation of it.
- * That hook joins six collections to let a manager roam every project; this one
- * is handed ONE evening by the server and joins it to the register. Every piece
- * of arithmetic below is imported from `../lib/attendanceStats`, so the progress
- * a stand-in reads and the progress the conductor reads are the same number.
+ * @description Brain for one evening in the hands of whoever runs it, a
+ * manager or a stand-in: the summoned cast, the register, and the tally. The
+ * server hands ONE evening over (the lead sheet answers both readers) and this
+ * joins it to the register; every piece of arithmetic is imported from
+ * `../lib/attendanceStats`, so the figures on the evening's page and in the
+ * project's Frekwencja are the same numbers.
  * @module features/rehearsals/hooks
  */
 
 import { useMemo } from "react";
 
-import type { Artist, Attendance, Participation } from "@/shared/types";
+import type { Artist, Attendance } from "@/shared/types";
 
 import { useAttendanceRegister } from "../api/rehearsals.queries";
 import { useLeadSheet } from "../api/leadSheet.queries";
+import type { LeadSheetSeat } from "../types/leadSheet.dto";
 import {
   buildAttendanceIndex,
   EMPTY_TALLY,
-  groupByVoice,
   tallyAttendance,
   type AttendanceTally,
-  type VoiceGroup,
 } from "../lib/attendanceStats";
 
 export const useLeadSheetData = (rehearsalId: string | undefined) => {
   const sheet = useLeadSheet(rehearsalId);
   const register = useAttendanceRegister();
 
-  const cast = useMemo<Participation[]>(
+  const cast = useMemo<LeadSheetSeat[]>(
     () => sheet.data?.cast ?? [],
     [sheet.data],
   );
@@ -51,11 +48,6 @@ export const useLeadSheetData = (rehearsalId: string | undefined) => {
     );
   }, [register.data, rehearsalId]);
 
-  const voiceGroups = useMemo<VoiceGroup[]>(
-    () => groupByVoice(cast, artistMap),
-    [cast, artistMap],
-  );
-
   const stats = useMemo<AttendanceTally>(
     () =>
       cast.length === 0
@@ -74,7 +66,6 @@ export const useLeadSheetData = (rehearsalId: string | undefined) => {
     cast,
     artistMap,
     attendanceMap,
-    voiceGroups,
     stats,
   };
 };

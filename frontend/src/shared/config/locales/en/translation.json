@@ -2938,7 +2938,6 @@
       },
       "command": {
         "actions": {
-          "mark_attendance": "Mark attendance",
           "next_rehearsal": "Next rehearsal",
           "new_artist": "New artist",
           "new_note": "New note",
@@ -3027,7 +3026,6 @@
       "places": {
         "pieces": "Pieces",
         "composers": "Composers",
-        "rehearsals": "Rehearsals and attendance",
         "my_schedule": "My schedule"
       },
       "office": {
@@ -5622,53 +5620,14 @@
       }
     },
     "dashboard": {
-      "bulk_fill_one": "Fill 1 missing as 'Present'",
-      "bulk_fill_few": "Fill {{count}} gaps as 'Present'",
-      "bulk_fill_many": "Fill {{count}} gaps as 'Present'",
-      "bulk_fill_other": "Fill {{count}} missing as 'Present'",
-      "bulk_fill_not_yet": "Available from {{hours}} h before the rehearsal",
-      "no_location": "No loc.",
-      "no_projects": "No projects in this tab.",
-      "optional": "Optional",
-      "project_context": "Project Context",
-      "sectional_only": "Only: {{sections}}",
-      "title": "Rehearsals",
-      "title_highlight": "& attendance"
-    },
-    "empty": {
-      "pick_project_desc": "Pick a project from the list on the left to see its rehearsals.",
-      "pick_project_title": "Pick a project",
-      "pick_rehearsal_desc": "Pick a rehearsal from the list on the left to start the roll call and record attendance.",
-      "pick_rehearsal_title": "Pick a rehearsal"
-    },
-    "error": {
-      "desc": "Attendance data did not answer. Check your connection and refresh the page.",
-      "title": "Could not load the logbook"
+      "sectional_only": "Only: {{sections}}"
     },
     "inspector": {
-      "all_marked_desc": "No summoned singer is still waiting for an entry.",
-      "all_marked_title": "Everyone marked",
-      "composition": "Attendance breakdown",
       "density": "Roster view",
       "density_cards": "Roll-call cards",
-      "density_list": "List",
-      "led_by": "Led by {{name}}",
-      "no_invited_desc": "Not a single singer is on this rehearsal. Check the project cast.",
-      "no_invited_title": "Nobody was summoned",
-      "only_unmarked": "Unmarked only",
-      "open_cast": "Open the cast",
-      "pitch_pipe": "Pitch pipe",
-      "recorded": "Marked",
-      "panes": "Plan or attendance",
-      "pane_plan": "Plan",
-      "pane_attendance": "Attendance"
+      "density_list": "List"
     },
     "lead": {
-      "back": "Schedule",
-      "role": "Assistant conductor",
-      "title": "You are running",
-      "title_highlight": "this rehearsal.",
-      "covering_title": "Run by",
       "focus_label": "Rehearsal focus",
       "focus_placeholder": "e.g. Pre-dress rehearsal, Lark with Radu",
       "focus_empty": "Add a focus",
@@ -5680,49 +5639,9 @@
         "saved": "Saved. The conductor has been told.",
         "save_error": "The debrief could not be saved."
       },
-      "loading": "Opening the register...",
       "gone": {
         "title": "This rehearsal is no longer yours",
         "description": "You no longer lead this project, or the rehearsal is gone. Ask a manager if this is a mistake."
-      }
-    },
-    "pulse": {
-      "empty_desc": "No rehearsal is scheduled in the active projects.",
-      "empty_title": "No upcoming rehearsals",
-      "in_days_one": "In {{count}} day",
-      "in_days_few": "In {{count}} days",
-      "in_days_many": "In {{count}} days",
-      "in_days_other": "In {{count}} days",
-      "in_hours_one": "In {{count}} h",
-      "in_hours_few": "In {{count}} h",
-      "in_hours_many": "In {{count}} h",
-      "in_hours_other": "In {{count}} h",
-      "in_minutes_one": "In {{count}} min",
-      "in_minutes_few": "In {{count}} min",
-      "in_minutes_many": "In {{count}} min",
-      "in_minutes_other": "In {{count}} min",
-      "now": "Happening now",
-      "title": "Rehearsal pulse",
-      "to_complete": "to complete",
-      "today": "today",
-      "tomorrow": "Tomorrow"
-    },
-    "rail": {
-      "live": "Now",
-      "plan": {
-        "changed": "changed",
-        "draft": "draft",
-        "none": "no plan",
-        "sent": "sent"
-      },
-      "no_rehearsals_desc": "This project has no rehearsals scheduled yet. Add them in the project card → Schedule.",
-      "no_rehearsals_title": "No rehearsals",
-      "project_label": "Project",
-      "schedule_cta": "Schedule a rehearsal",
-      "title": "Rehearsals",
-      "ring": {
-        "replies": "replies",
-        "attendance": "attendance"
       }
     },
     "reliability": {
@@ -5765,27 +5684,14 @@
     },
     "stats": {
       "absent": "Missing",
-      "present": "Present",
-      "rate": "Attendance Rate"
-    },
-    "tabs": {
-      "active": "Active",
-      "archive": "Archive"
+      "present": "Present"
     },
     "toast": {
       "bulk_error_desc": "Failed to save bulk attendance.",
       "bulk_error_title": "System error",
       "bulk_marking": "Bulk marking attendance...",
-      "bulk_success": "Filled gaps as 'Present'.",
       "save_error_desc": "Save error for:",
-      "save_error_title": "Save error",
-      "sync_error_desc": "Failed to load data.",
-      "sync_error_title": "Sync error"
-    },
-    "views": {
-      "label": "View",
-      "reliability": "Turnout",
-      "roll_call": "Rehearsal"
+      "save_error_title": "Save error"
     },
     "voices": {
       "altos": "Altos",
@@ -5819,11 +5725,75 @@
       "success_other": "Saved for {{count}} rehearsals.",
       "error": "The absence for that range could not be saved."
     },
-    "picker": {
-      "previous": "Previous rehearsal",
-      "next": "Next rehearsal",
-      "all": "All rehearsals ({{total}})",
-      "collapse": "Collapse the list"
+    "evening": {
+      "plan": "Plan",
+      "plan_empty": "The plan for this rehearsal has not been laid out yet.",
+      "attendance": "Attendance",
+      "views": "Plan or attendance",
+      "over": "Rehearsal {{n}} of {{of}}, {{when}}",
+      "under_way": "under way",
+      "fork": "Pitch pipe",
+      "more": "More",
+      "print": "Print the plan",
+      "back": "Back to the project",
+      "move_note": "The choir will be notified",
+      "move_aria": "Move the rehearsal: {{when}}",
+      "move_hours_aria": "Change the rehearsal's time",
+      "room_aria": "Rehearsal room",
+      "no_room": "no room",
+      "optional": "optional",
+      "led_by": "led by {{name}}",
+      "call": {
+        "picked": "selected people: {{count}}",
+        "sections": "only {{sections}}",
+        "tutti": "tutti"
+      },
+      "coming": {
+        "title": "Who is coming",
+        "total": "{{expected}} of {{called}} called",
+        "none_cast": "nobody from this section in the cast",
+        "unconfirmed": "participation not confirmed: {{names}}",
+        "away": "absence: {{names}}",
+        "figure": "{{name}}: {{expected}} of {{called}} coming",
+        "of": "of {{called}}"
+      },
+      "during_unchecked": "{{expected}} of {{called}} called were due; the roll has not been taken yet.",
+      "open_roll": "Open the list",
+      "filled": "The rest were marked present.",
+      "tally": {
+        "present_one": "{{count}} present",
+        "present_other": "{{count}} present",
+        "late_one": "{{count}} late arrival",
+        "late_other": "{{count}} late arrivals",
+        "excused_one": "{{count}} excused",
+        "excused_other": "{{count}} excused",
+        "absent_one": "{{count}} absence",
+        "absent_other": "{{count}} absences",
+        "none_one": "{{count}} with no entry",
+        "none_other": "{{count}} with no entry"
+      },
+      "gold": {
+        "all_present": "Everyone present",
+        "rest_present": "The rest present ({{count}})",
+        "from_program": "Lay out from the programme",
+        "send": "Send the plan to the choir",
+        "send_changes": "Send the changes to the choir",
+        "check": "Take the roll",
+        "complete": "Complete the roll"
+      },
+      "roll": {
+        "nobody": "Nobody is called to this rehearsal.",
+        "gaps": "{{count}} with no entry"
+      },
+      "answer": {
+        "confirm": "I'll be there",
+        "change": "Change my answer",
+        "decline": "I can't come",
+        "confirmed": "Attendance confirmed.",
+        "away": "Absence reported.",
+        "late": "Late arrival reported."
+      },
+      "my_part": "Your part: {{window}}"
     }
   },
   "score_book": {
@@ -5965,7 +5935,11 @@
       "custom_stop": "Mute the tone",
       "hint": "Tap a note to hear the pitch. Tap again to mute.",
       "title": "Pitch pipe",
-      "unsupported": "This browser cannot play the tone."
+      "unsupported": "This browser cannot play the tone.",
+      "piece": "Piece",
+      "give_pitches": "Give the pitches",
+      "stop_pitches": "Stop",
+      "free_keys": "Any pitch"
     },
     "readiness": {
       "cta": "Practice in the Songbook",
@@ -5976,12 +5950,8 @@
     },
     "rehearsal": {
       "action": {
-        "confirm_long": "Confirm Attendance",
-        "confirm_short": "Confirm",
-        "edit": "Edit",
-        "report_issue": "Report issue"
+        "confirm_short": "Confirm"
       },
-      "badge": "Rehearsal",
       "details": {
         "materials_button": "Materials",
         "materials_desc": "Download PDF scores and practice your parts with the player.",
@@ -5992,34 +5962,25 @@
         "no_focus": "No detailed plan for this rehearsal.",
         "reported_absences": "Reported absences:"
       },
-      "focus_title": "Rehearsal topic",
       "next": {
         "resolving": "Finding your next rehearsal..."
       },
       "page": {
-        "back": "Schedule",
         "gone": {
           "description": "This rehearsal has been cancelled, or you are not called to it. Have a look at your schedule.",
           "title": "No such rehearsal"
-        },
-        "loading": "Opening the rehearsal…",
-        "title": "Rehearsal",
-        "title_highlight": "plan."
+        }
       },
       "plan": {
-        "empty": "The plan for this rehearsal has not been laid out yet.",
         "empty_past": "No plan was laid out for this rehearsal.",
         "more_rows_one": "…and {{count}} more item",
         "more_rows_other": "…and {{count}} more items",
-        "my_part": "Your part",
         "my_part_inline": "Your part {{window}}",
         "not_called": "The plan does not call your voice",
         "not_called_hint": "The call still stands — attendance counts as usual.",
         "open": "Open the rehearsal",
         "open_live": "Join the rehearsal in progress",
         "open_past": "See how the rehearsal went",
-        "print": "Print",
-        "title": "Rehearsal plan",
         "window_open": "from {{start}}",
         "window_range": "{{start}}–{{end}}"
       },
@@ -6037,8 +5998,6 @@
       "lead_action_plan": "Rehearsal plan and roll call",
       "leading_badge": "You run this",
       "led_by": "Led by {{name}}",
-      "no_location": "None",
-      "optional": "Optional",
       "range": {
         "awaiting_end": "Pick the day you are back to see how many rehearsals this covers.",
         "from_label": "From",

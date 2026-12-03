@@ -89,7 +89,7 @@ export interface InlineEditableProps {
    * Any smaller and the name reads smaller than the metadata beneath it.
    *
    * `subtitle` is the serif italic a rehearsal's topic line is set in under its
-   * date (`RehearsalInspector`): normal weight, the `md` step the static line
+   * date (an evening's page head): normal weight, the `md` step the static line
    * uses for the same x-height reason, in the graphite of a subordinate line.
    *
    * `headline` is a record's own title as the page's h1 (the piece card): the

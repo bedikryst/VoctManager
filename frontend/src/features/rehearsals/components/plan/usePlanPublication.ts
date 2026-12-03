@@ -1,8 +1,8 @@
 /**
  * @file usePlanPublication.ts
  * @description Where a saved plan stands with the choir, and the send that
- * moves it: shared by the plan's read view and its editor, so the caption and
- * the "Wyślij" button cannot disagree between the two faces of one band. A
+ * moves it: shared by the plan's read view, its editor and the evening page's
+ * gold (`Wyślij plan chórowi`), so the caption and the send cannot disagree. A
  * saved plan is a draft the choir does not see until it is sent (or until
  * the evening starts). Every send goes out at once; what a caption or a
  * toast may claim is what the server says became of the notice
@@ -73,8 +73,7 @@ export const usePlanPublication = (
   // the server refuses it, and so does the button.
   const hasStarted = new Date(rehearsal.date_time).getTime() <= Date.now();
   // From the downbeat a tick bumps `plan_changed_at`, so "changed since the
-  // send" would flag every debriefed evening; it is said before it only, as
-  // the rail says it (`planStateOf`).
+  // send" would flag every debriefed evening; it is said before it only.
   const changedSinceSend = !hasStarted && isChangedSinceSend(announcedAt, changedAt);
 
   const deliveryCaption = (when: string): string => {

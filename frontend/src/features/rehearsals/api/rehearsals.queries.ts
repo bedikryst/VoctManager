@@ -5,7 +5,6 @@
 
 import {
   useMutation,
-  useQueries,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
@@ -14,7 +13,6 @@ import type { AbsenceSpanDTO, AttendanceUpsertDTO } from "../types/rehearsals.dt
 import type { Attendance, Rehearsal } from "@/shared/types";
 import { useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
 import { projectKeys } from "@/features/projects/api/project.queries";
-import { artistKeys } from "@/features/artists/api/artist.queries";
 import {
   PERSONAL_READMODEL_KEYS,
   PREVIEW_QUERY_OPTIONS,
@@ -206,54 +204,6 @@ export const useUpdateRehearsalFocus = (rehearsalId: string) => {
       void queryClient.invalidateQueries({ queryKey: PERSONAL_READMODEL_KEYS.scheduleDashboard });
     },
   });
-};
-
-export const useRehearsalsWorkspaceData = () => {
-  const results = useQueries({
-    queries: [
-      {
-        queryKey: projectKeys.projects.all,
-        queryFn: RehearsalsService.getProjects,
-        staleTime: 1000 * 60 * 5,
-      },
-      {
-        queryKey: rehearsalKeys.rehearsals.all,
-        queryFn: RehearsalsService.getRehearsals,
-        staleTime: 1000 * 60 * 5,
-      },
-      {
-        queryKey: projectKeys.participations.all,
-        queryFn: RehearsalsService.getParticipations,
-        staleTime: 1000 * 60 * 5,
-      },
-      {
-        queryKey: rehearsalKeys.attendances.all,
-        queryFn: RehearsalsService.getAttendances,
-        staleTime: 1000 * 60,
-      },
-      {
-        queryKey: artistKeys.artists.all,
-        queryFn: RehearsalsService.getArtists,
-        staleTime: 1000 * 60 * 5,
-      },
-      {
-        queryKey: ["locations", "list"],
-        queryFn: RehearsalsService.getLocations,
-        staleTime: 1000 * 60 * 5,
-      },
-    ],
-  });
-
-  return {
-    projects: results[0].data || [],
-    rehearsals: results[1].data || [],
-    participations: results[2].data || [],
-    attendances: results[3].data || [],
-    artists: results[4].data || [],
-    locations: results[5].data || [],
-    isLoading: results.some((query) => query.isLoading),
-    isError: results.some((query) => query.isError),
-  };
 };
 
 export const useUpsertAttendanceRecord = () => {

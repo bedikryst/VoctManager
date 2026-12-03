@@ -1,7 +1,7 @@
 /**
  * @file ProjectHubLayout.tsx
  * @description A project's sheet: its index (`ProjectIndex`) beside the open
- * page (`ShellSheet`), the page being the first page or one of the sections,
+ * page (`ShellSheet`), the page being the first page, a section, a piece or an evening,
  * each a route of its own (`projectHubPath`). A section's page opens under its
  * own title; the first page's title is the index's. The layout loads the
  * hydrated project, owns the documents' viewers, the publication and
@@ -423,7 +423,7 @@ function ProjectHub(): React.JSX.Element {
 
   // On a phone the first page IS the index; any other page leads back to it.
   const phoneTop =
-    head || pieceId ? (
+    section !== "" ? (
       <ShellBackLink to={projectHubPath(id)} label={project.title} />
     ) : (
       <div className="mb-8">{index}</div>

@@ -75,6 +75,16 @@ export interface DateTimeFieldProps
    * event saves the producer navigating to it every single time.
    */
   readonly anchorValue?: string;
+  /**
+   * The caller's own face for the trigger instead of the field's: a fact on a
+   * page that is its own control (an evening's date in its head). The panel
+   * and its actions are the field's.
+   */
+  readonly face?: React.ReactNode;
+  /** One line in the panel over its actions: what a change sets off. */
+  readonly note?: string;
+  /** The panel closed, so a caller that holds the picks commits them once. */
+  readonly onClose?: () => void;
   readonly id?: string;
   readonly name?: string;
   readonly className?: string;
@@ -96,6 +106,9 @@ export const DateTimeField = ({
   markers,
   defaultTime,
   anchorValue,
+  face,
+  note,
+  onClose,
   id,
   name,
   variant,
@@ -135,6 +148,8 @@ export const DateTimeField = ({
   const handleOpenChange = (next: boolean): void => {
     if (next) {
       setVisibleMonth(toFloatingDate(openingDate));
+    } else if (isOpen) {
+      onClose?.();
     }
     setIsOpen(next);
   };
@@ -176,7 +191,7 @@ export const DateTimeField = ({
     handleOpenChange(false);
   };
 
-  const triggerContent = (
+  const triggerContent = face ?? (
     <>
       {selectedDate ? (
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
@@ -212,11 +227,13 @@ export const DateTimeField = ({
     </>
   );
 
-  const triggerClassName = cn(
-    fieldShellVariants({ variant, hasError }),
-    "relative flex items-center justify-between gap-3 px-4 py-3 text-left",
-    className,
-  );
+  const triggerClassName = face
+    ? cn("rounded-chip text-left focus-ring", className)
+    : cn(
+        fieldShellVariants({ variant, hasError }),
+        "relative flex items-center justify-between gap-3 px-4 py-3 text-left",
+        className,
+      );
 
   const triggerProps = {
     id: fieldId,
@@ -253,6 +270,12 @@ export const DateTimeField = ({
             onChange={handleTimeChange}
           />
         </div>
+      )}
+
+      {note && (
+        <Text size="sm" color="muted">
+          {note}
+        </Text>
       )}
     </div>
   );
@@ -292,7 +315,8 @@ export const DateTimeField = ({
   );
 
   return (
-    <div className="flex w-full flex-col gap-1.5">
+    // A face is a fact standing in a line of text, so the field hugs it.
+    <div className={face ? "inline-flex max-w-full" : "flex w-full flex-col gap-1.5"}>
       {label && <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>}
 
       <div className="relative">

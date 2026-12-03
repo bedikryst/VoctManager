@@ -19,7 +19,6 @@ import {
   Banknote,
   Briefcase,
   Calendar,
-  CalendarCheck,
   Feather,
   Headphones,
   IdCard,
@@ -80,11 +79,6 @@ const PLACE = {
   locations: { to: "/panel/locations", labelKey: t("dashboard.layout.links.locations"), icon: MapPin },
   copyDesk: { to: COPY_DESK_PATH, labelKey: t("dashboard.layout.links.copy_desk"), icon: PenLine },
   schedule: { to: "/panel/schedule", labelKey: t("dashboard.shell.places.my_schedule"), icon: Calendar },
-  rehearsals: {
-    to: "/panel/rehearsals",
-    labelKey: t("dashboard.shell.places.rehearsals"),
-    icon: CalendarCheck,
-  },
   messages: { to: "/panel/messages", labelKey: t("dashboard.layout.links.messages"), icon: MessageCircle },
   myCard: { to: "/panel/resources", labelKey: t("dashboard.layout.links.resources"), icon: IdCard },
   materials: { to: "/panel/materials", labelKey: t("dashboard.layout.links.materials"), icon: Headphones },
@@ -107,9 +101,9 @@ const MESSAGES_ROOM = roomFrom("messages", "stream", t("dashboard.shell.rooms.me
 ]);
 
 /**
- * A manager: the registers outside any project, then the streams. Rehearsals
- * across projects stand in Kalendarz, since which rehearsal comes next is a
- * question of time, not of office work.
+ * A manager: the registers outside any project, then the streams. Every
+ * project's evenings stand in Kalendarz, since which rehearsal comes next is a
+ * question of time, not of office work; each evening is a page of its project.
  */
 export const MANAGER_ROOMS: readonly ShellRoom[] = [
   roomFrom("library", "register", t("dashboard.shell.rooms.library"), Music, [
@@ -124,7 +118,7 @@ export const MANAGER_ROOMS: readonly ShellRoom[] = [
     PLACE.finance,
     PLACE.locations,
   ]),
-  calendarRoom([PLACE.schedule, PLACE.rehearsals]),
+  calendarRoom([PLACE.schedule]),
   MESSAGES_ROOM,
 ];
 

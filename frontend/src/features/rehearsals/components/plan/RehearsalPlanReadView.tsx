@@ -1,28 +1,29 @@
 /**
  * @file RehearsalPlanReadView.tsx
  * @description The evening's plan as whoever may plan it reads it between
- * edits: the conductor's sheet on one screen, not a form. The header carries
- * what a planner checks at a glance — how many points, the minutes against
- * the evening's length, whether the choir has it (the publication caption
- * and, for a saved plan not yet sent as it stands, "Wyślij plan") — and
- * "Edytuj plan", one tap away. Once the evening has started the rows are the
- * debrief's checklist too (`onMarkItem`), so a past evening shows its plan
- * once, with its ticks.
+ * edits, laid in the sheet's grammar (`.ai/04` § Inside the sheet): the
+ * section's italic label "Plan", its budget beside it — the minutes against
+ * the evening's length — and its one action, "Edytuj plan", at the right.
+ * Under the label the publication caption says whether the choir has it; the
+ * send itself is the page head's gold (`Wyślij plan chórowi`), never a second
+ * button here. Once the evening has started the rows are the debrief's
+ * checklist too (`onMarkItem`), so a past evening shows its plan once, with
+ * its ticks; while it runs, the row the clock has reached is ruled in ink.
  *
  * The rows come from the plan read the editor writes to, so the read view
  * shows a save the moment it lands; the rehearsal's own copy stands in until
- * that read arrives. The stand-in who may not plan never gets here — they
- * read `RehearsalPlanTimeline` at stand size, without the publication.
+ * that read arrives. A stand-in who may not plan never gets here — they read
+ * `RehearsalPlanTimeline` at stand size, without the publication.
  * @module features/rehearsals/components/plan/RehearsalPlanReadView
  */
 
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { ListMusic, PenLine, Send } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Caption, Eyebrow } from "@/shared/ui/primitives/typography";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 import type { Rehearsal } from "@/shared/types";
 import { useRehearsalPlan } from "../../api/plan.queries";
 import { eveningClocksOf, plannedMinutes, rowLengths } from "../../lib/rehearsalPlan";
@@ -32,11 +33,13 @@ import { usePlanPublication } from "./usePlanPublication";
 
 interface RehearsalPlanReadViewProps {
   readonly rehearsal: Rehearsal;
-  /** `stand` for a card read at the music stand (the lead sheet). */
+  /** `stand` for a leader reading it at the music stand. */
   readonly size?: "default" | "stand";
   readonly onEdit: () => void;
   /** Ticks one row off after the fact; absent before the downbeat, or for a reader who may not. */
   readonly onMarkItem?: (itemId: string, done: boolean) => Promise<unknown>;
+  /** The row the clock has reached while the evening runs. */
+  readonly currentId?: string | null;
   readonly className?: string;
 }
 
@@ -45,6 +48,7 @@ export const RehearsalPlanReadView = ({
   size = "default",
   onEdit,
   onMarkItem,
+  currentId = null,
   className,
 }: RehearsalPlanReadViewProps): React.JSX.Element => {
   const { t } = useTranslation();
@@ -67,65 +71,41 @@ export const RehearsalPlanReadView = ({
 
   return (
     <section className={cn("flex flex-col", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 py-3">
-        <div className="flex items-center gap-2">
-          <ListMusic size={12} className="text-ethereal-gold/70" aria-hidden="true" />
-          <Eyebrow as="h3" color="graphite">
-            {t("rehearsals.plan.title", "Plan próby")}
-          </Eyebrow>
-          {hasRows ? (
-            <>
-              <Caption color="muted" className="tabular-nums">
-                {rows.length}
-              </Caption>
-              <PlanBudget planned={planned} length={rehearsal.duration_minutes ?? null} />
-            </>
+      <SectionLabel
+        count={
+          hasRows ? (
+            <PlanBudget planned={planned} length={rehearsal.duration_minutes ?? null} />
           ) : (
-            <Caption color="muted">{t("rehearsals.plan.empty.title", "Bez planu")}</Caption>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {publication.canSend && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void publication.send()}
-              disabled={publication.isSending}
-              isLoading={publication.isSending}
-              leftIcon={!publication.isSending ? <Send size={14} aria-hidden="true" /> : undefined}
-            >
-              {publication.sendLabel}
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onEdit}
-            leftIcon={<PenLine size={14} aria-hidden="true" />}
-          >
-            {hasRows
-              ? t("rehearsals.plan.edit", "Edytuj plan")
-              : t("rehearsals.plan.compose", "Ułóż plan")}
+            t("rehearsals.plan.empty.title", "Bez planu")
+          )
+        }
+        action={
+          <Button variant="ghost" casing="sentence" className="h-10 py-0" onClick={onEdit}>
+            {hasRows ? t("rehearsals.plan.edit", "Edytuj plan") : t("rehearsals.plan.compose", "Ułóż plan")}
           </Button>
-        </div>
-      </div>
+        }
+      >
+        {t("rehearsals.evening.plan", "Plan")}
+      </SectionLabel>
 
       {publication.caption && (
-        <div className="px-5 pb-2">
-          <Caption color={publication.caption.attention ? "default" : "muted"}>
-            {publication.caption.text}
-          </Caption>
-        </div>
+        <Caption color={publication.caption.attention ? "default" : "muted"} className="mb-4 block">
+          {publication.caption.text}
+        </Caption>
       )}
 
-      {hasRows && (
+      {hasRows ? (
         <RehearsalPlanTimeline
           rows={rows}
           size={size}
           onMark={onMarkItem}
-          className="px-5 pb-5 pt-2"
+          currentId={currentId}
+          className="pt-2"
         />
+      ) : (
+        <Text size="sm" color="muted" className="italic">
+          {t("rehearsals.evening.plan_empty", "Plan tej próby nie został jeszcze ułożony.")}
+        </Text>
       )}
     </section>
   );

@@ -421,6 +421,8 @@ export interface RehearsalPlanItem {
   position: number;
   piece: string | null;
   piece_title: string | null;
+  /** The piece's stored starting pitches, top voice first; empty for a free row. */
+  piece_starting_pitches: StartingPitch[];
   label: string;
   /** The piece's title or the label — whichever the row is. */
   title: string;

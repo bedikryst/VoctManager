@@ -6,15 +6,15 @@
  * panel's shared `toneContext`, opened inside the triggering tap so iOS both
  * unlocks it and puts it on the playback audio session; every tone is a sine
  * oscillator with a gentle attack/release envelope. Framework-agnostic — React
- * consumes the returned handle.
- * @module features/materials/player
+ * consumes the returned handle. Read by the piece page's practice console and
+ * by the pitch pipe, which gives an evening's pieces their pitches.
+ * @module shared/lib/audio/pitchTones
  */
 
 import {
   openToneContext,
   releaseToneSession,
 } from "@/shared/lib/audio/toneContext";
-import { noteFrequency } from "@/shared/ui/instruments/PitchPipe";
 
 export interface PitchToneNote {
   /** Chromatic index, 0=C … 11=B/H. */
@@ -22,6 +22,12 @@ export interface PitchToneNote {
   /** Scientific-pitch octave. */
   octave: number;
 }
+
+/** Equal-temperament frequency for a chromatic index (0=C … 11=B/H) + octave. */
+export const noteFrequency = (noteIndex: number, octave: number): number => {
+  const midi = (octave + 1) * 12 + noteIndex;
+  return 440 * Math.pow(2, (midi - 69) / 12);
+};
 
 export interface PitchSequenceHandle {
   /** Fade out and cancel everything still scheduled. */

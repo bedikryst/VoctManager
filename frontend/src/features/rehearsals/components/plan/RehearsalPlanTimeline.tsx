@@ -22,10 +22,10 @@
  * box.
  *
  * Two sizes: the panel's dense reading, and `stand` — reading size at arm's
- * length for the lead sheet at the music stand, where nobody drags rows.
- * Shared by the plan band of the rehearsal card, the lead sheet, the
- * chorister's rehearsal page and the schedule previews (which pass the main
- * rows only); a row can link out through `hrefOf`.
+ * length for a leader at the music stand, where nobody drags rows. While the
+ * evening runs, `currentId` rules the row the clock has reached in ink.
+ * Shared by every face of the evening's page and the schedule previews (which
+ * pass the main rows only); a row can link out through `hrefOf`.
  * @module features/rehearsals/components/plan/RehearsalPlanTimeline
  */
 
@@ -51,6 +51,8 @@ interface RehearsalPlanTimelineProps {
    * server: a manager, or the roll-call holder.
    */
   readonly onMark?: (itemId: string, done: boolean) => Promise<unknown>;
+  /** The row the clock has reached while the evening runs: an ink rule on the spine. */
+  readonly currentId?: string | null;
   readonly className?: string;
 }
 
@@ -120,6 +122,7 @@ export const RehearsalPlanTimeline = ({
   size = "default",
   hrefOf,
   onMark,
+  currentId = null,
   className,
 }: RehearsalPlanTimelineProps): React.JSX.Element => {
   const { t } = useTranslation();
@@ -222,8 +225,10 @@ export const RehearsalPlanTimeline = ({
         // The spine is the content column's left rule, so it runs exactly the
         // rows' height; the dot hangs on it from the row it belongs to.
         // Dashed under the reserve rule.
+        const isCurrent = row.id === currentId;
         const column = cn(
-          "relative flex min-w-0 flex-1 flex-col gap-0.5 border-l border-ethereal-gold/40",
+          "relative flex min-w-0 flex-1 flex-col gap-0.5 border-l",
+          isCurrent ? "border-l-2 border-ethereal-ink" : "border-ethereal-gold/40",
           row.is_reserve && "border-dashed",
           indent,
           isLast ? "pb-0" : isStand ? "pb-5" : "pb-3",
@@ -246,7 +251,10 @@ export const RehearsalPlanTimeline = ({
                 </div>
               </li>
             )}
-            <li className={cn("flex items-stretch gap-3", isOut && "opacity-55")}>
+            <li
+              aria-current={isCurrent ? "step" : undefined}
+              className={cn("flex items-stretch gap-3", isOut && "opacity-55")}
+            >
               <Text
                 as="span"
                 size={isStand ? "lg" : "sm"}

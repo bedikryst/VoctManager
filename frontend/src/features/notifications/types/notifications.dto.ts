@@ -317,7 +317,7 @@ export interface RehearsalDebriefPostedMetadata extends EventMomentMetadata {
 
 export interface RehearsalUpdatedMetadata extends EventMomentMetadata {
   rehearsal_id: string;
-  project_id?: string;
+  project_id: string;
   project_name: string;
   location?: string;
   focus?: string;
@@ -335,8 +335,8 @@ export interface RehearsalCancelledMetadata extends EventMomentMetadata {
 }
 
 export interface RehearsalReminderMetadata extends EventMomentMetadata {
-  rehearsal_id?: string;
-  project_id?: string;
+  rehearsal_id: string;
+  project_id: string;
   project_name: string;
   rehearsal_date?: string | null;
   location?: string | null;

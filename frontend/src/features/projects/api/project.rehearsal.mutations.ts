@@ -10,6 +10,8 @@ import { PERSONAL_READMODEL_KEYS } from "@/shared/api/queryPolicy";
 
 import type { Rehearsal } from "@/shared/types";
 
+import { leadSheetKeys } from "@/features/rehearsals/api/leadSheet.queries";
+
 import { ProjectService } from "./project.service";
 import { projectKeys } from "./project.query-keys";
 import {
@@ -75,8 +77,8 @@ export const useCreateRehearsal = (projectId: string) => {
       );
     },
     onSettled: () => {
-      // `rehearsals.all` (not just the project-scoped key) so the cross-project
-      // Rehearsals workspace, which reads `["rehearsals"]`, reconciles too.
+      // `rehearsals.all`, the prefix, so every list of evenings reconciles,
+      // not only this project's.
       queryClient.invalidateQueries({ queryKey: projectKeys.rehearsals.all });
       // A scheduling change shows up in every cast chorister's personal
       // Schedule read-model — mark it stale (their dashboard focus-refetch
@@ -88,6 +90,10 @@ export const useCreateRehearsal = (projectId: string) => {
   });
 };
 
+/**
+ * Also reconciles the lead sheets: an evening's page reads its facts through
+ * one, and a move made from its head must show there at once.
+ */
 export const useUpdateRehearsal = (projectId: string) => {
   const queryClient = useQueryClient();
 
@@ -135,9 +141,10 @@ export const useUpdateRehearsal = (projectId: string) => {
       );
     },
     onSettled: () => {
-      // `rehearsals.all` (not just the project-scoped key) so the cross-project
-      // Rehearsals workspace, which reads `["rehearsals"]`, reconciles too.
+      // `rehearsals.all`, the prefix, so every list of evenings reconciles,
+      // not only this project's.
       queryClient.invalidateQueries({ queryKey: projectKeys.rehearsals.all });
+      queryClient.invalidateQueries({ queryKey: leadSheetKeys.all });
       // A scheduling change shows up in every cast chorister's personal
       // Schedule read-model — mark it stale (their dashboard focus-refetch
       // carries it across sessions).
@@ -177,8 +184,8 @@ export const useDeleteRehearsal = (projectId: string) => {
       }
     },
     onSettled: () => {
-      // `rehearsals.all` (not just the project-scoped key) so the cross-project
-      // Rehearsals workspace, which reads `["rehearsals"]`, reconciles too.
+      // `rehearsals.all`, the prefix, so every list of evenings reconciles,
+      // not only this project's.
       queryClient.invalidateQueries({ queryKey: projectKeys.rehearsals.all });
       // A scheduling change shows up in every cast chorister's personal
       // Schedule read-model — mark it stale (their dashboard focus-refetch

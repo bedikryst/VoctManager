@@ -20,7 +20,6 @@ export type AttendanceUpsertDTO = Omit<
 > & {
   status: AttendanceStatus;
 };
-export type ProjectTabType = "ACTIVE" | "ARCHIVE";
 
 /** The two statuses a run of days can carry — lateness is about one evening. */
 export type AbsenceSpanStatus = Extract<AttendanceStatus, "EXCUSED" | "ABSENT">;

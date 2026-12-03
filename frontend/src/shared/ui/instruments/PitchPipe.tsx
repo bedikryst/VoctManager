@@ -7,6 +7,12 @@
  * on the shared `toneContext` — one context for the whole panel, primed for the
  * iOS audio session inside the tap. Also exports a best-effort musical-key
  * parser so callers can highlight a piece's tonic ("Ton utworu: D").
+ *
+ * Handed `pieces` (an evening's plan), it opens on one piece's starting
+ * pitches over the free keys: each voice its own key and "Podaj dźwięki" for
+ * all, the piece's title a choice among the others. A chosen key is ink on
+ * ivory, the instrument's other material. `bare` drops the card for a host
+ * that is itself the slip.
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,9 +23,16 @@ import {
   openToneContext,
   releaseToneSession,
 } from "@/shared/lib/audio/toneContext";
+import {
+  noteFrequency,
+  playPitchSequence,
+  type PitchSequenceHandle,
+  type PitchToneNote,
+} from "@/shared/lib/audio/pitchTones";
 import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
+import { Select } from "@/shared/ui/primitives/Select";
 import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
 
@@ -72,12 +85,6 @@ export const parseMusicalKeyTonic = (key: string): number | null => {
   return primary[token] ?? fallback[token] ?? null;
 };
 
-/** Equal-temperament frequency for a chromatic index (0=C … 11=B/H) + octave. */
-export const noteFrequency = (noteIndex: number, octave: number): number => {
-  const midi = (octave + 1) * 12 + noteIndex;
-  return 440 * Math.pow(2, (midi - 69) / 12);
-};
-
 /** The note a free frequency lands nearest, with its deviation in cents. */
 const describeFrequency = (
   hz: number,
@@ -114,14 +121,41 @@ type ActiveTone =
 /** A refusal we can actually detect, and therefore owe the singer a word about. */
 type SoundIssue = "unsupported" | "blocked";
 
+/** A piece the pipe gives starting pitches for, top voice first. */
+export interface PitchPipePiece {
+  readonly id: string;
+  readonly title: string;
+  readonly pitches: readonly (PitchToneNote & { readonly voice: string })[];
+}
+
 interface PitchPipeProps {
   /** PITCH_NOTES index to highlight as the piece tonic (optional). */
   suggestedTonic?: number | null;
+  /** Pieces with stored starting pitches; the pipe opens on one of them. */
+  pieces?: readonly PitchPipePiece[];
+  /** The piece open first (an evening's current point); the first otherwise. */
+  initialPieceId?: string | null;
+  /** No card of its own: the host is the slip. */
+  bare?: boolean;
   className?: string;
 }
 
+/** "all" while "Podaj dźwięki" sounds, a voice's index for its own key. */
+type Sequence = "all" | number;
+
+const keyClass = (isActive: boolean): string =>
+  cn(
+    "flex min-h-11 items-center justify-center gap-1.5 rounded-chip border px-2.5 text-sm transition-all active:scale-95 focus-ring",
+    isActive
+      ? "border-ethereal-ink bg-ethereal-ink text-ethereal-alabaster"
+      : "border-ethereal-marble bg-ethereal-alabaster text-ethereal-ink shadow-glass-solid hover:border-ethereal-ink/40",
+  );
+
 export const PitchPipe = ({
   suggestedTonic = null,
+  pieces = [],
+  initialPieceId = null,
+  bare = false,
   className,
 }: PitchPipeProps): React.JSX.Element => {
   const { t, i18n } = useTranslation();
@@ -129,6 +163,17 @@ export const PitchPipe = ({
   const oscillatorRef = useRef<OscillatorNode | null>(null);
   const gainRef = useRef<GainNode | null>(null);
   const verifyTimerRef = useRef<number | null>(null);
+  const sequenceRef = useRef<PitchSequenceHandle | null>(null);
+
+  const [pieceId, setPieceId] = useState<string | null>(() => initialPieceId ?? pieces[0]?.id ?? null);
+  const [sequence, setSequence] = useState<Sequence | null>(null);
+  const piece = pieces.find((candidate) => candidate.id === pieceId) ?? pieces[0] ?? null;
+
+  const stopSequence = useCallback((): void => {
+    sequenceRef.current?.stop();
+    sequenceRef.current = null;
+    setSequence(null);
+  }, []);
 
   const [octave, setOctave] = useState<number>(4);
   const [activeTone, setActiveTone] = useState<ActiveTone | null>(null);
@@ -176,6 +221,7 @@ export const PitchPipe = ({
 
       // Release any tone already sounding before starting the next one.
       if (oscillatorRef.current) stopTone();
+      stopSequence();
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -202,8 +248,16 @@ export const PitchPipe = ({
         if (!isToneContextRunning()) setSoundIssue("blocked");
       }, 400);
     },
-    [stopTone],
+    [stopTone, stopSequence],
   );
+
+  /** A piece's pitches as the practice console gives them: an arpeggio, top voice first. */
+  const soundSequence = (notes: readonly PitchToneNote[], which: Sequence): void => {
+    if (oscillatorRef.current) stopTone();
+    stopSequence();
+    setSequence(which);
+    sequenceRef.current = playPitchSequence(notes, () => setSequence(null));
+  };
 
   const handleNoteTap = (noteIndex: number): void => {
     if (activeTone?.kind === "note" && activeTone.note === noteIndex) {
@@ -252,6 +306,7 @@ export const PitchPipe = ({
         window.clearTimeout(verifyTimerRef.current);
       }
       stopTone();
+      sequenceRef.current?.stop();
     },
     [stopTone],
   );
@@ -298,11 +353,63 @@ export const PitchPipe = ({
     );
   })();
 
-  return (
-    <GlassCard variant="ethereal" padding="sm" isHoverable={false} className={className}>
+  const body = (
+    <>
+      {piece && (
+        <div className="mb-4 flex flex-col gap-2.5 border-b border-hairline pb-4">
+          {pieces.length > 1 ? (
+            <Select
+              size="sm"
+              value={piece.id}
+              onValueChange={(next) => {
+                stopSequence();
+                setPieceId(next);
+              }}
+              options={pieces.map((candidate) => ({ value: candidate.id, label: candidate.title }))}
+              ariaLabel={t("schedule.pitch_pipe.piece", "Utwór")}
+            />
+          ) : (
+            <Text size="md" weight="medium">
+              {piece.title}
+            </Text>
+          )}
+          <div className="flex flex-wrap gap-1.5">
+            {piece.pitches.map((pitch, index) => (
+              <button
+                key={`${pitch.voice}-${index}`}
+                type="button"
+                onClick={() => (sequence === index ? stopSequence() : soundSequence([pitch], index))}
+                aria-pressed={sequence === index}
+                className={keyClass(sequence === index)}
+              >
+                <span className={sequence === index ? undefined : "text-ethereal-graphite"}>{pitch.voice}</span>
+                <span className="font-semibold tabular-nums">
+                  {PITCH_NOTES[pitch.note] ?? "?"}
+                  {pitch.octave}
+                </span>
+              </button>
+            ))}
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            casing="sentence"
+            onClick={() => (sequence === "all" ? stopSequence() : soundSequence(piece.pitches, "all"))}
+            leftIcon={
+              sequence === "all" ? <Square size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />
+            }
+            className="self-start"
+          >
+            {sequence === "all"
+              ? t("schedule.pitch_pipe.stop_pitches", "Zatrzymaj")
+              : t("schedule.pitch_pipe.give_pitches", "Podaj dźwięki")}
+          </Button>
+        </div>
+      )}
+
       <div className="mb-3 flex items-center justify-between gap-2">
         <Eyebrow color="muted">
-          {t("schedule.pitch_pipe.title", "Kamerton")}
+          {piece ? t("schedule.pitch_pipe.free_keys", "Dowolny dźwięk") : t("schedule.pitch_pipe.title", "Kamerton")}
         </Eyebrow>
         <div className="flex items-center gap-1 rounded-chip border border-ethereal-marble bg-ethereal-alabaster p-0.5 shadow-glass-solid">
           {OCTAVES.map((value) => (
@@ -315,9 +422,9 @@ export const PitchPipe = ({
               }}
               aria-pressed={octave === value}
               className={cn(
-                "min-h-7 rounded-chip border px-2 py-0.5 transition-all active:scale-95",
+                "min-h-7 rounded-chip border px-2 py-0.5 transition-all active:scale-95 focus-ring",
                 octave === value
-                  ? "border-ethereal-gold/30 bg-ethereal-gold/10"
+                  ? "border-ethereal-ink/30 bg-ethereal-ink/8"
                   : "border-transparent hover:border-ethereal-marble",
               )}
             >
@@ -340,12 +447,9 @@ export const PitchPipe = ({
               onClick={() => handleNoteTap(index)}
               aria-pressed={isActive}
               className={cn(
-                "flex min-h-11 items-center justify-center rounded-chip border text-sm font-semibold transition-all active:scale-95",
-                isActive
-                  ? "border-ethereal-gold bg-ethereal-gold text-surface-inverse"
-                  : isTonic
-                    ? "border-ethereal-gold/40 bg-ethereal-gold/10 text-ethereal-gold"
-                    : "border-ethereal-marble bg-ethereal-alabaster text-ethereal-ink shadow-glass-solid hover:border-ethereal-gold/40",
+                keyClass(isActive),
+                "px-0 font-semibold",
+                !isActive && isTonic && "border-ethereal-ink/50 bg-ethereal-ink/6",
               )}
             >
               {note}
@@ -376,7 +480,8 @@ export const PitchPipe = ({
           />
         </div>
         <Button
-          variant={isCustomActive ? "primary" : "secondary"}
+          variant={isCustomActive ? "secondary" : "outline"}
+          aria-pressed={isCustomActive}
           size="icon"
           onClick={handleCustomTap}
           aria-label={
@@ -401,6 +506,14 @@ export const PitchPipe = ({
       >
         {statusLine}
       </Text>
+    </>
+  );
+
+  return bare ? (
+    <div className={className}>{body}</div>
+  ) : (
+    <GlassCard variant="ethereal" padding="sm" isHoverable={false} className={className}>
+      {body}
     </GlassCard>
   );
 };

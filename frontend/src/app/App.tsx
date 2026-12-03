@@ -84,13 +84,10 @@ const LogisticsLocationsPage = lazyWithPreload(
   () => import("@pages/panel/LogisticsLocationsPage"),
 );
 const Schedule = lazyWithPreload(() => import("@features/schedule/Schedule"));
-// Opened from one rehearsal card by the few people standing in for the
-// conductor, so it is never preloaded — but it lives with the member routes,
-// not the manager tree: a stand-in holds no manager session.
-const LeadSheet = lazyWithPreload(() => import("@features/rehearsals/LeadSheet"));
-// The evening as a singer reads it — the address the plan's push deep-links
-// to. Preloaded with the member routes: it is opened from the schedule, from
-// the spotlight and from a notification, and it is opened on the way out.
+// An evening as a page of its project, for a singer and a leader who is not a
+// manager (the songbook's address) — the address the plan's push deep-links
+// to. Preloaded with the member routes: it is opened from Kalendarz, from the
+// project's first page and from a notification.
 const RehearsalPage = lazyWithPreload(
   () => import("@features/rehearsals/RehearsalPage"),
 );
@@ -125,9 +122,6 @@ const MessagesPage = lazyWithPreload(
 );
 
 // Manager-only feature trees remain lazy, then preload only for manager sessions.
-const Rehearsals = lazyWithPreload(
-  () => import("@features/rehearsals/Rehearsals"),
-);
 const ArtistManagement = lazyWithPreload(
   () => import("@pages/panel/ArtistsPage"),
 );
@@ -173,6 +167,9 @@ const ProjectRehearsalsPage = lazyWithPreload(
 );
 const ProjectAttendancePage = lazyWithPreload(
   () => import("@features/projects/ProjectAttendancePage"),
+);
+const ProjectRehearsalPage = lazyWithPreload(
+  () => import("@features/projects/ProjectRehearsalPage"),
 );
 const ProjectCrewPage = lazyWithPreload(
   () => import("@features/projects/ProjectCrewPage"),
@@ -291,7 +288,6 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
   { scope: "manager", preload: FundingSourcePage.preload },
   { scope: "manager", preload: FinanceProjectsPage.preload },
   { scope: "manager", preload: FinanceExportsPage.preload },
-  { scope: "manager", preload: Rehearsals.preload },
   { scope: "manager", preload: ArtistManagement.preload },
   { scope: "manager", preload: ProjectDashboard.preload },
   { scope: "manager", preload: ProjectHubLayout.preload },
@@ -305,6 +301,7 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
   { scope: "manager", preload: ProjectDivisiPage.preload },
   { scope: "manager", preload: ProjectRehearsalsPage.preload },
   { scope: "manager", preload: ProjectAttendancePage.preload },
+  { scope: "manager", preload: ProjectRehearsalPage.preload },
   { scope: "manager", preload: ProjectCrewPage.preload },
   { scope: "manager", preload: ProjectBudgetPage.preload },
   { scope: "manager", preload: BudgetOverviewPage.preload },
@@ -433,7 +430,6 @@ export const router = createBrowserRouter(
               path="contracts"
               element={<Navigate to="/panel/finance" replace />}
             />
-            <Route path="rehearsals" element={<Rehearsals />} />
             <Route path="artists" element={<ArtistManagement />} />
             <Route
               path="artists/:artistId/preview"
@@ -460,6 +456,9 @@ export const router = createBrowserRouter(
                 <Route path="pieces" element={<ProjectRehearsalsPage view="pieces" />} />
                 <Route path="attendance" element={<ProjectAttendancePage />} />
               </Route>
+              {/* An evening is a page of the project beside Próby's views,
+                  which as static segments outrank it. */}
+              <Route path="rehearsals/:rehearsalId" element={<ProjectRehearsalPage />} />
               <Route path="crew" element={<ProjectCrewPage />} />
               <Route path="budget" element={<ProjectBudgetPage />}>
                 <Route index element={<BudgetOverviewPage />} />
@@ -537,19 +536,12 @@ export const router = createBrowserRouter(
             <Route index element={<Materials />} />
             <Route path=":projectId" element={<SingerProjectLayout />} handle={BLEED_ROUTE_HANDLE}>
               <Route index element={<SingerProjectFirstPage />} />
+              <Route path="rehearsals/:rehearsalId" element={<RehearsalPage />} />
               <Route path=":pieceId" element={<SingerPiecePage />} />
             </Route>
           </Route>
           <Route path="schedule" element={<Schedule />} />
-          <Route
-            path="schedule/lead/:rehearsalId"
-            element={<LeadSheet />}
-          />
           <Route path="schedule/next" element={<NextRehearsalRoute />} />
-          <Route
-            path="schedule/rehearsal/:rehearsalId"
-            element={<RehearsalPage />}
-          />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="settings/:section" element={<SettingsPage />} />
           <Route path="messages" element={<MessagesPage />} />

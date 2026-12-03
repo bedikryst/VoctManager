@@ -13,14 +13,19 @@
  * the column stays put while the pages turn. A singer reads the same page at
  * the songbook's address; `usePiecePagePath` picks the reader's.
  *
- * An evening is reached through `rehearsalPagePath`, by every reader and from
- * every surface, so its address changes in one place.
+ * An evening is a page of its project too (`rehearsals/<rehearsalId>`, the
+ * index's stroke at Próby), reached through `rehearsalPagePath` by every
+ * reader and from every surface: a manager reads it in the hub, a leader and a
+ * singer at the songbook's address, since the hub is a manager's.
+ * `notifications/message_content.py` (`_rehearsal_page_url`) writes the same
+ * two addresses for the push and the e-mail; change both.
  *
- * The backend writes only the hub's own address (the announcement queue's
+ * The backend also writes the hub's own address (the announcement queue's
  * `?announce=1`, the absence list's `?absences=1`).
  * @module features/projects/lib/projectHubRoutes
  */
 
+import { materialsRehearsalPath } from "@/features/materials/lib/materialsViews";
 import { PROJECTS_PATH } from "./projectListScope";
 
 export type ProjectHubView =
@@ -94,21 +99,18 @@ interface RehearsalPageTarget {
   readonly as: RehearsalReader;
 }
 
+const REHEARSALS_SEGMENT = "rehearsals";
+
 /**
- * An evening's page, for every reader. Each reader passes the evening's project,
- * because an evening belongs to its project, so where its page lives is decided
- * here and nowhere else.
+ * An evening's page, for every reader. A leader and a singer share the
+ * songbook's address, and the page tells them apart by the schedule's
+ * `i_lead`; the reader is still named here, so a caller says whose page it
+ * opens.
  */
-export const rehearsalPagePath = ({ rehearsalId, as }: RehearsalPageTarget): string => {
-  switch (as) {
-    case "manager":
-      return `/panel/rehearsals?rehearsal=${rehearsalId}`;
-    case "leader":
-      return `/panel/schedule/lead/${rehearsalId}`;
-    case "singer":
-      return `/panel/schedule/rehearsal/${rehearsalId}`;
-  }
-};
+export const rehearsalPagePath = ({ projectId, rehearsalId, as }: RehearsalPageTarget): string =>
+  as === "manager"
+    ? `${projectHubPath(projectId)}/${REHEARSALS_SEGMENT}/${rehearsalId}`
+    : materialsRehearsalPath(projectId, rehearsalId);
 
 /** The piece whose page a hub address is, or null off the piece pages. */
 export const projectPieceOf = (projectId: string, pathname: string): string | null => {
@@ -116,15 +118,30 @@ export const projectPieceOf = (projectId: string, pathname: string): string | nu
   return section === PIECE_SEGMENT && pieceId ? pieceId : null;
 };
 
+/** Próby's own views, which share its path and are not evenings. */
+const REHEARSAL_VIEW_SEGMENTS: ReadonlySet<string> = new Set(
+  PROJECT_HUB_SECTION_VIEWS.rehearsals.map((view) => VIEW_PATH[view].split("/")[1]).filter(Boolean),
+);
+
+/** The evening whose page a hub address is, or null off the evenings' pages. */
+export const projectRehearsalOf = (projectId: string, pathname: string): string | null => {
+  const [section, rehearsalId] = pathname.slice(projectHubPath(projectId).length).split("/").slice(1);
+  return section === REHEARSALS_SEGMENT && rehearsalId && !REHEARSAL_VIEW_SEGMENTS.has(rehearsalId)
+    ? rehearsalId
+    : null;
+};
+
 /**
  * The section a hub address is in (`program` for `…/program/score`), or `""`
  * on the overview. The hub keys its content's entrance by it, so moving
  * between a section's own views does not fade the row that switches them.
- * Every piece page is a section of its own.
+ * Every piece page and every evening's page is a section of its own.
  */
 export const projectHubSectionOf = (projectId: string, pathname: string): string => {
   const piece = projectPieceOf(projectId, pathname);
   if (piece) return `${PIECE_SEGMENT}/${piece}`;
+  const evening = projectRehearsalOf(projectId, pathname);
+  if (evening) return `${REHEARSALS_SEGMENT}/${evening}`;
   const rest = pathname.slice(projectHubPath(projectId).length);
   return rest.split("/")[1] ?? "";
 };
