@@ -185,15 +185,24 @@ class ChannelMessageSerializer(serializers.ModelSerializer):
 
 
 class _ChannelBaseSerializer(serializers.ModelSerializer):
-    """Shared read fields for channel list/detail. Relies on a `member_count` annotation."""
+    """
+    Shared read fields for channel list/detail. Relies on a `member_count` annotation.
+
+    ``project_status`` lets the inbox fold the channels of finished and cancelled
+    projects under one line (`Archiwum: N`) without a second request.
+    """
     project_id = serializers.UUIDField(source='project.id', read_only=True)
     project_name = serializers.CharField(source='project.title', read_only=True)
+    project_status = serializers.CharField(source='project.status', read_only=True)
     unread = serializers.SerializerMethodField()
     member_count = serializers.SerializerMethodField()
 
     class Meta:
         model = ProjectChannel
-        fields = ['id', 'project_id', 'project_name', 'last_message_at', 'created_at', 'unread', 'member_count']
+        fields = [
+            'id', 'project_id', 'project_name', 'project_status',
+            'last_message_at', 'created_at', 'unread', 'member_count',
+        ]
         read_only_fields = fields
 
     def get_unread(self, obj: ProjectChannel) -> bool:

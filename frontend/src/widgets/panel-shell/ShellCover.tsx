@@ -358,7 +358,6 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
           <CoverTools
             ref={endRef}
             form="desk"
-            isManager={isManager}
             userFullName={nav.userFullName}
             roleLabel={nav.roleLabel}
             avatarUrl={nav.avatarUrl}
@@ -418,7 +417,6 @@ export const ShellCover = ({ user, logout, children }: ShellCoverProps): React.J
           <div className="ml-auto flex shrink-0 self-center">
             <CoverTools
               form="phone"
-              isManager={isManager}
               userFullName={nav.userFullName}
               roleLabel={nav.roleLabel}
               avatarUrl={nav.avatarUrl}

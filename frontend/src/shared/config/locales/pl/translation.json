@@ -1624,13 +1624,9 @@
       "inactive": "poza składem"
     },
     "category": {
-      "delete_aria": "Usuń kategorię {{category}}",
       "download_aria": "Pobierz {{title}}",
-      "edit_aria": "Edytuj kategorię {{category}}",
       "no_documents": "Brak dostępnych dokumentów.",
-      "preview_aria": "Podgląd {{title}}",
-      "remove_aria": "Usuń {{title}}",
-      "upload": "Wgraj dokument"
+      "preview_aria": "Podgląd {{title}}"
     },
     "confirm": {
       "category_body": "Kategoria „{{name}}” i wszystkie jej dokumenty zostaną usunięte. Tej operacji nie można cofnąć.",
@@ -1651,38 +1647,9 @@
       "vocal_distribution": "Dystrybucja partii wokalnych"
     },
     "knowledge_base": {
-      "add_category": "Nowa kategoria",
       "empty": "Nie skonfigurowano żadnych kategorii dokumentów.",
       "subtitle": "Regulaminy, zasady i dokumenty zespołu",
       "title": "Niezbędnik"
-    },
-    "modal": {
-      "category": {
-        "description_label": "Opis",
-        "description_placeholder": "Krótki opis zawartości kategorii...",
-        "icon_label": "Ikona",
-        "name_label": "Nazwa kategorii",
-        "name_placeholder": "Statut Fundacji",
-        "roles_label": "Widoczne dla ról",
-        "title_create": "Nowa kategoria",
-        "title_edit": "Edytuj kategorię"
-      },
-      "document": {
-        "description_label": "Opis",
-        "description_placeholder": "Krótki opis...",
-        "drop_hint": "Kliknij, aby wybrać plik (max 50 MB)",
-        "file_label": "Plik",
-        "into": "Do: {{category}}",
-        "roles_hint": "(puste = dziedzicz z kategorii)",
-        "roles_label": "Nadpisz widoczne role",
-        "submit": "Wgraj",
-        "title": "Wgraj dokument",
-        "title_label": "Tytuł dokumentu",
-        "title_placeholder": "Statut Fundacji (Edycja 2026)"
-      },
-      "preview": {
-        "non_pdf": "Podgląd jest dostępny tylko dla plików PDF."
-      }
     },
     "page": {
       "badge": "Wiedza i Tożsamość",
@@ -1697,9 +1664,6 @@
       "repertoire_empty": "Brak danych o obsadzie dla zakończonych projektów.",
       "repertoire_title": "Paszport repertuarowy",
       "traditional": "Tradycyjny / Nieznany"
-    },
-    "roles": {
-      "artist_all": "Udostępnij wszystkim artystom (wszyscy zalogowani)"
     },
     "section": {
       "all_voices": "Wszystkie głosy",
@@ -1733,11 +1697,6 @@
       "document_deleted": "Dokument usunięty.",
       "document_upload_error": "Błąd wgrywania dokumentu.",
       "document_uploaded": "Dokument wgrany."
-    },
-    "audience": {
-      "ARTIST": "Wszyscy",
-      "MANAGER": "Zarząd",
-      "CREW": "Ekipa"
     }
   },
   "common": {
@@ -3089,7 +3048,8 @@
         "composers": "Kompozytorzy",
         "my_schedule": "Mój harmonogram",
         "dates": "Terminy",
-        "season_attendance": "Frekwencja"
+        "season_attendance": "Frekwencja",
+        "handbook": "Niezbędnik"
       },
       "office": {
         "index": "Spis Biura"
@@ -3678,7 +3638,11 @@
       "toggle_push": "Powiadomienia push",
       "unknown_sender": "—",
       "unpin": "Odepnij",
-      "unpin_failed": "Nie udało się odpiąć wiadomości."
+      "unpin_failed": "Nie udało się odpiąć wiadomości.",
+      "project_done": "Projekt zakończony",
+      "project_cancelled": "Projekt odwołany",
+      "chip_done": "Zakończony",
+      "chip_cancelled": "Odwołany"
     },
     "compose": {
       "announce_body_placeholder": "Treść ogłoszenia…",
@@ -3723,17 +3687,11 @@
       "retry": "Spróbuj ponownie"
     },
     "deck": {
-      "clear_hint": "Tu pojawią się nowe wiadomości i zgłoszenia bez przydziału.",
-      "clear_hint_artist": "Tu pojawią się nowe wiadomości.",
       "empty": "Nie ma jeszcze żadnych rozmów. Zacznij nową wiadomością.",
       "empty_title": "Cisza w skrzynce",
-      "eyebrow": "Skrzynka dyrygenta",
-      "eyebrow_artist": "Twoja skrzynka",
       "lead_assign": "Zgłoszenia czekają na przydział.",
       "lead_unread": "Są nowe wiadomości.",
       "lead_unread_artist": "Masz nowe wiadomości.",
-      "needs_assignment": "Wymaga przydziału",
-      "needs_attention": "Wymaga uwagi",
       "summary_clear": "Wszystko ogarnięte.",
       "summary_clear_artist": "Brak nowych wiadomości."
     },
@@ -3754,7 +3712,9 @@
       "management": "Zarząd",
       "no_match": "Brak rozmów dla tego filtra.",
       "reset": "Pokaż wszystkie",
-      "unread": "Nieprzeczytane"
+      "unread": "Nieprzeczytane",
+      "archive_label": "Kanały zakończonych projektów",
+      "archive": "Archiwum: {{count}}"
     },
     "new": "Nowa wiadomość",
     "search": "Szukaj rozmowy…",
@@ -3784,7 +3744,9 @@
       "resolve": "Zamknij",
       "resolved_hint": "Wątek zamknięty — wysłanie odpowiedzi otworzy go ponownie.",
       "assistant_hint": "Odpowiedź przeczyta {{name}}, nie asystent. Nowy problem zgłoś dymkiem na ekranie, na którym go widać.",
-      "update_failed": "Nie udało się zmienić stanu wątku."
+      "update_failed": "Nie udało się zmienić stanu wątku.",
+      "claim_thread": "Przejmij wątek",
+      "unassigned": "Do przydziału"
     },
     "time": {
       "minutes_one": "{{count}} min",
@@ -3796,7 +3758,10 @@
       "yesterday": "wczoraj",
       "yesterday_full": "Wczoraj"
     },
-    "title": "Wiadomości"
+    "title": "Wiadomości",
+    "idle": {
+      "pick": "Wybierz rozmowę z listy obok."
+    }
   },
   "nav": {
     "settings": "Ustawienia"
@@ -7309,6 +7274,56 @@
     "settings_row": {
       "title": "Moja skala głosu",
       "empty": "Jeszcze nie podano"
+    }
+  },
+  "knowledge_base": {
+    "audience": {
+      "everyone_choice": "Wszyscy",
+      "management_choice": "Tylko kierownictwo",
+      "everyone": "widzą wszyscy",
+      "management": "widzi tylko kierownictwo"
+    },
+    "category_dialog": {
+      "title_edit": "Edytuj kategorię",
+      "title_new": "Nowa kategoria",
+      "delete": "Usuń kategorię",
+      "save": "Zapisz",
+      "create": "Dodaj kategorię",
+      "name": "Nazwa",
+      "description": "Co w niej jest",
+      "audience": "Kto ją widzi",
+      "icon": "Znak na karcie śpiewaka"
+    },
+    "document_dialog": {
+      "title": "Nowy dokument",
+      "submit": "Dodaj dokument",
+      "category": "Kategoria",
+      "file": "Plik",
+      "file_pick": "Wybierz plik",
+      "file_change": "Wybierz inny",
+      "file_hint": "PDF, dokument, arkusz lub zdjęcie, do 50 MB.",
+      "too_large": "Plik jest większy niż 50 MB.",
+      "title_label": "Tytuł",
+      "description": "Opis",
+      "reach": "Kto go widzi",
+      "reach_category": "Jak kategoria"
+    },
+    "actions": {
+      "new_category": "Nowa kategoria",
+      "add_document": "Dodaj dokument",
+      "edit_category": "Edytuj kategorię"
+    },
+    "empty": {
+      "title": "Niezbędnik jest pusty",
+      "body": "Zacznij od kategorii, na przykład regulaminu zespołu, a potem dodaj do niej dokumenty."
+    },
+    "category": {
+      "empty": "Nie ma tu jeszcze dokumentów."
+    },
+    "document": {
+      "menu": "Więcej: {{title}}",
+      "download": "Pobierz",
+      "delete": "Usuń…"
     }
   }
 }

@@ -13,8 +13,8 @@
  * It is a ROUTE, not a dialog — the back arrow and the hardware back button both
  * work through the router — but it takes `z-focus-trap` because that is the rung
  * for a surface the member opened, and it locks the document because iOS
- * rubber-bands whatever sits behind a fixed overlay. The desktop keeps its
- * two-pane card and never mounts this.
+ * rubber-bands whatever sits behind a fixed overlay. Below 1024 px only: on
+ * the desk the conversation is the room's page and never mounts this.
  * @module features/messages/components
  */
 

@@ -1565,13 +1565,9 @@
       "inactive": "not active"
     },
     "category": {
-      "delete_aria": "Delete {{category}}",
       "download_aria": "Download {{title}}",
-      "edit_aria": "Edit {{category}}",
       "no_documents": "No documents available.",
-      "preview_aria": "Preview {{title}}",
-      "remove_aria": "Remove {{title}}",
-      "upload": "Upload document"
+      "preview_aria": "Preview {{title}}"
     },
     "confirm": {
       "category_body": "The category “{{name}}” and all its documents will be deleted. This cannot be undone.",
@@ -1592,38 +1588,9 @@
       "vocal_distribution": "Voice Line Distribution"
     },
     "knowledge_base": {
-      "add_category": "New category",
       "empty": "No document categories have been configured.",
       "subtitle": "Regulations, policies and team documents",
       "title": "Essentials"
-    },
-    "modal": {
-      "category": {
-        "description_label": "Description",
-        "description_placeholder": "Brief description of the category contents...",
-        "icon_label": "Icon",
-        "name_label": "Category name",
-        "name_placeholder": "Foundation Statute",
-        "roles_label": "Visible to roles",
-        "title_create": "New category",
-        "title_edit": "Edit category"
-      },
-      "document": {
-        "description_label": "Description",
-        "description_placeholder": "Brief description...",
-        "drop_hint": "Click to select a file (max 50 MB)",
-        "file_label": "File",
-        "into": "Into: {{category}}",
-        "roles_hint": "(empty = inherit from category)",
-        "roles_label": "Override visible roles",
-        "submit": "Upload",
-        "title": "Upload document",
-        "title_label": "Document title",
-        "title_placeholder": "Foundation Statute (2026 Edition)"
-      },
-      "preview": {
-        "non_pdf": "Preview is only available for PDF files."
-      }
     },
     "page": {
       "badge": "Knowledge & Identity",
@@ -1638,9 +1605,6 @@
       "repertoire_empty": "No casting data for completed projects.",
       "repertoire_title": "Repertoire passport",
       "traditional": "Traditional / Unknown"
-    },
-    "roles": {
-      "artist_all": "Share with all artists (all logged in)"
     },
     "section": {
       "all_voices": "All voices",
@@ -1674,11 +1638,6 @@
       "document_deleted": "Document removed.",
       "document_upload_error": "Document upload failed.",
       "document_uploaded": "Document uploaded."
-    },
-    "audience": {
-      "ARTIST": "Everyone",
-      "MANAGER": "Management",
-      "CREW": "Crew"
     }
   },
   "common": {
@@ -3028,7 +2987,8 @@
         "composers": "Composers",
         "my_schedule": "My schedule",
         "dates": "Dates",
-        "season_attendance": "Attendance"
+        "season_attendance": "Attendance",
+        "handbook": "Handbook"
       },
       "office": {
         "index": "Office index"
@@ -3615,7 +3575,11 @@
       "toggle_push": "Push notifications",
       "unknown_sender": "—",
       "unpin": "Unpin",
-      "unpin_failed": "Could not unpin the message."
+      "unpin_failed": "Could not unpin the message.",
+      "project_done": "Project finished",
+      "project_cancelled": "Project cancelled",
+      "chip_done": "Finished",
+      "chip_cancelled": "Cancelled"
     },
     "compose": {
       "announce_body_placeholder": "Announcement text…",
@@ -3660,17 +3624,11 @@
       "retry": "Try again"
     },
     "deck": {
-      "clear_hint": "New messages and requests awaiting assignment will show up here.",
-      "clear_hint_artist": "New messages will show up here.",
       "empty": "No conversations yet. Start a new message.",
       "empty_title": "The inbox is quiet",
-      "eyebrow": "Conductor's inbox",
-      "eyebrow_artist": "Your inbox",
       "lead_assign": "Requests are waiting to be assigned.",
       "lead_unread": "There are new messages.",
       "lead_unread_artist": "You have new messages.",
-      "needs_assignment": "Needs assignment",
-      "needs_attention": "Needs attention",
       "summary_clear": "All caught up.",
       "summary_clear_artist": "No new messages."
     },
@@ -3691,7 +3649,9 @@
       "management": "Management",
       "no_match": "No conversations for this filter.",
       "reset": "Show all",
-      "unread": "Unread"
+      "unread": "Unread",
+      "archive_label": "Channels of finished projects",
+      "archive": "Archive: {{count}}"
     },
     "new": "New message",
     "search": "Search conversations…",
@@ -3721,7 +3681,9 @@
       "resolve": "Close",
       "resolved_hint": "Thread closed — sending a reply will reopen it.",
       "assistant_hint": "{{name}} will read this reply, not the assistant. Report a new problem with the speech bubble, on the screen where you see it.",
-      "update_failed": "Could not update the thread."
+      "update_failed": "Could not update the thread.",
+      "claim_thread": "Take this thread",
+      "unassigned": "Awaiting assignment"
     },
     "time": {
       "minutes_one": "{{count}} min",
@@ -3733,7 +3695,10 @@
       "yesterday": "yesterday",
       "yesterday_full": "Yesterday"
     },
-    "title": "Messages"
+    "title": "Messages",
+    "idle": {
+      "pick": "Pick a conversation from the list beside this page."
+    }
   },
   "nav": {
     "settings": "Settings"
@@ -7100,6 +7065,56 @@
     "settings_row": {
       "title": "My vocal range",
       "empty": "Not given yet"
+    }
+  },
+  "knowledge_base": {
+    "audience": {
+      "everyone_choice": "Everyone",
+      "management_choice": "Management only",
+      "everyone": "everyone sees it",
+      "management": "only the management sees it"
+    },
+    "category_dialog": {
+      "title_edit": "Edit category",
+      "title_new": "New category",
+      "delete": "Delete category",
+      "save": "Save",
+      "create": "Add category",
+      "name": "Name",
+      "description": "What it holds",
+      "audience": "Who sees it",
+      "icon": "Sign on a singer's card"
+    },
+    "document_dialog": {
+      "title": "New document",
+      "submit": "Add document",
+      "category": "Category",
+      "file": "File",
+      "file_pick": "Choose a file",
+      "file_change": "Choose another",
+      "file_hint": "A PDF, document, spreadsheet or picture, up to 50 MB.",
+      "too_large": "The file is larger than 50 MB.",
+      "title_label": "Title",
+      "description": "Description",
+      "reach": "Who sees it",
+      "reach_category": "As its category"
+    },
+    "actions": {
+      "new_category": "New category",
+      "add_document": "Add document",
+      "edit_category": "Edit category"
+    },
+    "empty": {
+      "title": "The handbook is empty",
+      "body": "Start with a category, such as the ensemble's rules, then add documents to it."
+    },
+    "category": {
+      "empty": "No documents here yet."
+    },
+    "document": {
+      "menu": "More: {{title}}",
+      "download": "Download",
+      "delete": "Delete…"
     }
   }
 }

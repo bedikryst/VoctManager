@@ -5,6 +5,8 @@
  * @module features/messages/types
  */
 
+import type { ProjectStatus } from "@/features/projects/constants/projectDomain";
+
 export type ThreadContextType = "GENERAL" | "PROJECT";
 export type ThreadStatus = "OPEN" | "RESOLVED" | "ARCHIVED";
 
@@ -129,6 +131,8 @@ export interface ChannelSummary {
   id: string;
   project_id: string;
   project_name: string;
+  /** Finished and cancelled projects' channels fold under `Archiwum: N`. */
+  project_status: ProjectStatus;
   last_message_at: string | null;
   created_at: string;
   unread: boolean;

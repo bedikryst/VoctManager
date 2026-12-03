@@ -26,6 +26,7 @@ import { Text } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
 import { useIsFinePointer } from "@/shared/lib/dom/useMediaQuery";
 import { MESSAGE_COMPOSER_TEXT, useMessageTextStep } from "../lib/messageTextScale";
+import type { ConversationForm } from "./ConversationHead";
 
 /**
  * A share of the screen, not a line count: about six lines at the default touch
@@ -35,6 +36,12 @@ import { MESSAGE_COMPOSER_TEXT, useMessageTextStep } from "../lib/messageTextSca
 const MAX_FIELD_HEIGHT_PX = 168;
 
 interface MessageComposerProps {
+  /**
+   * On the room's page the composer stands on the page's edges and `Wyślij` is
+   * an outline: the gold there is the state's act (`Przejmij wątek`). On the
+   * phone's surface it is the bar's one act.
+   */
+  form: ConversationForm;
   value: string;
   onChange: (value: string) => void;
   onSend: () => void;
@@ -48,6 +55,7 @@ interface MessageComposerProps {
 }
 
 export const MessageComposer: React.FC<MessageComposerProps> = ({
+  form,
   value,
   onChange,
   onSend,
@@ -89,7 +97,12 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
   const isEmpty = !value.trim();
 
   return (
-    <div className="shrink-0 border-t border-hairline-strong p-3">
+    <div
+      className={cn(
+        "shrink-0 border-t",
+        form === "page" ? "border-hairline pb-6 pt-4" : "border-hairline-strong p-3",
+      )}
+    >
       {hint && (
         <Text size="xs" color="muted" className="mb-2 px-1">
           {hint}
@@ -131,6 +144,8 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
         {isFinePointer ? (
           <Button
             type="button"
+            variant={form === "page" ? "outline" : "primary"}
+            casing={form === "page" ? "sentence" : undefined}
             onClick={onSend}
             disabled={isEmpty}
             leftIcon={<Send size={14} />}

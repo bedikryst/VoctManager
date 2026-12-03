@@ -923,6 +923,22 @@ class ProjectChannelTests(APITestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual({c["project_id"] for c in resp.json()}, {str(self.project.id)})
 
+    def test_a_channel_carries_its_project_s_state(self) -> None:
+        # The inbox folds the channels of finished and cancelled projects under
+        # one line, so the row has to say what state its project is in.
+        self._confirm(self.artist)
+        finished = Project.objects.create(title="Vespers", status=Project.Status.COMPLETED)
+        self._confirm(self.other_artist, finished)
+
+        self.client.force_authenticate(user=self.manager)
+        listed = {c["project_id"]: c["project_status"] for c in self.client.get(CHANNELS).json()}
+        self.assertEqual(listed[str(self.project.id)], Project.Status.DRAFT)
+        self.assertEqual(listed[str(finished.id)], Project.Status.COMPLETED)
+
+        channel = ProjectChannel.objects.get(project=finished)
+        detail = self.client.get(f"{CHANNELS}{channel.id}/").json()
+        self.assertEqual(detail["project_status"], Project.Status.COMPLETED)
+
     def test_non_member_cannot_post(self) -> None:
         self._confirm(self.artist)
         channel = ProjectChannel.objects.get(project=self.project)

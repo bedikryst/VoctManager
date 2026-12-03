@@ -176,8 +176,8 @@ export const DropdownMenuRadioItem = ({
   </RadixDropdown.RadioItem>
 );
 
-export const DropdownMenuSeparator = (): React.JSX.Element => (
-  <RadixDropdown.Separator className="my-1 h-px bg-ethereal-incense/15" />
+export const DropdownMenuSeparator = ({ className }: { className?: string }): React.JSX.Element => (
+  <RadixDropdown.Separator className={cn("my-1 h-px bg-ethereal-incense/15", className)} />
 );
 
 export const DropdownMenuLabel = ({

@@ -5,24 +5,17 @@
  * scrolling history, and a composer with optimistic send. Marks the thread read
  * on open. Async by design — no presence/typing indicators.
  *
- * It fills whatever chassis it is handed and knows about neither: a `GlassCard`
- * pane on a desktop, `ConversationSurface` on a phone. Both give it a bounded
- * height, so the stream is the only band that scrolls.
+ * It fills whatever chassis it is handed: the room's page on the desk, where
+ * its head is the page's and an unassigned thread's `Przejmij wątek` is the
+ * gold, or `ConversationSurface` on a phone. Both give it a bounded height, so
+ * the stream is the only band that scrolls.
  * @module features/messages/components
  */
 
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import {
-  ArrowLeft,
-  Check,
-  Hand,
-  FolderOpen,
-  MoreVertical,
-  RotateCcw,
-  Undo2,
-} from "lucide-react";
+import { Check, Hand, MoreHorizontal, RotateCcw, Undo2 } from "lucide-react";
 
 import { Avatar } from "@/shared/ui/composites/Avatar";
 import {
@@ -32,9 +25,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/composites/DropdownMenu";
-import { Heading, Label } from "@/shared/ui/primitives/typography";
-import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
+import { cn } from "@/shared/lib/utils";
 import {
   useMarkThreadRead,
   useOlderThreadMessages,
@@ -50,6 +42,7 @@ import { useConversationDraft } from "../lib/useConversationDraft";
 import { useStickyScroll } from "../lib/useStickyScroll";
 import type { UserBrief } from "../types/messages.dto";
 import { ConversationGate } from "./ConversationGate";
+import { ConversationHead, type ConversationForm } from "./ConversationHead";
 import { EarlierMessages } from "./EarlierMessages";
 import { MessageBubble } from "./MessageBubble";
 import { MessageComposer } from "./MessageComposer";
@@ -61,6 +54,8 @@ interface ThreadViewProps {
   threadId: string;
   isManager: boolean;
   me: UserBrief;
+  /** The room's page on the desk, the phone's surface below it. */
+  form: ConversationForm;
   onBack?: () => void;
 }
 
@@ -68,6 +63,7 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
   threadId,
   isManager,
   me,
+  form,
   onBack,
 }) => {
   const { t } = useTranslation();
@@ -163,6 +159,14 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
   const statusLabel = isResolved
     ? t("messages.thread.reopen", "Otwórz ponownie")
     : t("messages.thread.resolve", "Zamknij");
+  const isUnassignedForMe = isManager && !thread.viewer_is_party && !thread.assignee && !isResolved;
+  // The state's one gold act, on the page; the phone's bar keeps it in the menu.
+  const claimIsGold = form === "page" && isUnassignedForMe;
+  const overline = isResolved
+    ? t("messages.status.resolved", "Zamknięty")
+    : isUnassignedForMe
+      ? t("messages.thread.unassigned", "Do przydziału")
+      : null;
 
   const projectContext =
     thread.context_type === "PROJECT" && thread.context_id
@@ -177,23 +181,13 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
   return (
     // The reading size is scoped to the conversation and set on its root, so
     // the bubbles and the composer inside it move together and nothing else does.
-    <div className="flex h-full min-h-0 flex-col" style={textStyle}>
-      {/* Header */}
-      <div className="flex shrink-0 items-center gap-3 border-b border-hairline-strong px-3 py-3 sm:px-5 sm:py-4">
-        {onBack && (
-          <Button
-            variant="icon"
-            size="icon"
-            type="button"
-            onClick={onBack}
-            aria-label={t("common.back", "Wstecz")}
-            className="-ml-2 shrink-0 md:hidden"
-          >
-            <ArrowLeft size={18} />
-          </Button>
-        )}
-        {dossierHref ? (
-          // The name beside it is the same link and the one in the tab order.
+    <div className="flex h-full min-h-0 flex-1 flex-col" style={textStyle}>
+      <ConversationHead
+        form={form}
+        overline={overline}
+        title={thread.subject}
+        leading={dossierHref ? (
+          // The name in the byline is the same link and the one in the tab order.
           <Link
             to={dossierHref}
             title={openProfileLabel}
@@ -206,120 +200,109 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
         ) : (
           avatar
         )}
-        <div className="min-w-0 flex-1">
-          <Heading as="h3" size="lg" color="graphite" className="truncate">
-            {thread.subject}
-          </Heading>
-          {/* One line, and it stays one: wrapping put the counterpart's name on a
-              second row the moment a project chip or a narrow phone joined it. */}
-          <div className="flex min-w-0 items-center gap-x-2 overflow-hidden">
-            {dossierHref ? (
-              <Link to={dossierHref} title={openProfileLabel} className="group flex min-w-0">
-                <Label
-                  size="xs"
-                  color="muted"
-                  weight="medium"
-                  className="truncate transition-colors group-hover:text-ethereal-gold"
-                >
-                  {counterpartName}
-                </Label>
+        byline={[
+          dossierHref ? (
+            <Link to={dossierHref} title={openProfileLabel} className="transition-colors hover:text-ethereal-ink">
+              {counterpartName}
+            </Link>
+          ) : (
+            counterpartName
+          ),
+          // Only a manager can open the project, so the link is what marks it reachable.
+          projectContext &&
+            (isManager ? (
+              <Link
+                to={projectHubPath(projectContext.id)}
+                title={t("messages.context.view_project", "Otwórz projekt")}
+                className="transition-colors hover:text-ethereal-ink"
+              >
+                {projectContext.name}
               </Link>
             ) : (
-              <Label size="xs" color="muted" weight="medium" className="truncate">
-                {counterpartName}
-              </Label>
+              projectContext.name
+            )),
+        ]}
+        onBack={onBack}
+        actions={
+          <>
+            {claimIsGold && (
+              <Button
+                type="button"
+                variant="primary"
+                casing="sentence"
+                isLoading={updateThread.isPending}
+                onClick={() => updateThread.mutate({ assignee_id: me.id })}
+              >
+                {t("messages.thread.claim_thread", "Przejmij wątek")}
+              </Button>
             )}
-            {/* One chip for one fact. Only a manager can open the project, so the
-                link — not a second colour — is what marks it as reachable. */}
-            {projectContext &&
-              (isManager ? (
-                <Link
-                  to={projectHubPath(projectContext.id)}
-                  title={t("messages.context.view_project", "Otwórz projekt")}
-                  className="min-w-0"
+            {/* Triage is two or three occasional acts on a conversation, which
+                is what an overflow menu is for. The menu is everybody's: the
+                reading size below it is set where the reader feels it. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="icon"
+                  size="icon"
+                  type="button"
+                  className="shrink-0"
+                  aria-label={menuLabel}
+                  title={menuLabel}
                 >
-                  <Badge
-                    variant="neutral"
-                    icon={<FolderOpen size={11} className="text-ethereal-gold" />}
-                    className="min-w-0 max-w-full py-0.5 transition-colors hover:border-ethereal-gold/50 hover:bg-ethereal-gold/10"
-                  >
-                    <span className="truncate">{projectContext.name}</span>
-                  </Badge>
-                </Link>
-              ) : (
-                <Badge
-                  variant="neutral"
-                  icon={<FolderOpen size={11} className="text-ethereal-gold/70" />}
-                  className="min-w-0 max-w-full py-0.5"
-                >
-                  <span className="truncate">{projectContext.name}</span>
-                </Badge>
-              ))}
-          </div>
-        </div>
-
-        {/* Triage is two or three occasional actions on a conversation, which is
-            what an overflow menu is for. As labelled buttons they were ~100px of
-            the ~230px the name beside them had to live in. The menu is no longer
-            manager-only: the reading size below it is everybody's, and it is set
-            here because that is where the reader feels it. */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="icon"
-              size="icon"
-              type="button"
-              className="shrink-0"
-              aria-label={menuLabel}
-              title={menuLabel}
-            >
-              <MoreVertical size={18} />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            {/* Triage is the managing side's. A manager who is this thread's
-                artist reads it as an artist and would only take it from its owner. */}
-            {isManager && !thread.viewer_is_party && (
-              <>
-                {ownedByMe ? (
-                  <DropdownMenuItem
-                    icon={<Undo2 size={15} />}
-                    disabled={updateThread.isPending}
-                    onSelect={() => updateThread.mutate({ assignee_id: null })}
-                  >
-                    {releaseLabel}
-                  </DropdownMenuItem>
-                ) : (
-                  <DropdownMenuItem
-                    icon={<Hand size={15} />}
-                    disabled={updateThread.isPending}
-                    onSelect={() => updateThread.mutate({ assignee_id: me.id })}
-                  >
-                    {claimLabel}
-                  </DropdownMenuItem>
+                  <MoreHorizontal size={18} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {/* Triage is the managing side's. A manager who is this thread's
+                    artist reads it as an artist and would only take it from its owner. */}
+                {isManager && !thread.viewer_is_party && (
+                  <>
+                    {ownedByMe ? (
+                      <DropdownMenuItem
+                        icon={<Undo2 size={15} />}
+                        disabled={updateThread.isPending}
+                        onSelect={() => updateThread.mutate({ assignee_id: null })}
+                      >
+                        {releaseLabel}
+                      </DropdownMenuItem>
+                    ) : (
+                      !claimIsGold && (
+                        <DropdownMenuItem
+                          icon={<Hand size={15} />}
+                          disabled={updateThread.isPending}
+                          onSelect={() => updateThread.mutate({ assignee_id: me.id })}
+                        >
+                          {claimLabel}
+                        </DropdownMenuItem>
+                      )
+                    )}
+                    <DropdownMenuItem
+                      icon={isResolved ? <RotateCcw size={15} /> : <Check size={15} />}
+                      disabled={updateThread.isPending}
+                      onSelect={() =>
+                        updateThread.mutate({ status: isResolved ? "OPEN" : "RESOLVED" })
+                      }
+                    >
+                      {statusLabel}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
                 )}
-                <DropdownMenuItem
-                  icon={isResolved ? <RotateCcw size={15} /> : <Check size={15} />}
-                  disabled={updateThread.isPending}
-                  onSelect={() =>
-                    updateThread.mutate({ status: isResolved ? "OPEN" : "RESOLVED" })
-                  }
-                >
-                  {statusLabel}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-              </>
-            )}
-            <MessageTextSizeControl />
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+                <MessageTextSizeControl />
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        }
+      />
 
       {/* Messages */}
       <div
         ref={stream.ref}
         onScroll={stream.onScroll}
-        className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3 py-3 no-scrollbar sm:px-5 sm:py-4"
+        className={cn(
+          "flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto no-scrollbar",
+          form === "page" ? "py-5" : "px-3 py-3 sm:px-5 sm:py-4",
+        )}
       >
         {thread.messages_page.has_older && (
           <EarlierMessages isLoading={olderMessages.isPending} onLoad={handleLoadOlder} />
@@ -343,6 +326,7 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
       </div>
 
       <MessageComposer
+        form={form}
         value={body}
         onChange={setBody}
         onSend={handleSend}

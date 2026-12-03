@@ -3167,7 +3167,7 @@ class Command(BaseCommand):
                 "title": "Rozliczenie honorariów za marzec",
                 "sender_name": "Zarząd Fundacji",
                 "message": "Przelewy poszły w piątek. Potwierdzenia w zakładce Dokumenty.",
-                "cta_label": "Otwórz dokumenty", "cta_url": "/panel/resources",
+                "cta_label": "Otwórz dokumenty", "cta_url": "/panel/niezbednik",
             },
         )
         Notification.objects.create(

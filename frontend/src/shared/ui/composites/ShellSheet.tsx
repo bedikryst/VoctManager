@@ -17,7 +17,10 @@
  *   to it elsewhere (`ShellBackLink`).
  *
  * The page keeps the mock's margins: 44 px at the sides and 34 px at the top,
- * 64 px and 40 px from 1600.
+ * 64 px and 40 px from 1600. A page that is one bounded pane rather than a
+ * scroll (`fill`, an open conversation with its composer at the foot) is the
+ * sheet's visible height with no margin at the foot, so its own stream is
+ * the one band that scrolls.
  * @module shared/ui/composites/ShellSheet
  */
 
@@ -40,6 +43,9 @@ const COLUMN_CLASS =
 
 const DESK_PAGE_CLASS = "min-w-0 px-11 pb-12 pt-8.5 cover-wide:px-16 cover-wide:pt-10";
 
+const DESK_FILL_PAGE_CLASS =
+  "flex h-(--sheet-h) min-h-0 min-w-0 flex-col px-11 pt-8.5 cover-wide:px-16 cover-wide:pt-10";
+
 const PHONE_PAGE_CLASS = "min-w-0 px-4.5 pb-10 pt-5 sm:px-6";
 
 /** The slip's distance from the window's foot: the cover's 28 px. */
@@ -54,9 +60,11 @@ interface ShellSheetProps {
   readonly children: React.ReactNode;
   /** Ahead of the page on a phone, where the index has no place of its own. */
   readonly phoneTop?: React.ReactNode;
+  /** On the desk, the page is one pane of the sheet's height; see the file's description. */
+  readonly fill?: boolean;
 }
 
-export const ShellSheet = ({ index, children, phoneTop }: ShellSheetProps): React.JSX.Element => {
+export const ShellSheet = ({ index, children, phoneTop, fill = false }: ShellSheetProps): React.JSX.Element => {
   const isColumn = useIsShellIndexColumn();
   const isDesk = useIsShellDesk();
   const fold = useShellIndexFold();
@@ -69,15 +77,17 @@ export const ShellSheet = ({ index, children, phoneTop }: ShellSheetProps): Reac
     return register();
   }, [folds, register]);
 
+  const deskPageClass = fill ? DESK_FILL_PAGE_CLASS : DESK_PAGE_CLASS;
+
   if (isDesk && !hasIndex) {
-    return <div className={DESK_PAGE_CLASS}>{children}</div>;
+    return <div className={deskPageClass}>{children}</div>;
   }
 
   if (isColumn || (isDesk && !folds)) {
     return (
       <div className="grid min-h-full grid-cols-[22.5rem_minmax(0,1fr)] cover-wide:grid-cols-[25rem_minmax(0,1fr)]">
         <aside className={COLUMN_CLASS}>{index}</aside>
-        <div className={DESK_PAGE_CLASS}>{children}</div>
+        <div className={deskPageClass}>{children}</div>
       </div>
     );
   }
@@ -85,7 +95,7 @@ export const ShellSheet = ({ index, children, phoneTop }: ShellSheetProps): Reac
   if (folds && fold) {
     return (
       <>
-        <div className={DESK_PAGE_CLASS}>{children}</div>
+        <div className={deskPageClass}>{children}</div>
         <IndexSlip fold={fold}>{index}</IndexSlip>
       </>
     );

@@ -42,7 +42,7 @@ export const ConversationGate: React.FC<ConversationGateProps> = ({
   return (
     <div className="flex h-full min-h-0 flex-col">
       {onBack && (
-        <div className="flex shrink-0 items-center border-b border-hairline-strong px-3 py-3 sm:px-5 sm:py-4 md:hidden">
+        <div className="flex shrink-0 items-center border-b border-hairline-strong px-3 py-3 sm:px-5 sm:py-4">
           <Button
             variant="icon"
             size="icon"

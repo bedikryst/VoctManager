@@ -118,6 +118,9 @@ const SingerPiecePage = lazyWithPreload(
 const ChoristerHubPage = lazyWithPreload(
   () => import("@features/chorister-hub/ChoristerHubPage"),
 );
+const KnowledgeBasePage = lazyWithPreload(
+  () => import("@features/chorister-hub/KnowledgeBasePage"),
+);
 const MessagesPage = lazyWithPreload(
   () => import("@features/messages/MessagesPage"),
 );
@@ -282,6 +285,7 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
   { preload: Schedule.preload },
   { preload: RehearsalPage.preload },
   { scope: "manager", preload: OfficeSheet.preload },
+  { scope: "manager", preload: KnowledgeBasePage.preload },
   { scope: "manager", preload: FinanceWorkspace.preload },
   { scope: "manager", preload: FinanceOverviewPage.preload },
   { scope: "manager", preload: FinancePayablesPage.preload },
@@ -504,10 +508,10 @@ export const router = createBrowserRouter(
                 `schedule` with a singer's Kalendarz below. */}
             <Route path="schedule/attendance" element={<SeasonAttendancePage />} />
           </Route>
-          {/* Biuro: one sheet around three places, so moving between them keeps
-              the index standing (the shell gives the three one transition key).
-              Finanse and Miejsca are a manager's; Redakcja is gated by its own
-              request, since the copy desk is a capability, not a role. */}
+          {/* Biuro: one sheet around its places, so moving between them keeps
+              the index standing (the shell gives them one transition key).
+              Finanse, Miejsca and Niezbędnik are a manager's; Redakcja is gated
+              by its own request, since the copy desk is a capability, not a role. */}
           <Route element={<OfficeSheet />} handle={BLEED_ROUTE_HANDLE}>
             <Route element={<ManagerRoute />}>
               <Route path="finance" element={<FinanceWorkspace />}>
@@ -520,6 +524,7 @@ export const router = createBrowserRouter(
                 <Route path="*" element={<Navigate to="/panel/finance" replace />} />
               </Route>
               <Route path="locations" element={<LogisticsLocationsPage />} />
+              <Route path="niezbednik" element={<KnowledgeBasePage />} />
             </Route>
             {/* `/panel/redakcja/przeglad` is an address promised in three
                 places (the push, the digest e-mail's CTA and the bell's deep
@@ -548,9 +553,10 @@ export const router = createBrowserRouter(
           <Route path="schedule/next" element={<NextRehearsalRoute />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="settings/:section" element={<SettingsPage />} />
-          <Route path="messages" element={<MessagesPage />} />
-          <Route path="messages/channel/:channelId" element={<MessagesPage />} />
-          <Route path="messages/:threadId" element={<MessagesPage />} />
+          {/* Wiadomości lays its own column and page in the sheet (`ShellSheet`). */}
+          <Route path="messages" element={<MessagesPage />} handle={BLEED_ROUTE_HANDLE} />
+          <Route path="messages/channel/:channelId" element={<MessagesPage />} handle={BLEED_ROUTE_HANDLE} />
+          <Route path="messages/:threadId" element={<MessagesPage />} handle={BLEED_ROUTE_HANDLE} />
         </Route>
 
         <Route

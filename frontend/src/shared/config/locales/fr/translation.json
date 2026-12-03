@@ -1578,13 +1578,9 @@
       "inactive": "hors effectif"
     },
     "category": {
-      "delete_aria": "Supprimer la catégorie {{category}}",
       "download_aria": "Télécharger {{title}}",
-      "edit_aria": "Modifier la catégorie {{category}}",
       "no_documents": "Aucun document disponible.",
-      "preview_aria": "Aperçu de {{title}}",
-      "remove_aria": "Supprimer {{title}}",
-      "upload": "Télécharger un document"
+      "preview_aria": "Aperçu de {{title}}"
     },
     "confirm": {
       "category_body": "La catégorie « {{name}} » et tous ses documents seront supprimés. Action irréversible.",
@@ -1605,38 +1601,9 @@
       "vocal_distribution": "Distribution des lignes vocales"
     },
     "knowledge_base": {
-      "add_category": "Nouvelle catégorie",
       "empty": "Aucune catégorie de documents n'a été configurée.",
       "subtitle": "Règlements, politiques et documents de l’ensemble",
       "title": "L’essentiel"
-    },
-    "modal": {
-      "category": {
-        "description_label": "Description",
-        "description_placeholder": "Brève description du contenu de la catégorie...",
-        "icon_label": "Icône",
-        "name_label": "Nom de la catégorie",
-        "name_placeholder": "Statut de la Fondation",
-        "roles_label": "Visible pour les rôles",
-        "title_create": "Nouvelle catégorie",
-        "title_edit": "Modifier la catégorie"
-      },
-      "document": {
-        "description_label": "Description",
-        "description_placeholder": "Brève description...",
-        "drop_hint": "Cliquez pour sélectionner un fichier (max 50 Mo)",
-        "file_label": "Fichier",
-        "into": "Dans : {{category}}",
-        "roles_hint": "(vide = hériter de la catégorie)",
-        "roles_label": "Surcharger les rôles visibles",
-        "submit": "Télécharger",
-        "title": "Télécharger un document",
-        "title_label": "Titre du document",
-        "title_placeholder": "Statut de la Fondation (Édition 2026)"
-      },
-      "preview": {
-        "non_pdf": "L'aperçu n'est disponible que pour les fichiers PDF."
-      }
     },
     "page": {
       "badge": "Connaissance et Identité",
@@ -1651,9 +1618,6 @@
       "repertoire_empty": "Aucune donnée de distribution pour les projets terminés.",
       "repertoire_title": "Passeport du répertoire",
       "traditional": "Traditionnel / Inconnu"
-    },
-    "roles": {
-      "artist_all": "Partager avec tous les artistes (tous connectés)"
     },
     "section": {
       "all_voices": "Toutes les voix",
@@ -1687,11 +1651,6 @@
       "document_deleted": "Document supprimé.",
       "document_upload_error": "Échec du téléchargement du document.",
       "document_uploaded": "Document téléchargé."
-    },
-    "audience": {
-      "ARTIST": "Tout le monde",
-      "MANAGER": "Direction",
-      "CREW": "Équipe technique"
     }
   },
   "common": {
@@ -3041,7 +3000,8 @@
         "composers": "Compositeurs",
         "my_schedule": "Mon planning",
         "dates": "Dates",
-        "season_attendance": "Présence"
+        "season_attendance": "Présence",
+        "handbook": "Vade-mecum"
       },
       "office": {
         "index": "Sommaire du Bureau"
@@ -3628,7 +3588,11 @@
       "toggle_push": "Notifications push",
       "unknown_sender": "—",
       "unpin": "Désépingler",
-      "unpin_failed": "Impossible de désépingler le message."
+      "unpin_failed": "Impossible de désépingler le message.",
+      "project_done": "Projet terminé",
+      "project_cancelled": "Projet annulé",
+      "chip_done": "Terminé",
+      "chip_cancelled": "Annulé"
     },
     "compose": {
       "announce_body_placeholder": "Texte de l'annonce…",
@@ -3673,17 +3637,11 @@
       "retry": "Réessayer"
     },
     "deck": {
-      "clear_hint": "Les nouveaux messages et les demandes à attribuer apparaîtront ici.",
-      "clear_hint_artist": "Les nouveaux messages apparaîtront ici.",
       "empty": "Aucune conversation pour l'instant. Commencez par un nouveau message.",
       "empty_title": "La boîte est silencieuse",
-      "eyebrow": "Boîte du chef de chœur",
-      "eyebrow_artist": "Votre boîte",
       "lead_assign": "Des demandes attendent d'être attribuées.",
       "lead_unread": "De nouveaux messages sont arrivés.",
       "lead_unread_artist": "Vous avez de nouveaux messages.",
-      "needs_assignment": "À attribuer",
-      "needs_attention": "À traiter",
       "summary_clear": "Tout est à jour.",
       "summary_clear_artist": "Aucun nouveau message."
     },
@@ -3704,7 +3662,9 @@
       "management": "Direction",
       "no_match": "Aucune conversation pour ce filtre.",
       "reset": "Tout afficher",
-      "unread": "Non lus"
+      "unread": "Non lus",
+      "archive_label": "Canaux des projets terminés",
+      "archive": "Archives : {{count}}"
     },
     "new": "Nouveau message",
     "search": "Rechercher une conversation…",
@@ -3734,7 +3694,9 @@
       "resolve": "Fermer",
       "resolved_hint": "Fil fermé — envoyer une réponse le rouvrira.",
       "assistant_hint": "C'est {{name}} qui lira cette réponse, pas l'assistant. Signalez un nouveau problème avec la bulle, depuis l'écran où vous le voyez.",
-      "update_failed": "Impossible de modifier l'état du fil."
+      "update_failed": "Impossible de modifier l'état du fil.",
+      "claim_thread": "Prendre ce fil",
+      "unassigned": "À attribuer"
     },
     "time": {
       "minutes_one": "{{count}} min",
@@ -3746,7 +3708,10 @@
       "yesterday": "hier",
       "yesterday_full": "Hier"
     },
-    "title": "Messages"
+    "title": "Messages",
+    "idle": {
+      "pick": "Choisissez une conversation dans la liste à côté."
+    }
   },
   "nav": {
     "settings": "Paramètres"
@@ -7139,6 +7104,56 @@
     "settings_row": {
       "title": "Ma tessiture",
       "empty": "Pas encore indiquée"
+    }
+  },
+  "knowledge_base": {
+    "audience": {
+      "everyone_choice": "Tout le monde",
+      "management_choice": "Direction seulement",
+      "everyone": "visible par tous",
+      "management": "visible par la direction seulement"
+    },
+    "category_dialog": {
+      "title_edit": "Modifier la catégorie",
+      "title_new": "Nouvelle catégorie",
+      "delete": "Supprimer la catégorie",
+      "save": "Enregistrer",
+      "create": "Ajouter la catégorie",
+      "name": "Nom",
+      "description": "Ce qu'elle contient",
+      "audience": "Qui la voit",
+      "icon": "Signe sur la fiche du choriste"
+    },
+    "document_dialog": {
+      "title": "Nouveau document",
+      "submit": "Ajouter le document",
+      "category": "Catégorie",
+      "file": "Fichier",
+      "file_pick": "Choisir un fichier",
+      "file_change": "En choisir un autre",
+      "file_hint": "PDF, document, tableur ou image, jusqu'à 50 Mo.",
+      "too_large": "Le fichier dépasse 50 Mo.",
+      "title_label": "Titre",
+      "description": "Description",
+      "reach": "Qui le voit",
+      "reach_category": "Comme sa catégorie"
+    },
+    "actions": {
+      "new_category": "Nouvelle catégorie",
+      "add_document": "Ajouter un document",
+      "edit_category": "Modifier la catégorie"
+    },
+    "empty": {
+      "title": "Le vade-mecum est vide",
+      "body": "Commencez par une catégorie, par exemple le règlement de l'ensemble, puis ajoutez-y des documents."
+    },
+    "category": {
+      "empty": "Aucun document pour l'instant."
+    },
+    "document": {
+      "menu": "Plus : {{title}}",
+      "download": "Télécharger",
+      "delete": "Supprimer…"
     }
   }
 }

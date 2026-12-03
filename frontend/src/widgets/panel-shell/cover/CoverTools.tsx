@@ -4,15 +4,16 @@
  * From 1600 px search is a field with its shortcut, and the notes and the
  * feedback stand as glyphs beside the bell; below that search is a glyph and
  * the notes and the feedback move into the avatar menu, which always holds
- * the settings and the way out (and, for a manager, their own singer's card).
- * The phone's top bar keeps only the bell and the avatar.
+ * the settings and the way out. A manager's Niezbędnik is Biuro's, so the
+ * menu holds no card of theirs; the photo is changed in Ustawienia. The
+ * phone's top bar keeps only the bell and the avatar.
  * @module widgets/panel-shell/cover/CoverTools
  */
 
 import React, { forwardRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { IdCard, LogOut, MessageCircleHeart, NotebookPen, Search, Settings } from "lucide-react";
+import { LogOut, MessageCircleHeart, NotebookPen, Search, Settings } from "lucide-react";
 
 import { useFeedbackStore } from "@/app/store/useFeedbackStore";
 import { NotificationCenter } from "@/features/notifications/components/NotificationCenter";
@@ -40,7 +41,6 @@ const GLYPH_CLASS =
 
 interface CoverToolsProps {
   readonly form: "desk" | "phone";
-  readonly isManager: boolean;
   readonly userFullName: string;
   readonly roleLabel: string;
   readonly avatarUrl: string | null;
@@ -61,7 +61,7 @@ const Glyph = forwardRef<
 Glyph.displayName = "Glyph";
 
 export const CoverTools = forwardRef<HTMLDivElement, CoverToolsProps>(
-  ({ form, isManager, userFullName, roleLabel, avatarUrl, logout }, ref) => {
+  ({ form, userFullName, roleLabel, avatarUrl, logout }, ref) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { open: openCommandPalette } = useCommandPalette();
@@ -150,14 +150,6 @@ export const CoverTools = forwardRef<HTMLDivElement, CoverToolsProps>(
               </Label>
             </div>
             <DropdownMenuSeparator />
-            {isManager && (
-              <DropdownMenuItem
-                icon={<IdCard size={16} strokeWidth={1.75} />}
-                onSelect={() => navigate("/panel/resources")}
-              >
-                {t("dashboard.layout.links.resources")}
-              </DropdownMenuItem>
-            )}
             <DropdownMenuItem
               icon={<NotebookPen size={16} strokeWidth={1.75} />}
               onSelect={() => openNotes()}
@@ -172,6 +164,7 @@ export const CoverTools = forwardRef<HTMLDivElement, CoverToolsProps>(
             >
               {feedbackLabel}
             </DropdownMenuItem>
+            <DropdownMenuSeparator className="cover-wide:hidden" />
             <DropdownMenuItem
               icon={<Settings size={16} strokeWidth={1.75} />}
               onSelect={() => navigate("/panel/settings")}

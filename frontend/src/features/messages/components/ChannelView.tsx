@@ -1,7 +1,8 @@
 /**
  * @file ChannelView.tsx
- * @description Active project-channel pane: header (project, member count, per-user push
- * toggle, overflow menu), pinned-announcements band, day-grouped group message stream,
+ * @description An open project channel: its head (`ConversationHead`: the project,
+ * the member count, a closed project's state, the per-user push toggle, the
+ * overflow menu), pinned-announcements band, day-grouped group message stream,
  * and a composer everyone can post to. Marks read on open. Async by design — no
  * presence/typing.
  *
@@ -15,14 +16,14 @@
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Bell, BellOff, MoreVertical, Pin, PinOff } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Bell, BellOff, MoreHorizontal, Pin, PinOff } from "lucide-react";
 
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/shared/ui/composites/DropdownMenu";
-import { Heading, Label } from "@/shared/ui/primitives/typography";
 import { Button } from "@/shared/ui/primitives/Button";
 import { cn } from "@/shared/lib/utils";
 import {
@@ -40,6 +41,9 @@ import { useConversationDraft } from "../lib/useConversationDraft";
 import { useStickyScroll } from "../lib/useStickyScroll";
 import type { ChannelMessageDTO, UserBrief } from "../types/messages.dto";
 import { ConversationGate } from "./ConversationGate";
+import { ConversationHead, type ConversationForm } from "./ConversationHead";
+import { PROJECT_STATUS } from "@/features/projects/constants/projectDomain";
+import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { EarlierMessages } from "./EarlierMessages";
 import { MessageBubble } from "./MessageBubble";
 import { MessageComposer } from "./MessageComposer";
@@ -59,10 +63,12 @@ interface ChannelViewProps {
   channelId: string;
   isManager: boolean;
   me: UserBrief;
+  /** The room's page on the desk, the phone's surface below it. */
+  form: ConversationForm;
   onBack?: () => void;
 }
 
-export const ChannelView: React.FC<ChannelViewProps> = ({ channelId, isManager, me, onBack }) => {
+export const ChannelView: React.FC<ChannelViewProps> = ({ channelId, isManager, me, form, onBack }) => {
   const { t } = useTranslation();
   const { data: channel, isError, refetch } = useChannel(channelId);
   const markRead = useMarkChannelRead();
@@ -154,76 +160,70 @@ export const ChannelView: React.FC<ChannelViewProps> = ({ channelId, isManager, 
   return (
     // The reading size is scoped to the conversation and set on its root, so
     // the bubbles and the composer inside it move together and nothing else does.
-    <div className="flex h-full min-h-0 flex-col" style={textStyle}>
-      {/* Header */}
-      <div className="flex shrink-0 items-center gap-3 border-b border-hairline-strong px-3 py-3 sm:px-5 sm:py-4">
-        {onBack && (
-          <Button
-            variant="icon"
-            size="icon"
-            type="button"
-            onClick={onBack}
-            aria-label={t("common.back", "Wstecz")}
-            className="-ml-2 shrink-0 md:hidden"
-          >
-            <ArrowLeft size={18} />
-          </Button>
-        )}
-        {/* No monogram: a project is a work, and its title in Cormorant says so. */}
-        <div className="min-w-0 flex-1">
-          <Heading as="h3" size="lg" color="graphite" className="truncate">
-            {channel.project_name}
-          </Heading>
-          <Label size="xs" color="muted" weight="medium" className="truncate">
-            {t("messages.channel.members", "{{count}} uczestników", {
-              count: channel.member_count,
-            })}
-          </Label>
-        </div>
-        {/* Channel push is opt-in per member: this control is the whole opt-in,
-            so its state has to read from across the header. */}
-        <Button
-          variant="icon"
-          size="icon"
-          type="button"
-          onClick={() => setPush.mutate(!channel.my_push_enabled)}
-          disabled={setPush.isPending}
-          aria-label={t("messages.channel.toggle_push", "Powiadomienia push")}
-          aria-pressed={channel.my_push_enabled}
-          className={cn(
-            "shrink-0",
-            channel.my_push_enabled && "bg-ethereal-gold/15 text-ethereal-gold",
-          )}
-          title={
-            channel.my_push_enabled
-              ? t("messages.channel.push_on", "Push włączony")
-              : t("messages.channel.push_off", "Push wyłączony")
-          }
-        >
-          {channel.my_push_enabled ? <Bell size={16} /> : <BellOff size={16} />}
-        </Button>
-
-        {/* The thread's overflow menu, minus the triage a channel has none of.
-            A channel is the longer read of the two, so the reading size has to
-            be reachable from inside it as well. */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+    <div className="flex h-full min-h-0 flex-1 flex-col" style={textStyle}>
+      {/* No monogram: a project is a work, and its title in Cormorant says so. */}
+      <ConversationHead
+        form={form}
+        overline={
+          channel.project_status === PROJECT_STATUS.DONE
+            ? t("messages.channel.project_done", "Projekt zakończony")
+            : channel.project_status === PROJECT_STATUS.CANCELLED
+              ? t("messages.channel.project_cancelled", "Projekt odwołany")
+              : null
+        }
+        title={channel.project_name}
+        byline={[
+          t("messages.channel.members", "{{count}} uczestników", { count: channel.member_count }),
+          isManager && (
+            <Link to={projectHubPath(channel.project_id)} className="transition-colors hover:text-ethereal-ink">
+              {t("messages.context.view_project", "Otwórz projekt")}
+            </Link>
+          ),
+        ]}
+        onBack={onBack}
+        actions={
+          <>
+            {/* Channel push is opt-in per member: this control is the whole
+                opt-in, so its state has to read from across the head. */}
             <Button
               variant="icon"
               size="icon"
               type="button"
-              className="shrink-0"
-              aria-label={menuLabel}
-              title={menuLabel}
+              onClick={() => setPush.mutate(!channel.my_push_enabled)}
+              disabled={setPush.isPending}
+              aria-label={t("messages.channel.toggle_push", "Powiadomienia push")}
+              aria-pressed={channel.my_push_enabled}
+              className={cn("shrink-0", channel.my_push_enabled && "bg-ethereal-ink/8 text-ethereal-ink")}
+              title={
+                channel.my_push_enabled
+                  ? t("messages.channel.push_on", "Push włączony")
+                  : t("messages.channel.push_off", "Push wyłączony")
+              }
             >
-              <MoreVertical size={18} />
+              {channel.my_push_enabled ? <Bell size={16} /> : <BellOff size={16} />}
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <MessageTextSizeControl />
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+            {/* A channel is the longer read of the two, so the reading size has
+                to be reachable from inside it as well. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="icon"
+                  size="icon"
+                  type="button"
+                  className="shrink-0"
+                  aria-label={menuLabel}
+                  title={menuLabel}
+                >
+                  <MoreHorizontal size={18} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <MessageTextSizeControl />
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        }
+      />
 
       <PinnedAnnouncements
         pinned={pinned}
@@ -241,7 +241,10 @@ export const ChannelView: React.FC<ChannelViewProps> = ({ channelId, isManager, 
       <div
         ref={stream.ref}
         onScroll={stream.onScroll}
-        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-3 no-scrollbar sm:px-5 sm:py-4"
+        className={cn(
+          "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto no-scrollbar",
+          form === "page" ? "py-5" : "px-3 py-3 sm:px-5 sm:py-4",
+        )}
       >
         {channel.messages_page.has_older && (
           <EarlierMessages isLoading={olderMessages.isPending} onLoad={handleLoadOlder} />
@@ -263,6 +266,7 @@ export const ChannelView: React.FC<ChannelViewProps> = ({ channelId, isManager, 
       </div>
 
       <MessageComposer
+        form={form}
         value={body}
         onChange={setBody}
         onSend={handleSend}

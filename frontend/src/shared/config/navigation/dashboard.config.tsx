@@ -24,6 +24,7 @@ import {
   Headphones,
   IdCard,
   LayoutDashboard,
+  Library,
   MapPin,
   MessageCircle,
   Music,
@@ -67,6 +68,8 @@ const LIBRARY_PATH = "/panel/archive-management";
 const FINANCE_PATH = "/panel/finance";
 const COPY_DESK_PATH = "/panel/redakcja";
 const SCHEDULE_PATH = "/panel/schedule";
+/** Biuro's Niezbędnik: the ensemble's documents, their categories and who sees them. */
+export const HANDBOOK_PATH = "/panel/niezbednik";
 
 const PLACE = {
   pieces: { to: LIBRARY_PATH, labelKey: t("dashboard.shell.places.pieces"), icon: Music },
@@ -79,6 +82,7 @@ const PLACE = {
   crew: { to: "/panel/crew", labelKey: t("dashboard.layout.links.crew"), icon: Wrench },
   finance: { to: FINANCE_PATH, labelKey: t("dashboard.layout.links.finance"), icon: Banknote },
   locations: { to: "/panel/locations", labelKey: t("dashboard.layout.links.locations"), icon: MapPin },
+  handbook: { to: HANDBOOK_PATH, labelKey: t("dashboard.shell.places.handbook"), icon: Library },
   copyDesk: { to: COPY_DESK_PATH, labelKey: t("dashboard.layout.links.copy_desk"), icon: PenLine },
   schedule: { to: SCHEDULE_PATH, labelKey: t("dashboard.shell.places.my_schedule"), icon: Calendar },
   dates: { to: SCHEDULE_PATH, labelKey: t("dashboard.shell.places.dates"), icon: Calendar },
@@ -127,6 +131,7 @@ export const MANAGER_ROOMS: readonly ShellRoom[] = [
   roomFrom("office", "register", t("dashboard.shell.rooms.office"), Banknote, [
     PLACE.finance,
     PLACE.locations,
+    PLACE.handbook,
   ]),
   calendarRoom([PLACE.dates, PLACE.seasonAttendance]),
   MESSAGES_ROOM,
@@ -140,15 +145,14 @@ export const SINGER_ROOMS: readonly ShellRoom[] = [
 ];
 
 /**
- * Places that are no room's: the projects' whole shelf, the songbook, and (for
- * a manager) their own singer's card, which the avatar menu opens. The palette
- * offers them beside the rooms' places.
+ * Places that are no room's: the projects' whole shelf and the songbook. The
+ * palette offers them beside the rooms' places. A manager has no card of their
+ * own: the ensemble's Niezbędnik is Biuro's, the photo is in Ustawienia.
  */
 export const MANAGER_EXTRA_PLACES: readonly ShellPlace[] = [
   PLACE.home,
   PLACE.projects,
   PLACE.materials,
-  PLACE.myCard,
 ];
 
 export const SINGER_EXTRA_PLACES: readonly ShellPlace[] = [

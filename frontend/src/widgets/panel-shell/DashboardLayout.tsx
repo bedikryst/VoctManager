@@ -17,7 +17,7 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/app/providers/AuthProvider";
 import type { AuthUser } from "@/shared/auth/auth.types";
 import { isArtist, isManager } from "@/shared/auth/rbac";
-import { isUnderPath } from "@/shared/config/navigation/dashboard.config";
+import { HANDBOOK_PATH, isUnderPath } from "@/shared/config/navigation/dashboard.config";
 import { ShellCover } from "./ShellCover";
 import { panelLayoutOf } from "./routeHandle";
 import { PanelErrorBoundary } from "@/app/router/PanelErrorBoundary";
@@ -74,14 +74,14 @@ const DATA_PRELOAD_FALLBACK_DELAY_MS = 120;
 const FINANCE_PATH = "/panel/finance";
 
 /** Biuro's places, laid in one sheet (`OfficeSheet`). */
-const OFFICE_PATHS = [FINANCE_PATH, "/panel/locations", "/panel/redakcja"] as const;
+const OFFICE_PATHS = [FINANCE_PATH, "/panel/locations", HANDBOOK_PATH, "/panel/redakcja"] as const;
 
 /**
  * The remount boundary of the routed page. Places whose sub-routes render
  * inside one standing layout share a key, so moving between them keeps it
  * mounted (its index, its header, its loaded data) and lets it animate the
  * change itself: a project's sheet and a singer's (the index stays, the page
- * turns), Biuro's three places (one index), the settings sections, and the
+ * turns), Biuro's places (one index), the settings sections, and the
  * messages inbox, where the route only picks the conversation the right pane
  * shows. Every other route keeps its full path and remounts.
  */

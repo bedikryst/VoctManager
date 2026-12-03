@@ -1,13 +1,15 @@
 /**
  * @file OfficeSheet.tsx
  * @description Biuro: the office work outside any project (money, venues, the
- * site's copy), laid in the sheet as an index beside its page (`ShellSheet`).
- * The index lists Finanse's sections under their heading, then, under a rule,
- * Miejsca and Redakcja. The room's word on the cover carries the screen's one
- * gold stroke, so the index marks its current entry in ink.
+ * ensemble's documents, the site's copy), laid in the sheet as an index beside
+ * its page (`ShellSheet`). The index lists Finanse's sections under their
+ * heading, then, under a rule, Miejsca, Niezbędnik and Redakcja. The room's
+ * word on the cover carries the screen's one gold stroke, so the index marks
+ * its current entry in ink.
  *
  * What Biuro holds is the account's office room (`useShellRoom`): a manager's
- * holds Finanse and Miejsca, and Redakcja with the copy-desk capability; an
+ * holds Finanse, Miejsca and Niezbędnik, and Redakcja with the copy-desk
+ * capability; an
  * account that edits the site's copy without being a manager has a Biuro of
  * Redakcja alone, which has nothing to list, so its page takes the sheet's
  * width. On a phone the index has no column, and the places stand as one row
