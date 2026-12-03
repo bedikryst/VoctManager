@@ -69,8 +69,13 @@ from notifications.services import NotificationRecipientPolicy
 from notifications.tasks import send_bulk_notifications_task, send_notification_task
 from notifications.time_metadata import build_event_time_metadata, format_event_time
 
-from .domain.attendance_window import SELF_REPORT_CLOSED_MESSAGE, is_open_to_self_report
+from .domain.attendance_window import (
+    SELF_REPORT_CLOSED_MESSAGE,
+    is_open_to_bulk_fill,
+    is_open_to_self_report,
+)
 from .domain.day_timeline import DATE_FORMAT, format_day_window, localize
+from .domain.rehearsal_plan import row_done
 from .dtos import (
     ArtistCreateDTO,
     AttendanceRangeDTO,
@@ -2265,6 +2270,120 @@ class RehearsalOperationsService:
         return item
 
     @staticmethod
+    def carry_over_target(
+        rehearsal: Rehearsal, *, now: datetime | None = None,
+    ) -> Rehearsal | None:
+        """Where an evening's unfinished points go: the project's next
+        rehearsal that has not started yet and stands before the concert.
+        ``None`` after the last one, when `Przenieś niezrobione` has nowhere to
+        go and the page does not offer it. Selected with what `user_may_plan`
+        reads."""
+        moment = max(rehearsal.date_time, now or timezone.now())
+        return (
+            Rehearsal.objects
+            .filter(
+                project_id=rehearsal.project_id,
+                is_deleted=False,
+                date_time__gt=moment,
+                date_time__lt=rehearsal.project.date_time,
+            )
+            .select_related('project__conductor', 'led_by')
+            .order_by('date_time')
+            .first()
+        )
+
+    @staticmethod
+    def carry_over_rows(
+        rehearsal: Rehearsal, target: Rehearsal, *, now: datetime | None = None,
+    ) -> list[RehearsalPlanItem]:
+        """The points of ``rehearsal``'s plan that were not done and that
+        ``target``'s plan does not hold yet, in their order.
+
+        Not done is what every reader is told (`row_done` is False): a row
+        skipped in the debrief, or a reserve row nobody ticked once the
+        evening is over; an unticked main row reads done by then. A point the
+        next plan already holds (the same piece, or a row of the same label)
+        is not added again, so a second carry adds nothing. A piece that has
+        left the programme since stays behind: the next plan could not take it.
+        """
+        over = rehearsal.is_over(now)
+        held_pieces = set(
+            target.plan_items.filter(piece__isnull=False).values_list('piece_id', flat=True)
+        )
+        held_labels = {
+            label.casefold()
+            for label in target.plan_items.filter(piece__isnull=True)
+            .exclude(label='')
+            .values_list('label', flat=True)
+        }
+        programme = set(
+            ProgramItem.objects.filter(project_id=rehearsal.project_id)
+            .values_list('piece_id', flat=True)
+        )
+        carried: list[RehearsalPlanItem] = []
+        for item in rehearsal.plan_items.select_related('piece').order_by('position'):
+            verdict = row_done(
+                ticked=item.done_at is not None,
+                skipped=item.skipped_at is not None,
+                is_reserve=item.is_reserve,
+                is_break=item.is_break,
+                over=over,
+            )
+            if verdict is not False:
+                continue
+            if item.piece_id is not None:
+                if item.piece_id in held_pieces or item.piece_id not in programme:
+                    continue
+            elif item.label.casefold() in held_labels:
+                continue
+            carried.append(item)
+        return carried
+
+    @staticmethod
+    def carry_over_plan(
+        rehearsal: Rehearsal, target: Rehearsal,
+    ) -> list[RehearsalPlanItem]:
+        """`Przenieś niezrobione na <data>`: append ``rehearsal``'s unfinished
+        points (`carry_over_rows`) to ``target``'s plan and return the rows
+        added.
+
+        A carried main row joins after the target's main rows and a carried
+        reserve row closes the plan, so the reserve stays the plan's suffix.
+        A row keeps what it says (piece or label, note, minutes, excluded
+        lines, the players flag) and drops what belonged to its own evening:
+        the clock and the verdict. Saved through `replace_plan`, so the next
+        plan is stamped changed, and one already sent asks to be sent again.
+        """
+        carried = RehearsalOperationsService.carry_over_rows(rehearsal, target)
+        if not carried:
+            return []
+
+        def as_row(item: RehearsalPlanItem, *, keep: bool) -> RehearsalPlanRowDTO:
+            return RehearsalPlanRowDTO(
+                id=item.id if keep else None,
+                piece=item.piece_id,
+                label=item.label,
+                note=item.note,
+                starts_at=item.starts_at if keep else None,
+                minutes=item.minutes or None,
+                excluded_voice_lines=tuple(item.excluded_voice_lines),
+                excludes_instrumentalists=item.excludes_instrumentalists,
+                is_reserve=item.is_reserve,
+                is_break=item.is_break,
+            )
+
+        existing = list(target.plan_items.order_by('position'))
+        rows = [
+            *(as_row(item, keep=True) for item in existing if not item.is_reserve),
+            *(as_row(item, keep=False) for item in carried if not item.is_reserve),
+            *(as_row(item, keep=True) for item in existing if item.is_reserve),
+            *(as_row(item, keep=False) for item in carried if item.is_reserve),
+        ]
+        kept_ids = {item.id for item in existing}
+        saved = RehearsalOperationsService.replace_plan(rehearsal=target, rows=rows)
+        return [item for item in saved if item.id not in kept_ids]
+
+    @staticmethod
     def announce_plan(
         rehearsal: Rehearsal, *, published_by: "User | None" = None,
     ) -> Rehearsal:
@@ -2483,7 +2602,12 @@ class RehearsalOperationsService:
             attendance, _created = Attendance.objects.update_or_create(
                 rehearsal=rehearsal,
                 participation=participation,
-                defaults={'status': dto.status, 'minutes_late': dto.minutes_late, 'excuse_note': dto.excuse_note}
+                defaults={
+                    'status': dto.status,
+                    'minutes_late': dto.minutes_late,
+                    'excuse_note': dto.excuse_note,
+                    'filled_in_bulk': False,
+                },
             )
 
             if not dto.can_take_roll_call:
@@ -2567,6 +2691,68 @@ class RehearsalOperationsService:
                 )
 
         return attendance
+
+    @staticmethod
+    def fill_attendance_gaps(rehearsal: Rehearsal) -> list[Attendance]:
+        """`Wszyscy obecni`: every seat the evening calls that has no row yet
+        is written present, flagged `filled_in_bulk`, in one act.
+
+        A row that exists stays as it is (a reported absence, an excuse, a
+        lateness, a confirmation), so the fill completes the roll and never
+        corrects it. The seats are the roll's own: `called_participations`
+        less the declined, as the lead sheet lists them. Refused before the
+        register opens (`is_open_to_bulk_fill`). Returns the rows written,
+        which are the rows `undo_attendance_fill` may take back; a seat
+        written by somebody else in the same instant is theirs and not
+        returned.
+        """
+        if not is_open_to_bulk_fill(rehearsal):
+            raise AttendanceValidationException(
+                _("The register opens two hours before the rehearsal starts.")
+            )
+        with transaction.atomic():
+            taken = set(
+                Attendance.objects.select_for_update()
+                .filter(rehearsal=rehearsal)
+                .values_list('participation_id', flat=True)
+            )
+            seats = (
+                rehearsal.called_participations()
+                .exclude(status=Participation.Status.DECLINED)
+                .values_list('id', flat=True)
+            )
+            rows = [
+                Attendance(
+                    rehearsal=rehearsal,
+                    participation_id=seat_id,
+                    status=Attendance.Status.PRESENT,
+                    filled_in_bulk=True,
+                )
+                for seat_id in seats
+                if seat_id not in taken
+            ]
+            if not rows:
+                return []
+            Attendance.objects.bulk_create(rows, ignore_conflicts=True)
+            return list(
+                Attendance.objects.filter(id__in=[row.id for row in rows])
+                .order_by('participation_id')
+            )
+
+    @staticmethod
+    def undo_attendance_fill(
+        rehearsal: Rehearsal, attendance_ids: Sequence[UUID],
+    ) -> int:
+        """Take one fill back: delete the rows it wrote that still stand as it
+        wrote them. A row set by hand since has lost its flag and stays, so
+        the undo cannot erase a lateness marked after the fill. Returns how
+        many rows went."""
+        deleted, by_model = (
+            Attendance.objects
+            .filter(rehearsal=rehearsal, id__in=attendance_ids, filled_in_bulk=True)
+            .delete()
+        )
+        return by_model.get(Attendance._meta.label, 0) if deleted else 0
 
     @staticmethod
     def _tell_singer_the_verdict(
@@ -2657,7 +2843,7 @@ class RehearsalOperationsService:
             excused_by_singer: dict[int, list[Rehearsal]] = {}
             for row in absent:
                 row.status = Attendance.Status.EXCUSED
-                row.save(update_fields=['status'])
+                row.save(update_fields=['status', 'recorded_at'])
                 user_id = row.participation.artist.user_id
                 if user_id:
                     excused_by_singer.setdefault(user_id, []).append(row.rehearsal)
@@ -2747,6 +2933,7 @@ class RehearsalOperationsService:
                         # A span says nothing about one evening's lateness.
                         'minutes_late': None,
                         'excuse_note': dto.excuse_note,
+                        'filled_in_bulk': False,
                     },
                 )
                 written.append(attendance)

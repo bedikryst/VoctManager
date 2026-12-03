@@ -11,7 +11,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
 from django.utils import timezone
@@ -23,6 +23,11 @@ if TYPE_CHECKING:
     from roster.models import Rehearsal
 
 SELF_REPORT_CLOSED_CODE = "attendance_window_closed"
+
+# The register opens for a bulk fill two hours before the start: earlier, a
+# fill would record as present people who have not arrived. The client's
+# `isRegisterOpen` (`attendanceStats.ts`) shows the act on the same clock.
+BULK_FILL_OPENS_BEFORE = timedelta(hours=2)
 SELF_REPORT_CLOSED_MESSAGE = _(
     "This rehearsal has already been held — its attendance is the roll call's "
     "record. Ask a manager to correct it."
@@ -47,3 +52,9 @@ def is_open_to_self_report(rehearsal: Rehearsal, *, now: datetime | None = None)
     local = localize(rehearsal.date_time, rehearsal.timezone)
     today = localize(now or timezone.now(), rehearsal.timezone)
     return local.date() >= today.date()
+
+
+def is_open_to_bulk_fill(rehearsal: Rehearsal, *, now: datetime | None = None) -> bool:
+    """True once the roll's gaps may be filled in one act
+    (:data:`BULK_FILL_OPENS_BEFORE` before the start, and ever after)."""
+    return (now or timezone.now()) >= rehearsal.date_time - BULK_FILL_OPENS_BEFORE

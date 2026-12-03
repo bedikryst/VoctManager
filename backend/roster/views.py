@@ -73,6 +73,7 @@ from .domain.attendance_window import (
 from .domain.liturgy import vocabulary_payload
 from .dtos import (
     ArtistCreateDTO,
+    AttendanceFillUndoDTO,
     AttendanceRangeDTO,
     AttendanceRangeWindowDTO,
     AttendanceRecordDTO,
@@ -89,6 +90,7 @@ from .dtos import (
     RehearsalCreateDTO,
     RehearsalPlanDTO,
     RehearsalPlanItemDoneDTO,
+    RehearsalSeriesDatesDTO,
     RehearsalUpdateDTO,
     VocalRangeProposalDTO,
 )
@@ -2273,7 +2275,8 @@ class AttendanceViewSet(viewsets.ModelViewSet):
             partial=True,
         )
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        # A row set by hand is no longer the bulk fill's.
+        serializer.save(filled_in_bulk=False)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def destroy(self, request, *args, **kwargs) -> Response:
@@ -2533,7 +2536,134 @@ class RehearsalViewSet(viewsets.ModelViewSet):
             'plan_changed_at': rehearsal.plan_changed_at,
             'delivery': RehearsalOperationsService.plan_delivery(rehearsal),
             'rows': rows,
+            'carry_over': (
+                self._carry_over_offer(request, rehearsal, now) if runs_evening else None
+            ),
         })
+
+    @staticmethod
+    def _carry_over_offer(request, rehearsal: Rehearsal, now) -> dict[str, object] | None:
+        """What `Przenieś niezrobione` would do now, for a reader who may
+        write the next evening's plan: where the points go and which. ``None``
+        when there is no next evening before the concert or nothing to carry,
+        so the page shows the act exactly when the server would take it."""
+        target = RehearsalOperationsService.carry_over_target(rehearsal, now=now)
+        if target is None or not user_may_plan(request_user(request), target):
+            return None
+        carried = RehearsalOperationsService.carry_over_rows(rehearsal, target, now=now)
+        if not carried:
+            return None
+        return {
+            'rehearsal': str(target.id),
+            'date_time': target.date_time,
+            'timezone': target.timezone,
+            'titles': [item.title for item in carried],
+        }
+
+    @action(
+        detail=True, methods=['post'], url_path='plan/carry-over',
+        permission_classes=[permissions.IsAuthenticated],
+    )
+    def plan_carry_over(self, request, pk=None) -> Response:
+        """`Przenieś niezrobione na <data>`: the points this evening did not
+        get to join the next evening's plan (`carry_over_plan`). Behind the
+        conductor's side of this evening (`_plan_access`) and the next
+        evening's plan gate (`user_may_plan`), since that is the plan written.
+        Silent like every plan save; the next plan asks to be sent again."""
+        access = self._plan_access(request, pk)
+        if access is None or not access[1]:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        rehearsal = access[0]
+        target = RehearsalOperationsService.carry_over_target(rehearsal)
+        if target is None:
+            return make_error_response(
+                request,
+                status_code=status.HTTP_400_BAD_REQUEST,
+                error_code="validation_error",
+                detail=str(_("There is no rehearsal left before the concert to carry the plan to.")),
+            )
+        if not user_may_plan(request_user(request), target):
+            return Response(
+                {"detail": _("Only the conductor or the assistant conductor "
+                             "leading the next rehearsal may write its plan.")},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        try:
+            carried = RehearsalOperationsService.carry_over_plan(rehearsal, target)
+        except ValueError as exc:
+            return make_error_response(
+                request,
+                status_code=status.HTTP_400_BAD_REQUEST,
+                error_code="validation_error",
+                detail=str(exc),
+            )
+        return Response({
+            'rehearsal': str(target.id),
+            'date_time': target.date_time,
+            'timezone': target.timezone,
+            'carried': len(carried),
+        })
+
+    def _roll_call_rehearsal(self, request, pk) -> Rehearsal | None:
+        """The evening whose roll ``request``'s user may take — a manager, or
+        a project leader with the roll call — else ``None`` (a 404: the
+        evening is not theirs to know about)."""
+        try:
+            rehearsal = (
+                Rehearsal.objects.select_related('project')
+                .filter(pk=pk, is_deleted=False)
+                .first()
+            )
+        except (DjangoValidationError, ValueError):
+            return None
+        if rehearsal is None:
+            return None
+        user = request_user(request)
+        if user_is_manager(user) or user_leads_project(
+            user, rehearsal.project_id, scope='roll_call',
+        ):
+            return rehearsal
+        return None
+
+    @action(
+        detail=True, methods=['post'], url_path='attendance/fill',
+        permission_classes=[permissions.IsAuthenticated],
+    )
+    def attendance_fill(self, request, pk=None) -> Response:
+        """`Wszyscy obecni` / `Pozostali obecni`: the roll's gaps written
+        present in one request (`fill_attendance_gaps`), answering with the
+        rows written, which the toast's undo sends back."""
+        rehearsal = self._roll_call_rehearsal(request, pk)
+        if rehearsal is None:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            written = RehearsalOperationsService.fill_attendance_gaps(rehearsal)
+        except AttendanceValidationException as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {'attendances': AttendanceSerializer(written, many=True).data},
+            status=status.HTTP_200_OK,
+        )
+
+    @action(
+        detail=True, methods=['post'], url_path='attendance/fill/undo',
+        permission_classes=[permissions.IsAuthenticated],
+    )
+    def attendance_fill_undo(self, request, pk=None) -> Response:
+        """The fill's undo: `{ids}` are the rows the fill answered with; those
+        still standing as it wrote them go (`undo_attendance_fill`)."""
+        rehearsal = self._roll_call_rehearsal(request, pk)
+        if rehearsal is None:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            dto = AttendanceFillUndoDTO(**client_payload(request.data))
+        except ValidationError as e:
+            return Response(
+                {"validation_errors": format_pydantic_validation_errors(e)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        removed = RehearsalOperationsService.undo_attendance_fill(rehearsal, dto.ids)
+        return Response({'removed': removed}, status=status.HTTP_200_OK)
 
     @action(
         detail=True, methods=['get'], url_path='plan/editor',
@@ -2864,6 +2994,54 @@ class RehearsalViewSet(viewsets.ModelViewSet):
         # 4. Delegate to Strict Service Layer
         rehearsal = RehearsalOperationsService.schedule_rehearsal(dto=dto, invited_participations=invited)
         return Response(self.get_serializer(rehearsal).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['post'], url_path='series')
+    def series(self, request) -> Response:
+        """`Nowa próba`, once or `Co tydzień do koncertu`: one evening on each
+        of `date_times`, everything else from the single create's payload.
+
+        Each date is checked exactly as `create` checks one (the serializer,
+        then the DTO), and the evenings are created all or none: a series
+        with one refused date is a series the conductor has to look at
+        again, not a calendar with a hole in it. A refusal names the date's
+        index under `date_times`.
+        """
+        try:
+            dates = RehearsalSeriesDatesDTO(
+                **client_payload(request.data, only=('date_times',)),
+            )
+        except ValidationError as e:
+            return Response(
+                {"validation_errors": format_pydantic_validation_errors(e)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        shared = {
+            key: value for key, value in client_payload(request.data).items() if key != 'date_times'
+        }
+
+        prepared: list[tuple[RehearsalCreateDTO, list[Participation] | None]] = []
+        for index, date_time in enumerate(dates.date_times):
+            serializer = self.get_serializer(data={**shared, 'date_time': date_time.isoformat()})
+            if not serializer.is_valid():
+                return Response(
+                    {"date_times": {str(index): serializer.errors}},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            try:
+                dto = RehearsalCreateDTO(**self._build_create_dto_payload(serializer.validated_data))
+            except ValidationError as e:
+                return Response(
+                    {"date_times": {str(index): format_pydantic_validation_errors(e)}},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            prepared.append((dto, serializer.validated_data.get('invited_participations', None)))
+
+        with transaction.atomic():
+            created = [
+                RehearsalOperationsService.schedule_rehearsal(dto=dto, invited_participations=invited)
+                for dto, invited in prepared
+            ]
+        return Response(self.get_serializer(created, many=True).data, status=status.HTTP_201_CREATED)
 
     def update(self, request, *args, **kwargs) -> Response:
         rehearsal = self.get_object()

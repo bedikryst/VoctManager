@@ -1632,6 +1632,15 @@ class Attendance(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PRESENT, verbose_name=_("Status"))
     minutes_late = models.PositiveIntegerField(blank=True, null=True, verbose_name=_("Minutes Late"))
     excuse_note = models.CharField(max_length=255, blank=True, verbose_name=_("Excuse Note"))
+    # How and when the row was written. A roll call's "Wszyscy obecni" fills the
+    # gaps in one act, and the register shows such a mark as presence with
+    # "wpisane zbiorczo <date>" under it: a forgotten week cleared afterwards is
+    # not the same record as names called at the door. Every other write clears
+    # the flag, because a row somebody has since set by hand is theirs, and the
+    # fill's undo takes back only rows still standing as the fill wrote them.
+    # `recorded_at` is null on rows written before it existed.
+    filled_in_bulk = models.BooleanField(default=False, verbose_name=_("Filled In Bulk"))
+    recorded_at = models.DateTimeField(auto_now=True, null=True, verbose_name=_("Recorded At"))
 
     class Meta:
         verbose_name = _("Attendance")

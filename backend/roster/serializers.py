@@ -960,6 +960,9 @@ class AttendanceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Attendance
         fields = '__all__'
+        # Written by the server alone: the bulk fill sets the flag, every other
+        # write clears it.
+        read_only_fields = ('filled_in_bulk', 'recorded_at')
 
 # Fallback for a row deleted between the queryset read and the presentation load
 # in a concurrent session: the response still serializes, simply without labels.

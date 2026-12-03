@@ -1011,3 +1011,26 @@ class RehearsalPlanItemDoneDTO(StrictDTO):
     """The one thing the debrief writes per row."""
 
     done: bool
+
+
+class AttendanceFillUndoDTO(StrictDTO):
+    """The rows one bulk fill answered with, sent back by its undo."""
+
+    ids: tuple[UUID, ...] = Field(min_length=1, max_length=500)
+
+
+# A weekly series to a concert runs a season at most.
+REHEARSAL_SERIES_MAX = 60
+
+
+class RehearsalSeriesDatesDTO(StrictDTO):
+    """The dates of a `Nowa próba` series (`Co tydzień do koncertu`), each
+    an instant; the rest of the evening is the single create's payload."""
+
+    date_times: tuple[datetime, ...] = Field(min_length=1, max_length=REHEARSAL_SERIES_MAX)
+
+    @model_validator(mode="after")
+    def reject_repeated_dates(self):
+        if len(set(self.date_times)) != len(self.date_times):
+            raise ValueError("date_times must name each date at most once.")
+        return self
