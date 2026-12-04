@@ -878,7 +878,18 @@
       "score_row": "Partition",
       "open_short": "Ouvrir",
       "note_approved": "Approuvée",
-      "note_on_approval": "La note de programme sera rédigée automatiquement à l’approbation de l’œuvre. Vous pouvez aussi la générer maintenant."
+      "note_on_approval": "La note de programme sera rédigée automatiquement à l’approbation de l’œuvre. Vous pouvez aussi la générer maintenant.",
+      "print_text": {
+        "label": "Texte sur la carte du recueil",
+        "auto": "Automatique",
+        "keep": "Imprimer le texte",
+        "omit": "Sans texte",
+        "note_omit": "La carte omet le texte, la traduction et l’API dans chaque projet ; la musique et la note restent.",
+        "note_book": "La carte imprime ce que le recueil prévoit.",
+        "note_stale": "Le texte a changé depuis l’évaluation et attend une nouvelle. D’ici là, la carte imprime ce que le recueil prévoit.",
+        "note_auto_omit": "Évaluation : sans texte. {{reason}}",
+        "note_auto_keep": "Évaluation : imprimer le texte. {{reason}}"
+      }
     },
     "review": {
       "delete": "Supprimer",
@@ -4840,7 +4851,9 @@
       "documents_group": "Documents (PDF)",
       "data_group": "Données à transmettre",
       "conductor_sheet": "Feuille du chef",
-      "conductor_sheet_desc": "Votre exemplaire depuis le pupitre : programme, distribution, qui donne le ton."
+      "conductor_sheet_desc": "Votre exemplaire depuis le pupitre : programme, distribution, qui donne le ton.",
+      "score_book": "Recueil de partitions",
+      "score_book_desc": "Exemplaires à consulter et télécharger."
     },
     "hub": {
       "back": "Projets",
@@ -5542,6 +5555,118 @@
         "conductor_hint": "Les annotations privées du chef. Personne d'autre ne les reçoit.",
         "personal": "Mon crayon",
         "personal_hint": "Vos propres notes. Personne d'autre ne les verra."
+      }
+    },
+    "score_book": {
+      "state": {
+        "queued": "Le recueil attend son tour…",
+        "building_for": "Assemblage du recueil… {{s}} s",
+        "building": "Assemblage du recueil…",
+        "stalled": "Le serveur a interrompu l’assemblage. Assemblez le recueil à nouveau ; rien n’est perdu.",
+        "failed_because": "L’assemblage a échoué : {{error}}",
+        "failed": "L’assemblage a échoué.",
+        "empty": "Le programme est vide : il n’y a rien pour assembler un recueil.",
+        "none": "Il n’y a pas encore de recueil.",
+        "manual": "Ce fichier a été déposé à la main : les choristes le reçoivent sans les annotations de l’application.",
+        "withheld": "Ce recueil contient encore les pages d’une œuvre devenue instrumentale : les choristes ne l’ouvriront pas tant que vous ne l’aurez pas assemblé à nouveau.",
+        "stale": "Le programme a changé après la version {{version}} du {{date}}, et ce recueil ne le contient pas.",
+        "stale_unversioned": "Le programme a changé après l’assemblage de ce recueil, qui ne le contient pas.",
+        "pages_one": "{{count}} page",
+        "pages_many": "{{count}} pages",
+        "pages_other": "{{count}} pages",
+        "bound_one": "{{bound}} œuvre sur {{count}}",
+        "bound_many": "{{bound}} œuvres sur {{count}}",
+        "bound_other": "{{bound}} œuvres sur {{count}}",
+        "ready": "Version {{version}} du {{date}} : {{pages}}, {{bound}}.",
+        "ready_unversioned": "Recueil du {{date}} : {{pages}}, {{bound}}.",
+        "add_pieces": "Ajoutez des œuvres",
+        "build_hint": "Pour un long programme, l’assemblage prend quelques dizaines de secondes.",
+        "distributed": "Les choristes ont déjà téléchargé cette version. Un nouvel assemblage la remplacera, et les numéros de page de leurs exemplaires peuvent changer.",
+        "pending_marks": "Des annotations du chœur ({{n}}) se trouvent sur des pages que ce recueil n’a pas encore ; elles rejoindront les exemplaires au prochain assemblage."
+      },
+      "act": {
+        "build": "Assembler le recueil",
+        "rebuild": "Assembler à nouveau",
+        "more": "Plus : recueil de partitions",
+        "upload": "Déposer votre PDF",
+        "upload_other": "Déposer un autre PDF",
+        "upload_desc": "Un recueil composé hors de l’application, à la place de celui-ci.",
+        "delete": "Supprimer le recueil"
+      },
+      "settings": {
+        "title": "Réglages du recueil",
+        "byline": "Les changements s’appliquent au prochain assemblage.",
+        "link": "Réglages",
+        "density_mass": "Messe : tous les textes réunis au début du recueil.",
+        "density_concert": "Concert : les textes sur une carte avant chaque œuvre.",
+        "cards_on": "Une carte avant chaque œuvre",
+        "sentence": {
+          "mass": "Mise en page de messe",
+          "concert": "Mise en page de concert",
+          "title_toc": "page de titre et sommaire",
+          "title": "page de titre",
+          "toc": "sommaire",
+          "no_front": "sans page de titre ni sommaire",
+          "cards": "une carte avant chaque œuvre ({{elements}})",
+          "no_cards": "sans carte avant les œuvres",
+          "translation": {
+            "pl": "traductions en polonais",
+            "en": "traductions en anglais",
+            "fr": "traductions en français"
+          }
+        }
+      },
+      "copies": {
+        "heading": "Exemplaires"
+      },
+      "copy": {
+        "choir": "ce que reçoivent les choristes",
+        "choir_legacy": "ce que reçoivent les choristes, avec des annotations inscrites à l’assemblage",
+        "choir_clean": "ce que reçoivent les choristes, sans annotations",
+        "clean": "la musique seule, sans aucune annotation",
+        "conductor": "pour vous, avec les annotations du chœur et les vôtres ({{n}})",
+        "leader": "pour qui dirige la répétition, avec les annotations du chœur et les siennes ({{n}})",
+        "marks_on": "avec les annotations du chœur ({{n}})",
+        "marks_off": "sans annotations",
+        "marks_aria": "Annotations de l’exemplaire du chœur",
+        "download": "Télécharger : {{copy}}"
+      },
+      "contents": {
+        "heading": "Œuvres du recueil",
+        "edition_range": "p. {{from}}–{{to}} de l’édition",
+        "page": "p. {{n}}"
+      },
+      "flag": {
+        "no_score": "sans partition : page de remplacement",
+        "copies": "trop peu d’exemplaires ({{copies}} pour {{cast}})",
+        "check_pages": "vérifiez les pages",
+        "marks_lost": "annotations hors du recueil",
+        "marks_pending": "annotations au prochain assemblage"
+      },
+      "piece": {
+        "music": "Partition et pages",
+        "edition": "Dans l’édition {{edition}}.",
+        "no_edition": "Cette œuvre n’a pas encore de partition : une page de remplacement la représente dans le recueil.",
+        "edition_in_program": "L’édition se choisit dans Œuvres",
+        "card_off_item": "Pas de carte avant cette œuvre, pour ce concert seulement.",
+        "card_off_book": "Pas de carte avant l’œuvre, comme dans tout le recueil.",
+        "card_prints": "La carte imprime : {{elements}}.",
+        "card_prints_nothing": "La carte est vide.",
+        "origin_item": "Ce choix a été fait pour ce concert.",
+        "origin_piece_omit": "La décision prise sur l’œuvre dans la bibliothèque omet : {{elements}}.",
+        "origin_piece_keep": "La décision prise sur l’œuvre dans la bibliothèque imprime le texte.",
+        "origin_suggestion": "L’évaluation du texte omet : {{elements}}. {{reason}}",
+        "origin_book": "Comme dans tout le recueil.",
+        "change_in_library": "Modifier dans la bibliothèque",
+        "low_confidence": "Une partie des données de la carte est peu sûre.",
+        "fix_in_library": "Corriger dans la bibliothèque",
+        "card_in_concert": "Carte dans ce concert"
+      },
+      "delete": {
+        "title": "Supprimer le recueil de partitions ?",
+        "body": "Il n’y aura plus de recueil tant que vous n’en assemblerez pas un nouveau ou ne déposerez pas un fichier.",
+        "distributed": "Les choristes qui l’ont téléchargé gardent leurs exemplaires, mais l’application n’aura plus de recueil tant que vous n’en assemblerez pas un nouveau.",
+        "confirm": "Supprimer le recueil"
       }
     },
     "index": {

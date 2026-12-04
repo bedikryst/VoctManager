@@ -153,6 +153,80 @@ const PropertyNote = ({ isReviewing, children }: { isReviewing: boolean; childre
   </div>
 );
 
+/** The select's value for `print_text_choice === ""`: a Select item cannot carry `""`. */
+const PRINT_TEXT_AUTO = "auto";
+
+/**
+ * Whether a score book's card prints this piece's sung text, its translation
+ * and its IPA, in every project. `Automatycznie` follows the analysis while it
+ * still describes today's lyrics; the note says what it advised and why, or
+ * that the lyrics changed since. The music, the programme note and the
+ * practice material print either way.
+ */
+const PrintTextProperty = ({ piece, autosave }: PiecePropertiesProps) => {
+  const { t } = useTranslation();
+  const label = t("archive.piece_card.print_text.label", "Tekst na karcie książki");
+  const choice = piece.print_text_choice ?? "";
+  const recommendation = piece.print_text_recommendation ?? null;
+  const options: SelectOption[] = [
+    { value: PRINT_TEXT_AUTO, label: t("archive.piece_card.print_text.auto", "Automatycznie") },
+    { value: "keep", label: t("archive.piece_card.print_text.keep", "Drukuj tekst") },
+    { value: "omit", label: t("archive.piece_card.print_text.omit", "Bez tekstu") },
+  ];
+
+  const note = ((): string | null => {
+    if (choice === "omit") {
+      return t(
+        "archive.piece_card.print_text.note_omit",
+        "Karta pomija tekst, tłumaczenie i IPA w każdym projekcie; nuty i nota zostają.",
+      );
+    }
+    if (choice === "keep") return null;
+    if (recommendation === null || recommendation.verdict === null) {
+      return t("archive.piece_card.print_text.note_book", "Karta drukuje to, co ustawi książka.");
+    }
+    if (!recommendation.is_current) {
+      return t(
+        "archive.piece_card.print_text.note_stale",
+        "Tekst zmienił się po ocenie i czeka na ponowną. Do tego czasu karta drukuje to, co ustawi książka.",
+      );
+    }
+    return recommendation.verdict === "omit"
+      ? t("archive.piece_card.print_text.note_auto_omit", "Ocena: bez tekstu. {{reason}}", { reason: recommendation.reason })
+      : t("archive.piece_card.print_text.note_auto_keep", "Ocena: drukować tekst. {{reason}}", { reason: recommendation.reason });
+  })();
+
+  return (
+    <>
+      <PropertyRow label={label}>
+        {(id) => (
+          <Select
+            id={id}
+            value={choice === "" ? PRINT_TEXT_AUTO : choice}
+            options={options}
+            onValueChange={(next) => {
+              const value = next === "keep" || next === "omit" ? next : "";
+              if (value === choice) return;
+              void autosave
+                .enqueue(() => autosave.patchPiece({ print_text_choice: value }))
+                .catch(autosave.showSaveError);
+            }}
+            variant="property"
+            className={cn(PROPERTY_CONTROL_CLASS, "w-fit max-w-full")}
+          />
+        )}
+      </PropertyRow>
+      {/* What the choice means, on the value's left edge: information, not a
+          contradiction, so no `RecordNote` mark. */}
+      {note && (
+        <Text as="p" size="sm" color="graphite" className="-mt-1 mb-1 lg:ml-45">
+          {note.trim()}
+        </Text>
+      )}
+    </>
+  );
+};
+
 const RowSelect = ({ id, value, options, onValueChange }: {
   id: string;
   value: string;
@@ -363,6 +437,9 @@ export const PieceProperties = ({ piece, autosave, score, tracks, editions, isRe
       <>
         <TextProperty piece={piece} autosave={autosave} field="text_source" label={t("archive.piece_card.fields.text_source")} />
         <PieceLyrics piece={piece} autosave={autosave} isReviewing={isReviewing} />
+        {(piece.lyrics_original?.trim() || piece.print_text_choice) && (
+          <PrintTextProperty piece={piece} autosave={autosave} />
+        )}
       </>
     ),
     translations: <PieceTranslations piece={piece} autosave={autosave} />,

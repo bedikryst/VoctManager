@@ -15,7 +15,7 @@ import { ArchiveService, type PieceFieldTarget } from "../api/archive.service";
 import { childFieldProvenance, isAiProvenance, pieceFieldProvenance } from "../constants/pieceProvenance";
 import type { PiecePatchDTO } from "../types/archive.dto";
 
-type EditableFields = Omit<PiecePatchDTO, "starting_pitches" | "voice_requirements">;
+type EditableFields = Omit<PiecePatchDTO, "starting_pitches" | "voice_requirements" | "print_text_choice">;
 type Field = keyof EditableFields;
 type ReviewField = Field | "text";
 type SavedValue = string | number | boolean | null;
@@ -96,11 +96,12 @@ export const usePieceAutosave = (pieceId: string) => {
   };
 
   /**
-   * A list-valued piece write, outside the field-edit endpoint and its undo
-   * receipts. Call it inside `enqueue`: the server merges the PATCH into the
-   * full record, so it must not overtake another write to the same piece.
+   * A piece write outside the field-edit endpoint and its undo receipts: a
+   * list (the voices) or a decision that is no metadata (the book card's text).
+   * Call it inside `enqueue`: the server merges the PATCH into the full record,
+   * so it must not overtake another write to the same piece.
    */
-  const patchPiece = async (patch: Pick<PiecePatchDTO, "voice_requirements">): Promise<void> => {
+  const patchPiece = async (patch: Pick<PiecePatchDTO, "voice_requirements" | "print_text_choice">): Promise<void> => {
     await applyEdit(async () => ({ piece: await ArchiveService.updatePiece(pieceId, patch), receipt: null }));
   };
 

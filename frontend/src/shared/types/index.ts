@@ -878,6 +878,24 @@ export interface IpaRecomputeJob {
   reason: "" | "overloaded" | "budget" | "failed";
 }
 
+/**
+ * Whether a score book's card prints the piece's sung text, its translation and
+ * its IPA: `keep` and `omit` are the manager's word, `""` leaves it to the
+ * current recommendation, and without one to the book's own settings.
+ */
+export type PrintTextChoice = "" | "keep" | "omit";
+
+/**
+ * The analysis's word on the same question (`archive.services.print_text`).
+ * `verdict` null means it was unsure; `is_current` is false once the lyrics
+ * changed after it was made, and such a recommendation no longer applies.
+ */
+export interface PrintTextRecommendation {
+  verdict: "keep" | "omit" | null;
+  reason: string;
+  is_current: boolean;
+}
+
 export interface Piece extends BaseModel {
   title: string;
   // Read shape: nested composer object. Write payloads use `composer_id`
@@ -916,6 +934,10 @@ export interface Piece extends BaseModel {
   program_note_job?: AudienceMaterialJob | null;
   translation_job?: AudienceMaterialJob | null;
   mbid_work?: string | null;
+  /** The manager's decision on the book card's sung text; `""` leaves it to the recommendation. */
+  print_text_choice?: PrintTextChoice;
+  /** The stored recommendation, detail endpoint; null when none was made. */
+  print_text_recommendation?: PrintTextRecommendation | null;
 
   // Derived from editions[] by the backend serializer — never stored on Piece.
   ingestion_status?: IngestionStatusCode;

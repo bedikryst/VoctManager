@@ -871,7 +871,18 @@
       "score_row": "Score",
       "open_short": "Open",
       "note_approved": "Approved",
-      "note_on_approval": "A programme note is written automatically when the piece is approved. You can also generate one now."
+      "note_on_approval": "A programme note is written automatically when the piece is approved. You can also generate one now.",
+      "print_text": {
+        "label": "Text on the score book card",
+        "auto": "Automatic",
+        "keep": "Print the text",
+        "omit": "No text",
+        "note_omit": "The card leaves out the text, the translation and the IPA in every project; the music and the note stay.",
+        "note_book": "The card prints what the book is set to print.",
+        "note_stale": "The text changed after it was assessed and awaits a new assessment. Until then the card prints what the book is set to print.",
+        "note_auto_omit": "Assessment: no text. {{reason}}",
+        "note_auto_keep": "Assessment: print the text. {{reason}}"
+      }
     },
     "review": {
       "delete": "Delete",
@@ -4813,7 +4824,9 @@
       "documents_group": "Documents (PDF)",
       "data_group": "Data to send on",
       "conductor_sheet": "Conductor sheet",
-      "conductor_sheet_desc": "Your own copy from the podium: programme, casting, who gives the pitch."
+      "conductor_sheet_desc": "Your own copy from the podium: programme, casting, who gives the pitch.",
+      "score_book": "Score book",
+      "score_book_desc": "Copies to preview and download."
     },
     "hub": {
       "back": "Projects",
@@ -5508,6 +5521,116 @@
         "conductor_hint": "The conductor's private markings. Nobody else receives them.",
         "personal": "My pencil",
         "personal_hint": "Your own notes. Nobody else will see them."
+      }
+    },
+    "score_book": {
+      "state": {
+        "queued": "The book is waiting in the queue…",
+        "building_for": "Binding the book… {{s}} s",
+        "building": "Binding the book…",
+        "stalled": "The server stopped the build. Bind the book again; nothing was lost.",
+        "failed_because": "The build failed: {{error}}",
+        "failed": "The build failed.",
+        "empty": "The programme is empty, so there is nothing to bind a book from.",
+        "none": "There is no book yet.",
+        "manual": "This file was uploaded by hand: singers get it without the app’s marks.",
+        "withheld": "This book still holds pages of a piece that became instrumental: singers cannot open it until you bind it again.",
+        "stale": "The programme changed after version {{version}} of {{date}}, and this book does not hold it.",
+        "stale_unversioned": "The programme changed after this book was bound, and it does not hold it.",
+        "pages_one": "{{count}} page",
+        "pages_other": "{{count}} pages",
+        "bound_one": "{{bound}} of {{count}} piece",
+        "bound_other": "{{bound}} of {{count}} pieces",
+        "ready": "Version {{version}} of {{date}}: {{pages}}, {{bound}}.",
+        "ready_unversioned": "Book of {{date}}: {{pages}}, {{bound}}.",
+        "add_pieces": "Add pieces",
+        "build_hint": "With a long programme the build takes a few dozen seconds.",
+        "distributed": "Singers have already downloaded this version. Binding again replaces it, and the page numbers in their copies may change.",
+        "pending_marks": "Choir marks ({{n}}) sit on pages this book does not have yet, and reach the copies once it is bound again."
+      },
+      "act": {
+        "build": "Bind the book",
+        "rebuild": "Bind again",
+        "more": "More: score book",
+        "upload": "Upload your own PDF",
+        "upload_other": "Upload another PDF",
+        "upload_desc": "A book typeset outside the app, in place of this one.",
+        "delete": "Delete the book"
+      },
+      "settings": {
+        "title": "Book settings",
+        "byline": "Changes apply from the next build.",
+        "link": "Settings",
+        "density_mass": "Mass: every text gathered at the start of the book.",
+        "density_concert": "Concert: the texts on a card before each piece.",
+        "cards_on": "A card before each piece",
+        "sentence": {
+          "mass": "Mass layout",
+          "concert": "Concert layout",
+          "title_toc": "title page and contents",
+          "title": "title page",
+          "toc": "contents",
+          "no_front": "no title page or contents",
+          "cards": "a card before each piece ({{elements}})",
+          "no_cards": "no cards before the pieces",
+          "translation": {
+            "pl": "translations into Polish",
+            "en": "translations into English",
+            "fr": "translations into French"
+          }
+        }
+      },
+      "copies": {
+        "heading": "Copies"
+      },
+      "copy": {
+        "choir": "what singers get",
+        "choir_legacy": "what singers get, with marks written in at the build",
+        "choir_clean": "what singers get, without marks",
+        "clean": "the music alone, without any marks",
+        "conductor": "for you, with the choir’s marks and yours ({{n}})",
+        "leader": "for the rehearsal leader, with the choir’s marks and theirs ({{n}})",
+        "marks_on": "with the choir’s marks ({{n}})",
+        "marks_off": "without marks",
+        "marks_aria": "Marks in the choir’s copy",
+        "download": "Download: {{copy}}"
+      },
+      "contents": {
+        "heading": "Pieces in the book",
+        "edition_range": "pp. {{from}}–{{to}} of the edition",
+        "page": "p. {{n}}"
+      },
+      "flag": {
+        "no_score": "no music: a placeholder page",
+        "copies": "too few copies ({{copies}} for {{cast}})",
+        "check_pages": "check the pages",
+        "marks_lost": "marks outside the book",
+        "marks_pending": "marks after the next build"
+      },
+      "piece": {
+        "music": "Music and pages",
+        "edition": "From the edition {{edition}}.",
+        "no_edition": "This piece has no music yet: a placeholder page stands for it in the book.",
+        "edition_in_program": "The edition is chosen in Pieces",
+        "card_off_item": "No card before this piece, in this concert only.",
+        "card_off_book": "No card before the piece, as in the whole book.",
+        "card_prints": "The card prints: {{elements}}.",
+        "card_prints_nothing": "The card is empty.",
+        "origin_item": "This set was chosen for this concert.",
+        "origin_piece_omit": "The piece’s decision in the library leaves out: {{elements}}.",
+        "origin_piece_keep": "The piece’s decision in the library prints the text.",
+        "origin_suggestion": "The text assessment leaves out: {{elements}}. {{reason}}",
+        "origin_book": "As in the whole book.",
+        "change_in_library": "Change in the library",
+        "low_confidence": "Some of the card’s data is of low confidence.",
+        "fix_in_library": "Fix in the library",
+        "card_in_concert": "Card in this concert"
+      },
+      "delete": {
+        "title": "Delete the score book?",
+        "body": "There will be no book until you bind a new one or upload a file.",
+        "distributed": "Singers who downloaded it keep their copies, but there will be no book in the app until you bind a new one.",
+        "confirm": "Delete the book"
       }
     },
     "index": {

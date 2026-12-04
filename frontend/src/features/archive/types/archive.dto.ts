@@ -10,6 +10,7 @@ import type {
   Epoch,
   LatinPronunciationCode,
   Piece,
+  PrintTextChoice,
   ScoreLicenseType,
   StartingPitch,
   TrackKind,
@@ -123,6 +124,8 @@ export interface PiecePatchDTO {
   /** Conductor's internal notes. */
   description?: string;
   voice_requirements?: VoiceRequirementDTO[];
+  /** The book card's sung text; a PATCH carrying only this leaves the record's metadata alone. */
+  print_text_choice?: PrintTextChoice;
 }
 
 /**

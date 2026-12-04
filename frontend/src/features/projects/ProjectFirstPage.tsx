@@ -19,7 +19,7 @@
  */
 
 import React, { useMemo } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   AlignLeft,
@@ -54,6 +54,7 @@ import { PROJECT_EVENT_KIND, PROJECT_STATUS } from "./constants/projectDomain";
 import { isProjectOverdue } from "./lib/projectListScope";
 import { isPastProjectDate } from "./lib/projectPresentation";
 import { ProjectAttentionList } from "./components/ProjectAttentionList";
+import { projectHubPath } from "./lib/projectHubRoutes";
 
 const DAY_MS = 86_400_000;
 
@@ -129,6 +130,7 @@ const ProjectFirstPageMenus = ({
   readonly actions: ProjectHubActions;
 }): React.JSX.Element => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const isWide = useMediaQuery("(min-width: 768px)");
   const status = project.status || PROJECT_STATUS.DRAFT;
   const isOverdue = isProjectOverdue(project, actions.todayStart);
@@ -169,10 +171,10 @@ const ProjectFirstPageMenus = ({
       {project.score_pdf && (
         <DropdownMenuItem
           icon={<BookOpen size={15} aria-hidden="true" />}
-          description={t("projects.exports.score_pdf_desc", "Książka nutowa dla śpiewaków.")}
-          onSelect={() => actions.openDocument("score")}
+          description={t("projects.exports.score_book_desc", "Egzemplarze do podglądu i pobrania.")}
+          onSelect={() => navigate(projectHubPath(project.id, "score"))}
         >
-          {t("projects.exports.score_pdf", "Partytura (PDF)")}
+          {t("projects.exports.score_book", "Książka nutowa")}
         </DropdownMenuItem>
       )}
       <DropdownMenuSeparator />

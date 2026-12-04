@@ -60,7 +60,6 @@ import { useUnsavedChangesWarning } from "@/shared/lib/dom/useUnsavedChangesWarn
 import { useEnrichedProject } from "./hooks/useEnrichedProjects";
 import { useProjectCard } from "./ProjectCard/hooks/useProjectCard";
 import { ProjectService } from "./api/project.service";
-import { useBookCopy } from "./api/project.score-marks";
 import {
   useAnnouncementReview,
   useDeleteProject,
@@ -90,7 +89,7 @@ import { ProjectIndex } from "./components/ProjectIndex";
 import { PublishProjectModal } from "./components/PublishProjectModal";
 import { AnnouncementReviewSheet } from "./components/AnnouncementReviewSheet";
 
-export type ProjectHubDocument = "day-card" | "conductor-sheet" | "report" | "score";
+export type ProjectHubDocument = "day-card" | "conductor-sheet" | "report";
 
 export type ProjectHubDataExport = "zaiks" | "dtp";
 
@@ -182,7 +181,6 @@ function ProjectHub(): React.JSX.Element {
   const [isDayCardOpen, setDayCardOpen] = useState<boolean>(false);
   const [isConductorSheetOpen, setConductorSheetOpen] = useState<boolean>(false);
   const [isReportOpen, setReportOpen] = useState<boolean>(false);
-  const [isScoreOpen, setScoreOpen] = useState<boolean>(false);
   const [confirmDelete, setConfirmDelete] = useState<boolean>(false);
   const [isPublishOpen, setPublishOpen] = useState<boolean>(false);
   const [isAnnounceOpen, setAnnounceOpen] = useState<boolean>(false);
@@ -329,7 +327,6 @@ function ProjectHub(): React.JSX.Element {
   // the choir's: the conductor's marks composed in exactly when singers get
   // them. A manager may compose that layer past the switch, so the hub asks
   // by the switch's value rather than naming the layer outright.
-  const scoreCopy = useBookCopy(id, isScoreOpen);
 
   const handleStatusChange = useCallback(
     async (nextStatus: ProjectStatusChange) => {
@@ -366,8 +363,7 @@ function ProjectHub(): React.JSX.Element {
   const openDocument = useCallback((document: ProjectHubDocument): void => {
     if (document === "day-card") setDayCardOpen(true);
     else if (document === "conductor-sheet") setConductorSheetOpen(true);
-    else if (document === "report") setReportOpen(true);
-    else setScoreOpen(true);
+    else setReportOpen(true);
   }, []);
 
   const handleDelete = useCallback(async () => {
@@ -579,36 +575,6 @@ function ProjectHub(): React.JSX.Element {
         }}
         onClose={() => setReportOpen(false)}
       />
-
-      {project.score_pdf && (
-        <PdfViewerModal
-          isOpen={isScoreOpen}
-          title={t("projects.card.score_pdf_modal_title", "Partytura")}
-          subtitle={project.title}
-          fileName={`Score_${project.title.replace(/\s+/g, "_")}.pdf`}
-          fetchBlob={scoreCopy.ready ? scoreCopy.fetchBlob : null}
-          // The generator overwrites the file under the same name, so the id
-          // alone would serve the previous book for the rest of the session.
-          // A completed build saves the project, which moves `updated_at`. The
-          // marks composed in move with nothing the client holds, so the copy
-          // is fetched again on every open.
-          docKey={`score-pdf-${project.id}-${project.updated_at ?? ""}${scoreCopy.docKeySuffix}`}
-          volatile
-          fullView={{
-            type: "project-score",
-            id: project.id,
-            hint: {
-              title: t(
-                "projects.card.score_pdf_modal_title",
-                "Partytura",
-              ),
-              subtitle: project.title,
-              fileName: `Score_${project.title.replace(/\s+/g, "_")}.pdf`,
-            },
-          }}
-          onClose={() => setScoreOpen(false)}
-        />
-      )}
 
       <ConfirmModal
         isOpen={blocker.state === "blocked" && isDirty}

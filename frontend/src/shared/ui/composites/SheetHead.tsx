@@ -50,7 +50,7 @@ export const SheetHead = ({ title, over, actions, actionsRef }: SheetHeadProps):
     {(actions !== undefined || actionsRef) && (
       <div
         ref={actionsRef}
-        className="flex shrink-0 items-center gap-2 empty:hidden max-md:has-[>.flex-1]:basis-full md:pb-1"
+        className="flex shrink-0 items-center gap-2 empty:hidden max-md:flex-wrap max-md:has-[>.flex-1]:basis-full md:pb-1"
       >
         {actions}
       </div>

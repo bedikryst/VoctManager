@@ -20,6 +20,8 @@ import type {
   Participation,
   Piece,
   PieceCasting,
+  PrintTextChoice,
+  PrintTextRecommendation,
   ProgramItem,
   Project,
   ProjectSolos,
@@ -375,6 +377,18 @@ export interface ScorePackageItem {
   card_enabled_effective: boolean;
   card_elements: CardElement[] | null;
   card_elements_effective: CardElement[];
+  /** Elements the book prints but this card leaves out for the piece's text decision. */
+  withheld_elements: CardElement[];
+  /**
+   * Which layer decided the card's elements: this concert's own list, the
+   * piece's decision in the library, the analysis's recommendation, or the
+   * book's settings.
+   */
+  card_origin: "item" | "piece" | "suggestion" | "book";
+  piece_print_text: {
+    choice: PrintTextChoice;
+    recommendation: PrintTextRecommendation | null;
+  };
   text_override: string;
   note_override: string;
   /** The note starts a page of its own instead of the card being fitted. */

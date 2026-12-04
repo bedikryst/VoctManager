@@ -20,7 +20,6 @@
  * every manager's deep link a 403.
  */
 export type DocumentType =
-  | "project-score"
   | "project-call-sheet"
   | "project-day-card"
   | "project-day-sheet"

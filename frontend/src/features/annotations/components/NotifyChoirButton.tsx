@@ -15,10 +15,10 @@
  * server said was left, on this device's clock, and when that runs out it asks
  * the server again instead of deciding by itself that the time has come.
  *
- * Two surfaces: `page` for the book cockpit and the project's materials, with
- * the reason printed under the button, and `chrome` for the annotation toolbar
- * over a score, where there is no room for a line of text — a press on a held
- * chip says why instead. Mount it only for a reader who may press it (a manager
+ * Three surfaces: `page` for the project's materials, with the reason printed
+ * under the button; `head` among a page head's acts (the score book's), and
+ * `chrome` for the annotation toolbar over a score, both without room for a
+ * line of text, so a press on a held button says why instead. Mount it only for a reader who may press it (a manager
  * or the podium conductor, never inside a member preview); the server refuses
  * everyone else.
  * @module features/annotations/components
@@ -40,7 +40,7 @@ import { VOICE_SECTION_NAMES } from "./MarkVoicePicker";
 
 interface NotifyChoirButtonProps {
   projectId: string;
-  surface: "page" | "chrome";
+  surface: "page" | "chrome" | "head";
   className?: string;
 }
 
@@ -138,6 +138,31 @@ export const NotifyChoirButton = ({
     setArmed(false);
     notify.mutate();
   };
+
+  if (surface === "head") {
+    return (
+      <Button
+        variant={armed ? "primary" : "outline"}
+        casing="sentence"
+        leftIcon={
+          armed ? <Check size={14} aria-hidden="true" /> : <Megaphone size={14} aria-hidden="true" />
+        }
+        onClick={press}
+        // Held, not disabled, as on the chrome: the tap is how the reason
+        // reaches a reader, since the head has no room for its line.
+        aria-disabled={held}
+        title={reason ?? (titles || undefined)}
+        isLoading={notify.isPending}
+        className={cn("aria-disabled:opacity-50", className)}
+      >
+        {armed
+          ? label
+          : pieceCount > 0
+            ? t("annotations.notify.cta_count", { count: pieceCount })
+            : label}
+      </Button>
+    );
+  }
 
   if (surface === "chrome") {
     return (

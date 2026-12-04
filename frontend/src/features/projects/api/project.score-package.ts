@@ -83,6 +83,32 @@ export const useGenerateScorePackage = (projectId: string) => {
   });
 };
 
+/**
+ * The book file written by hand: a PDF typeset elsewhere, uploaded in place of
+ * the assembly, and the deletion of whichever book exists. Both write
+ * `project.score_pdf` and the cockpit's read model, so both refresh the cockpit
+ * and the project across the hub.
+ */
+export const useScoreBookFile = (projectId: string) => {
+  const queryClient = useQueryClient();
+  const refresh = (): void => {
+    void queryClient.invalidateQueries({ queryKey: projectKeys.scorePackage.byProject(projectId) });
+    void queryClient.invalidateQueries({ queryKey: projectKeys.projects.details(projectId) });
+    void queryClient.invalidateQueries({ queryKey: projectKeys.projects.all });
+  };
+  const upload = useMutation({
+    mutationFn: (file: File) => ProjectService.uploadScorePdf(projectId, file),
+    onSuccess: refresh,
+    onError: (error) => toastApiError(error),
+  });
+  const remove = useMutation({
+    mutationFn: () => ProjectService.removeScorePdf(projectId),
+    onSuccess: refresh,
+    onError: (error) => toastApiError(error),
+  });
+  return { upload, remove };
+};
+
 /** Persist a global layout setting with optimistic UI + rollback. */
 export const useUpdateScorePackageConfig = (projectId: string) => {
   const queryClient = useQueryClient();

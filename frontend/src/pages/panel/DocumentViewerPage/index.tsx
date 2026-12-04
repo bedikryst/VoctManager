@@ -8,12 +8,11 @@
  * @module pages/app/DocumentViewerPage
  */
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, FileWarning } from "lucide-react";
 import type { TFunction } from "i18next";
-import { isAxiosError } from "axios";
 
 import { Button } from "@/shared/ui/primitives/Button";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
@@ -21,12 +20,6 @@ import { PdfViewer } from "@/shared/ui/composites/PdfViewer";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { ProjectService } from "@/features/projects/api/project.service";
-import {
-  BOOK_COPY_LAYERS,
-  bookCopyFileName,
-  useBookCopy,
-} from "@/features/projects/api/project.score-marks";
-import { ScoreCopyLayers } from "@/features/projects/components/ScoreCopyLayers";
 import { ScheduleService } from "@/features/schedule/api/schedule.service";
 import { ChoristerHubService } from "@/features/chorister-hub/api/chorister-hub.service";
 import {
@@ -36,7 +29,6 @@ import {
 } from "@/shared/lib/navigation/documentViewerRoute";
 
 const KNOWN_DOCUMENT_TYPES: readonly DocumentType[] = [
-  "project-score",
   "project-call-sheet",
   "project-day-card",
   "project-day-sheet",
@@ -73,22 +65,6 @@ const resolveDocument = (
   const idSegment = sanitizeForFileName(id);
 
   switch (type) {
-    case "project-score":
-      return {
-        title:
-          hint?.title ??
-          t(
-            "document_viewer.fallback.project_score_title",
-            "Concert Score",
-          ),
-        subtitle: hint?.subtitle,
-        fileName: hint?.fileName ?? `Score_${idSegment}.pdf`,
-        // No pencil is drawn over this viewer, so the copy it shows is the one
-        // it hands out: the conductor's marks composed in, which makes it a
-        // server-assembled document like the sheets below.
-        fetchBlob: () => ProjectService.fetchScorePdfBlob(id, BOOK_COPY_LAYERS),
-        volatile: true,
-      };
     case "project-call-sheet":
       return {
         title:
@@ -200,27 +176,6 @@ const DocumentViewerPage = (): React.JSX.Element => {
     return resolveDocument(docType, decodedId, hint, t);
   }, [decodedId, docType, hint, t]);
 
-  // The concert binder is the one document here whose copy the reader picks:
-  // which layers of marks are drawn onto it. The selection takes over the
-  // fetcher, the file name and the cache key, because the switches, the bytes
-  // on screen and the file downloaded have to be the same decision.
-  const isScore = docType === "project-score";
-  const bookCopy = useBookCopy(decodedId, isScore);
-  // The copy whose marks the server could not place (409). Keyed by the copy,
-  // so choosing another selection clears the notice on its own.
-  const [failedCopy, setFailedCopy] = useState<string | null>(null);
-  const marksFailed = isScore && failedCopy === bookCopy.docKeySuffix;
-  const fetchBookCopy = bookCopy.fetchBlob;
-  const copySuffix = bookCopy.docKeySuffix;
-  const fetchScore = useCallback(async () => {
-    try {
-      return await fetchBookCopy();
-    } catch (error) {
-      if (isAxiosError(error) && error.response?.status === 409) setFailedCopy(copySuffix);
-      throw error;
-    }
-  }, [fetchBookCopy, copySuffix]);
-
   const canGoBack = location.key !== "default";
 
   const handleBack = useCallback(() => {
@@ -248,14 +203,7 @@ const DocumentViewerPage = (): React.JSX.Element => {
     );
   }
 
-  const docKey = `${docType}/${decodedId}${isScore ? bookCopy.docKeySuffix : ""}`;
-  const fileName = isScore
-    ? bookCopyFileName(
-        resolved.fileName.replace(/\.pdf$/i, ""),
-        bookCopy.layers,
-        t,
-      )
-    : resolved.fileName;
+  const docKey = `${docType}/${decodedId}`;
 
   return (
     <PageTransition>
@@ -292,42 +240,13 @@ const DocumentViewerPage = (): React.JSX.Element => {
           </div>
         </div>
 
-        {marksFailed && (
-          <div className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line-on-inverse px-4 py-3 sm:px-6">
-            <Text size="sm" color="ink-on-inverse" className="min-w-0">
-              {t(
-                "document_viewer.marks_failed",
-                "Nie udało się nanieść oznaczeń na tę kopię. Czysta kopia nut jest dostępna.",
-              )}
-            </Text>
-            <Button variant="secondary" size="sm" onClick={bookCopy.showClean}>
-              {t("document_viewer.show_clean_copy", "Pokaż czystą kopię")}
-            </Button>
-          </div>
-        )}
-
         <PdfViewer
-          fetchBlob={
-            isScore
-              ? bookCopy.ready
-                ? fetchScore
-                : null
-              : resolved.fetchBlob
-          }
+          fetchBlob={resolved.fetchBlob}
           docKey={docKey}
           volatile={resolved.volatile}
           title={resolved.title}
           subtitle={resolved.subtitle}
-          fileName={fileName}
-          toolbarSlot={
-            isScore && bookCopy.options.length > 0 ? (
-              <ScoreCopyLayers
-                options={bookCopy.options}
-                selected={bookCopy.layers}
-                onToggle={bookCopy.toggle}
-              />
-            ) : undefined
-          }
+          fileName={resolved.fileName}
           className="flex-1"
         />
       </div>

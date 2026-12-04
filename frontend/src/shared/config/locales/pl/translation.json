@@ -902,7 +902,18 @@
       "score_row": "Partytura",
       "open_short": "Otwórz",
       "note_approved": "Zatwierdzona",
-      "note_on_approval": "Notka powstanie sama po zatwierdzeniu utworu. Możesz też wygenerować ją teraz."
+      "note_on_approval": "Notka powstanie sama po zatwierdzeniu utworu. Możesz też wygenerować ją teraz.",
+      "print_text": {
+        "label": "Tekst na karcie książki",
+        "auto": "Automatycznie",
+        "keep": "Drukuj tekst",
+        "omit": "Bez tekstu",
+        "note_omit": "Karta pomija tekst, tłumaczenie i IPA w każdym projekcie; nuty i nota zostają.",
+        "note_book": "Karta drukuje to, co ustawi książka.",
+        "note_stale": "Tekst zmienił się po ocenie i czeka na ponowną. Do tego czasu karta drukuje to, co ustawi książka.",
+        "note_auto_omit": "Ocena: bez tekstu. {{reason}}",
+        "note_auto_keep": "Ocena: drukować tekst. {{reason}}"
+      }
     },
     "review": {
       "delete": "Usuń",
@@ -4958,7 +4969,9 @@
       "documents_group": "Dokumenty (PDF)",
       "data_group": "Dane do wysyłki",
       "conductor_sheet": "Karta dyrygenta",
-      "conductor_sheet_desc": "Twój egzemplarz z pulpitu: repertuar, obsada, kto daje ton."
+      "conductor_sheet_desc": "Twój egzemplarz z pulpitu: repertuar, obsada, kto daje ton.",
+      "score_book": "Książka nutowa",
+      "score_book_desc": "Egzemplarze do podglądu i pobrania."
     },
     "hub": {
       "back": "Projekty",
@@ -5684,6 +5697,120 @@
         "conductor_hint": "Prywatne oznaczenia dyrygenta. Nikt inny ich nie dostaje.",
         "personal": "Mój ołówek",
         "personal_hint": "Twoje własne notatki. Nikt inny ich nie zobaczy."
+      }
+    },
+    "score_book": {
+      "state": {
+        "queued": "Książka czeka w kolejce do złożenia…",
+        "building_for": "Składam książkę… {{s}} s",
+        "building": "Składam książkę…",
+        "stalled": "Składanie przerwał serwer. Złóż książkę ponownie; nic nie zostało utracone.",
+        "failed_because": "Składanie się nie powiodło: {{error}}",
+        "failed": "Składanie się nie powiodło.",
+        "empty": "Program jest pusty, więc książki nie ma z czego złożyć.",
+        "none": "Książki jeszcze nie ma.",
+        "manual": "To plik wgrany ręcznie: śpiewacy dostają go bez oznaczeń z aplikacji.",
+        "withheld": "Ta książka ma jeszcze strony utworu, który stał się instrumentalny: śpiewacy jej nie otworzą, dopóki nie złożysz jej ponownie.",
+        "stale": "Program zmienił się po wersji {{version}} z {{date}} i ta książka go nie zawiera.",
+        "stale_unversioned": "Program zmienił się po złożeniu tej książki i ona go nie zawiera.",
+        "pages_one": "{{count}} strona",
+        "pages_few": "{{count}} strony",
+        "pages_many": "{{count}} stron",
+        "pages_other": "{{count}} strony",
+        "bound_one": "{{bound}} z {{count}} utworu",
+        "bound_few": "{{bound}} z {{count}} utworów",
+        "bound_many": "{{bound}} z {{count}} utworów",
+        "bound_other": "{{bound}} z {{count}} utworu",
+        "ready": "Wersja {{version}} z {{date}}: {{pages}}, {{bound}}.",
+        "ready_unversioned": "Książka z {{date}}: {{pages}}, {{bound}}.",
+        "add_pieces": "Dodaj utwory",
+        "build_hint": "Przy dużym programie składanie trwa kilkadziesiąt sekund.",
+        "distributed": "Tę wersję pobrali już śpiewacy. Ponowne złożenie ją zastąpi, a numery stron w ich egzemplarzach mogą się zmienić.",
+        "pending_marks": "Oznaczenia dla chóru ({{n}}) są na stronach, których ta książka jeszcze nie ma, i trafią do egzemplarzy po ponownym złożeniu."
+      },
+      "act": {
+        "build": "Złóż książkę",
+        "rebuild": "Złóż ponownie",
+        "more": "Więcej: książka nutowa",
+        "upload": "Wgraj własny PDF",
+        "upload_other": "Wgraj inny PDF",
+        "upload_desc": "Książka złożona poza aplikacją, zamiast tej.",
+        "delete": "Usuń książkę"
+      },
+      "settings": {
+        "title": "Ustawienia książki",
+        "byline": "Zmiana działa od następnego złożenia.",
+        "link": "Ustawienia",
+        "density_mass": "Mszalny: wszystkie teksty zebrane na początku książki.",
+        "density_concert": "Koncertowy: teksty na karcie przed każdym utworem.",
+        "cards_on": "Karta przed każdym utworem",
+        "sentence": {
+          "mass": "Układ mszalny",
+          "concert": "Układ koncertowy",
+          "title_toc": "strona tytułowa i spis treści",
+          "title": "strona tytułowa",
+          "toc": "spis treści",
+          "no_front": "bez strony tytułowej i spisu treści",
+          "cards": "karta przed każdym utworem ({{elements}})",
+          "no_cards": "bez kart przed utworami",
+          "translation": {
+            "pl": "tłumaczenia po polsku",
+            "en": "tłumaczenia po angielsku",
+            "fr": "tłumaczenia po francusku"
+          }
+        }
+      },
+      "copies": {
+        "heading": "Egzemplarze"
+      },
+      "copy": {
+        "choir": "dostają śpiewacy",
+        "choir_legacy": "dostają śpiewacy, z oznaczeniami wpisanymi przy składaniu",
+        "choir_clean": "dostają śpiewacy, bez oznaczeń",
+        "clean": "same nuty, bez żadnych oznaczeń",
+        "conductor": "dla Ciebie, z oznaczeniami chóru i Twoimi ({{n}})",
+        "leader": "dla prowadzącego próbę, z oznaczeniami chóru i jego ({{n}})",
+        "marks_on": "z oznaczeniami chóru ({{n}})",
+        "marks_off": "bez oznaczeń",
+        "marks_aria": "Oznaczenia w egzemplarzu dla chóru",
+        "download": "Pobierz: {{copy}}"
+      },
+      "contents": {
+        "heading": "Utwory w książce",
+        "edition_range": "s. {{from}}–{{to}} wydania",
+        "page": "s. {{n}}"
+      },
+      "flag": {
+        "no_score": "brak nut: strona zastępcza",
+        "copies": "za mało egzemplarzy ({{copies}} na {{cast}})",
+        "check_pages": "sprawdź strony",
+        "marks_lost": "oznaczenia poza książką",
+        "marks_pending": "oznaczenia po ponownym złożeniu"
+      },
+      "piece": {
+        "music": "Nuty i strony",
+        "edition": "Z wydania {{edition}}.",
+        "no_edition": "Ten utwór nie ma jeszcze nut: w książce stanie za niego strona zastępcza.",
+        "edition_in_program": "Wydanie wybierasz w Utworach",
+        "card_off_item": "Bez karty przed tym utworem, tylko w tym koncercie.",
+        "card_off_book": "Bez karty przed utworem, jak w całej książce.",
+        "card_prints": "Karta drukuje: {{elements}}.",
+        "card_prints_nothing": "Karta jest pusta.",
+        "origin_item": "Ten zestaw ustawiono dla tego koncertu.",
+        "origin_piece_omit": "Decyzja przy utworze w bibliotece pomija: {{elements}}.",
+        "origin_piece_keep": "Tekst drukuje decyzja przy utworze w bibliotece.",
+        "origin_suggestion": "Ocena tekstu pomija: {{elements}}. {{reason}}",
+        "origin_book": "Tak, jak w całej książce.",
+        "change_in_library": "Zmień w bibliotece",
+        "low_confidence": "Część danych karty ma niską pewność.",
+        "fix_in_library": "Popraw w bibliotece",
+        "card_in_concert": "Karta w tym koncercie"
+      },
+      "delete": {
+        "title": "Usunąć książkę nutową?",
+        "body": "Książki nie będzie, dopóki nie złożysz nowej albo nie wgrasz pliku.",
+        "distributed": "Śpiewacy, którzy ją pobrali, zachowają swoje egzemplarze, ale w aplikacji książki nie będzie, dopóki nie złożysz nowej.",
+        "confirm": "Usuń książkę"
       }
     },
     "index": {
