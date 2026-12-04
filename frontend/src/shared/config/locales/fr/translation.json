@@ -3618,6 +3618,20 @@
       "open_details": "Ouvrir les détails de la pièce",
       "pause": "Pause",
       "score": "Partition"
+    },
+    "day": {
+      "index_entry": "Plan de la journée",
+      "unnamed": "Point sans nom",
+      "joins_on_site": "Vous nous rejoignez sur place : les points grisés concernent ceux qui voyagent.",
+      "missing_title": "Cette journée n’est pas dans votre calendrier",
+      "missing_description": "Le projet a peut-être été annulé, ou vous ne faites plus partie de sa distribution.",
+      "more": "Plus",
+      "plan_empty": "Le plan de la journée est encore en préparation.",
+      "dress": "Tenue",
+      "dress_women": "Femmes",
+      "dress_men": "Hommes",
+      "notes": "Remarques",
+      "playlist": "À écouter"
     }
   },
   "messages": {
@@ -5370,12 +5384,9 @@
     },
     "spotify": {
       "consent_note": "Le lecteur intégré se connecte aux serveurs de Spotify (cookies et données). Il ne se charge qu'après votre consentement.",
-      "empty": "Aucune playlist assignée.",
       "iframe_title": "Playlist Spotify",
       "load_player": "Charger le lecteur",
-      "open_app": "Ouvrir dans l'application",
-      "open_external": "Ouvrir dans Spotify",
-      "title": "Pistes de référence"
+      "open_external": "Ouvrir dans Spotify"
     },
     "toast": {
       "delete_error_desc": "Vérifiez les relations du projet dans la base de données (il peut avoir des contrats ou des présences associés).",
@@ -6021,48 +6032,18 @@
       "streak_line_other": "{{count}} répétitions d'affilée sans absence"
     },
     "calendar": {
-      "add": "Ajouter au calendrier",
       "google": "Google Calendar",
       "ics": "Apple / Outlook (.ics)",
       "menu_label": "Enregistrer l'événement"
     },
     "card": {
-      "call_time": "Convocation :",
       "plan_start": "Début du plan :",
-      "dress_code_men": "Hommes :",
-      "dress_code_title": "Détails de la tenue",
-      "dress_code_women": "Femmes :",
-      "expand_cast": "Développer la distribution (divisi)",
-      "hide_cast": "Masquer la distribution",
-      "no_divisi": "Aucune division vocale détaillée (divisi) pour cette pièce.",
-      "no_location": "Sans lieu",
-      "no_notes": "Aucune note de production supplémentaire.",
-      "no_program": "Le répertoire n'a pas encore été défini.",
-      "no_run_sheet": "La feuille de route n'a pas encore été publiée par le manager.",
-      "no_spotify": "Aucune playlist de référence.",
-      "note_label": "Note :",
-      "other_voice": "Autre",
-      "open_detail": "Ouvrir les détails : {{title}}",
-      "run_sheet_title": "Feuille de route",
-      "run_sheet_untitled": "Élément du programme",
       "onsite": {
-        "title": "Sur place",
         "entrance": "Entrée",
         "parking": "Stationnement",
         "dressing_room": "Loge",
         "contact": "Contact sur place"
-      },
-      "score_pdf_label": "Recueil de partitions",
-      "score_pdf_modal_title": "Recueil de partitions",
-      "tabs_aria": "Sections de l’événement",
-      "tab": {
-        "logistics": "Logistique",
-        "setlist": "Répertoire"
-      },
-      "unknown_artist": "Artiste",
-      "view_score_pdf": "Ouvrir",
-      "trip_plan_title": "Programme du voyage",
-      "joins_on_site_banner": "Vous nous rejoignez sur place — les points grisés concernent uniquement ceux qui voyagent."
+      }
     },
     "dashboard": {
       "description": "Consultez les répétitions, signalez vos absences et suivez les plans de concert.",
@@ -6136,13 +6117,6 @@
       "stop_pitches": "Arrêter",
       "free_keys": "Note libre",
       "octave": "Octave"
-    },
-    "readiness": {
-      "cta": "Travailler dans le Recueil",
-      "ready_cta": "Réviser dans le Recueil",
-      "ready_title": "Parties prêtes",
-      "title": "Préparation des parties",
-      "withheld": "Masquée — seul le choriste la voit"
     },
     "rehearsal": {
       "action": {
@@ -6234,10 +6208,7 @@
       "submitting": "Envoi du signalement..."
     },
     "day_sheet": {
-      "title": "Feuille du jour",
-      "open": "Ouvrir (PDF)",
-      "open_aria": "Ouvrir votre feuille du jour (PDF)",
-      "hint": "Votre exemplaire : convocation, déroulé du jour et votre distribution. Téléchargeable depuis l'aperçu."
+      "title": "Feuille du jour"
     },
     "agenda": {
       "call": "rendez-vous {{time}}",

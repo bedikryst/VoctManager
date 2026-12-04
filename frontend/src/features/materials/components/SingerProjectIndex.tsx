@@ -1,9 +1,10 @@
 /**
  * @file SingerProjectIndex.tsx
  * @description A project's index as a singer reads it: the title (the first
- * page's entry), the day, the hour and the venue, then the programme in the
- * order it will be sung, each piece an entry to its page. A singer's index
- * stops there: the preparation (cast, crew, budget) is the office's.
+ * page's entry), the day, the hour and the venue, the concert day's plan as an
+ * entry of its own (`Plan dnia`, its page `SingerDayPage`), then the programme
+ * in the order it will be sung, each piece an entry to its page. A singer's
+ * index stops there: the preparation (cast, crew, budget) is the office's.
  *
  * It carries no next-rehearsal card, unlike a manager's. A singer's first page
  * is that rehearsal (`SingerNextRehearsal`), so the card would repeat the page
@@ -23,11 +24,12 @@ import {
   ShellIndexHeading,
   ShellIndexPiece,
   ShellIndexPieces,
+  ShellIndexPlace,
 } from "@/shared/ui/composites/ShellIndex";
 
 import { formatClockDuration } from "@/features/projects/lib/programDuration";
 import type { MaterialsDashboardItem } from "../types/materials.dto";
-import { materialsPiecePath, materialsProjectPath } from "../lib/materialsViews";
+import { materialsDayPath, materialsPiecePath, materialsProjectPath } from "../lib/materialsViews";
 
 interface SingerProjectIndexProps {
   readonly entry: MaterialsDashboardItem;
@@ -66,7 +68,7 @@ export const SingerProjectIndex = ({ entry }: SingerProjectIndexProps): React.JS
           {project.title}
         </ShellIndexEntry>
       </Heading>
-      <Text as="p" size={null} weight="medium" color="graphite" className="mb-5 text-[14.5px] leading-[1.45]">
+      <Text as="p" size={null} weight="medium" color="graphite" className="mb-2 text-[14.5px] leading-[1.45]">
         {day}, {hour}
         {project.location && (
           <>
@@ -75,6 +77,9 @@ export const SingerProjectIndex = ({ entry }: SingerProjectIndexProps): React.JS
           </>
         )}
       </Text>
+      <div className="mb-5">
+        <ShellIndexPlace to={materialsDayPath(project.id)} label={t("materials.day.index_entry", "Plan dnia")} />
+      </div>
 
       <ShellIndexHeading>{t("projects.editor.tabs.program", "Program")}</ShellIndexHeading>
       {programme.length > 0 ? (

@@ -5,7 +5,6 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 
-import { projectKeys } from "@/features/projects/api/project.queries";
 import { useOfflineStore } from "@/shared/offline/useOfflineStore";
 import { useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
 import { isLikelyOfflineError } from "@/shared/offline/offlineClient";
@@ -78,49 +77,6 @@ export const useScheduleDashboard = (subjectKey?: string | number) => {
     ...RECONCILING_REFETCH,
     staleTime: 1000 * 60 * 5,
     ...(previewId ? PREVIEW_QUERY_OPTIONS : {}),
-  });
-};
-
-export const useScheduleProgramItems = (
-  projectId: string | number,
-  enabled: boolean,
-) => {
-  return useQuery({
-    queryKey: projectKeys.program.byProject(projectId),
-    queryFn: () => ScheduleService.getProgramItemsByProject(projectId),
-    enabled,
-  });
-};
-
-export const useSchedulePieceCastings = (
-  projectId: string | number,
-  pieceId: string | null,
-  enabled: boolean,
-) => {
-  return useQuery({
-    queryKey: projectKeys.pieceCastings.byProjectPiece(
-      projectId,
-      pieceId ?? "pending",
-    ),
-    queryFn: () =>
-      ScheduleService.getPieceCastingsByProjectPiece(projectId, pieceId),
-    enabled: enabled && !!pieceId,
-  });
-};
-
-/** Keyed under the piece's castings, so every casting write refreshes it too. */
-export const useScheduleCastSolos = (
-  projectId: string | number,
-  pieceId: string | null,
-  enabled: boolean,
-) => {
-  return useQuery({
-    queryKey: [
-      ...projectKeys.pieceCastings.byProjectPiece(projectId, pieceId ?? "pending"),
-      "solos",
-    ],
-    queryFn: () => ScheduleService.getCastSolos(projectId, pieceId),
-    enabled: enabled && !!pieceId,
   });
 };
 

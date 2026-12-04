@@ -129,8 +129,10 @@ const IDB_KEY = "client";
  *
  * 2026-12-day-plan: a project carries `day_plan` points instead of
  * `run_sheet` and the two windows, a schedule row's `plan_start` a `kind`
- * instead of a `window`. A snapshot from before would draw an empty plan and
- * name the plan's start by a window no longer served, until the refetch.
+ * instead of a `window`, and the row its seat's `plan_reader` instead of
+ * `joins_on_site`. A snapshot from before would draw an empty plan, name the
+ * plan's start by a window no longer served and mute nothing, until the
+ * refetch.
  */
 export const QUERY_CACHE_BUSTER = "2026-12-day-plan";
 

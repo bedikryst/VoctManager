@@ -24,6 +24,9 @@
  * singer's own part, the conductor's note to them, the sung text and the divisi
  * are on that page and on no other. Its controls go inert there; the tabs above
  * it drop the parameters, so a return to the songbook is a return to the list.
+ * The calendar has one too: a concert named in the query string renders the
+ * concert day's page (`SingerDayPage`) in place of the calendar, as the
+ * member's row opens it.
  *
  * Gate: one query — the schedule read-model with `?artist=` — decides whether
  * there is a view at all. Every one of the five endpoints passes through the
@@ -57,6 +60,7 @@ import { useSingerHome } from "@/features/materials/hooks/useSingerProject";
 import Schedule from "@/features/schedule/Schedule";
 import { Materials } from "@/features/materials/Materials";
 import { PiecePage } from "@/features/materials/PiecePage";
+import SingerDayPage from "@/features/materials/SingerDayPage";
 import ChoristerHubPage from "@/features/chorister-hub/ChoristerHubPage";
 
 import { artistRoleLabel } from "@/shared/lib/voiceTypes";
@@ -199,6 +203,7 @@ const ArtistPreviewShell = ({
     tab === "materials" && previewProjectId && previewPieceId
       ? { projectId: previewProjectId, pieceId: previewPieceId }
       : null;
+  const openDay = tab === "schedule" ? previewProjectId : null;
 
   const handleTabChange = (next: PreviewTab): void => {
     const params = new URLSearchParams(searchParams);
@@ -269,7 +274,7 @@ const ArtistPreviewShell = ({
                 transition and its own gutter; the shell adds neither. */}
             <Suspense fallback={<EtherealLoader fullHeight={false} />}>
               {tab === "desk" && <PreviewFirstPage />}
-              {tab === "schedule" && <Schedule />}
+              {tab === "schedule" && (openDay ? <SingerDayPage projectId={openDay} /> : <Schedule />)}
               {tab === "materials" && (
                 <PracticePlayerProvider>
                   {openPiece ? (

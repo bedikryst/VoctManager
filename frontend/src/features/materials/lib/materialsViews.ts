@@ -3,8 +3,8 @@
  * @description The songbook's addresses. Its two views: the music in
  * preparation at the bare path, the finished projects at `?widok=archiwum`,
  * the same word the project list uses (the cover's `Archiwum` opens a singer's
- * archive by this address). Below it, a project's own page, its pieces and
- * its evenings (`rehearsals/<rehearsalId>`).
+ * archive by this address). Below it, a project's own page, its pieces, its
+ * evenings (`rehearsals/<rehearsalId>`) and its concert day (`day`).
  * @module features/materials/lib/materialsViews
  */
 
@@ -34,15 +34,27 @@ const REHEARSALS_SEGMENT = "rehearsals";
 export const materialsRehearsalPath = (projectId: string | number, rehearsalId: string | number): string =>
   `${MATERIALS_PATH}/${projectId}/${REHEARSALS_SEGMENT}/${rehearsalId}`;
 
-/** What a page under the project is: its first page, a piece, or an evening. */
+/**
+ * The concert day's page inside a project, for a singer. Reached through
+ * `dayPagePath`, which sends a manager to the hub's `Plan dnia` instead.
+ * A piece id is a UUID, so the word never meets one.
+ */
+export const DAY_SEGMENT = "day";
+
+export const materialsDayPath = (projectId: string | number): string =>
+  `${MATERIALS_PATH}/${projectId}/${DAY_SEGMENT}`;
+
+/** What a page under the project is: its first page, a piece, an evening, or the day. */
 export type MaterialsProjectPage =
   | { readonly kind: "first" }
+  | { readonly kind: "day" }
   | { readonly kind: "piece"; readonly pieceId: string }
   | { readonly kind: "rehearsal"; readonly rehearsalId: string };
 
 export const materialsProjectPageOf = (projectId: string | number, pathname: string): MaterialsProjectPage => {
   const [first, second] = pathname.slice(materialsProjectPath(projectId).length).split("/").slice(1);
   if (!first) return { kind: "first" };
+  if (first === DAY_SEGMENT && !second) return { kind: "day" };
   if (first === REHEARSALS_SEGMENT && second) return { kind: "rehearsal", rehearsalId: second };
   return { kind: "piece", pieceId: first };
 };

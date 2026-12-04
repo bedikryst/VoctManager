@@ -1,8 +1,8 @@
 /**
  * @file AddToCalendar.tsx
- * @description Per-event "add to calendar" control — a small menu offering a
- * Google Calendar template link and an Apple/Outlook .ics download for one
- * rehearsal or concert. The entry is generated client-side (see
+ * @description "Add to calendar" for one rehearsal or concert, as the entries
+ * of a page's own `⋯` menu: its label, a Google Calendar template link and an
+ * Apple/Outlook .ics download. The entry is generated client-side (see
  * calendarLinks); a project's block is the one the server resolved for this
  * reader's plan, the same the subscribed feed reserves.
  * @module features/schedule/components/AddToCalendar
@@ -10,20 +10,10 @@
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarPlus, ExternalLink, Download } from "lucide-react";
+import { ExternalLink, Download } from "lucide-react";
 
-import { cn } from "@/shared/lib/utils";
 import { useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
-import { INERT_SURFACE } from "@/shared/ui/primitives/inertSurface";
-import { Button } from "@/shared/ui/primitives/Button";
-import { Eyebrow } from "@/shared/ui/primitives/typography";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/shared/ui/composites/DropdownMenu";
+import { DropdownMenuItem, DropdownMenuLabel } from "@/shared/ui/composites/DropdownMenu";
 import {
   buildGoogleCalendarUrl,
   FALLBACK_DURATION_MINUTES,
@@ -37,26 +27,10 @@ import { usePlanStartNote } from "../hooks/usePlanStartNote";
 import type { TimelineEvent } from "../types/schedule.dto";
 
 interface AddToCalendarProps {
-  event: TimelineEvent;
-  /** Surface the trigger sits on, so it contrasts correctly. */
-  tone?: "light" | "dark";
-  triggerClassName?: string;
-  /**
-   * `menu` (default) is a single dropdown trigger. `inline` renders the two
-   * options as flat buttons — used inside a BottomSheet, where a portalled
-   * dropdown would otherwise stack *behind* the sheet. `items` renders the
-   * menu's label and its two entries alone, for a caller's own `⋯` menu (an
-   * evening's head keeps one menu beside its answer).
-   */
-  layout?: "menu" | "inline" | "items";
+  readonly event: TimelineEvent;
 }
 
-export const AddToCalendar = ({
-  event,
-  tone = "light",
-  triggerClassName,
-  layout = "menu",
-}: AddToCalendarProps): React.JSX.Element => {
+export const AddToCalendar = ({ event }: AddToCalendarProps): React.JSX.Element => {
   const { t, i18n } = useTranslation();
   // Inside a preview both routes would put the singer's rehearsal into the
   // MANAGER's calendar. Nothing is written server-side, but the control would
@@ -134,126 +108,25 @@ export const AddToCalendar = ({
   };
   const safeName = calendarTitle.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 60);
 
-  const isDark = tone === "dark";
-
-  if (layout === "inline") {
-    const darkBtn =
-      "border-ethereal-incense/40 bg-ethereal-incense/10 text-ink-on-inverse hover:border-ethereal-gold/50 hover:bg-ethereal-incense/20";
-    return (
-      <div inert={isPreview} className={cn(isPreview && INERT_SURFACE)}>
-        <Eyebrow color={isDark ? "ink-on-inverse-muted" : "muted"} className="mb-1.5 flex items-center gap-1.5">
-          <CalendarPlus size={12} aria-hidden="true" />
-          {t("schedule.calendar.menu_label", "Zapisz wydarzenie")}
-        </Eyebrow>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button
-            variant="outline"
-            size="touch"
-            leftIcon={<ExternalLink size={13} aria-hidden="true" />}
-            onClick={() =>
-              window.open(
-                buildGoogleCalendarUrl(input),
-                "_blank",
-                "noopener,noreferrer",
-              )
-            }
-            className={cn("w-full sm:w-auto", isDark && darkBtn)}
-          >
-            {t("schedule.calendar.google", "Google Calendar")}
-          </Button>
-          <Button
-            variant="outline"
-            size="touch"
-            leftIcon={<Download size={13} aria-hidden="true" />}
-            onClick={() => downloadIcs(input, safeName)}
-            className={cn("w-full sm:w-auto", isDark && darkBtn)}
-          >
-            {t("schedule.calendar.ics", "Apple / Outlook (.ics)")}
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  if (layout === "items") {
-    return (
-      <>
-        <DropdownMenuLabel>
-          {t("schedule.calendar.menu_label", "Zapisz wydarzenie")}
-        </DropdownMenuLabel>
-        <DropdownMenuItem
-          disabled={isPreview}
-          icon={<ExternalLink size={15} aria-hidden="true" />}
-          onSelect={() => window.open(buildGoogleCalendarUrl(input), "_blank", "noopener,noreferrer")}
-        >
-          {t("schedule.calendar.google", "Google Calendar")}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          disabled={isPreview}
-          icon={<Download size={15} aria-hidden="true" />}
-          onSelect={() => downloadIcs(input, safeName)}
-        >
-          {t("schedule.calendar.ics", "Apple / Outlook (.ics)")}
-        </DropdownMenuItem>
-      </>
-    );
-  }
-
-  const triggerClasses = cn(
-    tone === "dark" &&
-      "border-ethereal-incense/40 bg-ethereal-incense/10 text-ink-on-inverse hover:border-ethereal-gold/50 hover:bg-ethereal-incense/20",
-    triggerClassName,
-  );
-
-  if (isPreview) {
-    return (
-      <Button
-        variant="outline"
-        size="sm"
-        inert
-        leftIcon={<CalendarPlus size={13} aria-hidden="true" />}
-        className={cn(triggerClasses, INERT_SURFACE)}
-      >
-        {t("schedule.calendar.add", "Dodaj do kalendarza")}
-      </Button>
-    );
-  }
-
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          leftIcon={<CalendarPlus size={13} aria-hidden="true" />}
-          className={triggerClasses}
-        >
-          {t("schedule.calendar.add", "Dodaj do kalendarza")}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        <DropdownMenuLabel>
-          {t("schedule.calendar.menu_label", "Zapisz wydarzenie")}
-        </DropdownMenuLabel>
-        <DropdownMenuItem
-          icon={<ExternalLink size={15} aria-hidden="true" />}
-          onSelect={() =>
-            window.open(
-              buildGoogleCalendarUrl(input),
-              "_blank",
-              "noopener,noreferrer",
-            )
-          }
-        >
-          {t("schedule.calendar.google", "Google Calendar")}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          icon={<Download size={15} aria-hidden="true" />}
-          onSelect={() => downloadIcs(input, safeName)}
-        >
-          {t("schedule.calendar.ics", "Apple / Outlook (.ics)")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenuLabel>
+        {t("schedule.calendar.menu_label", "Zapisz wydarzenie")}
+      </DropdownMenuLabel>
+      <DropdownMenuItem
+        disabled={isPreview}
+        icon={<ExternalLink size={15} aria-hidden="true" />}
+        onSelect={() => window.open(buildGoogleCalendarUrl(input), "_blank", "noopener,noreferrer")}
+      >
+        {t("schedule.calendar.google", "Google Calendar")}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        disabled={isPreview}
+        icon={<Download size={15} aria-hidden="true" />}
+        onSelect={() => downloadIcs(input, safeName)}
+      >
+        {t("schedule.calendar.ics", "Apple / Outlook (.ics)")}
+      </DropdownMenuItem>
+    </>
   );
 };

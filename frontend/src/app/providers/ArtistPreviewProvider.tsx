@@ -80,6 +80,15 @@ export const previewPiecePath = (
   `&${PREVIEW_PROJECT_PARAM}=${encodeURIComponent(projectId)}` +
   `&${PREVIEW_PIECE_PARAM}=${encodeURIComponent(pieceId)}`;
 
+/**
+ * A concert day of somebody's calendar, read inside the preview: the
+ * calendar's tab with the project named. Like a piece, it never leads to the
+ * manager's own `/panel/materials/…` copy.
+ */
+export const previewDayPath = (artistId: string, projectId: string): string =>
+  `/panel/artists/${artistId}/preview?${PREVIEW_TAB_PARAM}=schedule` +
+  `&${PREVIEW_PROJECT_PARAM}=${encodeURIComponent(projectId)}`;
+
 const RESTING_STATE: ArtistPreviewState = { isPreview: false, artist: null };
 
 const ArtistPreviewContext = createContext<ArtistPreviewState>(RESTING_STATE);

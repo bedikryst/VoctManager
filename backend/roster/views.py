@@ -2045,11 +2045,22 @@ class ParticipationViewSet(viewsets.ModelViewSet):
         ):
             # Read from this reader's own seat, so a preview shows the member's
             # plan as the member sees it; the whole plan without a seat.
+            # The seat itself travels too, so the day page mutes the points
+            # called for others (DP5); null without a seat: the whole plan.
             reader = schedule.plan_reader_by_project.get(str(proj_obj.id))
             items.append({
                 'type': 'PROJECT',
                 'participation_id': participation_by_project.get(str(proj_obj.id)),
-                'joins_on_site': reader is not None and not reader.travels,
+                'plan_reader': (
+                    {
+                        'travels': reader.travels,
+                        'section_letters': reader.section_letters,
+                        'soloist': reader.soloist,
+                        'plays': reader.plays,
+                    }
+                    if reader is not None
+                    else None
+                ),
                 **_reader_plan_payload(proj_obj, reader),
                 'project': project,
             })
@@ -3280,56 +3291,6 @@ class ProjectPieceCastingViewSet(viewsets.ModelViewSet):
         elif not ProgramItem.objects.filter(project=project, piece=piece).exists():
             raise CastingValidationException(_('This piece is not in the project programme.'))
         return self._solo_response(project, piece)
-
-    @action(detail=False, methods=['get'], url_path='cast-solos')
-    def cast_solos(self, request) -> Response:
-        """The named solos of one programmed piece as the cast reads them.
-
-        The same reach as this viewset's list: whoever holds a live seat in the
-        project, or runs it, reads who takes which passage — the songbook and the
-        day sheet already print it. No edition provenance or review cue: those
-        are the editor's, behind the manager-only `solos` action.
-        """
-        try:
-            project_id = uuid.UUID(str(request.query_params.get('project')))
-            piece_id = uuid.UUID(str(request.query_params.get('piece')))
-        except ValueError:
-            return make_error_response(
-                request, status_code=status.HTTP_400_BAD_REQUEST,
-                error_code='validation_error', detail='A project and a piece id are required.',
-            )
-        user = request.user
-        may_read = (
-            user_is_manager(user)
-            or Participation.live_seats(artist__user=request_user(request))
-            .filter(project_id=project_id).exists()
-            or user_leads_project(user, project_id, scope='materials')
-        )
-        if not may_read:
-            raise PermissionDenied()
-        solos = (
-            ProjectSoloAssignment.objects
-            .filter(project_id=project_id, piece_id=piece_id)
-            .select_related('participation__artist')
-            .order_by('position', 'id')
-        )
-        return Response([
-            {
-                'id': str(solo.id),
-                'label': solo.label,
-                'score_reference': solo.score_reference,
-                'artist_id': (
-                    str(solo.participation.artist_id)
-                    if solo.participation and not solo.participation.is_deleted else None
-                ),
-                'artist_name': (
-                    f'{solo.participation.artist.first_name} {solo.participation.artist.last_name}'
-                    if solo.participation and not solo.participation.is_deleted else None
-                ),
-                'gives_pitch': solo.gives_pitch,
-            }
-            for solo in solos
-        ])
 
     @action(detail=False, methods=['post'], url_path='convert-solo', permission_classes=[IsManager])
     def convert_solo(self, request) -> Response:

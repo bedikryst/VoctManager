@@ -2171,20 +2171,26 @@ class ScheduleDashboardTests(APITestCase):
         self.assertNotIn(str(self.project_declined.id), project_ids)
         self.assertNotIn(str(self.project_foreign.id), project_ids)
 
-    def test_joins_on_site_is_read_from_the_readers_own_seat(self) -> None:
-        """A singer who joins the trip on site reads the flag off their own
-        seat; a manager previewing them sees the same, and a manager's own
-        timeline — no seat anywhere — never claims it."""
+    def test_the_plan_reader_is_read_from_the_readers_own_seat(self) -> None:
+        """A singer who joins the trip on site reads it off their own seat
+        (``plan_reader.travels`` false); a manager previewing them sees the
+        same, and a manager's own timeline, no seat anywhere, has no reader."""
         self.part_live.joins_on_site = True
         self.part_live.save(update_fields=["joins_on_site"])
 
         def flags(data) -> dict[str, bool]:
             return {
-                item["project"]["id"]: item["joins_on_site"]
+                item["project"]["id"]: (
+                    item["plan_reader"] is not None and not item["plan_reader"]["travels"]
+                )
                 for item in data
                 if item["type"] == "PROJECT"
             }
 
+        own_reader = self._live_item()["plan_reader"]
+        self.assertEqual(
+            set(own_reader), {"travels", "section_letters", "soloist", "plays"}
+        )
         self.assertEqual(flags(self._fetch()), {str(self.project_live.id): True})
 
         manager = get_user_model().objects.create_user(
@@ -2199,9 +2205,13 @@ class ScheduleDashboardTests(APITestCase):
 
         own = self.client.get(self.URL)
         self.assertEqual(own.status_code, 200)
-        own_flags = flags(own.data)
-        self.assertIn(str(self.project_live.id), own_flags)
-        self.assertFalse(any(own_flags.values()))
+        own_readers = {
+            item["project"]["id"]: item["plan_reader"]
+            for item in own.data
+            if item["type"] == "PROJECT"
+        }
+        self.assertIn(str(self.project_live.id), own_readers)
+        self.assertTrue(all(reader is None for reader in own_readers.values()))
 
     def _live_item(self) -> dict:
         return next(
@@ -4726,27 +4736,16 @@ class SoloDutyConsumerTests(APITestCase):
         )
         self.assertFalse(instrumental())
 
-    def test_the_whole_programme_reads_for_the_manager_and_one_piece_for_the_cast(self) -> None:
+    def test_the_whole_programme_reads_for_the_manager_only(self) -> None:
         self._lark()
         self.client.force_authenticate(user=self.manager)
         whole = self.client.get(self.SOLOS_URL, {'project': str(self.project.id)})
         self.assertEqual(whole.status_code, 200)
         self.assertEqual(len(whole.data['solo_assignments']), 5)
 
-        cast_url = '/api/piece-castings/cast-solos/'
-        query = {'project': str(self.project.id), 'piece': str(self.piece.id)}
         self.client.force_authenticate(user=self.soloist_user)
         self.assertEqual(self.client.get(self.SOLOS_URL, {'project': str(self.project.id)}).status_code, 403)
-        cast = self.client.get(cast_url, query)
-        self.assertEqual(cast.status_code, 200)
-        self.assertEqual([solo['label'] for solo in cast.data][3], 'Soprano at 21')
 
-        outsider = get_user_model().objects.create_user(
-            username='sd-outsider', email='sd-outsider@test.pl', password='pw123456'
-        )
-        UserProfile.objects.create(user=outsider, role=AppRole.ARTIST)
-        self.client.force_authenticate(user=outsider)
-        self.assertEqual(self.client.get(cast_url, query).status_code, 403)
 
 class ProgrammeCastingBoardsTests(APITestCase):
     """Casting the whole programme from the line-up is one decision, so it is one

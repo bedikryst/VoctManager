@@ -16,7 +16,6 @@ import {
   UnderlineTabContent,
   underlineTabClass,
   underlineTabRowClass,
-  type UnderlineTabTone,
 } from "./UnderlineTab";
 
 export interface SheetTabItem<TId extends string> {
@@ -32,7 +31,6 @@ interface SheetTabsProps<TId extends string> {
   readonly onChange: (id: TId) => void;
   readonly ariaLabel: string;
   readonly className?: string;
-  readonly tone?: UnderlineTabTone;
   /**
    * Tabs set 6 px in instead of 8 px, for a row in a column narrower than
    * its words (Wiadomości's four filters with their figures in 304 px).
@@ -46,11 +44,10 @@ export function SheetTabs<TId extends string>({
   onChange,
   ariaLabel,
   className,
-  tone = "light",
   dense = false,
 }: SheetTabsProps<TId>): React.JSX.Element {
   return (
-    <div className={cn(underlineTabRowClass(tone), className)}>
+    <div className={cn(underlineTabRowClass(), className)}>
       <div role="tablist" aria-label={ariaLabel} className={cn(UNDERLINE_TAB_SCROLLER, dense && "-mx-1.5 gap-0.5")}>
         {items.map((item) => {
           const isActive = item.id === value;
@@ -61,7 +58,7 @@ export function SheetTabs<TId extends string>({
               role="tab"
               aria-selected={isActive}
               onClick={() => onChange(item.id)}
-              className={cn(underlineTabClass(isActive, tone), dense && "px-1.5")}
+              className={cn(underlineTabClass(isActive), dense && "px-1.5")}
             >
               <UnderlineTabContent label={item.label} count={item.count} isActive={isActive} />
             </button>

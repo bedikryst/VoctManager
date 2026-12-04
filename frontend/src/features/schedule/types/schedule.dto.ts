@@ -7,6 +7,7 @@ import type {
   RehearsalPlanItem,
   RehearsalPlanWindow,
 } from "@/shared/types";
+import type { PlanReader } from "@/features/projects/lib/dayTimeline";
 
 export interface EnrichedRehearsal extends Rehearsal {
   absent_count?: number;
@@ -58,6 +59,11 @@ export interface TimelineEvent {
    * travellers-only points are the group's, not theirs. Project events only.
    */
   joinsOnSite?: boolean;
+  /**
+   * Which points of the project's day plan are this reader's (DP5); null for
+   * a reader without a seat, who reads the whole plan. Project events only.
+   */
+  planReader?: PlanReader | null;
   /**
    * Where this reader's plan starts, when that is before the call. Project
    * events only; null means the call opens the plan and the card states it
@@ -133,16 +139,24 @@ export interface ScheduleAttendanceSnapshot {
   excuse_note: string;
 }
 
+/** A seat as the day plan reads it; `section_letters` are SATB letters ("SA"). */
+export interface SchedulePlanReaderDTO {
+  travels: boolean;
+  section_letters: string;
+  soloist: boolean;
+  plays: boolean;
+}
+
 export interface ScheduleDashboardProjectItem {
   type: "PROJECT";
   participation_id: string | null;
   /**
-   * The reader's own seat comes straight to the venue, so the plan's
-   * travellers-only points concern the others. False where the reader has no
-   * seat (conductor, manager); the `?artist=` preview carries the previewed
-   * singer's.
+   * Who the reader's seat is to the day plan (`day_plan.PlanReader`): the
+   * points called for others are muted for it. Null where the reader has no
+   * seat (conductor, manager), who read the whole plan; the `?artist=` preview
+   * carries the previewed singer's.
    */
-  joins_on_site: boolean;
+  plan_reader: SchedulePlanReaderDTO | null;
   /** Null when the call opens this reader's plan. */
   plan_start: SchedulePlanStartDTO | null;
   /** The reader's calendar block, the one their subscribed feed reserves. */
@@ -181,19 +195,6 @@ export interface ScheduleDashboardRehearsalItem {
 export type ScheduleDashboardItem =
   | ScheduleDashboardProjectItem
   | ScheduleDashboardRehearsalItem;
-
-/**
- * One named solo of a piece, as GET /api/piece-castings/cast-solos/ returns it
- * to the cast. `artist_id` null is a position nobody holds yet.
- */
-export interface ScheduleCastSolo {
-  id: string;
-  label: string;
-  score_reference: string;
-  artist_id: string | null;
-  artist_name: string | null;
-  gives_pitch: boolean;
-}
 
 export interface ScheduleAttendanceReportDTO {
   rehearsal: string | number;

@@ -46,7 +46,6 @@ export const useScheduleData = (subject?: ScheduleSubject) => {
   // Depended on as a boolean, never as the object: a caller passing a fresh
   // literal each render would otherwise rebuild the whole timeline every time.
   const hasSubject = subject !== undefined;
-  const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
   const [pastLimit, setPastLimit] = useState(PAST_PAGE_SIZE);
 
   const { data = [], isLoading } = useScheduleDashboard(subject?.key);
@@ -75,7 +74,15 @@ export const useScheduleData = (subject?: ScheduleSubject) => {
           status: null,
           project_id: proj.id,
           participationId: item.participation_id ?? undefined,
-          joinsOnSite: item.joins_on_site === true,
+          joinsOnSite: item.plan_reader !== null && !item.plan_reader.travels,
+          planReader: item.plan_reader
+            ? {
+                travels: item.plan_reader.travels,
+                sectionLetters: item.plan_reader.section_letters,
+                soloist: item.plan_reader.soloist,
+                plays: item.plan_reader.plays,
+              }
+            : null,
           planStart: item.plan_start
             ? {
                 at: new Date(item.plan_start.at),
@@ -374,8 +381,6 @@ export const useScheduleData = (subject?: ScheduleSubject) => {
 
   return {
     isLoading,
-    expandedEventId,
-    setExpandedEventId,
     /**
      * Every event, past and future, unsorted by view mode — the rehearsal page
      * looks one evening up by id. Kalendarz reads the two lists below.

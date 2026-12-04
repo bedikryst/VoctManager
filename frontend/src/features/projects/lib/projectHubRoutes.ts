@@ -21,12 +21,15 @@
  * `notifications/message_content.py` (`_evening_url`) writes the same two
  * addresses for the push and the e-mail; change both.
  *
+ * The concert day is read the same way (`dayPagePath`): a manager edits it as
+ * Szczegóły's `Plan dnia`, everyone else reads it at the songbook's address.
+ *
  * The backend also writes the hub's own address (the announcement queue's
  * `?announce=1`, the absence list's `?absences=1`).
  * @module features/projects/lib/projectHubRoutes
  */
 
-import { materialsRehearsalPath } from "@/features/materials/lib/materialsViews";
+import { materialsDayPath, materialsRehearsalPath } from "@/features/materials/lib/materialsViews";
 import { PROJECTS_PATH } from "./projectListScope";
 
 export type ProjectHubView =
@@ -124,6 +127,10 @@ export const rehearsalPagePath = ({ projectId, rehearsalId, as, view }: Rehearsa
       : materialsRehearsalPath(projectId, rehearsalId);
   return view === "roll" ? `${path}?${EVENING_VIEW_PARAM}=${EVENING_ROLL_VIEW}` : path;
 };
+
+/** The concert day's page for a reader: the plan a manager edits, or the page a singer reads (DP13). */
+export const dayPagePath = ({ projectId, as }: { readonly projectId: string | number; readonly as: "manager" | "singer" }): string =>
+  as === "manager" ? projectHubPath(projectId, "day-plan") : materialsDayPath(projectId);
 
 /** The piece whose page a hub address is, or null off the piece pages. */
 export const projectPieceOf = (projectId: string, pathname: string): string | null => {

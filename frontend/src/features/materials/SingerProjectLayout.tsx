@@ -12,7 +12,8 @@
  * page, a piece page leads back to it, and a swipe turns the piece pages
  * (`PieceSwipe`, through `PieceTurnChrome`).
  *
- * An evening of the project is a page of it too (`rehearsals/<rehearsalId>`).
+ * An evening of the project is a page of it too (`rehearsals/<rehearsalId>`),
+ * and so is the concert day (`day`, `SingerDayPage`).
  *
  * A project the reader is not cast in sends them to the songbook, except on an
  * evening's page: a leader handed only the roll call holds neither a seat nor
@@ -51,7 +52,14 @@ export default function SingerProjectLayout(): React.JSX.Element {
   const { isLoaded, isError, retry, entry } = useSingerProject(projectId);
   const page = materialsProjectPageOf(projectId, location.pathname);
   const pieceId = page.kind === "piece" ? page.pieceId : null;
-  const pageKey = page.kind === "piece" ? page.pieceId : page.kind === "rehearsal" ? `rehearsals/${page.rehearsalId}` : "";
+  const pageKey =
+    page.kind === "piece"
+      ? page.pieceId
+      : page.kind === "rehearsal"
+        ? `rehearsals/${page.rehearsalId}`
+        : page.kind === "day"
+          ? "day"
+          : "";
   const turnMotion = pageTurnOf(location.state);
   const pageRef = useRef<HTMLDivElement>(null);
   const pathOf = useCallback((piece: string) => materialsPiecePath(projectId, piece), [projectId]);

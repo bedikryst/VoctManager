@@ -3600,6 +3600,20 @@
       "open_details": "Open piece details",
       "pause": "Pause",
       "score": "Score"
+    },
+    "day": {
+      "index_entry": "Day plan",
+      "unnamed": "Untitled item",
+      "joins_on_site": "You join on site: the greyed items are for those travelling.",
+      "missing_title": "This day is not in your calendar",
+      "missing_description": "The project may have been cancelled, or you are no longer in its cast.",
+      "more": "More",
+      "plan_empty": "The day plan is still being put together.",
+      "dress": "Dress",
+      "dress_women": "Women",
+      "dress_men": "Men",
+      "notes": "Notes",
+      "playlist": "To listen to"
     }
   },
   "messages": {
@@ -5339,12 +5353,9 @@
     },
     "spotify": {
       "consent_note": "The embedded player connects to Spotify's servers (cookies and data). It only loads after you consent.",
-      "empty": "No playlist assigned.",
       "iframe_title": "Spotify Playlist",
       "load_player": "Load player",
-      "open_app": "Open in app",
-      "open_external": "Open in Spotify",
-      "title": "Reference Tracks"
+      "open_external": "Open in Spotify"
     },
     "toast": {
       "delete_error_desc": "Check project relations in the database (it might have assigned contracts or attendance records).",
@@ -5980,48 +5991,18 @@
       "streak_line_other": "{{count}} rehearsals in a row without an absence"
     },
     "calendar": {
-      "add": "Add to calendar",
       "google": "Google Calendar",
       "ics": "Apple / Outlook (.ics)",
       "menu_label": "Save event"
     },
     "card": {
-      "call_time": "Call Time:",
       "plan_start": "Plan starts:",
-      "dress_code_men": "Men:",
-      "dress_code_title": "Dress Code Details",
-      "dress_code_women": "Women:",
-      "expand_cast": "Expand cast (divisi)",
-      "hide_cast": "Hide cast",
-      "no_divisi": "No detailed voice splitting (divisi) for this piece.",
-      "no_location": "No loc.",
-      "no_notes": "No additional production notes.",
-      "no_program": "The repertoire has not been set yet.",
-      "no_run_sheet": "The run sheet has not been published by the manager yet.",
-      "no_spotify": "No reference playlist.",
-      "note_label": "Note:",
-      "other_voice": "Other",
-      "open_detail": "Open details: {{title}}",
-      "run_sheet_title": "Run Sheet",
-      "run_sheet_untitled": "Schedule item",
       "onsite": {
-        "title": "On site",
         "entrance": "Entrance",
         "parking": "Parking",
         "dressing_room": "Dressing room",
         "contact": "On-site contact"
-      },
-      "score_pdf_label": "Score book",
-      "score_pdf_modal_title": "Score book",
-      "tabs_aria": "Event sections",
-      "tab": {
-        "logistics": "Logistics",
-        "setlist": "Repertoire"
-      },
-      "unknown_artist": "Artist",
-      "view_score_pdf": "Open",
-      "trip_plan_title": "Trip plan",
-      "joins_on_site_banner": "You are joining on site — greyed-out points concern the travelling party only."
+      }
     },
     "dashboard": {
       "description": "Check rehearsals, report absences, and track concert plans.",
@@ -6095,13 +6076,6 @@
       "stop_pitches": "Stop",
       "free_keys": "Any pitch",
       "octave": "Octave"
-    },
-    "readiness": {
-      "cta": "Practice in the Songbook",
-      "ready_cta": "Review in the Songbook",
-      "ready_title": "Parts ready",
-      "title": "Part readiness",
-      "withheld": "Hidden — only the singer sees it"
     },
     "rehearsal": {
       "action": {
@@ -6193,10 +6167,7 @@
       "submitting": "Submitting report..."
     },
     "day_sheet": {
-      "title": "Day sheet",
-      "open": "Open (PDF)",
-      "open_aria": "Open your day sheet (PDF)",
-      "hint": "Your own copy: call time, the run of the day and your casting. Downloadable from the preview."
+      "title": "Day sheet"
     },
     "agenda": {
       "call": "call {{time}}",

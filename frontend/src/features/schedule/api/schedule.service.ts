@@ -6,8 +6,6 @@
 import api from "@/shared/api/api";
 import type {
   Attendance,
-  PieceCasting,
-  ProgramItem,
   Project,
   Participation,
 } from "@/shared/types";
@@ -15,7 +13,6 @@ import type {
   AbsenceRangeReportDTO,
   AbsenceRangeResult,
   ScheduleAttendanceReportDTO,
-  ScheduleCastSolo,
   ScheduleDashboardItem,
   EnrichedRehearsal,
 } from "../types/schedule.dto";
@@ -76,42 +73,6 @@ export const ScheduleService = {
   ): Promise<Attendance[]> => {
     const response = await api.get<Attendance[]>(
       `/api/attendances/?participation__artist=${artistId}`,
-    );
-    return response.data;
-  },
-
-  getProgramItemsByProject: async (
-    projectId: string | number,
-  ): Promise<ProgramItem[]> => {
-    const response = await api.get<ProgramItem[]>(
-      `/api/program-items/?project=${projectId}`,
-    );
-    return response.data;
-  },
-
-  getPieceCastingsByProjectPiece: async (
-    projectId: string | number,
-    pieceId: string | null,
-  ): Promise<PieceCasting[]> => {
-    if (!pieceId) {
-      return [];
-    }
-    const response = await api.get<PieceCasting[]>(
-      `/api/piece-castings/?piece=${pieceId}&participation__project=${projectId}`,
-    );
-    return response.data;
-  },
-
-  /** The piece's named solos as the cast reads them, open positions included. */
-  getCastSolos: async (
-    projectId: string | number,
-    pieceId: string | null,
-  ): Promise<ScheduleCastSolo[]> => {
-    if (!pieceId) {
-      return [];
-    }
-    const response = await api.get<ScheduleCastSolo[]>(
-      `/api/piece-castings/cast-solos/?project=${projectId}&piece=${pieceId}`,
     );
     return response.data;
   },

@@ -21,32 +21,16 @@ import React from "react";
 import { cn } from "@/shared/lib/utils";
 import { Text } from "@/shared/ui/primitives/typography";
 
-/**
- * `light` is the desk and the sheet; `dark` is a surface that is dark in both
- * themes (the concert card), where the labels take the island's ink.
- */
-export type UnderlineTabTone = "light" | "dark";
-
 /** The row: a hairline under tabs that scroll in themselves when they overflow. */
-export const underlineTabRowClass = (tone: UnderlineTabTone = "light"): string =>
-  cn("min-w-0 border-b", tone === "dark" ? "border-line-on-inverse" : "border-hairline");
+export const underlineTabRowClass = (): string => "min-w-0 border-b border-hairline";
 
 /** The scroller inside the row, pulled out so the first label sits on the edge. */
 export const UNDERLINE_TAB_SCROLLER = "no-scrollbar -mx-2 flex gap-1 overflow-x-auto";
 
-export const underlineTabClass = (
-  isActive: boolean,
-  tone: UnderlineTabTone = "light",
-): string =>
+export const underlineTabClass = (isActive: boolean): string =>
   cn(
     "relative flex min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 transition-colors duration-200 focus-ring-inset",
-    tone === "dark"
-      ? isActive
-        ? "text-ink-on-inverse"
-        : "text-ink-on-inverse/70 hover:text-ink-on-inverse"
-      : isActive
-        ? "text-ethereal-ink"
-        : "text-ethereal-graphite hover:text-ethereal-ink",
+    isActive ? "text-ethereal-ink" : "text-ethereal-graphite hover:text-ethereal-ink",
   );
 
 interface UnderlineTabContentProps {

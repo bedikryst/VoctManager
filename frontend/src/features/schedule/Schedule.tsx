@@ -9,12 +9,13 @@
  * lies above the dates as a slip, with the reply it asks for. The past folds
  * into one line above the future and opens with the singer's own attendance
  * over it. Months head the dates in the sheet's italic voice; each row heads
- * with its kind (`RehearsalRow`, `ConcertRow`).
+ * with its kind (`RehearsalRow`, `ConcertRow`) and leads to its page: an
+ * evening's, or the concert day's.
  *
  * `?rehearsal=<id>`, written by a notice about one evening, unfolds the past if
  * the evening is there, scrolls to its row and is spent on arrival. The artist
- * preview mounts the same page for the singer it previews, with every row and
- * reply inert.
+ * preview mounts the same page for the singer it previews, with every reply
+ * inert; there a concert's row opens the member's day inside the preview.
  * @module features/schedule/Schedule
  */
 
@@ -24,7 +25,7 @@ import { CalendarHeart, CalendarPlus, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "@/app/providers/AuthProvider";
-import { useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
+import { previewDayPath, useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
 import { isManager } from "@/shared/auth/rbac";
 import { cn } from "@/shared/lib/utils";
 import { INERT_SURFACE } from "@/shared/ui/primitives/inertSurface";
@@ -36,7 +37,7 @@ import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import type { RehearsalReader } from "@/features/projects/lib/projectHubRoutes";
-import { rehearsalPagePath } from "@/features/projects/lib/projectHubRoutes";
+import { dayPagePath, rehearsalPagePath } from "@/features/projects/lib/projectHubRoutes";
 import type { Rehearsal } from "@/shared/types";
 import { useScheduleData } from "./hooks/useScheduleData";
 import { useScheduleSubject } from "./hooks/useScheduleSubject";
@@ -60,12 +61,10 @@ export default function Schedule(): React.JSX.Element {
 
 function SingerSchedule(): React.JSX.Element {
   const { t, i18n } = useTranslation();
-  const { isPreview } = useArtistPreview();
+  const { isPreview, artist: previewArtist } = useArtistPreview();
   const subject = useScheduleSubject();
   const {
     isLoading,
-    expandedEventId,
-    setExpandedEventId,
     allEvents,
     upcomingEvents,
     pastEvents,
@@ -75,7 +74,6 @@ function SingerSchedule(): React.JSX.Element {
     attendanceStats,
     handleAbsenceSubmit,
     absenceRange,
-    artistId,
   } = useScheduleData(subject);
 
   const [pastOpen, setPastOpen] = useState(false);
@@ -168,9 +166,11 @@ function SingerSchedule(): React.JSX.Element {
           key={event.id}
           id={rowAnchor(event)}
           event={event}
-          isExpanded={expandedEventId === event.id}
-          onToggle={() => setExpandedEventId(expandedEventId === event.id ? null : event.id)}
-          artistId={artistId}
+          href={
+            isPreview && previewArtist
+              ? previewDayPath(previewArtist.id, String(event.project_id))
+              : dayPagePath({ projectId: event.project_id, as: "singer" })
+          }
         />
       ) : (
         <RehearsalRow

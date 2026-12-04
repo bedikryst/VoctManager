@@ -3673,6 +3673,20 @@
       "open_details": "Otwórz szczegóły utworu",
       "pause": "Pauza",
       "score": "Nuty"
+    },
+    "day": {
+      "index_entry": "Plan dnia",
+      "unnamed": "Punkt dnia",
+      "joins_on_site": "Dołączasz na miejscu: wyszarzone punkty dotyczą jadących.",
+      "missing_title": "Tego dnia nie ma w Twoim kalendarzu",
+      "missing_description": "Projekt mógł zostać odwołany albo nie jesteś już w jego obsadzie.",
+      "more": "Więcej",
+      "plan_empty": "Plan dnia jeszcze się układa.",
+      "dress": "Strój",
+      "dress_women": "Panie",
+      "dress_men": "Panowie",
+      "notes": "Uwagi",
+      "playlist": "Do posłuchania"
     }
   },
   "messages": {
@@ -5500,12 +5514,9 @@
     },
     "spotify": {
       "consent_note": "Wbudowany odtwarzacz łączy się z serwerami Spotify (pliki cookie i dane). Załaduje się dopiero po Twojej zgodzie.",
-      "empty": "Brak przypisanej playlisty.",
       "iframe_title": "Playlista Spotify",
       "load_player": "Załaduj odtwarzacz",
-      "open_app": "Otwórz w aplikacji",
-      "open_external": "Otwórz w Spotify",
-      "title": "Referencje do odsłuchu"
+      "open_external": "Otwórz w Spotify"
     },
     "toast": {
       "delete_error_desc": "Sprawdź powiązania projektu w bazie (być może ma przypisane umowy lub obecności).",
@@ -6176,48 +6187,18 @@
       "streak_line_other": "{{count}} próby z rzędu bez nieobecności"
     },
     "calendar": {
-      "add": "Dodaj do kalendarza",
       "google": "Google Calendar",
       "ics": "Apple / Outlook (.ics)",
       "menu_label": "Zapisz wydarzenie"
     },
     "card": {
-      "call_time": "Zbiórka:",
       "plan_start": "Początek planu:",
-      "dress_code_men": "Panowie:",
-      "dress_code_title": "Szczegóły ubioru",
-      "dress_code_women": "Panie:",
-      "expand_cast": "Rozwiń obsadę (divisi)",
-      "hide_cast": "Ukryj obsadę",
-      "no_divisi": "Brak szczegółowego podziału (divisi) dla tego utworu.",
-      "no_location": "Brak lok.",
-      "no_notes": "Brak dodatkowych notatek produkcyjnych.",
-      "no_program": "Repertuar nie został jeszcze ustalony.",
-      "no_run_sheet": "Harmonogram dnia nie został jeszcze opublikowany przez menedżera.",
-      "no_spotify": "Brak playlisty referencyjnej.",
-      "note_label": "Notatka:",
-      "other_voice": "Inne",
-      "open_detail": "Otwórz szczegóły: {{title}}",
-      "run_sheet_title": "Harmonogram Dnia",
-      "run_sheet_untitled": "Punkt harmonogramu",
       "onsite": {
-        "title": "Na miejscu",
         "entrance": "Wejście",
         "parking": "Parking",
         "dressing_room": "Garderoba",
         "contact": "Kontakt na miejscu"
-      },
-      "score_pdf_label": "Książka nutowa",
-      "score_pdf_modal_title": "Książka nutowa",
-      "tabs_aria": "Sekcje wydarzenia",
-      "tab": {
-        "logistics": "Logistyka",
-        "setlist": "Repertuar"
-      },
-      "unknown_artist": "Artysta",
-      "view_score_pdf": "Otwórz",
-      "trip_plan_title": "Plan wyjazdu",
-      "joins_on_site_banner": "Dołączasz na miejscu — wyszarzone punkty dotyczą tylko jadących."
+      }
     },
     "dashboard": {
       "description": "Sprawdzaj próby, zgłaszaj nieobecności i śledź plany koncertowe.",
@@ -6291,13 +6272,6 @@
       "stop_pitches": "Zatrzymaj",
       "free_keys": "Dowolny dźwięk",
       "octave": "Oktawa"
-    },
-    "readiness": {
-      "cta": "Ćwicz w Śpiewniku",
-      "ready_cta": "Powtórz w Śpiewniku",
-      "ready_title": "Partie gotowe",
-      "title": "Gotowość partii",
-      "withheld": "Ukryta — widzi ją tylko chórzysta"
     },
     "rehearsal": {
       "action": {
@@ -6393,10 +6367,7 @@
       "submitting": "Wysyłanie zgłoszenia..."
     },
     "day_sheet": {
-      "title": "Karta dnia",
-      "open": "Otwórz (PDF)",
-      "open_aria": "Otwórz kartę dnia (PDF)",
-      "hint": "Twój egzemplarz: zbiórka, przebieg dnia i Twoja obsada. Do pobrania w podglądzie."
+      "title": "Karta dnia"
     },
     "agenda": {
       "call": "zbiórka {{time}}",

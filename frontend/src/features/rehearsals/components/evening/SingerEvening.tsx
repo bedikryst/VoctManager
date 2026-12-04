@@ -232,7 +232,7 @@ const SingerSheet = ({ rehearsal, evenings, answer }: SingerSheetProps): React.J
                 {(hasCalendarEntry || rows.length > 0) && <DropdownMenuSeparator />}
               </>
             )}
-            {answer && hasCalendarEntry && <AddToCalendar event={answer.event} layout="items" />}
+            {answer && hasCalendarEntry && <AddToCalendar event={answer.event} />}
             {hasCalendarEntry && rows.length > 0 && <DropdownMenuSeparator />}
             {rows.length > 0 && (
               <DropdownMenuItem onSelect={() => window.print()}>

@@ -115,6 +115,9 @@ const SingerProjectFirstPage = lazyWithPreload(
 const SingerPiecePage = lazyWithPreload(
   () => import("@features/materials/SingerPiecePage"),
 );
+const SingerDayPage = lazyWithPreload(
+  () => import("@features/materials/SingerDayPage"),
+);
 const ChoristerHubPage = lazyWithPreload(
   () => import("@features/chorister-hub/ChoristerHubPage"),
 );
@@ -561,6 +564,7 @@ export const router = createBrowserRouter(
             <Route path=":projectId" element={<SingerProjectLayout />} handle={BLEED_ROUTE_HANDLE}>
               <Route index element={<SingerProjectFirstPage />} />
               <Route path="rehearsals/:rehearsalId" element={<RehearsalPage />} />
+              <Route path="day" element={<SingerDayPage />} />
               <Route path=":pieceId" element={<SingerPiecePage />} />
             </Route>
           </Route>
