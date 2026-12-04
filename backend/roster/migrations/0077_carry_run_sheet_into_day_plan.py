@@ -10,7 +10,9 @@ language; any other title stays a word.
 
 Nothing is cut: an unreadable clock (`ok. 18`) leaves the point without one and
 opens its note; a title longer than a word may be opens the note whole, with
-its first words as the word. Production's run sheets were read before this was
+its first words as the word. A blank title takes the word `Punkt dnia`, since a
+point needs a kind or a word (`day_plan_point_named`), and a null clock is no
+clock rather than the text `None`. Production's run sheets were read before this was
 written (2026-12-04): the longest description is 141 characters and the longest
 title 44, so a note never outgrows its column.
 
@@ -95,17 +97,20 @@ def _window_point(kind, start, end, day):
     }
 
 
-def _row_point(item, venue_id, known_locations):
-    raw_time = str(item.get('time', '')).strip()
-    starts_at = _parse_clock(raw_time)
-    title = next(
-        (str(item[key]).strip() for key in _TITLE_KEYS if item.get(key)),
-        _FALLBACK_TITLE,
-    )
-    description = next(
-        (str(item[key]).strip() for key in _DESCRIPTION_KEYS if item.get(key)),
+def _first_text(item, keys):
+    """The first of ``keys`` whose value is text once trimmed: a blank title
+    must not hide a word under a later key, nor leave a point with no name."""
+    return next(
+        (text for key in keys if (text := str(item.get(key) or '').strip())),
         '',
     )
+
+
+def _row_point(item, venue_id, known_locations):
+    raw_time = str(item.get('time') or '').strip()
+    starts_at = _parse_clock(raw_time)
+    title = _first_text(item, _TITLE_KEYS) or _FALLBACK_TITLE
+    description = _first_text(item, _DESCRIPTION_KEYS)
     opening = []
     if raw_time and starts_at is None:
         opening.append(raw_time)

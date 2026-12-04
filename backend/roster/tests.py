@@ -2980,7 +2980,7 @@ class ProjectUpdateNotificationEmitterTests(TestCase):
         )
         with translation.override("pl"):
             self.assertEqual(
-                _change_field_label("warmup@SA"), "Rozśpiewanie, tylko soprany, alty"
+                _change_field_label("warmup@SA"), "Rozśpiewanie, tylko soprany i alty"
             )
             self.assertEqual(_change_field_label("travel:-1@travellers"), "Przejazd, dla jadących")
             # A row stored before the plan had points keeps its name.
@@ -7377,7 +7377,7 @@ class ConcertDaySheetTests(APITestCase):
         }
         self.assertNotIn("Montaż", chorister)
         self.assertTrue(chorister["Rozśpiewanie"]["is_muted"])
-        self.assertEqual(chorister["Rozśpiewanie"]["tag"], "tylko tenory, basy")
+        self.assertEqual(chorister["Rozśpiewanie"]["tag"], "tylko tenory i basy")
         self.assertTrue(chorister["Próba"]["is_muted"])
         self.assertFalse(chorister["Sound check"]["is_muted"])
 

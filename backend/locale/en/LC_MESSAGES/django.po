@@ -4846,6 +4846,16 @@ msgstr ""
 msgid "Called Sections"
 msgstr ""
 
+#: roster/domain/day_plan.py
+#, python-format
+msgctxt "day plan"
+msgid "%(names)s and %(last)s"
+msgstr ""
+
+#: roster/services.py
+msgid "A point of the day plan names a venue that does not exist."
+msgstr ""
+
 #~ msgid ""
 #~ "%(artist)s is asking to be excused from a run of rehearsals. The dates are "
 #~ "below — approve or decline them in the panel."

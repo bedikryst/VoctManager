@@ -6272,6 +6272,16 @@ msgstr "Dla kogo"
 msgid "Called Sections"
 msgstr "Wezwane sekcje"
 
+#: roster/domain/day_plan.py
+#, python-format
+msgctxt "day plan"
+msgid "%(names)s and %(last)s"
+msgstr "%(names)s i %(last)s"
+
+#: roster/services.py
+msgid "A point of the day plan names a venue that does not exist."
+msgstr "Punkt planu dnia wskazuje miejsce, które nie istnieje."
+
 #~ msgid "Review the request"
 #~ msgstr "Rozpatrz prośbę"
 

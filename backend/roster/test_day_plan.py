@@ -2,8 +2,9 @@
 @file test_day_plan.py
 @description The day plan's rules: the time recipe shared with the panel's
     editor (``day_timeline_cases.json``), who a point is for and the bounds it
-    gives each reader, the change keys the cast is told by, the words the
-    editor offers back, and the migration that carried the run sheets in.
+    gives each reader, the change keys the cast is told by, who is served the
+    crew's points, the words the editor offers back, and the migration that
+    carried the run sheets in.
 @module roster/test_day_plan
 """
 
@@ -18,7 +19,8 @@ from pathlib import Path
 from typing import Any
 
 from django.contrib.auth import get_user_model
-from django.test import SimpleTestCase, TestCase
+from django.contrib.auth.models import User
+from django.test import RequestFactory, SimpleTestCase, TestCase
 from rest_framework.test import APITestCase
 
 from core.constants import AppRole
@@ -45,6 +47,7 @@ from .domain.day_timeline import (
 from .dtos import DayPlanPointDTO
 from .models import Artist, Participation, ProgramItem, Project, ProjectSoloAssignment, VoiceType
 from .queries.day_plan_queries import seat_plan_readers
+from .serializers import ProjectSerializer
 from .services import replace_day_plan
 
 WARSAW = zoneinfo.ZoneInfo("Europe/Warsaw")
@@ -344,6 +347,57 @@ class SeatReaderTests(TestCase):
         )
 
 
+class CrewPointsServedTests(TestCase):
+    """The crew's points reach production and the project's conductor only.
+    Anyone else, a member previewed by a manager included, is served the plan
+    without them, so a note left for the crew never travels to the cast."""
+
+    def setUp(self) -> None:
+        self.project = Project.objects.create(
+            title="Lux", date_time=datetime(2026, 10, 11, 19, 0, tzinfo=WARSAW),
+            timezone="Europe/Warsaw", status=Project.Status.ACTIVE,
+        )
+        replace_day_plan(self.project, [
+            DayPlanPointDTO(kind="LOAD_IN", starts_at=time(12, 0), note="Klucz u kościelnego"),
+            DayPlanPointDTO(kind="WARMUP", starts_at=time(18, 0)),
+        ])
+        self.manager = self._user("crew-mgr", AppRole.MANAGER)
+        self.singer = self._user("crew-singer", AppRole.ARTIST)
+        self.conductor = self._user("crew-conductor", AppRole.ARTIST)
+        self.project.conductor = Artist.objects.create(
+            first_name="Florent", last_name="C", email="crew-conductor@t.pl",
+            voice_type=VoiceType.CONDUCTOR, user=self.conductor,
+        )
+        self.project.save()
+
+    @staticmethod
+    def _user(username: str, role: str) -> User:
+        user = User.objects.create_user(
+            username=username, email=f"{username}@t.pl", password="pw123456"
+        )
+        UserProfile.objects.create(user=user, role=role)
+        return user
+
+    def _kinds(self, reader: User | None = None, **context: object) -> list[str]:
+        if reader is not None:
+            request = RequestFactory().get("/")
+            request.user = reader
+            context["request"] = request
+        data = ProjectSerializer(self.project, context=context).data
+        return [point["kind"] for point in data["day_plan"]]
+
+    def test_production_and_the_conductor_read_every_point(self) -> None:
+        self.assertEqual(self._kinds(self.manager), ["LOAD_IN", "WARMUP"])
+        self.assertEqual(self._kinds(self.conductor), ["LOAD_IN", "WARMUP"])
+
+    def test_the_cast_is_never_served_a_crew_point(self) -> None:
+        self.assertEqual(self._kinds(self.singer), ["WARMUP"])
+        self.assertEqual(self._kinds(), ["WARMUP"])
+
+    def test_a_preview_reads_as_the_member_previewed(self) -> None:
+        self.assertEqual(self._kinds(self.manager, day_plan_reader=self.singer), ["WARMUP"])
+
+
 class DayPlanWordsTests(APITestCase):
     URL = "/api/projects/day-plan-words/"
 
@@ -452,4 +506,10 @@ class RunSheetCarryTests(SimpleTestCase):
         legacy = self.carry._row_point({"label": "Otwarcie kościoła", "notes": "Boczne"}, None, set())
         self.assertEqual((legacy["label"], legacy["note"]), ("Otwarcie kościoła", "Boczne"))
         self.assertEqual(self.carry._row_point({}, None, set())["label"], "Punkt dnia")
+        # A blank title would leave a point with neither kind nor word, which
+        # the table refuses; a null clock is no clock, not the text "None".
+        blank = self.carry._row_point({"time": None, "title": "  ", "label": "Kawa"}, None, set())
+        self.assertEqual((blank["label"], blank["note"], blank["starts_at"]), ("Kawa", "", None))
+        nameless = self.carry._row_point({"title": " ", "description": " "}, None, set())
+        self.assertEqual((nameless["label"], nameless["note"]), ("Punkt dnia", ""))
         self.assertEqual(self.carry._row_point({"title": "X", "day": True}, None, set())["day"], 0)

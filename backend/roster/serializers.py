@@ -453,9 +453,9 @@ class ProjectSerializer(serializers.ModelSerializer):
     Serializes the central Project entity.
     Injects lightweight relational payloads (cast, program) to minimize frontend requests.
     """
-    # Every point, the crew's included: the singer's surfaces leave those out,
-    # and the conductor and production read the whole plan.
-    day_plan = DayPlanPointSerializer(source='day_plan_points', many=True, read_only=True)
+    # The plan as this reader may read it: production and the project's
+    # conductor read every point, anyone else reads it without the crew's.
+    day_plan = serializers.SerializerMethodField()
     cast = serializers.SerializerMethodField()
     program = serializers.SerializerMethodField()
     leaders = serializers.SerializerMethodField()
@@ -507,6 +507,36 @@ class ProjectSerializer(serializers.ModelSerializer):
             return None
         url = f"/api/projects/{obj.pk}/score_pdf/"
         return request.build_absolute_uri(url) if request else url
+
+    def get_day_plan(self, obj) -> list[dict]:
+        """The day plan in its stored order, from the prefetched
+        ``day_plan_points``.
+
+        The crew's points are left out on the server, not by the client: a
+        producer writes a crew point's note for the crew (a key, a number to
+        call) because the editor tells them the cast never sees it, so it is
+        never served to the cast.
+        """
+        points = obj.day_plan_points.all()
+        if not self._reads_crew_points(obj):
+            points = [point for point in points if point.called != DayPlanPoint.Called.CREW]
+        return list(DayPlanPointSerializer(points, many=True).data)
+
+    def _reads_crew_points(self, obj) -> bool:
+        """Whether the reader is production or this project's conductor.
+
+        Under a member preview the reader is the member previewed
+        (``day_plan_reader`` in the context), so the preview shows the plan as
+        that member reads it rather than as the manager asking does."""
+        user = self.context.get('day_plan_reader')
+        if user is None:
+            user = getattr(self.context.get('request'), 'user', None)
+        if user is None or not user.is_authenticated:
+            return False
+        if user_is_manager(user):
+            return True
+        conductor = obj.conductor
+        return conductor is not None and conductor.user_id == user.pk
 
     def get_has_unannounced_changes(self, obj) -> bool:
         """Whether this project is holding changes the cast has not been told about.

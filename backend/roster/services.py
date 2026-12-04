@@ -320,7 +320,9 @@ def replace_day_plan(project: Project, rows: Sequence[DayPlanPointDTO]) -> None:
     venue_id = project.location_id
     named = {row.location_id for row in rows if row.location_id and row.location_id != venue_id}
     if named and Location.objects.filter(id__in=named).count() != len(named):
-        raise DayPlanPlaceException()
+        raise DayPlanPlaceException(
+            _("A point of the day plan names a venue that does not exist.")
+        )
     points = order_points([
         PlanPoint(
             kind=row.kind,

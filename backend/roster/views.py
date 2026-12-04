@@ -2009,7 +2009,9 @@ class ParticipationViewSet(viewsets.ModelViewSet):
         target_user = target.user
         schedule = get_artist_schedule(target_user)
         participation_by_project = schedule.participation_by_project
-        ctx = {'request': request}
+        # The day plan is served as the person whose timeline this is reads it,
+        # so a manager's preview of a singer leaves the crew's points out.
+        ctx = {'request': request, 'day_plan_reader': target_user}
         # Which of these evenings this person is expected to RUN — the only thing
         # that puts a roll call in a singer's hands. A separate scope from the
         # one that put the project on their timeline: a delegation can open the

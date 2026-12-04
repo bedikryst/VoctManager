@@ -133,6 +133,20 @@ def point_calls(
     return True
 
 
+def _sections_phrase(letters: str) -> str:
+    """The sections as a phrase with its conjunction (``soprany i alty``,
+    ``soprany, alty i tenory``). A bare comma list after a name that is
+    itself followed by a comma (``Rozśpiewanie, tylko soprany, alty``) reads
+    as three things."""
+    names = [section_names_label(letter) for letter in letters]
+    if len(names) < 2:
+        return ''.join(names)
+    return pgettext('day plan', '%(names)s and %(last)s') % {
+        'names': ', '.join(names[:-1]),
+        'last': names[-1],
+    }
+
+
 def called_tag(called: str, called_sections: str) -> str:
     """Who a point is for, as the short tag printed under its name; empty for
     a point that is everybody's."""
@@ -140,7 +154,7 @@ def called_tag(called: str, called_sections: str) -> str:
         return pgettext('day plan', 'for the travelling party')
     if called == DayPlanCalled.SECTIONS:
         return pgettext('day plan', 'only %(sections)s') % {
-            'sections': section_names_label(called_sections),
+            'sections': _sections_phrase(called_sections),
         }
     if called == DayPlanCalled.SOLOISTS:
         return pgettext('day plan', 'for the soloists')
@@ -184,7 +198,7 @@ def change_identity(key: str) -> str:
 
 def change_label(key: str) -> str | None:
     """A kind point's change row named in the active language
-    (``Rozśpiewanie, tylko soprany, alty``), or ``None`` when the key is not a
+    (``Rozśpiewanie, tylko soprany i alty``), or ``None`` when the key is not a
     day plan key. The day is not named: the row's values carry the date
     whenever the point is off concert day."""
     identity, _separator, who = key.partition(_WHO_SEPARATOR)
