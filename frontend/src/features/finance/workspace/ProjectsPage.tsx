@@ -7,9 +7,15 @@
  *
  * A project with nothing on its books is left out unless `?all=1` asks for it;
  * the nav's count is the default list, so it never jumps when the toggle
- * flips. Sort is `?ordering=` and in-memory: the overview carries every project.
- * `?projekt=<id>` marks the row a budget's "Projekt w Finansach" came from,
- * and lists it even while it has no costs.
+ * flips; the switch stands at the foot of the list. Sort is `?ordering=` and
+ * in-memory: the overview carries every project. `?projekt=<id>` marks the row
+ * a budget's "Projekt w Finansach" came from, and lists it even while it has
+ * no costs.
+ *
+ * The title is a work's, in the serif, and takes what the figures leave: four
+ * amounts and the work column hold their width, and the budget's state sits in
+ * the byline beside the date, said only once it is past planning, so at 1440
+ * px a title runs on one or two lines.
  * @module features/finance/workspace/ProjectsPage
  */
 
@@ -26,7 +32,6 @@ import {
   useSearchParamSort,
   type DataTableColumn,
 } from "@/shared/ui/composites/DataTable";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Caption, Heading, Text } from "@/shared/ui/primitives/typography";
@@ -90,6 +95,19 @@ export default function ProjectsPage(): React.JSX.Element {
 
   const cancelled = (rollup: ProjectRollupDTO): boolean => rollup.project.status === CANCELLED;
 
+  /** The date, then what is not the resting case: a cancellation, a budget past planning. */
+  const byline = (rollup: ProjectRollupDTO): string =>
+    [
+      projectDate(rollup),
+      cancelled(rollup) ? t("finance.portfolio.cancelled", "odwołany") : null,
+      rollup.budget_status === "PLANNING"
+        ? null
+        : budgetStatusName(t, rollup.budget_status, rollup.summary.lines > 0).toLocaleLowerCase(i18n.language),
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+  // The column's head names the work; the cell is its figure, problems in crimson above it.
   const workCell = (rollup: ProjectRollupDTO): React.ReactNode => {
     const { problem, work } = rollup.warning_counts;
     if (problem === 0 && work === 0) {
@@ -107,9 +125,9 @@ export default function ProjectsPage(): React.JSX.Element {
           </Caption>
         )}
         {work > 0 && (
-          <Caption as="span" color="default">
-            {t("finance.portfolio.work", "do zrobienia: {{count}}", { count: work })}
-          </Caption>
+          <Text as="span" size="sm" color="default">
+            {work}
+          </Text>
         )}
       </span>
     );
@@ -138,25 +156,13 @@ export default function ProjectsPage(): React.JSX.Element {
       firstDirection: "desc",
       cell: (rollup) => (
         <span className="flex flex-col gap-0.5">
-          <Heading as="span" size="lg" weight="medium">
+          <Heading as="span" size="work" className="leading-snug text-balance">
             {rollup.project.title}
           </Heading>
-          <Caption as="span" color="muted">
-            {projectDate(rollup)}
-            {cancelled(rollup) && ` · ${t("finance.portfolio.cancelled", "odwołany")}`}
-          </Caption>
+          <Text as="span" size="sm" color="muted">
+            {byline(rollup)}
+          </Text>
         </span>
-      ),
-    },
-    {
-      id: "status",
-      header: t("finance.workspace.projects.budget_status", "Status budżetu"),
-      sortValue: (rollup) => rollup.budget_status,
-      className: "w-36",
-      cell: (rollup) => (
-        <Text as="span" size="sm" color={rollup.budget_status === "PLANNING" ? "muted" : "default"}>
-          {budgetStatusName(t, rollup.budget_status, rollup.summary.lines > 0)}
-        </Text>
       ),
     },
     {
@@ -165,7 +171,7 @@ export default function ProjectsPage(): React.JSX.Element {
       numeric: true,
       sortValue: (rollup) => toGrosze(rollup.summary.committed),
       firstDirection: "desc",
-      className: "w-32",
+      className: "w-28",
       cell: (rollup) => <AmountCell value={rollup.summary.committed} />,
     },
     {
@@ -174,7 +180,7 @@ export default function ProjectsPage(): React.JSX.Element {
       numeric: true,
       sortValue: (rollup) => toGrosze(rollup.summary.paid),
       firstDirection: "desc",
-      className: "w-32",
+      className: "w-28",
       cell: (rollup) => <AmountCell value={rollup.summary.paid} tone="sage" />,
     },
     {
@@ -183,7 +189,7 @@ export default function ProjectsPage(): React.JSX.Element {
       numeric: true,
       sortValue: (rollup) => toGrosze(rollup.summary.outstanding),
       firstDirection: "desc",
-      className: "w-32",
+      className: "w-28",
       cell: (rollup) => <AmountCell value={rollup.summary.outstanding} />,
     },
     {
@@ -193,7 +199,7 @@ export default function ProjectsPage(): React.JSX.Element {
       // Problems outrank any amount of ordinary work.
       sortValue: (rollup) => rollup.warning_counts.problem * 10_000 + rollup.warning_counts.work,
       firstDirection: "desc",
-      className: "w-36",
+      className: "w-28",
       cell: workCell,
     },
     {
@@ -210,23 +216,6 @@ export default function ProjectsPage(): React.JSX.Element {
   return (
     <PageTransition>
       <div className="flex flex-col gap-5 pb-24">
-        <SectionCard
-          as="h2"
-          icon={<FolderKanban size={15} aria-hidden="true" />}
-          title={t("finance.workspace.nav.projects", "Projekty")}
-          bodyClassName="p-0"
-          action={
-            hidden > 0 ? (
-              <Button variant="ghost" size="sm" onClick={toggleAll} aria-pressed={showAll}>
-                {showAll
-                  ? t("finance.workspace.projects.hide_empty", "Ukryj projekty bez kosztów")
-                  : t("finance.workspace.projects.show_empty", "Pokaż projekty bez kosztów ({{count}})", {
-                      count: hidden,
-                    })}
-              </Button>
-            ) : undefined
-          }
-        >
           <DataTable
             label={t("finance.workspace.nav.projects", "Projekty")}
             rows={rows}
@@ -240,15 +229,21 @@ export default function ProjectsPage(): React.JSX.Element {
               icon: <FolderKanban size={22} strokeWidth={1.5} />,
               title: t("finance.workspace.projects.empty", "Żaden projekt nie ma jeszcze kosztów."),
             }}
+            footer={
+              hidden > 0 ? (
+                <Button variant="ghost" casing="sentence" onClick={toggleAll} aria-pressed={showAll}>
+                  {showAll
+                    ? t("finance.workspace.projects.hide_empty", "Ukryj projekty bez kosztów")
+                    : t("finance.workspace.projects.show_empty", "Pokaż projekty bez kosztów ({{count}})", {
+                        count: hidden,
+                      })}
+                </Button>
+              ) : undefined
+            }
             mobile={{
               title: (rollup) => rollup.project.title,
-              facts: (rollup) => [
-                projectDate(rollup),
-                cancelled(rollup) ? t("finance.portfolio.cancelled", "odwołany") : null,
-                rollup.budget_status === "PLANNING"
-                  ? null
-                  : budgetStatusName(t, rollup.budget_status, rollup.summary.lines > 0),
-              ],
+              voice: "work",
+              facts: (rollup) => [byline(rollup)],
               figure: (rollup) => (
                 <>
                   <AmountCell value={rollup.summary.committed} />
@@ -264,7 +259,6 @@ export default function ProjectsPage(): React.JSX.Element {
               action: payablesLink,
             }}
           />
-        </SectionCard>
       </div>
     </PageTransition>
   );

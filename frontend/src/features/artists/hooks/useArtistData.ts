@@ -4,7 +4,8 @@
  * and the counts the tabs and the census line state. Reads data exclusively
  * from the React Query cache.
  *
- * The section comes from the address (`?sekcja=`, the tabs are links); the
+ * The section comes from the address (`?sekcja=`, which the list head's
+ * section control writes); the
  * search, the range filter, the order and the quick filter are read from it
  * once on arrival and mirrored back into it as they change (`rosterScope`).
  * The section counts and the section filter share one taxonomy

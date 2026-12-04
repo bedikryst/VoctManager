@@ -1,6 +1,8 @@
 /**
  * @file PinnedAnnouncements.tsx
- * @description The pinned band at the top of a project channel.
+ * @description The pinned band at the top of a project channel, in the
+ * sheet's neutrals: a parchment band under a hairline, its pin in graphite.
+ * Gold is the page's one act, and a pin is not one.
  *
  * Folded, it costs two lines whatever the number of pins: the newest
  * announcement, cut to one line, and how many there are. Unfolded, every pin
@@ -24,7 +26,7 @@ import type { ChannelMessageDTO } from "../types/messages.dto";
 
 /** The stream's pin-toggle geometry: 36px under a thumb, 28px on a pointer. */
 const UNPIN_BUTTON_CLASS =
-  "flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ethereal-graphite/40 transition-colors hover:text-ethereal-gold focus-ring disabled:opacity-40 fine-pointer:h-7 fine-pointer:w-7";
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ethereal-graphite/40 transition-colors hover:text-ethereal-ink focus-ring disabled:opacity-40 fine-pointer:h-7 fine-pointer:w-7";
 
 interface PinnedAnnouncementsProps {
   /** Oldest first, as the channel serves them. */
@@ -55,7 +57,7 @@ export const PinnedAnnouncements: React.FC<PinnedAnnouncementsProps> = ({
   const unpinLabel = t("messages.channel.unpin", "Odepnij");
 
   return (
-    <div className="shrink-0 border-b border-ethereal-gold/20 bg-ethereal-gold/6">
+    <div className="shrink-0 border-b border-hairline-strong bg-ethereal-parchment/60">
       <button
         type="button"
         onClick={onToggle}
@@ -64,7 +66,7 @@ export const PinnedAnnouncements: React.FC<PinnedAnnouncementsProps> = ({
         className="block w-full px-3 py-2.5 text-left focus-ring-inset sm:px-5 sm:py-3"
       >
         <span className="flex items-center gap-1.5">
-          <Pin size={12} className="text-ethereal-gold" aria-hidden="true" />
+          <Pin size={12} className="text-ethereal-graphite" aria-hidden="true" />
           <Label size="xs" color="muted" weight="semibold">
             {t("messages.channel.pinned", "Przypięte")}
           </Label>
@@ -97,7 +99,7 @@ export const PinnedAnnouncements: React.FC<PinnedAnnouncementsProps> = ({
       {isOpen && (
         <ul
           id={listId}
-          className="flex max-h-[40dvh] flex-col divide-y divide-ethereal-gold/15 overflow-y-auto overscroll-contain px-3 pb-2 no-scrollbar sm:px-5"
+          className="flex max-h-[40dvh] flex-col divide-y divide-hairline overflow-y-auto overscroll-contain px-3 pb-2 no-scrollbar sm:px-5"
         >
           {newestFirst.map((message) => (
             <li key={message.id} className="flex items-start gap-2 py-2">

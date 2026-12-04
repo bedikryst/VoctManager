@@ -9,15 +9,18 @@
  * lists them — with the costs that arose outside its eligibility period
  * marked. The formula for describing documents is kept here; the notes are
  * printed from it in Stage 6. It sits under the finance workspace's Źródła
- * section, and both ways out of it lead back there.
+ * section, named over its head (`‹ Źródła`), and both ways out of it lead
+ * back there. Sections on the sheet, no cards: the figures, the charges, then
+ * the rules, the projects and the formula, beside the charges from about
+ * 1800 px and under them below that.
  * @module features/finance/overview/FundingSourcePage
  */
 
 import React, { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowLeft, FolderKanban, Pencil, ReceiptText, ScrollText, Trash2 } from "lucide-react";
+import { AlertTriangle, ReceiptText, Trash2 } from "lucide-react";
 
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { useIsOnline } from "@/shared/lib/dom/useIsOnline";
@@ -30,11 +33,13 @@ import {
   useSearchParamSort,
   type DataTableColumn,
 } from "@/shared/ui/composites/DataTable";
-import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
+import { RecordList, RecordRow } from "@/shared/ui/composites/RecordList";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
+import { SheetHead } from "@/shared/ui/composites/SheetHead";
+import { ShellBackLink } from "@/shared/ui/composites/ShellSheet";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Caption, Eyebrow, Heading, Text } from "@/shared/ui/primitives/typography";
+import { Caption, Label, Text } from "@/shared/ui/primitives/typography";
 import { useDeleteSource, useFundingSource } from "../api/finance.queries";
 import { ActSheet } from "../components/ActSheet";
 import { MetricBlock } from "@/shared/ui/composites/MetricBlock";
@@ -92,7 +97,7 @@ const useFacts = (source: FundingSourceDTO): Fact[] => {
     source.agreement_number || source.agreement_date
       ? {
           label: t("finance.source_page.agreement", "Umowa"),
-          value: [source.agreement_number, date(source.agreement_date)].filter(Boolean).join(" · "),
+          value: [source.agreement_number, date(source.agreement_date)].filter(Boolean).join(", "),
         }
       : null,
     source.eligible_from || source.eligible_to
@@ -310,35 +315,21 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
 
   return (
     <>
-      <PageHeader
-        size="standard"
-        roleText={t("finance.source_page.role", "Źródło finansowania")}
+      <ShellBackLink to={FINANCE_SOURCES_PATH} label={t("finance.workspace.nav.sources", "Źródła")} />
+      <SheetHead
         title={source.name}
-        rightContent={
-          <span className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate(FINANCE_SOURCES_PATH)}
-              leftIcon={<ArrowLeft size={14} aria-hidden="true" />}
-            >
-              {t("finance.workspace.nav.sources", "Źródła")}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setSheet("edit")}
-              disabled={!isOnline}
-              leftIcon={<Pencil size={14} aria-hidden="true" />}
-            >
-              {t("finance.source_page.edit", "Edytuj")}
-            </Button>
-          </span>
+        actions={
+          <Button variant="outline" casing="sentence" onClick={() => setSheet("edit")} disabled={!isOnline}>
+            {t("finance.source_page.edit", "Edytuj")}
+          </Button>
         }
       />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:items-start">
-        <div className="flex flex-col gap-5 lg:col-span-2">
+      {/* Side by side only where the charges keep their five columns: from
+          about 1800 px with the index beside the page. */}
+      <div className="@container">
+      <div className="grid grid-cols-1 gap-12 pb-24 @6xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @6xl:items-start">
+        <div className="flex flex-col gap-12">
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap gap-x-12 gap-y-4">
               <MetricBlock
@@ -366,111 +357,93 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
             )}
           </div>
 
-          <SectionCard
-            as="h2"
-            icon={<ReceiptText size={15} aria-hidden="true" />}
-            title={t("finance.source_page.charges", "Obciążone koszty")}
-            bodyClassName="p-0"
-          >
+          <section>
+            <SectionLabel count={charges.length > 0 ? charges.length : undefined}>
+              {t("finance.source_page.charges", "Obciążone koszty")}
+            </SectionLabel>
             <ChargesTable charges={charges} />
-          </SectionCard>
+          </section>
         </div>
 
-        <div className="flex flex-col gap-5">
-          <SectionCard
-            as="h2"
-            icon={<ScrollText size={15} aria-hidden="true" />}
-            title={t("finance.source_page.rules", "Zasady")}
-          >
-            <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-12">
+          <section>
+            <SectionLabel>{t("finance.source_page.rules", "Zasady")}</SectionLabel>
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-hairline pt-4 @xl:grid-cols-2 @6xl:grid-cols-1">
               {facts.map((fact) => (
-                <div key={fact.label} className="flex flex-col gap-0.5">
-                  <Eyebrow size="overline-sm" color="muted">
-                    {fact.label}
-                  </Eyebrow>
-                  <Text as="span" size="sm" color={fact.broken ? "crimson" : "default"}>
-                    {fact.value}
-                  </Text>
+                <div key={fact.label} className="flex flex-col gap-1">
+                  <dt>
+                    <Label size="base" color="graphite">
+                      {fact.label}
+                    </Label>
+                  </dt>
+                  <dd>
+                    <Text as="span" size="md" color={fact.broken ? "crimson" : "default"}>
+                      {fact.value}
+                    </Text>
+                  </dd>
                 </div>
               ))}
-            </div>
+            </dl>
             {source.note && (
-              <Text size="sm" color="graphite" className="border-t border-hairline pt-3">
+              <Text size="md" color="graphite" className="mt-4 max-w-prose">
                 {source.note}
               </Text>
             )}
-          </SectionCard>
+          </section>
 
-          <SectionCard
-            as="h2"
-            icon={<FolderKanban size={15} aria-hidden="true" />}
-            title={t("finance.source_page.projects", "Projekty")}
-            bodyClassName="p-0"
-          >
+          <section>
+            <SectionLabel count={projects.length > 0 ? projects.length : undefined}>
+              {t("finance.source_page.projects", "Projekty")}
+            </SectionLabel>
             {projects.length === 0 ? (
-              <StatePanel
-                variant="inline"
-                className="px-5 py-8"
-                icon={<FolderKanban size={22} strokeWidth={1.5} />}
-                title={t("finance.source_page.projects_empty", "Źródło nie finansuje jeszcze żadnego projektu.")}
-              />
+              <Text as="p" size="md" color="graphite">
+                {t("finance.source_page.projects_empty", "Źródło nie finansuje jeszcze żadnego projektu.")}
+              </Text>
             ) : (
-              <ul className="divide-y divide-hairline">
-                {projects.map((project) => {
-                  const status = budgetStatusLabel(t, project.budget_status);
-                  return (
-                    <li key={project.funding_id}>
-                      <Link
-                        to={`${projectHubPath(project.project_id, "budget-funding")}?focus=${project.funding_id}`}
-                        className="flex flex-col gap-0.5 px-5 py-3 transition-colors hover:bg-ethereal-ink/3 focus-ring-inset"
-                      >
-                        <Heading as="span" size="lg" weight="medium" className="truncate">
-                          {project.project_title}
-                        </Heading>
-                        <Caption as="span" color="muted" className="tabular-nums">
-                          {[
-                            formatLocalizedDate(
-                              project.project_date_time,
-                              { day: "numeric", month: "short", year: "numeric" },
-                              i18n.language,
-                            ),
-                            status,
-                            t("finance.source_page.project_figures", "oczekuje {{planned}} · obciążono {{charged}}", {
-                              planned: formatLedgerAmount(project.planned_amount) ?? "0",
-                              charged: formatLedgerAmount(project.charged) ?? "0",
-                            }),
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </Caption>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+              <RecordList label={t("finance.source_page.projects", "Projekty")}>
+                {projects.map((project) => (
+                  <RecordRow
+                    key={project.funding_id}
+                    open={{
+                      to: `${projectHubPath(project.project_id, "budget-funding")}?focus=${project.funding_id}`,
+                    }}
+                    title={project.project_title}
+                    voice="work"
+                    facts={[
+                      formatLocalizedDate(
+                        project.project_date_time,
+                        { day: "numeric", month: "short", year: "numeric" },
+                        i18n.language,
+                      ),
+                      budgetStatusLabel(t, project.budget_status)?.toLocaleLowerCase(i18n.language) ?? null,
+                      t("finance.source_page.project_figures", "oczekuje {{planned}}, obciążono {{charged}}", {
+                        planned: formatLedgerAmount(project.planned_amount) ?? "0",
+                        charged: formatLedgerAmount(project.charged) ?? "0",
+                      }),
+                    ]}
+                  />
+                ))}
+              </RecordList>
             )}
-          </SectionCard>
+          </section>
 
-          <SectionCard
-            as="h2"
-            icon={<ScrollText size={15} aria-hidden="true" />}
-            title={t("finance.source.template_section", "Opis dokumentów księgowych")}
-          >
-            <Text size="sm" color="graphite" className="whitespace-pre-line">
+          <section>
+            <SectionLabel>{t("finance.source.template_section", "Opis dokumentów księgowych")}</SectionLabel>
+            <Text size="md" className="whitespace-pre-line">
               {source.document_note_template}
             </Text>
-            <Caption color="muted">
+            <Text size="sm" color="muted" className="mt-2">
               {t(
                 "finance.source_page.template_hint",
                 "Na tej podstawie panel przygotuje opisy na odwrocie faktur i rachunków obciążonych tym źródłem.",
               )}
-            </Caption>
-          </SectionCard>
+            </Text>
+          </section>
 
           {figures.project_count === 0 && (
             <Button
               variant="ghost"
-              size="sm"
+              casing="sentence"
               onClick={() => setSheet("delete")}
               disabled={!isOnline}
               leftIcon={<Trash2 size={14} aria-hidden="true" />}
@@ -480,6 +453,7 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
             </Button>
           )}
         </div>
+      </div>
       </div>
 
       {sheet === "edit" && <SourceSheet source={source} onClose={() => setSheet(null)} />}
@@ -522,7 +496,7 @@ export default function FundingSourcePage(): React.JSX.Element {
 
   return (
     <PageTransition>
-      <div className="relative flex flex-col gap-5 pb-24">
+      <div className="relative flex flex-col">
         {query.isLoading ? (
           <EtherealLoader message={t("finance.source_page.loading", "Wczytuję źródło…")} />
         ) : !query.data ? (

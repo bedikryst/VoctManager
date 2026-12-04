@@ -46,6 +46,7 @@ import { PracticePlayerProvider } from "@/features/materials/player/PracticePlay
 import type { Project } from "@/shared/types";
 import { pageTurnOf } from "@/shared/lib/navigation/pageTurn";
 import { scrollPageToTop } from "@/shared/lib/dom/pageScroller";
+import { useIsShellDesk } from "@/shared/lib/dom/useMediaQuery";
 import { cn } from "@/shared/lib/utils";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
@@ -82,6 +83,7 @@ import {
   projectHubSectionOf,
   projectPieceOf,
   projectPiecePath,
+  projectRehearsalOf,
   projectScorePath,
 } from "./lib/projectHubRoutes";
 import { ProjectIndex } from "./components/ProjectIndex";
@@ -172,6 +174,7 @@ function ProjectHub(): React.JSX.Element {
   const head = SECTION_HEADS[section];
   const pieceId = projectPieceOf(id, location.pathname);
   const isStand = isProjectStandPath(id, location.pathname);
+  const isDesk = useIsShellDesk();
   const turnMotion = pageTurnOf(location.state);
   const pageRef = useRef<HTMLDivElement>(null);
   const piecePathOf = useCallback((piece: string) => projectPiecePath(id, piece), [id]);
@@ -455,6 +458,18 @@ function ProjectHub(): React.JSX.Element {
       <div className="mb-8">{index}</div>
     );
 
+  // On the desk a page one level below a section names that section over its
+  // head, the way the phone names the project: an evening leads up to Próby, a
+  // piece to Program. A history back is not offered: the browser has one, and
+  // after a reload or a push link it would leave the app.
+  const deskUp = !isDesk
+    ? null
+    : pieceId
+      ? { to: projectHubPath(id, "program"), label: t("projects.editor.tabs.program", "Program") }
+      : projectRehearsalOf(id, location.pathname)
+        ? { to: projectHubPath(id, "rehearsals"), label: t("projects.editor.tabs.rehearsals", "Próby") }
+        : null;
+
   return (
     <PageTransition className="flex min-h-full flex-col">
       <ShellSheet index={index} phoneTop={phoneTop}>
@@ -470,6 +485,7 @@ function ProjectHub(): React.JSX.Element {
             className="min-w-0"
           >
             <div ref={pageRef} className={cn(pieceId && "max-lg:touch-pan-y max-lg:touch-pinch-zoom")}>
+              {deskUp && <ShellBackLink to={deskUp.to} label={deskUp.label} />}
               {head && (
                 <SheetHead
                   title={t(head.titleKey, head.titleFallback)}

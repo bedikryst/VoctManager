@@ -33,7 +33,12 @@ import { useTranslation } from "react-i18next";
 
 import { SectionDot } from "@/features/artists/components/SectionDot";
 import { VOICE_SECTIONS } from "@/features/artists/constants/voiceSections";
-import { RATE_TONE_TEXT } from "@/features/rehearsals/constants/attendanceMeta";
+import { LEGEND_MARK_DENSITY, RegisterMark } from "@/features/rehearsals/components/RegisterMark";
+import {
+  RATE_TONE_TEXT,
+  REGISTER_STATES,
+  useRegisterStateWords,
+} from "@/features/rehearsals/constants/attendanceMeta";
 import { cn } from "@/shared/lib/utils";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
@@ -126,35 +131,6 @@ export interface EveningFooting {
   readonly entered: boolean;
 }
 
-interface MarkProps {
-  readonly mark: SeasonMark | null;
-  readonly density: Density;
-}
-
-/** One mark's shape, drawn from its cell's foot. */
-const Mark = ({ mark, density }: MarkProps): React.JSX.Element => {
-  const shape =
-    mark === null
-      ? cn("h-px bg-ethereal-ink/25", density.bar)
-      : mark.status === null
-        ? "mb-2 size-1 rounded-full bg-ethereal-graphite/70"
-        : mark.status === "ABSENT"
-          ? cn("h-5 rounded-xs bg-ethereal-ink", density.bar)
-          : mark.status === "EXCUSED"
-            ? cn("h-5 rounded-xs border-2 border-ethereal-incense/70", density.bar)
-            : mark.status === "LATE"
-              ? cn("h-2.75 rounded-xs bg-ethereal-incense/50", density.bar)
-              : cn("h-5 rounded-xs bg-ethereal-incense/50", density.bar);
-  return (
-    <span className={cn("flex h-5 shrink-0 items-end justify-center", density.cell)}>
-      <span className={cn("block", shape)} />
-    </span>
-  );
-};
-
-/** The four states a slip writes, in the legend's order and words. */
-const WRITABLE_STATES: readonly AttendanceStatus[] = ["PRESENT", "LATE", "EXCUSED", "ABSENT"];
-const SLIP_MARK_DENSITY: Density = { cell: "w-4", bar: "w-2.75", days: "" };
 
 interface MarkCellProps {
   readonly mark: SeasonMark | null;
@@ -180,12 +156,7 @@ const MarkCell = ({ mark, density, name, evening, state, onSet, rollHref }: Mark
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
   const writable = onSet !== undefined && mark !== null;
-  const legendWord: Record<AttendanceStatus, string> = {
-    PRESENT: t("schedule.season.legend.present", "obecność"),
-    LATE: t("schedule.season.legend.late", "spóźnienie"),
-    EXCUSED: t("schedule.season.legend.excused", "usprawiedliwiona"),
-    ABSENT: t("schedule.season.legend.absent", "nieobecność"),
-  };
+  const legendWord = useRegisterStateWords();
   const write = (status: AttendanceStatus | null): void => {
     setOpen(false);
     if (status !== (mark?.status ?? null)) onSet?.(status);
@@ -203,7 +174,7 @@ const MarkCell = ({ mark, density, name, evening, state, onSet, rollHref }: Mark
             density.cell,
           )}
         >
-          <Mark mark={mark} density={density} />
+          <RegisterMark mark={mark} density={density} />
         </button>
       </RadixPopover.Trigger>
       <RadixPopover.Portal>
@@ -229,7 +200,7 @@ const MarkCell = ({ mark, density, name, evening, state, onSet, rollHref }: Mark
               aria-label={t("schedule.season.slip.write", "Wpis dla tej próby")}
               className="mt-3 grid grid-cols-2 gap-1"
             >
-              {WRITABLE_STATES.map((status) => (
+              {REGISTER_STATES.map((status) => (
                 <button
                   key={status}
                   type="button"
@@ -237,7 +208,7 @@ const MarkCell = ({ mark, density, name, evening, state, onSet, rollHref }: Mark
                   onClick={() => write(status)}
                   className="flex min-h-11 items-center gap-1.5 rounded-control px-1.5 text-left outline-none transition-colors hover:bg-ethereal-ink/4 focus-ring aria-pressed:bg-ethereal-ink/7"
                 >
-                  <Mark mark={{ status }} density={SLIP_MARK_DENSITY} />
+                  <RegisterMark mark={{ status }} density={LEGEND_MARK_DENSITY} />
                   <Text as="span" size="sm" className="text-ethereal-ink">
                     {legendWord[status]}
                   </Text>
@@ -577,19 +548,16 @@ const FootingRows = ({ runs, density, footing }: FootingRowsProps): React.JSX.El
 /** The marks' key, above the register; it decodes shapes and carries no counts. */
 export const SeasonLegend = (): React.JSX.Element => {
   const { t } = useTranslation();
-  const density: Density = { cell: "w-4", bar: "w-2.75", days: "" };
+  const words = useRegisterStateWords();
   const key = (mark: SeasonMark | null, label: string): React.ReactNode => (
     <span key={label} className="inline-flex items-center gap-1.5">
-      <Mark mark={mark} density={density} />
+      <RegisterMark mark={mark} density={LEGEND_MARK_DENSITY} />
       <Caption color="muted">{label}</Caption>
     </span>
   );
   return (
     <p className="mb-4 flex flex-wrap gap-x-5 gap-y-2">
-      {key({ status: "PRESENT" }, t("schedule.season.legend.present", "obecność"))}
-      {key({ status: "LATE" }, t("schedule.season.legend.late", "spóźnienie"))}
-      {key({ status: "EXCUSED" }, t("schedule.season.legend.excused", "usprawiedliwiona"))}
-      {key({ status: "ABSENT" }, t("schedule.season.legend.absent", "nieobecność"))}
+      {REGISTER_STATES.map((status) => key({ status }, words[status]))}
       {key({ status: null }, t("schedule.season.legend.gap", "bez wpisu"))}
       {key(null, t("schedule.season.legend.not_called", "bez wezwania"))}
     </p>

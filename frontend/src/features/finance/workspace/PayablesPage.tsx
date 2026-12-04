@@ -34,7 +34,6 @@ import {
   type DataTableSort,
 } from "@/shared/ui/composites/DataTable";
 import { DateTimeField } from "@/shared/ui/composites/DateTimeField";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
 import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
@@ -487,7 +486,7 @@ export default function PayablesPage(): React.JSX.Element {
     <StatePanel
       variant="inline"
       tone="danger"
-      className="px-5 py-10"
+      className="py-10"
       icon={<AlertTriangle size={22} strokeWidth={1.5} />}
       title={t("finance.workspace.payables.load_error", "Nie udało się wczytać płatności.")}
       actions={
@@ -515,27 +514,10 @@ export default function PayablesPage(): React.JSX.Element {
           ariaLabel={t("finance.workspace.payables.status_aria", "Które płatności")}
         />
 
-        <SectionCard
-          as="h2"
-          icon={<HandCoins size={15} aria-hidden="true" />}
-          title={unpaid ? statusItems[0].label : statusItems[1].label}
-          bodyClassName="p-0"
-          action={
-            hasFilters ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearFilters}
-                leftIcon={<X size={14} aria-hidden="true" />}
-              >
-                {t("finance.workspace.payables.clear_filters", "Wyczyść filtry")}
-              </Button>
-            ) : undefined
-          }
-        >
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-end">
           <div
             className={cn(
-              "grid grid-cols-1 items-end gap-3 border-b border-hairline px-5 py-4 sm:grid-cols-2",
+              "grid flex-1 grid-cols-1 items-end gap-3 sm:grid-cols-2",
               unpaid ? "xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : "xl:grid-cols-4",
             )}
           >
@@ -581,8 +563,19 @@ export default function PayablesPage(): React.JSX.Element {
               </>
             )}
           </div>
-          {body}
-        </SectionCard>
+          {hasFilters && (
+            <Button
+              variant="ghost"
+              casing="sentence"
+              onClick={clearFilters}
+              leftIcon={<X size={14} aria-hidden="true" />}
+              className="self-start xl:self-end"
+            >
+              {t("finance.workspace.payables.clear_filters", "Wyczyść filtry")}
+            </Button>
+          )}
+        </div>
+        {body}
       </div>
 
       <SelectionBar

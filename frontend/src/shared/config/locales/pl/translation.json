@@ -1647,7 +1647,7 @@
       "vocal_distribution": "Dystrybucja partii wokalnych"
     },
     "knowledge_base": {
-      "empty": "Nie skonfigurowano żadnych kategorii dokumentów.",
+      "empty": "W Niezbędniku nie ma jeszcze dokumentów.",
       "subtitle": "Regulaminy, zasady i dokumenty zespołu",
       "title": "Niezbędnik"
     },
@@ -2775,7 +2775,7 @@
       "rules": "Zasady",
       "projects": "Projekty",
       "projects_empty": "Źródło nie finansuje jeszcze żadnego projektu.",
-      "project_figures": "oczekuje {{planned}} · obciążono {{charged}}",
+      "project_figures": "oczekuje {{planned}}, obciążono {{charged}}",
       "template_hint": "Na tej podstawie panel przygotuje opisy na odwrocie faktur i rachunków obciążonych tym źródłem.",
       "delete": "Usuń źródło",
       "delete_title": "Usuń źródło",
@@ -6032,6 +6032,14 @@
       "status_present": "Obecność",
       "span_action": "Dłużej",
       "span_action_long": "Zgłoś nieobecność na kilka dni"
+    },
+    "roll": {
+      "states_label": "Obecność: {{name}}",
+      "minutes_label": "Minuty spóźnienia: {{name}}",
+      "minutes_unit": "min",
+      "note_placeholder": "Notatka",
+      "note_label": "Notatka: {{name}}",
+      "span": "Dłużej…"
     },
     "stats": {
       "absent": "Braki",

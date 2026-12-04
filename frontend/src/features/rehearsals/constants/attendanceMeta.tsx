@@ -9,6 +9,7 @@
  */
 
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Check, Clock3, FileText, Minus, X } from "lucide-react";
 import type { AttendanceStatus, VoiceType } from "@/shared/types";
 
@@ -74,13 +75,22 @@ export const ATTENDANCE_STATUS_META: Record<
   },
 };
 
-/** The four user-selectable statuses, in roll-call tap order. */
-export const SELECTABLE_STATUSES: AttendanceStatus[] = [
-  "PRESENT",
-  "LATE",
-  "ABSENT",
-  "EXCUSED",
-];
+/**
+ * The four states a register writes, in its legend's order: the roll call's
+ * control, the register's slip and its legend list them alike.
+ */
+export const REGISTER_STATES: readonly AttendanceStatus[] = ["PRESENT", "LATE", "EXCUSED", "ABSENT"];
+
+/** The legend's word for each state, lower case as the legend sets it. */
+export const useRegisterStateWords = (): Readonly<Record<AttendanceStatus, string>> => {
+  const { t } = useTranslation();
+  return {
+    PRESENT: t("schedule.season.legend.present", "obecność"),
+    LATE: t("schedule.season.legend.late", "spóźnienie"),
+    EXCUSED: t("schedule.season.legend.excused", "usprawiedliwiona"),
+    ABSENT: t("schedule.season.legend.absent", "nieobecność"),
+  };
+};
 
 /* ── The attendance rate, and the one scale it is read on ────────────────── */
 

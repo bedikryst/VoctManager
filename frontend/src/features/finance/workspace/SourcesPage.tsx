@@ -5,14 +5,16 @@
  * it, what remains, and when its report is due. A grant is settled per
  * agreement, not per concert, so these are the source's own figures, summed
  * by the server. A rule the figures break reads in crimson under the name; a
- * report due within two weeks, in gold. A row opens the source's own page,
- * which lives under this section. Sort is `?ordering=`, in memory.
+ * report due within two weeks, in ink among graphite dates. A row opens the
+ * source's own page, which lives under this section. Sort is `?ordering=`, in
+ * memory. `Nowe źródło` stands in the section's head, gold only while the
+ * foundation has no source at all.
  * @module features/finance/workspace/SourcesPage
  */
 
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Landmark, Plus } from "lucide-react";
+import { Landmark } from "lucide-react";
 
 import { useIsOnline } from "@/shared/lib/dom/useIsOnline";
 import { useNow } from "@/shared/lib/dom/useNow";
@@ -22,7 +24,6 @@ import {
   useSearchParamSort,
   type DataTableColumn,
 } from "@/shared/ui/composites/DataTable";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
@@ -34,7 +35,7 @@ import {
 } from "../lib/financePresentation";
 import { formatTableAmount, formatTableDifference, isPositiveAmount, toGrosze } from "../lib/money";
 import type { DecimalString, FundingSourceDTO } from "../types/finance.dto";
-import { useFinanceOutlet } from "./financeOutlet";
+import { FinanceHeadActions, useFinanceOutlet } from "./financeOutlet";
 
 const DAY_MS = 86_400_000;
 const REPORT_WINDOW_DAYS = 14;
@@ -89,7 +90,7 @@ export default function SourcesPage(): React.JSX.Element {
         )}
         {broken.length > 0 && (
           <Caption as="span" color="crimson">
-            {broken.join(" · ")}
+            {broken.join(", ")}
           </Caption>
         )}
       </span>
@@ -191,24 +192,17 @@ export default function SourcesPage(): React.JSX.Element {
 
   return (
     <PageTransition>
-      <div className="flex flex-col gap-5 pb-24">
-        <SectionCard
-          as="h2"
-          icon={<Landmark size={15} aria-hidden="true" />}
-          title={t("finance.portfolio.sources", "Źródła finansowania")}
-          bodyClassName="p-0"
-          action={
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsCreating(true)}
-              disabled={!isOnline}
-              leftIcon={<Plus size={14} aria-hidden="true" />}
-            >
-              {t("finance.portfolio.add_source", "Nowe źródło")}
-            </Button>
-          }
+      <FinanceHeadActions>
+        <Button
+          variant={overview.sources.length === 0 ? "primary" : "outline"}
+          casing="sentence"
+          onClick={() => setIsCreating(true)}
+          disabled={!isOnline}
         >
+          {t("finance.portfolio.add_source", "Nowe źródło")}
+        </Button>
+      </FinanceHeadActions>
+      <div className="flex flex-col gap-5 pb-24">
           <DataTable
             label={t("finance.portfolio.sources", "Źródła finansowania")}
             rows={sortRows(overview.sources, columns, sort)}
@@ -231,7 +225,7 @@ export default function SourcesPage(): React.JSX.Element {
                 const broken = brokenRules(source);
                 return broken.length > 0 ? (
                   <Caption as="span" color="crimson">
-                    {broken.join(" · ")}
+                    {broken.join(", ")}
                   </Caption>
                 ) : null;
               },
@@ -269,7 +263,6 @@ export default function SourcesPage(): React.JSX.Element {
               ),
             }}
           />
-        </SectionCard>
       </div>
       {isCreating && <SourceSheet onClose={() => setIsCreating(false)} />}
     </PageTransition>

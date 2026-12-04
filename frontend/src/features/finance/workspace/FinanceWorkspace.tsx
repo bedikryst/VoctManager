@@ -8,12 +8,13 @@
  * arrives, the error panel when it fails with nothing in hand.
  *
  * A section opens under its own title, with "Finanse" above it
- * (`SheetHead`), as a project's section opens under "Przygotowanie". A
- * funding source's own page heads itself.
+ * (`SheetHead`), as a project's section opens under "Przygotowanie"; its act
+ * stands in that head (`FinanceHeadActions`). A funding source's own page
+ * heads itself.
  * @module features/finance/workspace/FinanceWorkspace
  */
 
-import React, { Suspense } from "react";
+import React, { Suspense, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -31,15 +32,22 @@ export const FinanceWorkspace = (): React.JSX.Element => {
   const sections = useFinanceSections();
   const section = sections.find((candidate) => candidate.to === pathname.replace(/\/$/, ""));
   const data = overview.data;
+  const [headActions, setHeadActions] = useState<HTMLElement | null>(null);
 
   return (
     <div className="flex min-w-0 flex-col">
-      {section && <SheetHead over={t("finance.portfolio.title", "Finanse")} title={section.label} />}
+      {section && (
+        <SheetHead
+          over={t("finance.portfolio.title", "Finanse")}
+          title={section.label}
+          actionsRef={setHeadActions}
+        />
+      )}
       {/* Data first: an overview already in hand survives a refetch that
           fails. The error panel is for having nothing to show. */}
       {data ? (
         <Suspense fallback={<EtherealLoader fullHeight={false} />}>
-          <Outlet context={{ overview: data } satisfies FinanceOutletContext} />
+          <Outlet context={{ overview: data, headActions } satisfies FinanceOutletContext} />
         </Suspense>
       ) : overview.isLoading ? (
         <EtherealLoader

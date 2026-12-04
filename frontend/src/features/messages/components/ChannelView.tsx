@@ -57,7 +57,7 @@ import { DayDivider } from "@/shared/ui/composites/DayDivider";
  * which on touch would be no control at all.
  */
 const PIN_BUTTON_CLASS =
-  "flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ethereal-graphite/30 transition-colors hover:text-ethereal-gold focus-ring disabled:opacity-40 fine-pointer:h-7 fine-pointer:w-7";
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ethereal-graphite/30 transition-colors hover:text-ethereal-ink focus-ring disabled:opacity-40 fine-pointer:h-7 fine-pointer:w-7";
 
 interface ChannelViewProps {
   channelId: string;

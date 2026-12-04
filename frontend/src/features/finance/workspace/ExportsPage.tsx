@@ -12,14 +12,13 @@
 import React from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FileSpreadsheet, FolderKanban } from "lucide-react";
 
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import { StatePanel } from "@/shared/ui/composites/StatePanel";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Select, type SelectOption } from "@/shared/ui/primitives/Select";
+import { Text } from "@/shared/ui/primitives/typography";
 import { useProjectBudget } from "../api/finance.queries";
 import { DocumentsSection } from "../budget/components/DocumentsSection";
 import { GrantorSection } from "../budget/components/GrantorSection";
@@ -82,20 +81,14 @@ export default function ExportsPage(): React.JSX.Element {
 
   return (
     <PageTransition>
-      <div className="flex flex-col gap-5 pb-24">
-        <SectionCard
-          as="h2"
-          icon={<FileSpreadsheet size={15} aria-hidden="true" />}
-          title={t("finance.workspace.exports.office_title", "Księga dla biura")}
-        >
+      <div className="flex flex-col gap-12 pb-24">
+        <section>
+          <SectionLabel>{t("finance.workspace.exports.office_title", "Księga dla biura")}</SectionLabel>
           <OfficeExport />
-        </SectionCard>
+        </section>
 
-        <SectionCard
-          as="h2"
-          icon={<FolderKanban size={15} aria-hidden="true" />}
-          title={t("finance.workspace.exports.project_title", "Dokumenty projektu")}
-        >
+        <section>
+          <SectionLabel>{t("finance.workspace.exports.project_title", "Dokumenty projektu")}</SectionLabel>
           <div className="flex flex-col gap-4">
             <Select
               label={t("finance.workspace.exports.project_label", "Projekt")}
@@ -106,19 +99,20 @@ export default function ExportsPage(): React.JSX.Element {
               className="max-w-xl"
             />
             {!projectId && (
-              <StatePanel
-                variant="inline"
-                icon={<FolderKanban size={22} strokeWidth={1.5} />}
-                title={t(
+              <Text as="p" size="md" color="graphite">
+                {t(
                   "finance.workspace.exports.project_empty",
                   "Wybierz projekt, żeby pobrać jego raporty, pliki do rozliczenia z grantodawcą i umowy.",
                 )}
-              />
+              </Text>
             )}
           </div>
-        </SectionCard>
-
-        {projectId && <ProjectDocuments key={projectId} projectId={projectId} />}
+          {projectId && (
+            <div className="mt-8">
+              <ProjectDocuments key={projectId} projectId={projectId} />
+            </div>
+          )}
+        </section>
       </div>
     </PageTransition>
   );

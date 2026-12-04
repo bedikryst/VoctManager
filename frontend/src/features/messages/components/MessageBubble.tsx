@@ -94,7 +94,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           color="muted"
           className="ml-2.5 inline-flex items-center gap-1 align-baseline tabular-nums opacity-60"
         >
-          {isPinned && <Pin size={10} className="text-ethereal-gold" aria-hidden="true" />}
+          {isPinned && <Pin size={10} className="text-ethereal-graphite" aria-hidden="true" />}
           {pending && <Clock size={10} className="animate-pulse" aria-hidden="true" />}
           {pending ? t("messages.bubble.sending", "wysyłanie…") : clockStamp(message.created_at, t)}
         </Label>

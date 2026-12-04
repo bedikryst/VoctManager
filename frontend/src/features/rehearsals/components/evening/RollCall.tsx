@@ -3,11 +3,12 @@
  * @description The evening's Obecność view: everyone the evening summoned,
  * grouped by the canon's sections as "Kto przyjdzie" counts them, each group
  * under a head with the section's dot, its name and its size, which sticks to
- * the top while its rows scroll by. One row per singer is `ArtistRow`, the
- * same control for the manager and a stand-in, at two densities: a scanning
- * list, or large tap targets for a tablet at the music stand. A quick filter
- * ("3 bez wpisu") narrows the list to the gaps, appears only while there are
- * any, and switches itself off once the last gap is filled.
+ * the top while its rows scroll by. One view for the desk and the tablet at the
+ * music stand alike: a singer is a row on the sheet (`RollRow`), its four
+ * states a segmented control in the register's words and marks, 44 px under a
+ * finger and 36 px under a mouse. A quick filter ("3 bez wpisu") narrows the
+ * list to the gaps, appears only while there are any, and switches itself off
+ * once the last gap is filled.
  *
  * A manager may also excuse a singer across a span (`allowSpan`); a stand-in
  * may not, since that is a decision about somebody's standing in the choir,
@@ -18,11 +19,8 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LayoutGrid, List } from "lucide-react";
 
-import { cn } from "@/shared/lib/utils";
 import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
-import { SegmentedTabs, type SegmentedTabItem } from "@/shared/ui/composites/SegmentedTabs";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
 import type { Artist, Attendance, Participation, Rehearsal } from "@/shared/types";
 import { SectionDot } from "@/features/artists/components/SectionDot";
@@ -30,10 +28,8 @@ import { SectionDot } from "@/features/artists/components/SectionDot";
 import { EVENING_SECTION_ORDER, eveningSectionOf, type EveningSectionKey } from "../../lib/eveningCensus";
 import type { AttendanceTally } from "../../lib/attendanceStats";
 import { AbsenceSpanSheet } from "../AbsenceSpanSheet";
-import { ArtistRow } from "../ArtistRow";
 import { eveningSectionAccent, useEveningSectionName } from "./ComingSystem";
-
-type DensityId = "LIST" | "ROLL_CALL";
+import { RollRow } from "./RollRow";
 
 interface RollCallProps {
   readonly rehearsal: Rehearsal;
@@ -60,7 +56,6 @@ export const RollCall = ({
 }: RollCallProps): React.JSX.Element => {
   const { t } = useTranslation();
   const sectionName = useEveningSectionName();
-  const [density, setDensity] = useState<DensityId>("ROLL_CALL");
   const [onlyGaps, setOnlyGaps] = useState(false);
 
   // The filter has nothing left to find once the last gap is filled.
@@ -70,7 +65,7 @@ export const RollCall = ({
 
   /* One sheet for the whole roster, named by whoever opened it. The setter is
      what the rows receive, so the callback stays stable across re-renders and
-     the memoized rows keep their optimistic state through a roll call. */
+     the memoized rows keep their state through a roll call. */
   const [spanArtistId, setSpanArtistId] = useState<string | null>(null);
   const openSpan = useCallback((artistId: string) => setSpanArtistId(artistId), []);
   const closeSpan = useCallback(() => setSpanArtistId(null), []);
@@ -90,11 +85,6 @@ export const RollCall = ({
     });
   }, [cast, artistMap, attendanceMap, onlyGaps]);
 
-  const densities: SegmentedTabItem<DensityId>[] = [
-    { id: "LIST", label: t("rehearsals.inspector.density_list", "Lista"), Icon: List },
-    { id: "ROLL_CALL", label: t("rehearsals.inspector.density_cards", "Karty"), Icon: LayoutGrid },
-  ];
-
   if (cast.length === 0) {
     return (
       <Text size="sm" color="muted" className="italic">
@@ -105,26 +95,19 @@ export const RollCall = ({
 
   return (
     <div className="flex flex-col">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <SegmentedTabs
-          iconOnly
-          items={densities}
-          value={density}
-          onChange={setDensity}
-          ariaLabel={t("rehearsals.inspector.density", "Widok listy")}
-        />
-        {stats.none > 0 && (
+      {stats.none > 0 && (
+        <div className="mb-4 flex">
           <FilterToggle
             label={t("rehearsals.evening.roll.gaps", "{{count}} bez wpisu", { count: stats.none })}
             pressed={onlyGaps}
             onToggle={() => setOnlyGaps((current) => !current)}
           />
-        )}
-      </div>
+        </div>
+      )}
 
       {groups.map((group) => (
         <section key={group.key} aria-label={sectionName(group.key)}>
-          <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-hairline bg-ethereal-marble/95 py-2.5">
+          <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-hairline-strong bg-ethereal-marble py-2.5">
             <SectionDot accent={eveningSectionAccent(group.key)} />
             <Text as="span" size="base" weight="medium">
               {sectionName(group.key)}
@@ -133,27 +116,24 @@ export const RollCall = ({
               {group.seats.length}
             </Caption>
           </div>
-          <div
-            className={cn(
-              density === "ROLL_CALL" ? "grid grid-cols-1 gap-3 py-4 sm:grid-cols-2 xl:grid-cols-3" : "flex flex-col",
-            )}
-          >
+          {/* A size container: a row lays its facts beside its states only
+              where the list itself is wide, on any screen. */}
+          <ul className="flex flex-col @container">
             {group.seats.map((seat) => {
               const artist = artistMap.get(String(seat.artist));
               if (!artist) return null;
               return (
-                <ArtistRow
+                <RollRow
                   key={seat.id}
-                  part={seat}
+                  seat={seat}
                   artist={artist}
-                  existingRecord={attendanceMap.get(String(seat.id))}
+                  record={attendanceMap.get(String(seat.id))}
                   rehearsalId={String(rehearsal.id)}
-                  density={density === "ROLL_CALL" ? "rollcall" : "compact"}
                   onOpenSpan={allowSpan ? openSpan : undefined}
                 />
               );
             })}
-          </div>
+          </ul>
         </section>
       ))}
 

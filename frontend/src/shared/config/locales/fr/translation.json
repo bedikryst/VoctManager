@@ -1601,7 +1601,7 @@
       "vocal_distribution": "Distribution des lignes vocales"
     },
     "knowledge_base": {
-      "empty": "Aucune catégorie de documents n'a été configurée.",
+      "empty": "Il n'y a encore aucun document ici.",
       "subtitle": "Règlements, politiques et documents de l’ensemble",
       "title": "L’essentiel"
     },
@@ -2725,7 +2725,7 @@
       "rules": "Règles",
       "projects": "Projets",
       "projects_empty": "La source ne finance encore aucun projet.",
-      "project_figures": "attend {{planned}} · imputé {{charged}}",
+      "project_figures": "attend {{planned}}, imputé {{charged}}",
       "template_hint": "À partir de cela, le panneau préparera les mentions au dos des factures et notes imputées à cette source.",
       "delete": "Supprimer la source",
       "delete_title": "Supprimer la source",
@@ -5889,6 +5889,14 @@
       "status_present": "Présence",
       "span_action": "Plus long",
       "span_action_long": "Signaler une absence sur plusieurs jours"
+    },
+    "roll": {
+      "states_label": "Présence : {{name}}",
+      "minutes_label": "Minutes de retard : {{name}}",
+      "minutes_unit": "min",
+      "note_placeholder": "Note",
+      "note_label": "Note : {{name}}",
+      "span": "Plus longtemps…"
     },
     "stats": {
       "absent": "Absents",

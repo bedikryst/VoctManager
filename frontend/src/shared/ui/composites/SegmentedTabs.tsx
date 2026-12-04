@@ -20,6 +20,14 @@
  * Full-width on touch, hugging on desktop. Pass `wrap` when the control lives in
  * a narrow, fixed-width container so segments wrap onto a second row instead of
  * overflowing behind a hidden scrollbar.
+ *
+ * A control repeated down a list and pressed many times over (the roll call's
+ * four states) takes `size="target"`: 44 px segments on a coarse pointer, 36 px
+ * under a mouse. A segment may carry a drawn `mark` instead of an icon (the
+ * register's shapes, a section's dot), and `phoneLabels="chosen"` keeps a
+ * phone's row to the marks alone with the word on the chosen segment only; a
+ * `shortLabel` stands for the word on a phone (the roster's `S 3`). Hidden
+ * words stay the segments' accessible names.
  * @module shared/ui/composites/SegmentedTabs
  */
 
@@ -33,6 +41,10 @@ export interface SegmentedTabItem<TId extends string> {
   id: TId;
   label: string;
   Icon?: LucideIcon;
+  /** A drawn glyph in the icon's place, for a vocabulary Lucide has no icons for. */
+  mark?: React.ReactNode;
+  /** The word below `sm` (the roster's `S` for Soprany); `label` stays the accessible name. */
+  shortLabel?: string;
   /**
    * How many rows the choice would show. It belongs on the control rather than
    * in a sentence beside it, and nothing else on the surface may restate it.
@@ -66,6 +78,10 @@ interface SegmentedTabsProps<TId extends string> {
   tone?: "sheet" | "inverse";
   /** Equal segments across the whole width at every width: an instrument's keys. */
   fill?: boolean;
+  /** `target`: 44 px segments on touch and 36 px under a mouse, for a control pressed down a list. */
+  size?: "default" | "target";
+  /** `chosen`: below `sm` a segment shows its word only while chosen. */
+  phoneLabels?: "all" | "chosen";
 }
 
 const STEP: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
@@ -81,12 +97,16 @@ export function SegmentedTabs<TId extends string>({
   iconOnly = false,
   tone = "sheet",
   fill = false,
+  size = "default",
+  phoneLabels = "all",
 }: SegmentedTabsProps<TId>): React.JSX.Element {
   const noteId = useId();
   const segments = useRef(new Map<TId, HTMLButtonElement>());
   const choosable = items.filter((item) => item.disabledReason === undefined);
   const tabStop = choosable.some((item) => item.id === value) ? value : (choosable[0]?.id ?? null);
   const inverse = tone === "inverse";
+  // Short labels exist to fit a phone's row, so there the segments close up too.
+  const tightOnPhone = items.some((item) => item.shortLabel !== undefined);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, id: TId): void => {
     const index = choosable.findIndex((item) => item.id === id);
@@ -121,11 +141,12 @@ export function SegmentedTabs<TId extends string>({
         className,
       )}
     >
-      {items.map(({ id, label, Icon, count, description, disabledReason }, index) => {
+      {items.map(({ id, label, Icon, mark, shortLabel, count, description, disabledReason }, index) => {
         const isActive = value === id;
         const isDisabled = disabledReason !== undefined;
         const note = disabledReason ?? description;
         const noteElementId = note ? `${noteId}-${index}` : undefined;
+        const wordOnPhone = phoneLabels === "all" || isActive;
         return (
           <button
             key={id}
@@ -143,7 +164,9 @@ export function SegmentedTabs<TId extends string>({
               if (!isActive) onChange(id);
             }}
             onKeyDown={(event) => handleKeyDown(event, id)}
-            aria-label={iconOnly ? label : undefined}
+            aria-label={
+              iconOnly ? label : shortLabel ? (count !== undefined ? `${label} ${count}` : label) : undefined
+            }
             title={iconOnly ? (note ? `${label}: ${note}` : label) : note}
             className={cn(
               "inline-flex items-center justify-center gap-2 rounded-chip transition-[background-color,color,box-shadow] duration-200 disabled:cursor-not-allowed disabled:opacity-40",
@@ -152,6 +175,9 @@ export function SegmentedTabs<TId extends string>({
                 ? "h-9 w-9 shrink-0 p-0"
                 : cn(
                     "px-3.5 py-2",
+                    size === "target" && "min-h-11 min-w-11 py-0 fine-pointer:min-h-9 fine-pointer:min-w-9",
+                    !wordOnPhone && "max-sm:px-0",
+                    tightOnPhone && "max-sm:gap-1.5 max-sm:px-1.5",
                     fill
                       ? "min-w-0 flex-1 basis-0 px-2 text-center"
                       : wrap
@@ -168,9 +194,22 @@ export function SegmentedTabs<TId extends string>({
             )}
           >
             {Icon && <Icon size={iconOnly ? 16 : 14} aria-hidden="true" />}
+            {mark}
             {!iconOnly && (
-              <Label size="sm" weight={isActive ? "semibold" : "medium"} color="inherit">
-                {label}
+              <Label
+                size="sm"
+                weight={isActive ? "semibold" : "medium"}
+                color="inherit"
+                className={wordOnPhone ? undefined : "max-sm:sr-only"}
+              >
+                {shortLabel ? (
+                  <>
+                    <span className="max-sm:hidden">{label}</span>
+                    <span className="sm:hidden">{shortLabel}</span>
+                  </>
+                ) : (
+                  label
+                )}
               </Label>
             )}
             {!iconOnly && count !== undefined && (

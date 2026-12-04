@@ -4,11 +4,13 @@
  * open the member's dossier, a slide-over; editing happens in the editor
  * panel the dossier or the row's menu opens.
  *
- * The title with "Dodaj artystę" heads the page; the list stands under it
- * (`ListPage`), headed by the voice sections as tabs, each with its dot and
- * its size ("Alty 12"), which carry the ensemble's balance (on a phone, the
- * letters: S 3, A 12). The section is held in the address, so a reload keeps
- * it. Tutti stands grouped by section, each group headed by its name and the
+ * The room's views (`Artyści · Ekipa`) with "Dodaj artystę" head the page, its
+ * one row of words; the list stands under it (`ListPage`), headed by its own
+ * control, the voice sections as one `SegmentedTabs`, each with its dot and its
+ * size ("Alty 12"), which carry the ensemble's balance (on a phone, the
+ * letters: S 3, A 12). The section is held in the address (`?sekcja=`,
+ * replaced, not pushed: it narrows a list), so a reload keeps it. Tutti stands
+ * grouped by section, each group headed by its name and the
  * names of the pitch axis its singers' tessituras are drawn on, "Poza
  * sekcjami" last. Possible duplicates fold into one line under the tabs. The
  * toolbar's census line
@@ -22,6 +24,7 @@
  */
 
 import React, { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -35,7 +38,7 @@ import { ListPage } from "@/shared/ui/composites/ListPage";
 import { ListCensus, ToolbarButton } from "@/shared/ui/composites/ListToolbar";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
 import { RecordGroup } from "@/shared/ui/composites/RecordList";
-import { RouteTabs, type RouteTabItem } from "@/shared/ui/composites/RouteTabs";
+import { SegmentedTabs, type SegmentedTabItem } from "@/shared/ui/composites/SegmentedTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
@@ -49,7 +52,7 @@ import { DuplicateReview } from "./components/DuplicateReview";
 import { RosterToolbar } from "./components/RosterToolbar";
 import { SectionDot } from "./components/SectionDot";
 import { PitchAxisNames } from "./components/Tessitura";
-import { VOICE_SECTIONS, getVoiceSection } from "./constants/voiceSections";
+import { VOICE_SECTIONS, getVoiceSection, type SectionKey } from "./constants/voiceSections";
 import { useArtistData } from "./hooks/useArtistData";
 import { usePitchNotation } from "./hooks/usePitchNotation";
 import { ROSTER_QUICK_FILTERS, rosterQuery, type RosterQuickFilter } from "./lib/rosterScope";
@@ -57,11 +60,15 @@ import type { DuplicateGroup } from "./types/artist.dto";
 
 const ROSTER_PATH = "/panel/artists";
 
+/** Tutti is the empty section. */
+type RosterSection = SectionKey | "";
+
 /** Stable identity, so an idle query never re-renders the page on a new []. */
 const EMPTY_DUPLICATE_GROUPS: DuplicateGroup[] = [];
 
 export default function ArtistManagement(): React.JSX.Element {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const notation = usePitchNotation();
   const {
@@ -132,25 +139,19 @@ export default function ArtistManagement(): React.JSX.Element {
 
   // A tab keeps the filters in use: the section is one more way of narrowing
   // the same list, not a different page.
-  const sectionHref = (key: (typeof VOICE_SECTIONS)[number]["key"] | ""): string => {
+  const sectionHref = (key: RosterSection): string => {
     const query = rosterQuery(key, filters);
     return query ? `${ROSTER_PATH}?${query}` : ROSTER_PATH;
   };
-  const tabs: readonly RouteTabItem[] = [
-    {
-      to: sectionHref(""),
-      label: t("artists.filters.all", "Tutti"),
-      count: sectionCounts.all,
-      active: section === "",
-    },
+  const sections: SegmentedTabItem<RosterSection>[] = [
+    { id: "", label: t("artists.filters.all", "Tutti"), count: sectionCounts.all },
     // On a phone a section is the letter musicians write, so all five fit.
     ...VOICE_SECTIONS.map((voiceSection) => ({
-      to: sectionHref(voiceSection.key),
+      id: voiceSection.key,
       label: t(voiceSection.labelKey, voiceSection.defaultLabel),
       shortLabel: voiceSection.key,
       mark: <SectionDot accent={voiceSection.accent} />,
       count: sectionCounts[voiceSection.key],
-      active: section === voiceSection.key,
     })),
   ];
 
@@ -219,9 +220,12 @@ export default function ArtistManagement(): React.JSX.Element {
           />
         }
       >
-        <RouteTabs
-          items={tabs}
+        <SegmentedTabs
+          items={sections}
+          value={section}
+          onChange={(key) => navigate(sectionHref(key), { replace: true })}
           ariaLabel={t("artists.tabs.aria", "Sekcje zespołu")}
+          className="mb-5"
         />
 
         {duplicateGroups.length > 0 && <DuplicateReview groups={duplicateGroups} />}

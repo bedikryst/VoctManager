@@ -1588,7 +1588,7 @@
       "vocal_distribution": "Voice Line Distribution"
     },
     "knowledge_base": {
-      "empty": "No document categories have been configured.",
+      "empty": "There are no documents here yet.",
       "subtitle": "Regulations, policies and team documents",
       "title": "Essentials"
     },
@@ -2708,7 +2708,7 @@
       "rules": "Rules",
       "projects": "Projects",
       "projects_empty": "The source funds no project yet.",
-      "project_figures": "expects {{planned}} · charged {{charged}}",
+      "project_figures": "expects {{planned}}, charged {{charged}}",
       "template_hint": "From this the panel will prepare the notes for the back of the invoices and bills charged to this source.",
       "delete": "Delete source",
       "delete_title": "Delete source",
@@ -5854,6 +5854,14 @@
       "status_present": "Present",
       "span_action": "Longer",
       "span_action_long": "Report an absence over several days"
+    },
+    "roll": {
+      "states_label": "Attendance: {{name}}",
+      "minutes_label": "Minutes late: {{name}}",
+      "minutes_unit": "min",
+      "note_placeholder": "Note",
+      "note_label": "Note: {{name}}",
+      "span": "Longer…"
     },
     "stats": {
       "absent": "Missing",

@@ -5,6 +5,11 @@
  * Built for work surfaces where a person reads figures down a column, so every
  * cell runs on tabular digits and a numeric column aligns to its right edge.
  *
+ * It lies on the sheet as a list does (`.ai/04` § Inside the sheet): no card
+ * around it, its cells starting on the column's edge, its header in sentence
+ * case at the size of a field's label, hairlines between rows. The row the
+ * reader came from takes the selected tone and `aria-current`.
+ *
  * The row is a link in full. The first column carries the real `<Link>` — it is
  * what a keyboard focuses, what a screen reader announces and what a middle
  * click opens in a new tab — and a click anywhere else on the row is replayed
@@ -41,7 +46,7 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { RecordList, RecordRow, SelectBox, type RecordVoice } from "@/shared/ui/composites/RecordList";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
-import { Eyebrow } from "@/shared/ui/primitives/typography";
+import { Label } from "@/shared/ui/primitives/typography";
 
 export type SortDirection = "asc" | "desc";
 
@@ -218,14 +223,14 @@ function HeaderCell<T>({
   const active = sort?.key === column.id ? sort.direction : null;
   const sortable = Boolean((column.sortValue || column.sortable) && onSortChange);
   const label = (
-    <Eyebrow
-      as="span"
-      size="overline-sm"
-      color={active ? "graphite" : "muted"}
+    <Label
+      size="sm"
+      weight={active ? "semibold" : "medium"}
+      color={active ? "default" : "graphite"}
       className={column.headerHidden ? "sr-only" : undefined}
     >
       {column.header}
-    </Eyebrow>
+    </Label>
   );
   const Icon = active === "asc" ? ArrowUp : active === "desc" ? ArrowDown : ChevronsUpDown;
 
@@ -234,8 +239,8 @@ function HeaderCell<T>({
       scope="col"
       aria-sort={active === "asc" ? "ascending" : active === "desc" ? "descending" : undefined}
       className={cn(
-        "sticky top-0 z-10 border-b border-hairline bg-ethereal-alabaster px-3 py-2 font-normal first:pl-5 last:pr-5",
-        column.numeric ? "text-right" : "text-left",
+        "sticky top-0 z-10 border-b border-hairline-strong bg-ethereal-marble px-3 pb-2.5 pt-1 font-normal first:pl-0 last:pr-0",
+        column.numeric ? "whitespace-nowrap text-right" : "text-left",
         column.className,
       )}
     >
@@ -274,7 +279,7 @@ function SelectAllCell<T>({
   return (
     <th
       scope="col"
-      className="sticky top-0 z-10 w-10 border-b border-hairline bg-ethereal-alabaster py-2 pl-5 pr-1 text-left font-normal"
+      className="sticky top-0 z-10 w-9 border-b border-hairline-strong bg-ethereal-marble pb-2.5 pl-0 pr-1 pt-1 text-left font-normal"
     >
       <SelectBox
         checked={all}
@@ -323,11 +328,11 @@ function TableRow<T>({
       onClick={replayOnLink}
       className={cn(
         "cursor-pointer transition-colors",
-        selected ? "bg-ethereal-ink/5" : "hover:bg-ethereal-ink/3",
+        selected || current ? "bg-ethereal-ink/5" : "hover:bg-ethereal-ink/3",
       )}
     >
       {selection && (
-        <td data-row-select="" className="w-10 cursor-default border-b border-hairline py-3 pl-5 pr-1 align-top">
+        <td data-row-select="" className="w-9 cursor-default border-b border-hairline py-3 pl-0 pr-1 align-top">
           <SelectBox
             checked={selected}
             label={selection.rowLabel(row)}
@@ -339,12 +344,8 @@ function TableRow<T>({
         <td
           key={column.id}
           className={cn(
-            "border-b border-hairline px-3 py-3 align-top first:pl-5 last:pr-5",
+            "border-b border-hairline px-3 py-3 align-top first:pl-0 last:pr-0",
             column.numeric && "whitespace-nowrap text-right",
-            // The current row's ink edge, RecordRow's, on the row's first cell.
-            current &&
-              index === 0 &&
-              "relative after:pointer-events-none after:absolute after:inset-y-2 after:left-0 after:w-0.5 after:rounded-full after:bg-ethereal-ink",
             column.className,
           )}
         >
@@ -386,15 +387,15 @@ export function DataTable<T>({
       {rows.length === 0 ? (
         <StatePanel
           variant="inline"
-          className="px-5 py-10"
+          className="py-10"
           icon={empty.icon}
           title={empty.title}
           description={empty.description}
         />
       ) : (
         <>
-          {/* The scroll region is what the header pins against: a card around
-              the table clips overflow, so the page itself cannot. */}
+          {/* The scroll region is what the header pins against, so the rows
+              scroll under it inside the sheet's height. */}
           <div className="hidden max-h-[calc(var(--sheet-h)-10rem)] overflow-auto md:block">
             <table aria-label={label} className="w-full border-separate border-spacing-0 tabular-nums">
               <thead>
@@ -425,7 +426,7 @@ export function DataTable<T>({
             </table>
           </div>
 
-          <RecordList label={label} edge="inset" className="md:hidden">
+          <RecordList label={label} className="md:hidden">
             {rows.map((row) => (
               <RecordRow
                 key={rowKey(row)}
@@ -450,7 +451,7 @@ export function DataTable<T>({
         </>
       )}
 
-      {footer && <div className="border-t border-hairline px-5 py-3">{footer}</div>}
+      {footer && <div className="py-3">{footer}</div>}
     </div>
   );
 }
