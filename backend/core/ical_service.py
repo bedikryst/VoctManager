@@ -1,5 +1,5 @@
 # core/ical_service.py
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
@@ -8,11 +8,12 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import override
 
+from roster.domain.day_plan import PlanReader
 from roster.domain.day_timeline import (
     DATE_FORMAT,
     PlanBounds,
     PlanMoment,
-    format_day_window,
+    format_point_window,
     localize,
 )
 from roster.domain.event_kind import event_moment_label
@@ -24,7 +25,7 @@ from roster.models import (
     is_instrumentalist_account,
 )
 from roster.permissions import seatless_leader_calling_q, seatless_led_project_ids
-from roster.queries.day_plan_queries import point_venue_name
+from roster.queries.day_plan_queries import point_venue_name, seat_plan_readers
 
 from .permissions import user_is_manager
 
@@ -35,22 +36,18 @@ from .permissions import user_is_manager
 CALENDAR_NAME = "VoctEnsemble"
 
 
-def _window_label(key: str) -> str:
-    """A typed window named for the calendar, by its key in
-    ``Project.day_windows()``."""
-    return {'warmup': _('Warm-up'), 'soundcheck': _('Sound check')}[key]
+def _readers_by_project(seats: QuerySet[Participation]) -> dict[UUID, PlanReader]:
+    """Who the account's seat is to each of its projects' plans."""
+    seat_list = list(seats.select_related('artist'))
+    readers = seat_plan_readers(seat_list)
+    return {seat.project_id: readers[seat.id] for seat in seat_list}
 
 
 def _plan_moment_line(project: Project, moment: PlanMoment) -> str:
     """A moment of the plan as one line: what, when (always dated, since it
     opens an entry that may span days) and where, when that is not the venue
     the entry's own location already names."""
-    if moment.point is not None:
-        title = moment.point.title
-    elif moment.window:
-        title = _window_label(moment.window)
-    else:
-        title = ''
+    title = moment.point.title if moment.point is not None else ''
     return ', '.join(
         part
         for part in (
@@ -130,10 +127,8 @@ class ICalGeneratorService:
         Generates the localized ICS feed for a specific user.
         """
         with override(cls._language_of(user)):
-            projects, rehearsals, on_site_project_ids = cls._personal_events(user)
-            return cls._build_ics(
-                projects, rehearsals, on_site_project_ids=on_site_project_ids
-            )
+            projects, rehearsals, readers = cls._personal_events(user)
+            return cls._build_ics(projects, rehearsals, readers=readers)
 
     @staticmethod
     def season_feed_is_served(user) -> bool:
@@ -178,12 +173,13 @@ class ICalGeneratorService:
             if not cls.season_feed_is_served(user):
                 return cls._generate_empty_ics(name)
 
-            own_projects, own_rehearsals, _on_site = cls._personal_events(user)
+            own_projects, own_rehearsals, _readers = cls._personal_events(user)
 
             projects = (
                 Project.objects.exclude(status__in=Project.HIDDEN_FROM_CAST_STATUSES)
                 .exclude(id__in=own_projects.values('id'))
                 .select_related('location')
+                .prefetch_related('day_plan_points')
             )
             # Every live rehearsal of a published project, the sectionals the
             # account is not called to included — even inside a project it
@@ -197,23 +193,21 @@ class ICalGeneratorService:
 
             # Nobody's seat stands behind these dates, so each entry spans the
             # whole plan, the travelling party's points included.
-            return cls._build_ics(
-                projects, rehearsals, on_site_project_ids=frozenset(), name=name
-            )
+            return cls._build_ics(projects, rehearsals, readers={}, name=name)
 
     @staticmethod
     def _personal_events(
         user,
-    ) -> tuple[QuerySet[Project], QuerySet[Rehearsal], frozenset[UUID]]:
+    ) -> tuple[QuerySet[Project], QuerySet[Rehearsal], dict[UUID, PlanReader]]:
         """The dates this account is called to: its live seats with the
         rehearsals that call it, the published projects it conducts with
         every rehearsal in them, and the published projects it leads by grant
         without a seat with the evenings that call a leader
-        (`seatless_leader_calling_q`). The third value is the projects where
-        the account's seat joins on site, whose entries open where that singer
-        is first due instead of at the group's departure."""
+        (`seatless_leader_calling_q`). The third value is who the account's
+        seat is to each seated project's plan, so its entry opens where that
+        singer is first due; a project it runs without a seat reads whole."""
         if not hasattr(user, 'artist_profile'):
-            return Project.objects.none(), Rehearsal.objects.none(), frozenset()
+            return Project.objects.none(), Rehearsal.objects.none(), {}
 
         artist = user.artist_profile
 
@@ -255,7 +249,7 @@ class ICalGeneratorService:
             Q(id__in=seats.values('project_id'))
             | Q(id__in=conducted_ids)
             | Q(id__in=led_ids)
-        ).select_related('location')
+        ).select_related('location').prefetch_related('day_plan_points')
 
         # The same rule the schedule reads: a sectional calls sections (or
         # a list of names), so a soprano's calendar does not fill with the
@@ -285,11 +279,7 @@ class ICalGeneratorService:
             .select_related('project', 'location')
         )
 
-        on_site_project_ids = frozenset(
-            seats.filter(joins_on_site=True).values_list('project_id', flat=True)
-        )
-
-        return projects, rehearsals, on_site_project_ids
+        return projects, rehearsals, _readers_by_project(seats)
 
     @classmethod
     def build_single_event(
@@ -358,7 +348,9 @@ class ICalGeneratorService:
         return cls._render(lines)
 
     @staticmethod
-    def _project_description(project: Project, bounds: PlanBounds | None = None) -> str:
+    def _project_description(
+        project: Project, reader: PlanReader | None = None, bounds: PlanBounds | None = None,
+    ) -> str:
         """What the singer needs on the day, in the calendar entry itself.
 
         A subscribed calendar is where a chorister looks on the morning of a
@@ -368,16 +360,18 @@ class ICalGeneratorService:
         answers nothing and pushes the fact that does answer something off a
         phone screen.
 
-        ``bounds`` is the reader's plan, the whole plan when not given. The
-        entry opens where it opens. When that is before the call — the
-        departure, or for a singer who joins on site the acoustic rehearsal the
-        evening before — the first row names what happens then, so an entry
-        that opens at 14:00 on Saturday says what 14:00 is. The downbeat is
-        stated whenever the entry opens before it, rather than left for the
-        reader to infer from an event that has already begun.
+        ``reader`` is who reads the entry (``None``: the whole plan) and
+        ``bounds`` that reader's plan, computed here when not given. The entry
+        opens where it opens. When that is before the call — the departure, or
+        for a singer who joins on site the acoustic rehearsal the evening
+        before — the first row names what happens then, so an entry that opens
+        at 14:00 on Saturday says what 14:00 is. The downbeat is stated
+        whenever the entry opens before it, rather than left for the reader to
+        infer from an event that has already begun. The reader's timed points
+        follow, each by its name.
         """
         if bounds is None:
-            bounds = project.plan_bounds(include_travellers_only=True)
+            bounds = project.plan_bounds(reader)
         rows: list[tuple[str, str]] = []
 
         event_local = localize(project.date_time, project.timezone)
@@ -393,15 +387,14 @@ class ICalGeneratorService:
                 downbeat = f"{concert_date.strftime(DATE_FORMAT)} {downbeat}"
             rows.append((event_moment_label(project.event_kind), downbeat))
 
-        # A window off concert day states its date: a bare "19:15" inside an
+        # A point off concert day states its date: a bare "19:15" inside an
         # entry reads as concert day's evening.
-        windows = project.day_windows()
+        for placed in project.day_plan():
+            hours = format_point_window(placed, concert_date)
+            if hours and placed.point.calls(reader):
+                rows.append((placed.point.title, hours))
+
         for label, value in (
-            (_window_label('warmup'), format_day_window(windows['warmup'], concert_date)),
-            (
-                _window_label('soundcheck'),
-                format_day_window(windows['soundcheck'], concert_date),
-            ),
             (_('Entrance'), project.entrance_note),
             (_('Parking'), project.parking_note),
             (_('Dressing room'), project.dressing_room_note),
@@ -458,13 +451,12 @@ class ICalGeneratorService:
         projects,
         rehearsals,
         *,
-        on_site_project_ids: Collection[UUID] = frozenset(),
+        readers: Mapping[UUID, PlanReader],
         name: str = CALENDAR_NAME,
     ) -> str:
-        """The feed itself. A project whose id is in ``on_site_project_ids`` is
-        read by a singer who joins on site, so its entry skips the travelling
-        party's points: it opens where that singer is first due and ends at
-        their last planned moment."""
+        """The feed itself. A project with a reader in ``readers`` is read
+        through that seat: its entry opens where the singer is first due and
+        ends at their last planned moment. Any other project reads whole."""
         lines = cls._calendar_preamble(name)
 
         now_utc = timezone.now().strftime('%Y%m%dT%H%M%SZ')
@@ -510,16 +502,17 @@ class ICalGeneratorService:
             # The entry spans the reader's own plan: from the first moment they
             # are due at (the departure, for a traveller) to its last planned
             # moment, never shorter than the concert's reservation.
-            bounds = proj.plan_bounds(
-                include_travellers_only=proj.id not in on_site_project_ids
-            )
+            reader = readers.get(proj.id)
+            bounds = proj.plan_bounds(reader)
             start_time, end_time = proj.calendar_span(bounds)
 
             title = cls._escape_ics_text(
                 f"[{event_moment_label(proj.event_kind)}] {proj.title}"
             )
             location = cls._escape_ics_text(proj.location.name if proj.location else "")
-            description = cls._escape_ics_text(cls._project_description(proj, bounds))
+            description = cls._escape_ics_text(
+                cls._project_description(proj, reader, bounds)
+            )
 
             lines.extend([
                 "BEGIN:VEVENT",

@@ -74,7 +74,14 @@ from .domain.attendance_window import (
     is_open_to_bulk_fill,
     is_open_to_self_report,
 )
-from .domain.day_timeline import DATE_FORMAT, format_day_window, localize
+from .domain.day_plan import DayPlanCalled, change_identity, change_key
+from .domain.day_timeline import (
+    DATE_FORMAT,
+    PlanPoint,
+    format_point_window,
+    localize,
+    order_points,
+)
 from .domain.rehearsal_plan import row_done
 from .dtos import (
     ArtistCreateDTO,
@@ -83,6 +90,7 @@ from .dtos import (
     AttendanceRecordDTO,
     CastOrderRowDTO,
     ConvertLegacySoloDTO,
+    DayPlanPointDTO,
     PieceCastingRowDTO,
     PieceReadinessUpdateDTO,
     PieceSoloAssignmentsDTO,
@@ -104,6 +112,7 @@ from .exceptions import (
     ArtistProvisioningException,
     AttendanceValidationException,
     CastingValidationException,
+    DayPlanPlaceException,
     ParticipationException,
     ProjectAlreadyPublishedException,
     ProjectUnpublishException,
@@ -116,6 +125,7 @@ from .models import (
     Artist,
     Attendance,
     CrewAssignment,
+    DayPlanPoint,
     Participation,
     PieceReadiness,
     ProgramItem,
@@ -200,27 +210,161 @@ def _change(
     }
 
 
-def _stated_day_windows(project: Project) -> dict[str, tuple[str | None, bool]]:
-    """Each typed window as (what its change row shows, whether it sits off
-    concert day), keyed like its change row.
+@dataclass(frozen=True)
+class _StatedPoint:
+    """A kind point as its change row states it: the row's key (who the point
+    is for included), the hours it shows, and whether it sits off concert day."""
 
-    A window is compared by exactly what the row shows. That value carries the
-    date whenever the window is off concert day, so moving the acoustic
-    rehearsal to the evening before at the same hours is a change, and so is
-    moving the concert under a window that stays the evening before — the
-    window's own date moved, and a row queued earlier must not publish the old
-    one. It is minute precision, so a save that only drops stored seconds is
-    not news. The date is resolved against the concert as it stands on the
-    side of the save being read.
+    key: str
+    shown: str | None
+    off_day: bool
+    # What the cast reads of the point besides its hours: its word, note,
+    # place and who it is for.
+    details: tuple[object, ...]
+
+
+@dataclass(frozen=True)
+class _StatedDayPlan:
+    """The day plan as the cast is told about it, read on one side of a save.
+
+    ``points`` holds the kind points by their identity (``change_identity``):
+    each is news by its name when its hours or its day move, or when it comes
+    or goes. ``words`` holds the points with no kind, whole. Everything the
+    kind rows do not carry — a word point, a kind point's details — is one
+    ``day_plan`` row with no values when it differs. A crew point is in
+    neither: it is never news to the cast.
+    """
+
+    points: dict[str, _StatedPoint]
+    words: tuple[tuple[object, ...], ...]
+
+
+def _stated_day_plan(project: Project) -> _StatedDayPlan:
+    """The plan as the cast reads it (see :class:`_StatedDayPlan`).
+
+    A point is compared by exactly what its row shows, which is the hours it
+    actually runs on (derived from the point above it when it has no clock of
+    its own) and, off concert day, the date: moving the concert under a point
+    that stays the evening before moves the point's own date, and a row queued
+    earlier must not publish the old one. The date is resolved against the
+    concert as it stands on the side of the save being read.
     """
     concert_date = localize(project.date_time, project.timezone).date()
-    return {
-        key: (
-            format_day_window(window, concert_date),
-            window.start is not None and window.day != 0,
+    points: dict[str, _StatedPoint] = {}
+    words: list[tuple[object, ...]] = []
+    ordinals: dict[tuple[str, int], int] = {}
+    for placed in project.day_plan():
+        point = placed.point
+        if point.called == DayPlanCalled.CREW:
+            continue
+        details = (point.label, point.note, point.location_id, point.called, point.called_sections)
+        if not point.kind:
+            words.append((*details, point.day, point.starts_at, point.minutes))
+            continue
+        ordinal = ordinals.get((point.kind, point.day), 0) + 1
+        ordinals[(point.kind, point.day)] = ordinal
+        key = change_key(point.kind, point.day, ordinal, point.called, point.called_sections)
+        points[change_identity(key)] = _StatedPoint(
+            key=key,
+            shown=format_point_window(placed, concert_date),
+            off_day=point.day != 0,
+            details=details,
         )
-        for key, window in project.day_windows().items()
-    }
+    return _StatedDayPlan(points=points, words=tuple(words))
+
+
+def _day_plan_changes(
+    old: _StatedDayPlan, new: _StatedDayPlan,
+) -> tuple[list[dict[str, str | None]], set[str]]:
+    """The change rows between two readings of the plan, and the keys of the
+    ones that move a time the call does not bracket.
+
+    A kind point inside concert day is news; one off concert day is as urgent
+    as the call itself, because on a trip the call no longer brackets it. A row
+    for a point called for some is named for them and still goes to the whole
+    cast, as the plan shows everyone. A point that came or went with hours is
+    told by its own row alone; one without hours, or one whose details changed,
+    is what the ``day_plan`` row is for.
+    """
+    changes: list[dict[str, str | None]] = []
+    time_critical: set[str] = set()
+    details_changed = old.words != new.words
+    for identity in dict.fromkeys([*old.points, *new.points]):
+        before, after = old.points.get(identity), new.points.get(identity)
+        old_shown = before.shown if before is not None else None
+        new_shown = after.shown if after is not None else None
+        told = old_shown != new_shown
+        if before is None or after is None:
+            details_changed = details_changed or not told
+        else:
+            details_changed = details_changed or before.details != after.details
+        if not told:
+            continue
+        stated = after or before
+        assert stated is not None
+        changes.append(_change(stated.key, old_shown, new_shown))
+        if any(side is not None and side.off_day for side in (before, after)):
+            time_critical.add(stated.key)
+    if details_changed:
+        changes.append(_change("day_plan", None, None))
+    return changes, time_critical
+
+
+def replace_day_plan(project: Project, rows: Sequence[DayPlanPointDTO]) -> None:
+    """Store the plan whole, in the order every surface reads it.
+
+    A point naming the event's own venue is stored as the venue (no place of
+    its own), so it follows the event if the event moves. A place that does
+    not exist refuses the save whole.
+    """
+    venue_id = project.location_id
+    named = {row.location_id for row in rows if row.location_id and row.location_id != venue_id}
+    if named and Location.objects.filter(id__in=named).count() != len(named):
+        raise DayPlanPlaceException()
+    points = order_points([
+        PlanPoint(
+            kind=row.kind,
+            label=row.label,
+            note=row.note,
+            day=row.day,
+            starts_at=row.starts_at,
+            minutes=row.minutes,
+            location_id=(
+                str(row.location_id)
+                if row.location_id and row.location_id != venue_id
+                else ''
+            ),
+            called=row.resolved_called,
+            called_sections=row.called_sections,
+        )
+        for row in rows
+    ])
+    DayPlanPoint.objects.filter(project=project).delete()
+    DayPlanPoint.objects.bulk_create([
+        DayPlanPoint(
+            project=project,
+            position=position,
+            kind=point.kind,
+            label=point.label,
+            note=point.note,
+            day=point.day,
+            starts_at=point.starts_at,
+            minutes=point.minutes,
+            location_id=UUID(point.location_id) if point.location_id else None,
+            called=point.called,
+            called_sections=point.called_sections,
+        )
+        for position, point in enumerate(points)
+    ])
+    _forget_day_plan(project)
+
+
+def _forget_day_plan(project: Project) -> None:
+    """Drop a prefetched plan from the instance, so the next read of it (the
+    save's own diff, the response) sees what was just stored."""
+    prefetched = getattr(project, '_prefetched_objects_cache', None)
+    if prefetched:
+        prefetched.pop('day_plan_points', None)
 
 
 # One sentence for both casting paths (single assignment and the whole board), so
@@ -1111,9 +1255,8 @@ class ProjectManagementService:
     def create_project_with_creator(user: User, dto: ProjectCreateDTO) -> Project:
         with transaction.atomic():
             # 1. Extract and map data, explicitly excluding location_id from the dump
-            create_data = dto.model_dump(exclude={'location_id', 'conductor'})
-            create_data['run_sheet'] = list(dto.run_sheet)
-            
+            create_data = dto.model_dump(exclude={'location_id', 'conductor', 'day_plan'})
+
             # 2. Resolve Domain Logistics
             location, resolved_timezone = resolve_location_and_timezone(dto.location_id, dto.timezone)
             
@@ -1123,6 +1266,7 @@ class ProjectManagementService:
             create_data['conductor_id'] = dto.conductor
 
             project = Project.objects.create(**create_data)
+            replace_day_plan(project, dto.day_plan)
 
             if hasattr(user, 'artist_profile'):
                 Participation.objects.create(
@@ -1136,7 +1280,7 @@ class ProjectManagementService:
     # Maps a model attribute to a stable, localizable change key. Keys (not English
     # labels) drive both rendering and the urgency escalation below.
     #
-    # The day-of logistics belong here for the same reason the run sheet does:
+    # The day-of logistics belong here for the same reason the day plan does:
     # they are facts the cast acts on, and a singer who read the day card
     # yesterday has no way of learning that the door moved. Each note keeps its
     # own key, because each is its own fact with its own name — grouping them
@@ -1163,21 +1307,19 @@ class ProjectManagementService:
 
         # Exclude location_id to handle it manually via the helper
         update_data = dto.model_dump(
-            exclude={'location_id', 'conductor'},
+            exclude={'location_id', 'conductor', 'day_plan'},
             exclude_unset=True,
         )
-        if 'run_sheet' in dto.model_fields_set:
-            update_data['run_sheet'] = list(dto.run_sheet or ())
 
         # Leaving DRAFT is the project's publication: the cast has heard nothing so
         # far, so this save owes them an invitation rather than a field diff.
         was_draft = project.status == Project.Status.DRAFT
 
-        # Read before anything is written onto the instance: the loop below sets
-        # the window columns one at a time, so a window can only be compared as
-        # a whole from here. The windows are diffed this way rather than through
-        # the map above — see :func:`_stated_day_windows`.
-        old_windows = _stated_day_windows(project)
+        # Read before anything is written onto the instance: a point off concert
+        # day states its date, which moves with the concert in this same save.
+        # The plan is diffed as a whole rather than through the map above — see
+        # :func:`_stated_day_plan`.
+        old_plan = _stated_day_plan(project)
         old_concert = (project.date_time, project.timezone)
 
         # Publication is one-way. Sending a live project back to DRAFT would
@@ -1221,36 +1363,28 @@ class ProjectManagementService:
                 if attr in ('location', 'timezone'):
                     continue
                 old_value = getattr(project, attr)
-                if old_value != value:
-                    if attr == 'run_sheet':
-                        # The run-sheet is a structured JSON list; a raw payload diff
-                        # ("[{'time': '18:00', ...}]") reads as gibberish on the bell,
-                        # push and email. Surface it as a self-describing "day schedule
-                        # updated" change instead — mirrors the is_mandatory pattern.
-                        changes.append(_change("run_sheet", None, None))
-                    elif attr in ProjectManagementService._PROJECT_CHANGE_KEYS:
-                        key = ProjectManagementService._PROJECT_CHANGE_KEYS[attr]
-                        changes.append(_change(
-                            key, old_value, value,
-                            old_zone=old_concert[1], new_zone=project.timezone,
-                        ))
-                    # Fields outside the surfaceable set (description, spotify URL,
-                    # and the window columns diffed as whole windows below) persist
-                    # silently here — a note tweak isn't worth alerting the cast.
+                if old_value != value and attr in ProjectManagementService._PROJECT_CHANGE_KEYS:
+                    key = ProjectManagementService._PROJECT_CHANGE_KEYS[attr]
+                    changes.append(_change(
+                        key, old_value, value,
+                        old_zone=old_concert[1], new_zone=project.timezone,
+                    ))
+                # Fields outside the surfaceable set (description, spotify URL)
+                # persist silently here — a note tweak isn't worth alerting the cast.
                 setattr(project, attr, value)
 
-            # A window inside concert day is news: the call is the hour the cast
-            # is held to, and it does not move when the sound check slides. A
-            # window off concert day is not bracketed by the call — on a trip it
-            # is the first thing the cast is due at — so moving it, or moving it
+            if dto.day_plan is not None:
+                replace_day_plan(project, dto.day_plan)
+
+            # A kind point inside concert day is news: the call is the hour the
+            # cast is held to, and it does not move when the sound check slides.
+            # One off concert day is not bracketed by the call — on a trip it is
+            # the first thing the cast is due at — so moving it, or moving it
             # there, is as urgent as moving the call itself.
-            time_critical_windows: set[str] = set()
-            for key, (new_shown, new_off_day) in _stated_day_windows(project).items():
-                old_shown, old_off_day = old_windows[key]
-                if new_shown != old_shown:
-                    changes.append(_change(key, old_shown, new_shown))
-                    if old_off_day or new_off_day:
-                        time_critical_windows.add(key)
+            plan_changes, time_critical_points = _day_plan_changes(
+                old_plan, _stated_day_plan(project)
+            )
+            changes.extend(plan_changes)
 
             project.save()
 
@@ -1331,7 +1465,7 @@ class ProjectManagementService:
                     notification_type=NotificationType.PROJECT_UPDATED,
                     level=NotificationLevel.WARNING,
                     metadata=metadata,
-                    time_critical_fields=time_critical_windows,
+                    time_critical_fields=time_critical_points,
                 )
 
         return project

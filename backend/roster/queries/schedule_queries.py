@@ -9,6 +9,7 @@ from django.db.models import Count, Prefetch, Q, QuerySet
 
 from core.permissions import user_is_manager
 from core.voice_labels import canonical_section_letters, section_letters_of_seat
+from roster.domain.day_plan import PlanReader
 from roster.domain.day_timeline import localize
 from roster.models import (
     Artist,
@@ -20,6 +21,7 @@ from roster.models import (
     is_instrumentalist_account,
 )
 from roster.permissions import led_project_ids
+from roster.queries.day_plan_queries import soloist_seat_ids
 
 if TYPE_CHECKING:
     from django.contrib.auth.models import User
@@ -36,12 +38,13 @@ class _ScheduleSeats:
 
     ``seats`` pairs each participation with its project. ``section_letters``
     are the SATB letters those seats answer a sectional by.
-    ``on_site_project_ids`` are the projects whose seat joins the trip on site.
+    ``plan_readers`` is who each seat is to its project's day plan, keyed by
+    the project.
     """
 
     seats: list[tuple[UUID, UUID]]
     section_letters: str
-    on_site_project_ids: set[UUID]
+    plan_readers: dict[UUID, PlanReader]
 
 
 @dataclass(frozen=True)
@@ -52,16 +55,16 @@ class ArtistSchedule:
     annotated ``absent_count`` and prefetched ``my_attendances`` (this artist
     only). ``participation_by_project`` maps ``str(project_id)`` to
     ``str(participation_id)``, so the view stamps the artist's seat onto each
-    event for one-tap RSVP without another query. ``on_site_project_ids`` holds
-    ``str(project_id)`` where the artist's own seat joins the trip on site; a
-    project they run without a seat is never in it — nobody marked them, and
-    the plan is theirs in full.
+    event for one-tap RSVP without another query. ``plan_reader_by_project``
+    maps ``str(project_id)`` to who the artist's own seat is to that project's
+    day plan; a project they run without a seat is never in it, and the plan
+    is theirs in full.
     """
 
     projects: QuerySet[Project]
     rehearsals: QuerySet[Rehearsal]
     participation_by_project: dict[str, str]
-    on_site_project_ids: set[str]
+    plan_reader_by_project: dict[str, PlanReader]
 
 
 def _schedule_seats(**artist_lookup: Any) -> _ScheduleSeats:
@@ -72,6 +75,7 @@ def _schedule_seats(**artist_lookup: Any) -> _ScheduleSeats:
     cannot disagree with the rows the submission writes, because neither
     re-derives the rule. The letters and the on-site flag ride on the same
     query — a second round trip for either would be paid on every schedule.
+    The day plan's readers need one more, for the solos.
     """
     rows = list(
         Participation.live_seats(**artist_lookup).values_list(
@@ -79,6 +83,7 @@ def _schedule_seats(**artist_lookup: Any) -> _ScheduleSeats:
             "joins_on_site",
         )
     )
+    soloists = soloist_seat_ids({project_id for _pid, project_id, *_rest in rows})
     return _ScheduleSeats(
         seats=[(pid, project_id) for pid, project_id, _line, _type, _on_site in rows],
         section_letters=canonical_section_letters(
@@ -86,8 +91,14 @@ def _schedule_seats(**artist_lookup: Any) -> _ScheduleSeats:
             for _pid, _project_id, voice_line, voice_type, _on_site in rows
             for letter in section_letters_of_seat(voice_type, voice_line)
         ),
-        on_site_project_ids={
-            project_id for _pid, project_id, _line, _type, joins in rows if joins
+        plan_readers={
+            project_id: PlanReader(
+                travels=not joins,
+                section_letters=section_letters_of_seat(voice_type, voice_line),
+                soloist=pid in soloists,
+                plays=voice_type == VoiceType.INSTRUMENTALIST,
+            )
+            for pid, project_id, voice_line, voice_type, joins in rows
         },
     )
 
@@ -214,7 +225,7 @@ def get_artist_schedule(user: User) -> ArtistSchedule:
     projects_qs = (
         Project.objects.filter(id__in=all_project_ids)
         .select_related("conductor", "location")
-        .prefetch_related("participations__artist", "program_items__piece")
+        .prefetch_related("participations__artist", "program_items__piece", "day_plan_points")
         .order_by("date_time")
     )
 
@@ -258,7 +269,8 @@ def get_artist_schedule(user: User) -> ArtistSchedule:
         projects=projects_qs,
         rehearsals=rehearsals_qs,
         participation_by_project=participation_by_project,
-        on_site_project_ids={
-            str(project_id) for project_id in schedule_seats.on_site_project_ids
+        plan_reader_by_project={
+            str(project_id): reader
+            for project_id, reader in schedule_seats.plan_readers.items()
         },
     )

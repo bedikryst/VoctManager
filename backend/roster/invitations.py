@@ -32,6 +32,7 @@ from core.constants import VoiceLine
 from notifications.dtos import InvitationRehearsalMetadata, ProjectInvitationMetadata
 from notifications.time_metadata import build_event_time_metadata
 
+from .domain.day_plan import PlanReader
 from .models import (
     DEFAULT_EVENT_TIMEZONE,
     Participation,
@@ -42,7 +43,7 @@ from .models import (
     Rehearsal,
     VoiceType,
 )
-from .queries.day_plan_queries import plan_start_metadata
+from .queries.day_plan_queries import plan_start_metadata, seat_plan_readers
 from .score_package_config import resolve_item_edition
 
 logger = logging.getLogger(__name__)
@@ -82,9 +83,10 @@ class ProjectInvitationContext:
     voice_lines_by_participation: dict[UUID, tuple[str, ...]] = field(default_factory=dict)
     # Naming scope for those codes — see `_project_voice_scope`.
     voice_scope: tuple[str, ...] = ()
-    # Where the plan starts for each of a trip's two groups, keyed by
-    # `Participation.joins_on_site` — see `_plan_start_for`.
-    plan_start_by_on_site: dict[bool, dict[str, str]] = field(default_factory=dict)
+    # Who each seat is to the day plan, and where the plan starts for each
+    # distinct reader, filled as the readers come — see `_plan_start_for`.
+    plan_readers: dict[UUID, PlanReader] = field(default_factory=dict)
+    plan_start_by_reader: dict[PlanReader, dict[str, str]] = field(default_factory=dict)
 
 
 def _rehearsal_payload(rehearsal: Rehearsal) -> InvitationRehearsalMetadata:
@@ -166,21 +168,19 @@ def build_invitation_context(project: Project) -> ProjectInvitationContext:
             key: tuple(value) for key, value in voice_lines.items()
         },
         voice_scope=_project_voice_scope(project),
-        plan_start_by_on_site={
-            joins_on_site: _plan_start_for(project, joins_on_site=joins_on_site)
-            for joins_on_site in (False, True)
-        },
+        plan_readers=seat_plan_readers(
+            Participation.objects.filter(project=project, is_deleted=False)
+            .select_related("artist")
+        ),
     )
 
 
-def _plan_start_for(project: Project, *, joins_on_site: bool) -> dict[str, str]:
+def _plan_start_for(project: Project, reader: PlanReader) -> dict[str, str]:
     """Where a reader's plan starts, when that is before the call. A trip's
     departure the day before is part of the price of saying yes, and a reader
     who knows only the concert's hour would not see it. A singer who joins on
-    site starts at the first point that is theirs."""
-    return plan_start_metadata(
-        project, project.plan_bounds(include_travellers_only=not joins_on_site)
-    )
+    site, or a section called early, starts at the first point that is theirs."""
+    return plan_start_metadata(project, project.plan_bounds(reader))
 
 
 def _project_voice_scope(project: Project) -> tuple[str, ...]:
@@ -257,11 +257,14 @@ def build_invitation_metadata(
     scope: tuple[str, ...] = ()
     # The plan's start is a fact of the concert itself, so it travels without a
     # context too: a singer added to a live trip is deciding on the same night away.
-    plan_start = (
-        context.plan_start_by_on_site[participation.joins_on_site]
-        if context is not None and context.plan_start_by_on_site
-        else _plan_start_for(project, joins_on_site=participation.joins_on_site)
-    )
+    if context is not None and participation.id in context.plan_readers:
+        reader = context.plan_readers[participation.id]
+        if reader not in context.plan_start_by_reader:
+            context.plan_start_by_reader[reader] = _plan_start_for(project, reader)
+        plan_start = context.plan_start_by_reader[reader]
+    else:
+        reader = seat_plan_readers([participation])[participation.id]
+        plan_start = _plan_start_for(project, reader)
     if context is not None:
         program = context.program
         voice_lines = context.voice_lines_by_participation.get(participation.id, ())

@@ -22,6 +22,7 @@ from notifications.services import NotificationRecipientPolicy, NotificationServ
 from notifications.tasks import send_bulk_notifications_task
 from notifications.time_metadata import build_event_time_metadata
 
+from .domain.day_plan import PlanReader
 from .domain.day_timeline import MIN_DAY_OFFSET, PlanBounds
 from .models import (
     DEFAULT_EVENT_TIMEZONE,
@@ -29,7 +30,7 @@ from .models import (
     Project,
     Rehearsal,
 )
-from .queries.day_plan_queries import plan_start_metadata
+from .queries.day_plan_queries import plan_start_metadata, seat_plan_readers
 
 logger = logging.getLogger(__name__)
 
@@ -176,7 +177,7 @@ def _reminder_groups_by_window(
 
 def _dispatch_project_reminders(now) -> int:
     lead = timedelta(hours=getattr(settings, "PROJECT_REMINDER_LEAD_HOURS", 48))
-    # The reminder is timed from the first moment of the whole plan, not from
+    # The reminder is timed from the first moment the cast is due at, not from
     # the downbeat: a trip's departure can be days earlier, and a reminder timed
     # from the concert would arrive after the group has left. The query can only
     # see the downbeat, so it reaches as far ahead as a plan may start before it,
@@ -190,12 +191,14 @@ def _dispatch_project_reminders(now) -> int:
         # never told about would be the first they hear of it. Filtered before the
         # claim below so publishing later still leaves the reminder available.
         status=Project.Status.ACTIVE,
-    ).select_related("location")
-    due: list[tuple[Project, PlanBounds]] = []
+    ).select_related("location").prefetch_related("day_plan_points")
+    due: list[tuple[Project, list[tuple[list[str], PlanBounds]]]] = []
     for proj in candidates:
-        bounds = proj.plan_bounds(include_travellers_only=True)
-        if bounds is not None and bounds.start <= now + lead:
-            due.append((proj, bounds))
+        groups = _reminder_groups_by_plan(proj)
+        # The earliest bound over the cast's readers, never the whole plan's:
+        # a set-up at noon is the crew's and must not time the choir's message.
+        if groups and min(bounds.start for _, bounds in groups) <= now + lead:
+            due.append((proj, groups))
     if not due:
         return 0
 
@@ -204,9 +207,9 @@ def _dispatch_project_reminders(now) -> int:
     Project.objects.filter(id__in=[proj.id for proj, _ in due]).update(reminder_sent_at=now)
 
     sent = 0
-    for proj, whole_plan in due:
+    for proj, groups in due:
         dispatched = 0
-        for recipient_ids, bounds in _reminder_groups_by_plan(proj, whole_plan):
+        for recipient_ids, bounds in groups:
             # Each group is its own hand-off to the broker, as with the
             # rehearsal reminder: `reminder_sent_at` is already claimed, so a
             # group that fails here is not retried, but the other group and the
@@ -231,25 +234,31 @@ def _dispatch_project_reminders(now) -> int:
     return sent
 
 
-def _reminder_groups_by_plan(
-    proj: Project, whole_plan: PlanBounds,
-) -> list[tuple[list[str], PlanBounds]]:
+def _reminder_groups_by_plan(proj: Project) -> list[tuple[list[str], PlanBounds]]:
     """The cast, split into one group per distinct plan.
 
-    A singer who joins on site starts where they are first due and may end
-    earlier than the travelling party, and both the reminder's "plan starts"
-    row and its calendar attachment say so. Grouped by the plan itself, not by
-    the flag: on a plan without travellers-only points both groups resolve to
-    the same bounds and one send goes out, as it always did. The recipient rule
-    is `NotificationRecipientPolicy`'s, never restated here.
+    Each seat reads the plan as its reader (`seat_plan_readers`): a singer who
+    joins on site starts where they are first due, a soprano called early
+    starts at her sectional, and both the reminder's "plan starts" row and its
+    calendar attachment say so. Grouped by the bounds themselves, not by the
+    reader: on a plan whose points call everyone every seat resolves to the
+    same bounds and one send goes out. The recipient rule is
+    `NotificationRecipientPolicy`'s, never restated here; it is asked once per
+    group of seats.
     """
-    seats = Participation.objects.filter(project=proj, is_deleted=False)
-    on_site_plan = proj.plan_bounds(include_travellers_only=False) or whole_plan
+    seats = list(
+        Participation.objects.filter(project=proj, is_deleted=False).select_related("artist")
+    )
+    readers = seat_plan_readers(seats)
+    seats_by_reader: dict[PlanReader, list[Participation]] = {}
+    for seat in seats:
+        seats_by_reader.setdefault(readers[seat.id], []).append(seat)
     grouped: dict[PlanBounds, list[str]] = {}
-    for joins_on_site, bounds in ((False, whole_plan), (True, on_site_plan)):
-        recipients = NotificationRecipientPolicy.from_participations(
-            seats.filter(joins_on_site=joins_on_site)
-        )
+    for reader, reader_seats in seats_by_reader.items():
+        bounds = proj.plan_bounds(reader)
+        if bounds is None:
+            continue
+        recipients = NotificationRecipientPolicy.from_participations(reader_seats)
         if recipients:
             grouped.setdefault(bounds, []).extend(recipients)
     return [(recipients, bounds) for bounds, recipients in grouped.items()]

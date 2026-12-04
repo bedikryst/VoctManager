@@ -829,7 +829,7 @@ class RehearsalPlanApiTests(APITestCase):
         from core.ical_service import ICalGeneratorService
 
         self._put(self._evening())
-        feed = ICalGeneratorService._build_ics([], [self.rehearsal])
+        feed = ICalGeneratorService._build_ics([], [self.rehearsal], readers={})
         self.assertIn(f"UID:rehearsal_{self.rehearsal.id}@voctensemble.com", feed)
         for title in ("Orff", "Bach", "Lumen"):
             self.assertNotIn(title, feed)

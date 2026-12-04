@@ -24,6 +24,7 @@ from .models import (
     Attendance,
     Collaborator,
     CrewAssignment,
+    DayPlanPoint,
     Participation,
     ProgramItem,
     Project,
@@ -174,13 +175,27 @@ class ProgramItemInline(admin.TabularInline):
     extra = 1
 
 
+class DayPlanPointInline(admin.TabularInline):
+    """The day plan, read-only: it is written whole by the panel's editor,
+    which orders it and tells the cast what moved, and a row edited here
+    would do neither."""
+    model = DayPlanPoint
+    extra = 0
+    can_delete = False
+    fields = ('position', 'day', 'starts_at', 'minutes', 'kind', 'label', 'note', 'location', 'called', 'called_sections')
+    readonly_fields = fields
+
+    def has_add_permission(self, request, obj=None) -> bool:
+        return False
+
+
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
     """Admin view for managing production lifecycles and global event logistics."""
     list_display = ('title', 'date_time', 'location', 'status')
     list_filter = ('status', 'date_time')
     search_fields = ('title', 'location__name')
-    inlines = [ProgramItemInline]
+    inlines = [ProgramItemInline, DayPlanPointInline]
 
 
 @admin.register(Participation)

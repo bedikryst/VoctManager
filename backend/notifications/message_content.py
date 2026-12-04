@@ -37,6 +37,7 @@ from core.voice_labels import (
     sectional_call_label,
     voice_line_label,
 )
+from roster.domain.day_plan import change_label, kind_name
 
 from .dtos import SOLO_CHANGE_FIELD
 from .models import (
@@ -533,7 +534,11 @@ def _voice_scope(m: Mapping[str, Any]) -> tuple[str, ...]:
 
 
 def _change_field_label(field_key: str) -> str:
-    """Localized human label for a structured change key."""
+    """Localized human label for a structured change key. A day plan point's
+    key names its kind and who it is for (`day_plan.change_label`)."""
+    day_plan_label = change_label(field_key)
+    if day_plan_label is not None:
+        return day_plan_label
     return {
         "title": _("Title"),
         "date_time": _("Date & time"),
@@ -555,12 +560,10 @@ def _change_field_label(field_key: str) -> str:
         SOLO_CHANGE_FIELD: _("Solos"),
         "gives_pitch": _("Starting pitch"),
         "notes": _("Part note"),
-        "run_sheet": _("Day schedule"),
+        "day_plan": _("Day plan"),
         # The day-of logistics. Same words the printed day card uses, which is
         # deliberate: the singer reads "Wejście" on the card and has to
         # recognise it in the message that says it changed.
-        "warmup": _("Warm-up"),
-        "soundcheck": _("Sound check"),
         "entrance": _("Entrance"),
         "parking": _("Parking"),
         "dressing_room": _("Dressing room"),
@@ -811,12 +814,12 @@ def _invitation_rehearsal_lines(entries: Any) -> list[str]:
 
 def _plan_start_title(m: Mapping[str, Any]) -> str:
     """What happens when a plan that opens before the call starts: a point's
-    own title (the manager's text), or a typed window named from its key in the
-    reader's language."""
+    own word (the manager's text), or its kind named in the reader's
+    language."""
     if m.get("plan_start_title"):
         return str(m["plan_start_title"])
-    if m.get("plan_start_window"):
-        return _change_field_label(str(m["plan_start_window"]))
+    if m.get("plan_start_kind"):
+        return kind_name(str(m["plan_start_kind"]))
     return ""
 
 

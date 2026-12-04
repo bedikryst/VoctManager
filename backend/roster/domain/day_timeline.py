@@ -1,15 +1,20 @@
 """
 @file day_timeline.py
 @description The concert's plan as one axis: the two anchors a producer plans
-    around — the call time and the downbeat — merged with the editable run-sheet
-    points between them, plus the relation between the anchors themselves.
+    around — the call time and the downbeat — merged with the plan's points
+    (``DayPlanPoint``) between them, plus the relation between the anchors
+    themselves.
     Kept in one module because they are one fact: a call time is only meaningful
     *relative to* the concert, and the arithmetic has failure modes a bare
     subtraction states as truth (a call after the downbeat, or one entered on the
     wrong date, which prints as a plausible hour while sitting weeks away).
     The plan may span several days (an out-of-town concert is a trip): every
     point sits on a day counted from concert day, so the plan moves with the
-    concert and a stored point without a day is simply on concert day.
+    concert.
+    Time is the rehearsal plan's recipe: a point with a clock is a promise, a
+    point without one starts where the point above it in its day ends. The
+    panel's editor (``frontend/src/features/projects/lib/dayTimeline.ts``) keeps
+    the same rule, and both suites replay ``day_timeline_cases.json``.
     Every document and read-model that shows an arrival time or a day plan reads
     this, so none of them can invent its own threshold or its own ordering.
 @module roster/domain/day_timeline
@@ -18,13 +23,20 @@
 from __future__ import annotations
 
 import zoneinfo
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, tzinfo
 from enum import StrEnum
-from typing import Any, overload
+from typing import overload
 
 from django.utils import timezone
+
+from roster.domain.day_plan import (
+    PlanReader,
+    called_tag,
+    kind_name,
+    point_calls,
+)
 
 # Beyond this, the gap is not a call window but a date entered on the wrong day,
 # and must be reported as such instead of stated as an arrival window.
@@ -48,17 +60,12 @@ MIN_DAY_OFFSET = -3
 MAX_DAY_OFFSET = 3
 
 # The one numeric date of every language-neutral value: a field change row, and
-# a window stated off concert day. One format, so the two never disagree.
+# a point stated off concert day. One format, so the two never disagree.
 DATE_FORMAT = '%d.%m.%Y'
 
-# Run-sheet titles arrive under whichever key the editor used at the time; the
-# field has never been validated, so every shape it has shipped with still reads.
-_TITLE_KEYS = ('title', 'label', 'task', 'activity', 'name')
-# ``location`` is the same mechanism, one concept later: rows once carried a
-# free-text place ("Scena", "Foyer") that no editor ever offered, and a room
-# inside the venue is what a description says. A point's actual venue is
-# ``location_id``, which is a saved record and not text at all.
-_DESCRIPTION_KEYS = ('description', 'notes', 'details', 'location')
+# Between the two ends of a point's hours, on every surface that prints them:
+# an en dash.
+HOURS_DASH = '\u2013'
 
 
 class CallWindowProblem(StrEnum):
@@ -95,8 +102,8 @@ class CallWindow:
 
 
 class TimelineEntryKind(StrEnum):
-    """An entry is either one of the day's two fixed anchors or an editable
-    point between them."""
+    """An entry is either one of the day's two fixed anchors or a point of the
+    plan between them."""
 
     CALL = "call"
     CONCERT = "concert"
@@ -104,72 +111,89 @@ class TimelineEntryKind(StrEnum):
 
 
 @dataclass(frozen=True)
-class RunSheetPoint:
-    """One row of ``Project.run_sheet``, read out of unvalidated JSON.
+class PlanPoint:
+    """One point of the plan as stored (``DayPlanPoint``), free of the model.
 
-    ``time`` is a bare wall-clock ``HH:MM`` in the project's zone when it could
-    be parsed, the raw string when it could not, and empty when the row has none
-    — the field is edited live, so a half-typed row is a normal state, not a
-    fault.
-
-    ``location_id`` is a saved ``logistics.Location``, set only when the point
-    happens somewhere OTHER than the event's venue — the coach departure, the
-    lunch stop on the way. A stored venue rather than typed text because the
-    answer a singer needs at a car park at 6:40 is a route, and only a venue
-    carries the address one can be built from. Empty is not "unknown": a
-    run-sheet point has always meant the event's own venue, and every surface
-    reads it that way. Anything finer than a venue — a room, a door — is the
-    description's job; a second free-text place field only splits one thought
-    across two boxes.
-
-    ``day`` is the point's day counted from concert day, within
-    ``MIN_DAY_OFFSET..MAX_DAY_OFFSET``: ``-1`` is the departure the day before.
-    It is an offset and not a date, so moving the concert moves the whole plan.
-
-    ``travellers_only`` marks a point that concerns only the singers who travel
-    with the group — the departure, the journey, the hotel, the group's meals.
-    A singer who joins on site still sees it, muted, because knowing where the
-    group is has value; one plan with a mark beats two plans that can disagree.
+    ``kind`` is a ``DayPlanKind`` code or empty; ``label`` the word of its own
+    or empty, and at least one of the two is set. ``starts_at`` is a wall-clock
+    time on the day ``day`` names, counted from concert day, or ``None`` when
+    the point takes its start from the point above it. ``location_id`` is set
+    only when the point is not at the event's venue. ``called`` and
+    ``called_sections`` say who the point is for (``day_plan.point_calls``).
     """
 
-    time: str
-    title: str
-    description: str
-    location_id: str
+    kind: str
+    label: str
+    note: str = ''
     day: int = 0
-    travellers_only: bool = False
+    starts_at: time | None = None
+    minutes: int | None = None
+    location_id: str = ''
+    called: str = 'ALL'
+    called_sections: str = ''
+
+    @property
+    def title(self) -> str:
+        """The word when there is one, as typed, for everybody; else the kind
+        in the active language."""
+        return self.label or kind_name(self.kind)
+
+    @property
+    def tag(self) -> str:
+        """Who the point is for, in the active language; empty when it is
+        everybody's."""
+        return called_tag(self.called, self.called_sections)
+
+    def calls(self, reader: PlanReader | None) -> bool:
+        """Whether the point is due for ``reader`` (``None``: the whole plan)."""
+        return point_calls(self.kind, self.called, self.called_sections, reader)
 
 
 @dataclass(frozen=True)
-class DayWindow:
-    """One of the plan's two typed windows (warm-up, sound check) as stored:
-    wall-clock ends on the day ``day`` names, counted from concert day. An
-    open window has no ``end``; a window without a ``start`` is not planned."""
+class PlacedPoint:
+    """A point with the clock it actually runs on.
 
-    start: time | None
-    end: time | None
-    day: int = 0
+    ``start`` and ``end`` are minutes from the start of the point's own day; an
+    end past midnight is simply larger than a day. ``derived`` is a start taken
+    from the point above, drawn muted as a consequence rather than a promise.
+    ``overlaps`` marks a clock earlier than the end of the point above it:
+    reported, never moved.
+    """
+
+    point: PlanPoint
+    start: int | None
+    end: int | None
+    derived: bool = False
+    overlaps: bool = False
+
+    @property
+    def clock(self) -> str:
+        return format_clock(self.start) if self.start is not None else ''
+
+    @property
+    def hours(self) -> str:
+        """Both ends joined by ``HOURS_DASH``, the start alone without
+        minutes, empty without a clock."""
+        if self.start is None:
+            return ''
+        if self.end is None:
+            return format_clock(self.start)
+        return f'{format_clock(self.start)}{HOURS_DASH}{format_clock(self.end)}'
 
 
 @dataclass(frozen=True)
 class PlanMoment:
     """One dated moment of the plan and what it is, so a surface that states
-    the moment can also say what happens then.
-
-    ``point`` is set when a run-sheet point is the moment, and ``window`` names
-    a typed window by its key in ``Project.day_windows()``; each surface names
-    a window in its own words, which is why the key travels and not a title.
-    Neither set means one of the two anchors, the call or the downbeat.
-    """
+    the moment can also say what happens then. ``point`` is ``None`` for one of
+    the two anchors, the call or the downbeat."""
 
     at: datetime
     day_offset: int
-    point: RunSheetPoint | None = None
-    window: str = ''
+    point: PlanPoint | None = None
 
     @property
     def is_anchor(self) -> bool:
-        return self.point is None and not self.window
+        return self.point is None
 
 
 @dataclass(frozen=True)
@@ -207,12 +231,13 @@ class TimelineEntry:
     """A placed entry of the plan. ``point`` is set only for ``POINT`` entries.
     ``day_offset`` is the entry's day counted from concert day: a point's own
     ``day``, and for an anchor the distance between its date and the
-    concert's."""
+    concert's. ``time`` is the entry's opening clock, empty for a point that
+    has none."""
 
     kind: TimelineEntryKind
     time: str
     day_offset: int
-    point: RunSheetPoint | None = None
+    point: PlacedPoint | None = None
 
     @property
     def is_anchor(self) -> bool:
@@ -280,147 +305,78 @@ def resolve_call_window(
     )
 
 
-def parse_clock_minutes(value: str) -> int | None:
-    """Minutes since midnight for ``H:MM``/``HH:MM``. ``None`` for anything else
-    — the caller decides what an unreadable time means, because the editor and
-    the printed sheet answer that differently."""
-    hours, separator, minutes = value.strip().partition(':')
-    if not separator:
-        return None
-    try:
-        parsed = int(hours) * 60 + int(minutes)
-    except ValueError:
-        return None
-    if not 0 <= parsed < MINUTES_PER_DAY:
-        return None
-    return parsed
-
-
 def format_clock(minutes: int) -> str:
-    hours, remainder = divmod(minutes, 60)
+    """``HH:MM`` for minutes from the start of a day; a later day wraps."""
+    hours, remainder = divmod(minutes % MINUTES_PER_DAY, 60)
     return f'{hours:02d}:{remainder:02d}'
 
 
-def format_time_window(start: time | None, end: time | None) -> str | None:
-    """Both ends of a typed day window (warm-up, sound check) as one value.
+def _clock_minutes(value: time) -> int:
+    return value.hour * 60 + value.minute
 
-    The window is one fact stored in two columns, and every surface that states
-    it outside the day's axis reads it as a pair for that reason: a value naming
-    an hour without saying whether it opens or closes the sound check is worse
-    than no value at all. An open window — a start with no end — is the normal
-    case and states only the hour it opens.
+
+def order_points(points: Sequence[PlanPoint]) -> list[PlanPoint]:
+    """The plan in the order every surface reads it: by day, then by the clock
+    that heads each run.
+
+    A run is a point with a clock and the unclocked points under it on the same
+    day, which travel with it, as a rehearsal's rows flow under their anchor: a
+    ``17:30`` typed below never tears a break away from the sound check it
+    follows. Unclocked points that open their day form a run of their own,
+    first in that day. Runs with the same clock keep the order they came in.
+    The editor sorts on commit by this rule and the server on save, so the
+    stored order is always this one.
     """
-    if start is None:
-        return None
-    if end is None:
-        return start.strftime('%H:%M')
-    return f"{start.strftime('%H:%M')}-{end.strftime('%H:%M')}"
+    runs: list[tuple[int, int, int, list[PlanPoint]]] = []
+    current_by_day: dict[int, list[PlanPoint]] = {}
+    for index, point in enumerate(points):
+        current = current_by_day.get(point.day)
+        if point.starts_at is not None or current is None:
+            head = -1 if point.starts_at is None else _clock_minutes(point.starts_at)
+            current = [point]
+            current_by_day[point.day] = current
+            runs.append((point.day, head, index, current))
+        else:
+            current.append(point)
+    runs.sort(key=lambda run: (run[0], run[1], run[2]))
+    return [point for run in runs for point in run[3]]
 
 
-def format_day_window(window: DayWindow, concert_date: date) -> str | None:
-    """A typed window as one value that also says which day it is on.
+def place_points(points: Sequence[PlanPoint]) -> list[PlacedPoint]:
+    """The clock each point runs on, in the order given (:func:`order_points`).
 
-    On concert day it is the bare pair of hours, as every surface has always
-    read it. Off concert day the date comes first, because an hour without its
-    date reads as concert day — the acoustic rehearsal the evening before would
-    otherwise read as a Sunday appointment. Minute precision on both counts, so
-    two windows that state the same are the same.
+    A point with ``starts_at`` starts then. A point without one starts where
+    the point above it in its day ends; when that point has no minutes, or the
+    point opens its day, it has no clock. ``minutes`` gives the end. A clock
+    earlier than the end above it is an overlap, marked and kept.
     """
-    hours = format_time_window(window.start, window.end)
-    if hours is None or window.day == 0:
-        return hours
-    on = concert_date + timedelta(days=window.day)
-    return f"{on.strftime(DATE_FORMAT)} {hours}"
-
-
-def clock_sort_key(value: str) -> tuple[int, int]:
-    """Sort key for a run-sheet time. Unparsable entries sort last rather than
-    being dropped or guessed at; their relative order is the input's, because a
-    stable sort keeps it."""
-    minutes = parse_clock_minutes(value)
-    return (1, 0) if minutes is None else (0, minutes)
-
-
-def point_sort_key(point: RunSheetPoint) -> tuple[int, int, int]:
-    """Sort key for a point of the plan: its day, then its clock. An unreadable
-    time sorts last *within its day*, not after the whole trip, because the day
-    is the one part of the row that was chosen from a list and is always
-    meaningful. The panel's editor (``dayTimeline.ts``) must order its rows by
-    this same rule, or the edited plan and the printed one disagree."""
-    return (point.day, *clock_sort_key(point.time))
-
-
-def is_day_offset(value: Any) -> bool:
-    """Whether a stored value is a day of the plan: an ``int`` within
-    ``MIN_DAY_OFFSET..MAX_DAY_OFFSET``. ``bool`` is an ``int`` subclass and is
-    refused, because a stray ``true`` must not read as the day after the
-    concert. Strings are not coerced: the editor writes numbers."""
-    return (
-        isinstance(value, int)
-        and not isinstance(value, bool)
-        and MIN_DAY_OFFSET <= value <= MAX_DAY_OFFSET
-    )
-
-
-def _read_day_offset(value: Any) -> int:
-    """A stored day offset, or concert day for anything that is not one. The
-    run sheet is JSON that writes validate but older rows never passed through,
-    so the reader never raises."""
-    return value if is_day_offset(value) else 0
-
-
-def normalize_run_sheet(run_sheet: Any) -> list[RunSheetPoint]:
-    """Read ``Project.run_sheet`` — a ``JSONField`` of free-form rows — into
-    points. Writes check only the two keys a wrong value of which would
-    silently move a point (``day``, ``travellers_only``); every row stored
-    before that, and every other key, is read here and nowhere else.
-
-    Sorting belongs here, not in :func:`build_day_timeline`: this is the
-    *stored* plan, and a manager who enters points out of order still prints a
-    clean timeline. Lexically ``"9:00"`` follows ``"12:00"``, so the key is the
-    parsed minute within the point's day (:func:`point_sort_key`). The live
-    editor sorts on commit instead (a row being typed must not jump), which is
-    why the merge itself never reorders.
-    """
-    points: list[RunSheetPoint] = []
-    for item in run_sheet or []:
-        if not isinstance(item, dict):
-            continue
-        raw_time = str(item.get('time', '')).strip()
-        minutes = parse_clock_minutes(raw_time)
-        title = next(
-            (str(item[key]).strip() for key in _TITLE_KEYS if item.get(key)),
-            'Punkt dnia',
+    placed: list[PlacedPoint] = []
+    previous_day: int | None = None
+    previous_end: int | None = None
+    for point in points:
+        if point.day != previous_day:
+            previous_day, previous_end = point.day, None
+        if point.starts_at is not None:
+            start: int | None = _clock_minutes(point.starts_at)
+            derived = False
+            overlaps = previous_end is not None and start is not None and start < previous_end
+        else:
+            start, derived, overlaps = previous_end, previous_end is not None, False
+        end = start + point.minutes if start is not None and point.minutes else None
+        placed.append(
+            PlacedPoint(point=point, start=start, end=end, derived=derived, overlaps=overlaps)
         )
-        description = next(
-            (str(item[key]).strip() for key in _DESCRIPTION_KEYS if item.get(key)),
-            '',
-        )
-        points.append(
-            RunSheetPoint(
-                # Canonical zero-padded form so the printed time gutter aligns
-                # with the anchors, which are formatted from real datetimes.
-                time=format_clock(minutes) if minutes is not None else raw_time,
-                title=title,
-                description=description,
-                location_id=str(item.get('location_id') or '').strip(),
-                day=_read_day_offset(item.get('day')),
-                # Only a real ``true``: a truthy string or number is not the
-                # editor's toggle, and a point due for everyone is the safe
-                # reading of a value nothing wrote on purpose.
-                travellers_only=item.get('travellers_only') is True,
-            )
-        )
-    points.sort(key=point_sort_key)
-    return points
+        previous_end = end
+    return placed
 
 
 def _anchor_sort_key(anchor: TimelineEntry) -> float:
-    minutes = parse_clock_minutes(anchor.time) or 0
+    hours, _separator, minutes = anchor.time.partition(':')
+    clock = int(hours) * 60 + int(minutes)
     # Tie-break, so a point sharing an anchor's minute reads as happening inside
     # the day the anchors bracket rather than before it opens or after it ends.
     nudge = -0.5 if anchor.kind is TimelineEntryKind.CALL else 0.5
-    return anchor.day_offset * MINUTES_PER_DAY + minutes + nudge
+    return anchor.day_offset * MINUTES_PER_DAY + clock + nudge
 
 
 def _build_anchors(window: CallWindow) -> list[TimelineEntry]:
@@ -451,45 +407,43 @@ def _build_anchors(window: CallWindow) -> list[TimelineEntry]:
 
 
 def build_day_timeline(
-    points: Sequence[RunSheetPoint],
+    points: Sequence[PlacedPoint],
     window: CallWindow,
 ) -> list[TimelineEntry]:
     """Merge the anchors INTO the points without reordering the points.
 
-    Concert day is the plan's frame: a point stores a bare ``HH:MM`` on the day
+    Concert day is the plan's frame: a point runs on a wall clock on the day
     its ``day`` offset names, while an anchor carries a real date and is placed
     by the distance between its date and the concert's. Both land on one axis
     of minutes from the start of concert day, so a departure the day before
     opens the list and a call the evening before sits among that evening's
     points.
 
-    The points arrive in the order the caller settled on (:func:`normalize_run_sheet`
-    for stored data, the form's own commit order for the live editor), which is
-    why this never sorts them: on the panel a half-typed time would otherwise
-    yank the row being edited out from under the cursor.
+    The points arrive in their order (:func:`order_points`), which is why this
+    never sorts them: on the panel a half-typed time would otherwise yank the
+    row being edited out from under the cursor.
     """
     anchors = _build_anchors(window)
 
-    # An unset or unreadable time inherits its predecessor's position, so a row
-    # mid-edit stays between the same neighbours instead of collapsing to the
-    # start of the day. The position is clamped to the point's own day: every
-    # surface groups the plan under a heading per day, and an entry placed on a
-    # neighbouring day would split its day's group in two. The seed is the
-    # start of the earliest day, so a first point without a time opens its day.
+    # A point without a clock keeps its predecessor's position, so it stays
+    # between the same neighbours instead of collapsing to the start of the
+    # day. The position is clamped to the point's own day: every surface groups
+    # the plan under a heading per day, and an entry placed on a neighbouring
+    # day would split its day's group in two. The seed is the start of the
+    # earliest day, so a first point without a clock opens its day.
     carried = MIN_DAY_OFFSET * MINUTES_PER_DAY
     point_keys: list[int] = []
-    for point in points:
-        day_start = point.day * MINUTES_PER_DAY
-        minutes = parse_clock_minutes(point.time)
-        if minutes is not None:
-            carried = day_start + minutes
+    for placed in points:
+        day_start = placed.point.day * MINUTES_PER_DAY
+        if placed.start is not None:
+            carried = day_start + placed.start
         else:
             carried = min(max(carried, day_start), day_start + MINUTES_PER_DAY - 1)
         point_keys.append(carried)
 
     entries: list[TimelineEntry] = []
     next_anchor = 0
-    for index, point in enumerate(points):
+    for index, placed in enumerate(points):
         while (
             next_anchor < len(anchors)
             and _anchor_sort_key(anchors[next_anchor]) < point_keys[index]
@@ -499,9 +453,9 @@ def build_day_timeline(
         entries.append(
             TimelineEntry(
                 kind=TimelineEntryKind.POINT,
-                time=point.time,
-                day_offset=point.day,
-                point=point,
+                time=placed.clock,
+                day_offset=placed.point.day,
+                point=placed,
             )
         )
 
@@ -517,38 +471,56 @@ def is_multi_day(entries: Sequence[TimelineEntry]) -> bool:
 
 
 def _instant_on_day(
-    concert_date: date, day: int, clock: time, zone: tzinfo | None
+    concert_date: date, day: int, minutes: int, zone: tzinfo | None
 ) -> datetime:
     """A wall-clock time on the plan's ``day`` as a real instant. The offset is
-    resolved for that date, so a trip across a DST change keeps its hours."""
-    return datetime.combine(concert_date + timedelta(days=day), clock, tzinfo=zone)
+    resolved for that date, so a trip across a DST change keeps its hours. An
+    end past midnight lands on the next day."""
+    days, clock = divmod(minutes, MINUTES_PER_DAY)
+    return datetime.combine(
+        concert_date + timedelta(days=day + days),
+        time(hour=clock // 60, minute=clock % 60),
+        tzinfo=zone,
+    )
+
+
+def format_point_window(placed: PlacedPoint, concert_date: date) -> str | None:
+    """A point's hours as one language-neutral value that also says which day
+    it is on: the bare hours on concert day, the date first off it, because an
+    hour without its date reads as concert day. ``None`` without a clock."""
+    hours = placed.hours
+    if not hours:
+        return None
+    if placed.point.day == 0:
+        return hours
+    on = concert_date + timedelta(days=placed.point.day)
+    return f'{on.strftime(DATE_FORMAT)} {hours}'
 
 
 def plan_bounds(
-    points: Sequence[RunSheetPoint],
+    points: Sequence[PlacedPoint],
     window: CallWindow,
-    day_windows: Mapping[str, DayWindow],
-    *,
-    include_travellers_only: bool,
+    reader: PlanReader | None,
 ) -> PlanBounds | None:
     """The first moment of the plan and its last planned moment after the
-    downbeat, for one reader. ``day_windows`` is ``Project.day_windows()``.
+    downbeat, for one reader (``None``: the whole plan, as the conductor and
+    the managers read it).
 
-    ``include_travellers_only=False`` is a singer who joins on site: the
-    departure, the journey and the hotel are not theirs, so their plan starts
-    at the first point they are due at. The two windows and the concert count
-    for everyone — the warm-up and sound check are music. So does the call, but
-    only while :func:`resolve_call_window` can state it: a call typed on the
-    wrong date, or after the downbeat, would otherwise open the plan weeks
-    early or close it on an hour nobody planned.
+    A reader's bounds count the points called for them (``PlanPoint.calls``):
+    a singer who joins on site starts at the first point they are due at, a
+    crew point never opens a singer's day, nor a warm-up a player's. A point's
+    end counts as well as its start. The concert counts for everyone; so does
+    the call, but only while :func:`resolve_call_window` can state it: a call
+    typed on the wrong date, or after the downbeat, would otherwise open the
+    plan weeks early or close it on an hour nobody planned.
 
     Every wall-clock value is placed in the zone the downbeat was localized
     in, so the plan cannot be counted in one zone and dated in another. A
-    point without a readable time has no instant and is skipped; it cannot
-    open or close the plan. The anchors come first among the candidates, so
-    a point sharing the call's minute leaves the call opening the plan and a
-    point at the downbeat's minute does not end it. ``None`` only when there
-    is no downbeat to count the days from.
+    point without a clock has no instant and is skipped; it cannot open or
+    close the plan. The anchors come first among the candidates, so a point
+    sharing the call's minute leaves the call opening the plan and a point at
+    the downbeat's minute does not end it. ``None`` only when there is no
+    downbeat to count the days from.
     """
     concert = window.event_local
     if concert is None:
@@ -564,33 +536,20 @@ def plan_bounds(
                 day_offset=(window.call_local.date() - concert_date).days,
             )
         )
-    for key, day_window in day_windows.items():
-        if day_window.start is None:
+    for placed in points:
+        point = placed.point
+        if placed.start is None or not point.calls(reader):
             continue
-        for clock in (day_window.start, day_window.end):
-            if clock is None:
+        for minutes in (placed.start, placed.end):
+            if minutes is None:
                 continue
             moments.append(
                 PlanMoment(
-                    at=_instant_on_day(concert_date, day_window.day, clock, zone),
-                    day_offset=day_window.day,
-                    window=key,
+                    at=_instant_on_day(concert_date, point.day, minutes, zone),
+                    day_offset=point.day,
+                    point=point,
                 )
             )
-    for point in points:
-        if point.travellers_only and not include_travellers_only:
-            continue
-        minutes = parse_clock_minutes(point.time)
-        if minutes is None:
-            continue
-        clock = time(hour=minutes // 60, minute=minutes % 60)
-        moments.append(
-            PlanMoment(
-                at=_instant_on_day(concert_date, point.day, clock, zone),
-                day_offset=point.day,
-                point=point,
-            )
-        )
 
     # Compared as instants: two wall-clock values in one zone compare by their
     # face, which is wrong inside the hour a DST change repeats. ``min`` and
@@ -605,29 +564,27 @@ def plan_bounds(
 
 __all__ = [
     "DATE_FORMAT",
+    "HOURS_DASH",
     "MAX_DAY_OFFSET",
     "MAX_PLAUSIBLE_BUFFER_MINUTES",
     "MINUTES_PER_DAY",
     "MIN_DAY_OFFSET",
     "CallWindow",
     "CallWindowProblem",
-    "DayWindow",
+    "PlacedPoint",
     "PlanBounds",
     "PlanMoment",
-    "RunSheetPoint",
+    "PlanPoint",
+    "PlanReader",
     "TimelineEntry",
     "TimelineEntryKind",
     "build_day_timeline",
-    "clock_sort_key",
     "format_clock",
-    "format_day_window",
-    "format_time_window",
-    "is_day_offset",
+    "format_point_window",
     "is_multi_day",
     "localize",
-    "normalize_run_sheet",
-    "parse_clock_minutes",
+    "order_points",
+    "place_points",
     "plan_bounds",
-    "point_sort_key",
     "resolve_call_window",
 ]

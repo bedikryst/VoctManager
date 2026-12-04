@@ -1,7 +1,7 @@
 import io
 import tempfile
 from contextlib import contextmanager
-from datetime import time, timedelta
+from datetime import timedelta
 from decimal import Decimal
 from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
@@ -41,6 +41,7 @@ from archive.models import (
 )
 from documents.models import DocumentCategory
 from payments.models import Donation, PatronLead
+from roster.domain.day_timeline import HOURS_DASH
 
 from .avatar_service import AVATAR_SIZE, THUMB_SIZE, AvatarService
 from .constants import AppRole
@@ -64,6 +65,15 @@ else:
 # The email task is dispatched through the service module, so it must be patched where
 # it is *looked up* (core.services) — not where it is defined (notifications.email_tasks).
 EMAIL_TASK = "core.services.send_transactional_email_task.delay"
+
+
+def plan_day(project, *points: dict) -> None:
+    """A project's day plan as the editor saves it: whole, in the plan's order,
+    without telling the cast."""
+    from roster.dtos import DayPlanPointDTO
+    from roster.services import replace_day_plan
+
+    replace_day_plan(project, [DayPlanPointDTO(**point) for point in points])
 
 
 class PydanticDtoHardeningTests(SimpleTestCase):
@@ -1884,16 +1894,15 @@ class CalendarFeedTests(TestCase):
         project.call_time = project.date_time - timedelta(hours=2)
         project.entrance_note = "Wejście boczne, brama 2"
         project.parking_note = "Dziedziniec"
-        project.warmup_start = time(18, 40)
-        project.warmup_end = time(19, 10)
         project.onsite_contact_name = "Anna Nowak"
         project.onsite_contact_phone = "+48 600 000 000"
         project.save()
+        plan_day(project, {"kind": "WARMUP", "starts_at": "18:40", "minutes": 30})
         self._seat(project)
 
         feed = self._feed()
 
-        self.assertIn("Warm-up: 18:40-19:10", feed)
+        self.assertIn(f"Warm-up: 18:40{HOURS_DASH}19:10", feed)
         self.assertIn("Parking: Dziedziniec", feed)
         self.assertIn(r"On-site contact: Anna Nowak\, +48 600 000 000", feed)
         # Escaped exactly once: escaping a part and then the whole assembled
@@ -1901,25 +1910,45 @@ class CalendarFeedTests(TestCase):
         self.assertIn(r"Entrance: Wejście boczne\, brama 2", feed)
         self.assertNotIn(r"\\,", feed)
 
-    def test_a_window_off_concert_day_states_its_date(self) -> None:
+    def test_a_point_off_concert_day_states_its_date(self) -> None:
         """The entry sits on concert day, so a bare "19:15" inside it reads as
         that day's evening; the acoustic rehearsal the evening before says so."""
         from core.ical_service import ICalGeneratorService
         from roster.domain.day_timeline import localize
 
         project = self._project("Requiem", self.Project.Status.ACTIVE)
-        project.warmup_start = time(11, 0)
-        project.soundcheck_start = time(19, 15)
-        project.soundcheck_end = time(22, 0)
-        project.soundcheck_day = -1
-        project.save()
+        plan_day(
+            project,
+            {"kind": "WARMUP", "starts_at": "11:00"},
+            {"kind": "SOUNDCHECK", "starts_at": "19:15", "minutes": 165, "day": -1},
+        )
 
         concert_date = localize(project.date_time, project.timezone).date()
         evening_before = (concert_date - timedelta(days=1)).strftime("%d.%m.%Y")
         description = ICalGeneratorService._project_description(project)
 
-        self.assertIn(f"Próba akustyczna: {evening_before} 19:15-22:00", description)
-        self.assertIn("Rozśpiewanie: 11:00\n", description)
+        self.assertIn(
+            f"Próba akustyczna: {evening_before} 19:15{HOURS_DASH}22:00", description
+        )
+        self.assertIn("Rozśpiewanie: 11:00", description.splitlines())
+
+    def test_an_entry_lists_only_the_readers_own_points(self) -> None:
+        """A seat's entry is its plan: the basses' sectional and the crew's
+        set-up are not an alto's appointments."""
+        project = self._project("Requiem", self.Project.Status.ACTIVE)
+        plan_day(
+            project,
+            {"kind": "LOAD_IN", "starts_at": "15:00", "minutes": 60},
+            {"kind": "WARMUP", "starts_at": "17:00", "called": "SECTIONS", "called_sections": "TB"},
+            {"kind": "SOUNDCHECK", "starts_at": "18:00"},
+        )
+        self._seat(project)
+
+        feed = self._feed()
+
+        self.assertIn("Sound check: 18:00", feed)
+        self.assertNotIn("Warm-up", feed)
+        self.assertNotIn("Set-up", feed)
 
     def _trip(self):
         """Concert Sunday 11.10.2026 13:30 Warsaw with the call at 12:30; the
@@ -1928,19 +1957,20 @@ class CalendarFeedTests(TestCase):
         party only."""
         from datetime import UTC, datetime
 
-        return self.Project.objects.create(
+        trip = self.Project.objects.create(
             title="Pochwała Stworzenia",
             date_time=datetime(2026, 10, 11, 11, 30, tzinfo=UTC),
             call_time=datetime(2026, 10, 11, 10, 30, tzinfo=UTC),
             status=self.Project.Status.ACTIVE,
             timezone="Europe/Warsaw",
-            soundcheck_start=time(19, 20),
-            soundcheck_day=-1,
-            run_sheet=[
-                {"time": "14:00", "title": "Wyjazd", "day": -1, "travellers_only": True},
-                {"time": "09:00", "title": "Powrót", "day": 1, "travellers_only": True},
-            ],
         )
+        plan_day(
+            trip,
+            {"starts_at": "14:00", "label": "Wyjazd", "day": -1, "called": "TRAVELLERS"},
+            {"kind": "SOUNDCHECK", "starts_at": "19:20", "day": -1},
+            {"starts_at": "09:00", "label": "Powrót", "day": 1, "called": "TRAVELLERS"},
+        )
+        return trip
 
     def test_a_traveller_entry_spans_the_trip(self) -> None:
         """An entry that opened at the on-site call would put the traveller in
@@ -2173,14 +2203,15 @@ class SeasonCalendarFeedTests(TestCase):
         party's departure, whoever else joins on site."""
         from datetime import UTC, datetime
 
-        self.Project.objects.create(
+        trip = self.Project.objects.create(
             title="Pochwała Stworzenia",
             date_time=datetime(2026, 10, 11, 11, 30, tzinfo=UTC),
             status=self.Project.Status.ACTIVE,
             timezone="Europe/Warsaw",
-            run_sheet=[
-                {"time": "14:00", "title": "Wyjazd", "day": -1, "travellers_only": True},
-            ],
+        )
+        plan_day(
+            trip,
+            {"starts_at": "14:00", "label": "Wyjazd", "day": -1, "called": "TRAVELLERS"},
         )
 
         self.assertIn("DTSTART:20261010T120000Z", self._season())

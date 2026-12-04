@@ -216,6 +216,7 @@ from roster.models import (
     Attendance,
     Collaborator,
     CrewAssignment,
+    DayPlanPoint,
     Participation,
     PieceReadiness,
     ProgramItem,
@@ -765,7 +766,7 @@ PROJECTS: tuple[ProjectSpec, ...] = (
         package_status=ScorePackage.Status.FAILED,
     ),
     ProjectSpec(
-        "Trasa letnia — Kraków", Project.Status.DRAFT, 130, "krakow", 0,
+        "Trasa letnia — Kraków", Project.Status.ACTIVE, 130, "krakow", 0,
         ("Oj, chmielu, chmielu", "Już się zmierzcha", "Modlitwa", "Sleep"),
     ),
     ProjectSpec(
@@ -1674,9 +1675,13 @@ class Command(BaseCommand):
                     # The seed's Mass is the only liturgical fixture; the kind is
                     # what makes its programme show an order of service rather
                     # than a running order.
+                    # A recording is an OTHER event: sessions instead of a
+                    # performance, named "Event" on the day's axis.
                     "event_kind": (
                         Project.EventKind.MASS
                         if spec.density == ScorePackage.Density.MASS
+                        else Project.EventKind.OTHER
+                        if spec.location == "studio"
                         else Project.EventKind.CONCERT
                     ),
                     "location": location, "timezone": location.timezone,
@@ -1685,12 +1690,6 @@ class Command(BaseCommand):
                     "dress_code_male": "Frak, biała muszka",
                     "dress_code_female": "Czarna suknia chóralna",
                     "spotify_playlist_url": "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
-                    # The out-of-town date is the one whose day leaves the concert
-                    # address, so it is the only one seeded with points that carry
-                    # a venue of their own.
-                    "run_sheet": self._run_sheet(
-                        call_time, when, away=spec.location == "krakow"
-                    ),
                     # The upcoming-event reminder is a one-shot claim; only a concert
                     # already inside the reminder window can carry the stamp.
                     "reminder_sent_at": (self.now - timedelta(days=1)) if is_soon else None,
@@ -1699,50 +1698,115 @@ class Command(BaseCommand):
             projects.append(project)
             if created:
                 self._populate_project(project, spec, when)
+                self._seed_day_plan(project, spec, when)
         return projects
 
-    def _run_sheet(
-        self, call_time: datetime, start: datetime, away: bool = False
-    ) -> list[dict[str, str]]:
-        """The concert day as the panel itself writes it.
+    def _seed_day_plan(self, project: Project, spec: ProjectSpec, start: datetime) -> None:
+        """The concert day as the panel's editor writes it, one variant of the
+        day per project so every shape has a frame: the Lux concert with an
+        early call for the sopranos and altos, the soloists' rehearsal and the
+        crew's set-up; the Mass with the church's rehearsal and the organ's own
+        call; the recording's sessions; the Kraków trip with its journey, hotel
+        and a singer (singer00) who joins on site. Every other project gets
+        the typical concert day.
 
-        A room inside the venue is a description, not a place: a point's
-        ``location_id`` is for the rows that actually leave the concert address —
-        the coach, the lunch stop — and seeding a room there would teach the
-        wrong shape to whoever reads this next.
+        Points are written in the order the editor stores them. A room inside
+        the venue is a note, not a place: a point's ``location`` is for the
+        points that leave the concert address — the coach, the lunch stop.
         """
-        def fmt(value: datetime) -> str:
-            return value.strftime("%H:%M")
+        Kind, Called = DayPlanPoint.Kind, DayPlanPoint.Called
+        zone = ZoneInfo(project.timezone)
 
-        travel: list[dict[str, str]] = []
-        if away:
-            travel = [
-                {
-                    "time": fmt(call_time - timedelta(hours=6)),
-                    "title": "Wyjazd autokaru",
-                    "description": "Bagaż i nuty do luku przed odjazdem.",
-                    "location_id": str(self.locations["coach_parking"].id),
-                },
-                {
-                    "time": fmt(call_time - timedelta(hours=3, minutes=30)),
-                    "title": "Obiad w drodze",
-                    "description": "45 minut postoju.",
-                    "location_id": str(self.locations["roadside_lunch"].id),
-                },
+        def clock(offset_minutes: int) -> time:
+            """The wall clock ``offset_minutes`` after the downbeat."""
+            return (start + timedelta(minutes=offset_minutes)).astimezone(zone).time()
+
+        def point(
+            kind: str = "", label: str = "", *, at: time | None = None,
+            minutes: int | None = None, day: int = 0, note: str = "",
+            called: str = Called.ALL, sections: str = "", place: str | None = None,
+        ) -> DayPlanPoint:
+            return DayPlanPoint(
+                project=project, kind=kind, label=label, note=note, day=day,
+                starts_at=at, minutes=minutes, called=called, called_sections=sections,
+                location=self.locations[place] if place else None,
+                position=0,
+            )
+
+        points: list[DayPlanPoint]
+        if spec.holds_announcements:
+            points = [
+                point(Kind.LOAD_IN, at=clock(-360), minutes=120, called=Called.CREW,
+                      note="Podest dla chóru, światło nad pulpitami."),
+                point(Kind.WARMUP, at=clock(-210), minutes=20, called=Called.SECTIONS,
+                      sections="SA", note="Sala prób, przed zbiórką."),
+                point(Kind.SOUNDCHECK, at=clock(-150), minutes=60, note="Scena."),
+                point(Kind.REHEARSAL, minutes=20, called=Called.SOLOISTS,
+                      note="Soliści z dyrygentem."),
+                point(Kind.BREAK, minutes=25),
+                point(Kind.MEAL, "Catering", minutes=15, note="Foyer."),
+                point(Kind.DRESSING, at=clock(-30), minutes=10),
+                point(Kind.WARMUP, at=clock(-20), minutes=15, note="Sala prób."),
+                point(label="Zejście ze sceny", at=clock(120)),
+            ]
+        elif spec.density == ScorePackage.Density.MASS:
+            points = [
+                point(Kind.REHEARSAL, at=clock(-120), minutes=30, called=Called.PLAYERS,
+                      note="Organy: rejestracja i strojenie."),
+                point(Kind.REHEARSAL, at=clock(-90), minutes=45,
+                      note="W prezbiterium, z organistą."),
+                point(Kind.DRESSING, at=clock(-40), minutes=10, note="Zakrystia."),
+                point(Kind.WARMUP, at=clock(-30), minutes=15),
+            ]
+        elif spec.location == "studio":
+            points = [
+                point(Kind.LOAD_IN, at=clock(-90), minutes=60, called=Called.CREW,
+                      note="Mikrofony i odsłuch."),
+                point(Kind.WARMUP, at=clock(-30), minutes=20),
+                point(Kind.SESSION, at=clock(0), minutes=90, note="Bogoroditse Devo, Sleep."),
+                point(Kind.BREAK, minutes=20),
+                point(Kind.SESSION, minutes=80, note="O magnum mysterium, Locus iste."),
+                point(Kind.MEAL, "Obiad", at=clock(210), minutes=45),
+                point(Kind.SESSION, minutes=120, note="Ubi caritas, dogrywki."),
+            ]
+        elif spec.location == "krakow":
+            travellers = Called.TRAVELLERS
+            points = [
+                point(Kind.TRAVEL, at=time(14, 0), minutes=150, day=-1, called=travellers,
+                      place="coach_parking", note="Bagaż i nuty do luku przed odjazdem."),
+                point(Kind.MEAL, "Obiad w drodze", minutes=45, day=-1, called=travellers,
+                      place="roadside_lunch", note="45 minut postoju."),
+                point(Kind.TRAVEL, minutes=105, day=-1, called=travellers),
+                point(Kind.LODGING, at=time(19, 30), day=-1, called=travellers,
+                      note="Hotel przy Rynku, klucze u kierownika."),
+                point(Kind.SOUNDCHECK, at=time(20, 30), minutes=60, day=-1,
+                      note="Filharmonia, scena."),
+                point(Kind.MEAL, "Śniadanie", at=time(8, 30), called=travellers),
+                point(Kind.DRESSING, at=clock(-40), minutes=15),
+                point(Kind.WARMUP, at=clock(-25), minutes=20),
+                point(Kind.TRAVEL, at=time(10, 0), day=1, called=travellers,
+                      note="Powrót do Warszawy."),
+            ]
+            # The one singer who lives in the concert city: due at the acoustic
+            # rehearsal the evening before, not at the coach.
+            seat, _ = Participation.objects.get_or_create(
+                project=project, artist=self.artists[0], is_deleted=False,
+                defaults={"status": Participation.Status.CONFIRMED},
+            )
+            seat.joins_on_site = True
+            seat.status = Participation.Status.CONFIRMED
+            seat.save(update_fields=["joins_on_site", "status"])
+        else:
+            points = [
+                point(Kind.SOUNDCHECK, at=clock(-150), minutes=60, note="Scena."),
+                point(Kind.BREAK, at=clock(-90), minutes=30),
+                point(Kind.DRESSING, at=clock(-60), minutes=15),
+                point(Kind.WARMUP, at=clock(-40), minutes=20),
             ]
 
-        return [
-            *travel,
-            {"time": fmt(call_time), "title": "Przyjazd i przygotowanie",
-             "description": "Garderoby"},
-            {"time": fmt(call_time + timedelta(minutes=30)), "title": "Próba akustyczna",
-             "description": "Scena"},
-            {"time": fmt(call_time + timedelta(hours=1, minutes=30)), "title": "Rozśpiewanie",
-             "description": "Sala prób"},
-            {"time": fmt(call_time + timedelta(hours=2)), "title": "Catering",
-             "description": "Foyer"},
-            {"time": fmt(start), "title": "POCZĄTEK KONCERTU", "description": "Scena"},
-        ]
+        for position, row in enumerate(points):
+            row.position = position
+        DayPlanPoint.objects.bulk_create(points)
 
     def _populate_project(self, project: Project, spec: ProjectSpec, when: datetime) -> None:
         is_draft = spec.status == Project.Status.DRAFT

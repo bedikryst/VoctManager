@@ -89,7 +89,7 @@ class DayCardNamingTests(SimpleTestCase):
             datetime(2026, 9, 12, 16, 0, tzinfo=UTC),
             "Europe/Warsaw",
         )
-        bounds = plan_bounds([], window, {}, include_travellers_only=True)
+        bounds = plan_bounds([], window, None)
         with translation.override("pl"):
             facts = DocumentGenerator._build_masthead_facts(
                 window, bounds, project, is_report=False
@@ -113,7 +113,7 @@ class CalendarNamingTests(TestCase):
 
     def test_summary_names_the_kind(self) -> None:
         with translation.override("pl"):
-            ics = ICalGeneratorService._build_ics([self.project], [])
+            ics = ICalGeneratorService._build_ics([self.project], [], readers={})
         self.assertIn("SUMMARY:[Msza ślubna] Ślub — Anna i Piotr", ics)
         self.assertNotIn("[Koncert]", ics)
 

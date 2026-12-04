@@ -1,24 +1,127 @@
 {
   "_doc": [
-    "Shared fixture for the two implementations of the day timeline:",
-    "backend/roster/domain/day_timeline.py (printed sheet) and",
+    "Shared fixture for the two implementations of the day plan's time rule:",
+    "backend/roster/domain/day_timeline.py (printed sheet, feed, reminders) and",
     "frontend/src/features/projects/lib/dayTimeline.ts (live editor).",
     "Both read this file in their own test suite, so the day cannot drift apart",
     "between the panel and the PDF without a red test.",
     "",
-    "The contract asserted here is narrower than either implementation:",
-    "points are ALREADY IN ORDER and times are zero-padded HH:mm. The merge",
-    "never reorders points (the editor sorts on commit, not on keystroke), and",
-    "only the backend accepts an unpadded legacy '9:00' — it canonicalises",
-    "before merging, which is a normalisation concern, not a merge one.",
+    "A point is { time, title, minutes?, day? }: 'time' is its own clock",
+    "(zero-padded HH:mm) or '' when it takes its start from the point above;",
+    "'minutes' gives its end; 'day' is its offset from concert day (-3..3),",
+    "absent meaning concert day.",
     "",
-    "'expected' lists one token per merged entry, in order: 'call', 'concert',",
-    "or the point's title.",
+    "'order' cases: the commit sort. Points are given as typed; 'expected'",
+    "lists their titles in the stored order. By day, then by the clock that",
+    "heads each run; an unclocked point travels with the clocked point above",
+    "it, unclocked points that open a day stay first in it, equal clocks keep",
+    "the order they came in.",
     "",
-    "A point's optional 'day' is its offset from concert day (-3..3); absent",
-    "means concert day. The multi-day cases pin the clamp: a point without a",
-    "readable time keeps its predecessor's position but never leaves its own",
-    "day, so the per-day headings every surface draws are never split."
+    "'clocks' cases: the clock each point runs on, points already in order.",
+    "'hours' is 'HH:mm-HH:mm' with an en dash, 'HH:mm' without minutes, ''",
+    "without a clock. 'derived' marks a start taken from the point above;",
+    "'overlaps' a clock earlier than the end above it, kept where it is.",
+    "",
+    "'cases': the merge with the anchors, points already in order. 'expected'",
+    "lists one token per merged entry: 'call', 'concert', or the point's",
+    "title. The merge never reorders points. A point without a clock keeps",
+    "its predecessor's position but never leaves its own day, so the per-day",
+    "headings every surface draws are never split."
+  ],
+  "order": [
+    {
+      "name": "an unclocked point travels with the clock above it",
+      "points": [
+        { "time": "16:30", "title": "Próba akustyczna", "minutes": 60 },
+        { "time": "", "title": "Przerwa", "minutes": 30 },
+        { "time": "15:00", "title": "Rozśpiewanie sopranów" }
+      ],
+      "expected": ["Rozśpiewanie sopranów", "Próba akustyczna", "Przerwa"]
+    },
+    {
+      "name": "days first, then clocks",
+      "points": [
+        { "time": "09:00", "title": "Śniadanie" },
+        { "time": "14:00", "title": "Wyjazd", "day": -1 },
+        { "time": "10:00", "title": "Powrót", "day": 1 }
+      ],
+      "expected": ["Wyjazd", "Śniadanie", "Powrót"]
+    },
+    {
+      "name": "an unclocked point opens its own day, another stays under its clock",
+      "points": [
+        { "time": "09:00", "title": "Śniadanie" },
+        { "time": "", "title": "Bez godziny" },
+        { "time": "", "title": "Kolacja", "day": -1 }
+      ],
+      "expected": ["Kolacja", "Śniadanie", "Bez godziny"]
+    },
+    {
+      "name": "a leading unclocked point opens its day",
+      "points": [
+        { "time": "", "title": "Bez godziny" },
+        { "time": "09:00", "title": "Śniadanie" }
+      ],
+      "expected": ["Bez godziny", "Śniadanie"]
+    },
+    {
+      "name": "equal clocks keep the order they came in",
+      "points": [
+        { "time": "10:00", "title": "Pierwszy" },
+        { "time": "10:00", "title": "Drugi" }
+      ],
+      "expected": ["Pierwszy", "Drugi"]
+    }
+  ],
+  "clocks": [
+    {
+      "name": "a point without a clock starts where the one above ends",
+      "points": [
+        { "time": "16:30", "title": "Próba akustyczna", "minutes": 60 },
+        { "time": "", "title": "Przerwa", "minutes": 30 },
+        { "time": "", "title": "Rozśpiewanie", "minutes": 20 }
+      ],
+      "hours": ["16:30–17:30", "17:30–18:00", "18:00–18:20"],
+      "derived": [false, true, true],
+      "overlaps": [false, false, false]
+    },
+    {
+      "name": "no minutes above, no clock",
+      "points": [
+        { "time": "10:00", "title": "Próba" },
+        { "time": "", "title": "Przerwa", "minutes": 15 }
+      ],
+      "hours": ["10:00", ""],
+      "derived": [false, false],
+      "overlaps": [false, false]
+    },
+    {
+      "name": "a point that opens its day has no clock",
+      "points": [{ "time": "", "title": "Bez godziny", "minutes": 30 }],
+      "hours": [""],
+      "derived": [false],
+      "overlaps": [false]
+    },
+    {
+      "name": "a clock does not carry across days",
+      "points": [
+        { "time": "14:00", "title": "Wyjazd", "minutes": 150, "day": -1 },
+        { "time": "", "title": "Śniadanie" }
+      ],
+      "hours": ["14:00–16:30", ""],
+      "derived": [false, false],
+      "overlaps": [false, false]
+    },
+    {
+      "name": "an earlier clock is an overlap, kept where it is",
+      "points": [
+        { "time": "16:30", "title": "Próba akustyczna", "minutes": 60 },
+        { "time": "17:15", "title": "Rozśpiewanie", "minutes": 20 }
+      ],
+      "hours": ["16:30–17:30", "17:15–17:35"],
+      "derived": [false, false],
+      "overlaps": [false, true]
+    }
   ],
   "cases": [
     {
@@ -64,7 +167,7 @@
       "expected": ["concert", "Antrakt", "call"]
     },
     {
-      "name": "an empty time inherits its predecessor's position",
+      "name": "a point without a clock keeps its predecessor's position",
       "concertTime": "2026-07-13T20:00",
       "callTime": "2026-07-13T18:30",
       "points": [
@@ -75,7 +178,18 @@
       "expected": ["call", "Rozśpiewanie", "Wpisywany wiersz", "concert", "Bis"]
     },
     {
-      "name": "a leading empty time stays at the front of the day",
+      "name": "derived clocks place points among the anchors",
+      "concertTime": "2026-07-13T20:00",
+      "callTime": "2026-07-13T19:15",
+      "points": [
+        { "time": "18:00", "title": "Próba akustyczna", "minutes": 60 },
+        { "time": "", "title": "Przerwa", "minutes": 30 },
+        { "time": "", "title": "Rozśpiewanie", "minutes": 20 }
+      ],
+      "expected": ["Próba akustyczna", "Przerwa", "call", "Rozśpiewanie", "concert"]
+    },
+    {
+      "name": "a leading point without a clock stays at the front of the day",
       "concertTime": "2026-07-13T20:00",
       "callTime": "2026-07-13T18:30",
       "points": [
@@ -131,7 +245,7 @@
       "expected": ["Wyjazd", "call", "Kolacja", "Śniadanie", "concert"]
     },
     {
-      "name": "an empty time is clamped to the start of its own day",
+      "name": "a point without a clock is clamped to the start of its own day",
       "concertTime": "2026-10-11T13:30",
       "callTime": "2026-10-10T21:00",
       "points": [
@@ -142,7 +256,7 @@
       "expected": ["Kolacja", "call", "Bez godziny", "Śniadanie", "concert"]
     },
     {
-      "name": "a leading empty time opens its own day, not concert day",
+      "name": "a leading point without a clock opens its own day, not concert day",
       "concertTime": "2026-10-11T13:30",
       "callTime": "2026-10-10T19:00",
       "points": [

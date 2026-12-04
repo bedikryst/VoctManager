@@ -53,20 +53,19 @@ from roster.cast_order import (
     casting_sort_key,
     participation_sort_key,
 )
+from roster.domain.day_plan import DayPlanCalled, PlanReader
 from roster.domain.day_timeline import (
     CallWindow,
     CallWindowProblem,
+    PlacedPoint,
     PlanBounds,
     PlanMoment,
-    RunSheetPoint,
     TimelineEntry,
     TimelineEntryKind,
     build_day_timeline,
     is_multi_day,
     localize,
-    normalize_run_sheet,
     plan_bounds,
-    point_sort_key,
     resolve_call_window,
 )
 from roster.domain.event_kind import CONCERT, MASS, OTHER, WEDDING
@@ -90,7 +89,7 @@ from roster.models import (
     VoiceType,
     castings_are_instrumental,
 )
-from roster.queries.day_plan_queries import resolve_point_venues
+from roster.queries.day_plan_queries import resolve_point_venues, seat_plan_reader
 from roster.score_package_config import resolve_item_edition
 
 
@@ -751,33 +750,29 @@ class DocumentGenerator:
         # width back to the focus column, which is the one that runs out.
         any_rehearsal_end = any(item['end_time_label'] for item in rehearsal_items)
 
-        # The day as one axis. The sheet used to print the raw run sheet beside
-        # a header built from the project's datetimes, so a stale "12:00 Start"
-        # could sit under a masthead announcing a 20:02 downbeat — two
-        # implementations of one concept, one of them wrong, in one document.
-        #
-        # The two structured moments join that axis rather than opening a second
-        # list of hours: warm-up and sound check are moments of this day like any
-        # run-sheet point, and the only thing that makes them different is that
-        # nobody has to type their name (which is why they print in the reader's
-        # language and a run-sheet title does not).
-        run_sheet_points = normalize_run_sheet(project.run_sheet)
-        day_points = sorted(
-            [*run_sheet_points, *DocumentGenerator._structured_day_points(project)],
-            key=point_sort_key,
-        )
+        # The day as one axis: the call and the downbeat placed among the plan's
+        # points, so a plan that disagrees with the masthead says so on the page
+        # instead of quietly contradicting it. A chorister's sheet omits the
+        # crew's points: when the stage is built tells a singer nothing.
+        day_points = [
+            placed
+            for placed in project.day_plan()
+            if not (is_chorister and placed.point.called == DayPlanCalled.CREW)
+        ]
         timeline = build_day_timeline(day_points, call_window)
-        # The plan is the same on every sheet; only where it starts and ends
-        # is the reader's. A singer who joins on site is not due at the
-        # departure, so their masthead opens where they are due. The
-        # conductor's and the production sheets follow the whole plan.
-        joins_on_site = is_chorister and recipient is not None and recipient.joins_on_site
-        bounds = plan_bounds(
-            run_sheet_points,
-            call_window,
-            project.day_windows(),
-            include_travellers_only=not joins_on_site,
+        # The plan is the same on every sheet; what is the reader's is marked.
+        # A chorister's points not theirs print muted (by their seat and
+        # solos), and their masthead opens where they are due. The conductor's
+        # and the production sheets follow the whole plan.
+        reader = (
+            seat_plan_reader(
+                recipient,
+                soloist=DocumentGenerator._holds_solo(recipient, program_items, solos_by_piece),
+            )
+            if is_chorister and recipient is not None
+            else None
         )
+        bounds = plan_bounds(day_points, call_window, reader)
         multi_day_plan = is_multi_day(timeline)
 
         # Polish is the only supported language with a distinct vocative, and
@@ -868,14 +863,16 @@ class DocumentGenerator:
                     if call_window.event_local is not None
                     else None
                 ),
-                mute_travellers_only=joins_on_site,
+                reader=reader,
             ),
+            # Widens the time column only when a point prints its end.
+            'day_plan_has_end': any(placed.end is not None for placed in day_points),
             # A plan that reaches past concert day is a trip and is titled so.
             'is_multi_day_plan': multi_day_plan,
             # With no points of its own the merged axis is just the two anchors,
             # which the masthead already states — the section says so in words
             # instead of restating them as a two-row table.
-            'has_run_sheet': bool(day_points),
+            'has_day_plan': bool(day_points),
             # Where exactly, once the reader has arrived at the address. Only
             # what is actually recorded: a card whose whole content is the
             # absence of three facts is noise on the sheet of the person who
@@ -1246,47 +1243,20 @@ class DocumentGenerator:
         return ' · '.join(parts)
 
     @staticmethod
-    def _structured_day_points(project: Project) -> list[RunSheetPoint]:
-        """The day's two typed moments, as points of the same axis.
-
-        They exist as columns rather than as run-sheet rows for one reason that
-        only shows up in print: a run-sheet title is free text somebody typed in
-        Polish, so the maestro's French sheet printed "Próba akustyczna". A
-        typed moment carries no wording of its own and is named here, in the
-        reader's language.
-
-        An open window (a start with no end) is normal — the sound check ends
-        when it ends — so the closing hour is a qualifier, never a second row.
-        Each window sits on its own day of the plan, and is never
-        travellers-only: a singer who joins on site is due at both.
-        """
-        moments: list[RunSheetPoint] = []
-        for key, window in project.day_windows().items():
-            if window.start is None:
-                continue
-            moments.append(
-                RunSheetPoint(
-                    time=window.start.strftime('%H:%M'),
-                    title=DocumentGenerator._window_title(key),
-                    description=(
-                        _('until %(time)s') % {'time': window.end.strftime('%H:%M')}
-                        if window.end is not None
-                        else ''
-                    ),
-                    location_id='',
-                    day=window.day,
-                )
-            )
-        return moments
-
-    @staticmethod
-    def _window_title(key: str) -> str:
-        """A typed window named for the printed sheet, by its key in
-        ``Project.day_windows()``."""
-        return {
-            'warmup': pgettext('call sheet', 'Warm-up'),
-            'soundcheck': pgettext('call sheet', 'Sound check'),
-        }[key]
+    def _holds_solo(
+        recipient: Participation,
+        program_items: list[ProgramItem],
+        solos_by_piece: dict[Any, list[ProjectSoloAssignment]],
+    ) -> bool:
+        """Whether the recipient holds a named solo in the programme, which is
+        what a point called for the soloists answers to."""
+        programmed = {item.piece_id for item in program_items}
+        return any(
+            solo.participation_id == recipient.id
+            for piece_id, solos in solos_by_piece.items()
+            if piece_id in programmed
+            for solo in solos
+        )
 
     @staticmethod
     def _build_onsite_facts(project: Project) -> list[dict[str, str]]:
@@ -1753,7 +1723,7 @@ class DocumentGenerator:
         confirmed_participations: list[Participation],
         crew_list: list[CrewAssignment],
         venue: Any,
-        day_points: list[RunSheetPoint],
+        day_points: list[PlacedPoint],
     ) -> list[dict[str, str]]:
         """What is not closed yet, worst first.
 
@@ -1908,12 +1878,9 @@ class DocumentGenerator:
                 _('No collaborator is assigned.'),
             )
 
-        # Counted over the merged day, not over the JSON field: a producer who
-        # only set the warm-up and the sound check has planned a day, and the
-        # detail below would be untrue of the sheet that actually prints.
         if not day_points:
             add(
-                _('The run sheet has not been filled in'),
+                _('The day plan has not been filled in'),
                 _('Performers will get only the hours from the masthead.'),
             )
 
@@ -1970,7 +1937,7 @@ class DocumentGenerator:
         project: Project,
         *,
         concert_date: date | None = None,
-        mute_travellers_only: bool = False,
+        reader: PlanReader | None = None,
     ) -> list[dict[str, Any]]:
         """The merged plan, flattened for the template.
 
@@ -1980,19 +1947,20 @@ class DocumentGenerator:
         cannot be read as belonging to concert day. A single-day plan has no
         headings, because every row is on the date the masthead states.
 
-        A point's own venue prints only when it is somewhere OTHER than the
-        event's: a run-sheet point has always meant the event's venue by default,
-        so naming it on every row would repeat the same church twenty times and
-        bury the one row — the coach departure, the lunch stop — that sends the
-        reader somewhere else.
+        A point prints its hours (with its end when it has minutes), its name
+        in the sheet's language or its word as typed, and under the name who
+        it is for when that is not everybody. Its own venue prints only when it
+        is somewhere OTHER than the event's: naming the church on every row
+        would bury the one row — the coach departure, the lunch stop — that
+        sends the reader somewhere else.
 
-        A travellers-only point is labelled on every sheet, because a joiner
-        must be able to tell which points are not theirs and a traveller which
-        are. On a joiner's own sheet (``mute_travellers_only``) the row is also
-        muted, not dropped: knowing where the group is has value.
+        The tag is printed on every sheet, because a reader must be able to
+        tell which points are not theirs. On a chorister's own sheet
+        (``reader``) such a row is also muted, not dropped: knowing where the
+        group is has value.
         """
         venues = resolve_point_venues(
-            entry.point for entry in timeline if entry.point is not None
+            entry.point.point for entry in timeline if entry.point is not None
         )
         event_venue_id = str(project.location_id) if project.location_id else ''
         headings_from = concert_date if is_multi_day(timeline) else None
@@ -2010,17 +1978,17 @@ class DocumentGenerator:
                         ),
                     }
                 )
-            point = entry.point
+            placed = entry.point
+            point = placed.point if placed is not None else None
             venue = (
                 venues.get(point.location_id)
                 if point is not None and point.location_id != event_venue_id
                 else None
             )
-            travellers_only = point is not None and point.travellers_only
             rows.append(
                 {
                     'is_day_heading': False,
-                    'time': entry.time,
+                    'time': placed.hours if placed is not None else entry.time,
                     'title': (
                         point.title
                         if point is not None
@@ -2028,7 +1996,7 @@ class DocumentGenerator:
                             entry.kind, project.event_kind
                         )
                     ),
-                    'description': point.description if point is not None else '',
+                    'description': point.note if point is not None else '',
                     'venue_name': venue.name if venue is not None else '',
                     'venue_address': (
                         DocumentGenerator._format_address(venue.formatted_address)
@@ -2037,8 +2005,10 @@ class DocumentGenerator:
                     ),
                     'venue_map_url': DocumentGenerator._build_map_url(venue),
                     'is_anchor': entry.is_anchor,
-                    'travellers_only': travellers_only,
-                    'is_muted': travellers_only and mute_travellers_only,
+                    'tag': point.tag if point is not None else '',
+                    'is_muted': (
+                        point is not None and reader is not None and not point.calls(reader)
+                    ),
                 }
             )
         return rows
@@ -2080,13 +2050,8 @@ class DocumentGenerator:
         """What a masthead moment is, and on which day when it is not concert
         day: an hour printed bare reads as a concert-day hour. The masthead
         states only moments that are not anchors (the call and the downbeat
-        have cells of their own), so the title is a point's or a window's."""
-        if moment.point is not None:
-            title = moment.point.title
-        elif moment.window:
-            title = DocumentGenerator._window_title(moment.window)
-        else:
-            title = ''
+        have cells of their own), so the title is a point's."""
+        title = moment.point.title if moment.point is not None else ''
         return ' · '.join(
             part
             for part in (DocumentGenerator._day_offset_note(moment.day_offset), title)

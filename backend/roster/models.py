@@ -31,12 +31,20 @@ from core.voice_labels import (
     section_letters_of_seat,
 )
 from roster.domain import day_timeline
+from roster.domain.day_plan import (
+    LABEL_MAX_LENGTH,
+    NOTE_MAX_LENGTH,
+    DayPlanCalled,
+    DayPlanKind,
+    PlanReader,
+)
 from roster.domain.day_timeline import (
     MAX_DAY_OFFSET,
     MIN_DAY_OFFSET,
     MINUTES_PER_DAY,
-    DayWindow,
+    PlacedPoint,
     PlanBounds,
+    PlanPoint,
 )
 from roster.domain.liturgy import SLOT_CHOICES
 from roster.domain.rehearsal_plan import evening_is_over
@@ -400,7 +408,6 @@ class Project(SoftDeleteModel):
         help_text=_("When the cast was last told about new marks in the scores. Null = never."),
         verbose_name=_("Choir told about marks at"),
     )
-    run_sheet = models.JSONField(default=list, blank=True, verbose_name=_("Run-sheet"))
 
     # --- Day-of logistics. The facts a call sheet exists to carry, and the ones
     #     that had nowhere to live: they used to be prose inside `description` or
@@ -425,32 +432,6 @@ class Project(SoftDeleteModel):
         max_length=200, blank=True,
         verbose_name=_("Dressing room"),
         help_text=_("Where to change and leave belongings."),
-    )
-
-    # Two moments of the day that are typed rather than free text, and that is
-    # the whole point: a run-sheet row carries a title someone wrote in Polish,
-    # so a francophone conductor's sheet printed it in Polish. These print in the
-    # reader's own language, and the printed day merges them with the run sheet
-    # (`roster.domain.day_timeline`) so the sheet keeps ONE axis for the day.
-    # Wall-clock times on the day their `*_day` column names, which is an offset
-    # from concert day and not a date: moving the concert moves the whole plan.
-    # One day column per window, because on a trip the acoustic rehearsal is the
-    # evening before and the warm-up is on the morning of the concert.
-    warmup_start = models.TimeField(null=True, blank=True, verbose_name=_("Warm-up (from)"))
-    warmup_end = models.TimeField(null=True, blank=True, verbose_name=_("Warm-up (until)"))
-    warmup_day = models.SmallIntegerField(
-        default=0,
-        validators=[MinValueValidator(MIN_DAY_OFFSET), MaxValueValidator(MAX_DAY_OFFSET)],
-        verbose_name=_("Warm-up (day)"),
-        help_text=_("Days from concert day: -1 is the day before, 0 is concert day."),
-    )
-    soundcheck_start = models.TimeField(null=True, blank=True, verbose_name=_("Sound check (from)"))
-    soundcheck_end = models.TimeField(null=True, blank=True, verbose_name=_("Sound check (until)"))
-    soundcheck_day = models.SmallIntegerField(
-        default=0,
-        validators=[MinValueValidator(MIN_DAY_OFFSET), MaxValueValidator(MAX_DAY_OFFSET)],
-        verbose_name=_("Sound check (day)"),
-        help_text=_("Days from concert day: -1 is the day before, 0 is concert day."),
     )
 
     # The number a lost or late singer calls. Typed for this concert rather than
@@ -494,34 +475,24 @@ class Project(SoftDeleteModel):
         """Whether this project's programme is an order of service."""
         return self.event_kind in Project.LITURGICAL_EVENT_KINDS
 
-    def day_windows(self) -> dict[str, DayWindow]:
-        """The two typed windows, each read as a whole: opening hour, closing
-        hour and day. Keyed by the name every surface already gives them (the
-        change row, the calendar label), so no reader lists the columns by hand
-        and none can forget the day."""
-        return {
-            'warmup': DayWindow(
-                start=self.warmup_start, end=self.warmup_end, day=self.warmup_day
-            ),
-            'soundcheck': DayWindow(
-                start=self.soundcheck_start,
-                end=self.soundcheck_end,
-                day=self.soundcheck_day,
-            ),
-        }
+    def day_plan(self) -> list[PlacedPoint]:
+        """The day plan's points with the clocks they run on, in their stored
+        order. Reads `day_plan_points`; prefetch it where many projects are
+        read."""
+        return day_timeline.place_points(
+            [row.as_plan_point() for row in self.day_plan_points.all()]
+        )
 
-    def plan_bounds(self, *, include_travellers_only: bool) -> PlanBounds | None:
+    def plan_bounds(self, reader: PlanReader | None) -> PlanBounds | None:
         """The first and last moment of this project's plan for one reader,
-        in the project's own zone. ``include_travellers_only=False`` is a seat
-        with ``joins_on_site``; every other reader, the conductor and the
-        managers included, follows the whole plan. The one assembly of the
-        plan's columns for the surfaces that date the plan without printing
-        it (the calendar entry, the reminder)."""
+        in the project's own zone; ``None`` reads the whole plan, as the
+        conductor and the managers do. The one assembly of the plan for the
+        surfaces that date it without printing it (the calendar entry, the
+        reminder, the invitation)."""
         return day_timeline.plan_bounds(
-            day_timeline.normalize_run_sheet(self.run_sheet),
+            self.day_plan(),
             day_timeline.resolve_call_window(self.call_time, self.date_time, self.timezone),
-            self.day_windows(),
-            include_travellers_only=include_travellers_only,
+            reader,
         )
 
     def calendar_span(self, bounds: PlanBounds | None) -> tuple[datetime, datetime]:
@@ -538,6 +509,109 @@ class Project(SoftDeleteModel):
         return bounds.start, max(bounds.end or reserved_end, reserved_end)
 
 
+class DayPlanPoint(models.Model):
+    """One point of a concert day's plan: what happens, when, where, and for
+    whom.
+
+    A point has a kind the system knows (`DayPlanKind`), a word of its own, or
+    both. With no word the kind prints in each reader's language; a word prints
+    as typed for everybody. The call and the downbeat are not points: they are
+    the project's own anchors, which every reminder, feed and masthead reads.
+
+    Time is the rehearsal plan's recipe (`roster.domain.day_timeline`): a clock
+    is a promise, a point without one starts where the point above it in its
+    day ends, and `minutes` gives the end. `day` is an offset from concert day,
+    not a date, so moving the concert moves the whole plan.
+
+    A plain model, saved whole like `RehearsalPlanItem`: a dropped point is
+    gone, and a soft-deleted one would keep its `(project, position)` slot and
+    collide with the next save. The stored order is the one
+    `day_timeline.order_points` gives, which the service applies on save.
+    """
+
+    Kind = DayPlanKind
+    Called = DayPlanCalled
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    project = models.ForeignKey(
+        Project, on_delete=models.CASCADE, related_name='day_plan_points', verbose_name=_("Project"),
+    )
+    position = models.PositiveIntegerField(verbose_name=_("Position"))
+    kind = models.CharField(
+        max_length=12, blank=True, choices=DayPlanKind.choices, verbose_name=_("Kind"),
+    )
+    # The word of its own ("Obiad", "Zejście ze sceny"), printed as typed.
+    label = models.CharField(max_length=LABEL_MAX_LENGTH, blank=True, verbose_name=_("Label"))
+    note = models.CharField(max_length=NOTE_MAX_LENGTH, blank=True, verbose_name=_("Note"))
+    day = models.SmallIntegerField(
+        default=0,
+        validators=[MinValueValidator(MIN_DAY_OFFSET), MaxValueValidator(MAX_DAY_OFFSET)],
+        verbose_name=_("Day"),
+        help_text=_("Days from concert day: -1 is the day before, 0 is concert day."),
+    )
+    starts_at = models.TimeField(null=True, blank=True, verbose_name=_("Starts At"))
+    minutes = models.PositiveSmallIntegerField(
+        null=True, blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(MINUTES_PER_DAY)],
+        verbose_name=_("Minutes"),
+    )
+    # Null is the event's own venue. RESTRICT, as `RehearsalPlanItem.piece`: a
+    # venue someone planned a day around is not deleted under it.
+    location = models.ForeignKey(
+        'logistics.Location',
+        on_delete=models.RESTRICT,
+        null=True,
+        blank=True,
+        related_name='day_plan_points',
+        verbose_name=_("Location"),
+    )
+    called = models.CharField(
+        max_length=12,
+        choices=DayPlanCalled.choices,
+        default=DayPlanCalled.ALL,
+        verbose_name=_("Called"),
+    )
+    # SATB letters, stored, validated and resolved as `Rehearsal.called_sections`.
+    # Set exactly when `called` is SECTIONS.
+    called_sections = models.CharField(
+        max_length=len(SECTION_LETTERS),
+        blank=True,
+        validators=[validate_called_sections],
+        verbose_name=_("Called Sections"),
+    )
+
+    class Meta:
+        verbose_name = _("Day Plan Point")
+        verbose_name_plural = _("Day Plan Points")
+        ordering = ['position']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['project', 'position'], name='unique_day_plan_position',
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(kind='') | ~models.Q(label=''),
+                name='day_plan_point_named',
+            ),
+        ]
+
+    def __str__(self):
+        return f"Day plan {self.project_id} #{self.position}: {self.label or self.kind}"
+
+    def as_plan_point(self) -> PlanPoint:
+        """The row as the domain reads it."""
+        return PlanPoint(
+            kind=self.kind,
+            label=self.label,
+            note=self.note,
+            day=self.day,
+            starts_at=self.starts_at,
+            minutes=self.minutes,
+            location_id=str(self.location_id) if self.location_id else '',
+            called=self.called,
+            called_sections=self.called_sections,
+        )
+
+
 class ProgramItem(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     project = models.ForeignKey(Project, on_delete=models.RESTRICT, related_name='program_items')
@@ -546,7 +620,7 @@ class ProgramItem(models.Model):
     is_encore = models.BooleanField(default=False, verbose_name=_("Is Encore?"))
 
     # Where in the rite this piece happens. Typed rather than written out, for the
-    # reason the day's warm-up and sound-check windows are typed: a prefix somebody
+    # reason the day plan's points have kinds: a prefix somebody
     # keys in Polish prints in Polish for a francophone singer, and the singer's
     # app, the day card and the score book would each carry their own wording of
     # one moment. The vocabulary, the derived section and the numbering of a slot
@@ -897,7 +971,7 @@ class Participation(SoftDeleteModel):
     )
     # The exception on a trip: a singer who lives in the concert city and skips
     # the departure, the travel and the hotel, but is due at everything else.
-    # Only the run-sheet points marked travellers-only are theirs to skip, so the
+    # Only the day plan's points called for the travelling party are theirs to skip, so the
     # flag means nothing on a plan without such points, and one left behind after
     # they are removed has no effect. Set by the manager in the cast tab; a
     # singer cannot set it, because a seat is read-only to its holder.

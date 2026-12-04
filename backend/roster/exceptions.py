@@ -126,6 +126,14 @@ class ProjectUnpublishException(ProjectException):
     code = "project_cannot_unpublish"
     default_message = "A published project cannot be turned back into a draft."
 
+class DayPlanPlaceException(ProjectException):
+    """Raised when a point of the day plan names a venue that does not exist.
+    The plan is saved whole, so the save is refused rather than storing the
+    point at the event's venue, which would send the reader to the wrong
+    address."""
+    code = "day_plan_unknown_place"
+    default_message = "A point of the day plan names a venue that does not exist."
+
 class CastingValidationException(RosterDomainException):
     """Raised when a piece casting assignment violates domain rules (e.g., non-confirmed participation)."""
     pass

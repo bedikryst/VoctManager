@@ -41,6 +41,8 @@ from django.db import transaction
 from django.db.models import Min, Q
 from django.utils import timezone
 
+from roster.domain.day_plan import change_identity
+
 from .models import (
     AnnouncementKind,
     AnnouncementSubject,
@@ -70,14 +72,14 @@ _LEVEL_RANK: dict[str, int] = {
 # and so it stays correct after collapsing — a reschedule that reverts loses its
 # urgency along with its row.
 #
-# The warm-up and the sound check are hours too, and they are deliberately NOT
-# here: the call time is the hour the cast is held to, and it does not move when
-# a window inside the day does. A singer who is told to be there at 17:00 is
-# still due at 17:00 after the sound check slides — so that news travels as news,
-# not as an alarm. A window off concert day is the exception, because the call
-# no longer brackets it; only the emitter knows a window's day, so it names such
-# rows itself (`time_critical_fields`) and the queue escalates them by the same
-# rule it applies here.
+# The day plan's points are hours too, and they are deliberately NOT here: the
+# call time is the hour the cast is held to, and it does not move when a point
+# inside the day does. A singer who is told to be there at 17:00 is still due at
+# 17:00 after the sound check slides — so that news travels as news, not as an
+# alarm. A point off concert day is the exception, because the call no longer
+# brackets it; only the emitter knows a point's day, so it names such rows itself
+# (`time_critical_fields`) and the queue escalates them by the same rule it
+# applies here.
 _TIME_CRITICAL_FIELDS = frozenset({"date_time", "call_time"})
 
 # The diff lives in dedicated columns, so it is stripped from the stored metadata
@@ -255,9 +257,10 @@ def _line_id(recipient_id: str | None, subject_type: str, subject_id: str, field
     It has to survive a refetch — the conductor's selection is held against these
     ids while the sheet recomputes its counts — so it is composed from the row's
     own coordinates instead of a row id, which a later edit to the same field would
-    change underneath the selection.
+    change underneath the selection. A day plan point's field is read by its
+    identity, so changing who the point is for keeps its line.
     """
-    return f"{subject_type}:{subject_id}:{recipient_id or '*'}:{field or '~'}"
+    return f"{subject_type}:{subject_id}:{recipient_id or '*'}:{change_identity(field) or '~'}"
 
 
 def _partition(
@@ -324,24 +327,29 @@ def _collapse_changes(
     where it started is dropped — that is the typo-and-fix case disappearing
     instead of shipping as an alarm.
 
-    Label-only changes (the run sheet, a conductor swap, a rehearsal becoming
+    Label-only changes (the day plan, a conductor swap, a rehearsal becoming
     mandatory) carry no values by construction, so they would read as unchanged
     under that test; they are recognised by both sides being absent and always
     survive.
+
+    A day plan point's rows are one field by the point's identity
+    (`change_identity`), whoever it is for: a warm-up moved for everyone and
+    then called for the sopranos alone is one row, named as it stands last.
     """
     by_field: dict[str, list[PendingAnnouncement]] = {}
     for row in diffs:
-        by_field.setdefault(row.change_field, []).append(row)
+        by_field.setdefault(change_identity(row.change_field), []).append(row)
 
     changes: list[dict[str, str | None]] = []
     surviving: set[str] = set()
-    for field_key, rows in by_field.items():
+    for rows in by_field.values():
+        field_key = rows[-1].change_field
         old, new = rows[0].change_old, rows[-1].change_new
         label_only = all(row.change_old is None and row.change_new is None for row in rows)
         if not label_only and old == new:
             continue
         changes.append({"field": field_key, "old": old, "new": new})
-        surviving.add(field_key)
+        surviving.update(row.change_field for row in rows)
     return changes, surviving
 
 

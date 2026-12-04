@@ -6154,6 +6154,164 @@ msgstr "Parties solistes laissées au programme sans interprète : %(count)s"
 msgid "A season is named by the year it starts in."
 msgstr "Une saison porte le nom de l'année où elle commence."
 
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Warm-up"
+msgstr "Mise en voix"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Sound check"
+msgstr "Raccord"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Rehearsal"
+msgstr "Répétition"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Recording session"
+msgstr "Séance d’enregistrement"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Travel"
+msgstr "Trajet"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Accommodation"
+msgstr "Hébergement"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Meal"
+msgstr "Repas"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Changing"
+msgstr "Habillage"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Break"
+msgstr "Pause"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Set-up"
+msgstr "Installation"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Reception"
+msgstr "Réception"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "for the travelling party"
+msgstr "pour ceux qui voyagent"
+
+#: roster/domain/day_plan.py
+#, python-format
+msgctxt "day plan"
+msgid "only %(sections)s"
+msgstr "seulement %(sections)s"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "for the soloists"
+msgstr "pour les solistes"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "for the players"
+msgstr "pour les instrumentistes"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "crew"
+msgstr "équipe technique"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "Everyone"
+msgstr "Tout le monde"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "The travelling party"
+msgstr "Ceux qui voyagent"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "Some sections"
+msgstr "Certains pupitres"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "Soloists"
+msgstr "Solistes"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "Players"
+msgstr "Instrumentistes"
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "Crew"
+msgstr "Équipe technique"
+
+#: notifications/message_content.py
+msgid "Day plan"
+msgstr "Plan de la journée"
+
+#: roster/infrastructure/document_generator.py
+msgid "The day plan has not been filled in"
+msgstr "Le plan de la journée n’a pas été renseigné"
+
+#: templates/projects/call_sheet_pdf.html
+msgid ""
+"The day plan has not been filled in yet — go by the hours in the masthead."
+msgstr ""
+"Le plan de la journée n’a pas encore été renseigné — tenez-vous aux heures "
+"de l’en-tête."
+
+#: roster/models.py
+msgid "Day Plan Point"
+msgstr "Point du plan de la journée"
+
+#: roster/models.py
+msgid "Day Plan Points"
+msgstr "Points du plan de la journée"
+
+#: roster/models.py
+msgid "Kind"
+msgstr "Type"
+
+#: roster/models.py
+msgid "Day"
+msgstr "Jour"
+
+#: roster/models.py
+msgid "Minutes"
+msgstr "Minutes"
+
+#: roster/models.py
+msgid "Location"
+msgstr "Lieu"
+
+#: roster/models.py
+msgid "Called"
+msgstr "Pour qui"
+
+#: roster/models.py
+msgid "Called Sections"
+msgstr "Pupitres appelés"
+
 #~ msgid "Review the request"
 #~ msgstr "Examiner la demande"
 

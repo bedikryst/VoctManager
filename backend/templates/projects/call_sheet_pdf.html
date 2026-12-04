@@ -636,16 +636,17 @@
     <div class="section">
         <div class="section-head"><span class="num">{{ forloop.counter }}</span><h2>{% if is_multi_day_plan %}{% translate "Trip plan" context "call sheet" %}{% else %}{% translate "The day, hour by hour" context "call sheet" %}{% endif %}</h2></div>
         <div class="card">
-            {% if has_run_sheet %}
+            {% if has_day_plan %}
             {% comment %}
                 One axis: the call and the downbeat are placed among the points
-                rather than printed only in the masthead, so a run sheet that
+                rather than printed only in the masthead, so a plan that
                 disagrees with the header says so on the page instead of quietly
                 contradicting it. A plan that spans days is grouped under a
                 dated heading per day, which is where every row's day is stated.
+                The time column widens only when a point prints its end.
             {% endcomment %}
             <table class="grid">
-                <thead><tr><th style="width:52pt;">{% translate "Time" context "call sheet" %}</th><th style="width:150pt;">{% translate "Moment" context "call sheet" %}</th><th>{% translate "Details" context "call sheet" %}</th></tr></thead>
+                <thead><tr><th style="width:{% if day_plan_has_end %}70pt{% else %}52pt{% endif %};">{% translate "Time" context "call sheet" %}</th><th style="width:150pt;">{% translate "Moment" context "call sheet" %}</th><th>{% translate "Details" context "call sheet" %}</th></tr></thead>
                 <tbody>
                     {% for item in day_timeline %}
                     {% if item.is_day_heading %}
@@ -653,7 +654,7 @@
                     {% else %}
                     <tr class="{% if item.is_anchor %}anchor{% endif %}{% if item.is_muted %} muted-row{% endif %}">
                         <td class="t-time">{{ item.time|default:"—" }}</td>
-                        <td class="t-title">{{ item.title }}{% if item.travellers_only %}<div class="t-tag">{% translate "for the travelling party" context "call sheet" %}</div>{% endif %}</td>
+                        <td class="t-title">{{ item.title }}{% if item.tag %}<div class="t-tag">{{ item.tag }}</div>{% endif %}</td>
                         {% comment %}
                             The venue leads the cell and breaks its own line: it is
                             set only on a point that sends the reader somewhere OTHER
@@ -668,7 +669,7 @@
                 </tbody>
             </table>
             {% else %}
-            <p class="empty">{% translate "The detailed run sheet has not been filled in yet — go by the hours in the masthead." %}</p>
+            <p class="empty">{% translate "The day plan has not been filled in yet — go by the hours in the masthead." %}</p>
             {% endif %}
         </div>
     </div>

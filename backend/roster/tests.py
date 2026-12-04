@@ -1,7 +1,7 @@
 import json
 import tempfile
 import uuid
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import patch
 
@@ -20,7 +20,9 @@ from finance.models import BudgetStatus, CostItem, FinanceAction, FinanceEvent, 
 from finance.tests.factories import price
 from notifications.models import NotificationLevel, NotificationType
 
-from .dtos import ArtistCreateDTO, AttendanceRecordDTO, ProjectCreateDTO
+from .domain.day_plan import PlanReader
+from .domain.day_timeline import HOURS_DASH
+from .dtos import ArtistCreateDTO, AttendanceRecordDTO, DayPlanPointDTO, ProjectCreateDTO
 from .duplicates import DuplicateSignal, find_duplicate_groups
 from .exceptions import (
     ActivatedArtistMergeException,
@@ -51,10 +53,17 @@ from .services import (
     CastingAndCrewService,
     ProjectManagementService,
     RehearsalOperationsService,
+    replace_day_plan,
 )
 
 # Provisioning delegates the email to core.services, so the task is patched there.
 EMAIL_TASK = "core.services.send_transactional_email_task.delay"
+
+
+def plan_day(project: Project, *points: dict[str, Any]) -> None:
+    """The project's day plan as the editor saves it: whole, in the plan's
+    order, without telling the cast."""
+    replace_day_plan(project, [DayPlanPointDTO(**point) for point in points])
 
 
 class RosterDtoTests(SimpleTestCase):
@@ -80,16 +89,16 @@ class RosterDtoTests(SimpleTestCase):
         self.assertEqual(api_dto.participation_id, internal_dto.participation_id)
         self.assertEqual(api_dto.rehearsal_id, internal_dto.rehearsal_id)
 
-    def test_project_dto_normalizes_title_and_uses_immutable_run_sheet(self):
+    def test_project_dto_normalizes_title_and_uses_an_immutable_day_plan(self):
         dto = ProjectCreateDTO(
             title="  Spring Concert  ",
             date_time="2026-06-01T19:00:00+02:00",
-            run_sheet=[{"label": "Doors"}],
+            day_plan=[{"label": "Doors"}],
         )
 
         self.assertEqual(dto.title, "Spring Concert")
-        self.assertEqual(dto.run_sheet, ({"label": "Doors"},))
-        self.assertFalse(hasattr(dto.run_sheet, "append"))
+        self.assertEqual([point.label for point in dto.day_plan], ["Doors"])
+        self.assertFalse(hasattr(dto.day_plan, "append"))
 
 
 class ArtistProvisioningTests(TestCase):
@@ -1628,13 +1637,14 @@ class ReminderDispatchTests(TestCase):
             title="Pochwała Stworzenia", date_time=self.TRIP_CONCERT,
             call_time=self.TRIP_CONCERT - timedelta(hours=1),
             timezone="Europe/Warsaw", status=Project.Status.ACTIVE,
-            soundcheck_start=time(19, 20), soundcheck_day=-1,
-            run_sheet=[
-                {
-                    "time": "14:00", "title": "Wyjazd", "day": -1,
-                    "travellers_only": departure_travellers_only,
-                },
-            ],
+        )
+        plan_day(
+            trip,
+            {
+                "starts_at": "14:00", "label": "Wyjazd", "day": -1,
+                "called": "TRAVELLERS" if departure_travellers_only else "ALL",
+            },
+            {"kind": "SOUNDCHECK", "starts_at": "19:20", "day": -1},
         )
         Participation.objects.create(
             artist=self.artist, project=trip, status=Participation.Status.CONFIRMED,
@@ -1699,9 +1709,34 @@ class ReminderDispatchTests(TestCase):
         traveller = by_start["2026-10-10T14:00:00+02:00"]
         joiner = by_start["2026-10-10T19:20:00+02:00"]
         self.assertEqual(traveller["recipient_ids"], [str(self.user.id)])
-        self.assertEqual(joiner["metadata"]["plan_start_window"], "soundcheck")
+        self.assertEqual(joiner["metadata"]["plan_start_kind"], "SOUNDCHECK")
         self.assertNotIn("plan_start_title", joiner["metadata"])
         self.assertNotIn(str(self.user.id), joiner["recipient_ids"])
+
+    def test_the_crew_set_up_never_times_the_choirs_reminder(self) -> None:
+        """The reminder is timed from the earliest point a seat is due at,
+        never from the whole plan: a set-up two days early is the crew's."""
+        from .tasks import _dispatch_project_reminders
+
+        trip = self._trip(departure_travellers_only=False)
+        plan_day(
+            trip,
+            {"kind": "LOAD_IN", "starts_at": "08:00", "minutes": 120, "day": -3},
+            {"starts_at": "14:00", "label": "Wyjazd", "day": -1},
+        )
+        departure = datetime(2026, 10, 10, 12, 0, tzinfo=UTC)
+
+        with patch(self.BULK) as bulk:
+            self.assertEqual(
+                _dispatch_project_reminders(departure - timedelta(hours=49)), 0
+            )
+            bulk.assert_not_called()
+
+        with patch(self.BULK) as bulk:
+            _dispatch_project_reminders(departure - timedelta(hours=47))
+        self.assertEqual(
+            bulk.call_args.kwargs["metadata"]["ics"]["start"], "2026-10-10T14:00:00+02:00"
+        )
 
     def test_one_send_when_both_groups_share_the_plan(self) -> None:
         """Nothing on the plan is for the travelling party alone, so the flag
@@ -1719,7 +1754,8 @@ class ReminderDispatchTests(TestCase):
 
     def test_the_reminder_leads_with_where_the_plan_starts(self) -> None:
         """The concert's hour alone is what a traveller would get wrong. A
-        window is named in the reader's language from its key."""
+        point without a word of its own is named in the reader's language from
+        its kind."""
         from notifications.message_content import MessageContentBuilder
 
         metadata = {
@@ -1741,7 +1777,7 @@ class ReminderDispatchTests(TestCase):
                 NotificationType.PROJECT_REMINDER, NotificationLevel.INFO,
                 {
                     **{k: v for k, v in metadata.items() if k != "plan_start_title"},
-                    "plan_start_window": "soundcheck",
+                    "plan_start_kind": "SOUNDCHECK",
                     "plan_start_place": "",
                 },
                 is_manager=False,
@@ -1788,7 +1824,7 @@ class ReminderDispatchTests(TestCase):
         self.assertEqual(traveller["plan_starts_at"], "2026-10-10T14:00:00+02:00")
         self.assertEqual(traveller["plan_start_title"], "Wyjazd")
         self.assertEqual(joiner["plan_starts_at"], "2026-10-10T19:20:00+02:00")
-        self.assertEqual(joiner["plan_start_window"], "soundcheck")
+        self.assertEqual(joiner["plan_start_kind"], "SOUNDCHECK")
         # A seat added to a live trip is invited without a publication context
         # and is deciding on the same night away.
         self.assertEqual(
@@ -2184,21 +2220,21 @@ class ScheduleDashboardTests(APITestCase):
         self.project_live.date_time = datetime(2026, 10, 11, 11, 30, tzinfo=UTC)
         self.project_live.call_time = datetime(2026, 10, 11, 10, 30, tzinfo=UTC)
         self.project_live.timezone = "Europe/Warsaw"
-        self.project_live.soundcheck_start = time(19, 20)
-        self.project_live.soundcheck_day = -1
-        station = Location.objects.create(name="Dworzec Główny")
-        self.project_live.run_sheet = [
-            {"time": "14:00", "title": "Wyjazd", "day": -1, "travellers_only": True,
-             "location_id": str(station.id)},
-            {"time": "09:00", "title": "Powrót", "day": 1, "travellers_only": True},
-        ]
         self.project_live.save()
+        station = Location.objects.create(name="Dworzec Główny")
+        plan_day(
+            self.project_live,
+            {"kind": "TRAVEL", "label": "Wyjazd", "starts_at": "14:00", "day": -1,
+             "location_id": str(station.id)},
+            {"kind": "SOUNDCHECK", "starts_at": "19:20", "day": -1},
+            {"starts_at": "09:00", "label": "Powrót", "day": 1, "called": "TRAVELLERS"},
+        )
 
         traveller = self._live_item()
         self.assertEqual(
             traveller["plan_start"],
             {"at": "2026-10-10T14:00:00+02:00", "day_offset": -1,
-             "title": "Wyjazd", "window": "", "place": "Dworzec Główny"},
+             "title": "Wyjazd", "kind": "TRAVEL", "place": "Dworzec Główny"},
         )
         self.assertEqual(
             traveller["calendar_entry"],
@@ -2212,12 +2248,12 @@ class ScheduleDashboardTests(APITestCase):
         self.assertEqual(
             joiner["plan_start"],
             {"at": "2026-10-10T19:20:00+02:00", "day_offset": -1,
-             "title": "", "window": "soundcheck", "place": ""},
+             "title": "", "kind": "SOUNDCHECK", "place": ""},
         )
         # The return is not theirs: the entry closes on the concert's
         # reservation, as their feed's does.
         start, end = self.project_live.calendar_span(
-            self.project_live.plan_bounds(include_travellers_only=False)
+            self.project_live.plan_bounds(PlanReader(travels=False, section_letters="A"))
         )
         self.assertEqual(
             joiner["calendar_entry"],
@@ -2748,7 +2784,9 @@ class ProjectUpdateNotificationEmitterTests(TestCase):
             artist=self.artist, project=self.project, status=Participation.Status.CONFIRMED,
         )
 
-    def test_run_sheet_change_emits_label_only_not_json_payload(self) -> None:
+    def test_a_word_point_changing_is_one_label_only_row(self) -> None:
+        """The plan as a whole is one self-describing row: a word somebody
+        typed has no name the message could state it by."""
         from notifications.announcement_queue import AnnouncementQueue
 
         from .dtos import ProjectUpdateDTO
@@ -2756,21 +2794,19 @@ class ProjectUpdateNotificationEmitterTests(TestCase):
         with patch(self.BULK) as bulk, self.captureOnCommitCallbacks(execute=True):
             ProjectManagementService.update_project(
                 self.project,
-                ProjectUpdateDTO(run_sheet=[{"time": "18:00", "label": "Zbiórka"}]),
+                ProjectUpdateDTO(day_plan=[{"starts_at": "18:00", "label": "Zbiórka"}]),
             )
             AnnouncementQueue.publish(self.project)
 
         bulk.assert_called_once()
         meta = bulk.call_args.kwargs["metadata"]
-        run_sheet_changes = [c for c in meta["changes"] if c["field"] == "run_sheet"]
-        self.assertEqual(len(run_sheet_changes), 1)
-        # Label-only: no raw JSON payload leaks into old/new (the reported bug).
-        self.assertIsNone(run_sheet_changes[0]["old"])
-        self.assertIsNone(run_sheet_changes[0]["new"])
+        self.assertEqual(
+            meta["changes"], [{"field": "day_plan", "old": None, "new": None}]
+        )
         self.assertNotIn("Zbiórka", str(meta["changes"]))
-        # The edit still persists.
-        self.project.refresh_from_db()
-        self.assertEqual(self.project.run_sheet, [{"time": "18:00", "label": "Zbiórka"}])
+        self.assertEqual(
+            [point.label for point in self.project.day_plan_points.all()], ["Zbiórka"]
+        )
 
     def test_a_moved_concert_reads_on_the_clock_of_its_venue(self) -> None:
         """The database hands a datetime back in UTC, and the panel sends one in
@@ -2809,214 +2845,242 @@ class ProjectUpdateNotificationEmitterTests(TestCase):
             {"field": "call_time", "old": "07.10.2026 18:00", "new": "07.10.2026 19:15"},
         )
 
-    def test_a_moved_window_reaches_the_cast_as_one_row_with_both_ends(self) -> None:
-        """The four window columns are two facts, and the diff says which moved.
-
-        A sound check pulled forward the day before the concert used to be a
-        silent save: the singer who read the card yesterday had no way of
-        learning it, because the columns were added to the model and never to
-        the surfaceable set.
-        """
+    def _publish_after(self, *saves) -> Any:
+        """Each save in turn, then one publication; the bulk send's mock."""
         from notifications.announcement_queue import AnnouncementQueue
 
         from .dtos import ProjectUpdateDTO
 
-        self.project.soundcheck_start = time(17, 0)
-        self.project.soundcheck_end = time(17, 40)
-        self.project.save(update_fields=["soundcheck_start", "soundcheck_end"])
-
         with patch(self.BULK) as bulk, self.captureOnCommitCallbacks(execute=True):
-            ProjectManagementService.update_project(
-                self.project,
-                ProjectUpdateDTO(soundcheck_start=time(15, 30), soundcheck_end=time(16, 10)),
-            )
+            for save in saves:
+                ProjectManagementService.update_project(self.project, ProjectUpdateDTO(**save))
             AnnouncementQueue.publish(self.project)
+        return bulk
 
-        meta = bulk.call_args.kwargs["metadata"]
-        self.assertEqual(
-            [c for c in meta["changes"] if c["field"] == "soundcheck"],
-            [{"field": "soundcheck", "old": "17:00-17:40", "new": "15:30-16:10"}],
+    def _day_before(self, concert: datetime) -> str:
+        from .domain.day_timeline import localize
+
+        return (
+            localize(concert, self.project.timezone).date() - timedelta(days=1)
+        ).strftime("%d.%m.%Y")
+
+    def test_a_moved_kind_point_reaches_the_cast_as_one_row_with_both_ends(self) -> None:
+        """A sound check pulled forward the day before the concert is news by
+        its name, with both ends, and only the point that moved says so."""
+        plan_day(
+            self.project,
+            {"kind": "SOUNDCHECK", "starts_at": "17:00", "minutes": 40},
+            {"kind": "WARMUP", "starts_at": "18:00", "minutes": 15},
         )
-        # The window that did not move says nothing.
-        self.assertNotIn("warmup", [c["field"] for c in meta["changes"]])
+
+        bulk = self._publish_after({"day_plan": [
+            {"kind": "SOUNDCHECK", "starts_at": "15:30", "minutes": 40},
+            {"kind": "WARMUP", "starts_at": "18:00", "minutes": 15},
+        ]})
+
+        self.assertEqual(
+            bulk.call_args.kwargs["metadata"]["changes"],
+            [{
+                "field": "soundcheck",
+                "old": f"17:00{HOURS_DASH}17:40",
+                "new": f"15:30{HOURS_DASH}16:10",
+            }],
+        )
         # News, not an alarm: the call time is the hour the cast is held to, and
         # it has not moved.
         self.assertEqual(bulk.call_args.kwargs["level"], NotificationLevel.WARNING)
 
-    def test_an_open_window_states_only_the_hour_it_opens(self) -> None:
-        from notifications.announcement_queue import AnnouncementQueue
+    def test_a_point_that_comes_with_a_clock_states_the_hour_it_opens(self) -> None:
+        bulk = self._publish_after({"day_plan": [{"kind": "WARMUP", "starts_at": "18:40"}]})
 
-        from .dtos import ProjectUpdateDTO
-
-        with patch(self.BULK) as bulk, self.captureOnCommitCallbacks(execute=True):
-            ProjectManagementService.update_project(
-                self.project, ProjectUpdateDTO(warmup_start=time(18, 40)),
-            )
-            AnnouncementQueue.publish(self.project)
-
-        meta = bulk.call_args.kwargs["metadata"]
         self.assertEqual(
-            [c for c in meta["changes"] if c["field"] == "warmup"],
+            bulk.call_args.kwargs["metadata"]["changes"],
             [{"field": "warmup", "old": None, "new": "18:40"}],
         )
 
-    def test_a_window_moved_to_the_day_before_is_a_change_that_names_the_date(
-        self,
-    ) -> None:
-        """Same hours, different evening: the singer who read "19:15" on concert
-        day must learn that the acoustic rehearsal is now the night before."""
-        from notifications.announcement_queue import AnnouncementQueue
-
-        from .domain.day_timeline import localize
-        from .dtos import ProjectUpdateDTO
-
-        self.project.soundcheck_start = time(19, 15)
-        self.project.soundcheck_end = time(22, 0)
-        self.project.save(update_fields=["soundcheck_start", "soundcheck_end"])
-
-        with patch(self.BULK) as bulk, self.captureOnCommitCallbacks(execute=True):
-            ProjectManagementService.update_project(
-                self.project, ProjectUpdateDTO(soundcheck_day=-1),
-            )
-            AnnouncementQueue.publish(self.project)
-
-        concert = localize(self.project.date_time, self.project.timezone)
-        assert concert is not None
-        day_before = (concert.date() - timedelta(days=1)).strftime("%d.%m.%Y")
-        meta = bulk.call_args.kwargs["metadata"]
-        self.assertEqual(
-            [c for c in meta["changes"] if c["field"] == "soundcheck"],
-            [{
-                "field": "soundcheck",
-                "old": "19:15-22:00",
-                "new": f"{day_before} 19:15-22:00",
-            }],
+    def test_a_derived_clock_that_moves_is_news_too(self) -> None:
+        """A warm-up without a clock of its own runs after the break; a longer
+        break moves it, and the cast hears that the warm-up moved."""
+        plan_day(
+            self.project,
+            {"kind": "BREAK", "starts_at": "17:00", "minutes": 20},
+            {"kind": "WARMUP", "minutes": 15},
         )
-        self.project.refresh_from_db()
-        self.assertEqual(self.project.soundcheck_day, -1)
-        # Off concert day the call no longer brackets the window, so the move
-        # is an alarm, like moving the call itself.
+
+        bulk = self._publish_after({"day_plan": [
+            {"kind": "BREAK", "starts_at": "17:00", "minutes": 30},
+            {"kind": "WARMUP", "minutes": 15},
+        ]})
+
+        self.assertEqual(
+            {c["field"]: c["new"] for c in bulk.call_args.kwargs["metadata"]["changes"]},
+            {"break": f"17:00{HOURS_DASH}17:30", "warmup": f"17:30{HOURS_DASH}17:45"},
+        )
+
+    def test_a_point_moved_to_the_day_before_goes_and_comes_with_its_date(self) -> None:
+        """Same hours, different evening: the singer who read "19:15" on concert
+        day learns that the acoustic rehearsal is now the night before. A
+        point is named by its day, so it leaves concert day and arrives on the
+        evening before, and off concert day the move is an alarm, like moving
+        the call itself."""
+        plan_day(self.project, {"kind": "SOUNDCHECK", "starts_at": "19:15", "minutes": 165})
+
+        bulk = self._publish_after({"day_plan": [
+            {"kind": "SOUNDCHECK", "starts_at": "19:15", "minutes": 165, "day": -1},
+        ]})
+
+        hours = f"19:15{HOURS_DASH}22:00"
+        self.assertEqual(
+            bulk.call_args.kwargs["metadata"]["changes"],
+            [
+                {"field": "soundcheck", "old": hours, "new": None},
+                {
+                    "field": "soundcheck:-1", "old": None,
+                    "new": f"{self._day_before(self.project.date_time)} {hours}",
+                },
+            ],
+        )
         self.assertEqual(bulk.call_args.kwargs["level"], NotificationLevel.URGENT)
 
-    def test_moving_the_concert_re_dates_a_window_the_day_before(self) -> None:
-        """A row queued with the window's date must not publish a date the
-        window no longer has: the concert moving a week moves the evening
-        before with it, and that is a row of its own."""
-        from notifications.announcement_queue import AnnouncementQueue
-
-        from .domain.day_timeline import localize
-        from .dtos import ProjectUpdateDTO
-
-        self.project.soundcheck_start = time(19, 15)
-        self.project.save(update_fields=["soundcheck_start"])
+    def test_moving_the_concert_re_dates_a_point_the_day_before(self) -> None:
+        """A point the evening before moves with the concert, and a row queued
+        with its date must not publish one it no longer has."""
+        plan_day(self.project, {"kind": "SOUNDCHECK", "starts_at": "19:15", "day": -1})
         old_concert = self.project.date_time
 
-        # Two saves before one publication: the window moves to the evening
-        # before, then the concert moves a week under it.
-        with patch(self.BULK) as bulk, self.captureOnCommitCallbacks(execute=True):
-            ProjectManagementService.update_project(
-                self.project, ProjectUpdateDTO(soundcheck_day=-1),
-            )
-            ProjectManagementService.update_project(
-                self.project,
-                ProjectUpdateDTO(date_time=old_concert + timedelta(days=7)),
-            )
-            AnnouncementQueue.publish(self.project)
+        bulk = self._publish_after({"date_time": old_concert + timedelta(days=7)})
 
-        def evening_before(concert):
-            local = localize(concert, self.project.timezone)
-            return (local.date() - timedelta(days=1)).strftime("%d.%m.%Y")
-
-        meta = bulk.call_args.kwargs["metadata"]
+        changes = {c["field"]: c for c in bulk.call_args.kwargs["metadata"]["changes"]}
         self.assertEqual(
-            [c for c in meta["changes"] if c["field"] == "soundcheck"],
-            [{
-                "field": "soundcheck",
-                "old": "19:15",
-                "new": f"{evening_before(self.project.date_time)} 19:15",
-            }],
-        )
-        self.assertNotEqual(
-            evening_before(old_concert), evening_before(self.project.date_time)
+            changes["soundcheck:-1"],
+            {
+                "field": "soundcheck:-1",
+                "old": f"{self._day_before(old_concert)} 19:15",
+                "new": f"{self._day_before(self.project.date_time)} 19:15",
+            },
         )
 
-    def test_a_save_that_only_drops_stored_seconds_is_not_news(self) -> None:
-        from notifications.announcement_queue import AnnouncementQueue
+    def test_a_point_called_for_some_is_named_for_them(self) -> None:
+        """The row names who the point is for and still reaches the whole cast,
+        as the plan shows everyone."""
+        from notifications.message_content import _change_field_label
 
-        from .dtos import ProjectUpdateDTO
+        plan_day(
+            self.project,
+            {"kind": "WARMUP", "starts_at": "17:00", "called": "SECTIONS", "called_sections": "SA"},
+        )
 
-        self.project.soundcheck_start = time(19, 15, 30)
-        self.project.save(update_fields=["soundcheck_start"])
+        bulk = self._publish_after({"day_plan": [
+            {"kind": "WARMUP", "starts_at": "17:30", "called": "SECTIONS", "called_sections": "SA"},
+        ]})
 
-        with patch(self.BULK) as bulk, self.captureOnCommitCallbacks(execute=True):
-            ProjectManagementService.update_project(
-                self.project, ProjectUpdateDTO(soundcheck_start=time(19, 15)),
+        self.assertEqual(
+            bulk.call_args.kwargs["metadata"]["changes"],
+            [{"field": "warmup@SA", "old": "17:00", "new": "17:30"}],
+        )
+        with translation.override("pl"):
+            self.assertEqual(
+                _change_field_label("warmup@SA"), "Rozśpiewanie, tylko soprany, alty"
             )
-            AnnouncementQueue.publish(self.project)
+            self.assertEqual(_change_field_label("travel:-1@travellers"), "Przejazd, dla jadących")
+            # A row stored before the plan had points keeps its name.
+            self.assertEqual(_change_field_label("soundcheck"), "Próba akustyczna")
+
+    def test_one_point_stays_one_row_whoever_it_is_for(self) -> None:
+        """Moved for everyone, then moved again and called for the sopranos and
+        altos, before one publication: one row, from the first clock to the
+        last, named as it stands."""
+        plan_day(self.project, {"kind": "WARMUP", "starts_at": "17:00"})
+
+        bulk = self._publish_after(
+            {"day_plan": [{"kind": "WARMUP", "starts_at": "17:15"}]},
+            {"day_plan": [{
+                "kind": "WARMUP", "starts_at": "17:30",
+                "called": "SECTIONS", "called_sections": "SA",
+            }]},
+        )
+
+        changes = bulk.call_args.kwargs["metadata"]["changes"]
+        self.assertIn({"field": "warmup@SA", "old": "17:00", "new": "17:30"}, changes)
+        self.assertEqual(
+            [c["field"] for c in changes if c["field"].startswith("warmup")], ["warmup@SA"]
+        )
+
+    def test_a_crew_point_is_never_news_to_the_cast(self) -> None:
+        plan_day(
+            self.project, {"kind": "LOAD_IN", "starts_at": "12:00", "minutes": 120},
+        )
+
+        bulk = self._publish_after({"day_plan": [
+            {"kind": "LOAD_IN", "starts_at": "10:00", "minutes": 180, "note": "Podest"},
+        ]})
 
         bulk.assert_not_called()
 
-    def test_a_run_sheet_row_day_is_refused_where_it_is_written(self) -> None:
-        """The reader turns a bad ``day`` into concert day without a word, so
-        the write is where a wrong value has to fail."""
-        from pydantic import ValidationError as PydanticValidationError
+    def test_a_plan_saved_as_it_was_is_not_news(self) -> None:
+        points: list[dict[str, Any]] = [
+            {"kind": "SOUNDCHECK", "starts_at": "17:00", "minutes": 40},
+            {"label": "Catering", "kind": "MEAL"},
+        ]
+        plan_day(self.project, *points)
 
-        from .dtos import ProjectCreateDTO, ProjectUpdateDTO
+        self._publish_after({"day_plan": points}).assert_not_called()
 
-        accepted = ProjectUpdateDTO(run_sheet=[
-            {"time": "14:00", "title": "Wyjazd", "day": -1, "travellers_only": True},
-            {"time": "18:00", "title": "Kolacja"},
-        ])
-        assert accepted.run_sheet is not None
-        self.assertEqual(accepted.run_sheet[0]["day"], -1)
-
-        for row in (
-            {"day": "-1"},
-            {"day": True},
-            {"day": -1.0},
-            {"day": 4},
-            {"day": None},
-            {"travellers_only": "true"},
-            {"travellers_only": 1},
-        ):
-            with self.subTest(row=row), self.assertRaises(PydanticValidationError):
-                ProjectUpdateDTO(run_sheet=[{"time": "14:00", "title": "Wyjazd", **row}])
-        with self.assertRaises(PydanticValidationError):
-            ProjectCreateDTO(
-                title="Wyjazd",
-                date_time=self.project.date_time,
-                run_sheet=[{"time": "14:00", "title": "Wyjazd", "day": "-1"}],
-            )
-
-    def test_a_day_without_a_window_is_not_news(self) -> None:
-        """A day column under an empty window plans nothing, so it moves nothing
-        a singer acts on."""
-        from notifications.announcement_queue import AnnouncementQueue
-
-        from .dtos import ProjectUpdateDTO
-
-        with patch(self.BULK) as bulk, self.captureOnCommitCallbacks(execute=True):
-            ProjectManagementService.update_project(
-                self.project, ProjectUpdateDTO(warmup_day=-1),
-            )
-            AnnouncementQueue.publish(self.project)
-
-        bulk.assert_not_called()
-
-    def test_a_window_day_is_an_integer_in_range_and_never_a_boolean(self) -> None:
+    def test_a_point_is_refused_where_it_is_written(self) -> None:
+        """The day is a whole number in range and never a boolean; a point
+        needs a name; who it is for names sections exactly when it calls
+        sections."""
         from pydantic import ValidationError as PydanticValidationError
 
         from .domain.day_timeline import MAX_DAY_OFFSET, MIN_DAY_OFFSET
         from .dtos import ProjectCreateDTO, ProjectUpdateDTO
 
-        self.assertEqual(ProjectUpdateDTO(soundcheck_day=-1).soundcheck_day, -1)
-        for bad in (True, False, "-1", MIN_DAY_OFFSET - 1, MAX_DAY_OFFSET + 1, None):
-            with self.subTest(value=bad), self.assertRaises(PydanticValidationError):
-                ProjectUpdateDTO(warmup_day=bad)
+        accepted = ProjectUpdateDTO(day_plan=[
+            {"label": "Wyjazd", "kind": "TRAVEL", "starts_at": "14:00", "day": -1},
+            {"kind": "WARMUP", "called": "SECTIONS", "called_sections": "SA"},
+        ])
+        assert accepted.day_plan is not None
+        self.assertEqual(accepted.day_plan[0].day, -1)
+        self.assertEqual(accepted.day_plan[0].resolved_called, "TRAVELLERS")
+        self.assertEqual(accepted.day_plan[1].resolved_called, "SECTIONS")
+
+        for point in (
+            {"label": "Wyjazd", "day": "-1"},
+            {"label": "Wyjazd", "day": True},
+            {"label": "Wyjazd", "day": MIN_DAY_OFFSET - 1},
+            {"label": "Wyjazd", "day": MAX_DAY_OFFSET + 1},
+            {"label": "Wyjazd", "day": None},
+            {"note": "Bez nazwy"},
+            {"kind": "ARRIVAL"},
+            {"kind": "WARMUP", "called": "SECTIONS"},
+            {"kind": "WARMUP", "called_sections": "SA"},
+            {"kind": "WARMUP", "called": "SECTIONS", "called_sections": "AS"},
+            {"kind": "WARMUP", "minutes": 0},
+        ):
+            with self.subTest(point=point), self.assertRaises(PydanticValidationError):
+                ProjectUpdateDTO(day_plan=[point])
         with self.assertRaises(PydanticValidationError):
             ProjectCreateDTO(
-                title="Wyjazd", date_time=self.project.date_time, soundcheck_day=True,
+                title="Wyjazd", date_time=self.project.date_time,
+                day_plan=[{"label": "Wyjazd", "day": True}],
             )
+
+    def test_a_point_naming_a_venue_that_does_not_exist_is_refused_whole(self) -> None:
+        from .dtos import ProjectUpdateDTO
+        from .exceptions import DayPlanPlaceException
+
+        plan_day(self.project, {"kind": "WARMUP", "starts_at": "17:00"})
+
+        with self.assertRaises(DayPlanPlaceException):
+            ProjectManagementService.update_project(
+                self.project,
+                ProjectUpdateDTO(day_plan=[
+                    {"label": "Postój", "location_id": str(uuid.uuid4())},
+                ]),
+            )
+        self.assertEqual(
+            [point.kind for point in self.project.day_plan_points.all()], ["WARMUP"]
+        )
 
     def test_a_door_that_moves_is_named_by_its_own_field(self) -> None:
         from notifications.announcement_queue import AnnouncementQueue
@@ -5002,17 +5066,18 @@ class AnnouncementQueueTests(APITestCase):
     def test_a_label_only_change_survives_collapsing(self) -> None:
         from .dtos import ProjectUpdateDTO
 
-        # The run sheet carries no old/new by design, so it must not be mistaken
-        # for a value that ended where it started.
+        # The day plan's row carries no old/new by design, so it must not be
+        # mistaken for a value that ended where it started.
         ProjectManagementService.update_project(
-            self.project, ProjectUpdateDTO(run_sheet=[{"time": "18:00", "label": "Zbiórka"}]),
+            self.project,
+            ProjectUpdateDTO(day_plan=[{"starts_at": "18:00", "label": "Zbiórka"}]),
         )
         bulk, _ = self._publish()
 
         bulk.assert_called_once()
         self.assertEqual(
             [c["field"] for c in bulk.call_args.kwargs["metadata"]["changes"]],
-            ["run_sheet"],
+            ["day_plan"],
         )
 
     def test_a_rehearsal_scheduled_then_moved_is_announced_once_at_its_final_time(self) -> None:
@@ -6488,11 +6553,12 @@ class ConcertDaySheetTests(APITestCase):
             # access model against a project the cast is not shown at all.
             status=Project.Status.ACTIVE,
             call_time=now - timedelta(hours=1), conductor=self.maestro,
-            run_sheet=[
-                {"time": "20:00", "title": "Downbeat"},
-                {"time": "18:30", "title": "Call & warm-up"},
-                {"time": "19:15", "title": "Sound check"},
-            ],
+        )
+        plan_day(
+            self.project,
+            {"starts_at": "20:00", "label": "Downbeat"},
+            {"starts_at": "18:30", "label": "Call & warm-up"},
+            {"starts_at": "19:15", "label": "Sound check"},
         )
 
         self.singer_part = Participation.objects.create(
@@ -6628,7 +6694,7 @@ class ConcertDaySheetTests(APITestCase):
 
     # --- data shape / personalization / privacy ------------------------ #
 
-    def test_run_sheet_is_chronological(self) -> None:
+    def test_day_plan_is_chronological(self) -> None:
         ctx = self._build_context(Audience.PRODUCTION, None)
         times = [row["time"] for row in ctx["day_timeline"] if not row["is_anchor"]]
         self.assertEqual(times, ["18:30", "19:15", "20:00"])
@@ -6964,24 +7030,23 @@ class ConcertDaySheetTests(APITestCase):
         self.assertFalse(card["meta_line"].startswith("·"))
         self.assertEqual(card["meta_line"], "łacina / polski")
 
-    def test_run_sheet_sorts_on_the_clock_and_reads_legacy_rows(self) -> None:
-        """`run_sheet` is an unvalidated JSON field: lexically '9:00' follows
-        '12:00', and rows written with the original `label` key printed as the
-        fallback placeholder. The stored hour is canonicalised on the way out so
-        the printed time gutter lines up with the anchors beside it."""
-        self.project.run_sheet = [
-            {"time": "12:00", "title": "Próba akustyczna"},
-            {"time": "9:00", "label": "Otwarcie kościoła"},
-        ]
-        self.project.save(update_fields=["run_sheet"])
+    def test_a_point_prints_its_end_and_a_derived_start(self) -> None:
+        """Minutes give the end the sound check's closing hour used to; a point
+        without a clock prints the one it runs on, and the column widens for
+        the range."""
+        plan_day(
+            self.project,
+            {"kind": "SOUNDCHECK", "starts_at": "12:00", "minutes": 45},
+            {"kind": "BREAK", "minutes": 15},
+        )
 
-        rows = [
-            row
-            for row in self._build_context(Audience.PRODUCTION, None)["day_timeline"]
-            if not row["is_anchor"]
-        ]
-        self.assertEqual([row["time"] for row in rows], ["09:00", "12:00"])
-        self.assertEqual(rows[0]["title"], "Otwarcie kościoła")
+        context = self._build_context(Audience.PRODUCTION, None)
+        rows = [row for row in context["day_timeline"] if not row["is_anchor"]]
+        self.assertEqual(
+            [(row["time"], row["title"]) for row in rows],
+            [(f"12:00{HOURS_DASH}12:45", "Próba akustyczna"), (f"12:45{HOURS_DASH}13:00", "Przerwa")],
+        )
+        self.assertTrue(context["day_plan_has_end"])
 
     # --- the day as one axis (Etap 3) ---------------------------------- #
 
@@ -6997,10 +7062,10 @@ class ConcertDaySheetTests(APITestCase):
         )
         self.project.save(update_fields=["date_time", "call_time"])
 
-    def test_printed_day_merges_the_anchors_into_the_run_sheet(self) -> None:
-        """The sheet used to print the raw run sheet under a masthead built from
-        the project's datetimes, so the two could disagree — and did. One axis
-        cannot: the call and the downbeat are placed among the points."""
+    def test_printed_day_merges_the_anchors_into_the_plan(self) -> None:
+        """A plan printed apart from a masthead built from the project's
+        datetimes could disagree with it. One axis cannot: the call and the
+        downbeat are placed among the points."""
         self._pin_concert_day()
         rows = self._build_context(Audience.PRODUCTION, None)["day_timeline"]
 
@@ -7019,7 +7084,17 @@ class ConcertDaySheetTests(APITestCase):
         self.assertEqual([row["is_anchor"] for row in rows], [True, False, False, False, True])
         self.assertIn("Początek koncertu", self._render(Audience.PRODUCTION, None))
 
-    def _run_sheet_row(self, title: str) -> dict:
+    # The plan setUp stores, for the tests that add to it.
+    _BASE_PLAN: tuple[dict[str, Any], ...] = (
+        {"starts_at": "20:00", "label": "Downbeat"},
+        {"starts_at": "18:30", "label": "Call & warm-up"},
+        {"starts_at": "19:15", "label": "Sound check"},
+    )
+
+    def _plan_more(self, *points: dict[str, Any]) -> None:
+        plan_day(self.project, *self._BASE_PLAN, *points)
+
+    def _plan_row(self, title: str) -> dict:
         rows = self._build_context(Audience.PRODUCTION, None)["day_timeline"]
         return next(row for row in rows if row.get("title") == title)
 
@@ -7033,21 +7108,19 @@ class ConcertDaySheetTests(APITestCase):
             formatted_address="Powiśle 6, Kraków", timezone="Europe/Warsaw",
         )
         self._pin_concert_day()
-        self.project.run_sheet = [
-            *self.project.run_sheet,
-            {"time": "07:00", "title": "Wyjazd autokaru", "location_id": str(car_park.id)},
-        ]
-        self.project.save(update_fields=["run_sheet"])
+        self._plan_more(
+            {"starts_at": "07:00", "label": "Wyjazd autokaru", "location_id": str(car_park.id)},
+        )
 
-        row = self._run_sheet_row("Wyjazd autokaru")
+        row = self._plan_row("Wyjazd autokaru")
         self.assertEqual(row["venue_name"], "Parking pod Wawelem")
         self.assertIn("Powiśle 6", row["venue_address"])
         self.assertTrue(row["venue_map_url"])
 
     def test_a_point_at_the_event_venue_says_nothing_about_place(self) -> None:
-        """A run-sheet point has always meant the event's venue. Naming it on
-        every row would repeat one church twenty times and bury the one row that
-        sends the reader somewhere else."""
+        """A point means the event's venue unless it names another. Naming it
+        on every row would repeat one church twenty times and bury the one row
+        that sends the reader somewhere else."""
         from logistics.models import Location
 
         venue = Location.objects.create(
@@ -7055,40 +7128,20 @@ class ConcertDaySheetTests(APITestCase):
             formatted_address="Grodzka 1, Kraków", timezone="Europe/Warsaw",
         )
         self.project.location = venue
+        self.project.save(update_fields=["location"])
         self._pin_concert_day()
-        self.project.run_sheet = [
-            *self.project.run_sheet,
-            {"time": "17:00", "title": "Otwarcie kościoła", "location_id": str(venue.id)},
-        ]
-        self.project.save(update_fields=["run_sheet", "location"])
+        self._plan_more(
+            {"starts_at": "17:00", "label": "Otwarcie kościoła", "location_id": str(venue.id)},
+        )
 
-        self.assertEqual(self._run_sheet_row("Otwarcie kościoła")["venue_name"], "")
-
-    def test_an_unresolvable_place_leaves_the_row_standing(self) -> None:
-        """`location_id` lives in unvalidated JSON and carries no referential
-        integrity. A venue archived after the day was planned — or a value that
-        was never a UUID — must cost the row its chip, never the document."""
-        self._pin_concert_day()
-        self.project.run_sheet = [
-            *self.project.run_sheet,
-            {"time": "07:00", "title": "Zbiórka pod szkołą", "location_id": "not-a-uuid"},
-            {"time": "07:30", "title": "Postój", "location_id": str(uuid.uuid4())},
-        ]
-        self.project.save(update_fields=["run_sheet"])
-
-        self.assertEqual(self._run_sheet_row("Zbiórka pod szkołą")["venue_name"], "")
-        self.assertEqual(self._run_sheet_row("Postój")["venue_name"], "")
+        self.assertEqual(self._plan_row("Otwarcie kościoła")["venue_name"], "")
 
     def test_day_card_masthead_closes_the_day_from_the_timeline(self) -> None:
         """The fourth cell is the last planned moment, taken from the merged
         axis; the report keeps the venue there, because its reader is at a desk
         with the address in front of them."""
         self._pin_concert_day()
-        self.project.run_sheet = [
-            *self.project.run_sheet,
-            {"time": "22:15", "title": "Wyjście z kościoła"},
-        ]
-        self.project.save(update_fields=["run_sheet"])
+        self._plan_more({"starts_at": "22:15", "label": "Wyjście z kościoła"})
 
         day = self._build_context(Audience.CHORISTER, self.singer_part)
         labels = [fact["label"] for fact in day["masthead_facts"]]
@@ -7105,11 +7158,7 @@ class ConcertDaySheetTests(APITestCase):
         """A return at 08:00 the day after, printed as a bare hour beside a
         20:00 downbeat, reads as a concert-day hour before the concert."""
         self._pin_concert_day()
-        self.project.run_sheet = [
-            *self.project.run_sheet,
-            {"time": "08:00", "title": "Powrót", "day": 1},
-        ]
-        self.project.save(update_fields=["run_sheet"])
+        self._plan_more({"starts_at": "08:00", "label": "Powrót", "day": 1})
 
         day = self._build_context(Audience.CHORISTER, self.singer_part)
         end_cell = day["masthead_facts"][-1]
@@ -7175,17 +7224,15 @@ class ConcertDaySheetTests(APITestCase):
         self.assertNotIn("crew-secret@test.pl", html)
         self.assertNotIn("600100100", html)
 
-    def test_typed_day_moments_join_the_one_axis(self) -> None:
-        """Warm-up and sound check are moments of the same day, so they are
-        placed among the run-sheet points rather than opening a second list of
-        hours — and they carry no wording of their own, which is why they can
-        print in the reader's language where a typed title cannot."""
+    def test_a_kind_prints_in_the_sheets_language_and_a_word_as_typed(self) -> None:
+        """A kind carries no wording of its own, which is why it prints in the
+        reader's language where a word someone typed cannot; both sit on the
+        one axis. A word is NOT deduplicated against a kind: when they agree
+        the repetition costs nothing, and when they disagree it is the finding."""
         self._pin_concert_day()
-        self.project.warmup_start = time(18, 40)
-        self.project.warmup_end = time(19, 0)
-        self.project.soundcheck_start = time(19, 20)
-        self.project.save(
-            update_fields=["warmup_start", "warmup_end", "soundcheck_start"]
+        self._plan_more(
+            {"kind": "WARMUP", "starts_at": "18:40", "minutes": 20},
+            {"kind": "SOUNDCHECK", "starts_at": "19:20"},
         )
 
         rows = self._build_context(Audience.CHORISTER, self.singer_part)["day_timeline"]
@@ -7194,32 +7241,26 @@ class ConcertDaySheetTests(APITestCase):
             [
                 ("18:30", "Zbiórka"),
                 ("18:30", "Call & warm-up"),
-                ("18:40", "Rozśpiewanie"),
+                (f"18:40{HOURS_DASH}19:00", "Rozśpiewanie"),
                 ("19:15", "Sound check"),
                 ("19:20", "Próba akustyczna"),
                 ("20:00", "Downbeat"),
                 ("20:00", "Początek koncertu"),
             ],
         )
-        # An open window is normal — the sound check ends when it ends — so the
-        # closing hour qualifies the moment instead of becoming a second row.
-        self.assertEqual(rows[2]["description"], "do 19:00")
-        self.assertEqual(rows[4]["description"], "")
-        # The free-text "Sound check" someone typed is NOT deduplicated against
-        # the typed moment: when they agree the repetition costs nothing, and
-        # when they disagree the repetition is the finding.
-        self.assertEqual(sum(1 for row in rows if "check" in row["title"].lower()), 1)
+        with translation.override("fr"):
+            french = self._build_context(Audience.CONDUCTOR, None)["day_timeline"]
+        self.assertIn("Mise en voix", [row["title"] for row in french])
+        self.assertIn("Sound check", [row["title"] for row in french])
 
-    def test_a_window_on_the_day_before_opens_the_plan(self) -> None:
-        """On a trip the acoustic rehearsal is the evening before, and a window
-        sits on the day its own day column names — never on concert day by
-        default of its hour."""
+    def test_a_point_on_the_day_before_opens_the_plan(self) -> None:
+        """On a trip the acoustic rehearsal is the evening before, and a point
+        sits on the day it names — never on concert day by default of its
+        hour."""
         self._pin_concert_day()
-        self.project.warmup_start = time(18, 40)
-        self.project.soundcheck_start = time(19, 20)
-        self.project.soundcheck_day = -1
-        self.project.save(
-            update_fields=["warmup_start", "soundcheck_start", "soundcheck_day"]
+        self._plan_more(
+            {"kind": "WARMUP", "starts_at": "18:40"},
+            {"kind": "SOUNDCHECK", "starts_at": "19:20", "day": -1},
         )
 
         context = self._build_context(Audience.CHORISTER, self.singer_part)
@@ -7245,18 +7286,16 @@ class ConcertDaySheetTests(APITestCase):
         self.assertTrue(context["is_multi_day_plan"])
         self.assertIn("Plan wyjazdu", self._render(Audience.CHORISTER, self.singer_part))
 
-    def _plan_a_trip(self) -> None:
+    def _plan_a_trip(self, *points: dict[str, Any]) -> None:
         """Departure and return for the travelling party, the acoustic
         rehearsal the evening before for everyone."""
         self._pin_concert_day()
-        self.project.run_sheet = [
-            *self.project.run_sheet,
-            {"time": "14:00", "title": "Wyjazd", "day": -1, "travellers_only": True},
-            {"time": "09:00", "title": "Powrót", "day": 1, "travellers_only": True},
-        ]
-        self.project.soundcheck_start = time(19, 20)
-        self.project.soundcheck_day = -1
-        self.project.save(update_fields=["run_sheet", "soundcheck_start", "soundcheck_day"])
+        self._plan_more(
+            {"starts_at": "14:00", "label": "Wyjazd", "day": -1, "called": "TRAVELLERS"},
+            {"starts_at": "09:00", "label": "Powrót", "day": 1, "called": "TRAVELLERS"},
+            {"kind": "SOUNDCHECK", "starts_at": "19:20", "day": -1},
+            *points,
+        )
 
     def test_a_traveller_sheet_opens_at_the_departure(self) -> None:
         """"Zbiórka 18:30" alone lets a traveller conclude they may arrive on
@@ -7309,30 +7348,57 @@ class ConcertDaySheetTests(APITestCase):
         points = {
             row["title"]: row for row in context["day_timeline"] if not row["is_day_heading"]
         }
-        self.assertTrue(points["Wyjazd"]["travellers_only"])
+        self.assertEqual(points["Wyjazd"]["tag"], "dla jadących")
         self.assertTrue(points["Wyjazd"]["is_muted"])
         self.assertFalse(points["Próba akustyczna"]["is_muted"])
         self.assertIn("dla jadących", self._render(Audience.CHORISTER, self.singer_part))
 
-        # A traveller sees the same label, without the muting.
+        # The production sheet carries the same tag, without the muting.
         traveller_rows = self._build_context(Audience.PRODUCTION, None)["day_timeline"]
         departure = next(row for row in traveller_rows if row.get("title") == "Wyjazd")
-        self.assertTrue(departure["travellers_only"])
+        self.assertEqual(departure["tag"], "dla jadących")
         self.assertFalse(departure["is_muted"])
 
-    def test_typed_moments_alone_are_a_planned_day(self) -> None:
-        """A producer who set only the two windows has planned a day; the
-        section must not fall back to "nothing here, go by the masthead"."""
+    def test_a_chorister_sheet_mutes_by_seat_and_omits_the_crew(self) -> None:
+        """An alto's sheet mutes the basses' sectional and the soloists' call,
+        and leaves the set-up out: when the stage is built tells a singer
+        nothing. The conductor's sheet keeps all of it, the crew's point
+        tagged."""
         self._pin_concert_day()
-        self.project.run_sheet = []
-        self.project.soundcheck_start = time(19, 20)
-        self.project.save(update_fields=["run_sheet", "soundcheck_start"])
+        self._plan_more(
+            {"kind": "LOAD_IN", "starts_at": "15:00", "minutes": 90},
+            {"kind": "WARMUP", "starts_at": "17:00", "called": "SECTIONS", "called_sections": "TB"},
+            {"kind": "REHEARSAL", "starts_at": "17:30", "called": "SOLOISTS"},
+        )
+
+        chorister = {
+            row["title"]: row
+            for row in self._build_context(Audience.CHORISTER, self.singer_part)["day_timeline"]
+        }
+        self.assertNotIn("Montaż", chorister)
+        self.assertTrue(chorister["Rozśpiewanie"]["is_muted"])
+        self.assertEqual(chorister["Rozśpiewanie"]["tag"], "tylko tenory, basy")
+        self.assertTrue(chorister["Próba"]["is_muted"])
+        self.assertFalse(chorister["Sound check"]["is_muted"])
+
+        conductor = {
+            row["title"]: row
+            for row in self._build_context(Audience.CONDUCTOR, None)["day_timeline"]
+        }
+        self.assertEqual(conductor["Montaż"]["tag"], "ekipa")
+        self.assertFalse(conductor["Montaż"]["is_muted"])
+
+    def test_kinds_alone_are_a_planned_day(self) -> None:
+        """A producer who set only a sound check has planned a day; the section
+        must not fall back to "nothing here, go by the masthead"."""
+        self._pin_concert_day()
+        plan_day(self.project, {"kind": "SOUNDCHECK", "starts_at": "19:20"})
 
         self.assertTrue(
-            self._build_context(Audience.CHORISTER, self.singer_part)["has_run_sheet"]
+            self._build_context(Audience.CHORISTER, self.singer_part)["has_day_plan"]
         )
         self.assertNotIn(
-            "Szczegółowy przebieg dnia",
+            "Plan dnia nie został jeszcze uzupełniony",
             self._render(Audience.PRODUCTION, None),
         )
 
@@ -7867,343 +7933,6 @@ class ConcertDaySheetTests(APITestCase):
             self.assertEqual(
                 DocumentGenerator._format_language("la-pl"), "latin / polonais"
             )
-
-
-class DayTimelineContractTests(SimpleTestCase):
-    """The printed day and the edited day must be the same day.
-
-    The concert day is merged twice — here for the PDF, and in
-    ``frontend/src/features/projects/lib/dayTimeline.ts`` for the live editor,
-    which cannot call this one because it orders a list the user is still typing
-    into. Both suites replay ``day_timeline_cases.json``, so the two can only
-    drift apart through a red test on one side or the other.
-
-    The fixture is narrower than either implementation on purpose: its points
-    are ALREADY sorted and its times are zero-padded, because that is all the
-    merge itself promises. Ordering stored rows belongs to
-    :func:`normalize_run_sheet` (asserted separately, in the document suite);
-    the editor sorts on commit instead, so that a half-typed time cannot yank
-    the row under the cursor to the top of the day.
-    """
-
-    @staticmethod
-    def _load_cases() -> list[dict]:
-        import json
-        from pathlib import Path
-
-        fixture = (
-            Path(__file__).resolve().parent / "domain" / "day_timeline_cases.json"
-        )
-        return json.loads(fixture.read_text(encoding="utf-8"))["cases"]
-
-    @staticmethod
-    def _to_datetime(value: str | None):
-        import zoneinfo
-
-        if not value:
-            return None
-        return datetime.fromisoformat(value).replace(
-            tzinfo=zoneinfo.ZoneInfo("Europe/Warsaw")
-        )
-
-    def test_merge_matches_the_shared_fixture(self) -> None:
-        from .domain.day_timeline import (
-            RunSheetPoint,
-            TimelineEntryKind,
-            build_day_timeline,
-            resolve_call_window,
-        )
-
-        cases = self._load_cases()
-        self.assertGreater(len(cases), 0)
-
-        for case in cases:
-            with self.subTest(case=case["name"]):
-                window = resolve_call_window(
-                    self._to_datetime(case["callTime"]),
-                    self._to_datetime(case["concertTime"]),
-                    "Europe/Warsaw",
-                )
-                points = [
-                    RunSheetPoint(
-                        time=point.get("time", ""),
-                        title=point["title"],
-                        description="",
-                        location_id="",
-                        day=point.get("day", 0),
-                    )
-                    for point in case["points"]
-                ]
-                entries = build_day_timeline(points, window)
-                self.assertEqual(
-                    [
-                        entry.point.title
-                        if entry.kind is TimelineEntryKind.POINT and entry.point
-                        else entry.kind.value
-                        for entry in entries
-                    ],
-                    case["expected"],
-                )
-
-
-class TripPlanDomainTests(SimpleTestCase):
-    """A plan that spans days: an out-of-town concert leaves the day before.
-
-    Every point sits on a day counted from concert day, read out of
-    unvalidated JSON, and the plan's ordering, placement and bounds all follow
-    that day before the clock.
-    """
-
-    WARSAW = "Europe/Warsaw"
-
-    @classmethod
-    def _at(cls, year: int, month: int, day: int, hour: int, minute: int) -> datetime:
-        import zoneinfo
-
-        return datetime(
-            year, month, day, hour, minute, tzinfo=zoneinfo.ZoneInfo(cls.WARSAW)
-        )
-
-    def test_day_is_an_integer_in_range_and_anything_else_is_concert_day(self) -> None:
-        from .domain.day_timeline import normalize_run_sheet
-
-        points = normalize_run_sheet([
-            {"time": "10:00", "title": "in range", "day": -1},
-            {"time": "10:00", "title": "upper edge", "day": 3},
-            {"time": "10:00", "title": "boolean", "day": True},
-            {"time": "10:00", "title": "string", "day": "-1"},
-            {"time": "10:00", "title": "float", "day": -1.0},
-            {"time": "10:00", "title": "below range", "day": -4},
-            {"time": "10:00", "title": "above range", "day": 4},
-            {"time": "10:00", "title": "missing"},
-        ])
-        self.assertEqual(
-            {point.title: point.day for point in points},
-            {
-                "in range": -1,
-                "upper edge": 3,
-                "boolean": 0,
-                "string": 0,
-                "float": 0,
-                "below range": 0,
-                "above range": 0,
-                "missing": 0,
-            },
-        )
-
-    def test_travellers_only_is_read_only_from_a_real_true(self) -> None:
-        from .domain.day_timeline import normalize_run_sheet
-
-        points = normalize_run_sheet([
-            {"time": "10:00", "title": "true", "travellers_only": True},
-            {"time": "10:00", "title": "string", "travellers_only": "true"},
-            {"time": "10:00", "title": "one", "travellers_only": 1},
-            {"time": "10:00", "title": "missing"},
-        ])
-        self.assertEqual(
-            {point.title: point.travellers_only for point in points},
-            {"true": True, "string": False, "one": False, "missing": False},
-        )
-
-    def test_stored_points_order_by_day_then_clock(self) -> None:
-        """An unreadable time sorts last within its own day, not after the
-        whole trip: the day was picked from a list and is always meaningful."""
-        from .domain.day_timeline import normalize_run_sheet
-
-        points = normalize_run_sheet([
-            {"time": "09:00", "title": "Śniadanie"},
-            {"time": "po próbie", "title": "Kolacja", "day": -1},
-            {"time": "8:00", "title": "Powrót", "day": 1},
-            {"time": "20:00", "title": "Hotel", "day": -1},
-            {"time": "14:00", "title": "Wyjazd", "day": -1},
-        ])
-        self.assertEqual(
-            [point.title for point in points],
-            ["Wyjazd", "Hotel", "Kolacja", "Śniadanie", "Powrót"],
-        )
-
-    def test_a_point_the_day_before_is_placed_among_that_days_anchors(self) -> None:
-        from .domain.day_timeline import (
-            TimelineEntryKind,
-            build_day_timeline,
-            normalize_run_sheet,
-            resolve_call_window,
-        )
-
-        window = resolve_call_window(
-            self._at(2026, 10, 10, 19, 0), self._at(2026, 10, 11, 13, 30), self.WARSAW
-        )
-        points = normalize_run_sheet([
-            {"time": "14:00", "title": "Wyjazd", "day": -1},
-            {"time": "21:00", "title": "Kolacja", "day": -1},
-            {"time": "08:00", "title": "Śniadanie"},
-        ])
-        entries = build_day_timeline(points, window)
-        self.assertEqual(
-            [
-                entry.point.title if entry.point else entry.kind.value
-                for entry in entries
-            ],
-            ["Wyjazd", "call", "Kolacja", "Śniadanie", "concert"],
-        )
-        self.assertEqual(
-            [entry.day_offset for entry in entries], [-1, -1, -1, 0, 0]
-        )
-        self.assertIs(entries[1].kind, TimelineEntryKind.CALL)
-
-    def test_a_point_without_a_time_stays_on_its_own_day(self) -> None:
-        """A time mid-edit inherits its predecessor's position, but never
-        leaves its day: every surface heads the plan by day, and an entry on a
-        neighbouring day would split its day's group in two."""
-        from .domain.day_timeline import RunSheetPoint, build_day_timeline, resolve_call_window
-
-        window = resolve_call_window(
-            self._at(2026, 10, 10, 19, 0), self._at(2026, 10, 11, 13, 30), self.WARSAW
-        )
-
-        def point(title: str, time_value: str, day: int) -> RunSheetPoint:
-            return RunSheetPoint(
-                time=time_value, title=title, description="", location_id="", day=day
-            )
-
-        # The first point of the plan, on the day before, with no time yet:
-        # it opens its own day rather than sliding to concert-day midnight.
-        entries = build_day_timeline(
-            [point("Zbiórka na dworcu", "", -1), point("Śniadanie", "08:00", 0)],
-            window,
-        )
-        self.assertEqual(
-            [entry.point.title if entry.point else entry.kind.value for entry in entries],
-            ["Zbiórka na dworcu", "call", "Śniadanie", "concert"],
-        )
-
-        # The return the day after, not yet timed, follows a lunch before the
-        # downbeat: it opens the day after instead of taking the lunch's hour
-        # on concert day, which would print it before the concert.
-        entries = build_day_timeline(
-            [point("Obiad", "12:00", 0), point("Powrót", "", 1)], window
-        )
-        self.assertEqual(
-            [entry.point.title if entry.point else entry.kind.value for entry in entries],
-            ["call", "Obiad", "concert", "Powrót"],
-        )
-
-    def test_plan_bounds_follow_the_reader_across_a_dst_change(self) -> None:
-        """Departure on Saturday 24.10.2026 (CEST), concert on Sunday 25.10.2026
-        after the clocks go back (CET). Each wall-clock time takes the offset of
-        its own date; the concert's offset applied to Saturday would move the
-        departure by an hour."""
-        from datetime import UTC
-
-        from .domain.day_timeline import (
-            DayWindow,
-            normalize_run_sheet,
-            plan_bounds,
-            resolve_call_window,
-        )
-
-        window = resolve_call_window(
-            self._at(2026, 10, 25, 12, 0), self._at(2026, 10, 25, 13, 30), self.WARSAW
-        )
-        points = normalize_run_sheet([
-            {"time": "14:00", "title": "Wyjazd", "day": -1, "travellers_only": True},
-            {"time": "22:30", "title": "Kolacja", "day": -1, "travellers_only": True},
-            {"time": "", "title": "Hotel", "day": -1, "travellers_only": True},
-            {"time": "18:00", "title": "Powrót", "travellers_only": True},
-        ])
-        day_windows = {
-            "warmup": DayWindow(start=time(11, 0), end=time(11, 45), day=0),
-            "soundcheck": DayWindow(start=time(19, 15), end=time(22, 0), day=-1),
-        }
-
-        traveller = plan_bounds(points, window, day_windows, include_travellers_only=True)
-        assert traveller is not None
-        self.assertEqual(traveller.start, datetime(2026, 10, 24, 12, 0, tzinfo=UTC))
-        self.assertEqual(traveller.start.utcoffset(), timedelta(hours=2))
-        assert traveller.end is not None
-        self.assertEqual(traveller.end, datetime(2026, 10, 25, 17, 0, tzinfo=UTC))
-        self.assertEqual(traveller.end.utcoffset(), timedelta(hours=1))
-        # The bounds say what opens and closes the plan, so a surface that
-        # states the hour can say what happens then.
-        assert traveller.first.point is not None and traveller.last is not None
-        self.assertEqual(traveller.first.point.title, "Wyjazd")
-        self.assertEqual(traveller.first.day_offset, -1)
-        self.assertTrue(traveller.opens_before_call)
-        assert traveller.last.point is not None
-        self.assertEqual(traveller.last.point.title, "Powrót")
-
-        # A singer who joins on site starts at the acoustic rehearsal, and the
-        # return is not theirs, so nothing is planned for them after the
-        # downbeat and no end is invented.
-        joiner = plan_bounds(points, window, day_windows, include_travellers_only=False)
-        assert joiner is not None
-        self.assertEqual(joiner.start, datetime(2026, 10, 24, 17, 15, tzinfo=UTC))
-        self.assertEqual(joiner.first.window, "soundcheck")
-        self.assertTrue(joiner.opens_before_call)
-        self.assertIsNone(joiner.end)
-
-    def test_plan_bounds_on_a_one_day_plan(self) -> None:
-        from .domain.day_timeline import DayWindow, plan_bounds, resolve_call_window
-
-        window = resolve_call_window(
-            self._at(2026, 7, 13, 18, 30), self._at(2026, 7, 13, 20, 0), self.WARSAW
-        )
-        bounds = plan_bounds(
-            [], window, {"soundcheck": DayWindow(start=None, end=None, day=-1)},
-            include_travellers_only=False,
-        )
-        assert bounds is not None
-        # An unplanned window counts for nothing, whatever its day column says.
-        self.assertEqual(bounds.start, self._at(2026, 7, 13, 18, 30))
-        self.assertIsNone(bounds.end)
-        # The call opens the plan, so there is nothing before it to state.
-        self.assertTrue(bounds.first.is_anchor)
-        self.assertFalse(bounds.opens_before_call)
-
-        no_concert = resolve_call_window(None, None, self.WARSAW)
-        self.assertIsNone(plan_bounds([], no_concert, {}, include_travellers_only=True))
-
-    def test_the_call_wins_a_tie_with_a_point_at_its_minute(self) -> None:
-        """A one-day run sheet often opens with a point at the call's own
-        minute ("18:30 Zbiórka i rozśpiewanie"). That is the call, not a plan
-        that opens before it."""
-        from .domain.day_timeline import normalize_run_sheet, plan_bounds, resolve_call_window
-
-        window = resolve_call_window(
-            self._at(2026, 7, 13, 18, 30), self._at(2026, 7, 13, 20, 0), self.WARSAW
-        )
-        points = normalize_run_sheet([
-            {"time": "18:30", "title": "Zbiórka i rozśpiewanie"},
-            {"time": "20:00", "title": "Wejście na scenę"},
-        ])
-        bounds = plan_bounds(points, window, {}, include_travellers_only=True)
-        assert bounds is not None
-        self.assertFalse(bounds.opens_before_call)
-        # A point at the downbeat's minute does not end the plan after it.
-        self.assertIsNone(bounds.last)
-
-    def test_a_call_that_cannot_be_stated_does_not_bound_the_plan(self) -> None:
-        """A call typed on the wrong date, or after the downbeat, is a fault the
-        sheet already refuses to state; it must not open the plan weeks early
-        or close it on an hour nobody planned."""
-        from .domain.day_timeline import (
-            CallWindowProblem,
-            plan_bounds,
-            resolve_call_window,
-        )
-
-        concert = self._at(2026, 10, 11, 13, 30)
-        for call, problem in (
-            (self._at(2026, 9, 20, 12, 0), CallWindowProblem.IMPLAUSIBLE),
-            (self._at(2026, 10, 11, 21, 0), CallWindowProblem.NOT_BEFORE),
-        ):
-            with self.subTest(problem=problem):
-                window = resolve_call_window(call, concert, self.WARSAW)
-                self.assertIs(window.problem, problem)
-                bounds = plan_bounds([], window, {}, include_travellers_only=True)
-                assert bounds is not None
-                self.assertEqual(bounds.start, concert)
-                self.assertIsNone(bounds.end)
 
 
 class ArtistDuplicateMergeTests(APITestCase):

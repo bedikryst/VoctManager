@@ -4690,6 +4690,162 @@ msgstr ""
 msgid "A season is named by the year it starts in."
 msgstr ""
 
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Warm-up"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Sound check"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Rehearsal"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Recording session"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Travel"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Accommodation"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Meal"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Changing"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Break"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Set-up"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "Reception"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "for the travelling party"
+msgstr ""
+
+#: roster/domain/day_plan.py
+#, python-format
+msgctxt "day plan"
+msgid "only %(sections)s"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "for the soloists"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "for the players"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan"
+msgid "crew"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "Everyone"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "The travelling party"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "Some sections"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "Soloists"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "Players"
+msgstr ""
+
+#: roster/domain/day_plan.py
+msgctxt "day plan called"
+msgid "Crew"
+msgstr ""
+
+#: notifications/message_content.py
+msgid "Day plan"
+msgstr ""
+
+#: roster/infrastructure/document_generator.py
+msgid "The day plan has not been filled in"
+msgstr ""
+
+#: templates/projects/call_sheet_pdf.html
+msgid ""
+"The day plan has not been filled in yet — go by the hours in the masthead."
+msgstr ""
+
+#: roster/models.py
+msgid "Day Plan Point"
+msgstr ""
+
+#: roster/models.py
+msgid "Day Plan Points"
+msgstr ""
+
+#: roster/models.py
+msgid "Kind"
+msgstr ""
+
+#: roster/models.py
+msgid "Day"
+msgstr ""
+
+#: roster/models.py
+msgid "Minutes"
+msgstr ""
+
+#: roster/models.py
+msgid "Location"
+msgstr ""
+
+#: roster/models.py
+msgid "Called"
+msgstr ""
+
+#: roster/models.py
+msgid "Called Sections"
+msgstr ""
+
 #~ msgid ""
 #~ "%(artist)s is asking to be excused from a run of rehearsals. The dates are "
 #~ "below — approve or decline them in the panel."

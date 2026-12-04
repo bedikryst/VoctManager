@@ -113,10 +113,11 @@ class ProjectInvitationMetadata(StrictDTO):
     # departure the day before, or for a singer who joins on site the evening
     # sound check. A concert that means a night away is a different yes, so the
     # invitation states it. Empty on a one-day concert. A point travels with its
-    # title, a typed window as its key, named by the composer.
+    # word, printed as typed, and its kind as a code the composer names in the
+    # reader's language; the word wins where both are set.
     plan_starts_at: str = ""
     plan_start_title: str = ""
-    plan_start_window: str = ""
+    plan_start_kind: str = ""
     plan_start_place: str = ""
     dress_code: str = ""
     rehearsals: tuple[InvitationRehearsalMetadata, ...] = ()

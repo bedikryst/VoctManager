@@ -41,6 +41,7 @@ from .models import (
     Attendance,
     Collaborator,
     CrewAssignment,
+    DayPlanPoint,
     Participation,
     ProgramItem,
     Project,
@@ -432,11 +433,29 @@ class LocationSnippetSerializer(serializers.Serializer):
     category = serializers.CharField(read_only=True)
     timezone = serializers.CharField(read_only=True)
 
+class DayPlanPointSerializer(serializers.ModelSerializer):
+    """One point of the day plan as stored, in its order. The plan is written
+    through the project's own save (`ProjectUpdateDTO.day_plan`), whole."""
+
+    location_id = serializers.UUIDField(read_only=True, allow_null=True)
+
+    class Meta:
+        model = DayPlanPoint
+        fields = (
+            'id', 'position', 'kind', 'label', 'note', 'day', 'starts_at', 'minutes',
+            'location_id', 'called', 'called_sections',
+        )
+        read_only_fields = fields
+
+
 class ProjectSerializer(serializers.ModelSerializer):
     """
     Serializes the central Project entity.
     Injects lightweight relational payloads (cast, program) to minimize frontend requests.
     """
+    # Every point, the crew's included: the singer's surfaces leave those out,
+    # and the conductor and production read the whole plan.
+    day_plan = DayPlanPointSerializer(source='day_plan_points', many=True, read_only=True)
     cast = serializers.SerializerMethodField()
     program = serializers.SerializerMethodField()
     leaders = serializers.SerializerMethodField()

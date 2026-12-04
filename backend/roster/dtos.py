@@ -3,7 +3,7 @@
 # Roster Data Transfer Objects (DTOs)
 # ==========================================
 from datetime import datetime, time, timedelta
-from typing import Annotated, Any, Self
+from typing import Annotated, Self
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -20,13 +20,22 @@ from pydantic import (
 from core.constants import VoiceLine
 from core.voice_labels import SECTION_LETTERS, canonical_section_letters
 
-from .domain.day_timeline import MAX_DAY_OFFSET, MIN_DAY_OFFSET, MINUTES_PER_DAY, is_day_offset
+from .domain.day_plan import (
+    LABEL_MAX_LENGTH,
+    NOTE_MAX_LENGTH,
+    DayPlanCalled,
+    DayPlanKind,
+    default_called,
+)
+from .domain.day_timeline import MAX_DAY_OFFSET, MIN_DAY_OFFSET, MINUTES_PER_DAY
 from .domain.vocal_range import VOCAL_RANGE_MIDI_MAX, VOCAL_RANGE_MIDI_MIN, range_shape_error
 from .models import Attendance, Participation, PieceReadiness, Project, VoiceType
 
-# A window's day, counted from concert day. Strict, because ``bool`` is an
+# A point's day, counted from concert day. Strict, because ``bool`` is an
 # ``int`` subclass and lax mode would store ``true`` as the day after.
 DayOffset = Annotated[int, Field(ge=MIN_DAY_OFFSET, le=MAX_DAY_OFFSET, strict=True)]
+DAY_PLAN_KIND_VALUES = frozenset(DayPlanKind.values)
+DAY_PLAN_CALLED_VALUES = frozenset(DayPlanCalled.values)
 
 SUPPORTED_LANGUAGE_CODES = frozenset({"en", "pl", "fr"})
 SALUTATION_VALUES = frozenset({"F", "M", "N"})
@@ -109,32 +118,9 @@ def _blankable_optional_string(value: object) -> object:
     return stripped or None
 
 
-def _validate_day_window(
-    start: time | None, end: time | None, field_prefix: str
-) -> None:
-    """A window of the concert day is start-then-end, on that day.
-
-    An end with no start is not a window, it is a stray hour with nothing to
-    attach to; an end at or before its start is a typo the printed timeline
-    would state as a fact. Both are rejected at the boundary rather than
-    normalized away, because silently dropping a time the producer typed is how
-    a sheet ends up missing the very moment they meant to publish.
-    """
-    if end is None:
-        return
-    if start is None:
-        raise ValueError(f"{field_prefix}_end requires {field_prefix}_start.")
-    if end <= start:
-        raise ValueError(f"{field_prefix}_end must be later than {field_prefix}_start.")
-
-
 def _freeze_sequence(value: object) -> object:
     """Container coercion only — a DTO field must not be a mutable list shared
-    with the caller. The *contents* of ``run_sheet`` are deliberately not read
-    here: the rows are free JSON, and the one place that interprets them is
-    ``roster.domain.day_timeline.normalize_run_sheet``, which the documents and
-    the panel both read. Two normalizers over one field would be two answers to
-    "what is the day" (:func:`_check_run_sheet_rows` refuses, never rewrites)."""
+    with the caller."""
     if value is None:
         return ()
     if isinstance(value, list | tuple):
@@ -142,30 +128,69 @@ def _freeze_sequence(value: object) -> object:
     return value
 
 
-def _check_run_sheet_rows(
-    rows: tuple[dict[str, Any], ...] | None,
-) -> tuple[dict[str, Any], ...] | None:
-    """Refuse the two row values the reader would silently misplace.
-
-    Not a second interpreter: nothing is coerced or rewritten, and a row
-    without either key is concert day and due for everyone, as always. But a
-    ``"-1"`` or a ``true`` in ``day`` reads as concert day, which prints the
-    departure the day before as a concert-day hour — so it is rejected where
-    it is written, loudly, instead of being read quietly wrong ever after.
-    """
-    for index, row in enumerate(rows or ()):
-        if "day" in row and not is_day_offset(row["day"]):
-            raise ValueError(
-                f"run_sheet[{index}].day must be a whole number from "
-                f"{MIN_DAY_OFFSET} to {MAX_DAY_OFFSET}."
-            )
-        if "travellers_only" in row and not isinstance(row["travellers_only"], bool):
-            raise ValueError(f"run_sheet[{index}].travellers_only must be true or false.")
-    return rows
-
-
 class StrictDTO(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", validate_by_name=True, validate_by_alias=True)
+
+
+class DayPlanPointDTO(StrictDTO):
+    """One point of the day plan as the editor sends it. Position is the index
+    in the list; the service orders the list by the plan's rule before it is
+    stored. The plan is saved whole, so a point carries no id.
+
+    ``called`` left out takes the kind's default (``day_plan.default_called``):
+    a journey is the travelling party's, a set-up the crew's. ``called_sections``
+    is set exactly when ``called`` is ``SECTIONS``."""
+
+    kind: str = Field(default='', max_length=12)
+    label: str = Field(default='', max_length=LABEL_MAX_LENGTH)
+    note: str = Field(default='', max_length=NOTE_MAX_LENGTH)
+    day: DayOffset = 0
+    starts_at: time | None = None
+    minutes: int | None = Field(default=None, gt=0, le=MINUTES_PER_DAY)
+    location_id: UUID | None = None
+    called: str | None = None
+    called_sections: str = Field(default='', max_length=len(SECTION_LETTERS))
+
+    @field_validator("label", "note", "called_sections", mode="before")
+    @classmethod
+    def normalize_text(cls, value: object) -> object:
+        return _blankable_string(value)
+
+    @field_validator("kind")
+    @classmethod
+    def validate_kind(cls, value: str) -> str:
+        return _require_choice(value, DAY_PLAN_KIND_VALUES, "kind") if value else value
+
+    @field_validator("called")
+    @classmethod
+    def validate_called(cls, value: str | None) -> str | None:
+        return _require_choice(value, DAY_PLAN_CALLED_VALUES, "called") if value is not None else value
+
+    @field_validator("called_sections")
+    @classmethod
+    def validate_called_sections(cls, value: str) -> str:
+        return _validate_called_sections(value)
+
+    @model_validator(mode="after")
+    def require_a_name(self):
+        if not self.kind and not self.label:
+            raise ValueError("A point needs a kind or a label.")
+        return self
+
+    @model_validator(mode="after")
+    def sections_only_for_a_sectional_call(self):
+        if (self.called == DayPlanCalled.SECTIONS) != bool(self.called_sections):
+            raise ValueError("called_sections is set exactly when called is SECTIONS.")
+        return self
+
+    @property
+    def resolved_called(self) -> str:
+        """Who the point is for, the kind's default when the editor sent none."""
+        return self.called if self.called is not None else default_called(self.kind)
+
+
+def _day_plan_rows(value: object) -> object:
+    return _freeze_sequence(value)
 
 
 class ArtistCreateDTO(StrictDTO):
@@ -614,16 +639,10 @@ class ProjectCreateDTO(StrictDTO):
     status: str = Field(default='DRAFT', max_length=10)
     event_kind: str = Field(default='CONCERT', max_length=12)
     spotify_playlist_url: str = Field(default='', max_length=500)
-    run_sheet: tuple[dict[str, Any], ...] = Field(default_factory=tuple)
+    day_plan: tuple[DayPlanPointDTO, ...] = Field(default_factory=tuple)
     entrance_note: str = Field(default='', max_length=200)
     parking_note: str = Field(default='', max_length=200)
     dressing_room_note: str = Field(default='', max_length=200)
-    warmup_start: time | None = None
-    warmup_end: time | None = None
-    warmup_day: DayOffset = 0
-    soundcheck_start: time | None = None
-    soundcheck_end: time | None = None
-    soundcheck_day: DayOffset = 0
     onsite_contact_name: str = Field(default='', max_length=120)
     onsite_contact_phone: str = Field(default='', max_length=32)
 
@@ -663,24 +682,10 @@ class ProjectCreateDTO(StrictDTO):
     def normalize_blankable_strings(cls, value: object) -> object:
         return _blankable_string(value)
 
-    @field_validator("run_sheet", mode="before")
+    @field_validator("day_plan", mode="before")
     @classmethod
-    def normalize_run_sheet(cls, value: object) -> object:
-        return _freeze_sequence(value)
-
-    @field_validator("run_sheet")
-    @classmethod
-    def check_run_sheet_rows(
-        cls, value: tuple[dict[str, Any], ...]
-    ) -> tuple[dict[str, Any], ...]:
-        _check_run_sheet_rows(value)
-        return value
-
-    @model_validator(mode="after")
-    def validate_day_windows(self):
-        _validate_day_window(self.warmup_start, self.warmup_end, "warmup")
-        _validate_day_window(self.soundcheck_start, self.soundcheck_end, "soundcheck")
-        return self
+    def normalize_day_plan(cls, value: object) -> object:
+        return _day_plan_rows(value)
 
 
 class ProjectUpdateDTO(StrictDTO):
@@ -697,17 +702,12 @@ class ProjectUpdateDTO(StrictDTO):
     status: str | None = Field(None, max_length=10)
     event_kind: str | None = Field(None, max_length=12)
     spotify_playlist_url: str | None = None
-    run_sheet: tuple[dict[str, Any], ...] | None = None
+    # The whole plan, replaced as one act; absent leaves it as it is, and an
+    # empty list clears it.
+    day_plan: tuple[DayPlanPointDTO, ...] | None = None
     entrance_note: str | None = Field(None, max_length=200)
     parking_note: str | None = Field(None, max_length=200)
     dressing_room_note: str | None = Field(None, max_length=200)
-    warmup_start: time | None = None
-    warmup_end: time | None = None
-    # Not nullable: the column is not, and "no day" already has a value (0).
-    warmup_day: DayOffset = 0
-    soundcheck_start: time | None = None
-    soundcheck_end: time | None = None
-    soundcheck_day: DayOffset = 0
     onsite_contact_name: str | None = Field(None, max_length=120)
     onsite_contact_phone: str | None = Field(None, max_length=32)
 
@@ -752,42 +752,16 @@ class ProjectUpdateDTO(StrictDTO):
     def normalize_nullable_blankable_strings(cls, value: object) -> object:
         return _blankable_string(value)
 
-    @field_validator("run_sheet", mode="before")
+    @field_validator("day_plan", mode="before")
     @classmethod
-    def normalize_nullable_run_sheet(cls, value: object) -> object:
-        return _freeze_sequence(value)
-
-    @field_validator("run_sheet")
-    @classmethod
-    def check_run_sheet_rows(
-        cls, value: tuple[dict[str, Any], ...] | None
-    ) -> tuple[dict[str, Any], ...] | None:
-        return _check_run_sheet_rows(value)
+    def normalize_nullable_day_plan(cls, value: object) -> object:
+        return None if value is None else _day_plan_rows(value)
 
     @model_validator(mode="after")
     def reject_null_for_required_fields(self):
         for field_name in ("title", "date_time", "timezone", "status"):
             if field_name in self.model_fields_set and getattr(self, field_name) is None:
                 raise ValueError(f"{field_name} cannot be null.")
-        return self
-
-    @model_validator(mode="after")
-    def validate_day_windows(self):
-        """A window is validated as a pair, so both ends must travel together.
-
-        A patch carrying only the closing hour cannot be checked against a start
-        this DTO never sees, and a window whose end precedes its start prints as
-        a fact on the day card. Sending both is what the editor does anyway.
-        """
-        for prefix in ("warmup", "soundcheck"):
-            end_field, start_field = f"{prefix}_end", f"{prefix}_start"
-            if end_field not in self.model_fields_set:
-                continue
-            if getattr(self, end_field) is not None and start_field not in self.model_fields_set:
-                raise ValueError(f"{end_field} must be sent together with {start_field}.")
-            _validate_day_window(
-                getattr(self, start_field), getattr(self, end_field), prefix
-            )
         return self
 
 

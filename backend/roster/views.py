@@ -70,6 +70,7 @@ from .domain.attendance_window import (
     SELF_REPORT_CLOSED_MESSAGE,
     is_open_to_self_report,
 )
+from .domain.day_plan import PlanReader
 from .domain.liturgy import vocabulary_payload
 from .dtos import (
     ArtistCreateDTO,
@@ -156,7 +157,7 @@ from .queries import (
     user_has_live_access_to_piece,
 )
 from .queries.calendar_queries import manager_calendar, season_of, season_register
-from .queries.day_plan_queries import point_venue_name
+from .queries.day_plan_queries import day_plan_words, point_venue_name
 from .queries.materials_queries import (
     CLOSED_PROJECT_STATUSES,
     user_is_refused_instrumental,
@@ -357,21 +358,23 @@ def _led_by_payload(rehearsal: Rehearsal) -> dict[str, str] | None:
     }
 
 
-def _reader_plan_payload(project: Project, *, joins_on_site: bool) -> dict[str, object]:
+def _reader_plan_payload(project: Project, reader: PlanReader | None) -> dict[str, object]:
     """A project's plan as one reader is due at it, for the schedule card.
 
-    ``plan_start`` is the moment the reader is first due somewhere when that is
-    before the call (the departure for a traveller, the evening sound check for
-    a singer who joins on site), else null: the card states the call alone, as
-    it always has. A point's title is the manager's own text; a typed window
-    travels as its key, which the client names in the reader's language.
-    ``place`` names the point's venue when it is not the event's, as the feed's
-    description does: a departure is useless without where it leaves from.
-    ``calendar_entry`` is the block the reader's subscribed feed reserves, so
-    the card's "Add to calendar" books the same one. Both come from
-    ``Project.plan_bounds``; the client derives neither.
+    ``reader`` is the seat's (``None``: the whole plan, for a project the
+    reader runs without a seat). ``plan_start`` is the moment the reader is
+    first due somewhere when that is before the call (the departure for a
+    traveller, the evening sound check for a singer who joins on site), else
+    null: the card states the call alone. The point travels as its word
+    (``title``, the manager's own text) and its kind (``kind``, a code the
+    client names in the reader's language); the word wins where both are set.
+    ``place`` names the point's venue when it is not the event's, as the
+    feed's description does: a departure is useless without where it leaves
+    from. ``calendar_entry`` is the block the reader's subscribed feed
+    reserves, so the card's "Add to calendar" books the same one. Both come
+    from ``Project.plan_bounds``; the client derives neither.
     """
-    bounds = project.plan_bounds(include_travellers_only=not joins_on_site)
+    bounds = project.plan_bounds(reader)
     calendar_start, calendar_end = project.calendar_span(bounds)
     plan_start: dict[str, object] | None = None
     if bounds is not None and bounds.opens_before_call:
@@ -379,8 +382,8 @@ def _reader_plan_payload(project: Project, *, joins_on_site: bool) -> dict[str, 
         plan_start = {
             'at': first.at.isoformat(),
             'day_offset': first.day_offset,
-            'title': first.point.title if first.point is not None else '',
-            'window': first.window,
+            'title': first.point.label if first.point is not None else '',
+            'kind': first.point.kind if first.point is not None else '',
             'place': point_venue_name(first.point, project.location_id),
         }
     return {
@@ -674,6 +677,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
         base_qs = Project.objects.select_related('conductor', 'location').prefetch_related(
             'participations__artist',
             'program_items__piece',
+            'day_plan_points',
             # Who leads the project, as a fact on the card. Live rows only, by
             # the same predicate the permission uses; the project's own status
             # is deliberately not part of it (a finished concert was still led
@@ -791,6 +795,16 @@ class ProjectViewSet(viewsets.ModelViewSet):
 
     def partial_update(self, request, *args, **kwargs) -> Response:
         return self.update(request, *args, **kwargs)
+
+    @action(
+        detail=False, methods=['get'], url_path='day-plan-words',
+        permission_classes=[IsManager],
+    )
+    def day_plan_words(self, request) -> Response:
+        """The words producers have given points on earlier plans, each with
+        its kind, most used first: the editor offers them after the kinds, so
+        a conductor's vocabulary is typed once."""
+        return Response(day_plan_words())
 
     @action(detail=True, methods=['get'])
     def roster(self, request, pk=None) -> Response:
@@ -2028,13 +2042,13 @@ class ParticipationViewSet(viewsets.ModelViewSet):
             strict=True,
         ):
             # Read from this reader's own seat, so a preview shows the member's
-            # plan as the member sees it; false without a seat.
-            joins_on_site = str(proj_obj.id) in schedule.on_site_project_ids
+            # plan as the member sees it; the whole plan without a seat.
+            reader = schedule.plan_reader_by_project.get(str(proj_obj.id))
             items.append({
                 'type': 'PROJECT',
                 'participation_id': participation_by_project.get(str(proj_obj.id)),
-                'joins_on_site': joins_on_site,
-                **_reader_plan_payload(proj_obj, joins_on_site=joins_on_site),
+                'joins_on_site': reader is not None and not reader.travels,
+                **_reader_plan_payload(proj_obj, reader),
                 'project': project,
             })
 
