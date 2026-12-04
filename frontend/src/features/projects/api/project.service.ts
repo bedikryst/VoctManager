@@ -13,6 +13,7 @@ import {
 } from "@/shared/offline/swProtocol";
 import type {
   Artist,
+  DayPlanWord,
   Attendance,
   Collaborator,
   CrewAssignment,
@@ -905,6 +906,12 @@ export const ProjectService = {
   getCollaboratorsDictionary: async (): Promise<Collaborator[]> => {
     const response = await api.get(COLLABORATORS_BASE_URL);
     return response.data.results ?? response.data ?? [];
+  },
+
+  /** The words used on earlier plans with their kinds, most used first (managers). */
+  getDayPlanWords: async (): Promise<DayPlanWord[]> => {
+    const response = await api.get<DayPlanWord[]>(`${PROJECTS_BASE_URL}day-plan-words/`);
+    return response.data;
   },
 
   getVoiceLinesDictionary: async (): Promise<VoiceLineOption[]> => {

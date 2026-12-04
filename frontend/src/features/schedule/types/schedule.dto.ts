@@ -1,12 +1,12 @@
 import type {
   AttendanceStatus,
+  DayPlanKind,
   LocationSnippet,
   Project,
   Rehearsal,
   RehearsalPlanItem,
   RehearsalPlanWindow,
 } from "@/shared/types";
-import type { DayWindowKind } from "@/features/projects/lib/dayTimeline";
 
 export interface EnrichedRehearsal extends Rehearsal {
   absent_count?: number;
@@ -104,10 +104,10 @@ export interface SchedulePlanStartDTO {
   at: string;
   /** The moment's day, counted from concert day. */
   day_offset: number;
-  /** A point's own title; empty when a window opens the plan. */
+  /** The point's own word; empty when it is named by its kind alone. */
   title: string;
-  /** The typed window that opens the plan, named on the client. */
-  window: DayWindowKind | "";
+  /** The point's kind, named on the client in the reader's language. */
+  kind: DayPlanKind | "";
   /** The point's venue when it is not the event's own; empty otherwise. */
   place: string;
 }
@@ -116,7 +116,7 @@ export interface SchedulePlanStart {
   at: Date;
   dayOffset: number;
   title: string;
-  window: DayWindowKind | "";
+  kind: DayPlanKind | "";
   place: string;
 }
 

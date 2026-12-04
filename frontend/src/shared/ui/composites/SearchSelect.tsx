@@ -42,10 +42,13 @@ export interface SearchSelectOption {
 }
 
 export interface SearchSelectAction {
-  readonly label: string;
+  /** A fixed label, or one that names the filter's text ("Własna nazwa: „Obiad”"). */
+  readonly label: string | ((query: string) => string);
   readonly icon?: React.ReactNode;
   /** Receives the filter's text, so the new entry can start from what was typed. */
   readonly onSelect: (query: string) => void;
+  /** Offered only while the filter holds text: an entry made of nothing is no entry. */
+  readonly requiresQuery?: boolean;
 }
 
 export interface SearchSelectProps
@@ -131,6 +134,7 @@ export const SearchSelect = ({
 
   const selected = options.find((option) => option.value === value) ?? null;
   const trimmedQuery = query.trim();
+  const offeredAction = action && (!action.requiresQuery || trimmedQuery !== "") ? action : undefined;
 
   const entries = useMemo<readonly Entry[]>(() => {
     const terms = foldDiacritics(trimmedQuery).split(/\s+/).filter(Boolean);
@@ -142,12 +146,12 @@ export const SearchSelect = ({
       // query is typed, so the first row is always the best match.
       ...(clearLabel && terms.length === 0 ? [{ kind: "clear" } as const] : []),
       ...matches,
-      ...(action ? [{ kind: "action" } as const] : []),
+      ...(offeredAction ? [{ kind: "action" } as const] : []),
     ];
-  }, [options, trimmedQuery, clearLabel, action]);
+  }, [options, trimmedQuery, clearLabel, offeredAction]);
 
   const optionEntryCount = entries.filter((entry) => entry.kind === "option").length;
-  const actionIndex = action ? entries.length - 1 : -1;
+  const actionIndex = offeredAction ? entries.length - 1 : -1;
 
   const handleOpenChange = (next: boolean): void => {
     if (next) {
@@ -171,7 +175,7 @@ export const SearchSelect = ({
     const typed = trimmedQuery;
     handleOpenChange(false);
     if (entry.kind === "action") {
-      action?.onSelect(typed);
+      offeredAction?.onSelect(typed);
       return;
     }
     onValueChange(entry.kind === "clear" ? "" : entry.option.value);
@@ -350,9 +354,9 @@ export const SearchSelect = ({
           isActive && !isAction && "text-ethereal-ink",
         )}
       >
-        {isAction && action?.icon && (
+        {isAction && offeredAction?.icon && (
           <span className="mt-0.5 flex shrink-0" aria-hidden="true">
-            {action.icon}
+            {offeredAction.icon}
           </span>
         )}
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -361,7 +365,9 @@ export const SearchSelect = ({
               ? entry.option.label
               : entry.kind === "clear"
                 ? clearLabel
-                : action?.label}
+                : typeof offeredAction?.label === "function"
+                  ? offeredAction.label(trimmedQuery)
+                  : offeredAction?.label}
           </Text>
           {entry.kind === "option" && entry.option.description && (
             <Caption truncate>{entry.option.description}</Caption>
@@ -439,7 +445,7 @@ export const SearchSelect = ({
         </div>
 
         {/* Outside the scroll, so creating is in reach however long the list. */}
-        {action && (
+        {offeredAction && (
           <div className="shrink-0 border-t border-hairline p-1.5">
             {renderEntry({ kind: "action" }, actionIndex)}
           </div>

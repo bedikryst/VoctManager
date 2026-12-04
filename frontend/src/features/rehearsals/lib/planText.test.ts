@@ -8,7 +8,14 @@
 
 import { describe, expect, it } from "vitest";
 
-import { parsePlanLine, parsePlanText, planTextOfFocus, type PlanTextPiece } from "./planText";
+import {
+  parsePlanLine,
+  parsePlanText,
+  planTextOfFocus,
+  programMatcher,
+  type PlanTextLine,
+  type PlanTextPiece,
+} from "./planText";
 
 const PROGRAM: readonly PlanTextPiece[] = [
   { id: "lark", title: "Lark" },
@@ -19,98 +26,105 @@ const PROGRAM: readonly PlanTextPiece[] = [
   { id: "caccini", title: "Ave Maria (Caccini)" },
 ];
 
+const MATCH = programMatcher(PROGRAM);
+
+/** The piece a parsed line matched, null for a free row or a skipped line. */
+const pieceOf = (line: PlanTextLine<string> | undefined): string | null =>
+  line?.kind === "row" ? line.row.match : null;
+
 describe("parsePlanLine", () => {
   it("strips numbering and turns parentheses into the note", () => {
-    expect(parsePlanLine("1. Lark (fragm.)", PROGRAM)).toEqual({
-      piece: "lark",
+    expect(parsePlanLine("1. Lark (fragm.)", MATCH)).toEqual({
+      match: "lark",
       title: "Lark",
       label: "Lark",
       note: "fragm.",
       startsAt: null,
       minutes: null,
       isBreak: false,
+      day: null,
     });
-    expect(parsePlanLine("2) Laudes creaturarum (rozcz.)", PROGRAM)).toMatchObject({
-      piece: "laudes",
+    expect(parsePlanLine("2) Laudes creaturarum (rozcz.)", MATCH)).toMatchObject({
+      match: "laudes",
       note: "rozcz.",
     });
   });
 
   it("matches a title with its trailing ellipsis", () => {
-    expect(parsePlanLine("3. What a Wonderful World…", PROGRAM)?.piece).toBe("wonderful");
+    expect(parsePlanLine("3. What a Wonderful World…", MATCH)?.match).toBe("wonderful");
   });
 
   it("keeps the clock as typed, the conductor's odd minute included", () => {
-    expect(parsePlanLine("8:59 Rozśpiewanie", PROGRAM)).toMatchObject({
-      piece: null,
+    expect(parsePlanLine("8:59 Rozśpiewanie", MATCH)).toMatchObject({
+      match: null,
       label: "Rozśpiewanie",
       startsAt: "08:59",
     });
-    expect(parsePlanLine("18.30 – Lark", PROGRAM)).toMatchObject({
-      piece: "lark",
+    expect(parsePlanLine("18.30 – Lark", MATCH)).toMatchObject({
+      match: "lark",
       startsAt: "18:30",
       note: "",
     });
-    expect(parsePlanLine("1. 18:14 Lark", PROGRAM)?.startsAt).toBe("18:14");
-    expect(parsePlanLine("18h30 Lark 10 mn", PROGRAM)).toMatchObject({
-      piece: "lark",
+    expect(parsePlanLine("1. 18:14 Lark", MATCH)?.startsAt).toBe("18:14");
+    expect(parsePlanLine("18h30 Lark 10 mn", MATCH)).toMatchObject({
+      match: "lark",
       startsAt: "18:30",
       minutes: 10,
     });
   });
 
   it("reads minutes written with an apostrophe or a unit", () => {
-    expect(parsePlanLine("Lark 10'", PROGRAM)).toMatchObject({ piece: "lark", minutes: 10 });
-    expect(parsePlanLine("Lark 15 min", PROGRAM)?.minutes).toBe(15);
-    expect(parsePlanLine("Lark (20 minut)", PROGRAM)).toMatchObject({ minutes: 20, note: "" });
+    expect(parsePlanLine("Lark 10'", MATCH)).toMatchObject({ match: "lark", minutes: 10 });
+    expect(parsePlanLine("Lark 15 min", MATCH)?.minutes).toBe(15);
+    expect(parsePlanLine("Lark (20 minut)", MATCH)).toMatchObject({ minutes: 20, note: "" });
   });
 
   it("gives a clock range its minutes, unless the line states them", () => {
-    expect(parsePlanLine("18:30–18:45 Lark", PROGRAM)).toMatchObject({
+    expect(parsePlanLine("18:30–18:45 Lark", MATCH)).toMatchObject({
       startsAt: "18:30",
       minutes: 15,
     });
-    expect(parsePlanLine("18:30-18:45 Lark 10'", PROGRAM)?.minutes).toBe(10);
+    expect(parsePlanLine("18:30-18:45 Lark 10'", MATCH)?.minutes).toBe(10);
   });
 
   it("takes the words after a spaced dash as the note, hyphens inside a title stay", () => {
-    expect(parsePlanLine("Laudes creaturarum – od t. 40 (pierwsze czytanie)", PROGRAM)).toMatchObject({
-      piece: "laudes",
+    expect(parsePlanLine("Laudes creaturarum – od t. 40 (pierwsze czytanie)", MATCH)).toMatchObject({
+      match: "laudes",
       note: "od t. 40, pierwsze czytanie",
     });
-    expect(parsePlanLine("Ćwiczenia oddechowo-głosowe", PROGRAM)).toMatchObject({
-      piece: null,
+    expect(parsePlanLine("Ćwiczenia oddechowo-głosowe", MATCH)).toMatchObject({
+      match: null,
       label: "Ćwiczenia oddechowo-głosowe",
       note: "",
     });
   });
 
   it("matches across diacritics and case", () => {
-    expect(parsePlanLine("pochwala stworzenia", PROGRAM)?.piece).toBe("pochwala");
-    expect(parsePlanLine("LARK", PROGRAM)?.piece).toBe("lark");
+    expect(parsePlanLine("pochwala stworzenia", MATCH)?.match).toBe("pochwala");
+    expect(parsePlanLine("LARK", MATCH)?.match).toBe("lark");
   });
 
   it("matches an abbreviated title only when one piece answers to it", () => {
-    expect(parsePlanLine("Laudes", PROGRAM)?.piece).toBe("laudes");
-    expect(parsePlanLine("Wonderful World", PROGRAM)?.piece).toBe("wonderful");
-    expect(parsePlanLine("Ave Maria", PROGRAM)?.piece).toBeNull();
+    expect(parsePlanLine("Laudes", MATCH)?.match).toBe("laudes");
+    expect(parsePlanLine("Wonderful World", MATCH)?.match).toBe("wonderful");
+    expect(parsePlanLine("Ave Maria", MATCH)?.match).toBeNull();
   });
 
   it("keeps words typed past a matched title in the note", () => {
-    expect(parsePlanLine("LARK (całość) z Radu", PROGRAM)).toMatchObject({
-      piece: "lark",
+    expect(parsePlanLine("LARK (całość) z Radu", MATCH)).toMatchObject({
+      match: "lark",
       note: "z Radu, całość",
     });
   });
 
   it("makes a break of the break word, keeping what follows it", () => {
-    expect(parsePlanLine("przerwa 10'", PROGRAM)).toMatchObject({
-      piece: null,
+    expect(parsePlanLine("przerwa 10'", MATCH)).toMatchObject({
+      match: null,
       label: "Przerwa",
       minutes: 10,
       isBreak: true,
     });
-    expect(parsePlanLine("19:30 Przerwa na kawę", PROGRAM)).toMatchObject({
+    expect(parsePlanLine("19:30 Przerwa na kawę", MATCH)).toMatchObject({
       label: "Przerwa na kawę",
       startsAt: "19:30",
       isBreak: true,
@@ -118,24 +132,31 @@ describe("parsePlanLine", () => {
   });
 
   it("turns an unmatched title into a free row with its first letter raised", () => {
-    expect(parsePlanLine("- ogłoszenia", PROGRAM)).toMatchObject({
-      piece: null,
+    expect(parsePlanLine("- ogłoszenia", MATCH)).toMatchObject({
+      match: null,
       title: "Ogłoszenia",
       label: "Ogłoszenia",
     });
   });
 
   it("reads nothing from a line with no title left", () => {
-    expect(parsePlanLine("18:30 10'", PROGRAM)).toBeNull();
+    expect(parsePlanLine("18:30 10'", MATCH)).toBeNull();
   });
 });
 
 describe("parsePlanText", () => {
   it("reads every non-empty line in order", () => {
-    const lines = parsePlanText("1. Lark\n\n2. Laudes creaturarum\r\n18:30 10'", PROGRAM);
-    expect(lines.map((line) => line.row?.piece ?? null)).toEqual(["lark", "laudes", null]);
-    expect(lines[2]?.row).toBeNull();
+    const lines = parsePlanText("1. Lark\n\n2. Laudes creaturarum\r\n18:30 10'", MATCH);
+    expect(lines.map(pieceOf)).toEqual(["lark", "laudes", null]);
+    expect(lines[2]?.kind).toBe("skipped");
     expect(lines[2]?.source).toBe("18:30 10'");
+  });
+
+  it("moves the lines under a day line to that day", () => {
+    const readDay = (line: string): number | null => (line === "Piątek" ? -1 : null);
+    const lines = parsePlanText("Lark\nPiątek\nLaudes creaturarum", MATCH, readDay);
+    expect(lines.map((line) => line.kind)).toEqual(["row", "day", "row"]);
+    expect(lines.map((line) => (line.kind === "row" ? line.row.day : null))).toEqual([null, null, -1]);
   });
 });
 

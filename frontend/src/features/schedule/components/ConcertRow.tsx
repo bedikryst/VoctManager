@@ -135,10 +135,9 @@ export const ConcertRow = ({
   );
   const isUpcoming = event.date_time.getTime() > Date.now();
 
-  // One axis for the day, the same one the printed card draws: the run sheet
-  // with the call, the downbeat and the two typed windows merged in. Read off
-  // the project rather than `event.run_sheet` — the windows and the venue clock
-  // live there, and a second reading of the same day is how the two diverge.
+  // One axis for the day, the same one the printed card draws: the day plan
+  // with the call and the downbeat merged in, read off the project, where the
+  // venue's clock lives too.
   const dayEntries = useMemo(() => buildProjectDayTimeline(proj), [proj]);
   const hasDayPlan = hasConcertDayPlan(dayEntries);
   const dayPlanTitle = concertDayPlanTitle(dayEntries);

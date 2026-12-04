@@ -1,8 +1,8 @@
 /**
  * @file ConcertDayPlan.tsx
- * @description The plan as one axis, drawn for the chorister: the stored run
- * sheet with the call, the two typed windows and the downbeat merged into it
- * — the same list the producer's editor and the printed day card draw. Shared by
+ * @description The plan as one axis, drawn for the chorister: the stored day
+ * plan with the call and the downbeat merged into it, the same list the
+ * producer's editor and the printed day card draw. Shared by
  * the spotlight and the event sheet, because a singer who reads the day twice
  * has to be reading it once.
  *
@@ -30,28 +30,27 @@ import { Text, Eyebrow, Caption } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
 import { LocationPreview } from "@/features/logistics/components/LocationPreview";
 import { useLocationResolver } from "@/features/logistics/hooks/useLocationResolver";
+import type { DayPlanPoint } from "@/shared/types";
 import {
   groupDayTimeline,
-  isDayWindow,
   isMultiDayTimeline,
+  placedHours,
   type DayTimelineEntry,
 } from "../../projects/lib/dayTimeline";
+import { calledTag, pointTitle } from "../../projects/lib/dayPlanKinds";
 import { usePlanDayLabel } from "../../projects/hooks/usePlanDayLabel";
-import {
-  DAY_WINDOW_UNTIL,
-  getDayFixturePresentation,
-} from "../../projects/lib/projectPresentation";
+import { getDayFixturePresentation } from "../../projects/lib/projectPresentation";
 import type { ProjectEventKind } from "../../projects/constants/projectDomain";
+
+type ConcertDayEntry = DayTimelineEntry<DayPlanPoint>;
 
 /**
  * Whether the day carries a plan rather than only its frame. A project with a
  * call time and a downbeat and nothing between them has nothing planned, and the
  * caller's empty state is the honest answer — the two anchors cannot say that.
  */
-export const hasConcertDayPlan = (
-  entries: readonly DayTimelineEntry[],
-): boolean =>
-  entries.some((entry) => entry.kind === "point" || isDayWindow(entry));
+export const hasConcertDayPlan = (entries: readonly ConcertDayEntry[]): boolean =>
+  entries.some((entry) => entry.kind === "point");
 
 /**
  * The plan's title on the singer's surfaces: a trip is titled as one, like the
@@ -59,14 +58,14 @@ export const hasConcertDayPlan = (
  * does not start on concert day.
  */
 export const concertDayPlanTitle = (
-  entries: readonly DayTimelineEntry[],
+  entries: readonly ConcertDayEntry[],
 ): { readonly labelKey: string; readonly fallbackLabel: string } =>
   isMultiDayTimeline(entries)
     ? { labelKey: "schedule.card.trip_plan_title", fallbackLabel: "Plan wyjazdu" }
     : { labelKey: "schedule.card.run_sheet_title", fallbackLabel: "Harmonogram Dnia" };
 
 interface ConcertDayPlanProps {
-  entries: readonly DayTimelineEntry[];
+  entries: readonly ConcertDayEntry[];
   /** Names the downbeat row — a Mass says "Msza", not "Koncert". */
   eventKind: ProjectEventKind | undefined;
   /**
@@ -100,31 +99,31 @@ export const ConcertDayPlan = ({
   const mutesTravel =
     joinsOnSite &&
     entries.some(
-      (entry) => entry.kind === "point" && entry.item.travellers_only === true,
+      (entry) => entry.kind === "point" && entry.placed.point.called === "TRAVELLERS",
     );
 
   const renderEntry = (
-    entry: DayTimelineEntry,
+    entry: ConcertDayEntry,
     index: number,
   ): React.JSX.Element => {
     const isPoint = entry.kind === "point";
-    const isTravellersOnly = isPoint && entry.item.travellers_only === true;
+    const point = entry.kind === "point" ? entry.placed.point : null;
+    const isTravellersOnly = point?.called === "TRAVELLERS";
+    const tag = point ? calledTag(t, point.called, point.called_sections) : "";
     // Only a point can carry a place of its own, and only when it is not the
     // event's. An id the dictionary cannot resolve — a venue archived after
     // the day was planned — draws nothing rather than a chip reading
     // "unknown": the row's title and hour still stand on their own.
     const pointVenue =
-      entry.kind === "point" &&
-      entry.item.location_id &&
-      entry.item.location_id !== eventLocationId
-        ? resolveLocation(entry.item.location_id)
+      point?.location_id && point.location_id !== eventLocationId
+        ? resolveLocation(point.location_id)
         : null;
 
-    // A fixed moment is named here, in the reader's language; a typed point
-    // carries whatever the producer wrote, which may be nothing at all.
+    // An anchor is named here, in the reader's language; a point by its own
+    // word, else by its kind in the reader's language.
     let rowTitle: string;
     if (entry.kind === "point") {
-      rowTitle = entry.item.title;
+      rowTitle = pointTitle(t, entry.placed.point);
     } else {
       const { labelKey, fallbackLabel } = getDayFixturePresentation(
         entry.kind,
@@ -135,7 +134,7 @@ export const ConcertDayPlan = ({
 
     return (
       <div
-        key={isPoint ? entry.item.id || `point-${index}` : entry.kind}
+        key={point ? point.id || `point-${index}` : entry.kind}
         className={cn(
           "group/run relative",
           // The whole row, dot included: a joiner scanning for their own next
@@ -161,16 +160,16 @@ export const ConcertDayPlan = ({
             color="default"
             className="inline-block rounded border border-ethereal-gold/40 bg-ethereal-gold/15 px-2 py-0.5"
           >
-            {entry.kind === "point" ? entry.item.time : entry.time}
+            {entry.kind === "point" ? placedHours(entry.placed) : entry.time}
           </Eyebrow>
-          {isTravellersOnly && (
+          {tag && (
             <Caption
               as="span"
               color="ink-on-inverse"
               className="inline-flex items-center gap-1"
             >
-              <Luggage size={11} aria-hidden="true" />
-              {t("projects.day_timeline.travellers_only", "dla jadących")}
+              {isTravellersOnly && <Luggage size={11} aria-hidden="true" />}
+              {tag}
             </Caption>
           )}
         </div>
@@ -188,24 +187,13 @@ export const ConcertDayPlan = ({
               {t("schedule.card.run_sheet_untitled", "Punkt harmonogramu")}
             </Text>
           )}
-          {isDayWindow(entry) && entry.endTime && (
+          {point?.note && (
             <Text
               size="sm"
               color="ink-on-inverse-muted"
               className="mt-1 leading-relaxed text-ink-on-inverse/80"
             >
-              {t(DAY_WINDOW_UNTIL.labelKey, DAY_WINDOW_UNTIL.fallbackLabel, {
-                time: entry.endTime,
-              })}
-            </Text>
-          )}
-          {entry.kind === "point" && entry.item.description && (
-            <Text
-              size="sm"
-              color="ink-on-inverse-muted"
-              className="mt-1 leading-relaxed text-ink-on-inverse/80"
-            >
-              {entry.item.description}
+              {point.note}
             </Text>
           )}
           {pointVenue && (

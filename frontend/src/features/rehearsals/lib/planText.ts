@@ -3,7 +3,10 @@
  * @description A plan typed as text, read as plan rows. Conductors write the
  * evening as a numbered list in the rehearsal's topic field, because a line
  * of text costs nothing; "Wpisz listą" takes the same lines and lays them out
- * as rows, so the plan costs no more than the text did.
+ * as rows, so the plan costs no more than the text did. One parser reads both
+ * plans: a rehearsal's, whose titles match the programme, and the concert
+ * day's, whose titles match a kind or the conductor's words. The caller hands
+ * in what a title is matched against (`PlanTextMatcher`).
  *
  * Each line is read the same way:
  * - leading numbering ("1.", "2)", a bullet) is dropped;
@@ -13,11 +16,11 @@
  * - "10'", "10 min" or "10 mn" becomes the minutes;
  * - "(…)" and anything after a spaced dash (" – …") become the note;
  * - "przerwa" (or "pauza", "pause", "break") makes the row a break;
- * - what is left is the title, matched to the programme with diacritics and
- *   case folded: exactly, else as the one piece whose title starts with the
- *   typed words, holds them, or opens them — words typed past a matched
- *   title ("Lark z Radu") go to the note, so nothing typed is lost.
- *   Anything unmatched becomes a free row under the typed title.
+ * - what is left is the title, read by the matcher; words the match did not
+ *   use go to the note, so nothing typed is lost. A title the matcher does
+ *   not know becomes a free row under the typed title.
+ * With a day reader, a line that is only a day ("Piątek", "12.12", "dzień
+ * przed") is no row: it moves the lines under it to that day.
  *
  * The clock is kept as typed: an "8:59" is the conductor's habit, not a typo.
  * Pure: the editor previews what this returns before anything is inserted.
@@ -32,11 +35,26 @@ export interface PlanTextPiece {
   readonly title: string;
 }
 
+/** What a matcher found a typed title to be. */
+export interface PlanTextHit<T> {
+  readonly value: T;
+  /** What the row reads as. */
+  readonly title: string;
+  /** Typed words past what the match used, kept for the note. */
+  readonly rest: string;
+}
+
+/** Reads a typed title as one of the plan's own things; null leaves it a free row. */
+export type PlanTextMatcher<T> = (title: string) => PlanTextHit<T> | null;
+
+/** Reads a line that is only a day as its offset from concert day; null for any other line. */
+export type PlanTextDayReader = (line: string) => number | null;
+
 /** One typed line read as a plan row. */
-export interface PlanTextRow {
-  /** The programme piece the title matched; null for a free row or a break. */
-  readonly piece: string | null;
-  /** What the row reads as: the programme's title when matched, else the label. */
+export interface PlanTextRow<T> {
+  /** What the matcher read the title as; null for a free row or a break. */
+  readonly match: T | null;
+  /** What the row reads as: the match's title, else the label. */
   readonly title: string;
   /** The typed title, under which a free row or a break is saved. */
   readonly label: string;
@@ -45,13 +63,15 @@ export interface PlanTextRow {
   readonly startsAt: string | null;
   readonly minutes: number | null;
   readonly isBreak: boolean;
+  /** The day the last day line above it opened; null without one. */
+  readonly day: number | null;
 }
 
-/** One non-empty line and what it became; `row` is null when no title was left. */
-export interface PlanTextLine {
-  readonly source: string;
-  readonly row: PlanTextRow | null;
-}
+/** One non-empty line and what it became. */
+export type PlanTextLine<T> =
+  | { readonly source: string; readonly kind: "row"; readonly row: PlanTextRow<T> }
+  | { readonly source: string; readonly kind: "day"; readonly day: number }
+  | { readonly source: string; readonly kind: "skipped" };
 
 /** The server's field lengths, so a long line is cut rather than refused whole. */
 const LABEL_MAX = 120;
@@ -154,15 +174,20 @@ const matchPiece = (title: string, program: readonly PlanTextPiece[]): PieceHit 
   return { piece: opened.piece, rest };
 };
 
+/** The programme as a matcher: a title names the one piece it is, or nothing. */
+export const programMatcher =
+  (program: readonly PlanTextPiece[]): PlanTextMatcher<string> =>
+  (title) => {
+    const hit = matchPiece(title, program);
+    return hit ? { value: hit.piece.id, title: hit.piece.title, rest: hit.rest } : null;
+  };
+
 /** The typed title with its first letter raised, as a label is written. */
-const asLabel = (title: string): string =>
+export const asLabel = (title: string): string =>
   `${title.charAt(0).toUpperCase()}${title.slice(1)}`.slice(0, LABEL_MAX);
 
 /** One line read as a row; null when nothing is left to name it by. */
-export const parsePlanLine = (
-  source: string,
-  program: readonly PlanTextPiece[],
-): PlanTextRow | null => {
+export const parsePlanLine = <T>(source: string, matcher: PlanTextMatcher<T>): PlanTextRow<T> | null => {
   let line = source.trim().replace(NUMBERING, "").trim();
 
   const clock = takeClock(line);
@@ -196,11 +221,11 @@ export const parsePlanLine = (
   if (!title) return null;
 
   const isBreak = BREAK_WORDS.test(matchKey(title));
-  const hit = isBreak ? null : matchPiece(title, program);
+  const hit = isBreak ? null : matcher(title);
   const label = asLabel(title);
   return {
-    piece: hit?.piece.id ?? null,
-    title: hit?.piece.title ?? label,
+    match: hit?.value ?? null,
+    title: hit?.title ?? label,
     label,
     note: [hit?.rest ?? "", ...notes, ...bracketed]
       .filter((part) => part !== "")
@@ -209,19 +234,34 @@ export const parsePlanLine = (
     startsAt: clock?.startsAt ?? null,
     minutes,
     isBreak,
+    day: null,
   };
 };
 
-/** Every non-empty line of `text`, in order, with what it became. */
-export const parsePlanText = (
+/**
+ * Every non-empty line of `text`, in order, with what it became. With a day
+ * reader, a line that is only a day opens that day for the rows under it.
+ */
+export const parsePlanText = <T>(
   text: string,
-  program: readonly PlanTextPiece[],
-): PlanTextLine[] =>
-  text
+  matcher: PlanTextMatcher<T>,
+  readDay?: PlanTextDayReader,
+): PlanTextLine<T>[] => {
+  let day: number | null = null;
+  return text
     .split(/\r?\n/u)
     .map((line) => line.trim())
     .filter((line) => line !== "")
-    .map((source) => ({ source, row: parsePlanLine(source, program) }));
+    .map((source): PlanTextLine<T> => {
+      const opened = readDay?.(source.replace(NUMBERING, "").trim()) ?? null;
+      if (opened !== null) {
+        day = opened;
+        return { source, kind: "day", day: opened };
+      }
+      const row = parsePlanLine(source, matcher);
+      return row ? { source, kind: "row", row: { ...row, day } } : { source, kind: "skipped" };
+    });
+};
 
 /** "1. Lark 2. Laudes" and "1. Lark / 2. Laudes": a numbered list kept on one line. */
 const INLINE_ITEM_BREAK = /\s*[/;,|]?\s+(?=\d{1,2}[.)]\s)/u;

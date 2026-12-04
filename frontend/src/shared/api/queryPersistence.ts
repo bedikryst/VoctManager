@@ -126,8 +126,13 @@ const IDB_KEY = "client";
  * 2026-12-budget-variance: a budget summary carries `actual_total` and
  * `variance`, a plan line `variance`. A snapshot from before holds none, so
  * Budżet's figures would read an empty actual until the refetch.
+ *
+ * 2026-12-day-plan: a project carries `day_plan` points instead of
+ * `run_sheet` and the two windows, a schedule row's `plan_start` a `kind`
+ * instead of a `window`. A snapshot from before would draw an empty plan and
+ * name the plan's start by a window no longer served, until the refetch.
  */
-export const QUERY_CACHE_BUSTER = "2026-12-budget-variance";
+export const QUERY_CACHE_BUSTER = "2026-12-day-plan";
 
 export const QUERY_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 

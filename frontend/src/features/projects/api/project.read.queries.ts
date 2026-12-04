@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import type {
   Artist,
   Attendance,
+  DayPlanWord,
   Collaborator,
   CrewAssignment,
   Participation,
@@ -278,6 +279,20 @@ export const useLiturgicalSlots = (enabled = true) => {
     ...SESSION_STATIC_DICTIONARY,
   });
 };
+
+/**
+ * The conductor's words from earlier plans, offered beside the kinds when a
+ * point is named (DP4). Not a suspense query: a plan whose suggestions cannot
+ * load still takes the kinds and a typed word. A save that adds a word
+ * invalidates it (`useDetailsForm`).
+ */
+export const useDayPlanWords = (enabled = true) =>
+  useQuery<DayPlanWord[]>({
+    queryKey: projectKeys.dayPlanWords,
+    queryFn: ProjectService.getDayPlanWords,
+    enabled,
+    staleTime: STATIC_DICTIONARY_STALE_TIME,
+  });
 
 export const useProjectParticipations = (projectId: string | undefined) =>
   useSuspenseQuery({

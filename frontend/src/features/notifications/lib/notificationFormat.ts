@@ -17,6 +17,7 @@ import {
   PROJECT_STATUS,
   type ProjectStatus,
 } from "@/features/projects/constants/projectDomain";
+import { dayPlanChangeLabel, isDayPlanKind, kindName } from "@/features/projects/lib/dayPlanKinds";
 import { getProjectStatusPresentation } from "@/features/projects/lib/projectPresentation";
 import { collapseVoiceLabels } from "@/shared/lib/voiceLabels";
 
@@ -253,9 +254,13 @@ export const formatEventSpan = (
   ).formatRange(start, end);
 };
 
-/** Localized human label for a structured change field key. */
+/**
+ * Localized human label for a structured change field key. A day plan point's
+ * key (`kind[:day][#n][@who]`, DP9) is named by its kind and who it is for
+ * (`Rozśpiewanie, tylko soprany i alty`), as the server's messages name it.
+ */
 export const changeLabel = (t: TFunc, fieldKey: string): string =>
-  t(`notifications.changes.${fieldKey}`, fieldKey.replace(/_/g, " "));
+  dayPlanChangeLabel(t, fieldKey) ?? t(`notifications.changes.${fieldKey}`, fieldKey.replace(/_/g, " "));
 
 const STATUS_CODES: ReadonlySet<string> = new Set(Object.values(PROJECT_STATUS));
 const EVENT_KIND_CODES: ReadonlySet<string> = new Set(Object.values(PROJECT_EVENT_KIND));
@@ -483,9 +488,9 @@ export const formatPlanStart = (
     t,
   );
   if (!when) return undefined;
+  const kind = firstText(metadata.plan_start_kind)?.toUpperCase() ?? "";
   const title =
-    firstText(metadata.plan_start_title) ??
-    (metadata.plan_start_window ? changeLabel(t, metadata.plan_start_window) : undefined);
+    firstText(metadata.plan_start_title) ?? (isDayPlanKind(kind) ? kindName(t, kind) : undefined);
   // A rendered moment is lowercase ("jutro o 14:00"), so on its own it would
   // open the line lowercase.
   const lead = title ? `${title} — ${when}` : when.charAt(0).toUpperCase() + when.slice(1);

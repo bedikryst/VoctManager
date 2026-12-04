@@ -93,11 +93,11 @@ import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import type { Rehearsal } from "@/shared/types";
 import { useRehearsalPlan, useSaveRehearsalPlan } from "../../api/plan.queries";
-import { planTextOfFocus, type PlanTextPiece, type PlanTextRow } from "../../lib/planText";
+import { planTextOfFocus, programMatcher, type PlanTextRow } from "../../lib/planText";
 import { PlanAttendanceStrip } from "./PlanAttendanceStrip";
 import { PlanBlockHeader } from "./PlanBlockHeader";
 import { PlanBudget } from "./PlanBudget";
-import { PlanTextEntry } from "./PlanTextEntry";
+import { PlanTextEntry, type PlanTextEntryCopy, type PlanTextSource } from "./PlanTextEntry";
 import { RehearsalPlanRow } from "./RehearsalPlanRow";
 import { RESERVE_DIVIDER_KEY, usePlanEditor, type PlanDraftRow } from "./usePlanEditor";
 import { usePlanEditorData, type PlanEditorAccess } from "./usePlanEditorData";
@@ -385,14 +385,34 @@ export const RehearsalPlanEditor = ({
   }, [fillProgramOnOpen, addOptions.length, fillProgram]);
 
   /* ── The plan typed as lines ─────────────────────────────────────────── */
-  const textProgram = useMemo<PlanTextPiece[]>(
-    () => editor.programOptions.map((option) => ({ id: option.value, title: option.label })),
+  const textMatcher = useMemo(
+    () => programMatcher(editor.programOptions.map((option) => ({ id: option.value, title: option.label }))),
     [editor.programOptions],
   );
+  const textCopy = useMemo<PlanTextEntryCopy>(
+    () => ({
+      title: t("rehearsals.plan.text.title", "Wpisz plan listą"),
+      hint: t(
+        "rehearsals.plan.text.hint",
+        "Jeden punkt w wierszu. Godzina (18:30) i minuty (10') są opcjonalne; notatkę dopisz w nawiasie albo po myślniku.",
+      ),
+      placeholder: t(
+        "rehearsals.plan.text.placeholder",
+        "1. Rozśpiewanie 15'\n2. 18:30 Lark (fragm.)\n3. Laudes creaturarum – od t. 40\n4. Przerwa 10'",
+      ),
+    }),
+    [t],
+  );
+  const textSourceOf = (row: PlanTextRow<string>): PlanTextSource | null =>
+    row.match !== null
+      ? { text: t("rehearsals.plan.text.matched", "z programu"), matched: true }
+      : row.isBreak
+        ? null
+        : { text: t("rehearsals.plan.text.free", "nowy punkt"), matched: false };
   const focusText = useMemo(() => planTextOfFocus(rehearsal.focus ?? ""), [rehearsal.focus]);
   // Null while closed; else the text the entry opens with.
   const [textEntry, setTextEntry] = useState<string | null>(null);
-  const handleTextInsert = (parsed: readonly PlanTextRow[]): void => {
+  const handleTextInsert = (parsed: readonly PlanTextRow<string>[]): void => {
     editor.addTextRows(parsed);
     setTextEntry(null);
   };
@@ -758,7 +778,10 @@ export const RehearsalPlanEditor = ({
       {textEntry !== null ? (
         <PlanTextEntry
           initialText={textEntry}
-          program={textProgram}
+          matcher={textMatcher}
+          sourceOf={textSourceOf}
+          serifMatches
+          copy={textCopy}
           onInsert={handleTextInsert}
           onCancel={() => setTextEntry(null)}
         />

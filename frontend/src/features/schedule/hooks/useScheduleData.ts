@@ -81,7 +81,7 @@ export const useScheduleData = (subject?: ScheduleSubject) => {
                 at: new Date(item.plan_start.at),
                 dayOffset: item.plan_start.day_offset,
                 title: item.plan_start.title,
-                window: item.plan_start.window,
+                kind: item.plan_start.kind,
                 place: item.plan_start.place,
               }
             : null,

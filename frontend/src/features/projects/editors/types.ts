@@ -9,6 +9,8 @@ import type {
   Artist,
   Collaborator,
   CrewAssignment,
+  DayPlanCalled,
+  DayPlanKind,
   Participation,
 } from "@/shared/types";
 
@@ -31,18 +33,32 @@ export interface ProjectFormData {
   entrance_note: string;
   parking_note: string;
   dressing_room_note: string;
-  /** `HH:MM` as typed, empty when unset — the payload trims it to a bare hour
-   *  or to `null`; the API stores a wall-clock time on the window's day. */
-  warmup_start: string;
-  warmup_end: string;
-  /** The window's day counted from concert day; `0` is concert day. */
-  warmup_day: number;
-  soundcheck_start: string;
-  soundcheck_end: string;
-  soundcheck_day: number;
   onsite_contact_name: string;
   onsite_contact_phone: string;
 }
+
+/**
+ * One point of the day plan as the editor holds it: the stored point's fields
+ * under a client key, its clock trimmed to `HH:MM`. The plan is saved whole,
+ * so a draft carries no server id.
+ */
+export interface DayPlanDraft {
+  readonly key: string;
+  readonly kind: DayPlanKind | "";
+  readonly label: string;
+  readonly note: string;
+  readonly day: number;
+  /** `HH:MM`, or null for a start taken from the point above. */
+  readonly starts_at: string | null;
+  readonly minutes: number | null;
+  /** Null for the event's own venue. */
+  readonly location_id: string | null;
+  readonly called: DayPlanCalled;
+  readonly called_sections: string;
+}
+
+/** What an edit may change of a point. */
+export type DayPlanPatch = Partial<Omit<DayPlanDraft, "key">>;
 
 /** Whom an evening calls, as `CallPicker` asks it. */
 export type RehearsalTargetType = "TUTTI" | "SECTIONAL" | "CUSTOM";

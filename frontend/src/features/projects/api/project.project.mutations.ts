@@ -93,12 +93,16 @@ export const useUpdateProject = () => {
         projectKeys.projects.details(variables.id),
       );
 
+      // The day plan stays as cached until the answer: the points it sends
+      // carry no ids or positions, which every reader of the plan keys on.
+      const { day_plan: _dayPlan, ...fields } = variables.data;
+
       queryClient.setQueryData<Project[]>(
         projectKeys.projects.all,
         (currentProjects) =>
           currentProjects?.map((project) =>
             String(project.id) === variables.id
-              ? { ...project, ...variables.data }
+              ? { ...project, ...fields }
               : project,
           ),
       );
@@ -107,7 +111,7 @@ export const useUpdateProject = () => {
         projectKeys.projects.details(variables.id),
         (currentProject) =>
           currentProject
-            ? { ...currentProject, ...variables.data }
+            ? { ...currentProject, ...fields }
             : currentProject,
       );
 

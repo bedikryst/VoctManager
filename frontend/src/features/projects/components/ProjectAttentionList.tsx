@@ -169,11 +169,11 @@ export const ProjectAttentionList = ({
       });
     }
 
-    if (!project.run_sheet || project.run_sheet.length === 0) {
+    if (!project.day_plan || project.day_plan.length === 0) {
       next.push({
-        id: "no-runsheet",
-        title: t("projects.overview.attention.no_runsheet", "Brak harmonogramu dnia"),
-        detail: t("projects.overview.attention.no_runsheet_desc", "Dzień wydarzenia nie ma jeszcze rozpisanego przebiegu."),
+        id: "no-day-plan",
+        title: t("projects.overview.attention.no_day_plan", "Brak planu dnia"),
+        detail: t("projects.overview.attention.no_day_plan_desc", "Dzień wydarzenia nie ma jeszcze rozpisanego przebiegu."),
         target: { label: dayPlan, view: "day-plan" },
       });
     }

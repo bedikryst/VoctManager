@@ -21,6 +21,9 @@ export const projectKeys = {
     liturgicalSlots: (language: string) =>
       ["options", "liturgicalSlots", language] as const,
   },
+  /** Its own root: every `["projects"]` cache holds projects, and a prefix
+   *  update over them must never meet a list of words. */
+  dayPlanWords: ["dayPlanWords"] as const,
   projects: {
     all: ["projects"] as const,
     active: ["projects", { status: "ACTIVE" }] as const,

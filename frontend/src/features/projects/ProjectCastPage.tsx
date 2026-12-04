@@ -82,7 +82,7 @@ import {
   type CastSystemSection,
 } from "./hooks/useProjectCast";
 import { matchesCastStatusFilter, type CastStatusFilter } from "./lib/castStanding";
-import { hasTravellersOnlyPoint } from "./lib/dayTimeline";
+import { hasTravellersPoint } from "./lib/dayTimeline";
 
 /** A drag stays upright and inside its section's list, its rows' column. */
 const withinColumn: Modifier = ({ transform, draggingNodeRect, containerNodeRect }) => {
@@ -140,7 +140,7 @@ export default function ProjectCastPage(): React.JSX.Element {
   const showAnswerState = project.status !== PROJECT_STATUS.DRAFT;
   // A trip is a plan with a point only the travelling party is due at; until
   // there is one, "joins on site" has nothing to skip and is not offered.
-  const isTrip = hasTravellersOnlyPoint(project.run_sheet);
+  const isTrip = hasTravellersPoint(project.day_plan);
 
   const cast = useProjectCast(projectId, showAnswerState);
   const overlays = useArtistOverlays();

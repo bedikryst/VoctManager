@@ -7,7 +7,8 @@
 import type {
   Attendance,
   CrewAssignmentStatus,
-  RunSheetItem,
+  DayPlanCalled,
+  DayPlanKind,
   VoiceLine,
   ParticipationStatus,
 } from "@/shared/types";
@@ -30,22 +31,31 @@ export interface ProjectCreateDTO {
   description?: string | null;
   status?: ProjectStatus;
   event_kind?: ProjectEventKind;
-  run_sheet?: RunSheetItem[];
+  /** The whole plan, replaced on save; the server stores it in the plan's order. */
+  day_plan?: DayPlanPointWriteDTO[];
   entrance_note?: string | null;
   parking_note?: string | null;
   dressing_room_note?: string | null;
-  /** `HH:MM` wall-clock on the window's day; `null` clears the window. The
-   *  backend rejects an end without a start, so both halves always travel
-   *  together. */
-  warmup_start?: string | null;
-  warmup_end?: string | null;
-  /** The window's day counted from concert day, `-3..3`. */
-  warmup_day?: number;
-  soundcheck_start?: string | null;
-  soundcheck_end?: string | null;
-  soundcheck_day?: number;
   onsite_contact_name?: string | null;
   onsite_contact_phone?: string | null;
+}
+
+/**
+ * One point of the day plan as the editor sends it (`DayPlanPointDTO`). It
+ * carries no id: the plan is saved whole. A kind or a label is required.
+ */
+export interface DayPlanPointWriteDTO {
+  kind: DayPlanKind | "";
+  label: string;
+  note: string;
+  day: number;
+  /** `HH:MM` on the point's day, or null for a start taken from the point above. */
+  starts_at: string | null;
+  minutes: number | null;
+  /** Null for the event's own venue. */
+  location_id: string | null;
+  called: DayPlanCalled;
+  called_sections: string;
 }
 
 export type ProjectUpdateDTO = Partial<ProjectCreateDTO> & {

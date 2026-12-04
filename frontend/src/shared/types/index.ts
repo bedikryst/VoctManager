@@ -158,36 +158,56 @@ export interface Artist extends BaseModel {
   vocal_range_proposed_at?: string | null;
 }
 
-export interface RunSheetItem {
-  id?: string | number;
-  time: string;
-  title: string;
-  description?: string;
-  activity?: string;
-  details?: string;
-  /**
-   * Where this point of the day happens, when that is somewhere OTHER than the
-   * event's own venue — the coach departure, the lunch stop on the way. Empty
-   * is not "unknown": a run-sheet point has always meant the event's venue, and
-   * every surface reads it that way.
-   *
-   * A saved `Location` rather than typed text, because the answer a singer needs
-   * at a car park at 6:40 is a route, and only a stored venue carries the address
-   * and coordinates one can be built from.
-   */
-  location_id?: string | null;
-  /**
-   * The point's day counted from concert day, a whole number from -3 to 3:
-   * `-1` is the departure the day before. An offset rather than a date, so
-   * moving the concert moves the whole plan. Absent means concert day.
-   */
-  day?: number;
-  /**
-   * Marks a point that concerns only the singers travelling with the group —
-   * the departure, the journey, the hotel. A singer who joins on site still
-   * sees it, muted. Absent means the point is due for everyone.
-   */
-  travellers_only?: boolean;
+/**
+ * What a point of the concert day is, as the system knows it
+ * (`roster/domain/day_plan.DayPlanKind`). A kind prints in each reader's
+ * language; the call and the performance are not kinds but the project's own
+ * anchors (`call_time`, `date_time`).
+ */
+export type DayPlanKind =
+  | "WARMUP"
+  | "SOUNDCHECK"
+  | "REHEARSAL"
+  | "SESSION"
+  | "TRAVEL"
+  | "LODGING"
+  | "MEAL"
+  | "DRESSING"
+  | "BREAK"
+  | "LOAD_IN"
+  | "RECEPTION";
+
+/**
+ * Who a point is for (`DayPlanCalled`). `SECTIONS` reads its SATB letters from
+ * `called_sections`; `CREW` never reaches a singer's payload at all.
+ */
+export type DayPlanCalled = "ALL" | "TRAVELLERS" | "SECTIONS" | "SOLOISTS" | "PLAYERS" | "CREW";
+
+/** One point of the day plan as `ProjectSerializer.day_plan` serves it, in its stored order. */
+export interface DayPlanPoint {
+  id: string;
+  position: number;
+  /** A kind, or `""` for a point named only by its own word. */
+  kind: DayPlanKind | "";
+  /** The point's own word, printed as typed for everybody; `""` prints the kind. */
+  label: string;
+  note: string;
+  /** The point's day counted from concert day, `-3..3`; `-1` is the day before. */
+  day: number;
+  /** A wall-clock `HH:MM:SS` on that day, or null: the point starts where the one above it ends. */
+  starts_at: string | null;
+  minutes: number | null;
+  /** Set only when the point is not at the event's own venue. */
+  location_id: string | null;
+  called: DayPlanCalled;
+  /** SATB letters in canonical order, set exactly when `called` is `SECTIONS`. */
+  called_sections: string;
+}
+
+/** A word used on an earlier plan, with the kind behind it (`GET projects/day-plan-words/`). */
+export interface DayPlanWord {
+  kind: DayPlanKind | "";
+  label: string;
 }
 
 /**
@@ -259,22 +279,15 @@ export interface Project extends BaseModel {
   /** What the ensemble is singing at. Decides whether the programme is an order
    *  of service or a running order. */
   event_kind?: ProjectEventKind;
-  run_sheet?: RunSheetItem[];
+  /** The concert day's plan as this reader may read it: production and the
+   *  project's conductor get every point, anyone else the plan without the
+   *  crew's. */
+  day_plan?: DayPlanPoint[];
   // Day-of logistics. Per concert, not per venue: the same church lends a
-  // different door and a different room to different events. The two windows
-  // are wall-clock `HH:MM:SS` on the day their `*_day` names — counted from
-  // concert day, like a run-sheet point's `day` — and the printed call sheet
-  // merges them into that one axis. The acoustic rehearsal of a trip is often
-  // the evening before, while the warm-up stays on concert day.
+  // different door and a different room to different events.
   entrance_note?: string | null;
   parking_note?: string | null;
   dressing_room_note?: string | null;
-  warmup_start?: string | null;
-  warmup_end?: string | null;
-  warmup_day?: number;
-  soundcheck_start?: string | null;
-  soundcheck_end?: string | null;
-  soundcheck_day?: number;
   onsite_contact_name?: string | null;
   onsite_contact_phone?: string | null;
   program?: ProjectProgramItem[];

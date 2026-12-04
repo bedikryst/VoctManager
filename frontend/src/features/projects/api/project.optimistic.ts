@@ -47,7 +47,9 @@ export const buildOptimisticProject = (
   dress_code_female: data.dress_code_female ?? null,
   spotify_playlist_url: data.spotify_playlist_url ?? null,
   description: data.description ?? null,
-  run_sheet: data.run_sheet ?? [],
+  // The server returns stored points with ids and positions; until then the
+  // optimistic project draws no plan rather than rows it cannot key.
+  day_plan: [],
   program: [],
   cast: [],
   status: PROJECT_STATUS.DRAFT,

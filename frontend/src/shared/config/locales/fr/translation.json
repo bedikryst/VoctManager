@@ -4054,9 +4054,7 @@
       "notes": "Note de pupitre",
       "now_mandatory": "Désormais obligatoire",
       "now_optional": "Désormais facultative",
-      "run_sheet": "Déroulé de la journée",
-      "warmup": "Échauffement",
-      "soundcheck": "Balance",
+      "day_plan": "Déroulé du jour",
       "entrance": "Entrée",
       "parking": "Stationnement",
       "dressing_room": "Loge",
@@ -4712,7 +4710,6 @@
       "time_title": "Heure locale",
       "toast": {
         "create_success": "Nouveau projet et planning créés",
-        "invalid_window": "La fin de la plage doit suivre son début.",
         "pdf_remove_failed": "Échec de la suppression du PDF",
         "pdf_upload_failed": "Échec de l'envoi du PDF",
         "saving": "Enregistrement des détails du projet...",
@@ -4720,14 +4717,6 @@
       }
     },
     "details_tab": {
-      "buttons": {
-        "add_run_sheet": "Ajouter une étape"
-      },
-      "empty": {
-        "run_sheet": "Aucun déroulé de journée",
-        "run_sheet_frame": "Convocation à {{call}}, début à {{start}} — organisez ce qui se passe entre les deux.",
-        "run_sheet_hint": "Ajoutez une première étape pour organiser la journée."
-      },
       "fab": {
         "description": "Modifications des détails de l'événement et du déroulé.",
         "save": "Enregistrer les modifications",
@@ -4748,25 +4737,15 @@
         "onsite_contact_name": "Contact sur place",
         "onsite_contact_phone": "Téléphone sur place",
         "parking": "Stationnement",
-        "soundcheck_end": "Balance à",
-        "soundcheck_start": "Balance de",
         "spotify": "Playlist Spotify",
         "title": "Titre du projet *",
-        "warmup_end": "Échauffement à",
-        "warmup_start": "Échauffement de",
-        "event_kind": "Type d'événement",
-        "window_day": "Jour",
-        "warmup_day": "Jour de l'échauffement",
-        "soundcheck_day": "Jour de la balance"
+        "event_kind": "Type d'événement"
       },
       "call_time": {
         "offset_h": "{{hours}} h avant le début",
         "offset_hm": "{{hours}} h {{minutes}} min avant le début",
         "offset_m": "{{minutes}} min avant le début",
         "offset_after": "La convocation n’est pas avant le début"
-      },
-      "day_plan": {
-        "untitled_count": "Sans nom : {{count}}"
       },
       "placeholders": {
         "description": "ex. merci d'être ponctuel",
@@ -4782,15 +4761,6 @@
         "dressing_room": "p. ex. salle sous la tour, clé chez le sacristain",
         "onsite_contact_name": "p. ex. Anna Nowak (production)",
         "onsite_contact_phone": "+48 600 000 000"
-      },
-      "run_sheet": {
-        "description": "Description (optionnelle)",
-        "place": "Lieu de cette étape",
-        "place_default": "Lieu de l'événement",
-        "time": "Heure",
-        "title": "Nom de l'étape",
-        "day": "Jour de ce point",
-        "travellers_only": "Seulement pour ceux qui voyagent"
       },
       "sections": {
         "day_plan": "Déroulé du jour",
@@ -5067,7 +5037,7 @@
         "no_dress": "Aucun code vestimentaire défini",
         "no_program": "Programme vide",
         "no_rehearsals": "Aucune répétition programmée",
-        "no_runsheet": "Aucun déroulé de journée",
+        "no_day_plan": "Aucun déroulé du jour",
         "no_score": "Aucune partition (PDF)",
         "program_gaps": "Lacunes dans la distribution du programme",
         "stale_score": "Partition périmée",
@@ -5082,7 +5052,7 @@
         "no_cast_desc": "Personne n'est encore invité à ce projet.",
         "no_program_desc": "Le programme ne compte encore aucune œuvre.",
         "no_rehearsals_desc": "Aucune répétition n'est encore au calendrier.",
-        "no_runsheet_desc": "Le jour de l'événement n'a pas encore de déroulé.",
+        "no_day_plan_desc": "Le jour de l'événement n'a pas encore de déroulé.",
         "no_score_desc": "Le recueil de partitions des chanteurs n'est pas encore assemblé.",
         "stale_score_desc": "Le programme ou les partitions ont changé depuis le dernier assemblage du recueil.",
         "no_dress_desc": "La tenue pour l'événement n'est pas encore fixée."
@@ -5318,11 +5288,85 @@
       "reopened_toast": "« {{title}} » est de nouveau en préparation"
     },
     "day_timeline": {
-      "call": "Convocation",
-      "warmup": "Échauffement",
-      "soundcheck": "Balance",
-      "until": "jusqu'à {{time}}",
-      "travellers_only": "pour ceux qui voyagent"
+      "call": "Convocation"
+    },
+    "day_plan": {
+      "kind": {
+        "warmup": "Mise en voix",
+        "soundcheck": "Raccord",
+        "rehearsal": "Répétition",
+        "session": "Séance d’enregistrement",
+        "travel": "Trajet",
+        "lodging": "Hébergement",
+        "meal": "Repas",
+        "dressing": "Habillage",
+        "break": "Pause",
+        "load_in": "Installation",
+        "reception": "Réception"
+      },
+      "called": {
+        "all": "Tout le monde",
+        "travellers": "Ceux qui voyagent",
+        "sections": "Certains pupitres",
+        "soloists": "Solistes",
+        "players": "Instrumentistes",
+        "crew": "Équipe technique"
+      },
+      "tag": {
+        "travellers": "pour ceux qui voyagent",
+        "sections": "seulement {{sections}}",
+        "soloists": "pour les solistes",
+        "players": "pour les instrumentistes",
+        "crew": "équipe technique"
+      },
+      "sections_join": "{{names}} et {{last}}",
+      "typical_day": "Proposer une journée type",
+      "add": "Ajouter un point",
+      "day_before": "La veille",
+      "day_after": "Le lendemain",
+      "before_call": "Avant la convocation : {{points}}",
+      "empty": {
+        "title": "Aucun déroulé du jour",
+        "typical": "La journée type se calcule à rebours depuis l'heure de début. Chaque point peut ensuite être modifié ou supprimé.",
+        "first": "Ajoutez le premier point ou saisissez le déroulé en liste."
+      },
+      "row": {
+        "unnamed": "Point sans nom",
+        "overlaps": "Commence avant la fin du point précédent",
+        "more": "Plus d'options pour ce point",
+        "remove": "Supprimer le point",
+        "derived": "Commence à {{clock}}, après le point précédent.",
+        "flow": "Commencer après le point précédent",
+        "done": "Terminé"
+      },
+      "fields": {
+        "time": "Heure",
+        "name": "Nom",
+        "name_placeholder": "Choisir ou saisir",
+        "name_search": "Mise en voix, déjeuner, répétition avec l'organiste…",
+        "name_own": "Nom libre : « {{name}} »",
+        "minutes": "Minutes",
+        "minutes_unit": "min",
+        "note": "Note",
+        "note_placeholder": "p. ex. entrée par la sacristie, partitions dans les classeurs",
+        "place": "Lieu",
+        "place_venue": "Lieu de l'événement",
+        "who": "Pour qui",
+        "sections": "Pupitres",
+        "day": "Jour"
+      },
+      "text": {
+        "open": "Saisir en liste",
+        "title": "Saisir le déroulé du jour en liste",
+        "hint": "Un point par ligne : heure (16:30), nom, minutes (60'). Une ligne qui ne contient qu'un jour (« Vendredi », « 12.12 ») place les points qui suivent ce jour-là.",
+        "placeholder": "Vendredi\n19:00 Raccord 60'\nSamedi\n16:30 Mise en voix 20'\nHabillage 15'",
+        "kind": "de la liste",
+        "word": "nom libre"
+      },
+      "toast": {
+        "unnamed": "Chaque point du déroulé doit avoir un nom. Nommez-le ou supprimez-le.",
+        "no_sections": "Un point pour certains pupitres doit en indiquer au moins un."
+      }
     },
     "spotify": {
       "consent_note": "Le lecteur intégré se connecte aux serveurs de Spotify (cookies et données). Il ne se charge qu'après votre consentement.",

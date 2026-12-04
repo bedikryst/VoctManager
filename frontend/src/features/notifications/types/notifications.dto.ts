@@ -68,14 +68,15 @@ export type RosterStatusCode = string;
 /**
  * Where the reader's plan starts when that is before the call: a trip's
  * departure the day before, or a joiner's sound check. Absent on a one-day
- * concert. A point travels with its title (the manager's text); a typed window
- * travels as its key, named in the reader's language. Mirrors
- * `plan_start_metadata` in `roster/queries/day_plan_queries.py`.
+ * concert. A point travels as its word (the manager's text, printed as typed)
+ * and its kind (a code, named in the reader's language); the word wins where
+ * both are set. Mirrors `plan_start_metadata` in
+ * `roster/queries/day_plan_queries.py`.
  */
 export interface PlanStartMetadata {
   plan_starts_at?: string | null;
   plan_start_title?: string | null;
-  plan_start_window?: string | null;
+  plan_start_kind?: string | null;
   plan_start_place?: string | null;
 }
 

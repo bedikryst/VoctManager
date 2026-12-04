@@ -4036,9 +4036,7 @@
       "notes": "Part note",
       "now_mandatory": "Now mandatory",
       "now_optional": "Now optional",
-      "run_sheet": "Day schedule",
-      "warmup": "Warm-up",
-      "soundcheck": "Sound check",
+      "day_plan": "Day plan",
       "entrance": "Entrance",
       "parking": "Parking",
       "dressing_room": "Dressing room",
@@ -4686,7 +4684,6 @@
       "time_title": "Local Time",
       "toast": {
         "create_success": "New project and schedule created",
-        "invalid_window": "The window must end after it begins.",
         "pdf_remove_failed": "Project saved — failed to remove PDF.",
         "pdf_upload_failed": "Project saved — failed to upload PDF. Try again.",
         "saving": "Saving project details...",
@@ -4694,14 +4691,6 @@
       }
     },
     "details_tab": {
-      "buttons": {
-        "add_run_sheet": "Add item"
-      },
-      "empty": {
-        "run_sheet": "No day plan yet",
-        "run_sheet_frame": "Call at {{call}}, start at {{start}} — plan what happens in between.",
-        "run_sheet_hint": "Add the first item to lay out the day."
-      },
       "fab": {
         "description": "Changes to the event details and the day plan.",
         "save": "Save changes",
@@ -4722,25 +4711,15 @@
         "onsite_contact_name": "On-site contact",
         "onsite_contact_phone": "On-site phone",
         "parking": "Parking",
-        "soundcheck_end": "Sound check until",
-        "soundcheck_start": "Sound check from",
         "spotify": "Spotify playlist",
         "title": "Project title *",
-        "warmup_end": "Warm-up until",
-        "warmup_start": "Warm-up from",
-        "event_kind": "Event kind",
-        "window_day": "Day",
-        "warmup_day": "Warm-up day",
-        "soundcheck_day": "Sound check day"
+        "event_kind": "Event kind"
       },
       "call_time": {
         "offset_h": "{{hours}} h before the start",
         "offset_hm": "{{hours}} h {{minutes}} min before the start",
         "offset_m": "{{minutes}} min before the start",
         "offset_after": "Call time is not before the start"
-      },
-      "day_plan": {
-        "untitled_count": "Unnamed: {{count}}"
       },
       "placeholders": {
         "description": "e.g. please be punctual",
@@ -4756,15 +4735,6 @@
         "dressing_room": "e.g. room under the tower, key with the sacristan",
         "onsite_contact_name": "e.g. Anna Nowak (production)",
         "onsite_contact_phone": "+48 600 000 000"
-      },
-      "run_sheet": {
-        "description": "Description (optional)",
-        "place": "Where this item happens",
-        "place_default": "Event venue",
-        "time": "Time",
-        "title": "Item name",
-        "day": "Day of this point",
-        "travellers_only": "Travelling party only"
       },
       "sections": {
         "day_plan": "Day plan",
@@ -5041,7 +5011,7 @@
         "no_dress": "No dress code set",
         "no_program": "Empty programme",
         "no_rehearsals": "No scheduled rehearsals",
-        "no_runsheet": "No day schedule",
+        "no_day_plan": "No day plan",
         "no_score": "No score (PDF)",
         "program_gaps": "Gaps in the programme casting",
         "stale_score": "Score out of date",
@@ -5056,7 +5026,7 @@
         "no_cast_desc": "Nobody has been invited to this project yet.",
         "no_program_desc": "The programme has no pieces yet.",
         "no_rehearsals_desc": "No rehearsal is in the calendar yet.",
-        "no_runsheet_desc": "The day of the event has no run sheet yet.",
+        "no_day_plan_desc": "The day of the event has no plan yet.",
         "no_score_desc": "The singers' score book has not been assembled yet.",
         "stale_score_desc": "The programme or the music has changed since the score book was last assembled.",
         "no_dress_desc": "The dress code for the event is not set yet."
@@ -5287,11 +5257,85 @@
       "reopened_toast": "“{{title}}” is back in preparation"
     },
     "day_timeline": {
-      "call": "Call",
-      "warmup": "Warm-up",
-      "soundcheck": "Sound check",
-      "until": "until {{time}}",
-      "travellers_only": "for the travelling party"
+      "call": "Call"
+    },
+    "day_plan": {
+      "kind": {
+        "warmup": "Warm-up",
+        "soundcheck": "Sound check",
+        "rehearsal": "Rehearsal",
+        "session": "Recording session",
+        "travel": "Travel",
+        "lodging": "Accommodation",
+        "meal": "Meal",
+        "dressing": "Changing",
+        "break": "Break",
+        "load_in": "Set-up",
+        "reception": "Reception"
+      },
+      "called": {
+        "all": "Everyone",
+        "travellers": "The travelling party",
+        "sections": "Some sections",
+        "soloists": "Soloists",
+        "players": "Players",
+        "crew": "Crew"
+      },
+      "tag": {
+        "travellers": "for the travelling party",
+        "sections": "only {{sections}}",
+        "soloists": "for the soloists",
+        "players": "for the players",
+        "crew": "crew"
+      },
+      "sections_join": "{{names}} and {{last}}",
+      "typical_day": "Lay out a typical day",
+      "add": "Add a point",
+      "day_before": "Day before",
+      "day_after": "Day after",
+      "before_call": "Before the call: {{points}}",
+      "empty": {
+        "title": "No day plan",
+        "typical": "A typical day counts back from the start time. Every point can then be changed or removed.",
+        "first": "Add the first point or type the plan as a list."
+      },
+      "row": {
+        "unnamed": "Unnamed point",
+        "overlaps": "Starts before the point above ends",
+        "more": "More about this point",
+        "remove": "Remove point",
+        "derived": "Starts at {{clock}}, after the point above.",
+        "flow": "Start after the point above",
+        "done": "Done"
+      },
+      "fields": {
+        "time": "Time",
+        "name": "Name",
+        "name_placeholder": "Choose or type",
+        "name_search": "Warm-up, lunch, rehearsal with the organist…",
+        "name_own": "Own name: “{{name}}”",
+        "minutes": "Minutes",
+        "minutes_unit": "min",
+        "note": "Note",
+        "note_placeholder": "e.g. enter through the sacristy, scores in folders",
+        "place": "Place",
+        "place_venue": "The event's venue",
+        "who": "Who",
+        "sections": "Sections",
+        "day": "Day"
+      },
+      "text": {
+        "open": "Type as a list",
+        "title": "Type the day plan as a list",
+        "hint": "One point per line: time (16:30), name, minutes (60'). A line with only a day (“Friday”, “12.12”) moves the points under it to that day.",
+        "placeholder": "Friday\n19:00 Sound check 60'\nSaturday\n16:30 Warm-up 20'\nChanging 15'",
+        "kind": "from the list",
+        "word": "own name"
+      },
+      "toast": {
+        "unnamed": "Every point of the plan needs a name. Name it or remove it.",
+        "no_sections": "A point for some sections needs at least one section."
+      }
     },
     "spotify": {
       "consent_note": "The embedded player connects to Spotify's servers (cookies and data). It only loads after you consent.",

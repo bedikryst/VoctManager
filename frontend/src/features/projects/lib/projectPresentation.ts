@@ -15,7 +15,7 @@ import {
   type ProjectEventKind,
   type ProjectStatus,
 } from "../constants/projectDomain";
-import type { DayFixtureKind } from "./dayTimeline";
+import type { DayAnchorKind } from "./dayTimeline";
 
 type ProjectLocationReference = Project["location"] | Rehearsal["location"];
 
@@ -251,57 +251,25 @@ export const getEventMomentPresentation = (
   EVENT_MOMENT_PRESENTATION[PROJECT_EVENT_KIND.CONCERT];
 
 /**
- * What the day's fixed moments are called, for the three surfaces that draw the
- * same axis — the producer's editor, the Overview widget and the chorister's
- * event sheet. One table, because a warm-up named differently in two of them is
- * two moments to the reader.
- *
- * The words are the printed sheet's, msgid for msgid (`document_generator`,
- * context `call sheet`): the singer who opens the card and the singer who reads
- * the PDF are looking at one day, and a second vocabulary would say otherwise.
- * The downbeat is missing from it on purpose — it is the one fixture whose name
- * depends on the project, which is what `getDayFixturePresentation` resolves.
+ * What the call is called on the day's axis, for the surfaces that draw it:
+ * the producer's editor and the chorister's event sheet. The downbeat is named
+ * by `getDayFixturePresentation`, because its name depends on the project.
  */
-const DAY_FIXTURE_PRESENTATION: Record<
-  Exclude<DayFixtureKind, "concert">,
-  LabelPresentation
-> = {
-  call: {
-    labelKey: "projects.day_timeline.call",
-    fallbackLabel: "Zbiórka",
-  },
-  warmup: {
-    labelKey: "projects.day_timeline.warmup",
-    fallbackLabel: "Rozśpiewanie",
-  },
-  soundcheck: {
-    labelKey: "projects.day_timeline.soundcheck",
-    fallbackLabel: "Próba akustyczna",
-  },
+const CALL_PRESENTATION: LabelPresentation = {
+  labelKey: "projects.day_timeline.call",
+  fallbackLabel: "Zbiórka",
 };
 
 /**
- * What one fixed moment of the day is called on this project's timeline. Three
- * of the four are the same wherever they appear; the downbeat is named for what
- * the ensemble is actually singing at, because a wedding Mass whose run sheet
- * says "18:00 Koncert" is lying to the singer standing in the sacristy.
+ * What one anchor of the day is called on this project's axis. The downbeat is
+ * named for what the ensemble is actually singing at, because a wedding Mass
+ * whose plan says "18:00 Koncert" is lying to the singer in the sacristy.
  */
 export const getDayFixturePresentation = (
-  kind: DayFixtureKind,
+  kind: DayAnchorKind,
   eventKind: ProjectEventKind | null | undefined,
 ): LabelPresentation =>
-  kind === "concert"
-    ? getEventMomentPresentation(eventKind)
-    : DAY_FIXTURE_PRESENTATION[kind];
-
-/**
- * How a window states its closing hour. A qualifier on the moment, never a
- * second row: the sound check ends when it ends, and an open window is normal.
- */
-export const DAY_WINDOW_UNTIL = {
-  labelKey: "projects.day_timeline.until",
-  fallbackLabel: "do {{time}}",
-} as const;
+  kind === "concert" ? getEventMomentPresentation(eventKind) : CALL_PRESENTATION;
 
 export const getArtistDisplayName = (
   artist: Project["conductor"] | Artist | null | undefined,

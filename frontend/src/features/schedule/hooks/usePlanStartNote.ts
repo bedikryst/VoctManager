@@ -13,13 +13,13 @@ import { useTranslation } from "react-i18next";
 import type { Project } from "@/shared/types";
 import { usePlanDayLabel } from "@/features/projects/hooks/usePlanDayLabel";
 import { toWallClockInput } from "@/features/projects/lib/dayTimeline";
-import { getDayFixturePresentation } from "@/features/projects/lib/projectPresentation";
+import { kindName } from "@/features/projects/lib/dayPlanKinds";
 import type { SchedulePlanStart } from "../types/schedule.dto";
 
 export interface PlanStartNote {
   /** The day, only when the plan starts off concert day ("sob., 10.10"). */
   day: string | null;
-  /** What happens then: the point's own title, or the window's name. */
+  /** What happens then: the point's own word, or its kind's name. */
   title: string | null;
 }
 
@@ -40,11 +40,7 @@ export const usePlanStartNote = (
 
   if (!planStart || !project) return null;
 
-  let title: string | null = planStart.title.trim() || null;
-  if (planStart.window) {
-    const window = getDayFixturePresentation(planStart.window, project.event_kind);
-    title = t(window.labelKey, window.fallbackLabel);
-  }
+  const title = planStart.title.trim() || (planStart.kind ? kindName(t, planStart.kind) : null);
 
   return {
     day: planStart.dayOffset !== 0 ? dayLabel(planStart.dayOffset) : null,

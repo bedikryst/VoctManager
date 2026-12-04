@@ -4162,9 +4162,7 @@
       "notes": "Notatka do partii",
       "now_mandatory": "Teraz obowiązkowa",
       "now_optional": "Teraz nieobowiązkowa",
-      "run_sheet": "Harmonogram dnia",
-      "warmup": "Rozśpiewanie",
-      "soundcheck": "Próba akustyczna",
+      "day_plan": "Plan dnia",
       "entrance": "Wejście",
       "parking": "Parking",
       "dressing_room": "Garderoba",
@@ -4829,7 +4827,6 @@
       "time_title": "Czas lokalny",
       "toast": {
         "create_success": "Utworzono nowy projekt z harmonogramem",
-        "invalid_window": "Koniec okna musi wypadać po jego początku.",
         "pdf_remove_failed": "Nie udało się usunąć pliku PDF",
         "pdf_upload_failed": "Nie udało się wgrać pliku PDF",
         "saving": "Zapisywanie szczegółów projektu...",
@@ -4837,14 +4834,6 @@
       }
     },
     "details_tab": {
-      "buttons": {
-        "add_run_sheet": "Dodaj punkt"
-      },
-      "empty": {
-        "run_sheet": "Brak planu dnia",
-        "run_sheet_frame": "Zbiórka {{call}}, początek {{start}} — ułóż przebieg pomiędzy.",
-        "run_sheet_hint": "Dodaj pierwszy punkt, aby ułożyć przebieg dnia."
-      },
       "fab": {
         "description": "Zmiany w szczegółach wydarzenia i planie dnia.",
         "save": "Zapisz zmiany",
@@ -4865,25 +4854,15 @@
         "onsite_contact_name": "Kontakt na miejscu",
         "onsite_contact_phone": "Telefon na miejscu",
         "parking": "Parking",
-        "soundcheck_end": "Próba akustyczna do",
-        "soundcheck_start": "Próba akustyczna od",
         "spotify": "Playlista Spotify",
         "title": "Tytuł projektu *",
-        "warmup_end": "Rozśpiewanie do",
-        "warmup_start": "Rozśpiewanie od",
-        "event_kind": "Rodzaj wydarzenia",
-        "window_day": "Dzień",
-        "warmup_day": "Dzień rozśpiewania",
-        "soundcheck_day": "Dzień próby akustycznej"
+        "event_kind": "Rodzaj wydarzenia"
       },
       "call_time": {
         "offset_h": "{{hours}} godz. przed rozpoczęciem",
         "offset_hm": "{{hours}} godz. {{minutes}} min przed rozpoczęciem",
         "offset_m": "{{minutes}} min przed rozpoczęciem",
         "offset_after": "Zbiórka nie wypada przed rozpoczęciem"
-      },
-      "day_plan": {
-        "untitled_count": "Bez nazwy: {{count}}"
       },
       "placeholders": {
         "description": "np. proszę o punktualność",
@@ -4899,15 +4878,6 @@
         "dressing_room": "np. sala pod wieżą, klucz u zakrystiana",
         "onsite_contact_name": "np. Anna Nowak (produkcja)",
         "onsite_contact_phone": "+48 600 000 000"
-      },
-      "run_sheet": {
-        "description": "Opis (opcjonalny)",
-        "place": "Miejsce tego punktu",
-        "place_default": "Miejsce wydarzenia",
-        "time": "Godzina",
-        "title": "Nazwa punktu",
-        "day": "Dzień tego punktu",
-        "travellers_only": "Tylko dla jadących"
       },
       "sections": {
         "day_plan": "Plan dnia",
@@ -5184,7 +5154,7 @@
         "no_dress": "Brak ustalonego dress code'u",
         "no_program": "Pusty program wydarzenia",
         "no_rehearsals": "Brak zaplanowanych prób",
-        "no_runsheet": "Brak harmonogramu dnia",
+        "no_day_plan": "Brak planu dnia",
         "no_score": "Brak partytury (PDF)",
         "program_gaps": "Luki w obsadzie programu",
         "stale_score": "Partytura nieaktualna",
@@ -5199,7 +5169,7 @@
         "no_cast_desc": "Nikt nie jest jeszcze zaproszony do tego projektu.",
         "no_program_desc": "Program nie ma jeszcze żadnego utworu.",
         "no_rehearsals_desc": "Żadna próba nie jest jeszcze w kalendarzu.",
-        "no_runsheet_desc": "Dzień wydarzenia nie ma jeszcze rozpisanego przebiegu.",
+        "no_day_plan_desc": "Dzień wydarzenia nie ma jeszcze rozpisanego przebiegu.",
         "no_score_desc": "Książka nutowa dla śpiewaków nie jest jeszcze złożona.",
         "stale_score_desc": "Program albo nuty zmieniły się od ostatniego złożenia książki nutowej.",
         "no_dress_desc": "Strój na wydarzenie nie jest jeszcze ustalony."
@@ -5448,11 +5418,85 @@
       "reopened_toast": "„{{title}}” znów w przygotowaniu"
     },
     "day_timeline": {
-      "call": "Zbiórka",
-      "warmup": "Rozśpiewanie",
-      "soundcheck": "Próba akustyczna",
-      "until": "do {{time}}",
-      "travellers_only": "dla jadących"
+      "call": "Zbiórka"
+    },
+    "day_plan": {
+      "kind": {
+        "warmup": "Rozśpiewanie",
+        "soundcheck": "Próba akustyczna",
+        "rehearsal": "Próba",
+        "session": "Sesja nagraniowa",
+        "travel": "Przejazd",
+        "lodging": "Zakwaterowanie",
+        "meal": "Posiłek",
+        "dressing": "Przebranie",
+        "break": "Przerwa",
+        "load_in": "Montaż",
+        "reception": "Spotkanie po koncercie"
+      },
+      "called": {
+        "all": "Wszyscy",
+        "travellers": "Jadący",
+        "sections": "Wybrane sekcje",
+        "soloists": "Soliści",
+        "players": "Instrumentaliści",
+        "crew": "Ekipa"
+      },
+      "tag": {
+        "travellers": "dla jadących",
+        "sections": "tylko {{sections}}",
+        "soloists": "dla solistów",
+        "players": "dla instrumentalistów",
+        "crew": "ekipa"
+      },
+      "sections_join": "{{names}} i {{last}}",
+      "typical_day": "Ułóż typowy dzień",
+      "add": "Dodaj punkt",
+      "day_before": "Dzień wcześniej",
+      "day_after": "Dzień później",
+      "before_call": "Przed zbiórką: {{points}}",
+      "empty": {
+        "title": "Bez planu dnia",
+        "typical": "Typowy dzień liczy się wstecz od godziny rozpoczęcia. Każdy punkt można potem zmienić albo usunąć.",
+        "first": "Dodaj pierwszy punkt albo wpisz plan listą."
+      },
+      "row": {
+        "unnamed": "Punkt bez nazwy",
+        "overlaps": "Zaczyna się przed końcem poprzedniego punktu",
+        "more": "Więcej o punkcie",
+        "remove": "Usuń punkt",
+        "derived": "Zaczyna się o {{clock}}, po poprzednim punkcie.",
+        "flow": "Zacznij po poprzednim punkcie",
+        "done": "Gotowe"
+      },
+      "fields": {
+        "time": "Godzina",
+        "name": "Nazwa",
+        "name_placeholder": "Wybierz albo wpisz",
+        "name_search": "Rozśpiewanie, obiad, próba z organistą…",
+        "name_own": "Własna nazwa: „{{name}}”",
+        "minutes": "Minuty",
+        "minutes_unit": "min",
+        "note": "Notatka",
+        "note_placeholder": "np. wejście od zakrystii, nuty w teczkach",
+        "place": "Miejsce",
+        "place_venue": "Miejsce wydarzenia",
+        "who": "Kto",
+        "sections": "Sekcje",
+        "day": "Dzień"
+      },
+      "text": {
+        "open": "Wpisz listą",
+        "title": "Wpisz plan dnia listą",
+        "hint": "Jeden punkt w wierszu: godzina (16:30), nazwa, minuty (60'). Wiersz z samym dniem („Piątek”, „12.12”) przenosi punkty pod nim na ten dzień.",
+        "placeholder": "Piątek\n19:00 Próba akustyczna 60'\nSobota\n16:30 Rozśpiewanie 20'\nPrzebranie 15'",
+        "kind": "z listy",
+        "word": "własna nazwa"
+      },
+      "toast": {
+        "unnamed": "Każdy punkt planu potrzebuje nazwy. Nazwij go albo usuń.",
+        "no_sections": "Punkt dla wybranych sekcji potrzebuje choć jednej sekcji."
+      }
     },
     "spotify": {
       "consent_note": "Wbudowany odtwarzacz łączy się z serwerami Spotify (pliki cookie i dane). Załaduje się dopiero po Twojej zgodzie.",

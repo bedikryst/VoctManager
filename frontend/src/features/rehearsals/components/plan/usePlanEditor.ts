@@ -199,7 +199,7 @@ export interface PlanEditor {
   /** Adds a break above the divider, labelled with the caller's localized word. */
   readonly addBreakRow: (label: string) => void;
   /** Appends rows read off typed lines (`parsePlanText`) above the divider, in order. */
-  readonly addTextRows: (rows: readonly PlanTextRow[]) => void;
+  readonly addTextRows: (rows: readonly PlanTextRow<string>[]) => void;
   readonly updateRow: (
     key: string,
     patch: Partial<Omit<PlanDraftRow, "key" | "id" | "is_break">>,
@@ -754,11 +754,11 @@ export const usePlanEditor = (
 
   // The order the conductor typed is the order he meant: a typed clock is an
   // anchor on its row, and nothing is moved into time order on the way in.
-  const addTextRows = useCallback((parsed: readonly PlanTextRow[]) => {
+  const addTextRows = useCallback((parsed: readonly PlanTextRow<string>[]) => {
     const added = parsed.map((row) =>
       blankRow({
-        piece: row.piece,
-        label: row.piece === null ? row.label : "",
+        piece: row.match,
+        label: row.match === null ? row.label : "",
         note: row.note,
         starts_at: row.startsAt,
         minutes: row.minutes,
