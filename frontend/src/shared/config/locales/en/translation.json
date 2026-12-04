@@ -5118,11 +5118,11 @@
       "edition": {
         "aria": "Score edition: {{title}}",
         "title": "Edition",
-        "hint": "This concert sings from this edition: the score book is bound from it, and the divisi and the practice tracks follow it."
+        "hint": "The choir sings from this edition: the score book is bound from it, and the divisi and the practice tracks follow it."
       },
       "place": {
         "title": "Place in the liturgy",
-        "hint": "The piece will stand at the end of the chosen moment. The score book, the stand and the printouts read the programme in this order."
+        "hint": "The piece will stand at the end of the chosen moment, which is where the score book, the stand and the printouts will find it."
       },
       "order": {
         "start": "Set the order",

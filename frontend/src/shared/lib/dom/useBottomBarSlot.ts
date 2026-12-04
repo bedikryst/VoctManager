@@ -18,37 +18,54 @@
  * Heights are measured, not assumed: these bars reflow with their content (an
  * editor bar wraps to two rows on a narrow phone), and a hardcoded clearance
  * would be wrong for half of them the moment one changes.
+ *
+ * A bar that holds controls also lengthens the sheet by its height, so the last
+ * row of a list can be scrolled out from under it. A passive bar (the autosave
+ * status, a note that comes and goes in two seconds) moves the column but not
+ * the sheet: a sheet growing and shrinking on every save would jump a reader
+ * scrolled to its end.
  * @module shared/lib/dom/useBottomBarSlot
  */
 
 import { useCallback, useEffect, useId, useRef } from "react";
 import { create } from "zustand";
 
+interface BottomBarEntry {
+  readonly height: number;
+  readonly passive: boolean;
+}
+
 interface BottomBarSlotState {
-  /** Occupied height in px, keyed by slot id. Absent id = that bar is gone. */
-  heights: Record<string, number>;
-  occupy: (id: string, height: number) => void;
+  /** The bars in the band, keyed by slot id. Absent id = that bar is gone. */
+  bars: Record<string, BottomBarEntry>;
+  occupy: (id: string, entry: BottomBarEntry) => void;
   release: (id: string) => void;
 }
 
 const useBottomBarSlotStore = create<BottomBarSlotState>((set) => ({
-  heights: {},
+  bars: {},
 
-  occupy: (id, height) =>
-    set((state) =>
-      state.heights[id] === height
+  occupy: (id, entry) =>
+    set((state) => {
+      const current = state.bars[id];
+      return current && current.height === entry.height && current.passive === entry.passive
         ? state
-        : { heights: { ...state.heights, [id]: height } },
-    ),
+        : { bars: { ...state.bars, [id]: entry } };
+    }),
 
   release: (id) =>
     set((state) => {
-      if (!(id in state.heights)) return state;
-      const next = { ...state.heights };
+      if (!(id in state.bars)) return state;
+      const next = { ...state.bars };
       delete next[id];
-      return { heights: next };
+      return { bars: next };
     }),
 }));
+
+interface BottomBarSlotOptions {
+  /** The bar holds no control: the sheet does not lengthen for it. */
+  readonly passive?: boolean;
+}
 
 /**
  * Attach the returned callback as a bottom bar's `ref`. It measures the element
@@ -56,7 +73,9 @@ const useBottomBarSlotStore = create<BottomBarSlotState>((set) => ({
  * inside `AnimatePresence`, is after the exit animation has finished, so the
  * column comes back down only once the bar is genuinely gone.
  */
-export const useBottomBarSlot = (): ((node: HTMLElement | null) => void) => {
+export const useBottomBarSlot = ({ passive = false }: BottomBarSlotOptions = {}): ((
+  node: HTMLElement | null,
+) => void) => {
   const id = useId();
   const observerRef = useRef<ResizeObserver | null>(null);
 
@@ -79,7 +98,7 @@ export const useBottomBarSlot = (): ((node: HTMLElement | null) => void) => {
       }
 
       const { occupy } = useBottomBarSlotStore.getState();
-      occupy(id, node.offsetHeight);
+      occupy(id, { height: node.offsetHeight, passive });
 
       if (typeof ResizeObserver === "undefined") return;
       const observer = new ResizeObserver(([entry]) => {
@@ -87,18 +106,22 @@ export const useBottomBarSlot = (): ((node: HTMLElement | null) => void) => {
         // and it is the painted box the column has to clear.
         const height =
           entry?.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight;
-        occupy(id, Math.round(height));
+        occupy(id, { height: Math.round(height), passive });
       });
       observer.observe(node);
       observerRef.current = observer;
     },
-    [id],
+    [id, passive],
   );
 };
 
+const tallest = (bars: readonly BottomBarEntry[]): number =>
+  bars.length === 0 ? 0 : Math.max(...bars.map((bar) => bar.height));
+
 /** Height of the tallest bar currently in the band, 0 when it is free. */
 export const useBottomBarHeight = (): number =>
-  useBottomBarSlotStore((state) => {
-    const heights = Object.values(state.heights);
-    return heights.length === 0 ? 0 : Math.max(...heights);
-  });
+  useBottomBarSlotStore((state) => tallest(Object.values(state.bars)));
+
+/** Height of the tallest bar holding controls, which the sheet lengthens by; 0 when there is none. */
+export const useBottomBarReserve = (): number =>
+  useBottomBarSlotStore((state) => tallest(Object.values(state.bars).filter((bar) => !bar.passive)));

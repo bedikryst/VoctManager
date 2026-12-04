@@ -177,21 +177,17 @@ export const ProjectScoreStand = ({
   const contents = useMemo<PdfContentsEntry[]>(() => {
     const entries = programme.map((item): PdfContentsEntry => {
       const hasScore = scoreOf(item) !== null;
-      const note = [
-        item.is_encore ? t("score_book.encore", "Bis") : null,
-        hasScore ? null : t("score_stand.no_score", "bez nut"),
-      ]
-        .filter((part): part is string => part !== null)
-        .join(" · ");
       return {
         key: item.piece.id,
-        number: String(item.order),
+        // An encore is numbered `bis`, as the programme's index numbers it; the
+        // programme files encores last, so the main pieces count 1..n.
+        number: item.is_encore ? t("projects.index.encore", "bis") : String(item.order),
         title: item.piece.title,
         detail: item.piece.composer?.full_name || undefined,
         page: null,
         open: hasScore ? () => openPiece(item.piece.id) : undefined,
         current: !isBookFile && item.piece.id === current?.piece.id,
-        note: note || undefined,
+        note: hasScore ? undefined : t("score_stand.no_score", "bez nut"),
       };
     });
     if (!hasBook || mapped) return entries;

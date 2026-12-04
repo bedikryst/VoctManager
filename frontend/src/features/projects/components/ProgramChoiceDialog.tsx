@@ -83,6 +83,7 @@ export const ProgramChoiceDialog = ({
           onValueChange={setValue}
           placeholder={placeholder}
           ariaLabel={`${title}: ${pieceTitle}`}
+          autoFocus
         />
         <Text as="p" size="sm" color="muted">
           {hint}

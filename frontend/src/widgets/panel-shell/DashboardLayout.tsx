@@ -39,7 +39,7 @@ import {
   type VocalRangeEntrance,
 } from "@/features/vocal-range/components/VocalRangeScreen";
 import { snoozeVocalRangePrompt } from "@/features/vocal-range/lib/vocalRangeSession";
-import { useBottomBarHeight } from "@/shared/lib/dom/useBottomBarSlot";
+import { useBottomBarHeight, useBottomBarReserve } from "@/shared/lib/dom/useBottomBarSlot";
 import { rememberWorkspace } from "@/shared/lib/navigation/lastWorkspace";
 import { useOfflineSync } from "@/shared/offline/useOfflineSync";
 import { OfflineStatusBadge } from "@/shared/offline/OfflineStatusBadge";
@@ -108,6 +108,7 @@ export const DashboardLayout = ({
   const queryClient = useQueryClient();
   const offlineSync = useOfflineSync();
   const dockBarHeight = useBottomBarHeight();
+  const dockBarReserve = useBottomBarReserve();
   // Repairs a push subscription the server has stopped honouring. Here rather
   // than in the settings tab, because a member whose device row went inactive
   // has no symptom that would send them there.
@@ -282,6 +283,17 @@ export const DashboardLayout = ({
           </Suspense>
         </PanelErrorBoundary>
       </div>
+      {/* While a bar holding controls (bulk, ordering, review, save, the
+          player) floats over the sheet, the sheet scrolls that much further,
+          so the last row of a list too short to scroll can still be brought
+          out from under it. */}
+      {dockBarReserve > 0 && (
+        <div
+          aria-hidden="true"
+          className="shrink-0"
+          style={{ height: `calc(${dockBarReserve}px + var(--bottom-dock-gap) + 0.75rem)` }}
+        />
+      )}
     </ShellCover>
       {/* Mounted here, not on the dashboard, because the prompt is due at any
           route the panel opens on; the welcome that precedes it hands over

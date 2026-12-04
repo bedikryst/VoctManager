@@ -5267,11 +5267,11 @@
       "edition": {
         "aria": "Wydanie nut: {{title}}",
         "title": "Wydanie",
-        "hint": "Z tego wydania śpiewa ten koncert: z niego składa się książka nutowa, a divisi i ścieżki do ćwiczeń idą za nim."
+        "hint": "Z tego wydania śpiewa chór: z niego składa się książka nutowa, a divisi i ścieżki do ćwiczeń idą za nim."
       },
       "place": {
         "title": "Miejsce w liturgii",
-        "hint": "Utwór stanie na końcu wybranego momentu. W tej kolejności czytają program książka nutowa, pulpit i wydruki."
+        "hint": "Utwór stanie na końcu wybranego momentu: tam znajdą go książka nutowa, pulpit i wydruki."
       },
       "order": {
         "start": "Ustal kolejność",

@@ -5147,11 +5147,11 @@
       "edition": {
         "aria": "Édition de la partition : {{title}}",
         "title": "Édition",
-        "hint": "Ce concert chante dans cette édition : le recueil de partitions en est relié, et le divisi et les pistes de travail la suivent."
+        "hint": "Le chœur chante dans cette édition : le recueil de partitions en est relié, et le divisi et les pistes de travail la suivent."
       },
       "place": {
         "title": "Place dans la liturgie",
-        "hint": "L’œuvre se placera à la fin du moment choisi. Le recueil, le pupitre et les impressions lisent le programme dans cet ordre."
+        "hint": "L’œuvre se placera à la fin du moment choisi : c’est là que le recueil, le pupitre et les impressions la trouveront."
       },
       "order": {
         "start": "Fixer l’ordre",

@@ -12,13 +12,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Loader2 } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import { Portal } from "@/shared/lib/dom/Portal";
 import { useBottomBarSlot } from "@/shared/lib/dom/useBottomBarSlot";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 
 export interface AutosaveStatusProps {
   /** True while at least one autosave mutation for this surface is in flight. */
@@ -35,7 +34,8 @@ export interface AutosaveStatusProps {
 
 type Phase = "idle" | "saving" | "saved";
 
-const SPRING = { type: "spring" as const, stiffness: 320, damping: 28, mass: 0.9 };
+/** The bulk bar's entrance: the transform as one string, so it runs on the compositor. */
+const EASE = { duration: 0.3, ease: [0.16, 1, 0.3, 1] as const };
 
 export const AutosaveStatus = ({
   isSaving,
@@ -87,7 +87,8 @@ const DockAutosaveStatus = ({ phase, label, className }: {
   label: string;
   className?: string;
 }): React.JSX.Element => {
-  const slotRef = useBottomBarSlot();
+  // Passive: it moves the shell's ambient column, never the sheet's length.
+  const slotRef = useBottomBarSlot({ passive: true });
   const isSavingPhase = phase === "saving";
 
   return (
@@ -99,48 +100,21 @@ const DockAutosaveStatus = ({ phase, label, className }: {
           ref={slotRef}
           role="status"
           aria-live="polite"
-          initial={{ y: 60, opacity: 0, x: "-50%" }}
-          animate={{ y: 0, opacity: 1, x: "-50%" }}
-          exit={{ y: 60, opacity: 0, x: "-50%" }}
-          transition={SPRING}
+          initial={{ transform: "translateY(60px)", opacity: 0 }}
+          animate={{ transform: "translateY(0px)", opacity: 1 }}
+          exit={{ transform: "translateY(60px)", opacity: 0 }}
+          transition={EASE}
           className={cn(
-            "pointer-events-none fixed bottom-dock left-1/2 z-dock-bar",
+            "pointer-events-none fixed inset-x-0 bottom-dock z-dock-bar mx-auto flex w-fit items-center gap-2 rounded-nested border border-hairline-strong bg-ethereal-alabaster px-4 py-2 shadow-glass-solid",
             className,
           )}
         >
-          <GlassCard
-            variant="solid"
-            padding="none"
-            isHoverable={false}
-            className={cn(
-              "rounded-control px-4 py-2",
-              isSavingPhase
-                ? "border-ethereal-gold/30"
-                : "border-ethereal-sage/30",
-            )}
-            contentClassName="flex-row items-center gap-2"
-          >
-            {isSavingPhase ? (
-              <Loader2
-                size={14}
-                className="animate-spin text-ethereal-gold"
-                aria-hidden="true"
-              />
-            ) : (
-              <Check
-                size={14}
-                strokeWidth={3}
-                className="text-ethereal-sage"
-                aria-hidden="true"
-              />
-            )}
-            <Eyebrow
-              size="overline-sm"
-              color={isSavingPhase ? "graphite" : "sage"}
-            >
-              {label}
-            </Eyebrow>
-          </GlassCard>
+          {!isSavingPhase && (
+            <Check size={14} strokeWidth={2.5} className="text-ethereal-sage" aria-hidden="true" />
+          )}
+          <Text as="span" size="sm" color="graphite">
+            {label}
+          </Text>
         </motion.div>
       )}
     </AnimatePresence>

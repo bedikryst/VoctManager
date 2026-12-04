@@ -386,7 +386,7 @@ export default function ProjectProgramPage(): React.JSX.Element {
           placeholder={t("projects.program.row.choose_place", "Wybierz miejsce")}
           hint={t(
             "projects.program.place.hint",
-            "Utwór stanie na końcu wybranego momentu. W tej kolejności czytają program książka nutowa, pulpit i wydruki.",
+            "Utwór stanie na końcu wybranego momentu: tam znajdą go książka nutowa, pulpit i wydruki.",
           )}
           onSave={(moment) => programme.moveTo(choice.entry.id, moment)}
           onClose={() => setChoice(null)}
@@ -402,7 +402,7 @@ export default function ProjectProgramPage(): React.JSX.Element {
           placeholder={t("projects.program.edition.title", "Wydanie")}
           hint={t(
             "projects.program.edition.hint",
-            "Z tego wydania śpiewa ten koncert: z niego składa się książka nutowa, a divisi i ścieżki do ćwiczeń idą za nim.",
+            "Z tego wydania śpiewa chór: z niego składa się książka nutowa, a divisi i ścieżki do ćwiczeń idą za nim.",
           )}
           onSave={(editionId) => programme.setEdition(choice.entry, editionId)}
           onClose={() => setChoice(null)}

@@ -48,7 +48,7 @@ import { toast } from "sonner";
 import { ArrowLeft, CircleAlert, FileText, UploadCloud } from "lucide-react";
 
 import { toastApiError } from "@/shared/api/errors";
-import { useBottomBarHeight, useBottomBarSlot } from "@/shared/lib/dom/useBottomBarSlot";
+import { useBottomBarSlot } from "@/shared/lib/dom/useBottomBarSlot";
 import { useMediaQuery } from "@/shared/lib/dom/useMediaQuery";
 import { useScrollSpy } from "@/shared/lib/dom/useScrollSpy";
 import { pageScrollRoot, scrollPageToTop } from "@/shared/lib/dom/pageScroller";
@@ -309,7 +309,6 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
   const titleReview = usePieceFieldReview({ piece, field: "title", label: titleLabel, autosave, controlId: titleId });
   const approveEdition = useApproveEdition();
   const scorePane = useScorePane();
-  const dockBarHeight = useBottomBarHeight();
 
   const [isApproveOpen, setIsApproveOpen] = useState(false);
   // Where focus goes once the approval modal has left: a draft's field, or the
@@ -791,9 +790,6 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
                 />
               </div>
             </div>
-
-            {/* Room for the phone's bottom bar, which floats over the column. */}
-            {!isTwoPane && <div aria-hidden="true" style={{ height: dockBarHeight }} />}
           </section>
           <RecordDropOverlay isActive={dropzone.isDragActive} />
         </div>

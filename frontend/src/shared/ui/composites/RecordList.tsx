@@ -511,7 +511,9 @@ function ControlCells({
   readonly children: (index: number) => ReactNode;
 }): React.JSX.Element {
   return (
-    <span className="flex shrink-0 items-center gap-4">
+    // The row's own gap is half a column's, so the cells pad the rest: a control
+    // column stands as far from the last inner column as the columns from each other.
+    <span className="flex shrink-0 items-center gap-4 pl-2">
       {columns.slice(from).map((column, offset) => (
         <span
           key={from + offset}

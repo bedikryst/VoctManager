@@ -74,6 +74,8 @@ export interface SelectProps extends VariantProps<typeof fieldShellVariants> {
   /** Vertical density. `sm` for dense strips; see `TRIGGER_SIZE`. */
   readonly size?: keyof typeof TRIGGER_SIZE;
   readonly className?: string;
+  /** Takes the focus on mount: the one choice a dialog asks for, ahead of its close button. */
+  readonly autoFocus?: boolean;
 }
 
 export const Select = ({
@@ -93,6 +95,7 @@ export const Select = ({
   clearLabel,
   size = "default",
   className,
+  autoFocus,
 }: SelectProps): React.JSX.Element => {
   const internalId = React.useId();
   const selectId = id || internalId;
@@ -126,6 +129,7 @@ export const Select = ({
       >
         <RadixSelect.Trigger
           id={selectId}
+          autoFocus={autoFocus}
           aria-label={ariaLabel}
           aria-invalid={hasError}
           aria-describedby={hasError ? errorId : undefined}
