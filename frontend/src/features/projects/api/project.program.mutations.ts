@@ -24,6 +24,7 @@ import {
 import type {
   ProgramItemCreateDTO,
   ProgramItemUpdateDTO,
+  ProgrammeOrderDTO,
 } from "../types/project.dto";
 
 export const useCreateProgramItem = (projectId: string) => {
@@ -134,6 +135,68 @@ export const useUpdateProgramItem = (projectId: string) => {
       queryClient.invalidateQueries({
         queryKey: projectKeys.program.byProject(projectId),
       });
+      queryClient.invalidateQueries({ queryKey: projectKeys.program.all });
+    },
+  });
+};
+
+/**
+ * A programme in the order the manager just gave it, with any moment or encore
+ * the same edit changed. Optimistic: the list on screen is the order just
+ * built, so the round-trip must not snap it back. The answer is the programme
+ * as the server filed it, which replaces the optimistic one whole.
+ */
+export const useSaveProgrammeOrder = (projectId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: ProgrammeOrderDTO) =>
+      ProjectService.saveProgrammeOrder(data),
+    onMutate: async (data) => {
+      const queryKey = projectKeys.program.byProject(projectId);
+
+      await queryClient.cancelQueries({ queryKey });
+
+      const previousProgramItems =
+        queryClient.getQueryData<ProgramItem[]>(queryKey);
+      const rowById = new Map(data.order.map((row) => [row.id, row]));
+
+      queryClient.setQueryData<ProgramItem[]>(
+        queryKey,
+        (currentProgramItems = []) =>
+          sortProgramItems(
+            currentProgramItems.map((programItem) => {
+              const row = rowById.get(String(programItem.id));
+              if (!row) return programItem;
+              return {
+                ...programItem,
+                order: row.order,
+                liturgical_slot:
+                  row.liturgical_slot ?? programItem.liturgical_slot,
+                is_encore: row.is_encore ?? programItem.is_encore,
+              };
+            }),
+          ),
+      );
+
+      return { previousProgramItems };
+    },
+    onError: (error, _variables, context) => {
+      toastApiError(error);
+      if (context?.previousProgramItems) {
+        queryClient.setQueryData(
+          projectKeys.program.byProject(projectId),
+          context.previousProgramItems,
+        );
+      }
+    },
+    onSuccess: (programItems) => {
+      queryClient.setQueryData<ProgramItem[]>(
+        projectKeys.program.byProject(projectId),
+        sortProgramItems(programItems),
+      );
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: projectKeys.program.all });
     },
   });

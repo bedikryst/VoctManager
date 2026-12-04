@@ -108,6 +108,13 @@ class ProjectException(RosterDomainException):
     """Raised for invalid project lifecycle operations."""
     pass
 
+class ProgrammeOrderException(ProjectException):
+    """Raised when a programme's new order does not name every piece of that
+    programme exactly once. Positions are unique per project, so an order of
+    part of a programme cannot be written without guessing where the rest go."""
+    code = "programme_order_incomplete"
+    default_message = "The new order must name every piece of the programme once."
+
 class ProjectAlreadyPublishedException(ProjectException):
     """Raised when publication is attempted on a project that has already left
     DRAFT. Publication is the moment the cast is told the concert exists, so it

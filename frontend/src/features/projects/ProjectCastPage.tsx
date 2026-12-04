@@ -46,7 +46,6 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
-  type Modifier,
 } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { MailX } from "lucide-react";
@@ -68,6 +67,7 @@ import { BulkBar } from "@/shared/ui/composites/BulkBar";
 import { ChoirSystem, type ChoirSystemRow } from "@/shared/ui/composites/ChoirSystem";
 import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
 import { FoldLine } from "@/shared/ui/composites/FoldLine";
+import { RECORD_DRAG_MODIFIERS, RECORD_GRIP_ATTRIBUTE } from "@/shared/ui/composites/RecordArrange";
 import { RecordGroup, RecordList } from "@/shared/ui/composites/RecordList";
 import { ACCENT_FILL, ACCENT_PALE, type EtherealAccent } from "@/shared/ui/primitives/accents";
 import { Button } from "@/shared/ui/primitives/Button";
@@ -84,7 +84,6 @@ import { AddToCastDialog } from "./components/AddToCastDialog";
 import {
   CAST_COLUMNS,
   CAST_COLUMNS_UNSEATED,
-  CAST_GRIP_ATTRIBUTE,
   CastRow,
   FixedCastRow,
   SortableCastRow,
@@ -103,16 +102,6 @@ import { matchesCastStatusFilter, type CastStatusFilter } from "./lib/castStandi
 import { hasTravellersPoint } from "./lib/dayTimeline";
 import { projectDivisiPath } from "./lib/projectHubRoutes";
 import { thinPartsOf, type ThinPiece } from "./lib/thinParts";
-
-/** A drag stays upright and inside its section's list, its rows' column. */
-const withinColumn: Modifier = ({ transform, draggingNodeRect, containerNodeRect }) => {
-  if (!draggingNodeRect || !containerNodeRect) return { ...transform, x: 0 };
-  const top = containerNodeRect.top - draggingNodeRect.top;
-  const bottom = containerNodeRect.bottom - draggingNodeRect.bottom;
-  return { ...transform, x: 0, y: Math.min(Math.max(transform.y, top), bottom) };
-};
-
-const DRAG_MODIFIERS = [withinColumn];
 
 /** An empty section's act, named by one voice of it. */
 const ADD_TO_SECTION: Readonly<Record<SectionKey, string>> = {
@@ -296,7 +285,7 @@ export default function ProjectCastPage(): React.JSX.Element {
   useEffect(() => {
     const participationId = stepFocus.current;
     if (!participationId) return;
-    const grip = document.querySelector<HTMLElement>(`[${CAST_GRIP_ATTRIBUTE}="${participationId}"]`);
+    const grip = document.querySelector<HTMLElement>(`[${RECORD_GRIP_ATTRIBUTE}="${participationId}"]`);
     if (grip && document.activeElement !== grip) grip.focus();
   }, [groups]);
   const columns = groups.some((group) => group.runs.some((run) => run.entries.some((entry) => entry.seat !== "")))
@@ -557,7 +546,7 @@ export default function ProjectCastPage(): React.JSX.Element {
                       key={run.key}
                       sensors={sensors}
                       collisionDetection={closestCenter}
-                      modifiers={DRAG_MODIFIERS}
+                      modifiers={RECORD_DRAG_MODIFIERS}
                       onDragEnd={onDragEnd}
                       accessibility={{ container: document.body, screenReaderInstructions }}
                     >

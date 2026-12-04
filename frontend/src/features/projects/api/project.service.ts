@@ -41,6 +41,7 @@ import type {
   PieceSoloAssignmentsDTO,
   ProgramItemCreateDTO,
   ProgramItemUpdateDTO,
+  ProgrammeOrderDTO,
   ProjectCreateDTO,
   ProjectUpdateDTO,
   RehearsalSeriesCreateDTO,
@@ -95,8 +96,8 @@ export interface LiturgicalSlotOption {
 
 /**
  * The whole vocabulary, in canonical order of the rite — the array order IS the
- * canonical rank, which is what the "order by liturgy" action sorts against.
- * `templates` lists which slots each kind of event is offered first.
+ * canonical rank, which is the order Program's moments stand in.
+ * `templates` lists the moments each kind of event has.
  */
 export interface LiturgicalSlotVocabulary {
   slots: LiturgicalSlotOption[];
@@ -1070,6 +1071,15 @@ export const ProjectService = {
   ): Promise<ProgramItem> => {
     const response = await api.patch<ProgramItem>(
       `${PROGRAM_ITEMS_BASE_URL}${id}/`,
+      data,
+    );
+    return response.data;
+  },
+
+  /** Writes a programme's new order; resolves with the programme as stored. */
+  saveProgrammeOrder: async (data: ProgrammeOrderDTO): Promise<ProgramItem[]> => {
+    const response = await api.post<ProgramItem[]>(
+      `${PROGRAM_ITEMS_BASE_URL}reorder/`,
       data,
     );
     return response.data;

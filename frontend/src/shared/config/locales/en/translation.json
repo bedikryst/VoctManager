@@ -4827,7 +4827,7 @@
       "flag_done": "Completed",
       "views": {
         "program": "Pieces",
-        "score": "Score",
+        "score": "Score book",
         "cast": "People",
         "divisi": "Divisi",
         "rehearsals": "Dates",
@@ -5065,81 +5065,83 @@
       }
     },
     "program": {
-      "actions": {
-        "add": "Add to program",
-        "add_encore": "Mark as encore",
-        "already_added": "Piece is already in the setlist",
-        "drag_aria": "Drag piece {{title}}",
-        "remove_encore": "Remove encore mark",
-        "remove_from_program": "Remove from program"
-      },
       "badges": {
         "encore": "ENCORE"
-      },
-      "duration_unknown": "Duration unknown",
-      "edition": {
-        "aria": "Score edition: {{title}}",
-        "auto": "Automatic: {{label}}"
-      },
-      "rehearsed": {
-        "count": "Rehearsed {{times}}× · last {{date}}",
-        "never": "Not rehearsed"
-      },
-      "empty": {
-        "no_results": "No results",
-        "setlist_desc": "Pick compositions from the database to build the programme.",
-        "setlist_title": "Setlist is empty"
-      },
-      "fab": {
-        "description": "The programme order has changed."
-      },
-      "format": {
-        "duration_hours": "~ {{h}}h {{m}}min of music",
-        "duration_mins": "~ {{m}} min of music"
       },
       "fulfilled": "Fulfilled",
       "music_time_min": "min of music",
       "no_reqs": "No requirements",
-      "search": {
-        "placeholder": "Search piece or composer..."
-      },
-      "sections": {
-        "database": "Composition Database",
-        "setlist": "Event Setlist"
-      },
-      "toast": {
-        "add_error": "Failed to add piece.",
-        "add_success": "Added to setlist",
-        "adding": "Adding piece...",
-        "edition_error": "Couldn’t change the edition.",
-        "encore_error": "Couldn’t change the encore status.",
-        "encore_toggled": "Encore status changed",
-        "remove_success": "Removed from program",
-        "removing": "Removing piece...",
-        "save_order_error": "Server rejected some changes. Refreshing view.",
-        "save_order_success": "Order saved successfully",
-        "saving_order": "Saving new order...",
-        "slot_error": "Could not change the place in the liturgy."
-      },
       "unfulfilled": "Unfulfilled",
       "gaps_count_one": "{{count}} missing",
       "gaps_count_few": "{{count}} missing",
       "gaps_count_many": "{{count}} missing",
       "gaps_count_other": "{{count}} missing",
-      "duration_label": "Duration",
-      "footer": {
+      "add": {
+        "title": "Add a piece",
+        "done": "Done",
+        "search": "Search a piece or composer…",
+        "one": "Add",
+        "one_aria": "Add {{title}} to the programme",
+        "in_programme": "in the programme",
+        "moment_aria": "Place in the liturgy",
+        "no_matches": "The library has no such piece",
+        "library_empty": "The library has no pieces yet",
+        "library_aria": "Library",
+        "new_piece": "New piece “{{title}}”"
+      },
+      "groups": {
+        "main": "Programme",
+        "unplaced": "No place in the liturgy",
+        "encore": "Encores"
+      },
+      "sentence": {
+        "empty": "The programme has no pieces yet.",
         "pieces_one": "{{count}} piece",
-        "pieces_few": "{{count}} pieces",
-        "pieces_many": "{{count}} pieces",
         "pieces_other": "{{count}} pieces",
+        "minutes_one": "about {{count}} minute of music",
+        "minutes_other": "about {{count}} minutes of music",
         "untimed": "{{count}} without a duration"
       },
-      "liturgy": {
-        "slot_aria": "Place in the liturgy: {{title}}",
-        "slot_placeholder": "No place in the liturgy",
-        "slot_clear": "No place in the liturgy",
-        "sort_action": "Order by liturgy",
-        "out_of_order": "The running order departs from the liturgy"
+      "empty_moments": {
+        "lead": "No choir singing at:"
+      },
+      "row": {
+        "choose_place": "Choose a place",
+        "menu_aria": "More: {{title}}",
+        "place": "Place in the liturgy…",
+        "to_encore": "As an encore",
+        "to_programme": "Back to the programme",
+        "edition": "Edition…",
+        "remove": "Remove from the programme",
+        "no_score": "no score"
+      },
+      "edition": {
+        "aria": "Score edition: {{title}}",
+        "title": "Edition",
+        "hint": "This concert sings from this edition: the score book is bound from it, and the divisi and the practice tracks follow it."
+      },
+      "place": {
+        "title": "Place in the liturgy",
+        "hint": "The piece will stand at the end of the chosen moment. The score book, the stand and the printouts read the programme in this order."
+      },
+      "order": {
+        "start": "Set the order",
+        "done": "Done",
+        "bar_aria": "Programme order",
+        "hint": "Drag a grip. The score book, the stand and the printouts read this order.",
+        "hint_liturgy": "Drag a grip within its moment. The score book, the stand and the printouts read this order.",
+        "keyboard": "The up and down arrows move this piece within its place. The score book, the stand and the printouts read this order.",
+        "drag_aria": "Drag to reorder: {{title}}",
+        "saved": "Programme order saved.",
+        "moved": "Moved: {{title}}."
+      },
+      "book": {
+        "stale": "The score book (version {{version}}) does not have these changes.",
+        "stale_unversioned": "The score book does not have these changes.",
+        "rebuild": "Build it again"
+      },
+      "toast": {
+        "edition_error": "Couldn’t change the edition."
       }
     },
     "rehearsals": {

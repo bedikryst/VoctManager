@@ -27,9 +27,7 @@
 
 import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { Armchair, Flag, GripVertical, MailX, MapPinHouse, MoreHorizontal, Send, Trash2 } from "lucide-react";
+import { Armchair, Flag, MailX, MapPinHouse, MoreHorizontal, Send, Trash2 } from "lucide-react";
 
 import { sectionPresentationOf, type SectionKey } from "@/features/artists/constants/voiceSections";
 import { TessituraBar, TessituraNames } from "@/features/artists/components/Tessitura";
@@ -50,6 +48,7 @@ import {
   type RecordColumn,
   type RecordRowArrange,
 } from "@/shared/ui/composites/RecordList";
+import { fixedRecordArrange, useRecordArrange } from "@/shared/ui/composites/RecordArrange";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 
@@ -255,14 +254,6 @@ export const CastRow = ({
   );
 };
 
-/** The grip's box: 44 px under a finger, 32 px with a mouse. */
-const GRIP_BOX = "flex size-11 shrink-0 items-center justify-center rounded-chip fine-pointer:size-8";
-
-/** The attribute that names a grip's row, so the page can hand focus back to a grip its move re-rendered. */
-export const CAST_GRIP_ATTRIBUTE = "data-cast-grip";
-
-const keepNode = (): void => undefined;
-
 /**
  * A row of an ordered list that cannot move (alone in its run): no grip, but
  * the grip's width, so the avatars of a section stand on one line.
@@ -271,12 +262,7 @@ export const FixedCastRow = (
   props: Omit<CastRowProps, "arrange"> & { readonly scope: "mode" | "grip" },
 ): React.JSX.Element => {
   const { scope, ...rowProps } = props;
-  return (
-    <CastRow
-      {...rowProps}
-      arrange={{ scope, nodeRef: keepNode, dragging: false, handle: <span aria-hidden="true" className={GRIP_BOX} /> }}
-    />
-  );
+  return <CastRow {...rowProps} arrange={fixedRecordArrange(scope)} />;
 };
 
 interface SortableCastRowProps extends Omit<CastRowProps, "arrange"> {
@@ -288,49 +274,13 @@ interface SortableCastRowProps extends Omit<CastRowProps, "arrange"> {
 /** A cast row with its grip, the row's one drag surface; its arrows move the row a place at a time. */
 export const SortableCastRow = ({ scope, onStep, ...props }: SortableCastRowProps): React.JSX.Element => {
   const { t } = useTranslation();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const arrange = useRecordArrange({
     id: props.entry.participationId,
+    scope,
+    onStep,
+    label: t("projects.cast.order.drag_aria", "Przeciągnij, aby zmienić kolejność: {{name}}", {
+      name: props.entry.displayName,
+    }),
   });
-  const label = t("projects.cast.order.drag_aria", "Przeciągnij, aby zmienić kolejność: {{name}}", {
-    name: props.entry.displayName,
-  });
-
-  const onKeyDown = (event: React.KeyboardEvent<HTMLSpanElement>): void => {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    event.preventDefault();
-    onStep(event.key === "ArrowUp" ? -1 : 1);
-  };
-
-  return (
-    <CastRow
-      {...props}
-      arrange={{
-        scope,
-        nodeRef: setNodeRef,
-        style: { transform: CSS.Translate.toString(transform), transition },
-        dragging: isDragging,
-        handle: (
-          <span
-            {...attributes}
-            {...listeners}
-            {...{ [CAST_GRIP_ATTRIBUTE]: props.entry.participationId }}
-            onKeyDown={onKeyDown}
-            aria-label={label}
-            aria-keyshortcuts="ArrowUp ArrowDown"
-            title={label}
-            className={cn(
-              GRIP_BOX,
-              "cursor-grab touch-none focus-ring active:cursor-grabbing",
-              // A grip on every row at rest stays quiet until it is reached for.
-              scope === "grip"
-                ? "text-ethereal-graphite/60 transition-colors hover:text-ethereal-ink focus-visible:text-ethereal-ink"
-                : "text-ethereal-graphite",
-            )}
-          >
-            <GripVertical size={16} aria-hidden="true" />
-          </span>
-        ),
-      }}
-    />
-  );
+  return <CastRow {...props} arrange={arrange} />;
 };

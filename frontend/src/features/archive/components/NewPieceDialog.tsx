@@ -12,6 +12,10 @@
  * from the start of a word, with case, diacritics and punctuation folded away:
  * "ave verum" finds "Ave verum corpus", "verum" finds it too, and so does
  * "Ave verum corpus KV 618"; "ria" does not find "Gloria".
+ *
+ * Opened from a project's programme (`onCreated`), "Utwórz" hands the new
+ * piece back instead of opening its card: the programme adds it where it was
+ * being planned, and its row there says the piece has no score yet.
  * @module features/archive/components/NewPieceDialog
  */
 
@@ -79,11 +83,14 @@ const findSimilar = (pieces: readonly Piece[], typed: string): Piece[] => {
 interface NewPieceDialogProps {
   /** Already in the field on open: the library's search, when it found nothing. */
   readonly initialTitle?: string;
+  /** Takes the new piece instead of opening its card. */
+  readonly onCreated?: (piece: Piece) => void;
   readonly onClose: () => void;
 }
 
 export const NewPieceDialog = ({
   initialTitle = "",
+  onCreated,
   onClose,
 }: NewPieceDialogProps): React.JSX.Element => {
   const { t } = useTranslation();
@@ -103,6 +110,11 @@ export const NewPieceDialog = ({
     if (!trimmed || isPending) return;
     try {
       const piece = await createPiece({ title: trimmed });
+      if (onCreated) {
+        onCreated(piece);
+        onClose();
+        return;
+      }
       navigate(pieceCardPath(piece.id, null));
     } catch (error) {
       toastApiError(error, t, {

@@ -8,7 +8,7 @@ Handles pure data transformation (Object <-> JSON).
 Delegates role-based data exposure to explicitly defined serializers routed via ViewSets.
 """
 import zoneinfo
-from datetime import date, timedelta
+from datetime import timedelta
 from typing import Any
 
 from django.conf import settings
@@ -26,7 +26,6 @@ from core.serializers import UserProfileSerializer
 from core.voice_labels import voice_line_label
 from logistics.models import Location
 from notifications.models import PushDevice
-from roster.domain.day_timeline import localize
 from roster.domain.liturgy import (
     ProgramItemPresentation,
     build_program_presentation,
@@ -1040,8 +1039,6 @@ class ProgramItemSerializer(serializers.ModelSerializer):
     slot_label = serializers.SerializerMethodField()
     section = serializers.SerializerMethodField()
     role_prefix_effective = serializers.SerializerMethodField()
-    rehearsed_count = serializers.SerializerMethodField()
-    last_rehearsed_on = serializers.SerializerMethodField()
 
     class Meta:
         model = ProgramItem
@@ -1082,85 +1079,6 @@ class ProgramItemSerializer(serializers.ModelSerializer):
     def get_role_prefix_effective(self, obj: ProgramItem) -> str:
         return self._presentation(obj).role_prefix
 
-    def _rehearsed(self, item: ProgramItem) -> dict[Any, tuple[int, date]] | None:
-        """On how many evenings each piece of this programme was actually
-        worked on, and the last of them — memoized per project like the
-        liturgical labels above, two queries for a whole setlist.
-
-        Read off `row_done`, never off the stamps: an evening that ended
-        without a debrief counts its main rows as done, as the plan said. A
-        piece counts once per EVENING — worked in the sectional slot and again
-        in the tutti is one rehearsal of it, not two. Breaks never count.
-
-        ``None`` while no row of the project has a verdict yet — no evening
-        with a plan is over and nothing was ticked: until then every piece
-        stands at zero, and a setlist of "nie ćwiczone" says nothing about the
-        programme. From the first verdict on, the zero is the point — it is
-        the piece nobody has touched a week before the concert.
-
-        Dated by the REHEARSAL, not by the tick: a conductor who writes the
-        debrief on Sunday still rehearsed the piece on Wednesday, and the
-        caption is read as "when we last sang it".
-        """
-        cache: dict[Any, dict[Any, tuple[int, date]] | None]
-        cache = getattr(self, '_rehearsed_counts', None) or {}
-        self._rehearsed_counts = cache
-        if item.project_id not in cache:
-            now = timezone.now()
-            # Per evening: is it over, and on which local day did it happen.
-            held: dict[Any, tuple[bool, date | None]] = {}
-            for rehearsal in Rehearsal.objects.filter(
-                project_id=item.project_id, is_deleted=False,
-            ):
-                local = localize(rehearsal.date_time, rehearsal.timezone)
-                held[rehearsal.id] = (
-                    rehearsal.is_over(now), local.date() if local is not None else None,
-                )
-            evenings: dict[Any, set[Any]] = {}
-            last_on: dict[Any, date] = {}
-            verdicts = False
-            rows = RehearsalPlanItem.objects.filter(
-                rehearsal_id__in=held.keys(), is_break=False,
-            ).values_list('piece_id', 'is_reserve', 'done_at', 'skipped_at', 'rehearsal_id')
-            for piece_id, is_reserve, done_at, skipped_at, rehearsal_id in rows:
-                over, on = held[rehearsal_id]
-                done = row_done(
-                    ticked=done_at is not None,
-                    skipped=skipped_at is not None,
-                    is_reserve=is_reserve,
-                    is_break=False,
-                    over=over,
-                )
-                if done is None:
-                    continue
-                verdicts = True
-                if not done or not piece_id or on is None:
-                    continue
-                evenings.setdefault(piece_id, set()).add(rehearsal_id)
-                last_on[piece_id] = max(last_on.get(piece_id, on), on)
-            cache[item.project_id] = (
-                {
-                    piece_id: (len(ids), last_on[piece_id])
-                    for piece_id, ids in evenings.items()
-                }
-                if verdicts
-                else None
-            )
-        return cache[item.project_id]
-
-    def get_rehearsed_count(self, obj: ProgramItem) -> int | None:
-        tallies = self._rehearsed(obj)
-        if tallies is None:
-            return None
-        entry = tallies.get(obj.piece_id)
-        return entry[0] if entry else 0
-
-    def get_last_rehearsed_on(self, obj: ProgramItem) -> str | None:
-        tallies = self._rehearsed(obj)
-        if tallies is None:
-            return None
-        entry = tallies.get(obj.piece_id)
-        return entry[1].isoformat() if entry else None
 
 class ProjectPieceCastingSerializer(serializers.ModelSerializer):
     voice_line_display = serializers.SerializerMethodField()

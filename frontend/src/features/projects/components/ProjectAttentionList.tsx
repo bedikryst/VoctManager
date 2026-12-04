@@ -88,7 +88,7 @@ export const ProjectAttentionList = ({
     const next: AttentionRow[] = [];
     const divisi = t("projects.hub.views.divisi", "Divisi");
     const details = t("projects.editor.tabs.details", "Szczegóły");
-    const score = t("projects.hub.views.score", "Partytura");
+    const score = t("projects.hub.views.score", "Książka nutowa");
     const dayPlan = t("projects.hub.views.day_plan", "Plan dnia");
 
     // Worded so the sentence never has to agree with the number or the

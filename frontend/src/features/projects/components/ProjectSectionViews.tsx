@@ -37,7 +37,7 @@ export const ProjectSectionViews = ({
 
   const labels: Readonly<Record<SectionView, string>> = {
     program: t("projects.hub.views.program", "Utwory"),
-    score: t("projects.hub.views.score", "Partytura"),
+    score: t("projects.hub.views.score", "Książka nutowa"),
     cast: t("projects.hub.views.cast", "Osoby"),
     divisi: t("projects.hub.views.divisi", "Divisi"),
     rehearsals: t("projects.hub.views.rehearsals", "Terminy"),

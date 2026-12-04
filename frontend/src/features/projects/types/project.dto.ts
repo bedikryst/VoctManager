@@ -86,6 +86,22 @@ export interface CastOrderDTO {
   order: readonly { participation: string; section_rank: number }[];
 }
 
+/**
+ * A programme in its new order (`POST program-items/reorder/`), every piece
+ * once. A row may carry the moment or the encore the same edit gave it, so a
+ * piece moved to another moment is one request. The server files the order by
+ * the pieces' places and answers with the programme as stored.
+ */
+export interface ProgrammeOrderDTO {
+  project: string;
+  order: readonly {
+    id: string;
+    order: number;
+    liturgical_slot?: string;
+    is_encore?: boolean;
+  }[];
+}
+
 export interface CrewAssignmentCreateDTO {
   collaborator: string;
   project: string;

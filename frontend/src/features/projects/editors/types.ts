@@ -63,29 +63,6 @@ export type DayPlanPatch = Partial<Omit<DayPlanDraft, "key">>;
 /** Whom an evening calls, as `CallPicker` asks it. */
 export type RehearsalTargetType = "TUTTI" | "SECTIONAL" | "CUSTOM";
 
-export interface ProgramTabItem {
-  id: string;
-  order: number;
-  piece: string;
-  piece_id?: string;
-  piece_title: string;
-  is_encore: boolean;
-  /** The slot code the picker writes; `""` for an unplaced or concert item. */
-  liturgical_slot: string;
-  /** The slot as the singer will read it — numbered and translated by the
-   *  server. Never composed here. */
-  slot_label: string;
-  /** The arrangement pinned for this concert; `null` leaves the choice to the
-   *  auto-selection. Only a piece published in more than one edition has
-   *  anything to pin. */
-  score_edition: string | null;
-  /** Ticked plan rows for this piece across the project's rehearsals; `null`
-   *  while nothing has been ticked anywhere and the figure would be noise. */
-  rehearsed_count: number | null;
-  /** When it was last worked on (ISO date of the rehearsal, not of the tick). */
-  last_rehearsed_on: string | null;
-}
-
 export interface FeeMutation {
   type: "cast" | "crew";
   value: string;

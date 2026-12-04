@@ -233,6 +233,7 @@ from roster.score_package_service import ScorePackageService
 from roster.services import (
     CastingAndCrewService,
     ParticipationService,
+    ProgrammeService,
     ProjectManagementService,
     RehearsalDelegationService,
     RehearsalOperationsService,
@@ -2163,7 +2164,10 @@ class Command(BaseCommand):
                 project=project, piece=piece,
                 defaults={
                     "order": order,
-                    "is_encore": order == len(titles) and spec.status != Project.Status.DRAFT,
+                    # A Mass has no encore: its last piece is the recessional.
+                    "is_encore": (
+                        not is_mass and order == len(titles) and spec.status != Project.Status.DRAFT
+                    ),
                     # Trimming the publisher's front matter is the first thing a
                     # conductor does in the build cockpit, so the seed shows it done.
                     "pdf_page_start": 3 if piece.movements.exists() else None,
@@ -2181,6 +2185,7 @@ class Command(BaseCommand):
             if order == len(MASS_ITEM_SLOTS):
                 item.note_override = "Utwór wykonywany podczas procesji wyjścia — bez oklasków."
             item.save()
+        ProgrammeService.refile(project)
 
     # --- C') micro-casting + practice readiness ------------------------ #
     def _seed_casting_and_readiness(

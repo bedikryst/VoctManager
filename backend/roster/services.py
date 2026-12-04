@@ -82,6 +82,7 @@ from .domain.day_timeline import (
     localize,
     order_points,
 )
+from .domain.liturgy import programme_sort_key
 from .domain.rehearsal_plan import row_done
 from .dtos import (
     ArtistCreateDTO,
@@ -94,6 +95,7 @@ from .dtos import (
     PieceCastingRowDTO,
     PieceReadinessUpdateDTO,
     PieceSoloAssignmentsDTO,
+    ProgrammeOrderRowDTO,
     ProjectCreateDTO,
     ProjectUpdateDTO,
     RehearsalCreateDTO,
@@ -114,6 +116,7 @@ from .exceptions import (
     CastingValidationException,
     DayPlanPlaceException,
     ParticipationException,
+    ProgrammeOrderException,
     ProjectAlreadyPublishedException,
     ProjectUnpublishException,
     SelfReportWindowClosedException,
@@ -1644,6 +1647,93 @@ class ProjectManagementService:
             Participation.objects.bulk_update(ordered, ['section_rank'])
 
         return ordered
+
+
+class ProgrammeService:
+    """The one writer of where a programme's pieces stand.
+
+    Every write that can move a piece (adding, removing, a new moment, a new
+    order) ends in `refile`, so the stored order always runs as the pieces'
+    places say (`programme_sort_key`) and is numbered 1..n without gaps: the
+    book, the stand, the call sheet and the contract annexes read `order` and
+    nothing else, and the stand prints it as the piece's number.
+    """
+
+    @staticmethod
+    def refile(project: Project) -> list[ProgramItem]:
+        """Put the stored order in step with the pieces' places, densely."""
+        with transaction.atomic():
+            items = list(
+                ProgramItem.objects.select_for_update().filter(project=project).order_by('order')
+            )
+            ProgrammeService._write_filed(project, items)
+        return items
+
+    @staticmethod
+    def reorder(project: Project, rows: Sequence[ProgrammeOrderRowDTO]) -> list[ProgramItem]:
+        """Write a programme's new order, with the moments and encores the same
+        edit gave its pieces, in one transaction. A piece cannot be an encore
+        and stand at a moment of the rite at once: the encore wins and its
+        moment is cleared, as the page's `Na bis` does."""
+        with transaction.atomic():
+            items = list(
+                ProgramItem.objects.select_for_update().filter(project=project).order_by('order')
+            )
+            by_id = {item.pk: item for item in items}
+            if {row.id for row in rows} != set(by_id):
+                raise ProgrammeOrderException()
+
+            changed_places: list[ProgramItem] = []
+            for row in rows:
+                item = by_id[row.id]
+                slot = item.liturgical_slot if row.liturgical_slot is None else row.liturgical_slot
+                is_encore = item.is_encore if row.is_encore is None else row.is_encore
+                if is_encore:
+                    slot = ''
+                if (slot, is_encore) != (item.liturgical_slot, item.is_encore):
+                    item.liturgical_slot = slot
+                    item.is_encore = is_encore
+                    changed_places.append(item)
+
+            if changed_places:
+                ProgramItem.objects.bulk_update(changed_places, ['liturgical_slot', 'is_encore'])
+            # `order` itself is written only by `_write_filed`, past the unique
+            # constraint; the requested positions only rank the rows for it.
+            requested = {row.id: row.order for row in rows}
+            items.sort(key=lambda item: requested[item.pk])
+            ProgrammeService._write_filed(project, items)
+        return items
+
+    @staticmethod
+    def _write_filed(project: Project, items: list[ProgramItem]) -> None:
+        """Sort ``items`` (already in the wanted running order) by their places
+        and store positions 1..n. Positions are unique per project and checked
+        row by row, so the rows that move pass through numbers above every
+        stored one first."""
+        liturgical = project.is_liturgical
+        running = {item.pk: index for index, item in enumerate(items)}
+        items.sort(
+            key=lambda item: programme_sort_key(
+                order=running[item.pk],
+                liturgical_slot=item.liturgical_slot,
+                is_encore=item.is_encore,
+                liturgical=liturgical,
+            )
+        )
+        moving = [
+            (item, position)
+            for position, item in enumerate(items, start=1)
+            if item.order != position
+        ]
+        if not moving:
+            return
+        clear_of = max(item.order for item in items) + 1
+        for offset, (item, _position) in enumerate(moving):
+            item.order = clear_of + offset
+        ProgramItem.objects.bulk_update([item for item, _ in moving], ['order'])
+        for item, position in moving:
+            item.order = position
+        ProgramItem.objects.bulk_update([item for item, _ in moving], ['order'])
 
 
 class ManagerNotificationHelper:

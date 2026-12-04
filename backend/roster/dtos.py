@@ -28,6 +28,7 @@ from .domain.day_plan import (
     default_called,
 )
 from .domain.day_timeline import MAX_DAY_OFFSET, MIN_DAY_OFFSET, MINUTES_PER_DAY
+from .domain.liturgy import SLOTS_BY_CODE
 from .domain.vocal_range import VOCAL_RANGE_MIDI_MAX, VOCAL_RANGE_MIDI_MIN, range_shape_error
 from .models import Attendance, Participation, PieceReadiness, Project, VoiceType
 
@@ -423,6 +424,56 @@ class CastOrderDTO(StrictDTO):
             if row.participation in seen:
                 raise ValueError("order must name each participation at most once.")
             seen.add(row.participation)
+        return self
+
+
+class ProgrammeOrderRowDTO(StrictDTO):
+    """One piece's place in the programme the manager just arranged. The place
+    may come with the moment or the encore that put it there: a piece moved to
+    another moment of the rite is one edit, not a moment and then an order."""
+
+    id: UUID
+    order: int = Field(..., ge=1)
+    liturgical_slot: str | None = None
+    is_encore: bool | None = None
+
+    @field_validator("liturgical_slot")
+    @classmethod
+    def validate_slot(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return value
+        return _require_choice(value, frozenset(SLOTS_BY_CODE), "liturgical_slot")
+
+
+class ProgrammeOrderDTO(StrictDTO):
+    """A project's programme, sent whole in its new order.
+
+    Whole, because positions are unique per project: a part of a programme
+    renumbered on its own collides with the rest of it. The server writes the
+    order in one transaction and files it by the pieces' places
+    (`programme_sort_key`), so what it stores is what every reader shows.
+    """
+
+    project: UUID
+    order: tuple[ProgrammeOrderRowDTO, ...] = Field(default_factory=tuple)
+
+    @field_validator("order", mode="before")
+    @classmethod
+    def normalize_order(cls, value: object) -> object:
+        if value is None:
+            return ()
+        if isinstance(value, list | tuple):
+            return tuple(value)
+        return value
+
+    @model_validator(mode="after")
+    def reject_repeats(self) -> Self:
+        ids = [row.id for row in self.order]
+        if len(set(ids)) != len(ids):
+            raise ValueError("order must name each programme item once.")
+        positions = [row.order for row in self.order]
+        if len(set(positions)) != len(positions):
+            raise ValueError("order must give each programme item its own position.")
         return self
 
 

@@ -86,6 +86,7 @@ from .dtos import (
     PieceCastingBoardsDTO,
     PieceReadinessUpdateDTO,
     PieceSoloAssignmentsDTO,
+    ProgrammeOrderDTO,
     ProjectCreateDTO,
     ProjectUpdateDTO,
     RehearsalCreateDTO,
@@ -205,6 +206,7 @@ from .services import (
     CastingAndCrewService,
     ParticipationService,
     PieceReadinessService,
+    ProgrammeService,
     ProjectManagementService,
     ProjectPublicationService,
     RehearsalDelegationService,
@@ -3134,6 +3136,43 @@ class ProgramItemViewSet(viewsets.ModelViewSet):
         moment's name is how a singer ends up reading two names for one moment.
         Static per language, so the client may cache it for the session."""
         return Response(vocabulary_payload())
+
+    @action(detail=False, methods=['post'], url_path='reorder', permission_classes=[IsManager])
+    def reorder(self, request) -> Response:
+        """A programme in its new order, with any moment or encore the same edit
+        gave a piece, written in one transaction and filed by the pieces'
+        places. Answers with the whole programme as stored."""
+        try:
+            dto = ProgrammeOrderDTO(**client_payload(request.data))
+        except ValidationError as e:
+            return make_error_response(
+                request,
+                status_code=status.HTTP_400_BAD_REQUEST,
+                error_code="validation_error",
+                detail="The submitted data is invalid.",
+                validation_errors=format_pydantic_validation_errors(e),
+            )
+
+        project = get_object_or_404(Project, pk=dto.project)
+        items = ProgrammeService.reorder(project, dto.order)
+        return Response(self.get_serializer(items, many=True).data, status=status.HTTP_200_OK)
+
+    # Adding, changing and removing a piece can each move it (a new moment, a
+    # gap left behind), so each is followed by the programme's filing.
+    def perform_create(self, serializer) -> None:
+        item = serializer.save()
+        ProgrammeService.refile(item.project)
+        item.refresh_from_db(fields=['order'])
+
+    def perform_update(self, serializer) -> None:
+        item = serializer.save()
+        ProgrammeService.refile(item.project)
+        item.refresh_from_db(fields=['order'])
+
+    def perform_destroy(self, instance) -> None:
+        project = instance.project
+        instance.delete()
+        ProgrammeService.refile(project)
 
     def get_queryset(self):
         # Data partitioning: a chorister may read the setlist only for projects

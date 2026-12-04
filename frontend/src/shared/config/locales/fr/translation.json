@@ -4854,7 +4854,7 @@
       "flag_done": "Terminé",
       "views": {
         "program": "Œuvres",
-        "score": "Partition",
+        "score": "Recueil de partitions",
         "cast": "Personnes",
         "divisi": "Divisi",
         "rehearsals": "Dates",
@@ -5092,81 +5092,85 @@
       }
     },
     "program": {
-      "actions": {
-        "add": "Ajouter au programme",
-        "add_encore": "Marquer comme bis",
-        "already_added": "La pièce est déjà dans la setlist",
-        "drag_aria": "Faire glisser la pièce {{title}}",
-        "remove_encore": "Retirer la mention bis",
-        "remove_from_program": "Retirer du programme"
-      },
       "badges": {
         "encore": "BIS"
-      },
-      "duration_unknown": "Durée inconnue",
-      "edition": {
-        "aria": "Édition de la partition : {{title}}",
-        "auto": "Automatique : {{label}}"
-      },
-      "rehearsed": {
-        "count": "Travaillé {{times}}× · dernière fois {{date}}",
-        "never": "Jamais travaillé"
-      },
-      "empty": {
-        "no_results": "Aucun résultat",
-        "setlist_desc": "Choisissez des compositions dans la base pour construire le programme.",
-        "setlist_title": "La setlist est vide"
-      },
-      "fab": {
-        "description": "L'ordre du programme a changé."
-      },
-      "format": {
-        "duration_hours": "~ {{h}}h {{m}}min de musique",
-        "duration_mins": "~ {{m}} min de musique"
       },
       "fulfilled": "Couvert",
       "music_time_min": "min de musique",
       "no_reqs": "Aucune exigence",
-      "search": {
-        "placeholder": "Rechercher une pièce ou un compositeur..."
-      },
-      "sections": {
-        "database": "Base des compositions",
-        "setlist": "Setlist de l'événement"
-      },
-      "toast": {
-        "add_error": "Impossible d'ajouter la pièce.",
-        "add_success": "Ajouté à la setlist",
-        "adding": "Ajout de la pièce...",
-        "edition_error": "Impossible de modifier l'édition.",
-        "encore_error": "Impossible de modifier le statut bis.",
-        "encore_toggled": "Statut bis modifié",
-        "remove_success": "Retiré du programme",
-        "removing": "Suppression de la pièce...",
-        "save_order_error": "Le serveur a rejeté certaines modifications. Actualisation de la vue.",
-        "save_order_success": "Ordre enregistré avec succès",
-        "saving_order": "Enregistrement du nouvel ordre...",
-        "slot_error": "Impossible de modifier la place dans la liturgie."
-      },
       "unfulfilled": "Non couvert",
       "gaps_count_one": "{{count}} à pourvoir",
       "gaps_count_few": "{{count}} à pourvoir",
       "gaps_count_many": "{{count}} à pourvoir",
       "gaps_count_other": "{{count}} à pourvoir",
-      "duration_label": "Durée",
-      "footer": {
-        "pieces_one": "{{count}} pièce",
-        "pieces_few": "{{count}} pièces",
-        "pieces_many": "{{count}} pièces",
-        "pieces_other": "{{count}} pièces",
-        "untimed": "{{count}} sans durée"
+      "add": {
+        "title": "Ajouter une œuvre",
+        "done": "Terminé",
+        "search": "Rechercher une œuvre ou un compositeur…",
+        "one": "Ajouter",
+        "one_aria": "Ajouter {{title}} au programme",
+        "in_programme": "au programme",
+        "moment_aria": "Place dans la liturgie",
+        "no_matches": "La bibliothèque n’a pas cette œuvre",
+        "library_empty": "La bibliothèque n’a pas encore d’œuvres",
+        "library_aria": "Bibliothèque",
+        "new_piece": "Nouvelle œuvre « {{title}} »"
       },
-      "liturgy": {
-        "slot_aria": "Place dans la liturgie : {{title}}",
-        "slot_placeholder": "Aucune place dans la liturgie",
-        "slot_clear": "Aucune place dans la liturgie",
-        "sort_action": "Classer selon la liturgie",
-        "out_of_order": "L'ordre s'écarte de la liturgie"
+      "groups": {
+        "main": "Programme",
+        "unplaced": "Sans place dans la liturgie",
+        "encore": "En bis"
+      },
+      "sentence": {
+        "empty": "Le programme n’a pas encore d’œuvres.",
+        "pieces_one": "{{count}} œuvre",
+        "pieces_many": "{{count}} œuvres",
+        "pieces_other": "{{count}} œuvres",
+        "minutes_one": "environ {{count}} minute de musique",
+        "minutes_many": "environ {{count}} minutes de musique",
+        "minutes_other": "environ {{count}} minutes de musique",
+        "untimed": "{{count}} sans durée indiquée"
+      },
+      "empty_moments": {
+        "lead": "Sans chant du chœur :"
+      },
+      "row": {
+        "choose_place": "Choisir la place",
+        "menu_aria": "Plus : {{title}}",
+        "place": "Place dans la liturgie…",
+        "to_encore": "En bis",
+        "to_programme": "Au programme",
+        "edition": "Édition…",
+        "remove": "Retirer du programme",
+        "no_score": "pas de partition"
+      },
+      "edition": {
+        "aria": "Édition de la partition : {{title}}",
+        "title": "Édition",
+        "hint": "Ce concert chante dans cette édition : le recueil de partitions en est relié, et le divisi et les pistes de travail la suivent."
+      },
+      "place": {
+        "title": "Place dans la liturgie",
+        "hint": "L’œuvre se placera à la fin du moment choisi. Le recueil, le pupitre et les impressions lisent le programme dans cet ordre."
+      },
+      "order": {
+        "start": "Fixer l’ordre",
+        "done": "Terminé",
+        "bar_aria": "Ordre du programme",
+        "hint": "Faites glisser la poignée. Le recueil, le pupitre et les impressions lisent cet ordre.",
+        "hint_liturgy": "Faites glisser la poignée à l’intérieur de son moment. Le recueil, le pupitre et les impressions lisent cet ordre.",
+        "keyboard": "Les flèches haut et bas déplacent cette œuvre à l’intérieur de sa place. Le recueil, le pupitre et les impressions lisent cet ordre.",
+        "drag_aria": "Faites glisser pour changer l’ordre : {{title}}",
+        "saved": "Ordre du programme enregistré.",
+        "moved": "Déplacée : {{title}}."
+      },
+      "book": {
+        "stale": "Le recueil de partitions (version {{version}}) n’a pas ces changements.",
+        "stale_unversioned": "Le recueil de partitions n’a pas ces changements.",
+        "rebuild": "Le relier à nouveau"
+      },
+      "toast": {
+        "edition_error": "Impossible de changer l’édition."
       }
     },
     "rehearsals": {

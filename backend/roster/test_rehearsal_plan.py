@@ -33,7 +33,6 @@ from rest_framework.test import APITestCase
 from archive.models import Composer, Piece, PieceVoiceRequirement
 from core.constants import AppRole
 from core.models import UserProfile
-from roster.domain.day_timeline import localize
 from roster.domain.rehearsal_plan import (
     CANONICAL_LINES,
     PlanRow,
@@ -871,64 +870,6 @@ class RehearsalPlanApiTests(APITestCase):
         self.assertIn(f"UID:rehearsal_{self.rehearsal.id}@voctensemble.com", feed)
         for title in ("Orff", "Bach", "Lumen"):
             self.assertNotIn(title, feed)
-
-    def test_the_programme_counts_nothing_until_a_verdict_exists(self) -> None:
-        """A tick during the evening is a verdict before the end is: the
-        figures appear with it, and the zero is the point from then on."""
-        rows = self._put(self._evening()).data["rows"]
-        self.client.force_authenticate(user=self.manager)
-        programme = f"/api/program-items/?project={self.project.id}"
-
-        before = self.client.get(programme).data
-        self.assertEqual({item["rehearsed_count"] for item in before}, {None})
-
-        self._start_the_evening()
-        self.client.patch(f"{self.plan_url}{rows[1]['id']}/done/", {"done": True}, format="json")
-
-        after = {str(item["piece"]): item for item in self.client.get(programme).data}
-        worked = after[str(self.pieces["bach"].id)]
-        self.assertEqual(worked["rehearsed_count"], 1)
-        evening = localize(self.rehearsal.date_time, self.rehearsal.timezone)
-        assert evening is not None
-        self.assertEqual(worked["last_rehearsed_on"], evening.date().isoformat())
-        # Under way and untouched: not counted until the evening is over.
-        untouched = after[str(self.pieces["orff"].id)]
-        self.assertEqual(untouched["rehearsed_count"], 0)
-        self.assertIsNone(untouched["last_rehearsed_on"])
-
-    def test_the_programme_counts_evenings_as_the_plan_said(self) -> None:
-        """Decision 17. Nobody debriefed this evening, and it still counts:
-        its main rows read done. A piece worked in the sectional slot and
-        again in the tutti is one rehearsal of it, a reserve piece nobody
-        confirmed is not rehearsed, and an evening not held yet adds nothing."""
-        orff, bach, lumen = self._pieces("orff", "bach", "lumen")
-        self._put([
-            {"piece": bach, "starts_at": "18:00"},
-            {"label": "Przerwa", "starts_at": "19:00", "is_break": True},
-            {"piece": bach, "starts_at": "19:15"},
-            {"piece": orff, "is_reserve": True},
-        ])
-        later = Rehearsal.objects.create(
-            project=self.project, date_time=timezone.now() + timedelta(days=3),
-            timezone="Europe/Warsaw", duration_minutes=120,
-        )
-        RehearsalPlanItem.objects.create(rehearsal=later, position=1, piece=self.pieces["lumen"])
-
-        self.client.force_authenticate(user=self.manager)
-        programme = f"/api/program-items/?project={self.project.id}"
-        self.assertEqual(
-            {item["rehearsed_count"] for item in self.client.get(programme).data}, {None},
-        )
-
-        self._end_the_evening()
-        after = {str(item["piece"]): item for item in self.client.get(programme).data}
-        self.assertEqual(after[bach]["rehearsed_count"], 1)
-        evening = localize(self.rehearsal.date_time, self.rehearsal.timezone)
-        assert evening is not None
-        self.assertEqual(after[bach]["last_rehearsed_on"], evening.date().isoformat())
-        self.assertEqual(after[orff]["rehearsed_count"], 0)
-        self.assertEqual(after[lumen]["rehearsed_count"], 0)
-        self.assertIsNone(after[lumen]["last_rehearsed_on"])
 
     def test_retrieve_names_the_programme_for_a_page_read_on_its_own(self) -> None:
         """The rehearsal page has no list around it to borrow a title from, so

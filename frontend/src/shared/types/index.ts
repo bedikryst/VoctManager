@@ -964,17 +964,6 @@ export interface ProgramItem {
    * divisi and practice tracks this concert works from.
    */
   score_edition?: string | null;
-  /**
-   * On how many of the project's rehearsals this piece was done — distinct
-   * evenings, read off each plan row's `done`, so a piece that sits twice on
-   * one evening's plan counts once. `null` while
-   * no row of the project has a verdict yet (no evening over, nothing ticked):
-   * before that every piece stands at zero and the figure says nothing. After
-   * it, `0` is the point — the piece no evening has reached.
-   */
-  rehearsed_count?: number | null;
-  /** The date of the last rehearsal that worked on it (ISO), not of the tick. */
-  last_rehearsed_on?: string | null;
 }
 
 // Backend ProjectPieceCasting is a plain models.Model — no soft-delete fields.

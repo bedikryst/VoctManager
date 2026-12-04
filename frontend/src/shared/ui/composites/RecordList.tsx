@@ -12,7 +12,10 @@
  * One row, three columns: an optional select box, the open element, and at
  * most one icon action plus one menu. Nothing interactive lives inside the
  * open element, so a row never replays clicks and never holds an inline
- * editor; editing happens in the record it opens.
+ * editor; editing happens in the record it opens. The one exception is a
+ * column the list declares a `control`: a choice the list itself is for (the
+ * edition a programme sings from) stands in its cell outside the open element,
+ * after the record's other cells, so it lines up down the list like a figure.
  *
  * The title takes the width. It is the title line alone; flags wrap under it
  * before they narrow it. Under it, the facts read as a catalogue byline,
@@ -88,6 +91,13 @@ export interface RecordColumn {
    * 72 rem wide, for a fact the row can spare at every other width.
    */
   readonly from?: "md" | "lg" | "wide";
+  /**
+   * The cell holds a control, so it stands outside the row's open element.
+   * Control columns are declared after every other column. Below `md` a
+   * control column with `compact: "stack"` keeps its cell beside the record;
+   * any other is left to the record.
+   */
+  readonly control?: boolean;
 }
 
 export type RecordRowOpen =
@@ -362,8 +372,10 @@ export function RecordRow({
   const edge = ROW_EDGE[edgeName];
   const shownFacts = facts.filter(isPresent);
   const stacked = columns.flatMap((column, index) =>
-    column.compact === "stack" && isPresent(meta[index]) ? [{ index, cell: meta[index] }] : [],
+    !column.control && column.compact === "stack" && isPresent(meta[index]) ? [{ index, cell: meta[index] }] : [],
   );
+  const firstControl = columns.findIndex((column) => column.control === true);
+  const innerCount = firstControl === -1 ? columns.length : firstControl;
 
   const body = (
     <>
@@ -385,9 +397,9 @@ export function RecordRow({
           </Text>
         )}
       </span>
-      {columns.length > 0 && (
+      {innerCount > 0 && (
         <span className="hidden shrink-0 items-center gap-4 self-stretch md:flex">
-          {columns.map((column, index) => (
+          {columns.slice(0, innerCount).map((column, index) => (
             <Text key={index} as="span" size="sm" color="graphite" className={columnCellClass(column)}>
               {isPresent(meta[index]) ? meta[index] : null}
             </Text>
@@ -475,11 +487,47 @@ export function RecordRow({
           </span>
         )}
         {openElement}
+        {innerCount < columns.length && !rowToggles && !isArranging && (
+          <ControlCells columns={columns} from={innerCount}>
+            {(index) => (isPresent(meta[index]) ? meta[index] : null)}
+          </ControlCells>
+        )}
         {!rowToggles && !isArranging && isPresent(actions) && (
           <span className="flex shrink-0 items-center gap-1">{actions}</span>
         )}
       </div>
     </li>
+  );
+}
+
+/** A row's control columns (`RecordColumn.control`), outside its open element; a head's, empty. */
+function ControlCells({
+  columns,
+  from,
+  children,
+}: {
+  readonly columns: readonly RecordColumn[];
+  readonly from: number;
+  readonly children: (index: number) => ReactNode;
+}): React.JSX.Element {
+  return (
+    <span className="flex shrink-0 items-center gap-4">
+      {columns.slice(from).map((column, offset) => (
+        <span
+          key={from + offset}
+          className={cn(
+            "flex items-center",
+            COLUMN_WIDTH[column.width],
+            column.align === "start" ? "justify-start" : "justify-end",
+            column.compact !== "stack" && "max-md:hidden",
+            column.from === "lg" && "max-lg:hidden",
+            column.from === "wide" && "hidden @6xl:flex",
+          )}
+        >
+          {children(from + offset)}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -644,6 +692,8 @@ export function RecordGroup({
   children,
 }: RecordGroupProps): React.JSX.Element {
   const headingId = useId();
+  const firstControl = columns.findIndex((column) => column.control === true);
+  const headInner = firstControl === -1 ? columns : columns.slice(0, firstControl);
   return (
     <section aria-labelledby={headingId} className={cn(columnsContainerClass(columns))}>
       <div className="flex items-center gap-2 pt-4 pb-2 md:pt-5.5">
@@ -659,8 +709,13 @@ export function RecordGroup({
               </Text>
             )}
           </span>
-          {columns.length > 0 && <ColumnHeadCells columns={columns} headMeta={headMeta} />}
+          {headInner.length > 0 && <ColumnHeadCells columns={headInner} headMeta={headMeta} />}
         </div>
+        {headInner.length < columns.length && (
+          <ControlCells columns={columns} from={headInner.length}>
+            {() => null}
+          </ControlCells>
+        )}
         {/* The actions' width, never their height: the head stays a line of type. */}
         {reserveActions && (
           <span aria-hidden="true" className={cn(recordActionClass, "invisible h-0 fine-pointer:h-0")} />

@@ -4972,7 +4972,7 @@
       "flag_done": "Zakończony",
       "views": {
         "program": "Utwory",
-        "score": "Partytura",
+        "score": "Książka nutowa",
         "cast": "Osoby",
         "divisi": "Divisi",
         "rehearsals": "Terminy",
@@ -5210,81 +5210,87 @@
       }
     },
     "program": {
-      "actions": {
-        "add": "Dodaj do programu",
-        "add_encore": "Oznacz jako BIS",
-        "already_added": "Utwór jest już na setliście",
-        "drag_aria": "Przeciągnij utwór {{title}}",
-        "remove_encore": "Usuń oznaczenie BIS",
-        "remove_from_program": "Usuń z programu"
-      },
       "badges": {
         "encore": "BIS"
-      },
-      "duration_unknown": "Czas nieznany",
-      "edition": {
-        "aria": "Wydanie nut: {{title}}",
-        "auto": "Automatycznie: {{label}}"
-      },
-      "rehearsed": {
-        "count": "Ćwiczone {{times}}× · ostatnio {{date}}",
-        "never": "Nie ćwiczone"
-      },
-      "empty": {
-        "no_results": "Brak wyników",
-        "setlist_desc": "Wybierz kompozycje z bazy, aby zbudować program wydarzenia.",
-        "setlist_title": "Setlista jest pusta"
-      },
-      "fab": {
-        "description": "Zmieniono kolejność programu."
-      },
-      "format": {
-        "duration_hours": "~ {{h}}h {{m}}min muzyki",
-        "duration_mins": "~ {{m}} min muzyki"
       },
       "fulfilled": "Obsadzony",
       "music_time_min": "min muzyki",
       "no_reqs": "Brak wymagań",
-      "search": {
-        "placeholder": "Szukaj utworu lub kompozytora..."
-      },
-      "sections": {
-        "database": "Baza kompozycji",
-        "setlist": "Setlista wydarzenia"
-      },
-      "toast": {
-        "add_error": "Nie powiodło się dodanie utworu.",
-        "add_success": "Dodano do setlisty",
-        "adding": "Dodawanie utworu...",
-        "edition_error": "Nie udało się zmienić wydania.",
-        "encore_error": "Nie udało się zmienić statusu BIS.",
-        "encore_toggled": "Status BIS zmieniony",
-        "remove_success": "Usunięto z programu",
-        "removing": "Usuwanie utworu...",
-        "save_order_error": "Serwer odrzucił część zmian. Odświeżam widok.",
-        "save_order_success": "Układ zapisany pomyślnie",
-        "saving_order": "Zapisywanie nowego układu...",
-        "slot_error": "Nie udało się zmienić miejsca w liturgii."
-      },
       "unfulfilled": "Nieobsadzony",
       "gaps_count_one": "{{count}} luka",
       "gaps_count_few": "{{count}} luki",
       "gaps_count_many": "{{count}} luk",
       "gaps_count_other": "{{count}} luk",
-      "duration_label": "Czas trwania",
-      "footer": {
+      "add": {
+        "title": "Dodaj utwór",
+        "done": "Gotowe",
+        "search": "Szukaj utworu lub kompozytora…",
+        "one": "Dodaj",
+        "one_aria": "Dodaj {{title}} do programu",
+        "in_programme": "w programie",
+        "moment_aria": "Miejsce w liturgii",
+        "no_matches": "Biblioteka nie ma takiego utworu",
+        "library_empty": "Biblioteka nie ma jeszcze utworów",
+        "library_aria": "Biblioteka",
+        "new_piece": "Nowy utwór „{{title}}”"
+      },
+      "groups": {
+        "main": "Program",
+        "unplaced": "Bez miejsca w liturgii",
+        "encore": "Na bis"
+      },
+      "sentence": {
+        "empty": "Program nie ma jeszcze utworów.",
         "pieces_one": "{{count}} utwór",
         "pieces_few": "{{count}} utwory",
         "pieces_many": "{{count}} utworów",
         "pieces_other": "{{count}} utworów",
+        "minutes_one": "około {{count}} minuty muzyki",
+        "minutes_few": "około {{count}} minut muzyki",
+        "minutes_many": "około {{count}} minut muzyki",
+        "minutes_other": "około {{count}} minut muzyki",
         "untimed": "{{count}} bez podanego czasu"
       },
-      "liturgy": {
-        "slot_aria": "Miejsce w liturgii: {{title}}",
-        "slot_placeholder": "Bez miejsca w liturgii",
-        "slot_clear": "Bez miejsca w liturgii",
-        "sort_action": "Uporządkuj wg liturgii",
-        "out_of_order": "Kolejność odbiega od porządku liturgii"
+      "empty_moments": {
+        "lead": "Bez śpiewu chóru:"
+      },
+      "row": {
+        "choose_place": "Wybierz miejsce",
+        "menu_aria": "Więcej: {{title}}",
+        "place": "Miejsce w liturgii…",
+        "to_encore": "Na bis",
+        "to_programme": "Do programu",
+        "edition": "Wydanie…",
+        "remove": "Usuń z programu",
+        "no_score": "brak nut"
+      },
+      "edition": {
+        "aria": "Wydanie nut: {{title}}",
+        "title": "Wydanie",
+        "hint": "Z tego wydania śpiewa ten koncert: z niego składa się książka nutowa, a divisi i ścieżki do ćwiczeń idą za nim."
+      },
+      "place": {
+        "title": "Miejsce w liturgii",
+        "hint": "Utwór stanie na końcu wybranego momentu. W tej kolejności czytają program książka nutowa, pulpit i wydruki."
+      },
+      "order": {
+        "start": "Ustal kolejność",
+        "done": "Gotowe",
+        "bar_aria": "Kolejność programu",
+        "hint": "Przeciągnij uchwyt. Tę kolejność czytają książka nutowa, pulpit i wydruki.",
+        "hint_liturgy": "Przeciągnij uchwyt w obrębie momentu. Tę kolejność czytają książka nutowa, pulpit i wydruki.",
+        "keyboard": "Strzałki w górę i w dół przesuwają ten utwór w obrębie jego miejsca. Tę kolejność czytają książka nutowa, pulpit i wydruki.",
+        "drag_aria": "Przeciągnij, aby zmienić kolejność: {{title}}",
+        "saved": "Zapisano kolejność programu.",
+        "moved": "Przeniesiono: {{title}}."
+      },
+      "book": {
+        "stale": "Książka nutowa (wersja {{version}}) nie ma tych zmian.",
+        "stale_unversioned": "Książka nutowa nie ma tych zmian.",
+        "rebuild": "Złóż ją ponownie"
+      },
+      "toast": {
+        "edition_error": "Nie udało się zmienić wydania."
       }
     },
     "rehearsals": {

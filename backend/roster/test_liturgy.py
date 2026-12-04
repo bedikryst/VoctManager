@@ -21,8 +21,7 @@ from roster.domain.liturgy import (
     SLOT_TEMPLATES,
     SLOTS,
     build_program_presentation,
-    canonical_sort_key,
-    liturgy_order_problems,
+    programme_sort_key,
     vocabulary_payload,
 )
 from roster.models import ProgramItem, Project
@@ -164,42 +163,53 @@ class PresentationTests(SimpleTestCase):
         self.assertEqual(offertory.slot_label, "Offertoire")
 
 
-class OrderCheckTests(SimpleTestCase):
-    def test_canonical_running_order_reports_nothing(self) -> None:
-        self.assertEqual(
-            liturgy_order_problems([
-                _Item(1, "entrance"), _Item(2, "offertory"), _Item(3, "recessional"),
-            ]),
-            (),
-        )
+class ProgrammeSortKeyTests(SimpleTestCase):
+    @staticmethod
+    def _filed(items: list[tuple[int, str, bool]], *, liturgical: bool) -> list[int]:
+        return [
+            order for order, _slot, _encore in sorted(
+                items,
+                key=lambda item: programme_sort_key(
+                    order=item[0], liturgical_slot=item[1], is_encore=item[2],
+                    liturgical=liturgical,
+                ),
+            )
+        ]
 
-    def test_a_slot_that_steps_back_in_the_rite_is_reported(self) -> None:
+    def test_a_mass_runs_in_the_rite_whatever_was_stored(self) -> None:
         self.assertEqual(
-            liturgy_order_problems([
-                _Item(1, "sanctus"), _Item(2, "gloria"), _Item(3, "communion"),
-            ]),
-            (1,),
-        )
-
-    def test_unslotted_items_are_transparent_to_the_check(self) -> None:
-        self.assertEqual(
-            liturgy_order_problems([
-                _Item(1, "entrance"), _Item(2, ""), _Item(3, "offertory"),
-            ]),
-            (),
-        )
-
-    def test_a_repeated_slot_is_not_a_problem(self) -> None:
-        self.assertEqual(
-            liturgy_order_problems([_Item(1, "communion"), _Item(2, "communion")]),
-            (),
-        )
-
-    def test_canonical_sort_parks_unslotted_items_at_the_end(self) -> None:
-        items = [_Item(1, ""), _Item(2, "recessional"), _Item(3, "entrance")]
-        self.assertEqual(
-            [item.order for item in sorted(items, key=canonical_sort_key)],
+            self._filed(
+                [(1, "communion", False), (2, "gloria", False), (3, "entrance", False)],
+                liturgical=True,
+            ),
             [3, 2, 1],
+        )
+
+    def test_a_moment_keeps_its_own_order_inside(self) -> None:
+        self.assertEqual(
+            self._filed(
+                [(1, "communion", False), (2, "entrance", False), (3, "communion", False)],
+                liturgical=True,
+            ),
+            [2, 1, 3],
+        )
+
+    def test_unplaced_pieces_follow_the_rite_and_encores_follow_everything(self) -> None:
+        self.assertEqual(
+            self._filed(
+                [(1, "", True), (2, "", False), (3, "recessional", False)],
+                liturgical=True,
+            ),
+            [3, 2, 1],
+        )
+
+    def test_a_concert_keeps_its_order_with_the_encores_last(self) -> None:
+        self.assertEqual(
+            self._filed(
+                [(1, "", False), (2, "", True), (3, "communion", False)],
+                liturgical=False,
+            ),
+            [1, 3, 2],
         )
 
 

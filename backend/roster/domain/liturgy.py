@@ -8,6 +8,8 @@
     do that, which is why this table exists at all.
     Repeats are numbered here and nowhere else: "Na Komunię 1 / 2" is a property
     of one programme, not of one row, so no surface may derive it on its own.
+    The place an item takes in its programme (its moment, then the encores
+    last) is decided here too, by `programme_sort_key`.
 @module roster/domain/liturgy
 """
 
@@ -215,35 +217,29 @@ def build_program_presentation(
     return tuple(presentations)
 
 
-def liturgy_order_problems(items: Sequence[ProgramItemFacts]) -> tuple[int, ...]:
-    """Indices of items whose slot sits earlier in the rite than one already
-    passed — a Gloria after the Sanctus.
+# Where a piece with no moment stands in an order of service: after every
+# moment of the rite, before the encores. Larger than any rank in `SLOTS`.
+UNPLACED_RANK = 10_000
 
-    Reported, never corrected: the running order is the producer's, and a
-    programme may contradict the canon deliberately (a piece moved because the
-    celebrant asked for it). Items without a slot are transparent here; they
-    neither break a run nor belong to one.
+
+def programme_sort_key(
+    *, order: int, liturgical_slot: str, is_encore: bool, liturgical: bool,
+) -> tuple[int, int, int]:
+    """Where one item stands in its programme. The order of the stored rows
+    always follows this key; ``order`` only breaks ties inside a place.
+
+    A piece's place is what it is: in an order of service the moment it is sung
+    at puts it in the rite's order, a piece with no moment yet after the rite,
+    and an encore after everything in any programme. A running order that
+    contradicted its own moments would print a Gloria after the Sanctus in the
+    book, on the stand and on the call sheet, so nothing may store one.
     """
-    problems: list[int] = []
-    highest: int | None = None
-    for index, item in enumerate(items):
-        slot = SLOTS_BY_CODE.get(item.liturgical_slot or "")
-        if slot is None:
-            continue
-        if highest is not None and slot.rank < highest:
-            problems.append(index)
-        else:
-            highest = slot.rank
-    return tuple(problems)
-
-
-def canonical_sort_key(item: ProgramItemFacts) -> tuple[int, int]:
-    """Sort key for the "order by liturgy" action. Items without a slot keep their
-    relative position at the end rather than being scattered through the rite:
-    they are the ones nobody has classified yet, and burying them mid-programme is
-    how they stay unclassified."""
-    slot = SLOTS_BY_CODE.get(item.liturgical_slot or "")
-    return (slot.rank if slot is not None else 10_000, item.order)
+    if is_encore:
+        return (1, 0, order)
+    if not liturgical:
+        return (0, 0, order)
+    slot = SLOTS_BY_CODE.get(liturgical_slot or "")
+    return (0, slot.rank if slot is not None else UNPLACED_RANK, order)
 
 
 def vocabulary_payload() -> dict[str, object]:
@@ -272,13 +268,13 @@ __all__ = [
     "SLOTS_BY_CODE",
     "SLOT_CHOICES",
     "SLOT_TEMPLATES",
+    "UNPLACED_RANK",
     "LiturgicalPart",
     "LiturgicalSlot",
     "ProgramItemFacts",
     "ProgramItemPresentation",
     "SlotKind",
     "build_program_presentation",
-    "canonical_sort_key",
-    "liturgy_order_problems",
+    "programme_sort_key",
     "vocabulary_payload",
 ]
