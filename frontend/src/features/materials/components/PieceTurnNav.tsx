@@ -6,7 +6,8 @@
  *   piece, each with its key (`[`, `]`), the project's first page past either
  *   end of the programme.
  * - `PieceTurnChrome` belongs to the sheet, not to the page, so it stays put
- *   while the pages turn under it: it holds the keys, and on a phone the
+ *   while the pages turn under it: it holds the keys (`[` `]`, and `N` for the
+ *   project's score stand from any page of it), and on a phone the
  *   running head at the thumb ("3 z 8 · Laudes creaturarum", with ‹ ›), whose
  *   text alone changes (120 ms out, 200 ms in). The running head floats over
  *   the phone's bottom bar (`bottom-dock`) and, while it stands, publishes its
@@ -31,13 +32,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useIsShellDesk } from "@/shared/lib/dom/useMediaQuery";
 import { useBottomBarSlot } from "@/shared/lib/dom/useBottomBarSlot";
 import { useRunningHeadPresence } from "@/shared/lib/dom/thumbRow";
-import { pageTurnState, usePageTurnKeys } from "@/shared/lib/navigation/pageTurn";
+import { pageTurnState, useOpenKey, usePageTurnKeys } from "@/shared/lib/navigation/pageTurn";
 import { cn } from "@/shared/lib/utils";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
 
 import { usePieceTurn } from "../hooks/usePieceTurn";
 import type { PieceTurn, PieceTurnTarget } from "../lib/pieceTurn";
 import { PieceSwipe } from "./PieceSwipe";
+import { STAND_KEY } from "../stand/StandIndexEntry";
 
 /** The running head's 52 px and the gap kept above it. */
 const RUNNING_HEAD_CLEAR = "3.75rem";
@@ -191,6 +193,8 @@ interface PieceTurnChromeProps {
   readonly pathOf: (pieceId: string) => string;
   /** The open page's element, which a swipe carries on a phone. */
   readonly pageRef: React.RefObject<HTMLDivElement | null>;
+  /** The project's score stand, which `N` opens from any page of it; null leaves the key. */
+  readonly standPath: string | null;
 }
 
 export const PieceTurnChrome = ({
@@ -199,10 +203,12 @@ export const PieceTurnChrome = ({
   firstPagePath,
   pathOf,
   pageRef,
+  standPath,
 }: PieceTurnChromeProps): React.JSX.Element => {
   const isDesk = useIsShellDesk();
   const turn = usePieceTurn(projectId, pieceId, firstPagePath, pathOf);
   usePageTurnKeys(turn?.previous.to ?? null, turn?.next.to ?? null, turn !== null);
+  useOpenKey(STAND_KEY, standPath);
   const phoneTurn = turn && pieceId && !isDesk ? turn : null;
 
   return (

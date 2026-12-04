@@ -6174,6 +6174,13 @@
     "programme_tab": "Program",
     "title": "Książka nutowa"
   },
+  "score_stand": {
+    "index_entry": "Nuty",
+    "resume_line": "{{title}} · s. {{page}}",
+    "from_start": "od początku",
+    "no_score": "bez nut",
+    "book_file": "wgrany plik, bez adnotacji"
+  },
   "schedule": {
     "attendance": {
       "heading": "Twoja obecność na próbach",

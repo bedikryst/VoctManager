@@ -16,8 +16,9 @@
  *   here on every page of the project, since an edit on any page can queue one.
  * - The next rehearsal, the column's one alabaster surface.
  * - `Program`, a heading that is itself an entry (the programme's section),
- *   over the pieces in programme order, each an entry to its page
- *   (`projectPiecePath`).
+ *   then `Nuty`, the score stand with where the reader stopped
+ *   (`StandIndexEntry`), over the pieces in programme order, each an entry
+ *   to its page (`projectPiecePath`).
  * - `Przygotowanie`: Próby, Obsada, Ekipa, Budżet, Szczegóły, each with its
  *   size where it has one.
  * @module features/projects/components/ProjectIndex
@@ -53,7 +54,9 @@ import {
 import { PROJECT_STATUS } from "../constants/projectDomain";
 import { isProjectOverdue } from "../lib/projectListScope";
 import { getLocationLabel } from "../lib/projectPresentation";
-import { projectHubPath, projectPiecePath, rehearsalPagePath } from "../lib/projectHubRoutes";
+import { StandIndexEntry } from "@/features/materials/stand/StandIndexEntry";
+
+import { projectHubPath, projectPiecePath, projectScorePath, rehearsalPagePath } from "../lib/projectHubRoutes";
 import { formatClockDuration } from "../lib/programDuration";
 
 /** The server's column (`Project.title`); it stores no more. */
@@ -304,6 +307,13 @@ const ProjectIndexBody = ({ project }: { readonly project: Project }): React.JSX
       <ShellIndexHeading to={projectHubPath(id, "program")}>
         {t("projects.editor.tabs.program", "Program")}
       </ShellIndexHeading>
+      {programme.length > 0 && project.status !== PROJECT_STATUS.DONE && (
+        <StandIndexEntry
+          projectId={id}
+          to={projectScorePath({ projectId: id, as: "manager" })}
+          titleOf={(pieceId) => programme.find(({ item }) => String(item.piece) === pieceId)?.item.piece_title ?? null}
+        />
+      )}
       {programme.length > 0 ? (
         <ShellIndexPieces label={t("projects.index.programme_aria", "Utwory w programie")}>
           {programme.map(({ item, number, composer, duration }) => (

@@ -26,10 +26,10 @@
       ]
     },
     {
-      "name": "Harmonogram",
-      "short_name": "Kalendarz",
-      "description": "Próby i koncerty sezonu na jednej osi.",
-      "url": "/panel/schedule",
+      "name": "Nuty",
+      "short_name": "Nuty",
+      "description": "Nuty bieżącego projektu, otwarte na stronie, na której zostały odłożone.",
+      "url": "/panel/nuty",
       "icons": [
         { "src": "/icons/icon-32.png", "sizes": "32x32", "type": "image/png" },
         { "src": "/icons/icon-48.png", "sizes": "48x48", "type": "image/png" },
@@ -37,10 +37,10 @@
       ]
     },
     {
-      "name": "Materiały",
-      "short_name": "Nuty",
-      "description": "Nuty PDF i nagrania do ćwiczeń, także offline.",
-      "url": "/panel/materials",
+      "name": "Harmonogram",
+      "short_name": "Kalendarz",
+      "description": "Próby i koncerty sezonu na jednej osi.",
+      "url": "/panel/schedule",
       "icons": [
         { "src": "/icons/icon-32.png", "sizes": "32x32", "type": "image/png" },
         { "src": "/icons/icon-48.png", "sizes": "48x48", "type": "image/png" },

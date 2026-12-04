@@ -109,6 +109,11 @@ export interface PdfViewerModalProps {
   /** Further tabs of the sheet — see `PdfViewerProps.sheetTabs`. */
   sheetTabs?: readonly PdfSheetTab[];
   mainTabLabel?: string;
+  /**
+   * The host's own control at the head of the top band's utility group,
+   * before close (a programme's offline download). Band-styled by the host.
+   */
+  headSlot?: React.ReactNode;
   onClose: () => void;
 }
 
@@ -142,6 +147,7 @@ export const PdfViewerModal = ({
   sheetSection,
   sheetTabs,
   mainTabLabel,
+  headSlot,
   onClose,
 }: PdfViewerModalProps): React.JSX.Element => {
   const { t } = useTranslation();
@@ -201,6 +207,7 @@ export const PdfViewerModal = ({
 
   const utilitySlot = (
     <>
+      {headSlot}
       {resolvedFullViewHref && (
         <Link
           to={resolvedFullViewHref}

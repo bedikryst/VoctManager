@@ -16,7 +16,8 @@
  * Once the old page has left, the sheet is back at its top. A section's own views change inside it (`ProjectHubSection`), so
  * its second row never blinks. The piece pages' keys and the phone's running
  * head (`PieceTurnChrome`) and the practice player belong to the sheet, so
- * they stay, and the audio plays on, while the pages turn.
+ * they stay, and the audio plays on, while the pages turn. So does the score
+ * stand (`nuty`, `ProjectScoreStand`), which lies over the first page.
  * @module features/projects/ProjectHubLayout
  */
 
@@ -40,6 +41,7 @@ import { toastApiError } from "@/shared/api/errors";
 import { ScheduleService } from "@/features/schedule/api/schedule.service";
 import { PieceTurnChrome } from "@/features/materials/components/PieceTurnNav";
 import { MiniPlayerBar } from "@/features/materials/player/MiniPlayerBar";
+import { ProjectScoreStand } from "@/features/materials/stand/ProjectScoreStand";
 import { PracticePlayerProvider } from "@/features/materials/player/PracticePlayerProvider";
 import type { Project } from "@/shared/types";
 import { pageTurnOf } from "@/shared/lib/navigation/pageTurn";
@@ -75,10 +77,12 @@ import { useTodayStart } from "./hooks/useTodayStart";
 import { getConductorArtistId } from "./lib/projectPresentation";
 import { projectListPath } from "./lib/projectListScope";
 import {
+  isProjectStandPath,
   projectHubPath,
   projectHubSectionOf,
   projectPieceOf,
   projectPiecePath,
+  projectScorePath,
 } from "./lib/projectHubRoutes";
 import { ProjectIndex } from "./components/ProjectIndex";
 import { PublishProjectModal } from "./components/PublishProjectModal";
@@ -167,6 +171,7 @@ function ProjectHub(): React.JSX.Element {
   const section = projectHubSectionOf(id, location.pathname);
   const head = SECTION_HEADS[section];
   const pieceId = projectPieceOf(id, location.pathname);
+  const isStand = isProjectStandPath(id, location.pathname);
   const turnMotion = pageTurnOf(location.state);
   const pageRef = useRef<HTMLDivElement>(null);
   const piecePathOf = useCallback((piece: string) => projectPiecePath(id, piece), [id]);
@@ -492,8 +497,10 @@ function ProjectHub(): React.JSX.Element {
         firstPagePath={projectHubPath(id)}
         pathOf={piecePathOf}
         pageRef={pageRef}
+        standPath={isStand || project.status === PROJECT_STATUS.DONE ? null : projectScorePath({ projectId: id, as: "manager" })}
       />
       <MiniPlayerBar />
+      <ProjectScoreStand projectId={id} isOpen={isStand} firstPagePath={projectHubPath(id)} />
 
       <PdfViewerModal
         isOpen={isDayCardOpen}

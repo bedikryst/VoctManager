@@ -2,8 +2,9 @@
  * @file SingerProjectIndex.tsx
  * @description A project's index as a singer reads it: the title (the first
  * page's entry), the day, the hour and the venue, the concert day's plan as an
- * entry of its own (`Plan dnia`, its page `SingerDayPage`), then the programme
- * in the order it will be sung, each piece an entry to its page. A singer's
+ * entry of its own (`Plan dnia`, its page `SingerDayPage`), then the programme:
+ * `Nuty`, the score stand with where the reader stopped (`StandIndexEntry`),
+ * and the pieces in the order they will be sung, each an entry to its page. A singer's
  * index stops there: the preparation (cast, crew, budget) is the office's.
  *
  * It carries no next-rehearsal card, unlike a manager's. A singer's first page
@@ -29,7 +30,8 @@ import {
 
 import { formatClockDuration } from "@/features/projects/lib/programDuration";
 import type { MaterialsDashboardItem } from "../types/materials.dto";
-import { materialsDayPath, materialsPiecePath, materialsProjectPath } from "../lib/materialsViews";
+import { materialsDayPath, materialsPiecePath, materialsProjectPath, materialsStandPath } from "../lib/materialsViews";
+import { StandIndexEntry } from "../stand/StandIndexEntry";
 
 interface SingerProjectIndexProps {
   readonly entry: MaterialsDashboardItem;
@@ -82,6 +84,13 @@ export const SingerProjectIndex = ({ entry }: SingerProjectIndexProps): React.JS
       </div>
 
       <ShellIndexHeading>{t("projects.editor.tabs.program", "Program")}</ShellIndexHeading>
+      {programme.length > 0 && project.status !== "DONE" && (
+        <StandIndexEntry
+          projectId={project.id}
+          to={materialsStandPath(project.id)}
+          titleOf={(pieceId) => programme.find(({ item }) => item.piece.id === pieceId)?.item.piece.title ?? null}
+        />
+      )}
       {programme.length > 0 ? (
         <ShellIndexPieces label={t("projects.index.programme_aria", "Utwory w programie")}>
           {programme.map(({ item, number }) => (

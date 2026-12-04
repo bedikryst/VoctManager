@@ -1177,6 +1177,7 @@ export const PdfViewer = ({
                     labelling={labelling}
                     onGoTo={changePage}
                     onGoToAndClose={goToAndCloseSheet}
+                    onCloseSheet={closeSheet}
                     fitMode={fitMode}
                     resolvedFit={resolvedFit}
                     onFitModeChange={setFitMode}

@@ -11,7 +11,7 @@
  * @module features/annotations/components
  */
 
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Italic, Pin, Trash2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -92,6 +92,14 @@ export interface NoteAudience {
   onChange: (next: WriteLayer) => void;
 }
 
+/** What the composer holds, as it would be submitted. */
+export interface NoteDraft {
+  readonly text: string;
+  readonly display: NoteDisplay;
+  readonly scale: number;
+  readonly italic: boolean;
+}
+
 interface NoteCardProps {
   width: number;
   height: number;
@@ -113,6 +121,11 @@ interface NoteCardProps {
    * to that note.
    */
   onItalicChange?: (italic: boolean) => void;
+  /**
+   * Every change of what the composer holds, so the page can save it if it
+   * leaves with the composer open (a page turned, the stand closed).
+   */
+  onDraftChange?: (draft: NoteDraft) => void;
   showDelete: boolean;
   audience: NoteAudience | null;
   /**
@@ -256,6 +269,7 @@ export const NoteCard = ({
   initialScale,
   initialItalic,
   onItalicChange,
+  onDraftChange,
   showDelete,
   audience,
   voices = null,
@@ -271,6 +285,9 @@ export const NoteCard = ({
   const [scale, setScale] = useState<number>(() => clampMarkScale(initialScale));
   const [italic, setItalic] = useState(initialItalic);
   const face = italic ? STAMP_FACE_STYLE : null;
+  useEffect(() => {
+    onDraftChange?.({ text, display, scale, italic });
+  }, [display, italic, onDraftChange, scale, text]);
 
   const cardRef = useRef<HTMLDivElement | null>(null);
   const markRef = useRef<HTMLDivElement | null>(null);

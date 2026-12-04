@@ -25,6 +25,9 @@
  *   ("encore" in English) widens it for every row, so the titles keep one
  *   line.
  * - `ShellIndexPlace` is a plain row with an optional count (Próby 9).
+ * - `ShellIndexOpener` heads a group with a link to what lies over the sheet
+ *   (the programme's `Nuty`, the score stand), in ink, with where it opens
+ *   under it and its key on the desk. Never an entry.
  * - `ShellIndexCard` is the one alabaster surface in the column, the next
  *   rehearsal: a link, never an entry, so it never takes the stroke.
  * - `ShellIndexRule` parts one run of places from the next (Biuro's Finanse
@@ -292,6 +295,57 @@ export const ShellIndexPlace = ({ to, label, count, end }: ShellIndexPlaceProps)
       </span>
     )}
   </ShellIndexEntry>
+);
+
+interface ShellIndexOpenerProps {
+  readonly to: string;
+  readonly label: string;
+  /** A second line under the label ("Ave verum · s. 3"). */
+  readonly line?: string;
+  /** The key that opens it from anywhere in the sheet, shown on the desk. */
+  readonly keyHint?: string;
+}
+
+/**
+ * A link at the head of a group that opens something laid over the sheet (the
+ * score stand): ink, never an entry, so it never takes the stroke. Its second
+ * line says where it will open.
+ */
+export const ShellIndexOpener = ({ to, label, line, keyHint }: ShellIndexOpenerProps): React.JSX.Element => (
+  <Link
+    to={to}
+    aria-keyshortcuts={keyHint}
+    className="group mb-2 flex items-baseline justify-between gap-4 rounded-sm py-1.5 outline-none focus-ring max-lg:border-b max-lg:border-hairline max-lg:py-2.5"
+  >
+    <span className="min-w-0">
+      <Text
+        as="span"
+        size={null}
+        weight="semibold"
+        color="default"
+        className="block text-sm leading-[1.4] underline-offset-2 group-hover:underline"
+      >
+        {label}
+      </Text>
+      {line && (
+        <Text as="span" size={null} color="muted" className="block truncate text-[12.5px] leading-[1.3]">
+          {line}
+        </Text>
+      )}
+    </span>
+    {keyHint && (
+      <Text
+        as="span"
+        size={null}
+        weight="medium"
+        color="muted"
+        aria-hidden="true"
+        className="hidden rounded-sm border border-hairline px-1.5 text-[11px] leading-[1.5] lg:block"
+      >
+        {keyHint}
+      </Text>
+    )}
+  </Link>
 );
 
 export const ShellIndexRule = (): React.JSX.Element => (

@@ -113,7 +113,7 @@ import { useHiddenRowEnd } from "../lib/useHiddenRowEnd";
 import { useMeasuredWidth } from "../lib/useMeasuredWidth";
 import { layerTakesVoices } from "../lib/voices";
 import type { DelegateLayer, ScoreAnnotatorMode } from "../useScoreAnnotator";
-import { AnnotationAudienceBar, PendingPill, PersonalLayerChip } from "./AnnotationAudienceBar";
+import { AnnotationAudienceBar, PendingPill, PersonalLayerChip, useNextLayerWord } from "./AnnotationAudienceBar";
 import { MarkScaleControl } from "./MarkScaleControl";
 import { MarkVoicePicker } from "./MarkVoicePicker";
 import { NOTE_DISPLAY_MODES } from "./NoteCard";
@@ -152,6 +152,8 @@ interface AnnotationToolbarProps extends AnnotationToolState {
   onOpenGuide: () => void;
   /** "Powiadom chór", when the stand was opened from a project its reader may tell. */
   notifySlot?: React.ReactNode;
+  /** Open with the tools out whatever the reader's habit (a stand opened to write). */
+  openExpanded?: boolean;
 }
 
 export interface ToolDef {
@@ -420,8 +422,10 @@ export const AnnotationToolbar = ({
   onClearAll,
   onOpenGuide,
   notifySlot,
+  openExpanded = false,
 }: AnnotationToolbarProps): React.JSX.Element | null => {
   const { t } = useTranslation();
+  const nextLayerWord = useNextLayerWord(mode, delegateLayers, layer);
   const isRail = usePdfToolRail();
   const isNarrow = useMediaQuery(NARROW_ROW_QUERY);
   const foldIntoMenu = !isRail && isNarrow;
@@ -469,8 +473,9 @@ export const AnnotationToolbar = ({
 
   // Opens as a single clean trigger — the score is the star; markup is one tap
   // away. A reader who works with the bar open gets it back open next time:
-  // re-opening it every score is a tax paid mid-rehearsal.
-  const [expanded, setExpanded] = useState<boolean>(readExpanded);
+  // re-opening it every score is a tax paid mid-rehearsal. A stand opened to
+  // write (`openExpanded`) opens with it out whatever the habit.
+  const [expanded, setExpanded] = useState<boolean>(() => openExpanded || readExpanded());
   const changeExpanded = (next: boolean): void => {
     setExpanded(next);
     writeStored(EXPANDED_STORAGE_KEY, next ? "1" : "0");
@@ -479,8 +484,8 @@ export const AnnotationToolbar = ({
   // recording it, so leaving performance mode restores the reader's own choice.
   useEffect(() => {
     if (isImmersive) setExpanded(false);
-    else setExpanded(readExpanded());
-  }, [isImmersive]);
+    else setExpanded(openExpanded || readExpanded());
+  }, [isImmersive, openExpanded]);
 
   // Open as a row, the bar is a mode: it takes the whole top band, the
   // viewer's own controls (performance mode, close) step aside, and "Gotowe"
@@ -543,6 +548,13 @@ export const AnnotationToolbar = ({
         <Text as="span" size="base" weight="medium" color="inherit" className="min-w-0 truncate">
           {triggerLabel}
         </Text>
+        {/* Folded, the bar still says where the next mark goes: a layer left
+            on `Prywatne` from the last evening is seen before the first stroke. */}
+        {nextLayerWord && (
+          <Text as="span" size="sm" color="ink-on-inverse-muted" className="shrink-0 whitespace-nowrap">
+            {nextLayerWord}
+          </Text>
+        )}
         {annotationCount > 0 && (
           <Text as="span" size="sm" color="ink-on-inverse-muted" className="tabular-nums">
             {annotationCount}

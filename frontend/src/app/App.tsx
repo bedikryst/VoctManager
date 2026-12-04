@@ -439,6 +439,9 @@ export const router = createBrowserRouter(
           {/* Home resolves to a project's sheet, or lays the empty shelf in
               the sheet's own geometry; both take the sheet edge to edge. */}
           <Route index element={<DashboardHome />} handle={BLEED_ROUTE_HANDLE} />
+          {/* The scores' front door (the PWA's `Nuty` shortcut): home's
+              project, at its score stand. */}
+          <Route path="nuty" element={<DashboardHome opens="stand" />} handle={BLEED_ROUTE_HANDLE} />
           <Route element={<ManagerRoute />}>
             {/* The settlements workspace's old address, still in bookmarks and
                 in the contract notification's link. */}
@@ -457,6 +460,8 @@ export const router = createBrowserRouter(
                 `features/projects/lib/projectHubRoutes.ts`; change both. */}
             <Route path="projects/:id" element={<ProjectHubLayout />} handle={BLEED_ROUTE_HANDLE}>
               <Route index element={<ProjectFirstPage />} />
+              {/* The score stand lies over the first page (`ProjectScoreStand`). */}
+              <Route path="nuty" element={<ProjectFirstPage />} />
               <Route path="piece/:pieceId" element={<ProjectPiecePage />} />
               {/* Szczegóły's form lives in its layout route, above the
                   section's fade, so its two views leave in one save. */}
@@ -563,6 +568,9 @@ export const router = createBrowserRouter(
             <Route index element={<Materials />} />
             <Route path=":projectId" element={<SingerProjectLayout />} handle={BLEED_ROUTE_HANDLE}>
               <Route index element={<SingerProjectFirstPage />} />
+              {/* The score stand lies over the first page; a static segment
+                  outranks `:pieceId`. */}
+              <Route path="nuty" element={<SingerProjectFirstPage />} />
               <Route path="rehearsals/:rehearsalId" element={<RehearsalPage />} />
               <Route path="day" element={<SingerDayPage />} />
               <Route path=":pieceId" element={<SingerPiecePage />} />

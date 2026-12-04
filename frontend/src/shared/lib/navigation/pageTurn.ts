@@ -14,7 +14,8 @@
  * It stands aside while the reader types, while a dialog or a menu is open
  * over the page (the score stand has keys of its own), and under a modifier.
  * AltGr is not a modifier here: it is how `[` and `]` are typed on a French
- * keyboard, and Windows reports it as Ctrl+Alt.
+ * keyboard, and Windows reports it as Ctrl+Alt. `useOpenKey` gives one more
+ * plain key an address under the same rules (`N`, the score stand).
  * @module shared/lib/navigation/pageTurn
  */
 
@@ -63,6 +64,17 @@ const OVERLAY_SELECTOR = "[aria-modal='true'], [role='alertdialog'], [role='menu
 const hasShortcutModifier = (event: KeyboardEvent): boolean =>
   event.metaKey || ((event.ctrlKey || event.altKey) && !event.getModifierState("AltGraph"));
 
+/**
+ * Which way a key turns a piece: `[` back, `]` forward, null for any other key
+ * or for either under a modifier. The score stand asks this of the keys its
+ * viewer hands it, where a piece turns inside the stand.
+ */
+export const pieceTurnOfKey = (event: KeyboardEvent): Exclude<PageTurnDirection, 0> | null => {
+  if (event.key !== "[" && event.key !== "]") return null;
+  if (event.repeat || hasShortcutModifier(event)) return null;
+  return event.key === "[" ? -1 : 1;
+};
+
 /** `[` and `]` turn to these addresses; null leaves that key to the page. */
 export const usePageTurnKeys = (previous: string | null, next: string | null, enabled = true): void => {
   const navigate = useNavigate();
@@ -70,16 +82,37 @@ export const usePageTurnKeys = (previous: string | null, next: string | null, en
   useEffect(() => {
     if (!enabled) return undefined;
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== "[" && event.key !== "]") return;
-      if (event.defaultPrevented || event.repeat || hasShortcutModifier(event)) return;
+      const turn = pieceTurnOfKey(event);
+      if (turn === null || event.defaultPrevented) return;
       if (isTypingTarget(event.target) || document.querySelector(OVERLAY_SELECTOR)) return;
-      const back = event.key === "[";
-      const to = back ? previous : next;
+      const to = turn === -1 ? previous : next;
       if (!to) return;
       event.preventDefault();
-      navigate(to, { state: pageTurnState(back ? -1 : 1) });
+      navigate(to, { state: pageTurnState(turn) });
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [previous, next, enabled, navigate]);
+};
+
+/**
+ * One plain key opens an address (`N`, the project's score stand), under the
+ * same rules as `[` and `]`: not while typing, not under a dialog or a menu,
+ * not under a modifier. Null leaves the key alone.
+ */
+export const useOpenKey = (key: string, to: string | null): void => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!to) return undefined;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key.toLowerCase() !== key || event.defaultPrevented || event.repeat) return;
+      if (event.shiftKey || hasShortcutModifier(event)) return;
+      if (isTypingTarget(event.target) || document.querySelector(OVERLAY_SELECTOR)) return;
+      event.preventDefault();
+      navigate(to);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [key, to, navigate]);
 };

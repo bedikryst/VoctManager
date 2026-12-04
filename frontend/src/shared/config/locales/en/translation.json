@@ -5982,6 +5982,13 @@
     "programme_tab": "Programme",
     "title": "Score book"
   },
+  "score_stand": {
+    "index_entry": "Scores",
+    "resume_line": "{{title}} · p. {{page}}",
+    "from_start": "from the start",
+    "no_score": "no score",
+    "book_file": "uploaded file, no annotations"
+  },
   "schedule": {
     "attendance": {
       "heading": "Your rehearsal attendance",

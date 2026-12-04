@@ -75,6 +75,7 @@ import {
   inlineFontSize,
   isOnPageDisplay,
   NoteCard,
+  type NoteDraft,
 } from "./NoteCard";
 import { SelectionCard, type PageFrame } from "./SelectionCard";
 import {
@@ -254,6 +255,9 @@ const FRAME_PAD_PX = 6;
  * request per mark per repeat, and an undo step for each.
  */
 const NUDGE_SETTLE_MS = 400;
+
+/** The owner of a draft held for a note that does not exist yet; an edit's is the note's id. */
+const NEW_NOTE_DRAFT = "new";
 
 /** A selection drag: the rows it picked up, and the shift it has reached. */
 interface SelectionDrag {
@@ -460,6 +464,49 @@ export const AnnotationOverlay = ({
     !immersive && canEdit && arranging && !pendingNote
       ? pageAnnotations.filter(isComment).find((a) => a.id === selectedId && canModify(a))
       : undefined;
+
+  // A note being written is not lost when its page leaves: a page turned or a
+  // stand closed with words in the composer saves them as they stand, a new
+  // note created and an edited one updated. Only the page's own leaving does
+  // this; a tap beside the composer or a change of tool still puts it away.
+  // The composer reports what it holds (`onDraftChange`); the page reads it as
+  // it unmounts, through the latest render's view of what is open.
+  const draftRef = useRef<{ readonly owner: string; readonly draft: NoteDraft } | null>(null);
+  const leaveRef = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    leaveRef.current = () => {
+      const held = draftRef.current;
+      const text = held?.draft.text.trim();
+      if (!held || !text) return;
+      const { display, scale, italic } = held.draft;
+      if (held.owner === NEW_NOTE_DRAFT && pendingNote) {
+        onCreate({
+          page_number: pageNumber,
+          annotation_type: "CM",
+          payload: { x: pendingNote.x, y: pendingNote.y, text, display, scale, ...(italic ? { italic } : null) },
+          color,
+          layer_name: layer,
+        });
+      } else if (editingNote && held.owner === editingNote.id && text !== editingNote.payload.text) {
+        const payload = editingNote.payload;
+        onUpdate(
+          editingNote.id,
+          { payload: { x: payload.x, y: payload.y, text, display, scale, ...(italic ? { italic } : null) } },
+          { payload },
+        );
+      }
+    };
+  });
+  useEffect(() => {
+    if (!pendingNote && !editingNote) draftRef.current = null;
+  }, [editingNote, pendingNote]);
+  useEffect(() => {
+    const leave = leaveRef;
+    return () => leave.current();
+  }, []);
+  const holdDraft = (owner: string) => (draft: NoteDraft) => {
+    draftRef.current = { owner, draft };
+  };
 
   // The mark whose action card is open. Notes are excluded because a selected
   // note opens the composer above, which carries the same audience row — one
@@ -1649,6 +1696,7 @@ export const AnnotationOverlay = ({
           initialScale={textScale}
           initialItalic={noteItalic}
           onItalicChange={onNoteItalicChange}
+          onDraftChange={holdDraft(NEW_NOTE_DRAFT)}
           showDelete={false}
           // A note that does not exist yet takes its reach from the toolbar's
           // write pill; asking again here would be asking twice in one gesture.
@@ -1696,6 +1744,7 @@ export const AnnotationOverlay = ({
               }
               initialScale={clampMarkScale(payload.scale)}
               initialItalic={payload.italic === true}
+              onDraftChange={holdDraft(editingNote.id)}
               showDelete
               audience={{
                 current: layerOf(editingNote),

@@ -1,15 +1,17 @@
 /**
  * @file ProjectMaterialGroup.tsx
  * @description One project in the songbook: its header (date, readiness ring
- * or the reader's role on it, the offline download), the concert book, "Powiadom
- * chór" for whoever may tell the choir, and the programme's piece rows, whose
- * scores open in that book at their piece wherever it binds them. Inside a
+ * or the reader's role on it, the offline download), `Nuty` (the project's
+ * score stand, `ProjectScoreStand`), "Powiadom chór" for whoever may tell the
+ * choir, and the programme's piece rows, whose scores open on that stand at
+ * their piece wherever it holds them. Inside a
  * member preview it shows what the member has and opens nothing that would act
  * as the manager.
  * @module features/materials/components
  */
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Archive,
@@ -21,10 +23,9 @@ import {
   Wand2,
 } from "lucide-react";
 
-import { ProjectScoreBook } from "@/features/projects/components/ProjectScoreBook";
-import { useBookBindsItem } from "@/features/projects/hooks/useBookBindsItem";
+import { useStandHoldsItem } from "@/features/projects/hooks/useStandHoldsItem";
 import { isClosedProjectStatus } from "@/features/projects/constants/projectDomain";
-import { NotifyChoirButton, scoreStandAccessFor } from "@/features/annotations";
+import { NotifyChoirButton } from "@/features/annotations";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
 import { isManager } from "@/shared/auth/rbac";
@@ -36,8 +37,8 @@ import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { cn } from "@/shared/lib/utils";
 import { PieceRow } from "./PieceRow";
-import { RehearsalSection } from "../player/RehearsalSection";
 import { OfflineDownloadControl } from "./OfflineDownloadControl";
+import { useScoreStandPath } from "../hooks/useScoreStandPath";
 import { isReadinessWithheld, practisedProgram } from "../lib/readiness";
 import type { MaterialsDashboardGroup } from "../types/materials.dto";
 
@@ -53,11 +54,9 @@ export const ProjectMaterialGroup = ({
   // Inside a member preview the session is still the manager's, so anything
   // that writes would write as them on a screen that promises only to look.
   const { isPreview } = useArtistPreview();
-  const [isBookOpen, setBookOpen] = useState(false);
-  // The programme number a row asked the book to open at; none from the book
-  // button, which resumes where the reader left off.
-  const [bookOrder, setBookOrder] = useState<number | undefined>(undefined);
-  const bookBindsItem = useBookBindsItem();
+  const navigate = useNavigate();
+  const standPath = useScoreStandPath();
+  const standHoldsItem = useStandHoldsItem();
   const isArchived = group.project.status === "DONE";
   const hasProgram = group.program.length > 0;
 
@@ -91,19 +90,18 @@ export const ProjectMaterialGroup = ({
     !isPreview &&
     !isClosedProjectStatus(group.project.status) &&
     (isManager(user) || group.isConducting);
-  // A row's "Nuty" opens this one book at its piece rather than the piece's
-  // edition, so a rehearsal turns from piece to piece on one stand. Not in a
-  // preview, where the book is not mounted at all.
+  // A row's "Nuty" opens the project's stand at its piece rather than the
+  // piece's edition alone, so a rehearsal turns from piece to piece on one
+  // stand. Not in a preview, which opens nothing as the manager.
   const projectId = group.project.id;
-  const opensRowsInBook = group.project.has_score_pdf && !isPreview;
-  const openBookAt = useCallback(
-    async (order: number): Promise<boolean> => {
-      if (!(await bookBindsItem(projectId, order))) return false;
-      setBookOrder(order);
-      setBookOpen(true);
+  const hasBook = group.project.has_score_pdf;
+  const openStandAt = useCallback(
+    async (pieceId: string, order: number): Promise<boolean> => {
+      if (!(await standHoldsItem(projectId, order, hasBook))) return false;
+      navigate(standPath({ projectId, pieceId }));
       return true;
     },
-    [bookBindsItem, projectId],
+    [hasBook, navigate, projectId, standHoldsItem, standPath],
   );
 
   return (
@@ -223,68 +221,23 @@ export const ProjectMaterialGroup = ({
         )}
       </div>
 
-      {/* The whole concert in binding order, with the pencil in it. It leads the
-          pieces because that is what a singer picks up on the way to a
-          rehearsal — the rows below are for working on one piece at a time. */}
-      {group.project.has_score_pdf && (
-        <>
-          {/* In a preview the button stays, dimmed, as the answer to "does
-              Kasia have the book" — but the book is not opened: it would be the
-              manager's stand, with their pencil, the choir's set-aside and
-              their copy number, over the singer's page. */}
-          <div inert={isPreview} className={cn(isPreview && INERT_SURFACE)}>
-            <Button
-              variant="secondary"
-              size="touch"
-              leftIcon={<BookOpen size={14} aria-hidden="true" />}
-              onClick={() => {
-                setBookOrder(undefined);
-                setBookOpen(true);
-              }}
-              className="w-full sm:w-auto"
-            >
-              {t("score_book.title", "Książka nutowa")}
-            </Button>
-          </div>
-          {!isPreview && (
-            <ProjectScoreBook
-              projectId={group.project.id}
-              projectTitle={group.project.title}
-              isOpen={isBookOpen}
-              initialOrder={bookOrder}
-              // The pencil follows the ROLE, not the podium. Standing in front of
-              // the choir — whether as the named conductor or as a stand-in — does
-              // not make someone a manager. The one exception is a leader whose
-              // grant opens a layer, and the book is one stand over the whole
-              // programme, so each layer is armed only when EVERY piece in it is
-              // theirs to write there — a pill the server would refuse on half
-              // the pages reads as the app losing marks.
-              {...scoreStandAccessFor({
-                isManager: isManager(user),
-                mayMarkForChoir:
-                  group.program.length > 0 &&
-                  group.program.every((item) => item.piece.may_mark_for_choir),
-                mayMarkWithConductor:
-                  group.program.length > 0 &&
-                  group.program.every((item) => item.piece.may_mark_with_conductor === true),
-              })}
-              canNotifyChoir={canNotifyChoir}
-              // The piece in front of the reader brings its own pitches into
-              // the book's sheet, matched by programme number.
-              pieceSection={(order) => {
-                const entry = group.program.find((item) => item.order === order);
-                return entry ? (
-                  <RehearsalSection
-                    piece={entry.piece}
-                    projectId={group.project.id}
-                    canEditPitches={isManager(user)}
-                  />
-                ) : null;
-              }}
-              onClose={() => setBookOpen(false)}
-            />
-          )}
-        </>
+      {/* The project's score stand, at the head of the pieces: the whole
+          programme with the pencil in it, opened where the reader last
+          stopped. In a preview the button stays, dimmed, and opens nothing:
+          the stand would be the manager's, with their pencil and their copy
+          number, over the singer's page. */}
+      {hasProgram && !isArchived && (
+        <div inert={isPreview} className={cn(isPreview && INERT_SURFACE)}>
+          <Button
+            variant="secondary"
+            size="touch"
+            leftIcon={<BookOpen size={14} aria-hidden="true" />}
+            onClick={() => navigate(standPath({ projectId }))}
+            className="w-full sm:w-auto"
+          >
+            {t("score_stand.index_entry", "Nuty")}
+          </Button>
+        </div>
       )}
 
       {canNotifyChoir && hasProgram && (
@@ -302,7 +255,7 @@ export const ProjectMaterialGroup = ({
             isArchived={isArchived}
             hideReadiness={hasNoSeat}
             canNotifyChoir={canNotifyChoir}
-            openInBook={opensRowsInBook ? openBookAt : undefined}
+            openInStand={isPreview ? undefined : openStandAt}
           />
         ))}
       </div>

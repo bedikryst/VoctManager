@@ -68,6 +68,8 @@ interface PdfReadingPanelProps {
   onGoTo: (page: number) => void;
   /** Go to a page and put the sheet away (a contents line, a typed number). */
   onGoToAndClose: (page: number) => void;
+  /** Put the sheet away (a contents line the host opens itself). */
+  onCloseSheet: () => void;
   fitMode: FitMode;
   resolvedFit: ResolvedFitMode;
   onFitModeChange: (mode: FitMode) => void;
@@ -84,6 +86,7 @@ export const PdfReadingPanel = ({
   labelling,
   onGoTo,
   onGoToAndClose,
+  onCloseSheet,
   fitMode,
   resolvedFit,
   onFitModeChange,
@@ -95,6 +98,8 @@ export const PdfReadingPanel = ({
   // An entry that knows its last page is current while the reader is inside
   // it; bookmarks know only where they start, so the last one begun is.
   const activeKey = useMemo(() => {
+    const declared = contents.find((entry) => entry.current);
+    if (declared) return declared.key;
     const spanned = contents.find(
       (entry) =>
         entry.page !== null &&
@@ -160,15 +165,22 @@ export const PdfReadingPanel = ({
                 "flex w-full items-start gap-3 rounded-chip px-2 py-2 text-left",
                 (entry.depth ?? 0) > 0 && "pl-6",
               );
-              const page = entry.page;
+              const { page, open } = entry;
               return (
                 <li key={entry.key}>
-                  {page === null ? (
+                  {page === null && !open ? (
                     <div className={cn(rowClass, "text-ink-on-inverse/50")}>{body}</div>
                   ) : (
                     <button
                       type="button"
-                      onClick={() => onGoToAndClose(page)}
+                      onClick={() => {
+                        if (open) {
+                          open();
+                          onCloseSheet();
+                        } else if (page !== null) {
+                          onGoToAndClose(page);
+                        }
+                      }}
                       aria-current={isActive ? "true" : undefined}
                       className={cn(
                         rowClass,

@@ -88,7 +88,7 @@ import { useIncomingMarks } from "./lib/useIncomingMarks";
 import { CARD_ATTR } from "./lib/useOverlayInput";
 import { useSavedPhrases } from "./lib/useSavedPhrases";
 import { bookFocusY, bookPageFor, type ScoreBook } from "./lib/scoreBook";
-import { layerOf, WRITE_LAYERS, type WriteLayer } from "./lib/layers";
+import { isWriteLayer, layerOf, WRITE_LAYERS, type WriteLayer } from "./lib/layers";
 import {
   canonicalVoices,
   isAddressedTo,
@@ -99,6 +99,7 @@ import {
 import type { MarkClipboard, MarkEdit, SelectionKeys } from "./lib/selection";
 import {
   isComment,
+  type AnnotationLayer,
   type AnnotationPatch,
   type LinkMark,
   type MarkDraft,
@@ -192,6 +193,20 @@ export interface UseScoreAnnotatorOptions {
    * toolbar then carries "Powiadom chór" for it.
    */
   notifyProjectId?: string | null;
+  /**
+   * The stand opens to write: the toolbar out and the last writing tool in
+   * hand, on every device. For a reader who writes for others on the project
+   * (a manager, the podium, a leader under a grant), whose evening on it is
+   * spent writing; a singer's stand opens to read. Escape still puts the tool
+   * down.
+   */
+  openReady?: boolean;
+  /**
+   * Remember the layer the next mark goes to under this key (the project), so
+   * a private note does not cost two taps on every open. The first open of a
+   * scope starts where the mode does.
+   */
+  layerScope?: string | null;
 }
 
 export interface ScoreAnnotatorBindings {
@@ -237,6 +252,8 @@ export const useScoreAnnotator = ({
   book = null,
   active = true,
   notifyProjectId = null,
+  openReady = false,
+  layerScope = null,
 }: UseScoreAnnotatorOptions): ScoreAnnotatorBindings => {
   const { t } = useTranslation();
   const isConductor = mode === "conductor";
@@ -274,10 +291,18 @@ export const useScoreAnnotator = ({
     ? (book.frames.get(pageApi.currentPage)?.edition ?? null)
     : editionId;
 
+  // A remembered layer must still be one this reader writes to: a grant can be
+  // narrowed between two evenings.
+  const acceptsLayer = useCallback(
+    (layer: AnnotationLayer) =>
+      isConductor ? isWriteLayer(layer) : layer === "personal" || reach.some((open) => open === layer),
+    [isConductor, reach],
+  );
   const tools = useAnnotationTools(
     isConductor ? "shared" : "personal",
     isConductor,
     activeEditionId,
+    { ready: openReady, layerScope, acceptsLayer },
   );
   const activeTool = tools.tool;
   const setTool = tools.setTool;
@@ -1153,6 +1178,7 @@ export const useScoreAnnotator = ({
         onClearAll={handleClearAll}
         onOpenGuide={() => setGuideOpen(true)}
         notifySlot={notifySlot}
+        openExpanded={openReady}
       />
     ) : notifySlot ? (
       <BareToolbar>{notifySlot}</BareToolbar>

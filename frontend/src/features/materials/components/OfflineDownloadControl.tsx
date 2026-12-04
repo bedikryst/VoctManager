@@ -3,7 +3,8 @@
  * @description Per-concert "download for offline practice" affordance. Pulls the
  * concert book, every voice track, every score and their markings down so the
  * chorister can rehearse on the train with no signal — the reliable counterpart
- * to passive streaming. Lives in the Songbook project header.
+ * to passive streaming. Lives in the Songbook project header, and as one icon
+ * in the score stand's top band (`surface="band"`).
  *
  * Deliberately ONE control, not "concert" and "concert + book": the book is what
  * a singer reads from at the rehearsal this is meant for, so a download without
@@ -17,7 +18,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Check, CloudDownload, Loader2, RotateCw, Trash2, TriangleAlert } from "lucide-react";
 
-import { Eyebrow } from "@/shared/ui/primitives/typography";
+import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { bandButton, bandIconButton } from "@/shared/ui/composites/PdfViewer";
 import { cn } from "@/shared/lib/utils";
 import { useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
 import { INERT_SURFACE } from "@/shared/ui/primitives/inertSurface";
@@ -31,10 +33,62 @@ import type { MaterialsDashboardGroup } from "../types/materials.dto";
 
 interface OfflineDownloadControlProps {
   group: MaterialsDashboardGroup;
+  /**
+   * `page` for the songbook's project header; `band` for the score stand's top
+   * band, one icon on the dark band that names its state in its label, so a
+   * tablet takes the programme down before an evening without signal.
+   */
+  surface?: "page" | "band";
 }
+
+/** The stand's band: one icon, its state in its name; the count while it fills. */
+const BandOfflineControl = ({
+  isDownloading,
+  progressLabel,
+  isReady,
+  isPartial,
+  onDownload,
+}: {
+  readonly isDownloading: boolean;
+  readonly progressLabel: string | null;
+  readonly isReady: boolean;
+  readonly isPartial: boolean;
+  readonly onDownload: () => void;
+}): React.JSX.Element => {
+  const { t } = useTranslation();
+  if (isDownloading) {
+    return (
+      <span className={cn(bandButton, "gap-1.5 px-3")} aria-live="polite">
+        <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+        {progressLabel && (
+          <Text as="span" size="sm" color="inherit" className="tabular-nums">
+            {progressLabel}
+          </Text>
+        )}
+      </span>
+    );
+  }
+  if (isReady) {
+    const label = t("offline.download.ready_badge", "Dostępne offline");
+    return (
+      <span role="img" aria-label={label} title={label} className={bandIconButton}>
+        <Check size={18} aria-hidden="true" />
+      </span>
+    );
+  }
+  const label = isPartial
+    ? t("offline.download.retry", "Pobierz ponownie")
+    : t("offline.download.action", "Pobierz na offline");
+  return (
+    <button type="button" onClick={onDownload} aria-label={label} title={label} className={bandIconButton}>
+      {isPartial ? <TriangleAlert size={18} aria-hidden="true" /> : <CloudDownload size={18} aria-hidden="true" />}
+    </button>
+  );
+};
 
 export const OfflineDownloadControl = ({
   group,
+  surface = "page",
 }: OfflineDownloadControlProps): React.JSX.Element | null => {
   const { t } = useTranslation();
   const { isPreview } = useArtistPreview();
@@ -81,6 +135,20 @@ export const OfflineDownloadControl = ({
 
   // Offline storage needs a service worker — hide the control where unsupported.
   if (!isServiceWorkerSupported()) return null;
+
+  if (surface === "band") {
+    if (isPreview) return null;
+    const total = progress?.total ?? 0;
+    return (
+      <BandOfflineControl
+        isDownloading={isDownloading}
+        progressLabel={total > 0 ? `${progress?.done ?? 0}/${total}` : null}
+        isReady={isReady}
+        isPartial={isPartial}
+        onDownload={() => void handleDownload()}
+      />
+    );
+  }
 
   // Inside a preview the three states below would report the MANAGER's own
   // offline store for this concert, keyed by project alone — "Dostępne offline"

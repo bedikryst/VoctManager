@@ -13,7 +13,8 @@
  * (`PieceSwipe`, through `PieceTurnChrome`).
  *
  * An evening of the project is a page of it too (`rehearsals/<rehearsalId>`),
- * and so is the concert day (`day`, `SingerDayPage`).
+ * and so is the concert day (`day`, `SingerDayPage`). The score stand (`nuty`,
+ * `ProjectScoreStand`) lies over the first page, which stays beneath it.
  *
  * A project the reader is not cast in sends them to the songbook, except on an
  * evening's page: a leader handed only the roll call holds neither a seat nor
@@ -42,9 +43,11 @@ import {
   materialsPiecePath,
   materialsProjectPageOf,
   materialsProjectPath,
+  materialsStandPath,
 } from "./lib/materialsViews";
 import { SingerProjectIndex } from "./components/SingerProjectIndex";
 import { PieceTurnChrome } from "./components/PieceTurnNav";
+import { ProjectScoreStand } from "./stand/ProjectScoreStand";
 
 export default function SingerProjectLayout(): React.JSX.Element {
   const { projectId = "" } = useParams<{ projectId: string }>();
@@ -52,6 +55,7 @@ export default function SingerProjectLayout(): React.JSX.Element {
   const { isLoaded, isError, retry, entry } = useSingerProject(projectId);
   const page = materialsProjectPageOf(projectId, location.pathname);
   const pieceId = page.kind === "piece" ? page.pieceId : null;
+  // The stand lies over the first page, so the first page stays beneath it.
   const pageKey =
     page.kind === "piece"
       ? page.pieceId
@@ -60,6 +64,7 @@ export default function SingerProjectLayout(): React.JSX.Element {
         : page.kind === "day"
           ? "day"
           : "";
+  const isStand = page.kind === "stand";
   const turnMotion = pageTurnOf(location.state);
   const pageRef = useRef<HTMLDivElement>(null);
   const pathOf = useCallback((piece: string) => materialsPiecePath(projectId, piece), [projectId]);
@@ -83,7 +88,7 @@ export default function SingerProjectLayout(): React.JSX.Element {
 
   const index = entry ? <SingerProjectIndex entry={entry} /> : null;
   const phoneTop =
-    page.kind === "first" ? (
+    page.kind === "first" || isStand ? (
       <div className="mb-8">{index}</div>
     ) : entry ? (
       <ShellBackLink to={materialsProjectPath(projectId)} label={entry.project.title} />
@@ -115,7 +120,11 @@ export default function SingerProjectLayout(): React.JSX.Element {
         firstPagePath={materialsProjectPath(projectId)}
         pathOf={pathOf}
         pageRef={pageRef}
+        standPath={entry && !isStand ? materialsStandPath(projectId) : null}
       />
+      {entry && (
+        <ProjectScoreStand projectId={projectId} isOpen={isStand} firstPagePath={materialsProjectPath(projectId)} />
+      )}
     </PageTransition>
   );
 }

@@ -9,9 +9,11 @@
  *
  * What describes this device outlives the viewer (`deviceStorage`), because a
  * rehearsal gives you a bar and a half to write something down: the tool last in
- * hand and the shape it draws, the size of notes and stamps (per edition, see
- * `usePersistedScale`), whether notes are italic, whether the finger draws,
- * which layers are shown and whether the reader's voice filters them.
+ * hand and the shape it draws, the last tool that writes, the size of notes and
+ * stamps (per edition, see `usePersistedScale`), whether notes are italic,
+ * whether the finger draws, which layers are shown and whether the reader's
+ * voice filters them, and, where the stand names a scope (a project), the
+ * layer the next mark goes to.
  * None of it is server state. The two values every mounted stand reads live are
  * the reading switches (see `hiddenLayers` and `voiceFilter`); the rest is read
  * as a stand mounts.
@@ -86,6 +88,10 @@ export const TOOL_KEYS: Readonly<Record<AnnotationTool, string>> = {
 };
 
 const TOOL_STORAGE_KEY = "voct.annotations.tool";
+/** The last tool that writes, which a stand opened ready puts in hand. */
+const WRITING_TOOL_STORAGE_KEY = "voct.annotations.writing_tool";
+/** The layer the next mark goes to, per scope (a project), suffixed with it. */
+const LAYER_STORAGE_KEY = "voct.annotations.layer";
 const FINGER_DRAW_STORAGE_KEY = "voct.annotations.finger_draw";
 const TEXT_SCALE_STORAGE_KEY = "voct.annotations.text_scale";
 const STAMP_SCALE_STORAGE_KEY = "voct.annotations.stamp_scale";
@@ -348,17 +354,46 @@ export interface AnnotationToolState {
   setVoiceFilter: (filter: VoiceFilter) => void;
 }
 
+/** A tool that puts something on the page, as opposed to browsing or erasing it. */
+const isWritingTool = (value: string | null): value is AnnotationTool =>
+  isAnnotationTool(value) && value !== "pointer" && value !== "eraser" && value !== "select";
+
+export interface AnnotationToolOptions {
+  /**
+   * The stand opens to write: the last writing tool in hand (the pen the first
+   * time) on every device, the finger's first touch included. For a reader who
+   * writes for others on a project, whose evening is spent writing.
+   */
+  readonly ready?: boolean;
+  /**
+   * Remember the layer the next mark goes to under this key (a project), so a
+   * conductor writing privately keeps writing privately. Null: every open
+   * starts at `initialLayer`.
+   */
+  readonly layerScope?: string | null;
+  /** Whether a remembered layer is one this reader may still write to. */
+  readonly acceptsLayer?: (layer: AnnotationLayer) => boolean;
+}
+
+const isAnnotationLayer = (value: string | null): value is AnnotationLayer =>
+  value === "shared" || value === "conductor" || value === "leader" || value === "personal";
+
 export const useAnnotationTools = (
   initialLayer: AnnotationLayer = "shared",
   isManager = true,
   /** The edition open on the stand; the sizes are remembered per edition. */
   editionId: string | null = null,
+  { ready = false, layerScope = null, acceptsLayer }: AnnotationToolOptions = {},
 ): AnnotationToolState => {
   const stylusSeen = useStylusPresence();
   const [fingerDraw, setFingerDrawState] = useState<boolean>(() =>
     resolveFingerDraw(readStylusSeen()),
   );
   const [tool, setToolState] = useState<AnnotationTool>(() => {
+    if (ready) {
+      const writing = readStored(WRITING_TOOL_STORAGE_KEY);
+      return isWritingTool(writing) ? writing : "pen";
+    }
     const stored = readStored(TOOL_STORAGE_KEY);
     // The eraser is never restored: a tool that deletes on contact has to be
     // picked up on purpose, every time.
@@ -375,6 +410,7 @@ export const useAnnotationTools = (
   const setTool = useCallback((next: AnnotationTool) => {
     setToolState(next);
     writeStored(TOOL_STORAGE_KEY, next);
+    if (isWritingTool(next)) writeStored(WRITING_TOOL_STORAGE_KEY, next);
   }, []);
 
   const setFingerDraw = useCallback((next: boolean) => {
@@ -416,7 +452,18 @@ export const useAnnotationTools = (
     writeStored(NOTE_ITALIC_STORAGE_KEY, next ? "1" : "0");
   }, []);
   const [stamp, setStamp] = useState<string>(DEFAULT_STAMP);
-  const [layer, setLayer] = useState<AnnotationLayer>(initialLayer);
+  const [layer, setLayerState] = useState<AnnotationLayer>(() => {
+    if (!layerScope) return initialLayer;
+    const stored = readStored(`${LAYER_STORAGE_KEY}.${layerScope}`);
+    return isAnnotationLayer(stored) && (acceptsLayer?.(stored) ?? true) ? stored : initialLayer;
+  });
+  const setLayer = useCallback(
+    (next: AnnotationLayer) => {
+      setLayerState(next);
+      if (layerScope) writeStored(`${LAYER_STORAGE_KEY}.${layerScope}`, next);
+    },
+    [layerScope],
+  );
   const [voices, setVoices] = useState<readonly VoiceSection[]>([]);
   const currentVoiceFilter = useSyncExternalStore(subscribeVoiceFilter, readVoiceFilter);
   // Remembered too: a conductor previewing what the choir sees, or a singer who

@@ -4,12 +4,12 @@
  *
  * A member preview is the manager's session wearing the member's screen, so a
  * working "Powiadom chór" there paged the real choir from a screen that promises
- * only to look — and the concert book opened from it was the manager's stand,
+ * only to look — and the score stand opened from it was the manager's stand,
  * with their pencil and the choir's set-aside. And a project that is over or
  * called off has no cast left to tell.
  *
- * And where a piece's score opens: in the concert book at that piece whenever
- * the book binds it, so a rehearsal stays on one stand.
+ * And where a piece's score opens: on the project's score stand at that piece
+ * whenever the stand holds it, so a rehearsal stays on one stand.
  * @module features/materials/components/ProjectMaterialGroup.test
  */
 
@@ -35,13 +35,7 @@ vi.mock("react-pdf", () => ({
   pdfjs: { GlobalWorkerOptions: {} },
 }));
 
-const { scoreBook, pieceRow } = vi.hoisted(() => ({ scoreBook: vi.fn(), pieceRow: vi.fn() }));
-vi.mock("@/features/projects/components/ProjectScoreBook", () => ({
-  ProjectScoreBook: (props: unknown) => {
-    scoreBook(props);
-    return null;
-  },
-}));
+const { pieceRow } = vi.hoisted(() => ({ pieceRow: vi.fn() }));
 vi.mock("./PieceRow", () => ({
   PieceRow: (props: unknown) => {
     pieceRow(props);
@@ -113,18 +107,16 @@ describe("Powiadom chór in the songbook", () => {
     ).toBeTruthy();
   });
 
-  it("is never offered inside a member preview, and the book does not open there", async () => {
+  it("is never offered inside a member preview, and the stand does not open there", async () => {
     arrangeNews();
-    scoreBook.mockClear();
     renderWithPanel(
       <ArtistPreviewProvider artist={KASIA}>
         <ProjectMaterialGroup group={group()} />
       </ArtistPreviewProvider>,
     );
 
-    const open = await screen.findByRole("button", { name: "Książka nutowa" });
+    const open = await screen.findByRole("button", { name: "Nuty" });
     expect(open.closest("[inert]")).not.toBeNull();
-    expect(scoreBook).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: /Powiadom chór/ })).toBeNull();
   });
 
@@ -133,15 +125,12 @@ describe("Powiadom chór in the songbook", () => {
     for (const status of ["DONE", "CANC"]) {
       const { unmount } = renderWithPanel(<ProjectMaterialGroup group={group(status)} />);
       expect(screen.queryByRole("button", { name: /Powiadom chór/ })).toBeNull();
-      expect(scoreBook).toHaveBeenLastCalledWith(
-        expect.objectContaining({ canNotifyChoir: false }),
-      );
       unmount();
     }
   });
 });
 
-type RowProps = { openInBook?: (order: number) => Promise<boolean> };
+type RowProps = { openInStand?: (pieceId: string, order: number) => Promise<boolean> };
 
 const arrangeMap = (boundPages: number[]): void => {
   server.use(
@@ -160,38 +149,40 @@ const arrangeMap = (boundPages: number[]): void => {
 
 const lastRow = (): RowProps => pieceRow.mock.lastCall?.[0] as RowProps;
 
+const openRow = async (): Promise<boolean> => {
+  let opened = false;
+  await act(async () => {
+    opened = (await lastRow().openInStand?.("piece-1", 1)) ?? false;
+  });
+  return opened;
+};
+
 describe("a piece's score in the songbook", () => {
-  it("opens the concert book at that piece when the book binds it", async () => {
+  it("opens the stand at that piece when the built book binds it", async () => {
     arrangeNews();
     arrangeMap([3, 4]);
     renderWithPanel(<ProjectMaterialGroup group={group()} />);
 
-    let opened = false;
-    await act(async () => {
-      opened = (await lastRow().openInBook?.(1)) ?? false;
-    });
-
-    expect(opened).toBe(true);
-    expect(scoreBook).toHaveBeenLastCalledWith(
-      expect.objectContaining({ isOpen: true, initialOrder: 1 }),
-    );
+    expect(await openRow()).toBe(true);
   });
 
-  it("leaves the piece to its edition when the book holds no pages for it", async () => {
+  it("opens the stand at that piece when the book is a hand-uploaded file", async () => {
     arrangeNews();
     arrangeMap([]);
     renderWithPanel(<ProjectMaterialGroup group={group()} />);
 
-    let opened = true;
-    await act(async () => {
-      opened = (await lastRow().openInBook?.(1)) ?? false;
-    });
-
-    expect(opened).toBe(false);
-    expect(scoreBook).toHaveBeenLastCalledWith(expect.objectContaining({ isOpen: false }));
+    expect(await openRow()).toBe(true);
   });
 
-  it("does not route a member preview's rows into the book", () => {
+  it("leaves the piece to its edition when the built book holds no pages for it", async () => {
+    arrangeNews();
+    arrangeMap([5, 6]);
+    renderWithPanel(<ProjectMaterialGroup group={group()} />);
+
+    expect(await openRow()).toBe(false);
+  });
+
+  it("does not route a member preview's rows onto the stand", () => {
     arrangeNews();
     renderWithPanel(
       <ArtistPreviewProvider artist={KASIA}>
@@ -199,6 +190,6 @@ describe("a piece's score in the songbook", () => {
       </ArtistPreviewProvider>,
     );
 
-    expect(lastRow().openInBook).toBeUndefined();
+    expect(lastRow().openInStand).toBeUndefined();
   });
 });

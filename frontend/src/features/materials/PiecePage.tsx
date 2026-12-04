@@ -8,11 +8,12 @@
  *
  * The head: the title in Cormorant, the composer under it, a line of facts
  * joined by commas, the reader's own part in ink ("Śpiewasz: Alt 1"), then
- * the score as the page's one gold action. The piece's place in the programme
- * is not on the page: the phone's running head says it, and on the desk the
- * index marks the piece. Below it the practice sections, in the sheet's
- * grammar: the score opens in-app (gated PdfViewer, audio keeps playing
- * underneath), the practice console is a slip with its modes as one switch,
+ * the score as the page's one gold action, which opens the project's score
+ * stand at this piece (`ProjectScoreStand`); the piece's other editions open
+ * here. The piece's place in the programme is not on the page: the phone's
+ * running head says it, and on the desk the index marks the piece. Below it
+ * the practice sections, in the sheet's grammar: the audio keeps playing
+ * under the score, the practice console is a slip with its modes as one switch,
  * and a pitch pipe pre-highlights the piece's tonic. "Na próbach" leads them,
  * and a manager's "Głosy w tym utworze" stands over the divisi. On a phone
  * the surface is split into Ćwicz / Tekst / Obsada tabs to kill the scroll;
@@ -29,7 +30,7 @@
  * @module features/materials/PiecePage
  */
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowUpRight, EyeOff, Languages, Lock, Music2, Users, Youtube } from "lucide-react";
@@ -39,8 +40,7 @@ import { previewSongbookPath, useArtistPreview } from "@/app/providers/ArtistPre
 import { INERT_SURFACE } from "@/shared/ui/primitives/inertSurface";
 import { isManager } from "@/shared/auth/rbac";
 import { ScoreStandModal, scoreStandAccessFor } from "@/features/annotations";
-import { ProjectScoreBook } from "@/features/projects/components/ProjectScoreBook";
-import { useBookBindsItem } from "@/features/projects/hooks/useBookBindsItem";
+import { useStandHoldsItem } from "@/features/projects/hooks/useStandHoldsItem";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { PitchPipe, parseMusicalKeyTonic } from "@/shared/ui/instruments/PitchPipe";
@@ -56,6 +56,7 @@ import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { NotAPlace } from "@/shared/lib/navigation/shellMemory";
 
 import { useMaterialsData } from "./hooks/useMaterialsData";
+import { useScoreStandPath } from "./hooks/useScoreStandPath";
 import { useSetPieceReadiness } from "./api/materials.queries";
 import { MaterialsService } from "./api/materials.service";
 import { ReadinessControl } from "./components/ReadinessControl";
@@ -110,7 +111,9 @@ interface PiecePageProps {
 export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.JSX.Element => {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const bookBindsItem = useBookBindsItem();
+  const navigate = useNavigate();
+  const standHoldsItem = useStandHoldsItem();
+  const standPath = useScoreStandPath();
   const { isPreview, artist: previewArtist } = useArtistPreview();
 
   /** A preview leads back to its own songbook; a sheet to the project's first page. */
@@ -121,7 +124,6 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
   const readinessMutation = useSetPieceReadiness();
   const [tab, setTab] = useState<PieceTab>("practice");
   const [openEdition, setOpenEdition] = useState<PiecePdfLink | null>(null);
-  const [bookOpen, setBookOpen] = useState(false);
   const [openingScore, setOpeningScore] = useState(false);
 
   const inSheet = sheet !== undefined;
@@ -167,12 +169,14 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
   const { piece } = programItem;
   const isArchived = group.project.status === "DONE";
   const pdfLinks = getPiecePdfLinks({ editions: piece.editions });
+  // The project's stand at this piece, so the next piece is one key away;
+  // the piece's own edition here only where a built book leaves it out.
   const openPrimaryScore = async () => {
     if (!pdfLinks[0] || openingScore) return;
     setOpeningScore(true);
-    const inBook = group.project.has_score_pdf && (await bookBindsItem(group.project.id, programItem.order));
+    const onStand = await standHoldsItem(group.project.id, programItem.order, group.project.has_score_pdf);
     setOpeningScore(false);
-    if (inBook) setBookOpen(true);
+    if (onStand) navigate(standPath({ projectId: group.project.id, pieceId: piece.id }));
     else setOpenEdition(pdfLinks[0]);
   };
   const referenceLinks = getReferenceRecordingLinks({ recordings: piece.recordings });
@@ -578,49 +582,27 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
           annotations, their watermark, their copy number logged against the
           singer's page. */}
       {!isPreview && (
-        <>
-          <ScoreStandModal
-            isOpen={openEdition !== null}
-            editionId={openEdition?.id ?? null}
-            {...scoreStandAccessFor({
-              isManager: isManager(user),
-              mayMarkForChoir: piece.may_mark_for_choir,
-              mayMarkWithConductor: piece.may_mark_with_conductor === true,
-            })}
-            title={piece.title}
-            subtitle={openEdition?.label ?? composerName}
-            fileName={openEdition ? pdfFileName(openEdition.label) : undefined}
-            fetchBlob={openEdition ? () => MaterialsService.fetchScoreEditionBlob(openEdition.id) : null}
-            canExport={openEdition?.canExport ?? true}
-            preferredFit={openEdition?.wholePage ? "page" : undefined}
-            sheetSection={
-              /* Rehearsal instrument: starting pitches + practice-player remote,
-                 in the stand's sheet while the score is open. */
-              <RehearsalSection piece={piece} projectId={group.project.id} canEditPitches={isManager(user)} />
-            }
-            onClose={() => setOpenEdition(null)}
-          />
-          <ProjectScoreBook
-            projectId={group.project.id}
-            projectTitle={group.project.title}
-            isOpen={bookOpen}
-            initialOrder={programItem.order}
-            {...scoreStandAccessFor({
-              isManager: isManager(user),
-              mayMarkForChoir:
-                group.program.length > 0 && group.program.every((entry) => entry.piece.may_mark_for_choir),
-              mayMarkWithConductor:
-                group.program.length > 0 && group.program.every((entry) => entry.piece.may_mark_with_conductor === true),
-            })}
-            pieceSection={(order) => {
-              const entry = group.program.find((item) => item.order === order);
-              return entry ? (
-                <RehearsalSection piece={entry.piece} projectId={group.project.id} canEditPitches={isManager(user)} />
-              ) : null;
-            }}
-            onClose={() => setBookOpen(false)}
-          />
-        </>
+        <ScoreStandModal
+          isOpen={openEdition !== null}
+          editionId={openEdition?.id ?? null}
+          {...scoreStandAccessFor({
+            isManager: isManager(user),
+            mayMarkForChoir: piece.may_mark_for_choir,
+            mayMarkWithConductor: piece.may_mark_with_conductor === true,
+          })}
+          title={piece.title}
+          subtitle={openEdition?.label ?? composerName}
+          fileName={openEdition ? pdfFileName(openEdition.label) : undefined}
+          fetchBlob={openEdition ? () => MaterialsService.fetchScoreEditionBlob(openEdition.id) : null}
+          canExport={openEdition?.canExport ?? true}
+          preferredFit={openEdition?.wholePage ? "page" : undefined}
+          sheetSection={
+            /* Rehearsal instrument: starting pitches + practice-player remote,
+               in the stand's sheet while the score is open. */
+            <RehearsalSection piece={piece} projectId={group.project.id} canEditPitches={isManager(user)} />
+          }
+          onClose={() => setOpenEdition(null)}
+        />
       )}
     </PieceFrame>
   );

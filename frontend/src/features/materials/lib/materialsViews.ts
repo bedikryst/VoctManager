@@ -3,8 +3,9 @@
  * @description The songbook's addresses. Its two views: the music in
  * preparation at the bare path, the finished projects at `?widok=archiwum`,
  * the same word the project list uses (the cover's `Archiwum` opens a singer's
- * archive by this address). Below it, a project's own page, its pieces, its
- * evenings (`rehearsals/<rehearsalId>`) and its concert day (`day`).
+ * archive by this address). Below it, a project's own page, its score stand
+ * (`nuty`), its pieces, its evenings (`rehearsals/<rehearsalId>`) and its
+ * concert day (`day`).
  * @module features/materials/lib/materialsViews
  */
 
@@ -44,9 +45,23 @@ export const DAY_SEGMENT = "day";
 export const materialsDayPath = (projectId: string | number): string =>
   `${MATERIALS_PATH}/${projectId}/${DAY_SEGMENT}`;
 
-/** What a page under the project is: its first page, a piece, an evening, or the day. */
+/**
+ * The project's score stand (`nuty`), laid over the project's first page, and
+ * the query that names where on it the reader stands: the piece, and the page
+ * counted inside that piece. A manager's stand has the same segment inside the
+ * hub; `projectScorePath` builds both.
+ */
+export const STAND_SEGMENT = "nuty";
+export const STAND_PIECE_PARAM = "utwor";
+export const STAND_PAGE_PARAM = "strona";
+
+export const materialsStandPath = (projectId: string | number): string =>
+  `${MATERIALS_PATH}/${projectId}/${STAND_SEGMENT}`;
+
+/** What a page under the project is: its first page, the stand, a piece, an evening, or the day. */
 export type MaterialsProjectPage =
   | { readonly kind: "first" }
+  | { readonly kind: "stand" }
   | { readonly kind: "day" }
   | { readonly kind: "piece"; readonly pieceId: string }
   | { readonly kind: "rehearsal"; readonly rehearsalId: string };
@@ -54,6 +69,7 @@ export type MaterialsProjectPage =
 export const materialsProjectPageOf = (projectId: string | number, pathname: string): MaterialsProjectPage => {
   const [first, second] = pathname.slice(materialsProjectPath(projectId).length).split("/").slice(1);
   if (!first) return { kind: "first" };
+  if (first === STAND_SEGMENT && !second) return { kind: "stand" };
   if (first === DAY_SEGMENT && !second) return { kind: "day" };
   if (first === REHEARSALS_SEGMENT && second) return { kind: "rehearsal", rehearsalId: second };
   return { kind: "piece", pieceId: first };

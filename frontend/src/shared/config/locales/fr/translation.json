@@ -6021,6 +6021,13 @@
     "programme_tab": "Programme",
     "title": "Recueil de partitions"
   },
+  "score_stand": {
+    "index_entry": "Partitions",
+    "resume_line": "{{title}} · p. {{page}}",
+    "from_start": "depuis le début",
+    "no_score": "sans partition",
+    "book_file": "fichier importé, sans annotations"
+  },
   "schedule": {
     "attendance": {
       "heading": "Votre présence aux répétitions",

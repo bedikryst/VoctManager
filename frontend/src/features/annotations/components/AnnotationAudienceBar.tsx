@@ -87,6 +87,27 @@ export const PersonalLayerChip = ({
   );
 };
 
+/**
+ * Where the next mark goes, in the pill's own short word ("Chór", "Prywatne"),
+ * for the folded toolbar, which must still say it. Null in personal mode, where
+ * every mark is the reader's and the word would say nothing.
+ */
+export const useNextLayerWord = (
+  mode: ScoreAnnotatorMode,
+  delegateLayers: readonly DelegateLayer[],
+  layer: AnnotationLayer,
+): string | null => {
+  const { t } = useTranslation();
+  const layerCopy = useMemo(() => writeLayerCopy(t), [t]);
+  const targetCopy = useMemo(() => delegateTargetCopy(t), [t]);
+  if (mode === "conductor") return layerCopy[asWriteLayer(layer)].short;
+  if (mode === "leader") {
+    const target = (["personal", ...delegateLayers] as const).find((candidate) => candidate === layer) ?? "personal";
+    return targetCopy[target].short;
+  }
+  return null;
+};
+
 interface AnnotationAudienceBarProps {
   mode: ScoreAnnotatorMode;
   delegateLayers: readonly DelegateLayer[];

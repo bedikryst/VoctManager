@@ -2,10 +2,11 @@
  * @file PieceRow.tsx
  * @description Slim, tap-first list row for one piece in the Songbook.
  * The two most frequent actions (open score, play my voice track) are always
- * visible — never hidden behind an accordion. "Nuty" opens the concert's book
- * at this piece when the book binds it, so a rehearsal turns from piece to piece
- * on one stand; otherwise the piece's own edition opens, with the same rehearsal
- * dock (starting pitches + player remote) as on the piece page. The whole row
+ * visible — never hidden behind an accordion. "Nuty" opens the project's score
+ * stand at this piece wherever the stand holds it, so a rehearsal turns from
+ * piece to piece on one stand; otherwise (a built book that leaves the piece
+ * out) the piece's own edition opens here, with the same rehearsal dock
+ * (starting pitches + player remote) as on the piece page. The whole row
  * navigates to the piece page for everything else.
  */
 import React, { useState } from "react";
@@ -48,10 +49,10 @@ interface PieceRowProps {
   /** The reader may tell this project's choir about new marks from the stand. */
   canNotifyChoir?: boolean;
   /**
-   * Opens the project's book at this programme number and resolves true, or
-   * resolves false when the book does not bind it — the edition opens then.
+   * Opens the project's score stand at this piece and resolves true, or
+   * resolves false when the stand does not hold it — the edition opens then.
    */
-  openInBook?: (order: number) => Promise<boolean>;
+  openInStand?: (pieceId: string, order: number) => Promise<boolean>;
 }
 
 export const PieceRow = ({
@@ -62,7 +63,7 @@ export const PieceRow = ({
   isArchived,
   hideReadiness = false,
   canNotifyChoir = false,
-  openInBook,
+  openInStand,
 }: PieceRowProps): React.JSX.Element => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -113,11 +114,11 @@ export const PieceRow = ({
   const handleOpenScore = async (event: React.MouseEvent) => {
     event.stopPropagation();
     if (isOpeningScore) return;
-    if (openInBook) {
+    if (openInStand) {
       setIsOpeningScore(true);
-      const openedBook = await openInBook(order);
+      const openedStand = await openInStand(piece.id, order);
       setIsOpeningScore(false);
-      if (openedBook) return;
+      if (openedStand) return;
     }
     setIsScoreOpen(true);
   };

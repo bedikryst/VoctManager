@@ -23,13 +23,22 @@
  *
  * The concert day is read the same way (`dayPagePath`): a manager edits it as
  * Szczegóły's `Plan dnia`, everyone else reads it at the songbook's address.
+ * So is the score stand (`projectScorePath`, `nuty`), which lies over the
+ * project's first page.
  *
  * The backend also writes the hub's own address (the announcement queue's
  * `?announce=1`, the absence list's `?absences=1`).
  * @module features/projects/lib/projectHubRoutes
  */
 
-import { materialsDayPath, materialsRehearsalPath } from "@/features/materials/lib/materialsViews";
+import {
+  materialsDayPath,
+  materialsRehearsalPath,
+  materialsStandPath,
+  STAND_PAGE_PARAM,
+  STAND_PIECE_PARAM,
+  STAND_SEGMENT,
+} from "@/features/materials/lib/materialsViews";
 import { PROJECTS_PATH } from "./projectListScope";
 
 export type ProjectHubView =
@@ -128,6 +137,34 @@ export const rehearsalPagePath = ({ projectId, rehearsalId, as, view }: Rehearsa
   return view === "roll" ? `${path}?${EVENING_VIEW_PARAM}=${EVENING_ROLL_VIEW}` : path;
 };
 
+/**
+ * Where on the project's score stand to open: a piece, and the page counted
+ * inside that piece (1 is its first page). Neither: the stand fills them from
+ * where the reader last stopped on this device.
+ */
+export interface ScoreStandTarget {
+  readonly projectId: string | number;
+  readonly as: "manager" | "singer";
+  readonly pieceId?: string | null;
+  readonly page?: number | null;
+}
+
+/**
+ * The project's score stand (`nuty`), for every reader and from every surface:
+ * a manager's lies over the hub, everyone else's over the songbook's project.
+ * It is a route, so back closes it and a reload reopens it where it was.
+ */
+export const projectScorePath = ({ projectId, as, pieceId, page }: ScoreStandTarget): string => {
+  const base = as === "manager" ? `${projectHubPath(projectId)}/${STAND_SEGMENT}` : materialsStandPath(projectId);
+  const query = new URLSearchParams();
+  if (pieceId) {
+    query.set(STAND_PIECE_PARAM, String(pieceId));
+    if (page && page > 1) query.set(STAND_PAGE_PARAM, String(page));
+  }
+  const search = query.toString();
+  return search ? `${base}?${search}` : base;
+};
+
 /** The concert day's page for a reader: the plan a manager edits, or the page a singer reads (DP13). */
 export const dayPagePath = ({ projectId, as }: { readonly projectId: string | number; readonly as: "manager" | "singer" }): string =>
   as === "manager" ? projectHubPath(projectId, "day-plan") : materialsDayPath(projectId);
@@ -151,17 +188,23 @@ export const projectRehearsalOf = (projectId: string, pathname: string): string 
     : null;
 };
 
+/** Whether a hub address is the project's score stand. */
+export const isProjectStandPath = (projectId: string, pathname: string): boolean =>
+  pathname === `${projectHubPath(projectId)}/${STAND_SEGMENT}`;
+
 /**
  * The section a hub address is in (`program` for `…/program/score`), or `""`
  * on the overview. The hub keys its content's entrance by it, so moving
  * between a section's own views does not fade the row that switches them.
- * Every piece page and every evening's page is a section of its own.
+ * Every piece page and every evening's page is a section of its own. The
+ * stand lies over the first page, so it is the first page's section.
  */
 export const projectHubSectionOf = (projectId: string, pathname: string): string => {
   const piece = projectPieceOf(projectId, pathname);
   if (piece) return `${PIECE_SEGMENT}/${piece}`;
   const evening = projectRehearsalOf(projectId, pathname);
   if (evening) return `${REHEARSALS_SEGMENT}/${evening}`;
+  if (isProjectStandPath(projectId, pathname)) return "";
   const rest = pathname.slice(projectHubPath(projectId).length);
   return rest.split("/")[1] ?? "";
 };

@@ -347,6 +347,26 @@ export const useOverlayInput = ({
     }
   }, []);
 
+  // A page that leaves under a line still being drawn (turned by a key, or the
+  // stand closed) keeps the line as far as it got. Declared before the tool's
+  // cleanup below, so on unmount it runs first and finds the line still live.
+  const shapingRef = useRef(shaping);
+  shapingRef.current = shaping;
+  const drawingRef = useRef(drawing);
+  drawingRef.current = drawing;
+  useEffect(
+    () => () => {
+      const live = strokeRef.current;
+      if (!live || !drawingRef.current || live.points.length < 2) return;
+      strokeRef.current = null;
+      const points = shapingRef.current
+        ? [live.points[0], live.points[live.points.length - 1]]
+        : [...live.points];
+      callbacks.current.onStroke(points, { tapped: false });
+    },
+    [],
+  );
+
   // Whatever a tool started ends with it: a line left half-drawn when the pen
   // is put down for the eraser would otherwise hang on the page as a ghost that
   // no pointer-up will ever commit.

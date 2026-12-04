@@ -15,9 +15,9 @@
  * s. 1"), and the sheet's Program tab lists the whole running order — each
  * piece with the printed pages it spans, and the items the book holds no pages
  * for marked as such. Its running order is the production's, never editable
- * here: what comes next on a stage is data the whole choir shares. The host
- * adds the current piece's own section (its starting pitches) and a copy of the
- * book to download.
+ * here: what comes next on a stage is data the whole choir shares. `[` and
+ * `]` turn from piece to piece. The host adds the current piece's own section
+ * (its starting pitches) and a copy of the book to download.
  *
  * A hand-uploaded book has no map and therefore no pencil and no programme.
  * That is not an error state and gets no warning: the reader is handed the
@@ -28,9 +28,10 @@
  * @module features/annotations/components/ScoreBookModal
  */
 
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
+import { pieceTurnOfKey } from "@/shared/lib/navigation/pageTurn";
 import type { PdfContentsEntry, PdfPageApi, PdfPageLabel } from "@/shared/ui/composites/PdfViewer";
 import { PdfViewerModal } from "@/shared/ui/composites/PdfViewerModal";
 
@@ -75,6 +76,12 @@ export interface ScoreBookModalProps {
   readonly pieceSection?: (order: number) => React.ReactNode;
   /** The sheet section that hands out a copy of the book, for a mapped book. */
   readonly downloadSection?: React.ReactNode;
+  /** Open with the tools out and the last one in hand — see `useScoreAnnotator`. */
+  readonly openReady?: boolean;
+  /** Keep the layer the next mark goes to under this key — see `useScoreAnnotator`. */
+  readonly layerScope?: string | null;
+  /** The host's control at the head of the top band (an offline download). */
+  readonly headSlot?: React.ReactNode;
   readonly onClose: () => void;
 }
 
@@ -94,6 +101,9 @@ export const ScoreBookModal = ({
   notifyProjectId = null,
   pieceSection,
   downloadSection,
+  openReady = false,
+  layerScope = null,
+  headSlot,
   onClose,
 }: ScoreBookModalProps): React.JSX.Element => {
   const { t } = useTranslation();
@@ -123,12 +133,38 @@ export const ScoreBookModal = ({
     delegateLayers,
     book: isOpen ? mapped : null,
     notifyProjectId,
+    openReady,
+    layerScope,
   });
-  const { onPageApiChange: updateAnnotatorPage } = annotator;
+  const { onPageApiChange: updateAnnotatorPage, claimKey: annotatorClaimKey } = annotator;
+  // Kept here as well as in the annotator, which follows the page only in a
+  // mapped book: the piece turn below needs it in either.
+  const pageApiRef = useRef<PdfPageApi | null>(null);
   const handlePageApiChange = useCallback((api: PdfPageApi) => {
+    pageApiRef.current = api;
     if (mapped) updateAnnotatorPage(api);
     if (api.numPages !== null) onPageChange?.(api.currentPage);
   }, [mapped, onPageChange, updateAnnotatorPage]);
+
+  // `[` and `]` turn the piece, as they do between piece pages: to the first
+  // page of the piece before or after the one on the stand. From front matter
+  // `]` opens the first piece. The arrows, PageUp and Space still turn pages.
+  const claimKey = useCallback(
+    (event: KeyboardEvent): boolean => {
+      const turn = pieceTurnOfKey(event);
+      const api = pageApiRef.current;
+      if (turn === null || !mapped || !api) return mapped ? annotatorClaimKey(event) : false;
+      const starts = mapped.items.map((item) => item.first_page).sort((a, b) => a - b);
+      const here = itemAtPage(mapped, api.currentPage)?.first_page ?? api.currentPage;
+      const target =
+        turn === 1
+          ? starts.find((page) => page > here)
+          : [...starts].reverse().find((page) => page < here);
+      if (target !== undefined) api.goToPage(target);
+      return true;
+    },
+    [annotatorClaimKey, mapped],
+  );
 
   // The running order, with the pages each piece spans; what the book holds no
   // pages for keeps its place in the order and says why it cannot be opened.
@@ -205,7 +241,8 @@ export const ScoreBookModal = ({
       modalSlot={mapped ? annotator.modalSlot : undefined}
       sheetTabs={mapped ? annotator.sheetTabs : undefined}
       onPageApiChange={handlePageApiChange}
-      claimKey={mapped ? annotator.claimKey : undefined}
+      claimKey={mapped ? claimKey : undefined}
+      headSlot={headSlot}
       toolLayout="rail"
       pageLabels={pageLabels}
       contents={contents}

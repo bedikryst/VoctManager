@@ -4,7 +4,9 @@
  * it resolves to the project in preparation whose next event comes soonest
  * (`useManagerHome`, `useSingerHome`) and replaces the address with that
  * project's first page, so the address names the project. A manager lands on
- * the hub, a singer on their project page. With nothing in preparation it
+ * the hub, a singer on their project page. The scores' front door, `/panel/nuty`
+ * (the PWA's `Nuty` shortcut), resolves the same way to that project's score
+ * stand. With nothing in preparation it
  * lays out the empty shelf (`EmptyShelf`). When the reads it resolves from
  * fail, it says so and offers to ask again (`SheetLoadError`).
  *
@@ -28,7 +30,7 @@ import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { artistKeys } from "@/features/artists/api/artist.queries";
 import { ArtistService } from "@/features/artists/api/artist.service";
-import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
+import { projectHubPath, projectScorePath } from "@/features/projects/lib/projectHubRoutes";
 import { getLocationLabel } from "@/features/projects/lib/projectPresentation";
 import { useSingerHome } from "@/features/materials/hooks/useSingerProject";
 import { materialsProjectPath } from "@/features/materials/lib/materialsViews";
@@ -62,12 +64,21 @@ const nextDateOf = (item: ScheduleDashboardItem | null): string | null => {
   return whenOf(item.project.date_time, item.project.timezone);
 };
 
-const ManagerHome = (): React.JSX.Element => {
+/** Home opens its project's first page; the scores' front door, its score stand. */
+type HomeOpens = "page" | "stand";
+
+const ManagerHome = ({ opens }: { readonly opens: HomeOpens }): React.JSX.Element => {
   const home = useManagerHome(true);
 
   if (home.isError) return <SheetLoadError onRetry={home.retry} />;
   if (!home.isLoaded) return <HomeLoader />;
-  if (home.projectId) return <Navigate to={projectHubPath(home.projectId)} replace />;
+  if (home.projectId) {
+    const to =
+      opens === "stand"
+        ? projectScorePath({ projectId: home.projectId, as: "manager" })
+        : projectHubPath(home.projectId);
+    return <Navigate to={to} replace />;
+  }
 
   const closed = home.lastClosed;
   return (
@@ -103,7 +114,13 @@ const useWelcomeName = (user: AuthUser | null): string => {
   return user?.first_name || t("common.artist_generic", "Artysty");
 };
 
-const SingerHome = ({ user }: { readonly user: AuthUser | null }): React.JSX.Element => {
+const SingerHome = ({
+  user,
+  opens,
+}: {
+  readonly user: AuthUser | null;
+  readonly opens: HomeOpens;
+}): React.JSX.Element => {
   const takeover = useFirstRunTakeover();
   const home = useSingerHome(isArtist(user));
   const name = useWelcomeName(user);
@@ -111,7 +128,13 @@ const SingerHome = ({ user }: { readonly user: AuthUser | null }): React.JSX.Ele
   if (takeover === "welcome") return <WelcomeMoment name={name} />;
   if (home.isError) return <SheetLoadError onRetry={home.retry} />;
   if (!home.isLoaded) return <HomeLoader />;
-  if (home.projectId) return <Navigate to={materialsProjectPath(home.projectId)} replace />;
+  if (home.projectId) {
+    const to =
+      opens === "stand"
+        ? projectScorePath({ projectId: home.projectId, as: "singer" })
+        : materialsProjectPath(home.projectId);
+    return <Navigate to={to} replace />;
+  }
 
   const closed = home.lastClosed;
   return (
@@ -134,9 +157,9 @@ const SingerHome = ({ user }: { readonly user: AuthUser | null }): React.JSX.Ele
   );
 };
 
-export default function DashboardHome(): React.JSX.Element {
+export default function DashboardHome({ opens = "page" }: { readonly opens?: HomeOpens }): React.JSX.Element {
   const { user, isLoading } = useAuth();
 
   if (isLoading) return <HomeLoader />;
-  return isManager(user) ? <ManagerHome /> : <SingerHome user={user} />;
+  return isManager(user) ? <ManagerHome opens={opens} /> : <SingerHome user={user} opens={opens} />;
 }

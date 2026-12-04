@@ -151,6 +151,14 @@ export interface PdfContentsEntry {
   note?: string;
   /** Nesting under the entry before it (a bookmark's level). */
   depth?: number;
+  /**
+   * An entry the host opens itself, as another document (the next piece on a
+   * stand that holds one edition at a time). Chosen, it is called in place of
+   * a page turn, and the sheet is put away.
+   */
+  open?: () => void;
+  /** The host says this entry is the one being read; set on an `open` entry. */
+  current?: boolean;
 }
 
 /** A tab the host adds to the viewer's sheet beside its own (the marks). */
