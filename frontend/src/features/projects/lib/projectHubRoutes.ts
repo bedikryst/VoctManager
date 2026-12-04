@@ -1,9 +1,10 @@
 /**
  * @file projectHubRoutes.ts
  * @description Every address inside a project's hub, built in one place. The
- * hub has seven sections; Program, Obsada and Próby hold views of their own on
- * a second tab row, nested under the section's path (`program/score`,
- * `cast/divisi`, `rehearsals/pieces`, `rehearsals/attendance`). A link into
+ * hub has seven sections; Program, Obsada, Próby and Szczegóły hold views of
+ * their own on a second tab row, nested under the section's path
+ * (`program/score`, `cast/divisi`, `rehearsals/pieces`,
+ * `rehearsals/attendance`, `details/plan`). A link into
  * the hub names the view it opens and never spells the path, so the route tree
  * in `app/App.tsx` and its readers change together. Budżet keeps its own tab
  * row (`BudgetTabs`), but its pages are views here like any other.
@@ -31,6 +32,7 @@ import { PROJECTS_PATH } from "./projectListScope";
 export type ProjectHubView =
   | "overview"
   | "details"
+  | "day-plan"
   | "program"
   | "score"
   | "cast"
@@ -48,6 +50,7 @@ export type ProjectHubView =
 const VIEW_PATH: Readonly<Record<ProjectHubView, string>> = {
   overview: "",
   details: "details",
+  "day-plan": "details/plan",
   program: "program",
   score: "program/score",
   cast: "cast",
@@ -68,6 +71,7 @@ export const PROJECT_HUB_SECTION_VIEWS = {
   program: ["program", "score"],
   cast: ["cast", "divisi"],
   rehearsals: ["rehearsals", "rehearsal-pieces", "attendance"],
+  details: ["details", "day-plan"],
 } as const satisfies Readonly<Record<string, readonly ProjectHubView[]>>;
 
 export type ProjectHubSectionWithViews = keyof typeof PROJECT_HUB_SECTION_VIEWS;

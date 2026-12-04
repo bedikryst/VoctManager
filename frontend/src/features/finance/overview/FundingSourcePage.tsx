@@ -14,7 +14,7 @@
  */
 
 import React, { useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { AlertTriangle, ArrowLeft, FolderKanban, Pencil, ReceiptText, ScrollText, Trash2 } from "lucide-react";
@@ -141,7 +141,6 @@ const useFacts = (source: FundingSourceDTO): Fact[] => {
  */
 function ChargesTable({ charges }: { readonly charges: readonly SourceChargeDTO[] }): React.JSX.Element {
   const { t, i18n } = useTranslation();
-  const { pathname, search } = useLocation();
   const [sort, setSort] = useSearchParamSort();
   const date = (value: string): string => formatFinanceDate(value, i18n.language);
   const payee = (charge: SourceChargeDTO): string =>
@@ -241,10 +240,7 @@ function ChargesTable({ charges }: { readonly charges: readonly SourceChargeDTO[
       rows={sortRows(charges, columns, sort)}
       columns={columns}
       rowKey={(charge) => charge.cost_item_id}
-      rowLink={(charge) => ({
-        to: costItemHref(charge),
-        state: { financeReturn: pathname + search },
-      })}
+      rowLink={(charge) => ({ to: costItemHref(charge) })}
       sort={sort}
       onSortChange={setSort}
       empty={{

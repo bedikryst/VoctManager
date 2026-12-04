@@ -2381,9 +2381,9 @@
         "incurred_concert": "Cost date: the concert day, until you enter the document's date. Grant eligibility is judged by it."
       },
       "delete_with_sources": "It also leaves the sources it was charged to: {{sources}}.",
-      "fact_total": "total {{amount}} {{currency}}",
-      "fact_paid": "paid {{amount}} {{currency}}",
-      "fact_outstanding": "to pay {{amount}} {{currency}}"
+      "fact_total": "total {{amount}} {{currency}}",
+      "fact_paid": "paid {{amount}} {{currency}}",
+      "fact_outstanding": "to pay {{amount}} {{currency}}"
     },
     "plan": {
       "title": "Cost plan",
@@ -2434,7 +2434,7 @@
         "quantity": "Quantity",
         "unit": "Unit",
         "unit_cost": "Unit cost (PLN)",
-        "total": "Total: {{amount}} {{currency}}",
+        "total": "Total: {{amount}} {{currency}}",
         "note": "Notes"
       },
       "formula": "{{quantity}} {{unit}} × {{cost}} {{currency}}",
@@ -2471,10 +2471,10 @@
       "board_only": "The board approves, opens for correction and closes.",
       "approve_confirm": "Approve",
       "approved_done": "Cost plan approved.",
-      "approve_desc": "The plan of {{amount}} {{currency}} will be locked. It can then be changed only after opening it for a correction, with a reason.",
+      "approve_desc": "The plan of {{amount}} {{currency}} will be locked. It can then be changed only after opening it for a correction, with a reason.",
       "close_confirm": "Close",
       "closed_done": "Budget closed.",
-      "close_desc": "Project cost: {{amount}} {{currency}}, paid in full. Once closed, nothing in the budget changes until the board reopens it.",
+      "close_desc": "Project cost: {{amount}} {{currency}}, paid in full. Once closed, nothing in the budget changes until the board reopens it.",
       "reopen_confirm": "Open",
       "reopen_books_desc": "The budget returns to approved: costs and payments can be recorded again.",
       "reopen_books_open_desc": "The budget will be open again: costs and payments can be recorded.",
@@ -2632,13 +2632,13 @@
     },
     "allocation": {
       "invalid": "That is not an amount.",
-      "over": "The sources would cover more than {{amount}} {{currency}} — {{over}} {{currency}} too much.",
-      "available": "{{label}}: {{amount}} {{currency}}",
+      "over": "The sources would cover more than {{amount}} {{currency}} — {{over}} {{currency}} too much.",
+      "available": "{{label}}: {{amount}} {{currency}}",
       "rest": "rest",
       "settled": "{{kind}} · settled — no changes",
-      "covered": "From sources: {{amount}} {{currency}}",
-      "over_short": "Over the amount: {{amount}} {{currency}}",
-      "own": "Own funds or not covered: {{amount}} {{currency}}",
+      "covered": "From sources: {{amount}} {{currency}}",
+      "over_short": "Over the amount: {{amount}} {{currency}}",
+      "own": "Own funds or not covered: {{amount}} {{currency}}",
       "cost_title": "Funding sources",
       "valuation": "Valuation of volunteer work",
       "cost": "Cost",
@@ -2726,7 +2726,7 @@
       "confirm": "Charge ({{count}})",
       "explain": "The ticked costs go to this source for the part nothing covers yet. A single cost's split is changed from its own menu.",
       "nothing": "Every cost this source could take is already covered.",
-      "selected": "To charge: {{amount}} {{currency}}",
+      "selected": "To charge: {{amount}} {{currency}}",
       "passes_limit": "The source would then carry {{after}} {{currency}} — more than the {{limit}} {{currency}} the project counts on. Raise the expected amount or enter what has arrived.",
       "limit": "The source would then carry {{after}} of {{limit}} {{currency}}.",
       "title_selection": "Charge a source",
@@ -2741,12 +2741,12 @@
       "actual": "Actual",
       "cost": "Costs",
       "no_plan": "The project has no cost plan yet.",
-      "over_plan": "{{amount}} {{currency}} over plan",
-      "under_plan": "{{amount}} {{currency}} under plan",
+      "over_plan": "{{amount}} {{currency}} over plan",
+      "under_plan": "{{amount}} {{currency}} under plan",
       "on_plan": "on plan",
       "over_tolerance_one": "{{count}} line past its sources’ tolerance",
       "over_tolerance_other": "{{count}} lines past their sources’ tolerance",
-      "outside_plan": "outside the plan {{amount}} {{currency}}"
+      "outside_plan": "outside the plan {{amount}} {{currency}}"
     },
     "head": {
       "more": "More on the budget",
@@ -4703,7 +4703,9 @@
       },
       "fab": {
         "description": "Changes to the event details and the day plan.",
-        "save": "Save changes"
+        "save": "Save changes",
+        "create_description": "The project is not saved yet.",
+        "create": "Create project"
       },
       "fields": {
         "call_time": "Call time",
@@ -4836,12 +4838,15 @@
         "divisi": "Divisi",
         "rehearsals": "Dates",
         "rehearsal_pieces": "Pieces",
-        "attendance": "Attendance"
+        "attendance": "Attendance",
+        "details": "Event",
+        "day_plan": "Day plan"
       },
       "views_aria": {
         "program": "Program views",
         "cast": "Cast views",
-        "rehearsals": "Rehearsal views"
+        "rehearsals": "Rehearsal views",
+        "details": "Details views"
       }
     },
     "matrix": {

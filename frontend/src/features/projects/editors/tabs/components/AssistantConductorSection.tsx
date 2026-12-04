@@ -1,5 +1,5 @@
 /**
- * @file AssistantConductorCard.tsx
+ * @file AssistantConductorSection.tsx
  * @description The project's assistant conductor: who may stand in for the
  * conductor at its rehearsals, what that opens for them, and until when.
  * Normally one person for every programme, but decided per concert — so the add
@@ -9,10 +9,14 @@
  * `Rehearsal.led_by`, chosen per rehearsal (default: the conductor). That is why
  * the card sits with the project's facts on the Details tab rather than in the
  * rehearsal console — the appointment is a property of the programme, the
- * rehearsal's "Prowadzi" is a property of one evening.
+ * rehearsal's "Prowadzi" is a property of one evening. It is a section of
+ * Szczegóły → Wydarzenie, in the sheet's grammar: its label with the number
+ * appointed and `Mianuj asystenta` as its one action, the grants as rows
+ * between hairlines.
  *
- * The card fetches its own candidates (every active non-instrumentalist, the
- * cast first) so the tab that mounts it owes it nothing but the project id.
+ * The section fetches its own candidates (every active non-instrumentalist,
+ * the cast first) so the page that mounts it owes it nothing but the project
+ * id.
  *
  * The scopes are separate switches because they leak differently, and the copy
  * says what each opens instead of naming an internal layer: a conductor
@@ -48,7 +52,6 @@ import {
   SlidersHorizontal,
   UserPlus,
   Users,
-  UserRound,
   X,
 } from "lucide-react";
 
@@ -60,16 +63,11 @@ import {
   useUpdateDelegate,
   type RehearsalDelegate,
 } from "../../../api/project.delegates";
-import {
-  useProjectArtistsDictionary,
-  useProjectParticipations,
-} from "../../../api/project.queries";
+import { useProjectArtistsDictionary, useProjectParticipations } from "../../../api/project.queries";
 import { isInstrumentalist } from "@/shared/lib/voiceTypes";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { DateTimeField } from "@/shared/ui/composites/DateTimeField";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import { StatePanel } from "@/shared/ui/composites/StatePanel";
-import { Badge } from "@/shared/ui/primitives/Badge";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Checkbox } from "@/shared/ui/primitives/Checkbox";
 import { Input } from "@/shared/ui/primitives/Input";
@@ -86,7 +84,7 @@ interface LeaderCandidate {
   inCast: boolean;
 }
 
-interface AssistantConductorCardProps {
+interface AssistantConductorSectionProps {
   projectId: string;
 }
 
@@ -98,9 +96,7 @@ const EMPTY_CANDIDATES: readonly LeaderCandidate[] = [];
  * a concert out and still run its rehearsals (the server allows an assistant
  * without a seat). Instrumentalists never: they are not in front of the choir.
  */
-const useAssistantCandidates = (
-  projectId: string,
-): readonly LeaderCandidate[] => {
+const useAssistantCandidates = (projectId: string): readonly LeaderCandidate[] => {
   const { data: artists } = useProjectArtistsDictionary();
   const { data: participations } = useProjectParticipations(projectId);
 
@@ -111,8 +107,7 @@ const useAssistantCandidates = (
         .filter((participation) => String(participation.project) === projectId)
         .map((participation) => String(participation.artist)),
     );
-    const byName = (a: LeaderCandidate, b: LeaderCandidate): number =>
-      a.name.localeCompare(b.name, "pl");
+    const byName = (a: LeaderCandidate, b: LeaderCandidate): number => a.name.localeCompare(b.name, "pl");
     const candidates: LeaderCandidate[] = [];
     for (const artist of artists) {
       if (!artist.is_active || isInstrumentalist(artist.voice_type)) continue;
@@ -163,9 +158,7 @@ const EMPTY_DRAFT: DraftState = {
 const OTHERS_DIVIDER_VALUE = "__others__";
 
 /** Which grant the form has open: a fresh appointment, or a row being changed. */
-type OpenForm =
-  | { readonly mode: "create" }
-  | { readonly mode: "edit"; readonly delegate: RehearsalDelegate };
+type OpenForm = { readonly mode: "create" } | { readonly mode: "edit"; readonly delegate: RehearsalDelegate };
 
 /**
  * An existing grant read back into the form's shape. `expires_at` returns
@@ -183,9 +176,7 @@ const draftFromDelegate = (row: RehearsalDelegate): DraftState => ({
   note: row.note,
 });
 
-export const AssistantConductorCard = ({
-  projectId,
-}: AssistantConductorCardProps): React.JSX.Element => {
+export const AssistantConductorSection = ({ projectId }: AssistantConductorSectionProps): React.JSX.Element => {
   const { t } = useTranslation();
   const candidates = useAssistantCandidates(projectId);
   const { data: delegates = [], isLoading } = useProjectDelegates(projectId);
@@ -197,23 +188,17 @@ export const AssistantConductorCard = ({
   const [draft, setDraft] = useState<DraftState>(EMPTY_DRAFT);
   const [form, setForm] = useState<OpenForm | null>(null);
   const [scopesOpen, setScopesOpen] = useState(false);
-  const [pendingRevoke, setPendingRevoke] = useState<RehearsalDelegate | null>(
-    null,
-  );
+  const [pendingRevoke, setPendingRevoke] = useState<RehearsalDelegate | null>(null);
 
   // The suggestion only counts while it names somebody the picker offers — a
   // person who has since left the roster would otherwise be "selected" with no
   // visible name.
   const suggestion =
-    suggestedArtist !== null &&
-    candidates.some((candidate) => candidate.id === suggestedArtist)
-      ? suggestedArtist
-      : "";
+    suggestedArtist !== null && candidates.some((candidate) => candidate.id === suggestedArtist) ? suggestedArtist : "";
   const chosenArtist = draft.artist ?? suggestion;
   const editing = form?.mode === "edit" ? form.delegate : null;
 
-  const scopeChosen =
-    draft.marks || draft.rollCall || draft.materials || draft.choirMarks;
+  const scopeChosen = draft.marks || draft.rollCall || draft.materials || draft.choirMarks;
   const isSaving = grant.isPending || update.isPending;
   const canSubmit = Boolean(chosenArtist) && scopeChosen && !isSaving;
 
@@ -257,11 +242,7 @@ export const AssistantConductorCard = ({
     grant.mutate({ artist: chosenArtist, ...scopes }, { onSuccess: closeForm });
   };
 
-  const withheldScopes = (scopes: {
-    marks: boolean;
-    rollCall: boolean;
-    materials: boolean;
-  }): string[] => {
+  const withheldScopes = (scopes: { marks: boolean; rollCall: boolean; materials: boolean }): string[] => {
     const missing: string[] = [];
     if (!scopes.marks) {
       missing.push(t("projects.delegates.scope.without_marks", "bez notatek"));
@@ -283,14 +264,8 @@ export const AssistantConductorCard = ({
 
   // The last two scopes read the other way round: granted is the exception,
   // so the caption names each only when it is on.
-  const choirMarksCaption = t(
-    "projects.delegates.scope.choir_marks_granted",
-    "Nanosi uwagi dla chóru",
-  );
-  const planningCaption = t(
-    "projects.delegates.scope.planning_granted",
-    "Układa plan swoich prób",
-  );
+  const choirMarksCaption = t("projects.delegates.scope.choir_marks_granted", "Nanosi uwagi dla chóru");
+  const planningCaption = t("projects.delegates.scope.planning_granted", "Układa plan swoich prób");
 
   const draftWithheld = withheldScopes(draft);
 
@@ -321,17 +296,27 @@ export const AssistantConductorCard = ({
 
   return (
     <>
-      <SectionCard
-        as="h2"
-        icon={<UserRound size={15} aria-hidden="true" />}
-        title={t("projects.delegates.title", "Asystent dyrygenta")}
-        action={
-          delegates.length > 0 ? (
-            <Badge variant="neutral">{delegates.length}</Badge>
-          ) : undefined
-        }
-      >
-        <Caption as="p" color="graphite">
+      <section className="flex flex-col">
+        <SectionLabel
+          count={delegates.length > 0 ? delegates.length : undefined}
+          action={
+            form ? undefined : (
+              <Button
+                type="button"
+                variant="outline"
+                casing="sentence"
+                size="sm"
+                leftIcon={<UserPlus size={14} aria-hidden="true" />}
+                onClick={openCreate}
+              >
+                {t("projects.delegates.add", "Mianuj asystenta")}
+              </Button>
+            )
+          }
+        >
+          {t("projects.delegates.title", "Asystent dyrygenta")}
+        </SectionLabel>
+        <Caption as="p" color="graphite" className="mb-4 max-w-prose">
           {t(
             "projects.delegates.description",
             "Osoba spoza grona menedżerów, która może prowadzić próby tego projektu w Twoim imieniu. Zwykle jedna na cały program, ale decydujesz przy każdym koncercie — a kto stoi przed chórem danego wieczoru, zaznaczasz przy próbie.",
@@ -339,7 +324,7 @@ export const AssistantConductorCard = ({
         </Caption>
 
         {isLoading ? null : delegates.length > 0 ? (
-          <ul className="flex flex-col gap-2">
+          <ul className="border-t border-hairline">
             {delegates.map((row) => {
               const missing = withheldScopes({
                 marks: row.can_see_leader_marks,
@@ -350,21 +335,14 @@ export const AssistantConductorCard = ({
                 <li
                   key={row.id}
                   className={cn(
-                    "flex flex-wrap items-center justify-between gap-3 rounded-nested border px-3 py-2.5",
-                    editing?.id === row.id
-                      ? "border-ethereal-gold/50 bg-ethereal-gold/5"
-                      : "border-hairline bg-ethereal-alabaster/50",
+                    "flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-1 py-3",
+                    editing?.id === row.id && "bg-ethereal-ink/3",
                   )}
                 >
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Text as="p" weight="medium" className="truncate">
-                        {row.artist_name}
-                      </Text>
-                      <Badge variant="neutral">
-                        {t("projects.delegates.badge", "Asystent")}
-                      </Badge>
-                    </div>
+                    <Text as="p" weight="medium" className="truncate">
+                      {row.artist_name}
+                    </Text>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                       {row.expires_at ? (
                         <Caption color="graphite">
@@ -377,23 +355,14 @@ export const AssistantConductorCard = ({
                         </Caption>
                       ) : (
                         <Caption color="graphite">
-                          {t(
-                            "projects.delegates.until_project_ends",
-                            "do zakończenia projektu",
-                          )}
+                          {t("projects.delegates.until_project_ends", "do zakończenia projektu")}
                         </Caption>
                       )}
                       {/* A chip only for the exception: the full grant is the
                           ordinary case and says nothing about scope. */}
-                      {missing.length > 0 && (
-                        <Caption color="default">{limitedScopeCaption(missing)}</Caption>
-                      )}
-                      {row.can_mark_for_choir && (
-                        <Caption color="default">{choirMarksCaption}</Caption>
-                      )}
-                      {row.can_manage_led_rehearsals && (
-                        <Caption color="default">{planningCaption}</Caption>
-                      )}
+                      {missing.length > 0 && <Caption color="default">{limitedScopeCaption(missing)}</Caption>}
+                      {row.can_mark_for_choir && <Caption color="default">{choirMarksCaption}</Caption>}
+                      {row.can_manage_led_rehearsals && <Caption color="default">{planningCaption}</Caption>}
                     </div>
                     {row.note && (
                       <Caption as="p" color="graphite" className="mt-1 truncate">
@@ -405,6 +374,7 @@ export const AssistantConductorCard = ({
                     <Button
                       type="button"
                       variant="ghost"
+                      casing="sentence"
                       size="sm"
                       leftIcon={<SlidersHorizontal size={14} aria-hidden="true" />}
                       onClick={() => openEdit(row)}
@@ -414,6 +384,7 @@ export const AssistantConductorCard = ({
                     <Button
                       type="button"
                       variant="ghost"
+                      casing="sentence"
                       size="sm"
                       leftIcon={<X size={14} aria-hidden="true" />}
                       onClick={() => setPendingRevoke(row)}
@@ -426,20 +397,16 @@ export const AssistantConductorCard = ({
             })}
           </ul>
         ) : (
-          <StatePanel
-            variant="inline"
-            className="py-8"
-            icon={<UserRound size={22} aria-hidden="true" />}
-            title={t("projects.delegates.empty.title", "Projekt nie ma asystenta")}
-            description={t(
-              "projects.delegates.empty.description",
-              "Próby prowadzisz Ty i pozostali menedżerowie.",
-            )}
-          />
+          <div className="flex flex-col gap-0.5 border-t border-hairline pt-3">
+            <Text size="sm">{t("projects.delegates.empty.title", "Projekt nie ma asystenta")}</Text>
+            <Caption color="muted">
+              {t("projects.delegates.empty.description", "Próby prowadzisz Ty i pozostali menedżerowie.")}
+            </Caption>
+          </div>
         )}
 
-        {form ? (
-          <div className="mt-4 flex flex-col gap-4 rounded-nested border border-hairline-strong p-4">
+        {form && (
+          <div className="mt-5 flex max-w-2xl flex-col gap-4">
             <div className="flex flex-col gap-1">
               <Select
                 label={
@@ -447,10 +414,7 @@ export const AssistantConductorCard = ({
                     ? t("projects.delegates.form.person_locked", "Asystent")
                     : t("projects.delegates.form.person", "Kto będzie asystentem")
                 }
-                placeholder={t(
-                  "projects.delegates.form.person_placeholder",
-                  "Wybierz osobę",
-                )}
+                placeholder={t("projects.delegates.form.person_placeholder", "Wybierz osobę")}
                 value={chosenArtist}
                 onValueChange={(value) => setDraft({ ...draft, artist: value })}
                 options={personOptions}
@@ -470,15 +434,12 @@ export const AssistantConductorCard = ({
               <Button
                 type="button"
                 variant="ghost"
+                casing="sentence"
                 size="sm"
                 className="self-start"
                 aria-expanded={scopesOpen}
                 rightIcon={
-                  scopesOpen ? (
-                    <ChevronUp size={14} aria-hidden="true" />
-                  ) : (
-                    <ChevronDown size={14} aria-hidden="true" />
-                  )
+                  scopesOpen ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />
                 }
                 onClick={() => setScopesOpen((open) => !open)}
               >
@@ -505,10 +466,7 @@ export const AssistantConductorCard = ({
                     icon={<PenLine size={14} aria-hidden="true" />}
                     checked={draft.marks}
                     onChange={(next) => setDraft({ ...draft, marks: next })}
-                    label={t(
-                      "projects.delegates.scope.marks",
-                      "Widzi Twoje notatki dla prowadzącego",
-                    )}
+                    label={t("projects.delegates.scope.marks", "Widzi Twoje notatki dla prowadzącego")}
                     hint={t(
                       "projects.delegates.scope.marks_hint",
                       "Tylko warstwa „Dla prowadzącego”. Twoje prywatne notatki zostają prywatne.",
@@ -519,17 +477,9 @@ export const AssistantConductorCard = ({
                     checked={draft.rollCall}
                     // Planning hangs off the roll call: unticking it takes
                     // planning with it, as the server would.
-                    onChange={(next) =>
-                      setDraft({ ...draft, rollCall: next, planning: next && draft.planning })
-                    }
-                    label={t(
-                      "projects.delegates.scope.roll_call",
-                      "Sprawdza obecność na próbie",
-                    )}
-                    hint={t(
-                      "projects.delegates.scope.roll_call_hint",
-                      "Może odhaczyć cały chór, nie tylko siebie.",
-                    )}
+                    onChange={(next) => setDraft({ ...draft, rollCall: next, planning: next && draft.planning })}
+                    label={t("projects.delegates.scope.roll_call", "Sprawdza obecność na próbie")}
+                    hint={t("projects.delegates.scope.roll_call_hint", "Może odhaczyć cały chór, nie tylko siebie.")}
                   />
                   {draft.rollCall && (
                     <ScopeRow
@@ -537,10 +487,7 @@ export const AssistantConductorCard = ({
                       icon={<ListMusic size={14} aria-hidden="true" />}
                       checked={draft.planning}
                       onChange={(next) => setDraft({ ...draft, planning: next })}
-                      label={t(
-                        "projects.delegates.scope.planning",
-                        "Układa plan swoich prób",
-                      )}
+                      label={t("projects.delegates.scope.planning", "Układa plan swoich prób")}
                       hint={t(
                         "projects.delegates.scope.planning_hint",
                         "Pisze i wysyła chórzystom plan prób, które prowadzi. Widzi przy tym program projektu. Domyślnie wyłączone.",
@@ -551,10 +498,7 @@ export const AssistantConductorCard = ({
                     icon={<FolderOpen size={14} aria-hidden="true" />}
                     checked={draft.materials}
                     onChange={(next) => setDraft({ ...draft, materials: next })}
-                    label={t(
-                      "projects.delegates.scope.materials",
-                      "Otwiera materiały projektu",
-                    )}
+                    label={t("projects.delegates.scope.materials", "Otwiera materiały projektu")}
                     hint={t(
                       "projects.delegates.scope.materials_hint",
                       "Potrzebne, gdy ta osoba nie śpiewa w tym programie.",
@@ -564,10 +508,7 @@ export const AssistantConductorCard = ({
                     icon={<Users size={14} aria-hidden="true" />}
                     checked={draft.choirMarks}
                     onChange={(next) => setDraft({ ...draft, choirMarks: next })}
-                    label={t(
-                      "projects.delegates.scope.choir_marks",
-                      "Nanosi uwagi dla chóru",
-                    )}
+                    label={t("projects.delegates.scope.choir_marks", "Nanosi uwagi dla chóru")}
                     hint={t(
                       "projects.delegates.scope.choir_marks_hint",
                       "Pisze na warstwie „Widoczne dla chóru” — oficjalnych uwagach, które widzi każdy śpiewak. Domyślnie wyłączone.",
@@ -579,19 +520,13 @@ export const AssistantConductorCard = ({
 
             <div className="flex flex-col gap-1">
               <DateTimeField
-                label={t(
-                  "projects.delegates.form.expires",
-                  "Do kiedy (opcjonalnie)",
-                )}
+                label={t("projects.delegates.form.expires", "Do kiedy (opcjonalnie)")}
                 value={draft.expiresAt}
                 onChange={(next) => setDraft({ ...draft, expiresAt: next })}
                 clearable
               />
               <Caption as="p" color="graphite">
-                {t(
-                  "projects.delegates.form.expires_hint",
-                  "Puste = do zakończenia projektu.",
-                )}
+                {t("projects.delegates.form.expires_hint", "Puste = do zakończenia projektu.")}
               </Caption>
             </div>
 
@@ -599,39 +534,21 @@ export const AssistantConductorCard = ({
               label={t("projects.delegates.form.note", "Notatka (opcjonalnie)")}
               value={draft.note}
               maxLength={200}
-              onChange={(event) =>
-                setDraft({ ...draft, note: event.target.value })
-              }
-              placeholder={t(
-                "projects.delegates.form.note_placeholder",
-                "np. na czas mojego wyjazdu 10–24 grudnia",
-              )}
+              onChange={(event) => setDraft({ ...draft, note: event.target.value })}
+              placeholder={t("projects.delegates.form.note_placeholder", "np. na czas mojego wyjazdu 10–24 grudnia")}
             />
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button type="button" variant="ghost" onClick={closeForm}>
+              <Button type="button" variant="ghost" casing="sentence" onClick={closeForm}>
                 {t("common.actions.cancel", "Anuluj")}
               </Button>
-              <Button type="button" onClick={submit} disabled={!canSubmit}>
-                {editing
-                  ? t("common.actions.save", "Zapisz")
-                  : t("projects.delegates.form.submit", "Mianuj asystenta")}
+              <Button type="button" casing="sentence" onClick={submit} disabled={!canSubmit}>
+                {editing ? t("common.actions.save", "Zapisz") : t("projects.delegates.form.submit", "Mianuj asystenta")}
               </Button>
             </div>
           </div>
-        ) : (
-          <Button
-            type="button"
-            variant="secondary"
-            size="touch"
-            leftIcon={<UserPlus size={14} aria-hidden="true" />}
-            onClick={openCreate}
-            className="mt-4 w-full sm:w-auto"
-          >
-            {t("projects.delegates.add", "Mianuj asystenta")}
-          </Button>
         )}
-      </SectionCard>
+      </section>
 
       <ConfirmModal
         isOpen={pendingRevoke !== null}
@@ -682,11 +599,7 @@ const ScopeRow = ({
       nested && "ml-7",
     )}
   >
-    <Checkbox
-      checked={checked}
-      onChange={(event) => onChange(event.target.checked)}
-      className="mt-0.5"
-    />
+    <Checkbox checked={checked} onChange={(event) => onChange(event.target.checked)} className="mt-0.5" />
     <span className="min-w-0">
       <Text as="span" size="sm" className="flex items-center gap-1.5">
         <span className="text-ethereal-graphite">{icon}</span>

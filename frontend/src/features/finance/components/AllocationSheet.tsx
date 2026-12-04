@@ -114,7 +114,7 @@ export function AllocationSheet({
       setOverError(
         t(
           "finance.allocation.over",
-          "Źródła pokryłyby więcej niż {{amount}} {{currency}} — o {{over}} {{currency}} za dużo.",
+          "Źródła pokryłyby więcej niż {{amount}} {{currency}} — o {{over}} {{currency}} za dużo.",
           {
             amount: formatGrosze(availableGrosze),
             over: formatGrosze(-remainingGrosze),
@@ -138,7 +138,7 @@ export function AllocationSheet({
       isPending={isPending}
     >
       <Text size="sm" color="graphite" className="tabular-nums">
-        {t("finance.allocation.available", "{{label}}: {{amount}} {{currency}}", {
+        {t("finance.allocation.available", "{{label}}: {{amount}} {{currency}}", {
           label: availableLabel,
           amount: formatAmount(available) ?? "0",
           currency,
@@ -193,7 +193,7 @@ export function AllocationSheet({
 
       <div className="flex flex-col gap-1 border-t border-hairline pt-3">
         <Text size="sm" className="tabular-nums">
-          {t("finance.allocation.covered", "Ze źródeł: {{amount}} {{currency}}", {
+          {t("finance.allocation.covered", "Ze źródeł: {{amount}} {{currency}}", {
             amount: formatGrosze(coveredGrosze),
             currency,
           })}
@@ -202,11 +202,11 @@ export function AllocationSheet({
             until a save is refused. */}
         <Text size="sm" color={remainingGrosze < 0 ? "default" : "graphite"} className="tabular-nums">
           {remainingGrosze < 0
-            ? t("finance.allocation.over_short", "Ponad kwotę: {{amount}} {{currency}}", {
+            ? t("finance.allocation.over_short", "Ponad kwotę: {{amount}} {{currency}}", {
                 amount: formatGrosze(-remainingGrosze),
                 currency,
               })
-            : t("finance.allocation.own", "Środki własne lub niepokryte: {{amount}} {{currency}}", {
+            : t("finance.allocation.own", "Środki własne lub niepokryte: {{amount}} {{currency}}", {
                 amount: formatGrosze(remainingGrosze),
                 currency,
               })}

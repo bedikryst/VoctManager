@@ -46,7 +46,8 @@ const useSummaryFacts = (budget: ProjectBudgetDTO | undefined): string[] => {
   if (!budget) return [];
   const { summary } = budget;
   const currency = t("common.currency", "PLN");
-  const amount = (value: string): string => `${formatAmount(value) ?? "0"} ${currency}`;
+  // A no-break space: a line never ends between a sum and its currency.
+  const amount = (value: string): string => `${formatAmount(value) ?? "0"}\u00a0${currency}`;
   const facts: string[] = [];
   // Fees against expenses is a split, so only once both exist.
   if (isPositiveAmount(summary.expenses.committed) && isPositiveAmount(summary.fees.committed)) {

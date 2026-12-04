@@ -89,6 +89,7 @@ export const ProjectAttentionList = ({
     const divisi = t("projects.hub.views.divisi", "Divisi");
     const details = t("projects.editor.tabs.details", "Szczegóły");
     const score = t("projects.hub.views.score", "Partytura");
+    const dayPlan = t("projects.hub.views.day_plan", "Plan dnia");
 
     // Worded so the sentence never has to agree with the number or the
     // gender of whoever declined.
@@ -173,7 +174,7 @@ export const ProjectAttentionList = ({
         id: "no-runsheet",
         title: t("projects.overview.attention.no_runsheet", "Brak harmonogramu dnia"),
         detail: t("projects.overview.attention.no_runsheet_desc", "Dzień wydarzenia nie ma jeszcze rozpisanego przebiegu."),
-        target: { label: details, view: "details" },
+        target: { label: dayPlan, view: "day-plan" },
       });
     }
 

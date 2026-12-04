@@ -1,7 +1,10 @@
 /**
  * @file useDetailsForm.ts
  * @description Encapsulates dirty-state tracking, payload construction,
- * and optimistic form mutations for the Project Details tab.
+ * and optimistic form mutations for a project's details: Szczegóły's two views
+ * (Wydarzenie, Plan dnia) share one instance held by their layout route, so one
+ * PATCH carries both, and `/panel/projects/new` holds its own for the event's
+ * fields alone.
  * Implements the Baseline State Pattern to prevent Stale Dirty State loops.
  * The run sheet is held chronologically, but only ever re-sorted on an explicit
  * commit — the day is a list the user types into, and reordering it under an
@@ -42,6 +45,12 @@ import type {
   ProjectUpdateDTO,
 } from "../../types/project.dto";
 import type { ProjectFormData } from "../types";
+
+/**
+ * The form element every details view renders; `EditorActionBar` submits it by
+ * this id, whichever view is open.
+ */
+export const DETAILS_FORM_ID = "details-form";
 
 export interface UseDetailsFormResult {
   formData: ProjectFormData;

@@ -279,17 +279,17 @@ function ExpensesWorkspace({ projectId }: ExpensesWorkspaceProps): React.JSX.Ele
         {expenses.length > 0 && (
           <Text as="p" size="sm" color="muted" className="max-w-3xl">
             {[
-              t("finance.expenses.fact_total", "razem {{amount}} {{currency}}", {
+              t("finance.expenses.fact_total", "razem {{amount}} {{currency}}", {
                 amount: formatAmount(totals.committed) ?? "0",
                 currency,
               }),
               ...(isPositiveAmount(totals.paid)
                 ? [
-                    t("finance.expenses.fact_paid", "zapłacono {{amount}} {{currency}}", {
+                    t("finance.expenses.fact_paid", "zapłacono {{amount}} {{currency}}", {
                       amount: formatAmount(totals.paid) ?? "0",
                       currency,
                     }),
-                    t("finance.expenses.fact_outstanding", "do zapłaty {{amount}} {{currency}}", {
+                    t("finance.expenses.fact_outstanding", "do zapłaty {{amount}} {{currency}}", {
                       amount: formatAmount(totals.outstanding) ?? "0",
                       currency,
                     }),

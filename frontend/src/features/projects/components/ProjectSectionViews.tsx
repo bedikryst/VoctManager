@@ -1,8 +1,9 @@
 /**
  * @file ProjectSectionViews.tsx
  * @description The second row inside a project section that holds views of
- * its own: Program (Utwory, Partytura), Obsada (Osoby, Divisi) and Próby (Oś,
- * Utwory, Frekwencja). Budżet draws its own second row (`BudgetTabs`). The
+ * its own: Program (Utwory, Partytura), Obsada (Osoby, Divisi), Próby
+ * (Terminy, Utwory, Frekwencja) and Szczegóły (Wydarzenie, Plan dnia). Budżet
+ * draws its own second row (`BudgetTabs`). The
  * section itself is an entry in the project's index, which carries the
  * screen's gold stroke, so this row marks its current view in ink
  * (`RouteTabs` underline). A view is a second row and not an entry of its
@@ -39,15 +40,18 @@ export const ProjectSectionViews = ({
     score: t("projects.hub.views.score", "Partytura"),
     cast: t("projects.hub.views.cast", "Osoby"),
     divisi: t("projects.hub.views.divisi", "Divisi"),
-    rehearsals: t("projects.hub.views.rehearsals", "Oś"),
+    rehearsals: t("projects.hub.views.rehearsals", "Terminy"),
     "rehearsal-pieces": t("projects.hub.views.rehearsal_pieces", "Utwory"),
     attendance: t("projects.hub.views.attendance", "Frekwencja"),
+    details: t("projects.hub.views.details", "Wydarzenie"),
+    "day-plan": t("projects.hub.views.day_plan", "Plan dnia"),
   };
 
   const ariaLabels: Readonly<Record<ProjectHubSectionWithViews, string>> = {
     program: t("projects.hub.views_aria.program", "Widoki programu"),
     cast: t("projects.hub.views_aria.cast", "Widoki obsady"),
     rehearsals: t("projects.hub.views_aria.rehearsals", "Widoki prób"),
+    details: t("projects.hub.views_aria.details", "Widoki szczegółów"),
   };
 
   // The section's first view is its own address, so it matches that path alone.

@@ -14,7 +14,7 @@
  */
 
 import React from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FolderKanban, HandCoins } from "lucide-react";
 
@@ -59,7 +59,6 @@ function AmountCell({
 export default function ProjectsPage(): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const { overview } = useFinanceOutlet();
-  const { pathname, search } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [sort, setSort] = useSearchParamSort();
 
@@ -207,7 +206,6 @@ export default function ProjectsPage(): React.JSX.Element {
   ];
 
   const rows = sortRows(showAll ? overview.projects : withCosts, columns, sort);
-  const financeReturn = pathname + search;
 
   return (
     <PageTransition>
@@ -234,10 +232,7 @@ export default function ProjectsPage(): React.JSX.Element {
             rows={rows}
             columns={columns}
             rowKey={(rollup) => rollup.project.id}
-            rowLink={(rollup) => ({
-              to: projectHubPath(rollup.project.id, "budget"),
-              state: { financeReturn },
-            })}
+            rowLink={(rollup) => ({ to: projectHubPath(rollup.project.id, "budget") })}
             sort={sort}
             onSortChange={setSort}
             isCurrent={(rollup) => rollup.project.id === currentId}

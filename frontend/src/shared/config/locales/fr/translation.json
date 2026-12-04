@@ -2398,9 +2398,9 @@
         "incurred_concert": "Date du coût : le jour du concert, tant que la date du document n'est pas saisie. L'éligibilité à la subvention se juge sur elle."
       },
       "delete_with_sources": "Elle quitte aussi les sources auxquelles elle était imputée : {{sources}}.",
-      "fact_total": "total {{amount}} {{currency}}",
-      "fact_paid": "payé {{amount}} {{currency}}",
-      "fact_outstanding": "à payer {{amount}} {{currency}}"
+      "fact_total": "total {{amount}} {{currency}}",
+      "fact_paid": "payé {{amount}} {{currency}}",
+      "fact_outstanding": "à payer {{amount}} {{currency}}"
     },
     "plan": {
       "title": "Budget prévisionnel",
@@ -2451,7 +2451,7 @@
         "quantity": "Quantité",
         "unit": "Unité",
         "unit_cost": "Coût unitaire (PLN)",
-        "total": "Total : {{amount}} {{currency}}",
+        "total": "Total : {{amount}} {{currency}}",
         "note": "Remarques"
       },
       "formula": "{{quantity}} {{unit}} × {{cost}} {{currency}}",
@@ -2488,10 +2488,10 @@
       "board_only": "Le conseil approuve, ouvre pour correction et clôture.",
       "approve_confirm": "Approuver",
       "approved_done": "Budget prévisionnel approuvé.",
-      "approve_desc": "Le budget prévu de {{amount}} {{currency}} sera verrouillé. Il ne pourra changer qu'après une ouverture pour correction, motif à l'appui.",
+      "approve_desc": "Le budget prévu de {{amount}} {{currency}} sera verrouillé. Il ne pourra changer qu'après une ouverture pour correction, motif à l'appui.",
       "close_confirm": "Clôturer",
       "closed_done": "Budget clôturé.",
-      "close_desc": "Coût du projet : {{amount}} {{currency}}, entièrement payé. Une fois clôturé, rien ne change dans le budget tant que le conseil ne le rouvre pas.",
+      "close_desc": "Coût du projet : {{amount}} {{currency}}, entièrement payé. Une fois clôturé, rien ne change dans le budget tant que le conseil ne le rouvre pas.",
       "reopen_confirm": "Ouvrir",
       "reopen_books_desc": "Le budget revient à l'état approuvé : on peut de nouveau enregistrer coûts et paiements.",
       "reopen_books_open_desc": "Le budget sera de nouveau ouvert : on pourra enregistrer coûts et paiements.",
@@ -2649,13 +2649,13 @@
     },
     "allocation": {
       "invalid": "Ce n'est pas un montant.",
-      "over": "Les sources couvriraient plus de {{amount}} {{currency}} — {{over}} {{currency}} de trop.",
-      "available": "{{label}} : {{amount}} {{currency}}",
+      "over": "Les sources couvriraient plus de {{amount}} {{currency}} — {{over}} {{currency}} de trop.",
+      "available": "{{label}} : {{amount}} {{currency}}",
       "rest": "le reste",
       "settled": "{{kind}} · soldée — sans changement",
-      "covered": "Des sources : {{amount}} {{currency}}",
-      "over_short": "Au-delà du montant : {{amount}} {{currency}}",
-      "own": "Fonds propres ou non couvert : {{amount}} {{currency}}",
+      "covered": "Des sources : {{amount}} {{currency}}",
+      "over_short": "Au-delà du montant : {{amount}} {{currency}}",
+      "own": "Fonds propres ou non couvert : {{amount}} {{currency}}",
       "cost_title": "Sources de financement",
       "valuation": "Valorisation du bénévolat",
       "cost": "Coût",
@@ -2743,7 +2743,7 @@
       "confirm": "Imputer ({{count}})",
       "explain": "Les coûts cochés vont à cette source pour la part que rien ne couvre encore. La répartition d'un seul coût se modifie depuis son propre menu.",
       "nothing": "Tous les coûts que cette source peut prendre sont déjà couverts.",
-      "selected": "À imputer : {{amount}} {{currency}}",
+      "selected": "À imputer : {{amount}} {{currency}}",
       "passes_limit": "La source porterait alors {{after}} {{currency}} — plus que les {{limit}} {{currency}} sur lesquels compte le projet. Augmentez le montant attendu ou indiquez ce qui est arrivé.",
       "limit": "La source porterait alors {{after}} sur {{limit}} {{currency}}.",
       "title_selection": "Imputer à une source",
@@ -2758,13 +2758,13 @@
       "actual": "Réalisé",
       "cost": "Coûts",
       "no_plan": "Le projet n'a pas encore de budget prévisionnel.",
-      "over_plan": "{{amount}} {{currency}} au-dessus du prévu",
-      "under_plan": "{{amount}} {{currency}} en dessous du prévu",
+      "over_plan": "{{amount}} {{currency}} au-dessus du prévu",
+      "under_plan": "{{amount}} {{currency}} en dessous du prévu",
       "on_plan": "conforme au prévu",
       "over_tolerance_one": "{{count}} ligne au-delà de la tolérance des sources",
       "over_tolerance_many": "{{count}} lignes au-delà de la tolérance des sources",
       "over_tolerance_other": "{{count}} lignes au-delà de la tolérance des sources",
-      "outside_plan": "hors budget {{amount}} {{currency}}"
+      "outside_plan": "hors budget {{amount}} {{currency}}"
     },
     "head": {
       "more": "Plus sur le budget",
@@ -4729,7 +4729,9 @@
       },
       "fab": {
         "description": "Modifications des détails de l'événement et du déroulé.",
-        "save": "Enregistrer les modifications"
+        "save": "Enregistrer les modifications",
+        "create_description": "Le projet n'est pas encore enregistré.",
+        "create": "Créer le projet"
       },
       "fields": {
         "call_time": "Convocation",
@@ -4862,12 +4864,15 @@
         "divisi": "Divisi",
         "rehearsals": "Dates",
         "rehearsal_pieces": "Œuvres",
-        "attendance": "Présences"
+        "attendance": "Présences",
+        "details": "Événement",
+        "day_plan": "Plan de la journée"
       },
       "views_aria": {
         "program": "Vues du programme",
         "cast": "Vues de la distribution",
-        "rehearsals": "Vues des répétitions"
+        "rehearsals": "Vues des répétitions",
+        "details": "Vues des détails"
       }
     },
     "matrix": {

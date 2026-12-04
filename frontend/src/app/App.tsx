@@ -199,6 +199,12 @@ const BudgetFundingPage = lazyWithPreload(
 const ProjectDetailsPage = lazyWithPreload(
   () => import("@features/projects/ProjectDetailsPage"),
 );
+const ProjectEventPage = lazyWithPreload(
+  () => import("@features/projects/ProjectEventPage"),
+);
+const ProjectDayPlanPage = lazyWithPreload(
+  () => import("@features/projects/ProjectDayPlanPage"),
+);
 const ArchiveManagement = lazyWithPreload(
   () => import("@pages/panel/ArchivePage"),
 );
@@ -314,6 +320,8 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
   { scope: "manager", preload: BudgetPlanPage.preload },
   { scope: "manager", preload: BudgetExpensesPage.preload },
   { scope: "manager", preload: ProjectDetailsPage.preload },
+  { scope: "manager", preload: ProjectEventPage.preload },
+  { scope: "manager", preload: ProjectDayPlanPage.preload },
   { scope: "manager", preload: ArchiveManagement.preload },
   { scope: "manager", preload: PieceCardPage.preload },
   { scope: "manager", preload: ArchiveComposersPage.preload },
@@ -447,7 +455,14 @@ export const router = createBrowserRouter(
             <Route path="projects/:id" element={<ProjectHubLayout />} handle={BLEED_ROUTE_HANDLE}>
               <Route index element={<ProjectFirstPage />} />
               <Route path="piece/:pieceId" element={<ProjectPiecePage />} />
-              <Route path="details" element={<ProjectDetailsPage />} />
+              {/* Szczegóły's form lives in its layout route, above the
+                  section's fade, so its two views leave in one save. */}
+              <Route path="details" element={<ProjectDetailsPage />}>
+                <Route element={<ProjectHubSection section="details" />}>
+                  <Route index element={<ProjectEventPage />} />
+                  <Route path="plan" element={<ProjectDayPlanPage />} />
+                </Route>
+              </Route>
               <Route path="program" element={<ProjectHubSection section="program" />}>
                 <Route index element={<ProjectProgramPage />} />
                 <Route path="score" element={<ProjectScorePage />} />

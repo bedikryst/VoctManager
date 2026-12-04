@@ -20,6 +20,10 @@
  *   phone the index is the first page itself and scrolls, so nothing has to
  *   fit: the composer always stands, the piece's duration closes the row, and
  *   a hairline parts the rows, as concept B lays the phone's first page.
+ *   The rows share one number column (`ShellIndexPieces` is the grid, each
+ *   row a subgrid of it), as wide as its longest label: an encore's word
+ *   ("encore" in English) widens it for every row, so the titles keep one
+ *   line.
  * - `ShellIndexPlace` is a plain row with an optional count (Próby 9).
  * - `ShellIndexCard` is the one alabaster surface in the column, the next
  *   rehearsal: a link, never an entry, so it never takes the stroke.
@@ -192,8 +196,14 @@ const PieceBody = ({
   duration,
   isActive,
 }: Omit<ShellIndexPieceProps, "to"> & { readonly isActive: boolean }): React.JSX.Element => (
-  <span className="grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-baseline py-1 tall-sheet:py-1.25 max-lg:py-2.5">
-    <Text as="span" size={null} weight="medium" color="muted" className="text-[12.5px] leading-none tabular-nums">
+  <span className="col-span-full grid grid-cols-subgrid items-baseline py-1 tall-sheet:py-1.25 max-lg:py-2.5">
+    <Text
+      as="span"
+      size={null}
+      weight="medium"
+      color="muted"
+      className="whitespace-nowrap pr-2.5 text-[12.5px] leading-none tabular-nums"
+    >
       {number}
     </Text>
     <Heading
@@ -230,9 +240,11 @@ const PieceBody = ({
 );
 
 export const ShellIndexPiece = ({ to, ...body }: ShellIndexPieceProps): React.JSX.Element => (
-  <li className="max-lg:border-b max-lg:border-hairline">
+  <li className="col-span-full grid grid-cols-subgrid max-lg:border-b max-lg:border-hairline">
     {to ? (
-      <ShellIndexEntry to={to}>{({ isActive }) => <PieceBody {...body} isActive={isActive} />}</ShellIndexEntry>
+      <ShellIndexEntry to={to} className="col-span-full grid grid-cols-subgrid">
+        {({ isActive }) => <PieceBody {...body} isActive={isActive} />}
+      </ShellIndexEntry>
     ) : (
       <PieceBody {...body} isActive={false} />
     )}
@@ -247,7 +259,7 @@ export const ShellIndexPieces = ({
   readonly label: string;
   readonly children: React.ReactNode;
 }): React.JSX.Element => (
-  <ol aria-label={label} className="mb-5.5 flex flex-col">
+  <ol aria-label={label} className="mb-5.5 grid grid-cols-[minmax(1.75rem,max-content)_minmax(0,1fr)_auto]">
     {children}
   </ol>
 );

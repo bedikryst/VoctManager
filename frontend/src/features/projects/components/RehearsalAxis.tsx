@@ -3,7 +3,7 @@
  * @description Próby → Terminy: the project's evenings on their way to the
  * concert, in Kalendarz's row (`AgendaRow`, `.ai/04` § Inside the sheet) with
  * the months as section labels. The concert closes the axis on the cover's
- * material and opens Szczegóły, the day the axis leads to.
+ * material and opens Szczegóły → Plan dnia, the day the axis leads to.
  *
  * A rehearsal heads with what the evening is (its topic, else "Próba 3 z 5");
  * its byline holds the exceptions only (`tylko tenory i basy`,
@@ -248,7 +248,7 @@ export const RehearsalAxis = ({ project }: { readonly project: Project }): React
         place={place}
         aside={null}
         menu={null}
-        href={projectHubPath(projectId, "details")}
+        href={projectHubPath(projectId, "day-plan")}
       />
     );
   };

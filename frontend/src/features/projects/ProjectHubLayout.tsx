@@ -119,6 +119,9 @@ export interface ProjectHubContext {
   headActions: HTMLElement | null;
 }
 
+/** Szczegóły, whose views share one form (`ProjectDetailsPage`). */
+const DETAILS_SECTION = "details";
+
 interface SectionHead {
   readonly titleKey: string;
   readonly titleFallback: string;
@@ -215,9 +218,17 @@ function ProjectHub(): React.JSX.Element {
   // then arms the native prompt for hard navigation (reload / tab close) and,
   // via the data router's `useBlocker`, intercepts ALL soft navigation away from
   // the current work area — the index, the back button AND the cover — behind
-  // one confirm dialog. Resetting on every pathname change keeps the flag
-  // honest per route, independent of whether a page clears it on unmount.
+  // one confirm dialog. Resetting whenever the work area changes keeps the flag
+  // honest per route, independent of whether a page clears it on unmount. A
+  // work area is a route, except Szczegóły: its two views edit one form held by
+  // their layout route, so moving between them keeps the edit and asks nothing.
   const [isDirty, setDirty] = useState<boolean>(false);
+  const workAreaOf = useCallback(
+    (pathname: string): string =>
+      projectHubSectionOf(id, pathname) === DETAILS_SECTION ? DETAILS_SECTION : pathname,
+    [id],
+  );
+  const workArea = workAreaOf(location.pathname);
   // The section head is the layout's and its act the page's: the head holds
   // the node, the page portals into it.
   const [headActions, setHeadActions] = useState<HTMLElement | null>(null);
@@ -226,7 +237,7 @@ function ProjectHub(): React.JSX.Element {
 
   useEffect(() => {
     setDirty(false);
-  }, [location.pathname]);
+  }, [workArea]);
 
   // Warm every per-project query on entry (background prefetch, non-blocking) so
   // moving through the index is instant, with no suspense flash per page. The
@@ -274,7 +285,7 @@ function ProjectHub(): React.JSX.Element {
   // thing that nags the conductor. Which modal is shown follows from `isDirty`.
   const blocker = useBlocker(({ currentLocation, nextLocation }) => {
     if (currentLocation.pathname === nextLocation.pathname) return false;
-    if (isDirty) return true;
+    if (isDirty) return workAreaOf(currentLocation.pathname) !== workAreaOf(nextLocation.pathname);
     const leavingHub = !nextLocation.pathname.startsWith(projectHubPath(id));
     return leavingHub && pendingChangeCount > 0 && !queuePromptAnswered;
   });

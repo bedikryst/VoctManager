@@ -48,14 +48,14 @@ export function BudgetFigures({ budget }: BudgetFiguresProps): React.JSX.Element
   if (isPositiveAmount(summary.actual_total) && variance !== null) {
     if (isPositiveAmount(variance)) {
       clauses.push(
-        t("finance.figures.over_plan", "{{amount}} {{currency}} ponad plan", {
+        t("finance.figures.over_plan", "{{amount}} {{currency}} ponad plan", {
           amount: formatAmount(variance),
           currency,
         }),
       );
     } else if (isNegativeAmount(variance)) {
       clauses.push(
-        t("finance.figures.under_plan", "{{amount}} {{currency}} poniżej planu", {
+        t("finance.figures.under_plan", "{{amount}} {{currency}} poniżej planu", {
           amount: formatAmount(variance.slice(1)),
           currency,
         }),
@@ -77,7 +77,7 @@ export function BudgetFigures({ budget }: BudgetFiguresProps): React.JSX.Element
   }
   if (isPositiveAmount(summary.unplanned)) {
     clauses.push(
-      t("finance.figures.outside_plan", "poza kosztorysem {{amount}} {{currency}}", {
+      t("finance.figures.outside_plan", "poza kosztorysem {{amount}} {{currency}}", {
         amount: formatAmount(summary.unplanned),
         currency,
       }),

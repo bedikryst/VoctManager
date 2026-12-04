@@ -1,10 +1,13 @@
 /**
  * @file ProjectHubSection.tsx
  * @description The route layout of a hub section that holds views of its own
- * (Program, Obsada, Próby): its second tab row (`ProjectSectionViews`) over
- * whichever view is open. The hub's context is handed through unchanged. A
- * view loads inside the section, so the row stays put while it does, and a
- * move between views fades the view alone.
+ * (Program, Obsada, Próby, Szczegóły): its second tab row
+ * (`ProjectSectionViews`) over whichever view is open. The context it is given
+ * is handed through unchanged, so a layout route above it can add to the hub's
+ * (Szczegóły's form, `ProjectDetailsPage`). A view loads inside the section,
+ * so the row stays put while it does, and a move between views fades the view
+ * alone: the fade remounts the view by its path, which is why state shared by
+ * the views lives above this route.
  * @module features/projects/ProjectHubSection
  */
 

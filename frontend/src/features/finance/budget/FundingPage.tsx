@@ -60,7 +60,8 @@ type OpenSheet =
 const fundingFacts = (t: TFunction, budget: ProjectBudgetDTO): string[] => {
   const { funding } = budget;
   const currency = t("common.currency", "PLN");
-  const amount = (value: string): string => `${formatAmount(value) ?? "0"} ${currency}`;
+  // A no-break space: a line never ends between a sum and its currency.
+  const amount = (value: string): string => `${formatAmount(value) ?? "0"}\u00a0${currency}`;
   const facts = [
     t("finance.funding.fact_charged", "ze źródeł {{amount}}", { amount: amount(funding.charged) }),
     t("finance.funding.fact_uncovered", "własne lub niepokryte {{amount}}", { amount: amount(funding.uncovered) }),

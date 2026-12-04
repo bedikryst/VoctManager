@@ -29,10 +29,7 @@ interface DocumentsSectionProps {
   readonly contractCount: number;
 }
 
-export function DocumentsSection({
-  projectId,
-  contractCount,
-}: DocumentsSectionProps): React.JSX.Element {
+export function DocumentsSection({ projectId, contractCount }: DocumentsSectionProps): React.JSX.Element {
   const { t } = useTranslation();
   const zip = useContractsZip(projectId);
   const [isExporting, setIsExporting] = useState(false);
@@ -59,7 +56,7 @@ export function DocumentsSection({
           id: toastId,
           description: error.contractNumber
             ? t("finance.errors.zip_contract_refused", { number: error.contractNumber })
-            : financeErrorCopy(t, error.code) ?? undefined,
+            : (financeErrorCopy(t, error.code) ?? undefined),
         });
         return;
       }
@@ -71,53 +68,50 @@ export function DocumentsSection({
     <section className="flex flex-col">
       <SectionLabel>{t("finance.overview.documents", "Dla biura")}</SectionLabel>
       <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <Text size="sm" color="graphite">
-          {t(
-            "finance.overview.csv_hint",
-            "Każdy koszt — honoraria i wydatki: odbiorca, forma, numer umowy lub dokumentu, kwoty, daty i źródła finansowania. Otwiera się w Excelu.",
-          )}
-        </Text>
-        <Button
-          variant="outline"
-          casing="sentence"
-          className="self-start"
-          onClick={() => void exportCsv()}
-          isLoading={isExporting}
-          leftIcon={<FileSpreadsheet size={14} aria-hidden="true" />}
-        >
-          {t("finance.overview.csv", "Rozliczenie (CSV)")}
-        </Button>
-      </div>
-
-      <div className="flex flex-col gap-2 border-t border-hairline pt-5">
-        {contractCount > 0 ? (
-          <>
-            <Text size="sm" color="graphite">
-              {t("finance.overview.zip_hint", "Wystawione umowy z aneksami, po jednym PDF na osobę: {{count}}.", {
-                count: contractCount,
-              })}
-            </Text>
-            <Button
-              variant="outline"
-              casing="sentence"
-              className="self-start"
-              onClick={() => void exportZip()}
-              isLoading={zip.state === "working"}
-              leftIcon={<Archive size={14} aria-hidden="true" />}
-            >
-              {t("finance.overview.zip", "Umowy (ZIP)")}
-            </Button>
-          </>
-        ) : (
-          <Caption color="muted">
+        <div className="flex flex-col gap-2">
+          <Text size="sm" color="graphite">
             {t(
-              "finance.overview.zip_empty",
-              "Paczka umów pojawi się, gdy wystawisz pierwszą umowę w Honorariach.",
+              "finance.overview.csv_hint",
+              "Każdy koszt — honoraria i wydatki: odbiorca, forma, numer umowy lub dokumentu, kwoty, daty i źródła finansowania. Otwiera się w Excelu.",
             )}
-          </Caption>
-        )}
-      </div>
+          </Text>
+          <Button
+            variant="outline"
+            casing="sentence"
+            className="self-start"
+            onClick={() => void exportCsv()}
+            isLoading={isExporting}
+            leftIcon={<FileSpreadsheet size={14} aria-hidden="true" />}
+          >
+            {t("finance.overview.csv", "Rozliczenie (CSV)")}
+          </Button>
+        </div>
+
+        <div className="flex flex-col gap-2 border-t border-hairline pt-5">
+          {contractCount > 0 ? (
+            <>
+              <Text size="sm" color="graphite">
+                {t("finance.overview.zip_hint", "Wystawione umowy z aneksami, po jednym PDF na osobę: {{count}}.", {
+                  count: contractCount,
+                })}
+              </Text>
+              <Button
+                variant="outline"
+                casing="sentence"
+                className="self-start"
+                onClick={() => void exportZip()}
+                isLoading={zip.state === "working"}
+                leftIcon={<Archive size={14} aria-hidden="true" />}
+              >
+                {t("finance.overview.zip", "Umowy (ZIP)")}
+              </Button>
+            </>
+          ) : (
+            <Caption color="muted">
+              {t("finance.overview.zip_empty", "Paczka umów pojawi się, gdy wystawisz pierwszą umowę w Honorariach.")}
+            </Caption>
+          )}
+        </div>
       </div>
     </section>
   );

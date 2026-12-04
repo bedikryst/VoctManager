@@ -17,7 +17,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { AlertTriangle, ChevronLeft, ChevronRight, HandCoins, RefreshCw, X } from "lucide-react";
@@ -97,7 +97,6 @@ const sumOf = (rows: Iterable<PayableDTO>): string => {
 export default function PayablesPage(): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const { overview } = useFinanceOutlet();
-  const { pathname, search } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const isOnline = useIsOnline();
 
@@ -392,7 +391,6 @@ export default function PayablesPage(): React.JSX.Element {
 
   // ── Body ────────────────────────────────────────────────────────────────
 
-  const financeReturn = pathname + search;
   const first = page && page.count > 0 ? page.offset + 1 : 0;
   const last = page ? page.offset + page.results.length : 0;
   const paged = page !== undefined && page.count > page.limit;
@@ -448,7 +446,7 @@ export default function PayablesPage(): React.JSX.Element {
       rows={page.results}
       columns={columns}
       rowKey={(row) => row.cost_item_id}
-      rowLink={(row) => ({ to: costItemHref(row), state: { financeReturn } })}
+      rowLink={(row) => ({ to: costItemHref(row) })}
       sort={sort}
       onSortChange={setSort}
       selection={selection}

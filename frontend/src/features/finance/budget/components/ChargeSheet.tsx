@@ -229,7 +229,7 @@ function ChargePreview({
   return (
     <div className="flex flex-col gap-1 border-t border-hairline pt-3">
       <Text size="sm" className="tabular-nums">
-        {t("finance.charge.selected", "Do obciążenia: {{amount}} {{currency}}", {
+        {t("finance.charge.selected", "Do obciążenia: {{amount}} {{currency}}", {
           amount: formatGrosze(selectedGrosze),
           currency,
         })}

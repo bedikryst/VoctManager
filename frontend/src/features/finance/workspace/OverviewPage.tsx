@@ -146,7 +146,8 @@ export default function OverviewPage(): React.JSX.Element {
                         </span>,
                       ]}
                       figure={
-                        <Text as="span" size="sm" weight="medium" className="tabular-nums">
+                        // A floor under the sum keeps the due dates beside it on one line.
+                        <Text as="span" size="sm" weight="medium" className="min-w-28 tabular-nums">
                           {formatTableAmount(payable.cost_amount) ?? "–"} PLN
                         </Text>
                       }

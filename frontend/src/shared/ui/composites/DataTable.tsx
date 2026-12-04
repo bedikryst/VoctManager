@@ -71,7 +71,6 @@ export interface DataTableColumn<T> {
 
 export interface DataTableRowLink {
   readonly to: string;
-  readonly state?: unknown;
 }
 
 /** The row below `md`, in `RecordRow`'s slots. */
@@ -352,7 +351,6 @@ function TableRow<T>({
           {index === 0 ? (
             <Link
               to={link.to}
-              state={link.state}
               aria-current={current ? "true" : undefined}
               data-row-link=""
               className={cn("-m-1 block rounded-control p-1", LINK_FOCUS)}

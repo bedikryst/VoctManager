@@ -237,7 +237,7 @@ export function LineSheet({
         />
       </div>
       <Text size="sm" color="graphite" className="tabular-nums">
-        {t("finance.plan.sheet.total", "Razem: {{amount}} {{currency}}", {
+        {t("finance.plan.sheet.total", "Razem: {{amount}} {{currency}}", {
           amount: total === null ? "–" : formatLedgerGrosze(Number(total)),
           currency,
         })}

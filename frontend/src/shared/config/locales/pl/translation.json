@@ -2448,9 +2448,9 @@
         "incurred_concert": "Data kosztu: dzień koncertu, dopóki nie wpiszesz daty dokumentu. Według niej ocenia się kwalifikowalność w dotacji."
       },
       "delete_with_sources": "Zniknie też z obciążonych nim źródeł: {{sources}}.",
-      "fact_total": "razem {{amount}} {{currency}}",
-      "fact_paid": "zapłacono {{amount}} {{currency}}",
-      "fact_outstanding": "do zapłaty {{amount}} {{currency}}"
+      "fact_total": "razem {{amount}} {{currency}}",
+      "fact_paid": "zapłacono {{amount}} {{currency}}",
+      "fact_outstanding": "do zapłaty {{amount}} {{currency}}"
     },
     "plan": {
       "title": "Kosztorys",
@@ -2501,7 +2501,7 @@
         "quantity": "Ilość",
         "unit": "Jednostka",
         "unit_cost": "Cena jednostkowa (PLN)",
-        "total": "Razem: {{amount}} {{currency}}",
+        "total": "Razem: {{amount}} {{currency}}",
         "note": "Uwagi"
       },
       "formula": "{{quantity}} {{unit}} × {{cost}} {{currency}}",
@@ -2538,10 +2538,10 @@
       "board_only": "Zatwierdza, otwiera do korekty i zamyka zarząd.",
       "approve_confirm": "Zatwierdź",
       "approved_done": "Kosztorys zatwierdzony.",
-      "approve_desc": "Plan na {{amount}} {{currency}} zostanie zablokowany. Zmienić go będzie można tylko po otwarciu do korekty, z podaniem powodu.",
+      "approve_desc": "Plan na {{amount}} {{currency}} zostanie zablokowany. Zmienić go będzie można tylko po otwarciu do korekty, z podaniem powodu.",
       "close_confirm": "Zamknij",
       "closed_done": "Budżet zamknięty.",
-      "close_desc": "Koszt projektu: {{amount}} {{currency}}, w całości zapłacony. Po zamknięciu nic w budżecie się nie zmieni, dopóki zarząd go nie otworzy.",
+      "close_desc": "Koszt projektu: {{amount}} {{currency}}, w całości zapłacony. Po zamknięciu nic w budżecie się nie zmieni, dopóki zarząd go nie otworzy.",
       "reopen_confirm": "Otwórz",
       "reopen_books_desc": "Budżet wróci do stanu zatwierdzonego: znów będzie można zapisywać koszty i zapłaty.",
       "reopen_books_open_desc": "Budżet znów będzie otwarty: będzie można zapisywać koszty i zapłaty.",
@@ -2699,13 +2699,13 @@
     },
     "allocation": {
       "invalid": "To nie jest kwota.",
-      "over": "Źródła pokryłyby więcej niż {{amount}} {{currency}} — o {{over}} {{currency}} za dużo.",
-      "available": "{{label}}: {{amount}} {{currency}}",
+      "over": "Źródła pokryłyby więcej niż {{amount}} {{currency}} — o {{over}} {{currency}} za dużo.",
+      "available": "{{label}}: {{amount}} {{currency}}",
       "rest": "reszta",
       "settled": "{{kind}} · rozliczone — bez zmian",
-      "covered": "Ze źródeł: {{amount}} {{currency}}",
-      "over_short": "Ponad kwotę: {{amount}} {{currency}}",
-      "own": "Środki własne lub niepokryte: {{amount}} {{currency}}",
+      "covered": "Ze źródeł: {{amount}} {{currency}}",
+      "over_short": "Ponad kwotę: {{amount}} {{currency}}",
+      "own": "Środki własne lub niepokryte: {{amount}} {{currency}}",
       "cost_title": "Źródła finansowania",
       "valuation": "Wycena pracy wolontariusza",
       "cost": "Koszt",
@@ -2793,7 +2793,7 @@
       "confirm": "Obciąż ({{count}})",
       "explain": "Zaznaczone koszty trafią na to źródło w części, której nic jeszcze nie pokrywa. Podział pojedynczego kosztu zmienisz w jego menu.",
       "nothing": "Wszystkie koszty, które to źródło może przyjąć, są już pokryte.",
-      "selected": "Do obciążenia: {{amount}} {{currency}}",
+      "selected": "Do obciążenia: {{amount}} {{currency}}",
       "passes_limit": "Źródło poniesie wtedy {{after}} {{currency}} — więcej niż {{limit}} {{currency}}, na które liczy projekt. Zwiększ kwotę oczekiwaną albo wpisz, ile wpłynęło.",
       "limit": "Źródło poniesie wtedy {{after}} z {{limit}} {{currency}}.",
       "title_selection": "Obciąż źródło",
@@ -2808,14 +2808,14 @@
       "actual": "Wykonanie",
       "cost": "Koszty",
       "no_plan": "Projekt nie ma jeszcze kosztorysu.",
-      "over_plan": "{{amount}} {{currency}} ponad plan",
-      "under_plan": "{{amount}} {{currency}} poniżej planu",
+      "over_plan": "{{amount}} {{currency}} ponad plan",
+      "under_plan": "{{amount}} {{currency}} poniżej planu",
       "on_plan": "zgodnie z planem",
       "over_tolerance_one": "{{count}} pozycja ponad tolerancję źródeł",
       "over_tolerance_few": "{{count}} pozycje ponad tolerancję źródeł",
       "over_tolerance_many": "{{count}} pozycji ponad tolerancję źródeł",
       "over_tolerance_other": "{{count}} pozycji ponad tolerancję źródeł",
-      "outside_plan": "poza kosztorysem {{amount}} {{currency}}"
+      "outside_plan": "poza kosztorysem {{amount}} {{currency}}"
     },
     "head": {
       "more": "Więcej o budżecie",
@@ -4846,7 +4846,9 @@
       },
       "fab": {
         "description": "Zmiany w szczegółach wydarzenia i planie dnia.",
-        "save": "Zapisz zmiany"
+        "save": "Zapisz zmiany",
+        "create_description": "Projekt nie jest jeszcze zapisany.",
+        "create": "Utwórz projekt"
       },
       "fields": {
         "call_time": "Zbiórka",
@@ -4979,12 +4981,15 @@
         "divisi": "Divisi",
         "rehearsals": "Terminy",
         "rehearsal_pieces": "Utwory",
-        "attendance": "Frekwencja"
+        "attendance": "Frekwencja",
+        "details": "Wydarzenie",
+        "day_plan": "Plan dnia"
       },
       "views_aria": {
         "program": "Widoki programu",
         "cast": "Widoki obsady",
-        "rehearsals": "Widoki prób"
+        "rehearsals": "Widoki prób",
+        "details": "Widoki szczegółów"
       }
     },
     "matrix": {

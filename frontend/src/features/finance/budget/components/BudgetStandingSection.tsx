@@ -37,11 +37,7 @@ interface BudgetStandingSectionProps {
   readonly isBoard: boolean;
 }
 
-export function BudgetStandingSection({
-  projectId,
-  budget,
-  isBoard,
-}: BudgetStandingSectionProps): React.JSX.Element {
+export function BudgetStandingSection({ projectId, budget, isBoard }: BudgetStandingSectionProps): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const approve = useApproveBudget(projectId);
   const close = useCloseBudget(projectId);
@@ -56,8 +52,7 @@ export function BudgetStandingSection({
   const dayOf = (moment: string | null | undefined): string =>
     moment ? formatFinanceDate(moment.slice(0, 10), i18n.language) : "";
 
-  const unsettled =
-    isPositiveAmount(summary.outstanding) || summary.unpriced > 0 || summary.orphaned > 0;
+  const unsettled = isPositiveAmount(summary.outstanding) || summary.unpriced > 0 || summary.orphaned > 0;
   const hasPlan = budget.lines.length > 0;
   const closesWithoutPlan = status === "PLANNING" && !hasPlan && !budget.plan_required;
 
@@ -139,155 +134,152 @@ export function BudgetStandingSection({
     <section className="flex flex-col">
       <SectionLabel>{t("finance.standing.title", "Stan budżetu")}</SectionLabel>
       <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Text as="span" size="base" weight="semibold">
-          {budgetStatusName(t, status, hasPlan)}
-        </Text>
-        <Text as="span" size="sm" color="graphite">
-          {description}
-        </Text>
-      </div>
+        <div className="flex flex-col gap-1">
+          <Text as="span" size="base" weight="semibold">
+            {budgetStatusName(t, status, hasPlan)}
+          </Text>
+          <Text as="span" size="sm" color="graphite">
+            {description}
+          </Text>
+        </div>
 
-      {isBoard ? (
-        <div className="flex flex-col gap-2">
-          {status === "PLANNING" && hasPlan && (
-            <Button
-              variant="outline"
-              casing="sentence"
-              className="self-start"
-              onClick={() => setOpenAct("approve")}
-              leftIcon={<Lock size={14} aria-hidden="true" />}
-            >
-              {t("finance.standing.approve", "Zatwierdź kosztorys")}
-            </Button>
-          )}
-          {closesWithoutPlan && closeAct}
-          {status === "APPROVED" && (
-            <>
-              {closeAct}
+        {isBoard ? (
+          <div className="flex flex-col gap-2">
+            {status === "PLANNING" && hasPlan && (
+              <Button
+                variant="outline"
+                casing="sentence"
+                className="self-start"
+                onClick={() => setOpenAct("approve")}
+                leftIcon={<Lock size={14} aria-hidden="true" />}
+              >
+                {t("finance.standing.approve", "Zatwierdź kosztorys")}
+              </Button>
+            )}
+            {closesWithoutPlan && closeAct}
+            {status === "APPROVED" && (
+              <>
+                {closeAct}
+                <Button
+                  variant="ghost"
+                  casing="sentence"
+                  className="self-start"
+                  onClick={() => setOpenAct("reopen")}
+                  leftIcon={<LockOpen size={14} aria-hidden="true" />}
+                >
+                  {t("finance.standing.reopen_plan", "Otwórz kosztorys do korekty")}
+                </Button>
+              </>
+            )}
+            {status === "CLOSED" && (
               <Button
                 variant="ghost"
                 casing="sentence"
                 className="self-start"
                 onClick={() => setOpenAct("reopen")}
-                leftIcon={<LockOpen size={14} aria-hidden="true" />}
+                leftIcon={<Undo2 size={14} aria-hidden="true" />}
               >
-                {t("finance.standing.reopen_plan", "Otwórz kosztorys do korekty")}
+                {t("finance.standing.reopen_books", "Otwórz budżet ponownie")}
               </Button>
-            </>
-          )}
-          {status === "CLOSED" && (
-            <Button
-              variant="ghost"
-              casing="sentence"
-              className="self-start"
-              onClick={() => setOpenAct("reopen")}
-              leftIcon={<Undo2 size={14} aria-hidden="true" />}
-            >
-              {t("finance.standing.reopen_books", "Otwórz budżet ponownie")}
-            </Button>
-          )}
-        </div>
-      ) : (
-        <Caption color="muted">
-          {t(
-            "finance.standing.board_only",
-            "Zatwierdza, otwiera do korekty i zamyka zarząd.",
-          )}
-        </Caption>
-      )}
-
-      {openAct === "approve" && (
-        <ActSheet
-          isOpen
-          onClose={() => setOpenAct(null)}
-          title={t("finance.standing.approve", "Zatwierdź kosztorys")}
-          confirmLabel={t("finance.standing.approve_confirm", "Zatwierdź")}
-          isPending={approve.isPending}
-          onConfirm={() =>
-            approve.mutate(undefined, {
-              onSuccess: () => finish(t("finance.standing.approved_done", "Kosztorys zatwierdzony.")),
-              onError,
-            })
-          }
-        >
-          <Text size="sm" color="graphite">
-            {t(
-              "finance.standing.approve_desc",
-              "Plan na {{amount}} {{currency}} zostanie zablokowany. Zmienić go będzie można tylko po otwarciu do korekty, z podaniem powodu.",
-              { amount: formatAmount(summary.planned) ?? "0", currency },
             )}
-          </Text>
-        </ActSheet>
-      )}
+          </div>
+        ) : (
+          <Caption color="muted">
+            {t("finance.standing.board_only", "Zatwierdza, otwiera do korekty i zamyka zarząd.")}
+          </Caption>
+        )}
 
-      {openAct === "close" && (
-        <ActSheet
-          isOpen
-          onClose={() => setOpenAct(null)}
-          title={t("finance.standing.close", "Zamknij budżet")}
-          confirmLabel={t("finance.standing.close_confirm", "Zamknij")}
-          isPending={close.isPending}
-          onConfirm={() =>
-            close.mutate(undefined, {
-              onSuccess: () => finish(t("finance.standing.closed_done", "Budżet zamknięty.")),
-              onError,
-            })
-          }
-        >
-          <Text size="sm" color="graphite">
-            {t(
-              "finance.standing.close_desc",
-              "Koszt projektu: {{amount}} {{currency}}, w całości zapłacony. Po zamknięciu nic w budżecie się nie zmieni, dopóki zarząd go nie otworzy.",
-              { amount: formatAmount(summary.committed) ?? "0", currency },
-            )}
-          </Text>
-        </ActSheet>
-      )}
+        {openAct === "approve" && (
+          <ActSheet
+            isOpen
+            onClose={() => setOpenAct(null)}
+            title={t("finance.standing.approve", "Zatwierdź kosztorys")}
+            confirmLabel={t("finance.standing.approve_confirm", "Zatwierdź")}
+            isPending={approve.isPending}
+            onConfirm={() =>
+              approve.mutate(undefined, {
+                onSuccess: () => finish(t("finance.standing.approved_done", "Kosztorys zatwierdzony.")),
+                onError,
+              })
+            }
+          >
+            <Text size="sm" color="graphite">
+              {t(
+                "finance.standing.approve_desc",
+                "Plan na {{amount}} {{currency}} zostanie zablokowany. Zmienić go będzie można tylko po otwarciu do korekty, z podaniem powodu.",
+                { amount: formatAmount(summary.planned) ?? "0", currency },
+              )}
+            </Text>
+          </ActSheet>
+        )}
 
-      {openAct === "reopen" && (
-        <ActSheet
-          isOpen
-          destructive
-          onClose={() => setOpenAct(null)}
-          title={
-            status === "CLOSED"
-              ? t("finance.standing.reopen_books", "Otwórz budżet ponownie")
-              : t("finance.standing.reopen_plan", "Otwórz kosztorys do korekty")
-          }
-          confirmLabel={t("finance.standing.reopen_confirm", "Otwórz")}
-          isPending={reopen.isPending}
-          onConfirm={confirmReopen}
-        >
-          <Text size="sm" color="graphite">
-            {status === "CLOSED"
-              ? budget.budget?.approved_at
-                ? t(
-                    "finance.standing.reopen_books_desc",
-                    "Budżet wróci do stanu zatwierdzonego: znów będzie można zapisywać koszty i zapłaty.",
-                  )
+        {openAct === "close" && (
+          <ActSheet
+            isOpen
+            onClose={() => setOpenAct(null)}
+            title={t("finance.standing.close", "Zamknij budżet")}
+            confirmLabel={t("finance.standing.close_confirm", "Zamknij")}
+            isPending={close.isPending}
+            onConfirm={() =>
+              close.mutate(undefined, {
+                onSuccess: () => finish(t("finance.standing.closed_done", "Budżet zamknięty.")),
+                onError,
+              })
+            }
+          >
+            <Text size="sm" color="graphite">
+              {t(
+                "finance.standing.close_desc",
+                "Koszt projektu: {{amount}} {{currency}}, w całości zapłacony. Po zamknięciu nic w budżecie się nie zmieni, dopóki zarząd go nie otworzy.",
+                { amount: formatAmount(summary.committed) ?? "0", currency },
+              )}
+            </Text>
+          </ActSheet>
+        )}
+
+        {openAct === "reopen" && (
+          <ActSheet
+            isOpen
+            destructive
+            onClose={() => setOpenAct(null)}
+            title={
+              status === "CLOSED"
+                ? t("finance.standing.reopen_books", "Otwórz budżet ponownie")
+                : t("finance.standing.reopen_plan", "Otwórz kosztorys do korekty")
+            }
+            confirmLabel={t("finance.standing.reopen_confirm", "Otwórz")}
+            isPending={reopen.isPending}
+            onConfirm={confirmReopen}
+          >
+            <Text size="sm" color="graphite">
+              {status === "CLOSED"
+                ? budget.budget?.approved_at
+                  ? t(
+                      "finance.standing.reopen_books_desc",
+                      "Budżet wróci do stanu zatwierdzonego: znów będzie można zapisywać koszty i zapłaty.",
+                    )
+                  : t(
+                      "finance.standing.reopen_books_open_desc",
+                      "Budżet znów będzie otwarty: będzie można zapisywać koszty i zapłaty.",
+                    )
                 : t(
-                    "finance.standing.reopen_books_open_desc",
-                    "Budżet znów będzie otwarty: będzie można zapisywać koszty i zapłaty.",
-                  )
-              : t(
-                  "finance.standing.reopen_plan_desc",
-                  "Kosztorys wróci do planowania i będzie go można zmienić. Potem zarząd zatwierdza go ponownie.",
-                )}
-          </Text>
-          <Textarea
-            label={t("finance.reason.label", "Powód")}
-            value={reason}
-            onChange={(event) => {
-              setReason(event.target.value);
-              setReasonError(undefined);
-            }}
-            error={reasonError}
-            rows={3}
-            maxLength={1000}
-          />
-        </ActSheet>
-      )}
+                    "finance.standing.reopen_plan_desc",
+                    "Kosztorys wróci do planowania i będzie go można zmienić. Potem zarząd zatwierdza go ponownie.",
+                  )}
+            </Text>
+            <Textarea
+              label={t("finance.reason.label", "Powód")}
+              value={reason}
+              onChange={(event) => {
+                setReason(event.target.value);
+                setReasonError(undefined);
+              }}
+              error={reasonError}
+              rows={3}
+              maxLength={1000}
+            />
+          </ActSheet>
+        )}
       </div>
     </section>
   );

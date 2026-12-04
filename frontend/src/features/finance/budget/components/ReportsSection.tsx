@@ -74,99 +74,97 @@ export function ReportsSection({ projectId, budget }: ReportsSectionProps): Reac
     <section className="flex flex-col">
       <SectionLabel>{t("finance.reports.title", "Raporty")}</SectionLabel>
       <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <Text as="h3" size="base" weight="medium">{t("finance.reports.board", "Dla zarządu")}</Text>
-        <Text size="sm" color="graphite">
-          {t(
-            "finance.reports.board_hint",
-            "Cały budżet z nazwiskami: plan i wykonanie, finansowanie, co zostało do zrobienia i do zapłaty, każde honorarium i wydatek.",
-          )}
-        </Text>
-        <Button
-          variant="outline"
-          casing="sentence"
-          className="self-start"
-          onClick={() => void download("board")}
-          isLoading={downloading === "board"}
-          leftIcon={<FileDown size={14} aria-hidden="true" />}
-        >
-          {t("finance.reports.board_action", "Raport dla zarządu (PDF)")}
-        </Button>
-      </div>
-
-      <div className="flex flex-col gap-3 border-t border-hairline pt-5">
-        <Text as="h3" size="base" weight="medium">{t("finance.reports.patron", "Dla mecenasa")}</Text>
-        <Text size="sm" color="graphite">
-          {t(
-            "finance.reports.patron_hint",
-            "Koszt koncertu, na co poszły pieniądze i skąd pochodziły — bez nazwisk i bez pojedynczych honorariów. Kwotę, na którą składają się honoraria mniej niż trzech osób, raport łączy z inną, żeby nie dało się z niej odczytać niczyjego honorarium.",
-          )}
-        </Text>
-        <Textarea
-          label={t("finance.reports.summary_label", "Kilka zdań o koncercie")}
-          placeholder={t(
-            "finance.reports.summary_placeholder",
-            "Co zabrzmiało, gdzie, dla ilu słuchaczy — raport zaczyna się od tych zdań.",
-          )}
-          value={summary}
-          onChange={(event) => setSummary(event.target.value)}
-          rows={4}
-          maxLength={SUMMARY_MAX_LENGTH}
-        />
-        {isDirty && (
+        <div className="flex flex-col gap-2">
+          <Text as="h3" size="base" weight="medium">
+            {t("finance.reports.board", "Dla zarządu")}
+          </Text>
+          <Text size="sm" color="graphite">
+            {t(
+              "finance.reports.board_hint",
+              "Cały budżet z nazwiskami: plan i wykonanie, finansowanie, co zostało do zrobienia i do zapłaty, każde honorarium i wydatek.",
+            )}
+          </Text>
           <Button
-            variant="ghost"
+            variant="outline"
             casing="sentence"
             className="self-start"
-            onClick={save}
-            isLoading={saveSummary.isPending}
-            disabled={!isOnline}
+            onClick={() => void download("board")}
+            isLoading={downloading === "board"}
+            leftIcon={<FileDown size={14} aria-hidden="true" />}
           >
-            {t("finance.reports.summary_save", "Zapisz opis")}
+            {t("finance.reports.board_action", "Raport dla zarządu (PDF)")}
           </Button>
-        )}
-        {isDirty && !isOnline && (
-          <Caption color="muted">
-            {t("finance.offline.short", "Brak połączenia — rozliczeń nie zapisuje się offline.")}
-          </Caption>
-        )}
-        {moneySources.length > 0 && (
-          <Select
-            label={t("finance.reports.highlight_label", "Pokaż, co pokryło źródło")}
-            value={highlight}
-            onValueChange={setHighlight}
-            placeholder={t("finance.reports.highlight_none", "Bez wyróżnienia")}
-            clearLabel={t("finance.reports.highlight_none", "Bez wyróżnienia")}
-            options={moneySources.map((funding) => ({
-              value: funding.source.id,
-              label: funding.source.name,
-            }))}
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-hairline pt-5">
+          <Text as="h3" size="base" weight="medium">
+            {t("finance.reports.patron", "Dla mecenasa")}
+          </Text>
+          <Text size="sm" color="graphite">
+            {t(
+              "finance.reports.patron_hint",
+              "Koszt koncertu, na co poszły pieniądze i skąd pochodziły — bez nazwisk i bez pojedynczych honorariów. Kwotę, na którą składają się honoraria mniej niż trzech osób, raport łączy z inną, żeby nie dało się z niej odczytać niczyjego honorarium.",
+            )}
+          </Text>
+          <Textarea
+            label={t("finance.reports.summary_label", "Kilka zdań o koncercie")}
+            placeholder={t(
+              "finance.reports.summary_placeholder",
+              "Co zabrzmiało, gdzie, dla ilu słuchaczy — raport zaczyna się od tych zdań.",
+            )}
+            value={summary}
+            onChange={(event) => setSummary(event.target.value)}
+            rows={4}
+            maxLength={SUMMARY_MAX_LENGTH}
           />
-        )}
-        <Button
-          variant="outline"
-          casing="sentence"
-          className="self-start"
-          onClick={() => void download("patron")}
-          isLoading={downloading === "patron"}
-          leftIcon={<FileDown size={14} aria-hidden="true" />}
-        >
-          {t("finance.reports.patron_action", "Sprawozdanie dla mecenasa (PDF)")}
-        </Button>
-        {(!isClosed || isDirty) && (
-          <Caption color="muted">
-            {isDirty
-              ? t(
-                  "finance.reports.unsaved",
-                  "Raport drukuje zapisany opis — zapisz zmiany, zanim go pobierzesz.",
-                )
-              : t(
-                  "finance.reports.draft",
-                  "Dopóki budżet nie jest zamknięty, raport nosi znak „wersja robocza”.",
-                )}
-          </Caption>
-        )}
-      </div>
+          {isDirty && (
+            <Button
+              variant="ghost"
+              casing="sentence"
+              className="self-start"
+              onClick={save}
+              isLoading={saveSummary.isPending}
+              disabled={!isOnline}
+            >
+              {t("finance.reports.summary_save", "Zapisz opis")}
+            </Button>
+          )}
+          {isDirty && !isOnline && (
+            <Caption color="muted">
+              {t("finance.offline.short", "Brak połączenia — rozliczeń nie zapisuje się offline.")}
+            </Caption>
+          )}
+          {moneySources.length > 0 && (
+            <Select
+              label={t("finance.reports.highlight_label", "Pokaż, co pokryło źródło")}
+              value={highlight}
+              onValueChange={setHighlight}
+              placeholder={t("finance.reports.highlight_none", "Bez wyróżnienia")}
+              clearLabel={t("finance.reports.highlight_none", "Bez wyróżnienia")}
+              options={moneySources.map((funding) => ({
+                value: funding.source.id,
+                label: funding.source.name,
+              }))}
+            />
+          )}
+          <Button
+            variant="outline"
+            casing="sentence"
+            className="self-start"
+            onClick={() => void download("patron")}
+            isLoading={downloading === "patron"}
+            leftIcon={<FileDown size={14} aria-hidden="true" />}
+          >
+            {t("finance.reports.patron_action", "Sprawozdanie dla mecenasa (PDF)")}
+          </Button>
+          {(!isClosed || isDirty) && (
+            <Caption color="muted">
+              {isDirty
+                ? t("finance.reports.unsaved", "Raport drukuje zapisany opis — zapisz zmiany, zanim go pobierzesz.")
+                : t("finance.reports.draft", "Dopóki budżet nie jest zamknięty, raport nosi znak „wersja robocza”.")}
+            </Caption>
+          )}
+        </div>
       </div>
     </section>
   );
