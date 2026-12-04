@@ -37,9 +37,12 @@
  * pressed-state button and the actions step aside, so a tap while selecting
  * never leaves the page and drops the selection.
  *
- * A list whose order means something (a project's cast) is ordered in a mode
- * its page switches on (`arrange`): a grip stands before each row, the row
- * opens nothing and its actions step aside. At rest no row has a grip.
+ * A list whose order means something (a project's cast) carries a grip before
+ * each row (`arrange`). On a fine pointer the grip stands at rest
+ * (`scope: "grip"`) beside a row that still opens and keeps its actions, since
+ * the drag is by the grip alone. Under a finger the list is ordered in a mode
+ * its page switches on (`scope: "mode"`): the row opens nothing and its
+ * actions step aside, so a drag never competes with a tap or the scroll.
  *
  * A list that stands in runs (the roster's sections) is a `RecordGroup` per
  * run: a head with the run's name, laid out as a row so what it says about a
@@ -104,10 +107,16 @@ export interface RecordRowSelect {
 }
 
 /**
- * A list's ordering mode, switched on from its page's head: the grip before
- * the row, and the row's node and motion handed to the sortable that moves it.
+ * A list's ordering: the grip before the row, and the row's node and motion
+ * handed to the sortable that moves it.
  */
 export interface RecordRowArrange {
+  /**
+   * `mode` (default): the list is in its ordering mode, and the row opens
+   * nothing while its actions step aside. `grip`: a standing grip beside a row
+   * that still opens its record and keeps its actions (a fine pointer at rest).
+   */
+  readonly scope?: "mode" | "grip";
   /** The grip, the row's one drag surface, named for the row it moves. */
   readonly handle: ReactNode;
   readonly nodeRef: (node: HTMLElement | null) => void;
@@ -137,6 +146,12 @@ export interface RecordRowProps {
   /** One muted line under the title, a byline joined by commas, cut at its end. */
   readonly facts?: readonly ReactNode[];
   /**
+   * `muted` (default) for a byline that only describes. `graphite` where the
+   * byline carries a fact the reader acts on (a cast row's `prowadzi sekcję`):
+   * at least 4.5:1 on the sheet in both themes.
+   */
+  readonly factsTone?: "muted" | "graphite";
+  /**
    * Figures about the record, one per column the list declares, by position:
    * a null keeps its cell empty. A list with columns gives every row the same
    * actions, or the cells of a row without them stand further right.
@@ -152,9 +167,9 @@ export interface RecordRowProps {
   /** The row's anchor, for the scroll back from the record it opened. */
   readonly id?: string;
   /**
-   * The list is being ordered: the grip stands first, the row opens nothing
-   * and its actions step aside, so a drag never leaves the page. At rest a
-   * row has no grip.
+   * The list's order is the user's: the grip stands first. In the ordering
+   * mode the row opens nothing and its actions step aside, so a drag never
+   * leaves the page; a standing grip leaves both to the row.
    */
   readonly arrange?: RecordRowArrange;
 }
@@ -332,6 +347,7 @@ export function RecordRow({
   leadingCompact = "keep",
   flags,
   facts = [],
+  factsTone = "muted",
   meta = [],
   figure,
   actions,
@@ -341,7 +357,8 @@ export function RecordRow({
   arrange,
 }: RecordRowProps): React.JSX.Element {
   const { edge: edgeName, columns } = useContext(RecordListContext);
-  const opens = arrange ? undefined : open;
+  const isArranging = arrange !== undefined && arrange.scope !== "grip";
+  const opens = isArranging ? undefined : open;
   const edge = ROW_EDGE[edgeName];
   const shownFacts = facts.filter(isPresent);
   const stacked = columns.flatMap((column, index) =>
@@ -363,7 +380,7 @@ export function RecordRow({
           )}
         </span>
         {shownFacts.length > 0 && (
-          <Text as="span" size="sm" color="muted" className="block truncate">
+          <Text as="span" size="sm" color={factsTone} className="block truncate">
             {joinFacts(shownFacts)}
           </Text>
         )}
@@ -458,7 +475,7 @@ export function RecordRow({
           </span>
         )}
         {openElement}
-        {!rowToggles && !arrange && isPresent(actions) && (
+        {!rowToggles && !isArranging && isPresent(actions) && (
           <span className="flex shrink-0 items-center gap-1">{actions}</span>
         )}
       </div>

@@ -4568,7 +4568,7 @@
         "add_aria": "Ajouter {{name}} à la distribution",
         "a_vista": "déchiffrage {{score}}/5",
         "pending": "En attente",
-        "leader": "Dirige le pupitre",
+        "leader": "dirige le pupitre",
         "on_site": "Rejoint sur place"
       },
       "reach": {
@@ -4592,9 +4592,10 @@
       "order": {
         "drag_aria": "Faire glisser pour réordonner : {{name}}",
         "start": "Fixer l'ordre",
-        "nothing": "Aucun pupitre ne compte encore deux personnes",
         "done": "Terminé",
         "hint": "Faites glisser une poignée dans son pupitre. Le divisi, le recueil et les impressions lisent cet ordre.",
+        "keyboard": "Les flèches haut et bas déplacent cette personne dans son pupitre. Le divisi, le recueil et les impressions lisent cet ordre.",
+        "saved": "Ordre enregistré : {{section}}.",
         "bar_aria": "Ordre de la distribution"
       },
       "search_placeholder": "Rechercher un artiste...",
@@ -4641,7 +4642,6 @@
         "declined_many": "{{count}} refus",
         "declined_other": "{{count}} refus"
       },
-      "more": "Plus sur la distribution",
       "add": {
         "title": "Ajouter à la distribution",
         "one": "Ajouter",

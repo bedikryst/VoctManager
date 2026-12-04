@@ -4550,7 +4550,7 @@
         "add_aria": "Add {{name}} to the cast",
         "a_vista": "sight-reading {{score}}/5",
         "pending": "Awaiting",
-        "leader": "Leads the section",
+        "leader": "leads the section",
         "on_site": "Joins at the venue"
       },
       "reach": {
@@ -4574,9 +4574,10 @@
       "order": {
         "drag_aria": "Drag to reorder: {{name}}",
         "start": "Set the order",
-        "nothing": "No section has two people yet",
         "done": "Done",
         "hint": "Drag a handle within its section. The divisi board, the songbook and the printouts read this order.",
+        "keyboard": "The up and down arrows move this person within the section. The divisi board, the songbook and the printouts read this order.",
+        "saved": "Order saved: {{section}}.",
         "bar_aria": "Cast order"
       },
       "search_placeholder": "Search artist...",
@@ -4617,7 +4618,6 @@
         "declined_one": "{{count}} declined",
         "declined_other": "{{count}} declined"
       },
-      "more": "More about the cast",
       "add": {
         "title": "Add to the cast",
         "one": "Add",

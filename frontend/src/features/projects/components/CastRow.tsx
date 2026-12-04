@@ -4,21 +4,24 @@
  * row opens the member's dossier. It leads with the avatar, a monogram on the
  * section's tint; under the name, the voice only where it differs from the
  * section the row stands in ("Mezzosopran" among the altos, "Baryton" among
- * the basses), and a player's instrument. In the list's columns the tessitura
- * as a bar on the roster's pitch axis (from `lg`) and in pitch names
- * (`Skala`), and the seat in the line-up (`Linia`), empty while
+ * the basses), a player's instrument, and `prowadzi sekcję` for a section's
+ * leader, in graphite: a fact, not an exception, so neither a chip nor a glyph
+ * (a star already means BIS in the same project's Program). In the list's
+ * columns the tessitura as a bar on the roster's pitch axis (from `lg`) and in
+ * pitch names (`Skala`), and the seat in the line-up (`Linia`), empty while
  * the divisi fill reads the line off the voice; while nobody in the cast has
  * a seat, the page leaves that column out (`CAST_COLUMNS_UNSEATED`).
  *
  * Flags speak only for an exception: an answer still owed once the project is
  * published (`Czeka`), why the app cannot reach the member (`Bez e-maila`,
- * `Bez aktywacji`: each asks a different act), a section's leader and, on a
- * trip, a member who joins at the venue. A decline needs no flag: declines
- * stand only under their own filter.
+ * `Bez aktywacji`: each asks a different act) and, on a trip, a member who
+ * joins at the venue. A decline needs no flag: declines stand only under their
+ * own filter.
  *
  * The seat, the leader, the trip and the removal are the row's `⋯`; a
- * declined seat offers to ask again. In the ordering mode (`SortableCastRow`)
- * a grip stands first and the row opens nothing.
+ * declined seat offers to ask again. `SortableCastRow` puts the grip first:
+ * standing beside a row that still opens on a fine pointer, in the ordering
+ * mode under a finger. Its arrows move the row one place within its run.
  * @module features/projects/components/CastRow
  */
 
@@ -26,7 +29,7 @@ import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Armchair, GripVertical, MailX, MapPinHouse, MoreHorizontal, Send, Star, Trash2 } from "lucide-react";
+import { Armchair, Flag, GripVertical, MailX, MapPinHouse, MoreHorizontal, Send, Trash2 } from "lucide-react";
 
 import { sectionPresentationOf, type SectionKey } from "@/features/artists/constants/voiceSections";
 import { TessituraBar, TessituraNames } from "@/features/artists/components/Tessitura";
@@ -103,7 +106,7 @@ export const CastRow = ({
   acts,
   arrange,
 }: CastRowProps): React.JSX.Element => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const notation = usePitchNotation();
   // A dialog opens once the menu has handed focus back to its trigger, so the
   // dialog returns focus there when it closes.
@@ -139,17 +142,12 @@ export const CastRow = ({
   const joinsOnSite = !isDeclined && acts.onToggleOnSite !== undefined && entry.joinsOnSite;
 
   const flags =
-    isAwaiting || reach || leads || joinsOnSite ? (
+    isAwaiting || reach || joinsOnSite ? (
       <>
         {isAwaiting && <Badge variant="neutral">{t("projects.cast.card.pending", "Czeka")}</Badge>}
         {reach && (
           <Badge variant="ink" title={reach.title} icon={<MailX size={10} aria-hidden="true" />}>
             {reach.label}
-          </Badge>
-        )}
-        {leads && (
-          <Badge variant="neutral" icon={<Star size={10} fill="currentColor" aria-hidden="true" />}>
-            {t("projects.cast.card.leader", "Prowadzi sekcję")}
           </Badge>
         )}
         {joinsOnSite && (
@@ -179,7 +177,18 @@ export const CastRow = ({
       voice="name"
       leading={<Avatar src={artist?.avatar_thumb_url} name={name} size="row" accent={accent} />}
       flags={flags}
-      facts={[bylineOf(entry, artistRoleLabel(t, entry.voiceType, entry.instrument))]}
+      // The leader's words lead the byline, so a phone's cut takes the voice,
+      // not them; after them the voice runs on in lower case ("prowadzi
+      // sekcję, mezzosopran").
+      facts={
+        leads
+          ? [
+              t("projects.cast.card.leader", "prowadzi sekcję"),
+              bylineOf(entry, artistRoleLabel(t, entry.voiceType, entry.instrument))?.toLocaleLowerCase(i18n.language),
+            ]
+          : [bylineOf(entry, artistRoleLabel(t, entry.voiceType, entry.instrument))]
+      }
+      factsTone="graphite"
       meta={[axis, tessitura, seatLabel]}
       arrange={arrange}
       actions={
@@ -219,7 +228,7 @@ export const CastRow = ({
                 )}
                 {takesSeat && (
                   <DropdownMenuItem
-                    icon={<Star size={16} fill={entry.isSectionLeader ? "currentColor" : "none"} />}
+                    icon={<Flag size={16} />}
                     onSelect={acts.onToggleLeader}
                   >
                     {entry.isSectionLeader
@@ -246,8 +255,38 @@ export const CastRow = ({
   );
 };
 
-/** A cast row in the ordering mode: the grip is its one drag surface. */
-export const SortableCastRow = (props: Omit<CastRowProps, "arrange">): React.JSX.Element => {
+/** The grip's box: 44 px under a finger, 32 px with a mouse. */
+const GRIP_BOX = "flex size-11 shrink-0 items-center justify-center rounded-chip fine-pointer:size-8";
+
+/** The attribute that names a grip's row, so the page can hand focus back to a grip its move re-rendered. */
+export const CAST_GRIP_ATTRIBUTE = "data-cast-grip";
+
+const keepNode = (): void => undefined;
+
+/**
+ * A row of an ordered list that cannot move (alone in its run): no grip, but
+ * the grip's width, so the avatars of a section stand on one line.
+ */
+export const FixedCastRow = (
+  props: Omit<CastRowProps, "arrange"> & { readonly scope: "mode" | "grip" },
+): React.JSX.Element => {
+  const { scope, ...rowProps } = props;
+  return (
+    <CastRow
+      {...rowProps}
+      arrange={{ scope, nodeRef: keepNode, dragging: false, handle: <span aria-hidden="true" className={GRIP_BOX} /> }}
+    />
+  );
+};
+
+interface SortableCastRowProps extends Omit<CastRowProps, "arrange"> {
+  readonly scope: "mode" | "grip";
+  /** Moves the row one place within its run: -1 up, 1 down; a step past the run's edge does nothing. */
+  readonly onStep: (delta: -1 | 1) => void;
+}
+
+/** A cast row with its grip, the row's one drag surface; its arrows move the row a place at a time. */
+export const SortableCastRow = ({ scope, onStep, ...props }: SortableCastRowProps): React.JSX.Element => {
   const { t } = useTranslation();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: props.entry.participationId,
@@ -256,10 +295,17 @@ export const SortableCastRow = (props: Omit<CastRowProps, "arrange">): React.JSX
     name: props.entry.displayName,
   });
 
+  const onKeyDown = (event: React.KeyboardEvent<HTMLSpanElement>): void => {
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    onStep(event.key === "ArrowUp" ? -1 : 1);
+  };
+
   return (
     <CastRow
       {...props}
       arrange={{
+        scope,
         nodeRef: setNodeRef,
         style: { transform: CSS.Translate.toString(transform), transition },
         dragging: isDragging,
@@ -267,9 +313,19 @@ export const SortableCastRow = (props: Omit<CastRowProps, "arrange">): React.JSX
           <span
             {...attributes}
             {...listeners}
+            {...{ [CAST_GRIP_ATTRIBUTE]: props.entry.participationId }}
+            onKeyDown={onKeyDown}
             aria-label={label}
+            aria-keyshortcuts="ArrowUp ArrowDown"
             title={label}
-            className="flex size-11 cursor-grab touch-none items-center justify-center rounded-chip text-ethereal-graphite focus-ring active:cursor-grabbing fine-pointer:size-8"
+            className={cn(
+              GRIP_BOX,
+              "cursor-grab touch-none focus-ring active:cursor-grabbing",
+              // A grip on every row at rest stays quiet until it is reached for.
+              scope === "grip"
+                ? "text-ethereal-graphite/60 transition-colors hover:text-ethereal-ink focus-visible:text-ethereal-ink"
+                : "text-ethereal-graphite",
+            )}
           >
             <GripVertical size={16} aria-hidden="true" />
           </span>

@@ -23,14 +23,20 @@
  * @module features/projects/hooks/useProjectCast
  */
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { arrayMove } from "@dnd-kit/sortable";
+import { toast } from "sonner";
 
 import { toastApiError } from "@/shared/api/errors";
 import type { Artist, Participation, ParticipationStatus, VoiceLine, VoiceType } from "@/shared/types";
 import type { SelectOption } from "@/shared/ui/primitives/Select";
-import { getVoiceSection, VOICE_SECTIONS, type SectionKey } from "@/features/artists/constants/voiceSections";
+import {
+  getVoiceSection,
+  sectionPresentationOf,
+  VOICE_SECTIONS,
+  type SectionKey,
+} from "@/features/artists/constants/voiceSections";
 import { outOfReachReason, type OutOfReachReason } from "@/features/artists/lib/accountState";
 
 import {
@@ -52,7 +58,7 @@ import {
   type StandingTally,
 } from "../lib/castStanding";
 import { sectionOf, voiceTypeRank } from "../lib/voiceFamilies";
-import type { ParticipationUpdateDTO } from "../types/project.dto";
+import type { CastOrderDTO, ParticipationUpdateDTO } from "../types/project.dto";
 
 /** The section a row stands under: one of the canon's four, or outside them. */
 export type CastGroupKey = SectionKey | "outside";
@@ -137,8 +143,10 @@ export interface UseProjectCastResult {
   readonly setSectionLeader: (participationId: string, isSectionLeader: boolean) => Promise<void>;
   readonly setJoinsOnSite: (participationId: string, joinsOnSite: boolean) => Promise<void>;
   /**
-   * Moves one singer within their run and writes the whole run. Both ids
-   * belong to one run, since the ordering mode offers no other drop.
+   * Moves one singer within their run and writes the whole run at once, then
+   * offers `Cofnij` in a toast, which restores the run as it stood before the
+   * moves that toast covers. Both ids belong to one run, since a drag sorts
+   * within its run and an arrow steps to a neighbour in it.
    */
   readonly moveInRun: (activeParticipationId: string, overParticipationId: string) => Promise<void>;
   /** Asks a member: a new seat, or a declined one asked again. */
@@ -300,26 +308,59 @@ export const useProjectCast = (projectId: string, answersShown: boolean): UsePro
     }
   };
 
+  // The order a run had before the moves its toast still offers to undo: a
+  // run of arrow presses is undone whole, not one step of it.
+  const undoBase = useRef<{ readonly runKey: string; readonly order: CastOrderDTO["order"] } | null>(null);
+
   const moveInRun = async (activeParticipationId: string, overParticipationId: string): Promise<void> => {
-    const run = groups
-      .flatMap((group) => group.runs)
-      .find((candidate) => candidate.entries.some((entry) => entry.participationId === activeParticipationId));
-    if (!run) return;
+    const group = groups.find((candidate) =>
+      candidate.runs.some((run) => run.entries.some((entry) => entry.participationId === activeParticipationId)),
+    );
+    const run = group?.runs.find((candidate) =>
+      candidate.entries.some((entry) => entry.participationId === activeParticipationId),
+    );
+    if (!group || !run) return;
     const from = run.entries.findIndex((entry) => entry.participationId === activeParticipationId);
     const to = run.entries.findIndex((entry) => entry.participationId === overParticipationId);
     if (from === -1 || to === -1 || from === to) return;
 
     // The whole run goes up, densely renumbered from the top: a run described
     // by a mix of old and new numbers would say nothing about which is which.
-    const ordered = arrayMove([...run.entries], from, to);
+    const ranked = (entries: readonly CastEntry[]): CastOrderDTO["order"] =>
+      entries.map((entry, index) => ({ participation: entry.participationId, section_rank: index }));
+    const runKey = `${group.key}:${run.key}`;
+    const base = undoBase.current?.runKey === runKey ? undoBase.current.order : ranked(run.entries);
+    undoBase.current = { runKey, order: base };
     try {
-      await saveCastOrder.mutateAsync({
-        project: projectId,
-        order: ordered.map((entry, index) => ({ participation: entry.participationId, section_rank: index })),
-      });
+      await saveCastOrder.mutateAsync({ project: projectId, order: ranked(arrayMove([...run.entries], from, to)) });
     } catch {
       // The mutation has already toasted and rolled the run back.
+      undoBase.current = null;
+      return;
     }
+    const forget = (): void => {
+      if (undoBase.current?.runKey === runKey) undoBase.current = null;
+    };
+    toast.success(
+      t("projects.cast.order.saved", "Zapisano kolejność: {{section}}.", {
+        section:
+          group.key === "outside"
+            ? t("artists.groups.outside", "Poza sekcjami")
+            : t(sectionPresentationOf(group.key).labelKey, sectionPresentationOf(group.key).defaultLabel),
+      }),
+      {
+        id: "cast-order",
+        onDismiss: forget,
+        onAutoClose: forget,
+        action: {
+          label: t("common.actions.undo", "Cofnij"),
+          onClick: () => {
+            forget();
+            saveCastOrder.mutate({ project: projectId, order: base });
+          },
+        },
+      },
+    );
   };
 
   const addToCast = async (artistId: string): Promise<void> => {

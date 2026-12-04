@@ -18,23 +18,29 @@
  * and the declined. At rest the list is the cast without the declined, by
  * section, each row opening the member's dossier (`ArtistDossierHost`).
  *
- * The head's acts are `Dodaj do obsady` (`AddToCastDialog`), gold only while
- * the cast or a section the roster could fill is empty, and `⋯`
- * with `Ustal kolejność`, the ordering mode: grips on the rows and a bar with
- * `Gotowe`, the gold while it lasts. A drag sorts within its run (the cast
- * order's: the unseated mezzos are a run at the altos' head), so a drop never
- * lands in another run; the divisi, the songbook, the call sheet and the DTP
- * export read that order.
+ * The head's one act is `Dodaj do obsady` (`AddToCastDialog`), gold only while
+ * the cast or a section the roster could fill is empty.
+ *
+ * The order is the conductor's, and the divisi, the songbook, the call sheet
+ * and the DTP export read it, so it is never hidden in a menu (`.ai/04`
+ * § Lists, "Ordering"). With a mouse a grip stands before every row of the
+ * cast at rest: the drag is by the grip alone, so the row still opens the
+ * dossier, and a focused grip moves its row with the arrows. Under a finger a
+ * grip column would take the avatar's place and its drag would fight the
+ * scroll, so the list's head carries the word `Ustal kolejność`, which opens
+ * the ordering mode: grips on the rows and a bar with `Gotowe`, the gold while
+ * it lasts. Either way a drop saves at once and its toast offers `Cofnij`. A
+ * drag sorts within its run (the cast order's: the unseated mezzos are a run
+ * at the altos' head), so a drop never lands in another run.
  * @module features/projects/ProjectCastPage
  */
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useOutletContext, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence } from "framer-motion";
 import {
   DndContext,
-  KeyboardSensor,
   PointerSensor,
   closestCenter,
   useSensor,
@@ -42,8 +48,8 @@ import {
   type DragEndEvent,
   type Modifier,
 } from "@dnd-kit/core";
-import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { ArrowUpDown, MailX, MoreHorizontal } from "lucide-react";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { MailX } from "lucide-react";
 
 import { ArtistDossierHost, useArtistOverlays } from "@/features/artists/components/ArtistDossierHost";
 import { SectionDot } from "@/features/artists/components/SectionDot";
@@ -55,16 +61,11 @@ import {
   sectionFromParams,
   sectionSearchParams,
 } from "@/features/artists/lib/rosterScope";
+import { useIsFinePointer } from "@/shared/lib/dom/useMediaQuery";
 import { cn } from "@/shared/lib/utils";
 import { AutosaveStatus } from "@/shared/ui/composites/AutosaveStatus";
 import { BulkBar } from "@/shared/ui/composites/BulkBar";
 import { ChoirSystem, type ChoirSystemRow } from "@/shared/ui/composites/ChoirSystem";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/shared/ui/composites/DropdownMenu";
 import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
 import { FoldLine } from "@/shared/ui/composites/FoldLine";
 import { RecordGroup, RecordList } from "@/shared/ui/composites/RecordList";
@@ -83,7 +84,9 @@ import { AddToCastDialog } from "./components/AddToCastDialog";
 import {
   CAST_COLUMNS,
   CAST_COLUMNS_UNSEATED,
+  CAST_GRIP_ATTRIBUTE,
   CastRow,
+  FixedCastRow,
   SortableCastRow,
   type CastRowActs,
 } from "./components/CastRow";
@@ -263,28 +266,48 @@ export default function ProjectCastPage(): React.JSX.Element {
   };
   const [seatOf, setSeatOf] = useState<CastEntry | null>(null);
   const [isReachOpen, setReachOpen] = useState(false);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  const isFinePointer = useIsFinePointer();
+  // The keyboard moves a row with its grip's arrows, so dnd-kit's keyboard
+  // drag (pick up, move, drop) is not registered.
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const { tally, system, groups } = cast;
   const engagedCount = tally.confirmed + tally.awaiting;
   const awaitingCount = showAnswerState ? tally.awaiting : 0;
+  // The mode is the touch way in; a mouse orders at rest.
+  const inOrderingMode = isOrdering && !isFinePointer;
   // A chip whose rows are gone switches itself off, and ordering lists the cast at rest.
   const filter: CastStatusFilter =
-    isOrdering ||
+    inOrderingMode ||
     (chosenFilter === "AWAITING" && awaitingCount === 0) ||
     (chosenFilter === "DECLINED" && tally.declined === 0)
       ? "ENGAGED"
       : chosenFilter;
+  // A narrowed list is a view of part of a run, so the grips stand only over the whole cast.
+  const arrangeScope: "grip" | "mode" | null = inOrderingMode
+    ? "mode"
+    : isFinePointer && filter === "ENGAGED"
+      ? "grip"
+      : null;
+
+  // An arrow's move re-renders the row it moved, which can drop the grip's
+  // focus; it goes back to that grip for as long as the step is fresh.
+  const stepFocus = useRef<string | null>(null);
+  useEffect(() => {
+    const participationId = stepFocus.current;
+    if (!participationId) return;
+    const grip = document.querySelector<HTMLElement>(`[${CAST_GRIP_ATTRIBUTE}="${participationId}"]`);
+    if (grip && document.activeElement !== grip) grip.focus();
+  }, [groups]);
   const columns = groups.some((group) => group.runs.some((run) => run.entries.some((entry) => entry.seat !== "")))
     ? CAST_COLUMNS
     : CAST_COLUMNS_UNSEATED;
   const canOrder = groups.some((group) =>
     group.runs.some((run) => run.entries.filter((entry) => entry.status !== "DEC").length > 1),
   );
+  // Under a finger the mode's way in is a word at the list's head, and only
+  // while some run has two people to put in order.
+  const showOrderingEntry = !isFinePointer && !inOrderingMode && canOrder;
 
   const sectionName = (key: CastGroupKey): string =>
     key === "outside"
@@ -383,6 +406,23 @@ export default function ProjectCastPage(): React.JSX.Element {
     void cast.moveInRun(String(active.id), String(over.id));
   };
 
+  const screenReaderInstructions = {
+    draggable: t(
+      "projects.cast.order.keyboard",
+      "Strzałki w górę i w dół przesuwają tę osobę w obrębie sekcji. Tę kolejność czytają divisi, śpiewnik i wydruki.",
+    ),
+  };
+
+  const stepWithin = (entries: readonly CastEntry[], entry: CastEntry, delta: -1 | 1): void => {
+    const neighbour = entries[entries.findIndex((candidate) => candidate === entry) + delta];
+    if (!neighbour) return;
+    stepFocus.current = entry.participationId;
+    window.setTimeout(() => {
+      if (stepFocus.current === entry.participationId) stepFocus.current = null;
+    }, 1500);
+    void cast.moveInRun(entry.participationId, neighbour.participationId);
+  };
+
   const listed = groups
     .map((group) => ({
       key: group.key,
@@ -415,7 +455,7 @@ export default function ProjectCastPage(): React.JSX.Element {
 
   return (
     <>
-      {!isOrdering && (
+      {!inOrderingMode && (
         <SectionHeadActions>
           <Button
             variant={castIsShort ? "primary" : "outline"}
@@ -425,27 +465,6 @@ export default function ProjectCastPage(): React.JSX.Element {
           >
             {t("projects.cast.add.title", "Dodaj do obsady")}
           </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="icon" size="icon" aria-label={t("projects.cast.more", "Więcej o obsadzie")}>
-                <MoreHorizontal size={16} aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                icon={<ArrowUpDown size={16} />}
-                disabled={!canOrder}
-                description={
-                  canOrder
-                    ? undefined
-                    : t("projects.cast.order.nothing", "Żadna sekcja nie ma jeszcze dwóch osób")
-                }
-                onSelect={() => setOrdering(true)}
-              >
-                {t("projects.cast.order.start", "Ustal kolejność")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </SectionHeadActions>
       )}
 
@@ -464,7 +483,7 @@ export default function ProjectCastPage(): React.JSX.Element {
       <ChoirSystem rows={systemRows} className={cn("mt-5", thinPieces.length > 0 ? "mb-3" : "mb-7")} />
       {thinPieces.length > 0 && <ThinPartsLine projectId={projectId} pieces={thinPieces} />}
 
-      {cast.outOfReach.length > 0 && !isOrdering && (
+      {cast.outOfReach.length > 0 && !inOrderingMode && (
         <FoldLine
           label={t("projects.cast.reach.label", "Poza aplikacją")}
           summary={t("projects.cast.reach.summary", {
@@ -484,8 +503,21 @@ export default function ProjectCastPage(): React.JSX.Element {
         </FoldLine>
       )}
 
-      {filterChips.length > 0 && !isOrdering && (
-        <div className="mt-1 flex flex-wrap items-center gap-2">{filterChips}</div>
+      {!inOrderingMode && (filterChips.length > 0 || showOrderingEntry) && (
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          {filterChips}
+          {showOrderingEntry && (
+            <Button
+              variant="outline"
+              size="touch"
+              casing="sentence"
+              className="ml-auto"
+              onClick={() => setOrdering(true)}
+            >
+              {t("projects.cast.order.start", "Ustal kolejność")}
+            </Button>
+          )}
+        </div>
       )}
 
       {listed.map((group, index) => {
@@ -497,7 +529,7 @@ export default function ProjectCastPage(): React.JSX.Element {
             mark={accent ? <SectionDot accent={accent} /> : undefined}
             size={group.size}
             columns={columns}
-            reserveActions={!isOrdering}
+            reserveActions={arrangeScope !== "mode"}
             headMeta={[
               accent ? <PitchAxisNames key="axis" notation={notation} /> : null,
               index === 0 ? (
@@ -512,26 +544,39 @@ export default function ProjectCastPage(): React.JSX.Element {
               ) : null,
             ]}
           >
-            {isOrdering
-              ? group.runs.map((run) => (
-                  <DndContext
-                    key={run.key}
-                    sensors={sensors}
-                    collisionDetection={closestCenter}
-                    modifiers={DRAG_MODIFIERS}
-                    onDragEnd={onDragEnd}
-                    accessibility={{ container: document.body }}
-                  >
-                    <SortableContext
-                      items={run.entries.map((entry) => entry.participationId)}
-                      strategy={verticalListSortingStrategy}
-                    >
+            {arrangeScope
+              ? group.runs.map((run) =>
+                  run.entries.length < 2 ? (
+                    <React.Fragment key={run.key}>
                       {run.entries.map((entry) => (
-                        <SortableCastRow key={entry.participationId} {...rowProps(entry)} />
+                        <FixedCastRow key={entry.participationId} scope={arrangeScope} {...rowProps(entry)} />
                       ))}
-                    </SortableContext>
-                  </DndContext>
-                ))
+                    </React.Fragment>
+                  ) : (
+                    <DndContext
+                      key={run.key}
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      modifiers={DRAG_MODIFIERS}
+                      onDragEnd={onDragEnd}
+                      accessibility={{ container: document.body, screenReaderInstructions }}
+                    >
+                      <SortableContext
+                        items={run.entries.map((entry) => entry.participationId)}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        {run.entries.map((entry) => (
+                          <SortableCastRow
+                            key={entry.participationId}
+                            scope={arrangeScope}
+                            onStep={(delta) => stepWithin(run.entries, entry, delta)}
+                            {...rowProps(entry)}
+                          />
+                        ))}
+                      </SortableContext>
+                    </DndContext>
+                  ),
+                )
               : group.runs.flatMap((run) =>
                   run.entries.map((entry) => <CastRow key={entry.participationId} {...rowProps(entry)} />),
                 )}
@@ -540,7 +585,7 @@ export default function ProjectCastPage(): React.JSX.Element {
       })}
 
       <AnimatePresence>
-        {isOrdering && (
+        {inOrderingMode && (
           <BulkBar
             label={t("projects.cast.order.bar_aria", "Kolejność obsady")}
             status={

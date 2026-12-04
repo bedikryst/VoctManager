@@ -4677,7 +4677,7 @@
         "add_aria": "Dodaj {{name}} do obsady",
         "a_vista": "a vista {{score}}/5",
         "pending": "Czeka",
-        "leader": "Prowadzi sekcję",
+        "leader": "prowadzi sekcję",
         "on_site": "Dołącza na miejscu"
       },
       "reach": {
@@ -4701,9 +4701,10 @@
       "order": {
         "drag_aria": "Przeciągnij, aby zmienić kolejność: {{name}}",
         "start": "Ustal kolejność",
-        "nothing": "Żadna sekcja nie ma jeszcze dwóch osób",
         "done": "Gotowe",
         "hint": "Przeciągnij uchwyt w obrębie sekcji. Tę kolejność czytają divisi, śpiewnik i wydruki.",
+        "keyboard": "Strzałki w górę i w dół przesuwają tę osobę w obrębie sekcji. Tę kolejność czytają divisi, śpiewnik i wydruki.",
+        "saved": "Zapisano kolejność: {{section}}.",
         "bar_aria": "Kolejność obsady"
       },
       "search_placeholder": "Szukaj artysty...",
@@ -4756,7 +4757,6 @@
         "declined_many": "{{count}} odmów",
         "declined_other": "{{count}} odmowy"
       },
-      "more": "Więcej o obsadzie",
       "add": {
         "title": "Dodaj do obsady",
         "one": "Dodaj",
