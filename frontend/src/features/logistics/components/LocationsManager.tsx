@@ -7,15 +7,16 @@
  * this file composes.
  *
  * The page takes the column every list page takes (`LIST_PAGE_COLUMN`), so its
- * title stands where the others' do, and the map takes what the list's sheet
+ * title stands where the others' do, and the map takes what the list's rail
  * leaves. One band of underline tabs, held in the
  * address (`?widok=`): "Miejsca", "Nadchodzące", and below `lg` "Mapa", the
- * page's third view on a phone. From `lg` the map lies on the desk beside the
- * list's sheet at all times, so the tabs head that sheet, which they
- * partition, and `mapa` reads as the venues; the sheet keeps the window's
- * height and its list scrolls under the tabs and the toolbar. Below `lg` the
- * tabs, the toolbar and the list (or the map) stand on one sheet under the
- * title, as on every list page.
+ * page's third view on a phone. From `lg` the map lies on the shell's sheet
+ * beside the list's rail at all times, so the tabs head that rail, which they
+ * partition, and `mapa` reads as the venues; the rail keeps the sheet's
+ * height and its list scrolls under the tabs and the toolbar. Neither draws
+ * paper of its own: the sheet is the paper, and a gap parts them. Below `lg`
+ * the tabs, the toolbar and the list (or the map) stand under the title, as
+ * on every list page.
  *
  * Exactly one `LocationsAtlas` is mounted, the one the layout `isDesktop`
  * picks, never two Google maps. On a phone it mounts the first time it is
@@ -357,20 +358,25 @@ export const LocationsManager = (): React.JSX.Element => {
         />
 
         {isDesktop ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-8">
             {timezoneBand}
-            <div className="flex items-start gap-4">
+            <div className="flex items-start gap-10">
               <div className="sticky top-6 min-w-0 flex-1">{atlas}</div>
 
-              <ListSheet
-                padded={false}
+              {/* The rail lies on the sheet beside the map: no paper of its
+                  own, its tabs and toolbar on its edges. The scroller reaches
+                  12 px past them so a row's tone is not clipped, and the
+                  detail's own padding is taken back so its text keeps the
+                  same edge. */}
+              <div
                 className={cn(
-                  "sticky top-6 w-110 flex-none",
+                  "sticky top-6 flex w-110 flex-none flex-col",
                   showRailDetail ? "h-[calc(var(--sheet-h)-11rem)]" : "max-h-[calc(var(--sheet-h)-11rem)]",
                 )}
               >
                 {showRailDetail && activeLocation ? (
                   <LocationDetail
+                    className="-mx-5"
                     location={activeLocation}
                     activity={activeLocationId ? venueActivity.get(activeLocationId) : undefined}
                     onClose={() => selectLocation(null)}
@@ -380,16 +386,14 @@ export const LocationsManager = (): React.JSX.Element => {
                   />
                 ) : (
                   <>
-                    <div className="flex shrink-0 flex-col gap-3 px-6 pb-4 pt-3">
+                    <div className="flex shrink-0 flex-col gap-3 pb-4">
                       {tabRow}
                       {toolbar}
                     </div>
-                    <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
-                      {renderList()}
-                    </div>
+                    <div className="-mx-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6">{renderList()}</div>
                   </>
                 )}
-              </ListSheet>
+              </div>
             </div>
           </div>
         ) : (

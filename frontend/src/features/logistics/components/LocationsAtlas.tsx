@@ -332,12 +332,12 @@ const AtlasSurface = ({
       transition={{ type: "spring", stiffness: 220, damping: 26 }}
       className={cn(fullscreen && "h-full")}
     >
-      {/* A printed map laid on the desk from `lg`, square like every sheet;
-          inside the phone's list sheet it is a plain block of that sheet. */}
+      {/* A map printed on the shell's sheet: square, no cast of its own, and
+          a hairline where its pale tiles meet the sheet. */}
       <div
         className={cn(
-          "overflow-hidden bg-ethereal-alabaster lg:shadow-paper",
-          fullscreen && "h-full",
+          "overflow-hidden bg-ethereal-alabaster",
+          fullscreen ? "h-full" : "border border-hairline",
         )}
       >
         <div

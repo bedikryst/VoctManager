@@ -97,7 +97,8 @@ const SHOTS = [
     langs: ["pl", "en"],
     go: async (page, ids, say) => {
       await page.goto(`${BASE}/panel/materials/${ids.showcase}/${ids.piece}`);
-      const mine = page.getByRole("button", { name: say("Tylko mój głos", "Only my voice") }).first();
+      // The console's mode switch is a radio group; its short label is the name.
+      const mine = page.getByRole("radio", { name: say("Tylko ja", "Just me"), exact: true }).first();
       await mine.waitFor();
       await settle(page);
       await mine.click();
@@ -109,9 +110,8 @@ const SHOTS = [
         (node) => Number(node.max) > 60, await playhead.elementHandle(), { timeout: 15_000 },
       );
       await playhead.fill("74");
-      await mine.evaluate((node) => {
-        window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY - 150, behavior: "instant" });
-      });
+      // The page scrolls inside the shell's sheet, not the window.
+      await mine.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
       await page.waitForTimeout(500);
     },
   },

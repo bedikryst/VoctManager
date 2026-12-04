@@ -3381,9 +3381,12 @@
       "in_days_few": "in {{count}} days",
       "in_days_many": "in {{count}} days",
       "in_days_other": "in {{count}} days",
-      "no_event": "No events",
       "title": "Ensemble time zones",
-      "tomorrow": "Tomorrow"
+      "tomorrow": "Tomorrow",
+      "venues_one": "{{count}} venue",
+      "venues_few": "{{count}} venues",
+      "venues_many": "{{count}} venues",
+      "venues_other": "{{count}} venues"
     },
     "toast": {
       "archive_error": "Failed to archive location.",
@@ -3459,15 +3462,12 @@
       "cast_divisi": "Cast (Divisi)",
       "encore_badge": "Encore",
       "instrumental_badge": "Instrumental",
-      "listen_reference_featured": "Best · {{label}}",
       "lyrics_ipa": "Pronunciation (IPA)",
       "lyrics_translation": "Lyrics and translation",
       "no_divisi": "No voice division defined.",
-      "no_notes": "The conductor has not added any special notes.",
       "no_pdf": "Sheet music unavailable",
       "original_lyrics": "Original",
       "other_voice": "Other",
-      "part": "Part:",
       "program_note_section": "Programme note",
       "traditional": "Traditional / Unknown",
       "translation_label": "{{lang}}",
@@ -3482,7 +3482,6 @@
       "solo_open": "not cast yet"
     },
     "piece_page": {
-      "my_solo_chip": "Solo: {{label}}",
       "back_short": "Songbook",
       "back_to_songbook": "Back to songbook",
       "duration_min": "{{count}} min",
@@ -3490,12 +3489,8 @@
       "duration_min_few": "{{count}} min",
       "duration_min_many": "{{count}} min",
       "duration_min_other": "{{count}} min",
-      "gives_pitch": "You give the pitch",
-      "mixer_hint": "Pick a mode with one tap or fine-tune each voice — practise your part against the whole choir.",
-      "mixer_hint_presets": "Pick a mode with one tap — practise your part against the whole choir.",
       "tempo_giusto_hint": "The recording at the target tempo — the way the piece should sound in concert.",
       "mixer_section": "Practice console",
-      "my_part_chip": "Your part: {{part}}",
       "not_found_desc": "This piece is no longer in your songbook, or the link is out of date.",
       "not_found_title": "Piece not found",
       "readiness_hint": "Your own private note — nobody else sees it. Mark off what you have already practised.",
@@ -3507,9 +3502,7 @@
       "tab_text": "Text",
       "tabs_aria": "Piece sections",
       "back_to_project": "Back to the project",
-      "position": "{{n}} of {{total}} in the programme",
       "position_short": "{{n}} of {{total}}",
-      "position_encore": "Encore",
       "open_music": "Open the music",
       "library_card": "Card in the library",
       "closed_manager": "The project has finished, so its music and tracks are no longer in the songbook. The piece and its materials are in the library.",
@@ -3527,7 +3520,12 @@
       "turn_next": "next",
       "turn_previous_aria": "Previous: {{title}}",
       "turn_next_aria": "Next: {{title}}",
-      "running_head_aria": "Running head"
+      "running_head_aria": "Running head",
+      "you_sing": "You sing:",
+      "my_solo_clause": "solo “{{label}}”",
+      "my_solo_bare": "solo",
+      "gives_pitch_clause": "you give the pitch",
+      "reference_featured": "recommended"
     },
     "player": {
       "clear_loop": "Turn off loop",
@@ -3547,7 +3545,10 @@
       "volume_for": "Volume: {{voice}}",
       "your_voice_short": "Your voice",
       "tempo_giusto": "Tempo giusto",
-      "tempo": "Tempo"
+      "tempo": "Tempo",
+      "mode_solo_mine": "Just me",
+      "mode_minus_mine": "Without me",
+      "loop": "Loop"
     },
     "project": {
       "archived_badge": "Archive",

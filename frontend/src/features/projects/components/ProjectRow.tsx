@@ -73,10 +73,13 @@ export const ProjectRow = React.memo(function ProjectRow({
 
   const status = project.status || PROJECT_STATUS.DRAFT;
 
+  // Only the overdue project is ink: it waits on a decision (finish it or
+  // move its day). A draft and changes not yet announced are states the hub
+  // walks through, so they stay neutral.
   const flags: React.ReactNode[] = [];
   if (status === PROJECT_STATUS.DRAFT) {
     flags.push(
-      <Badge key="draft" variant="outline">
+      <Badge key="draft" variant="neutral">
         {t("projects.badge_draft", "Szkic")}
       </Badge>,
     );
@@ -90,7 +93,7 @@ export const ProjectRow = React.memo(function ProjectRow({
   }
   if (project.has_unannounced_changes) {
     flags.push(
-      <Badge key="announce" variant="ink">
+      <Badge key="announce" variant="neutral">
         {t("projects.announce.badge", "Do ogłoszenia")}
       </Badge>,
     );

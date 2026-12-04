@@ -1,16 +1,16 @@
 /**
  * @file ReadinessControl.tsx
- * @description Three-state practice readiness self-report (segmented control)
- * plus a compact dot used on list rows. Sage = ready, gold = in progress,
- * neutral = untouched — consistent with the Ethereal status palette
- * (crimson stays reserved for alarms).
+ * @description The singer's three-state practice readiness self-report, as
+ * the panel's one value control (`SegmentedTabs`, equal keys across the
+ * page's column), plus a compact dot for the songbook's rows in their status
+ * hues (sage ready, gold in progress, neutral untouched).
  */
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { CircleCheck, CircleDashed, CircleDotDashed } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
-import { Eyebrow } from "@/shared/ui/primitives/typography";
+import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
 import type { MaterialsReadinessStatus } from "../types/materials.dto";
 
 const STATES: readonly {
@@ -18,30 +18,10 @@ const STATES: readonly {
   labelKey: string;
   fallback: string;
   Icon: typeof CircleDashed;
-  activeClass: string;
 }[] = [
-  {
-    id: "NOT_STARTED",
-    labelKey: "materials.readiness.not_started",
-    fallback: "Nie zaczęte",
-    Icon: CircleDashed,
-    activeClass:
-      "bg-ethereal-marble/70 text-ethereal-graphite border-ethereal-incense/30",
-  },
-  {
-    id: "IN_PROGRESS",
-    labelKey: "materials.readiness.in_progress",
-    fallback: "Ćwiczę",
-    Icon: CircleDotDashed,
-    activeClass: "bg-ethereal-gold/15 text-ethereal-gold border-ethereal-gold/30",
-  },
-  {
-    id: "READY",
-    labelKey: "materials.readiness.ready",
-    fallback: "Znam partię",
-    Icon: CircleCheck,
-    activeClass: "bg-ethereal-sage/15 text-ethereal-sage border-ethereal-sage/30",
-  },
+  { id: "NOT_STARTED", labelKey: "materials.readiness.not_started", fallback: "Nie zaczęte", Icon: CircleDashed },
+  { id: "IN_PROGRESS", labelKey: "materials.readiness.in_progress", fallback: "Ćwiczę", Icon: CircleDotDashed },
+  { id: "READY", labelKey: "materials.readiness.ready", fallback: "Znam partię", Icon: CircleCheck },
 ];
 
 interface ReadinessControlProps {
@@ -60,41 +40,16 @@ export const ReadinessControl = ({
   const { t } = useTranslation();
 
   return (
-    <div
-      role="radiogroup"
-      aria-label={t("materials.readiness.group_label", "Twoja gotowość")}
-      className={cn(
-        "flex w-full items-center gap-1 rounded-control border border-ethereal-incense/20 bg-ethereal-alabaster p-1 shadow-glass-ethereal",
-        className,
-      )}
-    >
-      {STATES.map(({ id, labelKey, fallback, Icon, activeClass }) => {
-        const isActive = value === id;
-        return (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={isActive}
-            disabled={disabled}
-            onClick={() => {
-              if (!isActive) onChange(id);
-            }}
-            className={cn(
-              "flex flex-1 items-center justify-center gap-1.5 rounded-chip border px-2 py-2 transition-all duration-200 active:scale-[0.97] disabled:opacity-50",
-              isActive
-                ? activeClass
-                : "border-transparent text-ethereal-graphite/55 hover:bg-ethereal-marble/40 hover:text-ethereal-ink",
-            )}
-          >
-            <Icon size={14} aria-hidden="true" className="shrink-0" />
-            <Eyebrow color="inherit" className="truncate">
-              {t(labelKey, fallback)}
-            </Eyebrow>
-          </button>
-        );
-      })}
-    </div>
+    <SegmentedTabs
+      fill
+      items={STATES.map(({ id, labelKey, fallback }) => ({ id, label: t(labelKey, fallback) }))}
+      value={value}
+      onChange={(next) => {
+        if (!disabled) onChange(next);
+      }}
+      ariaLabel={t("materials.readiness.group_label", "Twoja gotowość")}
+      className={className}
+    />
   );
 };
 

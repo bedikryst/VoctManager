@@ -1,7 +1,7 @@
 /**
  * @file PageHeader.tsx
- * @description A page's title with its actions. `compact` is the title band a
- * list page stands on the desk above its sheet (`ListPage`); `dashboard` and
+ * @description A page's title with its actions. `compact` is the title band
+ * over a list page's tabs and rows (`ListPage`); `dashboard` and
  * `standard` head the pages that are not lists yet.
  *
  * A page that is a view of a room (`room`) whose room holds more than one
@@ -29,9 +29,9 @@ const pageHeaderVariants = cva(
       size: {
         dashboard: "mb-8 px-5 md:px-0",
         standard: "mb-6 px-0",
-        // The title band on the desk above a sheet (`ListPage`): the page's
-        // title in the serif at 46 px (34 px on a phone) and its actions,
-        // bottom-aligned, then the sheet. At every width the title and its
+        // The title band over a list (`ListPage`): the page's title in the
+        // serif at 46 px (34 px on a phone) and its actions, bottom-aligned,
+        // then the list's tabs. At every width the title and its
         // actions share one row; below `md` the actions are icons
         // (`ToolbarButton`) and the eyebrow steps aside.
         compact:

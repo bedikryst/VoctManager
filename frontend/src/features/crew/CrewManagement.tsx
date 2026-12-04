@@ -5,8 +5,8 @@
  * so there is no dossier and no bulk lifecycle; editing is the open action,
  * and contact lives in each row's menu.
  *
- * The title with "Dodaj osobę" stands on the desk; the list is a sheet under
- * it (`ListPage`), with no tabs, so the toolbar heads it: the search, "Filtry" with
+ * The title with "Dodaj osobę" heads the page; the list stands under it
+ * (`ListPage`), with no tabs, so the toolbar heads it: the search, "Filtry" with
  * the specialty, the company, the contact filter and the order, and the
  * census line with the one quick filter, the collaborators without a full
  * contact.

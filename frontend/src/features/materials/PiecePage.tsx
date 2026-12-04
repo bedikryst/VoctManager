@@ -6,16 +6,18 @@
  * sheet hands it a `PieceSheet`: where the page turns, and what each reader's
  * role adds to it.
  *
- * The head reads as the mock sets it: the place in the programme ("3 z 8 w
- * programie"), the title in Cormorant, the composer under it, a line of facts,
- * then the score as the page's one gold action. Below it the practice
- * cockpit, which is not a document dump: the score opens in-app (gated
- * PdfViewer, audio keeps playing underneath), the voice mixer carries one-tap
- * practice presets, and a pitch pipe pre-highlights the piece's tonic. "Na
- * próbach" leads the cockpit, and a manager's "Głosy w tym utworze" stands
- * over the divisi. On a phone the surface is split into Ćwicz / Tekst /
- * Obsada tabs to kill the scroll; from `lg:` up everything fans into two
- * columns, and the page closes on the turn to the previous and next piece.
+ * The head: the title in Cormorant, the composer under it, a line of facts
+ * joined by commas, the reader's own part in ink ("Śpiewasz: Alt 1"), then
+ * the score as the page's one gold action. The piece's place in the programme
+ * is not on the page: the phone's running head says it, and on the desk the
+ * index marks the piece. Below it the practice sections, in the sheet's
+ * grammar: the score opens in-app (gated PdfViewer, audio keeps playing
+ * underneath), the practice console is a slip with its modes as one switch,
+ * and a pitch pipe pre-highlights the piece's tonic. "Na próbach" leads them,
+ * and a manager's "Głosy w tym utworze" stands over the divisi. On a phone
+ * the surface is split into Ćwicz / Tekst / Obsada tabs to kill the scroll;
+ * from `lg:` up everything fans into two columns, and the page closes on the
+ * turn to the previous and next piece.
  *
  * The manager's member preview renders this same page without a sheet, from
  * its own query string. There every control is inert and nothing but the
@@ -30,7 +32,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ArrowLeft, EyeOff, KeyRound, Languages, Lock, Mic2, Music2, User, Users, Youtube } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, EyeOff, Languages, Lock, Music2, Users, Youtube } from "lucide-react";
 
 import { useAuth } from "@/app/providers/AuthProvider";
 import { previewSongbookPath, useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
@@ -39,14 +41,13 @@ import { isManager } from "@/shared/auth/rbac";
 import { ScoreStandModal, scoreStandAccessFor } from "@/features/annotations";
 import { ProjectScoreBook } from "@/features/projects/components/ProjectScoreBook";
 import { useBookBindsItem } from "@/features/projects/hooks/useBookBindsItem";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { PitchPipe, parseMusicalKeyTonic } from "@/shared/ui/instruments/PitchPipe";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Emphasis, Eyebrow, Heading, Text } from "@/shared/ui/primitives/typography";
+import { Eyebrow, Heading, Text } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
 import { getReferenceRecordingLinks } from "@/features/archive/constants/referenceRecordings";
 import { getArchiveEpochLabel } from "@/features/archive/constants/archiveEpochs";
@@ -62,11 +63,11 @@ import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { PieceLyricsViewer } from "./components/PieceLyricsViewer";
 import { PieceDivisiRoster } from "./components/PieceDivisiRoster";
 import { PieceTurnFoot } from "./components/PieceTurnNav";
-import { PieceEyebrow, PieceTitle, piecePositionLabel } from "./components/PieceHeadLines";
+import { PieceTitle } from "./components/PieceHeadLines";
 import { VoiceMixerPanel } from "./player/VoiceMixerPanel";
 import { TempoGiustoPlayer } from "./player/TempoGiustoPlayer";
 import { practiceTracksOf, tempoGiustoTracksOf } from "./player/PracticePlayerProvider";
-import { playsPresetsOnly } from "./player/practicePlayerEngine";
+import { practiceDiagnostics } from "./player/practicePlayerDiagnostics";
 import { RehearsalSection } from "./player/RehearsalSection";
 import type { PieceTurn } from "./lib/pieceTurn";
 import type { MaterialsReadinessStatus } from "./types/materials.dto";
@@ -201,10 +202,14 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
   ].filter((fact): fact is string => Boolean(fact));
 
   const turn = sheet?.turn ?? null;
-  const eyebrow =
-    sheet && (programItem.is_encore || turn)
-      ? piecePositionLabel(t, programItem.is_encore ? null : (turn?.number ?? null), turn?.total ?? 0)
-      : null;
+  const myLines = [
+    ...(myPart ? [myPart] : []),
+    ...mySolos.map((solo) =>
+      solo.label
+        ? t("materials.piece_page.my_solo_clause", "solo „{{label}}”", { label: solo.label })
+        : t("materials.piece_page.my_solo_bare", "solo"),
+    ),
+  ];
 
   // A conductor views their own project's materials but has no participation to
   // self-report against — the readiness console is a singer-only affordance, so
@@ -243,9 +248,7 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
       <div className="cursor-default space-y-7 pb-28 lg:pb-12">
         {/* ── head ─────────────────────────────────────────────────── */}
         <header>
-          {sheet ? (
-            eyebrow && <PieceEyebrow>{eyebrow}</PieceEyebrow>
-          ) : (
+          {!sheet && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
               <Link
                 to={backPath}
@@ -273,47 +276,25 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
           </Heading>
           {facts.length > 0 && (
             <Text as="p" size="sm" color="muted" className="mt-2.5">
-              {facts.join(" · ")}
+              {facts.join(", ")}
             </Text>
           )}
 
-          {/* the reader's own part leads, since it's why the chorister is here */}
-          {(myPart || mySolos.length > 0 || givesPitch) && (
-            <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
-              {myPart && (
-                <Eyebrow
-                  as="span"
-                  color="sage"
-                  className="flex items-center gap-1 rounded border border-ethereal-sage/30 bg-ethereal-sage/10 px-2 py-0.5"
-                >
-                  <User size={10} aria-hidden="true" />
-                  {t("materials.piece_page.my_part_chip", "Twoja partia: {{part}}", { part: myPart })}
-                </Eyebrow>
-              )}
-              {mySolos.map((solo) => (
-                <Eyebrow
-                  key={solo.id}
-                  as="span"
-                  color="amethyst"
-                  className="flex items-center gap-1 rounded border border-ethereal-amethyst/30 bg-ethereal-amethyst/10 px-2 py-0.5"
-                >
-                  <Mic2 size={10} aria-hidden="true" />
-                  {solo.label
-                    ? t("materials.piece_page.my_solo_chip", "Solo: {{label}}", { label: solo.label })
-                    : t("materials.piece.solo_badge", "Solo")}
-                </Eyebrow>
+          {/* The reader's own part leads, since it is why the singer is here:
+              one line in ink, the part and any solo set heavier. */}
+          {myLines.length > 0 && (
+            <Text as="p" className="mt-3.5">
+              {t("materials.piece_page.you_sing", "Śpiewasz:")}{" "}
+              {myLines.map((line, index) => (
+                <React.Fragment key={`${index}-${line}`}>
+                  {index > 0 && ", "}
+                  <Text as="span" size={null} weight="semibold" color="inherit">
+                    {line}
+                  </Text>
+                </React.Fragment>
               ))}
-              {givesPitch && (
-                <Eyebrow
-                  as="span"
-                  color="default"
-                  className="flex items-center gap-1 rounded border border-hairline-strong px-2 py-0.5"
-                >
-                  <KeyRound size={10} aria-hidden="true" />
-                  {t("materials.piece_page.gives_pitch", "Ty podajesz ton")}
-                </Eyebrow>
-              )}
-            </div>
+              {givesPitch && `, ${t("materials.piece_page.gives_pitch_clause", "podajesz ton")}`}
+            </Text>
           )}
 
           {/* the score: the page's one gold action */}
@@ -399,21 +380,15 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
                 {/* voice mixer — the practice console */}
                 {practiceTracksOf(piece).length > 0 && (
                   <section className={tabVisibility("practice")}>
-                    <SectionLabel>{t("materials.piece_page.mixer_section", "Konsola ćwiczeń")}</SectionLabel>
+                    {/* Five quick taps on the label toggle the engine's
+                        diagnostics log: the way in from a home-screen app,
+                        which has no address bar. */}
+                    <div onClick={practiceDiagnostics.tap}>
+                      <SectionLabel>{t("materials.piece_page.mixer_section", "Konsola ćwiczeń")}</SectionLabel>
+                    </div>
                     <div inert={isPreview} className={cn(isPreview && INERT_SURFACE)}>
                       <VoiceMixerPanel piece={piece} projectId={group.project.id} />
                     </div>
-                    <Text size="xs" color="muted" className="mt-2 px-1">
-                      {playsPresetsOnly()
-                        ? t(
-                            "materials.piece_page.mixer_hint_presets",
-                            "Wybierz tryb jednym tapnięciem — ćwicz swoją partię na tle całego chóru.",
-                          )
-                        : t(
-                            "materials.piece_page.mixer_hint",
-                            "Wybierz tryb jednym tapnięciem albo dostrój każdy głos osobno — ćwicz swoją partię na tle całego chóru.",
-                          )}
-                    </Text>
                   </section>
                 )}
 
@@ -439,33 +414,45 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
                 {referenceLinks.length > 0 && (
                   <section className={tabVisibility("practice")}>
                     <SectionLabel>{t("materials.piece_page.reference_section", "Nagrania referencyjne")}</SectionLabel>
-                    <div inert={isPreview} className={cn("flex flex-wrap gap-2", isPreview && INERT_SURFACE)}>
-                      {referenceLinks.map((ref, idx) => (
-                        <a
-                          key={`${ref.platform}-${idx}`}
-                          href={ref.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 rounded-xl border border-ethereal-marble bg-ethereal-alabaster px-4 py-2.5 shadow-glass-solid transition-all hover:bg-ethereal-marble/50 active:scale-95"
-                          title={ref.performer ? `${ref.performer}${ref.year ? ` · ${ref.year}` : ""}` : undefined}
-                        >
-                          {ref.platform === "youtube" ? (
-                            <Youtube size={14} className="text-ethereal-crimson" aria-hidden="true" />
-                          ) : (
-                            <Music2 size={14} className="text-ethereal-sage" aria-hidden="true" />
-                          )}
-                          <Eyebrow color="default">
-                            {ref.is_featured
-                              ? t("materials.piece.listen_reference_featured", "Najlepsze · {{label}}", {
-                                  label: ref.label,
-                                })
-                              : ref.performer
-                                ? `${ref.label} · ${ref.performer}`
-                                : ref.label}
-                          </Eyebrow>
-                        </a>
-                      ))}
-                    </div>
+                    {/* One row a recording: who sings it, then the platform,
+                        the year and the conductor's pick as its facts. */}
+                    <ul
+                      inert={isPreview}
+                      className={cn("divide-y divide-hairline border-y border-hairline", isPreview && INERT_SURFACE)}
+                    >
+                      {referenceLinks.map((ref, idx) => {
+                        const facts = [
+                          ref.performer ? ref.label : null,
+                          ref.year ? String(ref.year) : null,
+                          ref.is_featured ? t("materials.piece_page.reference_featured", "polecane") : null,
+                        ].filter((fact): fact is string => fact !== null);
+                        return (
+                          <li key={`${ref.platform}-${idx}`}>
+                            <a
+                              href={ref.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="group flex min-h-13 items-center gap-3 py-2.5 focus-ring-inset"
+                            >
+                              {ref.platform === "youtube" ? (
+                                <Youtube size={16} className="shrink-0 text-ethereal-graphite" aria-hidden="true" />
+                              ) : (
+                                <Music2 size={16} className="shrink-0 text-ethereal-graphite" aria-hidden="true" />
+                              )}
+                              <Text as="span" size="base" weight="medium" className="min-w-0 group-hover:underline">
+                                {ref.performer ?? ref.label}
+                                {facts.length > 0 && (
+                                  <Text as="span" size="sm" weight="normal" color="muted">
+                                    {`, ${facts.join(", ")}`}
+                                  </Text>
+                                )}
+                              </Text>
+                              <ArrowUpRight size={14} className="ml-auto shrink-0 text-ethereal-graphite" aria-hidden="true" />
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </section>
                 )}
 
@@ -506,8 +493,8 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
                         disabled={readinessMutation.isPending}
                       />
                     ) : (
-                      <div className="flex items-center gap-2.5 rounded-control border border-dashed border-ethereal-incense/25 bg-ethereal-parchment/40 px-3 py-2.5">
-                        <EyeOff size={15} className="shrink-0 text-ethereal-graphite/60" aria-hidden="true" />
+                      <div className="flex items-center gap-2.5">
+                        <EyeOff size={15} className="shrink-0 text-ethereal-graphite" aria-hidden="true" />
                         <Text size="sm" color="muted">
                           {t("materials.piece_page.readiness_withheld", "Ukryta — widzi ją tylko chórzysta.")}
                         </Text>
@@ -522,81 +509,45 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
                   </section>
                 )}
 
-                {/* my guidelines */}
-                {piece.my_casting && (
-                  <GlassCard
-                    variant="ethereal"
-                    className={cn("bg-ethereal-sage/5", tabVisibility("practice"))}
-                    isHoverable={false}
-                  >
-                    <div className="mb-3 flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ethereal-marble bg-ethereal-alabaster text-ethereal-incense shadow-glass-solid">
-                        <User size={14} aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0">
-                        <Eyebrow color="incense">{t("materials.piece.your_guidelines", "Twoje wytyczne")}</Eyebrow>
-                        <Text size="sm">
-                          <Emphasis>{t("materials.piece.part", "Partia:")}</Emphasis>{" "}
-                          {piece.my_casting.voice_line_display || piece.my_casting.voice_line}
-                        </Text>
-                      </div>
-                    </div>
-                    {piece.my_casting.notes ? (
-                      <div className="rounded-lg border border-ethereal-marble/60 bg-ethereal-marble/40 p-3">
-                        <Text size="sm" color="graphite" className="italic">
-                          &quot;{piece.my_casting.notes}&quot;
-                        </Text>
-                      </div>
-                    ) : (
-                      <Text size="sm" color="graphite" className="italic opacity-70">
-                        {t("materials.piece.no_notes", "Dyrygent nie dodał specjalnych uwag.")}
-                      </Text>
-                    )}
-                  </GlassCard>
+                {/* The conductor's note on the reader's part. The part itself
+                    stands in the head, so a part without a note has no section. */}
+                {piece.my_casting?.notes && (
+                  <section className={tabVisibility("practice")}>
+                    <SectionLabel>{t("materials.piece.your_guidelines", "Twoje wytyczne")}</SectionLabel>
+                    <blockquote className="border-l-2 border-hairline-strong pl-4">
+                      <Text>{piece.my_casting.notes}</Text>
+                    </blockquote>
+                  </section>
                 )}
 
-                {/* my solos — beside the choir part, each passage on its own */}
+                {/* The reader's solos, beside the choir part, each passage on its own. */}
                 {mySolos.length > 0 && (
-                  <GlassCard
-                    variant="ethereal"
-                    className={cn("bg-ethereal-amethyst/5", tabVisibility("practice"))}
-                    isHoverable={false}
-                  >
-                    <div className="mb-3 flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ethereal-marble bg-ethereal-alabaster text-ethereal-amethyst shadow-glass-solid">
-                        <Mic2 size={14} aria-hidden="true" />
-                      </div>
-                      <Eyebrow color="amethyst">{t("materials.piece.your_solos", "Twoje solówki")}</Eyebrow>
-                    </div>
-                    <ul className="flex flex-col gap-2">
-                      {mySolos.map((solo) => (
-                        <li key={solo.id} className="rounded-lg border border-ethereal-marble/60 bg-ethereal-marble/40 p-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <Text size="sm" weight="medium">
-                              {solo.label || t("materials.piece.solo_badge", "Solo")}
-                            </Text>
-                            {solo.gives_pitch && (
-                              <KeyRound
-                                size={13}
-                                className="mt-0.5 shrink-0 text-ethereal-graphite"
-                                aria-label={t("materials.piece_page.gives_pitch", "Ty podajesz ton")}
-                              />
+                  <section className={tabVisibility("practice")}>
+                    <SectionLabel count={mySolos.length}>{t("materials.piece.your_solos", "Twoje solówki")}</SectionLabel>
+                    <ul className="divide-y divide-hairline border-y border-hairline">
+                      {mySolos.map((solo) => {
+                        const facts = [
+                          solo.score_reference || null,
+                          solo.gives_pitch ? t("materials.piece_page.gives_pitch_clause", "podajesz ton") : null,
+                        ].filter((fact): fact is string => fact !== null);
+                        return (
+                          <li key={solo.id} className="py-3">
+                            <Text weight="medium">{solo.label || t("materials.piece.solo_badge", "Solo")}</Text>
+                            {facts.length > 0 && (
+                              <Text size="sm" color="muted" className="mt-0.5">
+                                {facts.join(", ")}
+                              </Text>
                             )}
-                          </div>
-                          {solo.score_reference && (
-                            <Text size="xs" color="muted" className="mt-0.5">
-                              {solo.score_reference}
-                            </Text>
-                          )}
-                          {solo.notes && (
-                            <Text size="sm" color="graphite" className="mt-1.5 italic">
-                              &quot;{solo.notes}&quot;
-                            </Text>
-                          )}
-                        </li>
-                      ))}
+                            {solo.notes && (
+                              <blockquote className="mt-2 border-l-2 border-hairline-strong pl-4">
+                                <Text size="sm">{solo.notes}</Text>
+                              </blockquote>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
-                  </GlassCard>
+                  </section>
                 )}
 
                 {/* the voices against the divisi, for whoever casts them */}

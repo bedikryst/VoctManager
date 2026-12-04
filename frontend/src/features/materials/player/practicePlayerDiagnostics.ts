@@ -9,7 +9,7 @@
  * Off unless switched on. In a browser: `?audiodebug=1` (log) or
  * `?audiodebug=observe` in the address; `?audiodebug=0` switches it off. An app
  * started from the home screen has no address bar, so five quick taps on the
- * mixer's practice-mode label toggle it as well. The choice is kept in
+ * piece page's `Konsola ćwiczeń` label toggle it as well. The choice is kept in
  * localStorage, which on iOS belongs to that one install.
  *
  * "observe" measures the drift and never acts on it: the voices run exactly as

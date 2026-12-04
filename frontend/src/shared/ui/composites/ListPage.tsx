@@ -1,24 +1,20 @@
 /**
  * @file ListPage.tsx
- * @description A list page as the desk lays it out: the title band
- * (`PageHeader size="compact"`) stands on the desk, and the list is a square
- * sheet of alabaster under it with `shadow-paper` (`ListSheet`), its tabs at
- * the sheet's head, then the toolbar and the rows. Every list page takes the
- * shell's whole content width (to the shell's own cap), so the title stands
- * in one place on every list and a wide screen shows more of the list, not
- * more empty desk; on a phone the sheet stands 8 px from the screen's edges
- * with 16 px of its own margin. The sheet runs to the window's foot however
- * short the list, because a sheet that stopped under three rows would read
- * as a card.
+ * @description A list page inside the shell's sheet: the title band
+ * (`PageHeader size="compact"`), then the list's column (`ListSheet`), its
+ * tabs at its head, then the toolbar and the rows. The shell's sheet is the
+ * paper, so the list draws none of its own: no fill, no shadow and no inset,
+ * and its tabs, search field and rows start on the title's edge. An alabaster
+ * sheet with a cast inside the marble one would be paper on paper
+ * (`.ai/04` § Inside the sheet). Every list page takes the shell's whole
+ * content width (to the shell's own cap), so the title stands in one place on
+ * every list and a wide screen shows more of the list, not more empty margin.
  *
- * A page that lays something else on the desk beside its list (the locations'
- * map) composes the column (`LIST_PAGE_COLUMN`) and the sheet itself, and so
- * does a record whose header is more than a title band: the project hub
- * stands its header on the desk and lays its sections on the sheet, under the
- * hub's tab row.
+ * A page that lays something else beside its list (the locations' map)
+ * composes the column (`LIST_PAGE_COLUMN`) and its own rail.
  *
- * The caller's `PageTransition` takes `className="flex flex-col"` so the sheet
- * can grow to the window's height.
+ * The caller's `PageTransition` takes `className="flex flex-col"` so the
+ * column can grow to the sheet's height.
  * @module shared/ui/composites/ListPage
  */
 
@@ -31,33 +27,22 @@ export const LIST_PAGE_COLUMN = "flex w-full flex-1 flex-col";
 
 export interface ListSheetProps {
   readonly children: ReactNode;
-  /**
-   * `false` for a sheet whose content sets its own margins: a narrow one
-   * beside a map, whose list scrolls inside it under a fixed head.
-   */
-  readonly padded?: boolean;
   readonly className?: string;
 }
 
-/** The list's sheet of paper: tabs at its head, then the toolbar and the rows. */
-export function ListSheet({ children, padded = true, className }: ListSheetProps): React.JSX.Element {
-  return (
-    <div
-      className={cn(
-        "-mx-2 flex flex-col bg-ethereal-alabaster shadow-paper md:mx-0",
-        padded && "gap-5 px-4 pt-1.5 pb-8 md:px-12 md:pt-5 md:pb-12",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
+/**
+ * The list under its title: tabs at its head, then the toolbar and the rows,
+ * laid straight on the shell's sheet. The foot's margin keeps the last row
+ * clear of the phone's floating feedback button.
+ */
+export function ListSheet({ children, className }: ListSheetProps): React.JSX.Element {
+  return <div className={cn("flex flex-col gap-5 pb-8 md:pb-12", className)}>{children}</div>;
 }
 
 export interface ListPageProps {
   /** The title band: `PageHeader size="compact"`. */
   readonly header: ReactNode;
-  /** The sheet's content, top to bottom: tabs, fold lines, toolbar, rows. */
+  /** The column's content, top to bottom: tabs, fold lines, toolbar, rows. */
   readonly children: ReactNode;
 }
 

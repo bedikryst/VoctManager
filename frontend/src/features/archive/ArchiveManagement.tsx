@@ -4,8 +4,8 @@
  * rows open the piece card (`/panel/archive-management/:id`), where a piece is
  * read and edited. The list itself edits nothing but the selection.
  *
- * Biblioteka's views (Utwory · Kompozytorzy) and the two ways in stand on the
- * desk; the list is a sheet under them (`ListPage`), headed by its toolbar.
+ * Biblioteka's views (Utwory · Kompozytorzy) and the two ways in head the
+ * page; the list stands under them (`ListPage`), headed by its toolbar.
  * "Wgraj PDF" opens the upload drawer, the common path, and "Dodaj ręcznie"
  * opens the new-piece dialog, which asks for a title and hands the piece to its
  * card; on a phone both are icons in the views' row. The toolbar's census line

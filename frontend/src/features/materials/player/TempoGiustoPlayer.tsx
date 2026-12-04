@@ -7,12 +7,12 @@
  * control (the engine pins it to 1x).
  *
  * It drives the same engine as the mixer, so starting one stops the other and
- * the mini-player and lock-screen controls follow whichever is playing.
+ * the mini-player and lock-screen controls follow whichever is playing. It is
+ * the console's material too: a slip lying on the page (`shadow-folio`).
  */
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { Text } from "@/shared/ui/primitives/typography";
 import {
   buildTempoGiustoSource,
@@ -55,21 +55,19 @@ export const TempoGiustoPlayer = ({
   };
 
   return (
-    <GlassCard variant="ethereal" padding="none" isHoverable={false}>
-      <div className="p-4">
-        <PlayerTransport
-          isPlaying={isLoaded && snapshot.isPlaying}
-          position={isLoaded ? snapshot.position : 0}
-          duration={isLoaded ? snapshot.duration : 0}
-          onToggle={() => ensureLoadedThen(() => engine.toggle())}
-          onSeek={(seconds) => ensureLoadedThen(() => engine.seek(seconds))}
-        />
-        {track.description && (
-          <Text size="xs" color="graphite" className="mt-2 block pl-0.5">
-            {track.description}
-          </Text>
-        )}
-      </div>
-    </GlassCard>
+    <div className="rounded-control bg-ethereal-alabaster px-4 py-4 shadow-folio sm:px-5">
+      <PlayerTransport
+        isPlaying={isLoaded && snapshot.isPlaying}
+        position={isLoaded ? snapshot.position : 0}
+        duration={isLoaded ? snapshot.duration : 0}
+        onToggle={() => ensureLoadedThen(() => engine.toggle())}
+        onSeek={(seconds) => ensureLoadedThen(() => engine.seek(seconds))}
+      />
+      {track.description && (
+        <Text size="xs" color="graphite" className="mt-2 block">
+          {track.description}
+        </Text>
+      )}
+    </div>
   );
 };

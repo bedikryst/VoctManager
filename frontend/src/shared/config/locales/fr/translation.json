@@ -3399,9 +3399,12 @@
       "in_days_few": "dans {{count}} jours",
       "in_days_many": "dans {{count}} jours",
       "in_days_other": "dans {{count}} jours",
-      "no_event": "Aucun événement",
       "title": "Fuseaux horaires de l'ensemble",
-      "tomorrow": "Demain"
+      "tomorrow": "Demain",
+      "venues_one": "{{count}} lieu",
+      "venues_few": "{{count}} lieux",
+      "venues_many": "{{count}} lieux",
+      "venues_other": "{{count}} lieux"
     },
     "toast": {
       "archive_error": "Échec de l'archivage du lieu.",
@@ -3477,15 +3480,12 @@
       "cast_divisi": "Distribution (Divisi)",
       "encore_badge": "Bis",
       "instrumental_badge": "Instrumental",
-      "listen_reference_featured": "Meilleure · {{label}}",
       "lyrics_ipa": "Prononciation (API)",
       "lyrics_translation": "Paroles et traduction",
       "no_divisi": "Aucune division vocale définie.",
-      "no_notes": "Le chef n'a ajouté aucune note particulière.",
       "no_pdf": "Partition indisponible",
       "original_lyrics": "Original",
       "other_voice": "Autre",
-      "part": "Partie :",
       "program_note_section": "Note de programme",
       "traditional": "Traditionnel / Inconnu",
       "translation_label": "{{lang}}",
@@ -3500,7 +3500,6 @@
       "solo_open": "pas encore distribué"
     },
     "piece_page": {
-      "my_solo_chip": "Solo : {{label}}",
       "back_short": "Carnet",
       "back_to_songbook": "Retour au carnet",
       "duration_min": "{{count}} min",
@@ -3508,12 +3507,8 @@
       "duration_min_few": "{{count}} min",
       "duration_min_many": "{{count}} min",
       "duration_min_other": "{{count}} min",
-      "gives_pitch": "C'est vous qui donnez le ton",
-      "mixer_hint": "Choisissez un mode d'un toucher ou réglez chaque voix — travaillez votre partie avec tout le chœur.",
-      "mixer_hint_presets": "Choisissez un mode d'un toucher — travaillez votre partie avec tout le chœur.",
       "tempo_giusto_hint": "L'enregistrement au tempo visé — tel que l'œuvre doit sonner au concert.",
       "mixer_section": "Console de travail",
-      "my_part_chip": "Votre partie : {{part}}",
       "not_found_desc": "Cette pièce n'est plus dans votre carnet, ou le lien n'est plus à jour.",
       "not_found_title": "Pièce introuvable",
       "readiness_hint": "Votre note personnelle — personne d'autre ne la voit. Cochez ce que vous avez déjà travaillé.",
@@ -3525,9 +3520,7 @@
       "tab_text": "Texte",
       "tabs_aria": "Sections de la pièce",
       "back_to_project": "Retour au projet",
-      "position": "{{n}} sur {{total}} au programme",
       "position_short": "{{n}} sur {{total}}",
-      "position_encore": "Bis",
       "open_music": "Ouvrir la partition",
       "library_card": "Fiche dans la bibliothèque",
       "closed_manager": "Le projet est terminé : sa partition et ses pistes ne sont plus dans le carnet. La pièce et ses matériaux sont dans la bibliothèque.",
@@ -3545,7 +3538,12 @@
       "turn_next": "suivante",
       "turn_previous_aria": "Précédente : {{title}}",
       "turn_next_aria": "Suivante : {{title}}",
-      "running_head_aria": "Titre courant"
+      "running_head_aria": "Titre courant",
+      "you_sing": "Vous chantez :",
+      "my_solo_clause": "solo « {{label}} »",
+      "my_solo_bare": "solo",
+      "gives_pitch_clause": "vous donnez le ton",
+      "reference_featured": "recommandé"
     },
     "player": {
       "clear_loop": "Désactiver la boucle",
@@ -3565,7 +3563,10 @@
       "volume_for": "Volume : {{voice}}",
       "your_voice_short": "Votre voix",
       "tempo_giusto": "Tempo giusto",
-      "tempo": "Tempo"
+      "tempo": "Tempo",
+      "mode_solo_mine": "Ma voix",
+      "mode_minus_mine": "Sans moi",
+      "loop": "Boucle"
     },
     "project": {
       "archived_badge": "Archives",

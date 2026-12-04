@@ -3,7 +3,8 @@
  * @description Play/pause button and scrubber of one practice surface — the
  * mixer and the tempo giusto player share it so the two read as one
  * instrument. Stateless: the owner decides what "not loaded yet" means and
- * passes zeros until its own take is in the engine.
+ * passes zeros until its own take is in the engine. The play key is an ink
+ * ring, filled while it plays; the range's thumb is ink (`.ai/04`).
  */
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -46,10 +47,8 @@ export const PlayerTransport = ({
             : t("materials.player.play", "Odtwarzaj")
         }
         className={cn(
-          "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border shadow-glass-solid transition-all active:scale-95",
-          isPlaying
-            ? "border-ethereal-sage/80 bg-ethereal-sage text-ink-on-inverse"
-            : "border-ethereal-marble bg-ethereal-alabaster text-ethereal-ink hover:border-ethereal-sage/50",
+          "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ethereal-ink transition-colors focus-ring",
+          isPlaying ? "bg-ethereal-ink text-ethereal-alabaster" : "text-ethereal-ink hover:bg-ethereal-ink/6",
         )}
       >
         {isPlaying ? (
@@ -68,7 +67,7 @@ export const PlayerTransport = ({
           value={position}
           onChange={(event) => onSeek(Number(event.target.value))}
           aria-label={t("materials.player.seek", "Przewiń")}
-          className="w-full accent-ethereal-sage"
+          className="w-full accent-ethereal-ink"
         />
         <div className="mt-0.5 flex items-center justify-between">
           <Text size="xs" color="muted" className="tabular-nums">

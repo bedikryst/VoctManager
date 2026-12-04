@@ -7,26 +7,15 @@
  * conductor reads a pitch pipe (managers edit the list inline; it saves to the
  * piece). Tonic from `musical_key` is the fallback when no pitches are
  * configured yet. RECORDINGS — a compact remote for the multitrack practice
- * engine (play/pause, seek, one-tap presets), so audio can be driven without
+ * engine (play/pause, seek, and the practice modes as the console's switch,
+ * ivory on the sheet's ebony: `SegmentedTabs tone="inverse"`), so audio can be driven without
  * closing the score; the engine lives above the sheet, so closing the sheet
  * does not stop it, while a pitch still sounding stops with the sheet.
  * @module features/materials/player
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Check,
-  Headphones,
-  Mic,
-  Pause,
-  Pencil,
-  Play,
-  Plus,
-  Square,
-  User,
-  Users,
-  X,
-} from "lucide-react";
+import { Check, Headphones, Pause, Pencil, Play, Plus, Square, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/shared/lib/utils";
@@ -34,6 +23,7 @@ import { Select } from "@/shared/ui/primitives/Select";
 import { FIELD_TEXT_SCALE } from "@/shared/ui/primitives/fieldShell";
 import { PITCH_NOTES, parseMusicalKeyTonic } from "@/shared/ui/instruments/PitchPipe";
 import { PdfSheetSection } from "@/shared/ui/composites/PdfViewer";
+import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
 
 import { useUpdateStartingPitches } from "../api/materials.queries";
 import type { MaterialsPiece, MaterialsStartingPitch } from "../types/materials.dto";
@@ -44,7 +34,8 @@ import {
 } from "./PracticePlayerProvider";
 import { formatPlayerTime } from "./PlayerTransport";
 import { playPitchSequence, type PitchSequenceHandle } from "@/shared/lib/audio/pitchTones";
-import { holdsTake, type PracticePreset } from "./practicePlayerEngine";
+import { holdsTake } from "./practicePlayerEngine";
+import { usePracticeModes } from "./usePracticeModes";
 
 interface RehearsalSectionProps {
   piece: MaterialsPiece;
@@ -72,18 +63,6 @@ const DEFAULT_PITCH_TEMPLATE: MaterialsStartingPitch[] = [
   { voice: "A", note: 9, octave: 4 },
   { voice: "T", note: 9, octave: 3 },
   { voice: "B", note: 9, octave: 3 },
-];
-
-const PRESETS: readonly {
-  id: PracticePreset;
-  labelKey: string;
-  fallback: string;
-  Icon: typeof Users;
-  requiresMine: boolean;
-}[] = [
-  { id: "blend", labelKey: "materials.player.preset_blend", fallback: "Cały chór", Icon: Users, requiresMine: false },
-  { id: "solo-mine", labelKey: "materials.player.preset_solo_mine", fallback: "Tylko mój głos", Icon: User, requiresMine: true },
-  { id: "minus-mine", labelKey: "materials.player.preset_minus_mine", fallback: "Bez mojego głosu", Icon: Mic, requiresMine: true },
 ];
 
 const pitchLabel = (pitch: MaterialsStartingPitch): string =>
@@ -158,7 +137,7 @@ export const RehearsalSection = ({
     engine.load(source, tracks, { autoplay: true });
   }, [engine, piece, projectId]);
 
-  const hasMine = piece.my_casting !== null;
+  const modes = usePracticeModes(piece.my_casting !== null);
 
   return (
     <>
@@ -404,39 +383,14 @@ export const RehearsalSection = ({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1">
-                    {PRESETS.map(({ id, labelKey, fallback, Icon, requiresMine }) => {
-                      const blocked = requiresMine && !hasMine;
-                      const active = snapshot.activePreset === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          disabled={blocked}
-                          onClick={() => engine.applyPreset(id)}
-                          aria-pressed={active}
-                          title={
-                            blocked
-                              ? t(
-                                  "materials.player.preset_needs_my_voice",
-                                  "Brak Twojego głosu w tym utworze",
-                                )
-                              : t(labelKey, fallback)
-                          }
-                          className={cn(
-                            "flex h-8 flex-1 items-center justify-center gap-1 rounded-lg border text-[10px] font-medium transition-colors",
-                            active
-                              ? "border-ethereal-gold/50 bg-ethereal-gold/15 text-ethereal-gold"
-                              : "border-line-on-inverse bg-ink-on-inverse/5 text-ink-on-inverse/80 hover:border-ink-on-inverse/25",
-                            blocked && "opacity-40",
-                          )}
-                        >
-                          <Icon size={11} aria-hidden="true" />
-                          <span className="truncate">{t(labelKey, fallback)}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <SegmentedTabs
+                    fill
+                    tone="inverse"
+                    items={modes}
+                    value={snapshot.activePreset}
+                    onChange={(id) => engine.applyPreset(id)}
+                    ariaLabel={t("materials.player.presets_label", "Tryb ćwiczeń")}
+                  />
                 </div>
               )}
             </PdfSheetSection>

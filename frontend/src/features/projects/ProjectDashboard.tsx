@@ -1,9 +1,9 @@
 /**
  * @file ProjectDashboard.tsx
- * @description The project list, a list page on the desk (`ListPage`): the
- * title "Projekty" with "Nowy projekt" as its one primary action, then the
- * sheet headed by two tabs that partition every project, "W przygotowaniu"
- * and "Archiwum", each with its size.
+ * @description The project list, a list page in the shell's sheet
+ * (`ListPage`): the title "Projekty" with "Nowy projekt" as its one primary
+ * action, then the list headed by two tabs that partition every project,
+ * "W przygotowaniu" and "Archiwum", each with its size.
  *
  * The toolbar searches the shelf by title, venue and conductor. Its census line
  * holds the shelf's exceptions as quick filters ("2 szkice", "2 po terminie")

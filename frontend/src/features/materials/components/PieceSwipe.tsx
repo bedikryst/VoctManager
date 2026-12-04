@@ -35,14 +35,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 
 import { pageScroller } from "@/shared/lib/dom/pageScroller";
 import { pageTurnState } from "@/shared/lib/navigation/pageTurn";
 import { SWIPE_EASE_OUT } from "@/shared/ui/kinematics/pageTurnMotion";
 
 import type { PieceTurn, PieceTurnTarget } from "../lib/pieceTurn";
-import { PieceEyebrow, PieceTitle, piecePositionLabel } from "./PieceHeadLines";
+import { PieceTitle } from "./PieceHeadLines";
 
 /** Movement under this is a finger settling, not a direction. */
 const SLOP_PX = 10;
@@ -100,8 +99,6 @@ interface SheetGeometry {
 interface Leaf {
   readonly way: Way;
   readonly target: PieceTurnTarget;
-  /** The programme's count of numbered pieces, for the leaf's "4 z 8". */
-  readonly total: number;
   readonly geometry: SheetGeometry;
   /** Where the leaf stands when it mounts. */
   readonly x: number;
@@ -166,7 +163,6 @@ interface PieceSwipeProps {
 }
 
 export const PieceSwipe = ({ pageRef, turn }: PieceSwipeProps): React.JSX.Element | null => {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const [leaf, setLeaf] = useState<Leaf | null>(null);
   const leafRef = useRef<HTMLDivElement | null>(null);
@@ -202,7 +198,6 @@ export const PieceSwipe = ({ pageRef, turn }: PieceSwipeProps): React.JSX.Elemen
       setLeaf({
         way,
         target: way === 1 ? pages.next : pages.previous,
-        total: pages.total,
         geometry: current.geometry,
         x: leafX(way, current.offset, current.geometry.width),
       });
@@ -441,12 +436,7 @@ export const PieceSwipe = ({ pageRef, turn }: PieceSwipeProps): React.JSX.Elemen
         className="absolute inset-x-0 bottom-0 bg-ethereal-marble"
         style={{ top: isFirstPage ? 0 : geometry.headTop, paddingInline: geometry.inset, transform: translate(leaf.x) }}
       >
-        {!isFirstPage && (
-          <>
-            <PieceEyebrow>{piecePositionLabel(t, target.kind === "encore" ? null : target.number, leaf.total)}</PieceEyebrow>
-            <PieceTitle as="p">{target.title}</PieceTitle>
-          </>
-        )}
+        {!isFirstPage && <PieceTitle as="p">{target.title}</PieceTitle>}
       </div>
     </div>,
     document.body,

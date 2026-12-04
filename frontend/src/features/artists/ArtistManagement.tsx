@@ -4,8 +4,8 @@
  * open the member's dossier, a slide-over; editing happens in the editor
  * panel the dossier or the row's menu opens.
  *
- * The title with "Dodaj artystę" stands on the desk; the list is a sheet under
- * it (`ListPage`), headed by the voice sections as tabs, each with its dot and
+ * The title with "Dodaj artystę" heads the page; the list stands under it
+ * (`ListPage`), headed by the voice sections as tabs, each with its dot and
  * its size ("Alty 12"), which carry the ensemble's balance (on a phone, the
  * letters: S 3, A 12). The section is held in the address, so a reload keeps
  * it. Tutti stands grouped by section, each group headed by its name and the
