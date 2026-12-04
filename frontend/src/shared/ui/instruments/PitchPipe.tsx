@@ -10,11 +10,16 @@
  *
  * Handed `pieces` (an evening's plan), it opens on one piece's starting
  * pitches over the free keys: each voice its own key and "Podaj dźwięki" for
- * all, the piece's title a choice among the others. A chosen key is ink on
- * ivory, the instrument's other material. `bare` drops the card for a host
- * that is itself the slip.
+ * all, the piece's title a choice among the others.
+ *
+ * Drawn as an instrument on a slip (`.ai/04` § Inside the sheet): alabaster
+ * with `shadow-folio`, named by the slip's italic label `Kamerton`. The keys are
+ * hairline tiles; a chosen key takes the instrument's other material, ink on
+ * ivory. The octave is a `SegmentedTabs` beside its label, the frequency a
+ * labelled field with its unit. Nothing on it is gold. `bare` drops the slip
+ * for a host that is itself one (the evening's fork).
  */
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Play, Square } from "lucide-react";
 
@@ -29,11 +34,12 @@ import {
   type PitchSequenceHandle,
   type PitchToneNote,
 } from "@/shared/lib/audio/pitchTones";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
+import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
 import { Select } from "@/shared/ui/primitives/Select";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
 
 export const PITCH_NOTES = [
@@ -98,7 +104,10 @@ const describeFrequency = (
   };
 };
 
-const OCTAVES = [3, 4, 5] as const;
+/** Octave numbers are notation, not copy: never translated. */
+const OCTAVES = ["3", "4", "5"] as const;
+type Octave = (typeof OCTAVES)[number];
+const OCTAVE_ITEMS = OCTAVES.map((id) => ({ id, label: id }));
 
 // The audible band a voice ever needs a reference in, generously bounded — low
 // enough for an organ pedal, high enough for a whistle register.
@@ -135,7 +144,7 @@ interface PitchPipeProps {
   pieces?: readonly PitchPipePiece[];
   /** The piece open first (an evening's current point); the first otherwise. */
   initialPieceId?: string | null;
-  /** No card of its own: the host is the slip. */
+  /** No slip of its own: the host is the slip. */
   bare?: boolean;
   className?: string;
 }
@@ -143,12 +152,16 @@ interface PitchPipeProps {
 /** "all" while "Podaj dźwięki" sounds, a voice's index for its own key. */
 type Sequence = "all" | number;
 
+/** A pitch name is notation, set in the serif (`.ai/04` § Voices), with lining figures. */
+const PITCH_NAME = "font-serif text-lg font-medium leading-none lining-nums";
+
+/** A key of the instrument: a hairline tile at rest, ink on ivory while it sounds. */
 const keyClass = (isActive: boolean): string =>
   cn(
-    "flex min-h-11 items-center justify-center gap-1.5 rounded-chip border px-2.5 text-sm transition-all active:scale-95 focus-ring",
+    "flex min-h-11 items-center justify-center gap-1.5 rounded-chip border px-2.5 text-sm transition-[background-color,border-color,color,transform] active:scale-95 focus-ring",
     isActive
       ? "border-ethereal-ink bg-ethereal-ink text-ethereal-alabaster"
-      : "border-ethereal-marble bg-ethereal-alabaster text-ethereal-ink shadow-glass-solid hover:border-ethereal-ink/40",
+      : "border-hairline-strong text-ethereal-ink hover:border-ethereal-ink/40",
   );
 
 export const PitchPipe = ({
@@ -159,6 +172,8 @@ export const PitchPipe = ({
   className,
 }: PitchPipeProps): React.JSX.Element => {
   const { t, i18n } = useTranslation();
+  const octaveLabelId = useId();
+  const frequencyId = useId();
   const contextRef = useRef<AudioContext | null>(null);
   const oscillatorRef = useRef<OscillatorNode | null>(null);
   const gainRef = useRef<GainNode | null>(null);
@@ -175,7 +190,7 @@ export const PitchPipe = ({
     setSequence(null);
   }, []);
 
-  const [octave, setOctave] = useState<number>(4);
+  const [octave, setOctave] = useState<Octave>("4");
   const [activeTone, setActiveTone] = useState<ActiveTone | null>(null);
   const [customValue, setCustomValue] = useState("440");
   const [customError, setCustomError] = useState(false);
@@ -263,7 +278,7 @@ export const PitchPipe = ({
     if (activeTone?.kind === "note" && activeTone.note === noteIndex) {
       stopTone();
     } else {
-      playTone(noteFrequency(noteIndex, octave), {
+      playTone(noteFrequency(noteIndex, Number(octave)), {
         kind: "note",
         note: noteIndex,
       });
@@ -337,7 +352,7 @@ export const PitchPipe = ({
     }
     if (activeTone?.kind === "note") {
       return `${PITCH_NOTES[activeTone.note]}${octave} · ${formatHz(
-        noteFrequency(activeTone.note, octave),
+        noteFrequency(activeTone.note, Number(octave)),
       )} Hz`;
     }
     if (nearest && isCustomActive) {
@@ -355,6 +370,8 @@ export const PitchPipe = ({
 
   const body = (
     <>
+      <SectionLabel className="mb-3">{t("schedule.pitch_pipe.title", "Kamerton")}</SectionLabel>
+
       {piece && (
         <div className="mb-4 flex flex-col gap-2.5 border-b border-hairline pb-4">
           {pieces.length > 1 ? (
@@ -369,9 +386,9 @@ export const PitchPipe = ({
               ariaLabel={t("schedule.pitch_pipe.piece", "Utwór")}
             />
           ) : (
-            <Text size="md" weight="medium">
+            <Heading as="p" size="lg" weight="medium">
               {piece.title}
-            </Text>
+            </Heading>
           )}
           <div className="flex flex-wrap gap-1.5">
             {piece.pitches.map((pitch, index) => (
@@ -383,7 +400,7 @@ export const PitchPipe = ({
                 className={keyClass(sequence === index)}
               >
                 <span className={sequence === index ? undefined : "text-ethereal-graphite"}>{pitch.voice}</span>
-                <span className="font-semibold tabular-nums">
+                <span className={PITCH_NAME}>
                   {PITCH_NOTES[pitch.note] ?? "?"}
                   {pitch.octave}
                 </span>
@@ -407,33 +424,25 @@ export const PitchPipe = ({
         </div>
       )}
 
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <Eyebrow color="muted">
-          {piece ? t("schedule.pitch_pipe.free_keys", "Dowolny dźwięk") : t("schedule.pitch_pipe.title", "Kamerton")}
-        </Eyebrow>
-        <div className="flex items-center gap-1 rounded-chip border border-ethereal-marble bg-ethereal-alabaster p-0.5 shadow-glass-solid">
-          {OCTAVES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => {
-                setOctave(value);
-                if (activeTone?.kind === "note") stopTone();
-              }}
-              aria-pressed={octave === value}
-              className={cn(
-                "min-h-7 rounded-chip border px-2 py-0.5 transition-all active:scale-95 focus-ring",
-                octave === value
-                  ? "border-ethereal-ink/30 bg-ethereal-ink/8"
-                  : "border-transparent hover:border-ethereal-marble",
-              )}
-            >
-              <Eyebrow color={octave === value ? "default" : "muted"}>
-                {value}
-              </Eyebrow>
-            </button>
-          ))}
-        </div>
+      {/* The octave belongs to the free keys, so it names itself beside them;
+          over a piece's own pitches the row says which keys it tunes. */}
+      <div className="mb-2.5 flex items-center justify-between gap-3">
+        <Text as="span" id={octaveLabelId} size="sm" color="graphite">
+          {piece ? t("schedule.pitch_pipe.free_keys", "Dowolny dźwięk") : t("schedule.pitch_pipe.octave", "Oktawa")}
+        </Text>
+        <SegmentedTabs
+          fill
+          items={OCTAVE_ITEMS}
+          value={octave}
+          onChange={(id) => {
+            setOctave(id);
+            if (activeTone?.kind === "note") stopTone();
+          }}
+          {...(piece
+            ? { ariaLabel: t("schedule.pitch_pipe.octave", "Oktawa") }
+            : { ariaLabelledBy: octaveLabelId })}
+          className="w-36 shrink-0"
+        />
       </div>
 
       <div className="grid grid-cols-6 gap-1.5">
@@ -448,7 +457,8 @@ export const PitchPipe = ({
               aria-pressed={isActive}
               className={cn(
                 keyClass(isActive),
-                "px-0 font-semibold",
+                "px-0",
+                PITCH_NAME,
                 !isActive && isTonic && "border-ethereal-ink/50 bg-ethereal-ink/6",
               )}
             >
@@ -458,10 +468,15 @@ export const PitchPipe = ({
         })}
       </div>
 
-      <div className="mt-3 flex items-end gap-2 border-t border-hairline pt-3">
+      {/* Labelled in the instrument's voice, as `Oktawa` above it and the
+          console's `Tempo`, rather than a form's `FieldLabel`. */}
+      <Text as="label" htmlFor={frequencyId} size="sm" color="graphite" className="mt-3 block border-t border-hairline pt-3">
+        {t("schedule.pitch_pipe.custom_label", "Własna częstotliwość")}
+      </Text>
+      <div className="mt-1.5 flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <Input
-            label={t("schedule.pitch_pipe.custom_label", "Własna częstotliwość")}
+            id={frequencyId}
             value={customValue}
             onChange={(event) => handleCustomChange(event.target.value)}
             onKeyDown={(event) => {
@@ -479,23 +494,25 @@ export const PitchPipe = ({
             className="py-2.5"
           />
         </div>
-        <Button
-          variant={isCustomActive ? "secondary" : "outline"}
+        {/* The field's own key: it sounds the typed frequency, so it is a key
+            of the instrument like the twelve above it. */}
+        <button
+          type="button"
           aria-pressed={isCustomActive}
-          size="icon"
           onClick={handleCustomTap}
           aria-label={
             isCustomActive
               ? t("schedule.pitch_pipe.custom_stop", "Wycisz ton")
               : t("schedule.pitch_pipe.custom_play", "Zagraj częstotliwość")
           }
+          className={cn(keyClass(isCustomActive), "size-11 shrink-0 px-0")}
         >
           {isCustomActive ? (
             <Square size={15} aria-hidden="true" />
           ) : (
             <Play size={15} aria-hidden="true" />
           )}
-        </Button>
+        </button>
       </div>
 
       <Text
@@ -509,11 +526,14 @@ export const PitchPipe = ({
     </>
   );
 
-  return bare ? (
-    <div className={className}>{body}</div>
-  ) : (
-    <GlassCard variant="ethereal" padding="sm" isHoverable={false} className={className}>
+  return (
+    <div
+      className={cn(
+        !bare && "rounded-control bg-ethereal-alabaster px-4 py-4 shadow-folio sm:px-5",
+        className,
+      )}
+    >
       {body}
-    </GlassCard>
+    </div>
   );
 };

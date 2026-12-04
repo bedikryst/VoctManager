@@ -6049,7 +6049,8 @@
       "piece": "Piece",
       "give_pitches": "Give the pitches",
       "stop_pitches": "Stop",
-      "free_keys": "Any pitch"
+      "free_keys": "Any pitch",
+      "octave": "Octave"
     },
     "readiness": {
       "cta": "Practice in the Songbook",

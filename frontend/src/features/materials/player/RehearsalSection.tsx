@@ -6,9 +6,11 @@
  * plus "Podaj dźwięki", which arpeggiates them top-voice-first the way a
  * conductor reads a pitch pipe (managers edit the list inline; it saves to the
  * piece). Tonic from `musical_key` is the fallback when no pitches are
- * configured yet. RECORDINGS — a compact remote for the multitrack practice
+ * configured yet. The keys are the pitch pipe's in the sheet's material:
+ * hairline tiles, ivory on ebony while they sound (`.ai/04`). RECORDINGS — a compact remote for the multitrack practice
  * engine (play/pause, seek, and the practice modes as the console's switch,
- * ivory on the sheet's ebony: `SegmentedTabs tone="inverse"`), so audio can be driven without
+ * ivory on the sheet's ebony: `SegmentedTabs tone="inverse"`; the scrubber a
+ * `fader-inverse`), so audio can be driven without
  * closing the score; the engine lives above the sheet, so closing the sheet
  * does not stop it, while a pitch still sounding stops with the sheet.
  * @module features/materials/player
@@ -64,6 +66,15 @@ const DEFAULT_PITCH_TEMPLATE: MaterialsStartingPitch[] = [
   { voice: "T", note: 9, octave: 3 },
   { voice: "B", note: 9, octave: 3 },
 ];
+
+/** A key on the stand's sheet: a hairline tile, ivory on ebony while it sounds. */
+const standKeyClass = (isActive: boolean): string =>
+  cn(
+    "flex h-9 items-center gap-1.5 rounded-chip border px-2.5 text-xs font-medium transition-colors focus-ring-inverse",
+    isActive
+      ? "border-ink-on-inverse bg-ink-on-inverse text-surface-inverse"
+      : "border-ink-on-inverse/15 text-ink-on-inverse hover:border-ink-on-inverse/40",
+  );
 
 const pitchLabel = (pitch: MaterialsStartingPitch): string =>
   `${PITCH_NOTES[pitch.note] ?? "?"}${pitch.octave}`;
@@ -261,12 +272,7 @@ export const RehearsalSection = ({
                         playing === index ? stopTones() : playOne(pitch, index)
                       }
                       aria-pressed={playing === index}
-                      className={cn(
-                        "flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-medium transition-colors",
-                        playing === index
-                          ? "border-ethereal-gold bg-ethereal-gold text-surface-inverse"
-                          : "border-ink-on-inverse/15 bg-ink-on-inverse/5 text-ink-on-inverse hover:border-ethereal-gold/50",
-                      )}
+                      className={standKeyClass(playing === index)}
                     >
                       <span className="opacity-70">{pitch.voice}</span>
                       <span className="font-semibold tabular-nums">{pitchLabel(pitch)}</span>
@@ -276,12 +282,8 @@ export const RehearsalSection = ({
                 <button
                   type="button"
                   onClick={() => (playing === "seq" ? stopTones() : playAll(pitches))}
-                  className={cn(
-                    "flex h-9 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-semibold transition-colors",
-                    playing === "seq"
-                      ? "bg-ink-on-inverse/15 text-ink-on-inverse"
-                      : "bg-ethereal-gold/90 text-surface-inverse hover:bg-ethereal-gold",
-                  )}
+                  aria-pressed={playing === "seq"}
+                  className={cn(standKeyClass(playing === "seq"), "w-full justify-center font-semibold")}
                 >
                   {playing === "seq" ? (
                     <>
@@ -307,12 +309,7 @@ export const RehearsalSection = ({
                         : playOne({ voice: "", note: suggestedTonic, octave: 4 }, 0)
                     }
                     aria-pressed={playing === 0}
-                    className={cn(
-                      "flex h-8 w-fit items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors",
-                      playing === 0
-                        ? "border-ethereal-gold bg-ethereal-gold text-surface-inverse"
-                        : "border-ink-on-inverse/15 bg-ink-on-inverse/5 text-ink-on-inverse hover:border-ethereal-gold/50",
-                    )}
+                    className={cn(standKeyClass(playing === 0), "w-fit")}
                   >
                     {t("materials.rehearsal_dock.tonic", "Tonika: {{note}}", {
                       note: PITCH_NOTES[suggestedTonic],
@@ -323,7 +320,7 @@ export const RehearsalSection = ({
                   <button
                     type="button"
                     onClick={beginEdit}
-                    className="flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-ink-on-inverse/20 text-xs font-medium text-ink-on-inverse/70 transition-colors hover:border-ethereal-gold/50 hover:text-ink-on-inverse"
+                    className="flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-ink-on-inverse/20 text-xs font-medium text-ink-on-inverse/70 transition-colors hover:border-ink-on-inverse/50 hover:text-ink-on-inverse focus-ring-inverse"
                   >
                     <Plus size={13} aria-hidden="true" />
                     {t("materials.rehearsal_dock.set_pitches", "Ustaw dźwięki startowe")}
@@ -360,7 +357,12 @@ export const RehearsalSection = ({
                           ? t("materials.player.pause", "Pauza")
                           : t("materials.player.play", "Odtwarzaj")
                       }
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ethereal-gold/90 text-surface-inverse transition-colors hover:bg-ethereal-gold"
+                      className={cn(
+                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink-on-inverse transition-colors focus-ring-inverse",
+                        snapshot.isPlaying
+                          ? "bg-ink-on-inverse text-surface-inverse"
+                          : "text-ink-on-inverse hover:bg-ink-on-inverse/10",
+                      )}
                     >
                       {snapshot.isPlaying ? (
                         <Pause size={15} aria-hidden="true" />
@@ -376,7 +378,7 @@ export const RehearsalSection = ({
                       value={Math.min(snapshot.position, snapshot.duration || snapshot.position)}
                       onChange={(e) => engine.seek(Number(e.target.value))}
                       aria-label={t("materials.player.seek", "Przewiń")}
-                      className="h-1 w-full accent-ethereal-gold"
+                      className="fader fader-inverse w-full"
                     />
                     <span className="shrink-0 text-[10px] tabular-nums text-ink-on-inverse/60">
                       {formatPlayerTime(snapshot.position)} / {formatPlayerTime(snapshot.duration)}

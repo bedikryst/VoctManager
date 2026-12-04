@@ -13,7 +13,7 @@
  * A mode that needs the reader's own line stays in place, disabled, when the
  * recordings have none, and the reason stands under the modes, since a phone
  * has no hover. Nothing on it is gold or a section's hue: a chosen key is ink
- * on its slip, a pressed mute or solo an ink tint.
+ * on its slip, a pressed mute or solo an ink tint, each volume a `fader`.
  *
  * Where the engine plays the take as decoded stems (iPhone, iPad) only the
  * three modes exist: the strips are left out, and the first play of a piece
@@ -217,7 +217,7 @@ export const VoiceMixerPanel = ({ piece, projectId }: VoiceMixerPanelProps): Rea
                       ensureLoadedThen(() => engine.setVolume(track.id, Number(event.target.value)))
                     }
                     aria-label={t("materials.player.volume_for", "Głośność: {{voice}}", { voice: track.label })}
-                    className="min-w-0 flex-1 accent-ethereal-ink"
+                    className="fader min-w-0 flex-1"
                   />
 
                   <button

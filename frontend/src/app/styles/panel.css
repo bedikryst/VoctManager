@@ -796,6 +796,62 @@
   }
 }
 
+/* A fader on an instrument (the practice console's strips and scrubber, the
+   stand's remote): a 2 px track and a round ink thumb (`.ai/04`: a range
+   input's thumb is ink). Drawn by hand because `accent-color` leaves each
+   engine its own chrome, a thick tinted track on Chromium and a glossy knob
+   on WebKit. The input keeps a 28 px box, so the thumb stays easy to catch
+   with a finger while the track reads as a hairline.
+    · fader          — on paper: ink on a faint ink track.
+    · fader-inverse  — with `fader`, on a dark surface that holds in both
+                       themes: the island's ink. */
+@utility fader {
+  appearance: none;
+  height: 1.75rem;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--fader-ink, var(--color-ethereal-ink)) 18%, transparent);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--fader-ink, var(--color-ethereal-ink));
+  }
+  &::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--fader-ink, var(--color-ethereal-ink)) 18%, transparent);
+  }
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--fader-ink, var(--color-ethereal-ink));
+  }
+  &:focus-visible {
+    outline: 2px solid var(--fader-ink, var(--color-ethereal-ink));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+@utility fader-inverse {
+  --fader-ink: var(--color-ink-on-inverse);
+}
+
 /* Paper under a night lamp: a white page is the brightest thing on a dark
    screen, so on the dark theme it dims a step and warms. */
 @utility paper-dim-dark {

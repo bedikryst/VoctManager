@@ -13,7 +13,7 @@ import {
   type FieldShellVariantProps,
 } from "@/shared/ui/primitives/fieldShell";
 import { FieldLabel } from "@/shared/ui/primitives/FieldLabel";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 
 export interface InputFieldClassesArgs extends FieldShellVariantProps {
   readonly hasLeftIcon?: boolean;
@@ -136,14 +136,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           />
 
           {rightElement && (
-            <Eyebrow
+            // A unit keeps its own case: `Hz` and `zł` are symbols, not labels.
+            <Text
               as="div"
-              size="overline-sm"
+              size="sm"
+              color="muted"
               className="absolute right-6 flex items-center justify-center"
               aria-hidden="true"
             >
               {rightElement}
-            </Eyebrow>
+            </Text>
           )}
         </div>
 

@@ -4,7 +4,7 @@
  * mixer and the tempo giusto player share it so the two read as one
  * instrument. Stateless: the owner decides what "not loaded yet" means and
  * passes zeros until its own take is in the engine. The play key is an ink
- * ring, filled while it plays; the range's thumb is ink (`.ai/04`).
+ * ring, filled while it plays; the scrubber is the panel's `fader`.
  */
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -67,7 +67,7 @@ export const PlayerTransport = ({
           value={position}
           onChange={(event) => onSeek(Number(event.target.value))}
           aria-label={t("materials.player.seek", "Przewiń")}
-          className="w-full accent-ethereal-ink"
+          className="fader w-full"
         />
         <div className="mt-0.5 flex items-center justify-between">
           <Text size="xs" color="muted" className="tabular-nums">

@@ -6245,7 +6245,8 @@
       "piece": "Utwór",
       "give_pitches": "Podaj dźwięki",
       "stop_pitches": "Zatrzymaj",
-      "free_keys": "Dowolny dźwięk"
+      "free_keys": "Dowolny dźwięk",
+      "octave": "Oktawa"
     },
     "readiness": {
       "cta": "Ćwicz w Śpiewniku",
