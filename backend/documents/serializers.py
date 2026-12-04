@@ -98,6 +98,12 @@ class DocumentCategoryUpdateSerializer(serializers.Serializer):
     )
 
 
+class DocumentUpdateSerializer(serializers.Serializer):
+    # Trimmed by the field, so a title of spaces is refused as blank.
+    title = serializers.CharField(max_length=255, required=False)
+    category_id = serializers.UUIDField(required=False)
+
+
 class DocumentUploadSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=255)
     description = serializers.CharField(max_length=2000, default='', allow_blank=True)

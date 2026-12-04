@@ -463,6 +463,44 @@ class RehearsalPlanApiTests(APITestCase):
         )
         self.assertEqual([row["calls_me"] for row in rehearsal["plan"]], [False, True, True])
 
+    def test_every_reader_counts_the_evening_among_all_the_projects(self) -> None:
+        # A sectional before and a deleted evening after: the alto is called to
+        # neither the first nor the last, yet reads the same "2 z 3" as the
+        # conductor's side, and the deleted one counts for nobody.
+        Rehearsal.objects.create(
+            project=self.project,
+            date_time=self.rehearsal.date_time - timedelta(days=2),
+            timezone="Europe/Warsaw",
+            called_sections="T",
+        )
+        Rehearsal.objects.create(
+            project=self.project,
+            date_time=self.rehearsal.date_time + timedelta(days=2),
+            timezone="Europe/Warsaw",
+            called_sections="T",
+        )
+        Rehearsal.objects.create(
+            project=self.project,
+            date_time=self.rehearsal.date_time + timedelta(days=3),
+            timezone="Europe/Warsaw",
+            is_deleted=True,
+        )
+        self.client.force_authenticate(user=self.users["alt"])
+        dashboard = self.client.get("/api/participations/schedule-dashboard/").data
+        places = {
+            item["rehearsal"]["id"]: (item["rehearsal"]["project_ordinal"], item["rehearsal"]["project_evenings"])
+            for item in dashboard
+            if item["type"] == "REHEARSAL"
+        }
+        self.assertEqual(places, {str(self.rehearsal.id): (2, 3)})
+
+        data = self._read("alt")
+        self.assertEqual((data["project_ordinal"], data["project_evenings"]), (2, 3))
+
+        self.client.force_authenticate(user=self.leader_user)
+        sheet = self.client.get(f"{self.url}lead-sheet/").data["rehearsal"]
+        self.assertEqual((sheet["project_ordinal"], sheet["project_evenings"]), (2, 3))
+
     def test_the_lead_sheet_shows_the_plan_without_reader_fields(self) -> None:
         # Not published: the lead sheet is the conductor's side of the gate.
         self._put(self._evening())

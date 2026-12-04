@@ -22,10 +22,17 @@ import type { RegisterGrid } from "@/features/schedule/manager/seasonRegister";
 import type { SeasonEvening, SeasonMark, SeasonSinger } from "@/features/schedule/types/managerCalendar.dto";
 import type { Artist, Attendance, Participation, Rehearsal } from "@/shared/types";
 
+/** What a mark's write needs: the singer's seat, and the record already written for it, if any. */
+export interface RegisterEntry {
+  readonly participation: string;
+  readonly record: Attendance | undefined;
+}
+
 export interface ProjectRegister {
   readonly grid: RegisterGrid;
   readonly sectionOf: (singer: SeasonSinger) => SectionKey | null;
   readonly footing: (evening: SeasonEvening) => EveningFooting | null;
+  readonly entryOf: (singer: SeasonSinger, evening: SeasonEvening) => RegisterEntry | null;
 }
 
 interface ProjectRegisterInput {
@@ -109,9 +116,16 @@ export const projectRegisterOf = ({
     }),
   );
 
+  const seatOfArtist = new Map(seats.map((seat) => [String(seat.artist), String(seat.id)]));
+
   return {
     grid: { projects: [project], evenings, singers },
     sectionOf: (singer) => sections.get(singer.artist) ?? null,
     footing: (evening) => footings.get(evening.id) ?? null,
+    entryOf: (singer, evening) => {
+      const participation = seatOfArtist.get(singer.artist);
+      if (!participation) return null;
+      return { participation, record: attendanceIndex.get(evening.id)?.get(participation) };
+    },
   };
 };

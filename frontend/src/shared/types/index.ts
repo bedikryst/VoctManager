@@ -403,6 +403,12 @@ export interface Rehearsal extends BaseModel {
   debrief_at?: string | null;
   absent_count?: number;
   /**
+   * The evening's place among all its project's, the same for every reader
+   * ("Próba 4 z 5"); null where the server's read does not count it.
+   */
+  project_ordinal?: number | null;
+  project_evenings?: number | null;
+  /**
    * The evening's plan, in order — read-only here, written whole through
    * `PUT rehearsals/<id>/plan/`. Present on every read of a rehearsal; the
    * per-reader answers (`calls_me`, `my_plan_window`) are filled only where

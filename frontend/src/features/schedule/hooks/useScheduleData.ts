@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import type { AttendanceStatus, Project } from "@/shared/types";
 import { toZonedWallClock } from "@/shared/lib/time/timezone";
 import { requestPushNudge } from "@/features/notifications/lib/pushNudge";
+import { eveningMomentOf } from "@/features/rehearsals/lib/eveningMoment";
 import { isOpenToSelfReport } from "../lib/absenceWindow";
 import type { ScheduleSubject } from "./useScheduleSubject";
 import {
@@ -38,7 +39,6 @@ import type {
 // History can span years; render it in pages so a long-serving chorister never
 // pays for hundreds of animated cards on a single scroll.
 const PAST_PAGE_SIZE = 30;
-const PAST_GRACE_MS = 4 * 60 * 60 * 1000;
 
 export const useScheduleData = (subject?: ScheduleSubject) => {
   const { t } = useTranslation();
@@ -133,18 +133,30 @@ export const useScheduleData = (subject?: ScheduleSubject) => {
     return events;
   }, [hasSubject, isLoading, data, t]);
 
-  // An evening counts as coming until four hours after its start, so the one
-  // under way tonight still leads the list. The future runs forward from the
-  // next date; the past runs back from the most recent one.
+  // An evening counts as coming until it ends (`eveningMomentOf`, the one
+  // clock every reader shares), so the one under way tonight still leads the
+  // list. The future runs forward from the next date; the past runs back from
+  // the most recent one.
   const { upcomingEvents, pastEvents } = useMemo(() => {
-    const threshold = Date.now() - PAST_GRACE_MS;
+    const nowMs = Date.now();
+    const isOver = (event: TimelineEvent): boolean =>
+      eveningMomentOf(
+        {
+          date_time: event.date_time.toISOString(),
+          end_date_time:
+            event.type === "REHEARSAL"
+              ? (event.ends_at?.toISOString() ?? null)
+              : (event.calendarEntry?.end.toISOString() ?? null),
+        },
+        nowMs,
+      ) === "after";
     const dated = timelineEvents.filter((event) => !isNaN(event.date_time.getTime()));
     return {
       upcomingEvents: dated
-        .filter((event) => event.date_time.getTime() >= threshold)
+        .filter((event) => !isOver(event))
         .sort((left, right) => left.date_time.getTime() - right.date_time.getTime()),
       pastEvents: dated
-        .filter((event) => event.date_time.getTime() < threshold)
+        .filter(isOver)
         .sort((left, right) => right.date_time.getTime() - left.date_time.getTime()),
     };
   }, [timelineEvents]);

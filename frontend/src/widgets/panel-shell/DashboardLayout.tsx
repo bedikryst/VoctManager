@@ -259,14 +259,15 @@ export const DashboardLayout = ({
     <CommandPaletteProvider user={user}>
     <>
     <ShellCover user={user} logout={logout}>
-      {/* The column starts at the sheet's left edge and is not centred, so the
-          page's edge stays where the index column will stand; width past the
-          1500 px cap stays open paper on the right. */}
+      {/* The column starts at the sheet's left edge and fills it: lists, tables
+          and registers take the sheet's width at every size, and a row's empty
+          middle is the row's composition to solve, never a narrower list. Only
+          prose keeps a reading measure, set by the page that holds it. */}
       <div
         className={
           isBleed
             ? "relative flex min-h-full w-full flex-col"
-            : "relative flex min-h-full w-full max-w-375 flex-col px-4 pb-8 pt-5 sm:px-6 lg:px-16 lg:pb-12 lg:pt-10"
+            : "relative flex min-h-full w-full flex-col px-4 pb-8 pt-5 sm:px-6 lg:px-16 lg:pb-12 lg:pt-10"
         }
       >
         <PanelErrorBoundary resetKey={location.pathname}>
@@ -297,8 +298,8 @@ export const DashboardLayout = ({
       <DelegationBriefingModal />
       <CustomAdminMessageToast />
       {pushNudgeSheet}
-      {/* The shell's ambient column — offline badge, install prompt, and the
-          permanent feedback button — stacked so they can never overlap each other,
+      {/* The shell's ambient column — offline badge, update and install
+          prompts — stacked so they can never overlap each other,
           clear of the phone's bottom bar (safe-area aware). Lives at body level already,
           so no Portal is needed here.
 
@@ -324,9 +325,8 @@ export const DashboardLayout = ({
             screen — the ambient pill stays quiet until the member has crossed the
             threshold, then resumes its own cadence. One install nudge at a time. */}
         {takeover === null && <InstallAppPrompt />}
-        {/* Last, so the transient pills rise above it rather than over it. */}
-        <FeedbackDock />
       </div>
+      <FeedbackDock />
     </>
     </CommandPaletteProvider>
     </NotesPanelProvider>

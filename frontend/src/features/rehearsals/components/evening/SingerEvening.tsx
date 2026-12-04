@@ -64,7 +64,6 @@ interface SingerEveningProps {
   readonly isError: boolean;
   /** This reader's seat for the evening; absent for anyone not cast in it. */
   readonly event: TimelineEvent | undefined;
-  readonly evenings: readonly Pick<Rehearsal, "id" | "date_time">[];
   readonly onSubmitReport: ScheduleData["handleAbsenceSubmit"];
   readonly absenceRange: ScheduleData["absenceRange"];
   readonly backTo: { readonly to: string; readonly label: string };
@@ -74,7 +73,6 @@ export const SingerEvening = ({
   rehearsal,
   isError,
   event,
-  evenings,
   onSubmitReport,
   absenceRange,
   backTo,
@@ -107,19 +105,17 @@ export const SingerEvening = ({
     <SeatedEvening
       rehearsal={rehearsal}
       event={event}
-      evenings={evenings}
       onSubmitReport={onSubmitReport}
       absenceRange={absenceRange}
     />
   ) : (
-    <SingerSheet rehearsal={rehearsal} evenings={evenings} answer={null} />
+    <SingerSheet rehearsal={rehearsal} answer={null} />
   );
 };
 
 interface SeatedEveningProps {
   readonly rehearsal: Rehearsal;
   readonly event: TimelineEvent;
-  readonly evenings: SingerEveningProps["evenings"];
   readonly onSubmitReport: SingerEveningProps["onSubmitReport"];
   readonly absenceRange: SingerEveningProps["absenceRange"];
 }
@@ -128,24 +124,22 @@ interface SeatedEveningProps {
 const SeatedEvening = ({
   rehearsal,
   event,
-  evenings,
   onSubmitReport,
   absenceRange,
 }: SeatedEveningProps): React.JSX.Element => {
   const answer = useTimelineRehearsalCard(event, onSubmitReport, () => undefined, false, absenceRange);
-  return <SingerSheet rehearsal={rehearsal} evenings={evenings} answer={{ event, card: answer }} />;
+  return <SingerSheet rehearsal={rehearsal} answer={{ event, card: answer }} />;
 };
 
 interface SingerSheetProps {
   readonly rehearsal: Rehearsal;
-  readonly evenings: SingerEveningProps["evenings"];
   readonly answer: {
     readonly event: TimelineEvent;
     readonly card: ReturnType<typeof useTimelineRehearsalCard>;
   } | null;
 }
 
-const SingerSheet = ({ rehearsal, evenings, answer }: SingerSheetProps): React.JSX.Element => {
+const SingerSheet = ({ rehearsal, answer }: SingerSheetProps): React.JSX.Element => {
   const { t, i18n } = useTranslation();
   const { isPreview } = useArtistPreview();
   const piecePagePath = usePiecePagePath();
@@ -157,7 +151,7 @@ const SingerSheet = ({ rehearsal, evenings, answer }: SingerSheetProps): React.J
   const windowLabel = planWindowLabel(rehearsal.my_plan_window, t);
   const skipsReader = rehearsal.my_plan_window?.calls_me === false;
 
-  const ordinal = eveningOrdinalOf(String(rehearsal.id), evenings);
+  const ordinal = eveningOrdinalOf(rehearsal);
   const when =
     eveningDistanceLabel(rehearsal, nowMs, i18n.language) ?? t("rehearsals.evening.under_way", "trwa");
   const over = ordinal

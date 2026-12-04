@@ -49,14 +49,6 @@ export default function RehearsalPage(): React.JSX.Element {
   const event = rehearsalEvents.find(
     (candidate) => String((candidate.rawObj as Rehearsal).id) === rehearsalId,
   );
-  const evenings = useMemo(
-    () =>
-      rehearsalEvents.map((candidate) => ({
-        id: String((candidate.rawObj as Rehearsal).id),
-        date_time: candidate.date_time.toISOString(),
-      })),
-    [rehearsalEvents],
-  );
   const runsIt = !isPreview && Boolean(event?.iLead);
   const rehearsalQuery = useRehearsal(isLoading || runsIt ? undefined : rehearsalId);
 
@@ -85,7 +77,6 @@ export default function RehearsalPage(): React.JSX.Element {
         <RunnerEvening
           projectId={projectId}
           rehearsalId={rehearsalId}
-          evenings={evenings}
           onDirtyChange={setIsPlanDirty}
           backTo={backTo}
         />
@@ -94,7 +85,6 @@ export default function RehearsalPage(): React.JSX.Element {
           rehearsal={rehearsalQuery.data}
           isError={rehearsalQuery.isError}
           event={event}
-          evenings={evenings}
           onSubmitReport={handleAbsenceSubmit}
           absenceRange={absenceRange}
           backTo={backTo}

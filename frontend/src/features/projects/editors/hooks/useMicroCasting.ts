@@ -19,6 +19,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import { toast } from "sonner";
 
@@ -47,6 +48,7 @@ import {
 import { isInstrumentalist } from "@/shared/lib/voiceTypes";
 import { scopedRequirements } from "@/features/archive/constants/divisiScope";
 import { byCastOrder } from "../../lib/castOrder";
+import { DIVISI_PIECE_PARAM } from "../../lib/projectHubRoutes";
 import { autoCastPiece, type AutoCastResult } from "../../lib/autoCast";
 import {
   boardCastings,
@@ -312,12 +314,16 @@ export const useMicroCasting = (
     [members],
   );
 
-  // Auto-select first program piece when none is chosen yet.
+  // Opens on the piece the address names (`?utwor=`, Obsada's thin parts link
+  // here), else on the programme's first.
+  const [searchParams] = useSearchParams();
+  const pieceInAddress = searchParams.get(DIVISI_PIECE_PARAM);
   useEffect(() => {
     if (program.length > 0 && !selectedPieceId) {
-      setSelectedPieceId(String(program[0].piece));
+      const named = program.find((item) => String(item.piece) === pieceInAddress);
+      setSelectedPieceId(String((named ?? program[0]).piece));
     }
-  }, [program, selectedPieceId]);
+  }, [program, selectedPieceId, pieceInAddress]);
 
   // Server-side castings filtered down to the selected piece.
   const serverCastingsForPiece = useMemo(() => {

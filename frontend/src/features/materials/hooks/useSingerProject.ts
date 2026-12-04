@@ -21,6 +21,7 @@
 import { useCallback, useMemo } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 
+import { eveningEndMs } from "@/features/rehearsals/lib/eveningMoment";
 import { useScheduleDashboard } from "@/features/schedule/api/schedule.queries";
 import { useScheduleSubject } from "@/features/schedule/hooks/useScheduleSubject";
 import type {
@@ -34,18 +35,13 @@ import type { MaterialsDashboardItem } from "../types/materials.dto";
 const ACTIVE = "ACTIVE";
 const DONE = "DONE";
 
-/** How long an event without a stated end still counts as ahead: an evening. */
-const EVENT_GRACE_MS = 4 * 60 * 60 * 1000;
-
 const startOf = (item: ScheduleDashboardItem): number =>
   new Date(item.type === "REHEARSAL" ? item.rehearsal.date_time : item.project.date_time).getTime();
 
-const endOf = (item: ScheduleDashboardItem): number => {
-  if (item.type === "REHEARSAL" && item.rehearsal.end_date_time) {
-    return new Date(item.rehearsal.end_date_time).getTime();
-  }
-  return startOf(item) + EVENT_GRACE_MS;
-};
+const endOf = (item: ScheduleDashboardItem): number =>
+  item.type === "REHEARSAL"
+    ? eveningEndMs(item.rehearsal)
+    : eveningEndMs({ date_time: item.project.date_time, end_date_time: null });
 
 const projectOf = (item: ScheduleDashboardItem): string =>
   String(item.type === "REHEARSAL" ? item.rehearsal.project : item.project.id);
@@ -149,7 +145,9 @@ export const useSingerHome = (withSongbook = true): SingerHome => {
       const event = events.find((candidate) => projectOf(candidate) === String(item.project.id));
       if (event) return [0, startOf(event)];
       const own = new Date(item.project.date_time).getTime();
-      if (!Number.isNaN(own) && own + EVENT_GRACE_MS >= now) return [0, own];
+      if (!Number.isNaN(own) && eveningEndMs({ date_time: item.project.date_time, end_date_time: null }) >= now) {
+        return [0, own];
+      }
       return [1, Number.isNaN(own) ? 0 : -own];
     };
     const ranked = [...shelf].sort((a, b) => {

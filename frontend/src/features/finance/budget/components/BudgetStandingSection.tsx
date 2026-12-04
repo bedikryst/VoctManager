@@ -3,6 +3,8 @@
  * @description Where the budget stands — open without a plan, being planned,
  * approved, or closed — what that state allows, and the board's acts that move
  * it: approve the plan, open it for a correction, close the books, reopen them.
+ * While a plan waits for approval, approving it is the section head's gold for
+ * the board; the other acts stay in the section.
  * Each is one step, and a step back always states its reason, which the
  * history keeps. A budget with no kosztorys has nothing to approve and closes
  * straight away, unless an awarded grant funds the project: a grant is settled
@@ -18,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Lock, LockOpen, Undo2 } from "lucide-react";
 
+import { SectionHeadActions } from "@/features/projects/components/SectionHeadActions";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Textarea } from "@/shared/ui/primitives/Textarea";
@@ -145,16 +148,19 @@ export function BudgetStandingSection({ projectId, budget, isBoard }: BudgetStan
 
         {isBoard ? (
           <div className="flex flex-col gap-2">
+            {/* The act the plan waits for is the head's gold, before the `⋯`. */}
             {status === "PLANNING" && hasPlan && (
-              <Button
-                variant="outline"
-                casing="sentence"
-                className="self-start"
-                onClick={() => setOpenAct("approve")}
-                leftIcon={<Lock size={14} aria-hidden="true" />}
-              >
-                {t("finance.standing.approve", "Zatwierdź kosztorys")}
-              </Button>
+              <SectionHeadActions>
+                <Button
+                  variant="primary"
+                  casing="sentence"
+                  className="order-first h-11 flex-1 md:h-10 md:flex-none md:py-0"
+                  onClick={() => setOpenAct("approve")}
+                  leftIcon={<Lock size={14} aria-hidden="true" />}
+                >
+                  {t("finance.standing.approve", "Zatwierdź kosztorys")}
+                </Button>
+              </SectionHeadActions>
             )}
             {closesWithoutPlan && closeAct}
             {status === "APPROVED" && (

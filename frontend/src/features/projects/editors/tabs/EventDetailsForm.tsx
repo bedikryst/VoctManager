@@ -74,12 +74,15 @@ export const EventDetailsForm = ({ form, isNew }: EventDetailsFormProps): React.
         onSubmit={handleSubmit}
         className="grid grid-cols-1 gap-x-12 gap-y-10 @5xl:grid-cols-2 @5xl:items-start"
       >
-        {/* In the hub the view's tab already says `Wydarzenie`, right above. */}
-        <section
-          className="flex flex-col"
-          aria-label={isNew ? undefined : t("projects.details_tab.sections.event", "Wydarzenie")}
-        >
-          {isNew && <SectionLabel>{t("projects.details_tab.sections.event", "Wydarzenie")}</SectionLabel>}
+        {/* Labelled as its neighbour is, so the two columns read as two
+            sections. In the hub the view's tab already says `Wydarzenie`,
+            right above, so the label names what the column holds. */}
+        <section className="flex flex-col">
+          <SectionLabel>
+            {isNew
+              ? t("projects.details_tab.sections.event", "Wydarzenie")
+              : t("projects.details_tab.sections.when_where", "Termin i miejsce")}
+          </SectionLabel>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {isNew && (
               <div className="md:col-span-2">

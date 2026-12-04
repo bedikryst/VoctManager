@@ -2,8 +2,9 @@
  * @file ProjectAttendancePage.tsx
  * @description Próby → Frekwencja: the project's attendance read as a
  * register (`.ai/04` § Inside the sheet), the season's table over the
- * project's begun evenings. It reads; the roll has one home, the evening's
- * Obecność, and a column's day opens it. One sentence says what the register
+ * project's begun evenings. The roll is taken on the evening's Obecność, which
+ * a column's day opens; a mark's slip puts one seat right from here, the gap
+ * or the wrong entry the register is where one notices. One sentence says what the register
  * adds up to; under each evening on the desk its figures (`9 z 10`, the seats
  * nobody entered). Then the sections as the choir system, and one sentence
  * naming who comes late and who misses evenings unexcused, ending in the
@@ -30,6 +31,7 @@ import {
   useProjectParticipations,
   useProjectRehearsals,
 } from "./api/project.read.queries";
+import { useSetRegisterMark } from "./api/project.attendance.mutations";
 import { NewRehearsalAction } from "./components/NewRehearsalAction";
 import { rehearsalPagePath } from "./lib/projectHubRoutes";
 import { projectRegisterOf } from "./lib/projectRegister";
@@ -98,6 +100,7 @@ export default function ProjectAttendancePage(): React.JSX.Element {
   );
   const figures = useMemo(() => seasonFigures(built.grid, sections), [built, sections]);
   const habits = useHabitsSentence(sections);
+  const setMark = useSetRegisterMark();
 
   return (
     <>
@@ -120,6 +123,11 @@ export default function ProjectAttendancePage(): React.JSX.Element {
               rehearsalPagePath({ projectId, rehearsalId: evening.id, as: "manager", view: "roll" })
             }
             footing={built.footing}
+            onSetMark={(singer, evening, status) => {
+              const entry = built.entryOf(singer, evening);
+              if (!entry) return;
+              setMark.mutate({ projectId, rehearsal: evening.id, ...entry, status });
+            }}
           />
           <section className="mt-10">
             <SectionLabel count={t("projects.attendance.sections_size", "obecność w projekcie")}>

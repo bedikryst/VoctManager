@@ -97,6 +97,13 @@ export const projectHubPath = (
   return path ? `${base}/${path}` : base;
 };
 
+/** Divisi's query naming the piece it opens on. */
+export const DIVISI_PIECE_PARAM = "utwor";
+
+/** Divisi, open at one piece of the programme. */
+export const projectDivisiPath = (projectId: string | number, pieceId: string | number): string =>
+  `${projectHubPath(projectId, "divisi")}?${DIVISI_PIECE_PARAM}=${encodeURIComponent(String(pieceId))}`;
+
 const PIECE_SEGMENT = "piece";
 
 /** A piece's page inside the project. */

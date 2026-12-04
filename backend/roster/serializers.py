@@ -733,6 +733,11 @@ class RehearsalSerializer(serializers.ModelSerializer):
     via the QuerySet to prevent N+1 serialization bottlenecks.
     """
     absent_count = serializers.IntegerField(read_only=True, default=0)
+    # The evening's place among all its project's (`with_project_place`), the
+    # same "Próba 4 z 5" for every reader; null where the queryset was not
+    # annotated.
+    project_ordinal = serializers.IntegerField(read_only=True, default=None, allow_null=True)
+    project_evenings = serializers.IntegerField(read_only=True, default=None, allow_null=True)
     # The plan, in order, for every reader once it is public
     # (`Rehearsal.plan_is_public`); before that only for the conductor's side,
     # and everybody else reads `[]` and no window — see `_plan_shown`. The
@@ -815,6 +820,8 @@ class RehearsalSerializer(serializers.ModelSerializer):
             'plan_changed_at',
             'my_plan_window',
             'absent_count',
+            'project_ordinal',
+            'project_evenings',
         )
         read_only_fields = (
             'id',

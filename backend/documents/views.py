@@ -18,7 +18,12 @@ from core.constants import AppRole
 from core.permissions import IsManagerOrReadOnly, user_is_manager
 from core.preview import resolve_preview_target
 
-from .dtos import DocumentCategoryCreateDTO, DocumentCategoryUpdateDTO, DocumentCreateDTO
+from .dtos import (
+    DocumentCategoryCreateDTO,
+    DocumentCategoryUpdateDTO,
+    DocumentCreateDTO,
+    DocumentUpdateDTO,
+)
 from .file_detection import FileTypeDetectionUnavailableError, detect_mime_from_buffer
 from .models import Document, DocumentCategory
 from .serializers import (
@@ -26,6 +31,7 @@ from .serializers import (
     DocumentCategorySerializer,
     DocumentCategoryUpdateSerializer,
     DocumentSerializer,
+    DocumentUpdateSerializer,
     DocumentUploadSerializer,
 )
 from .services import (
@@ -43,7 +49,7 @@ class DocumentCategoryViewSet(viewsets.ViewSet):
     """
     Manages Knowledge Base document categories.
     GET is role-filtered but open to all authenticated users.
-    CUD operations and document upload/delete require Manager role.
+    CUD operations and a document's upload, edit and removal require Manager role.
     """
     permission_classes = [IsManagerOrReadOnly]
 
@@ -148,14 +154,29 @@ class DocumentCategoryViewSet(viewsets.ViewSet):
         out = DocumentSerializer(document, context={'request': request})
         return Response(out.data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=['delete'], url_path=r'documents/(?P<doc_id>[^/.]+)')
-    def delete_document(self, request: Request, pk: str, doc_id: str) -> Response:
+    @action(detail=True, methods=['patch', 'delete'], url_path=r'documents/(?P<doc_id>[^/.]+)')
+    def document(self, request: Request, pk: str, doc_id: str) -> Response:
+        """PATCH renames the document or moves it to another category; DELETE removes it."""
+        if request.method == 'DELETE':
+            try:
+                DocumentService.delete_document(UUID(doc_id))
+            except DocumentNotFoundError:
+                return Response({'detail': 'Document not found.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        serializer = DocumentUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
         try:
-            DocumentService.delete_document(UUID(doc_id))
+            document = DocumentService.update_document(
+                UUID(doc_id), DocumentUpdateDTO(**serializer.validated_data),
+            )
         except DocumentNotFoundError:
             return Response({'detail': 'Document not found.'}, status=status.HTTP_404_NOT_FOUND)
+        except DocumentCategoryNotFoundError:
+            return Response({'detail': 'Category not found.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        out = DocumentSerializer(document, context={'request': request})
+        return Response(out.data)
 
 
 class DocumentDownloadView(views.APIView):

@@ -6,6 +6,10 @@
  * category everyone sees, whether the document is the management's alone. A
  * document is never wider than its category, so a management category asks
  * nothing.
+ *
+ * In `edit` mode the same dialog renames an uploaded document or moves it to
+ * another category; the file, its line and its reach stay as uploaded, so
+ * only the category and the title are asked.
  * @module features/chorister-hub/knowledge-base/DocumentDialog
  */
 
@@ -22,7 +26,7 @@ import { Select } from "@/shared/ui/primitives/Select";
 import { Textarea } from "@/shared/ui/primitives/Textarea";
 import { Text } from "@/shared/ui/primitives/typography";
 
-import type { DocumentCategoryDTO } from "../types/chorister-hub.dto";
+import type { DocumentCategoryDTO, DocumentFileDTO, DocumentUpdateDTO } from "../types/chorister-hub.dto";
 import { categoryAudience } from "./audience";
 import { formatFileSize } from "./documentFacts";
 
@@ -37,32 +41,47 @@ type DocumentReach = "category" | "management";
 /** A file's name without its extension, the title it starts from. */
 const titleFromFileName = (fileName: string): string => fileName.replace(/\.[^.]+$/, "").trim();
 
-interface DocumentDialogProps {
-  readonly isOpen: boolean;
-  readonly categories: readonly DocumentCategoryDTO[];
-  /** The category the dialog opens on; the first one otherwise. */
-  readonly initialCategoryId: string | null;
-  readonly isPending: boolean;
-  readonly onClose: () => void;
-  readonly onSubmit: (categoryId: string, formData: FormData) => void;
+/** An uploaded document as the dialog edits it: its title and the category it sits in. */
+export interface EditedDocument {
+  readonly document: DocumentFileDTO;
+  readonly categoryId: string;
 }
 
-export const DocumentDialog = ({
-  isOpen,
-  categories,
-  initialCategoryId,
-  isPending,
-  onClose,
-  onSubmit,
-}: DocumentDialogProps): React.JSX.Element => {
+interface DocumentDialogBaseProps {
+  readonly isOpen: boolean;
+  readonly categories: readonly DocumentCategoryDTO[];
+  readonly isPending: boolean;
+  readonly onClose: () => void;
+}
+
+type DocumentDialogProps = DocumentDialogBaseProps &
+  (
+    | {
+        readonly mode: "new";
+        /** The category the dialog opens on; the first one otherwise. */
+        readonly initialCategoryId: string | null;
+        readonly onSubmit: (categoryId: string, formData: FormData) => void;
+      }
+    | {
+        readonly mode: "edit";
+        readonly edited: EditedDocument;
+        readonly onSave: (patch: DocumentUpdateDTO) => void;
+      }
+  );
+
+export const DocumentDialog = (props: DocumentDialogProps): React.JSX.Element => {
+  const { isOpen, categories, isPending, onClose } = props;
   const { t } = useTranslation();
   const formId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [categoryId, setCategoryId] = useState(initialCategoryId ?? categories[0]?.id ?? "");
+  const isEdit = props.mode === "edit";
+  const startCategoryId = props.mode === "edit" ? props.edited.categoryId : props.initialCategoryId;
+  const startTitle = props.mode === "edit" ? props.edited.document.title : "";
+  const [categoryId, setCategoryId] = useState(startCategoryId ?? categories[0]?.id ?? "");
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
-  const [isTitleTyped, setTitleTyped] = useState(false);
+  const [title, setTitle] = useState(startTitle);
+  const [isTitleTyped, setTitleTyped] = useState(isEdit);
   const [description, setDescription] = useState("");
   const [reach, setReach] = useState<DocumentReach>("category");
 
@@ -86,8 +105,18 @@ export const DocumentDialog = ({
     if (picked && !isTitleTyped) setTitle(titleFromFileName(picked.name));
   };
 
+  const isChanged = props.mode === "edit" && (title.trim() !== startTitle || categoryId !== startCategoryId);
+
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
+    if (props.mode === "edit") {
+      if (!category || !title.trim() || !isChanged || isPending) return;
+      props.onSave({
+        ...(title.trim() !== startTitle ? { title: title.trim() } : {}),
+        ...(categoryId !== startCategoryId ? { category_id: categoryId } : {}),
+      });
+      return;
+    }
     if (!category || !file || !title.trim() || isPending) return;
     const formData = new FormData();
     formData.append("title", title.trim());
@@ -96,16 +125,20 @@ export const DocumentDialog = ({
     // No roles of its own: the document is seen as its category is.
     if (asksReach && reach === "management") formData.append("allowed_roles", "MANAGER");
     formData.append("file", file);
-    onSubmit(category.id, formData);
+    props.onSubmit(category.id, formData);
   };
 
   return (
     <SheetDialog
       isOpen={isOpen}
       onClose={onClose}
-      isDirty={file !== null || description.trim() !== ""}
+      isDirty={isEdit ? isChanged : file !== null || description.trim() !== ""}
       isBusy={isPending}
-      title={t("knowledge_base.document_dialog.title", "Nowy dokument")}
+      title={
+        isEdit
+          ? t("knowledge_base.document_dialog.edit_title", "Edytuj dokument")
+          : t("knowledge_base.document_dialog.title", "Nowy dokument")
+      }
       footer={
         <>
           <Button type="button" variant="ghost" casing="sentence" disabled={isPending} onClick={onClose}>
@@ -117,9 +150,11 @@ export const DocumentDialog = ({
             variant="primary"
             casing="sentence"
             isLoading={isPending}
-            disabled={!category || !file || !title.trim()}
+            disabled={!category || !title.trim() || (isEdit ? !isChanged : !file)}
           >
-            {t("knowledge_base.document_dialog.submit", "Dodaj dokument")}
+            {isEdit
+              ? t("common.actions.save", "Zapisz")
+              : t("knowledge_base.document_dialog.submit", "Dodaj dokument")}
           </Button>
         </>
       }
@@ -133,6 +168,7 @@ export const DocumentDialog = ({
           disabled={isPending}
         />
 
+        {!isEdit && (
         <FormSection heading={t("knowledge_base.document_dialog.file", "Plik")}>
           <input
             ref={fileInputRef}
@@ -168,6 +204,7 @@ export const DocumentDialog = ({
             </Text>
           )}
         </FormSection>
+        )}
 
         <Input
           name="title"
@@ -182,6 +219,7 @@ export const DocumentDialog = ({
           required
           disabled={isPending}
         />
+        {!isEdit && (
         <Textarea
           name="description"
           label={t("knowledge_base.document_dialog.description", "Opis")}
@@ -191,8 +229,9 @@ export const DocumentDialog = ({
           rows={2}
           disabled={isPending}
         />
+        )}
 
-        {asksReach && (
+        {asksReach && !isEdit && (
           <FormSection heading={t("knowledge_base.document_dialog.reach", "Kto go widzi")}>
             <SegmentedTabs
               items={reaches}

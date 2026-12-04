@@ -129,7 +129,7 @@ export const ProjectIndex = ({
             count: pendingChangeCount,
             defaultValue: "Do ogłoszenia: {{count}} zmian",
           })}
-          className="-mt-2 mb-5 inline-flex items-center gap-2 self-start rounded-chip text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring"
+          className="-mt-2 mb-5 inline-flex items-center gap-2 self-start rounded-chip text-ethereal-ink outline-none transition-opacity hover:opacity-75 focus-ring"
         >
           <Text as="span" size="base" weight="medium" color="inherit">
             {t("projects.announce.pill", "Do ogłoszenia")}

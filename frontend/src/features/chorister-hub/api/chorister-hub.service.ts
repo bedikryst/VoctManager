@@ -5,6 +5,7 @@ import type {
   DocumentCategoryCreateDTO,
   DocumentCategoryUpdateDTO,
   DocumentFileDTO,
+  DocumentUpdateDTO,
   ArtistIdentityMetricsDTO,
   MyEnsembleDTO,
 } from '../types/chorister-hub.dto';
@@ -41,6 +42,11 @@ export const ChoristerHubService = {
       .post<DocumentFileDTO>(`${API_BASE}/categories/${categoryId}/documents/`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
+      .then((r) => r.data),
+
+  updateDocument: (categoryId: string, documentId: string, patch: DocumentUpdateDTO): Promise<DocumentFileDTO> =>
+    api
+      .patch<DocumentFileDTO>(`${API_BASE}/categories/${categoryId}/documents/${documentId}/`, patch)
       .then((r) => r.data),
 
   deleteDocument: (categoryId: string, documentId: string): Promise<void> =>

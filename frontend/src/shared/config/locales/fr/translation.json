@@ -1650,7 +1650,8 @@
       "document_delete_error": "Échec de la suppression du document.",
       "document_deleted": "Document supprimé.",
       "document_upload_error": "Échec du téléchargement du document.",
-      "document_uploaded": "Document téléchargé."
+      "document_uploaded": "Document téléchargé.",
+      "document_update_error": "Le document n'a pas pu être enregistré."
     }
   },
   "common": {
@@ -3764,7 +3765,8 @@
       "assistant_hint": "C'est {{name}} qui lira cette réponse, pas l'assistant. Signalez un nouveau problème avec la bulle, depuis l'écran où vous le voyez.",
       "update_failed": "Impossible de modifier l'état du fil.",
       "claim_thread": "Prendre ce fil",
-      "unassigned": "À attribuer"
+      "unassigned": "À attribuer",
+      "since": "depuis le {{date}}"
     },
     "time": {
       "minutes_one": "{{count}} min",
@@ -4652,6 +4654,13 @@
       },
       "on_site": {
         "counts": "Voyagent : {{travelling}}, rejoignent sur place : {{onSite}}"
+      },
+      "thin": {
+        "lead": "Trop peu de voix.",
+        "empty": "{{name}}, personne",
+        "part_one": "{{name}}, {{count}} personne",
+        "part_many": "{{name}}, {{count}} personnes",
+        "part_other": "{{name}}, {{count}} personnes"
       }
     },
     "crew": {
@@ -4781,7 +4790,8 @@
         "ensemble_info": "Informations pour l'ensemble",
         "event": "Événement",
         "onsite": "Sur place",
-        "trip_plan": "Programme du voyage"
+        "trip_plan": "Programme du voyage",
+        "when_where": "Date et lieu"
       },
       "event_kind": {
         "concert": "Concert",
@@ -6337,7 +6347,8 @@
         "excused": "absence excusée",
         "absent": "absence",
         "gap": "non saisie",
-        "bulk": "saisie groupée le {{date}}"
+        "bulk": "saisie groupée le {{date}}",
+        "not_called": "non convoqué"
       },
       "legend": {
         "present": "présence",
@@ -6352,6 +6363,11 @@
         "attended": "Présents",
         "attended_of": "{{attended}} sur {{called}}",
         "gaps": "Sans saisie"
+      },
+      "slip": {
+        "write": "Saisie pour cette répétition",
+        "roll": "Feuille de présence",
+        "clear": "Effacer la saisie"
       }
     }
   },
@@ -7304,7 +7320,8 @@
       "title_label": "Titre",
       "description": "Description",
       "reach": "Qui le voit",
-      "reach_category": "Comme sa catégorie"
+      "reach_category": "Comme sa catégorie",
+      "edit_title": "Modifier le document"
     },
     "actions": {
       "new_category": "Nouvelle catégorie",
@@ -7321,7 +7338,24 @@
     "document": {
       "menu": "Plus : {{title}}",
       "download": "Télécharger",
-      "delete": "Supprimer…"
+      "delete": "Supprimer…",
+      "edit": "Modifier"
+    },
+    "icons": {
+      "BookOpen": "Livre",
+      "Shirt": "Tenue",
+      "FileText": "Document",
+      "Shield": "Protection",
+      "HeartPulse": "Santé",
+      "Music": "Musique",
+      "Users": "Ensemble",
+      "Briefcase": "Travail",
+      "MapPin": "Lieu",
+      "Landmark": "Institution",
+      "GraduationCap": "Formation",
+      "ScrollText": "Règlement",
+      "Scale": "Droit",
+      "Mic2": "Micro"
     }
   }
 }

@@ -23,16 +23,13 @@ import { useScheduleData } from "@/features/schedule/hooks/useScheduleData";
 import { useScheduleSubject } from "@/features/schedule/hooks/useScheduleSubject";
 import { rehearsalPagePath } from "@/features/projects/lib/projectHubRoutes";
 
-/** An evening counts as ahead by the same four-hour grace the schedule's two
- *  tabs divide on — a rehearsal that started an hour ago is still the one the
- *  shortcut is being tapped for. */
-const PAST_GRACE_MS = 4 * 60 * 60 * 1000;
-
 export default function NextRehearsalRoute(): React.JSX.Element {
   const { t } = useTranslation();
   const { isPreview } = useArtistPreview();
   const subject = useScheduleSubject();
-  const { allEvents, isLoading } = useScheduleData(subject);
+  // The schedule divides coming from past where an evening ends, so the one
+  // under way is still the one the shortcut is tapped for.
+  const { upcomingEvents, isLoading } = useScheduleData(subject);
 
   if (isLoading) {
     return (
@@ -42,15 +39,7 @@ export default function NextRehearsalRoute(): React.JSX.Element {
     );
   }
 
-  const threshold = Date.now() - PAST_GRACE_MS;
-  const next = allEvents
-    .filter(
-      (event) =>
-        event.type === "REHEARSAL" &&
-        !isNaN(event.date_time.getTime()) &&
-        event.date_time.getTime() >= threshold,
-    )
-    .sort((left, right) => left.date_time.getTime() - right.date_time.getTime())[0];
+  const next = upcomingEvents.find((event) => event.type === "REHEARSAL");
 
   if (!next) return <Navigate to="/panel/schedule" replace />;
 

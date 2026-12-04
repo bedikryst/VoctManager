@@ -24,9 +24,8 @@ import { ProjectService } from "@/features/projects/api/project.service";
 import { projectKeys } from "@/features/projects/api/project.query-keys";
 import { PROJECT_RELATION_STALE_TIME } from "@/features/projects/api/project.query-utils";
 import { PROJECT_STATUS } from "@/features/projects/constants/projectDomain";
+import { eveningEndMs } from "@/features/rehearsals/lib/eveningMoment";
 
-/** How long an event without a stated end still counts as ahead: an evening. */
-const EVENT_GRACE_MS = 4 * 60 * 60 * 1000;
 
 export interface ManagerHome {
   readonly isLoaded: boolean;
@@ -41,10 +40,6 @@ export interface ManagerHome {
 
 const statusOf = (project: Project): string => project.status || PROJECT_STATUS.DRAFT;
 
-const rehearsalEnd = (rehearsal: Rehearsal): number =>
-  rehearsal.end_date_time
-    ? new Date(rehearsal.end_date_time).getTime()
-    : new Date(rehearsal.date_time).getTime() + EVENT_GRACE_MS;
 
 interface ShelfRehearsals {
   readonly settled: boolean;
@@ -90,10 +85,12 @@ export const useManagerHome = (enabled: boolean): ManagerHome => {
     const now = Date.now();
     const rank = (project: Project, index: number): readonly [number, number] => {
       const ahead = (rehearsals.byProject[index] ?? [])
-        .filter((rehearsal) => rehearsalEnd(rehearsal) >= now)
+        .filter((rehearsal) => eveningEndMs(rehearsal) >= now)
         .map((rehearsal) => new Date(rehearsal.date_time).getTime());
       const own = project.date_time ? new Date(project.date_time).getTime() : Number.NaN;
-      if (!Number.isNaN(own) && own + EVENT_GRACE_MS >= now) ahead.push(own);
+      if (!Number.isNaN(own) && eveningEndMs({ date_time: project.date_time, end_date_time: null }) >= now) {
+        ahead.push(own);
+      }
       if (ahead.length > 0) return [0, Math.min(...ahead)];
       return [1, Number.isNaN(own) ? 0 : -own];
     };

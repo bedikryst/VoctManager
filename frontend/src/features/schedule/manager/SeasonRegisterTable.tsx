@@ -6,13 +6,17 @@
  * signed over its run and parted from the next by a gap. The marks spend no
  * hue: present a warm neutral bar, late the same bar cut short at the top (an
  * arrival after the start), excused hollow, absent ink, a seat nobody entered
- * a dot, an evening that did not call the singer a rule. Hovering a mark names
- * the singer, the evening and the state; a bulk fill reads as presence and
- * says `wpisane zbiorczo` there. The figures at the right are the register's
- * table: lateness, absences, excuses and the rate on the canon's scale.
+ * a dot, an evening that did not call the singer a rule. A tap or a click on a
+ * mark opens its slip, naming the singer, the evening and the state; a bulk
+ * fill reads as presence and says `wpisane zbiorczo` there. Given `onSetMark`,
+ * the slip also writes the seat's state. The figures at the right are the
+ * register's table: lateness, absences, excuses and the rate on the canon's
+ * scale.
  *
  * On a phone a singer is two lines: the name with the rate, the strip under it.
- * A season of many evenings narrows the columns before the register scrolls.
+ * A season of many evenings narrows the columns before the register scrolls;
+ * where the days no longer fit, the head keeps each run's and each month's
+ * first day.
  *
  * A project's Frekwencja lays the same table over its own evenings: the runs
  * are its months rather than projects, each column's day opens that evening's
@@ -23,6 +27,7 @@
  */
 
 import React from "react";
+import * as RadixPopover from "@radix-ui/react-popover";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -32,7 +37,8 @@ import { RATE_TONE_TEXT } from "@/features/rehearsals/constants/attendanceMeta";
 import { cn } from "@/shared/lib/utils";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
-import type { SeasonEvening, SeasonMark } from "../types/managerCalendar.dto";
+import type { AttendanceStatus } from "@/shared/types";
+import type { SeasonEvening, SeasonMark, SeasonSinger } from "../types/managerCalendar.dto";
 import type { RegisterGrid, SeasonSection, SeasonTally } from "./seasonRegister";
 
 interface Density {
@@ -122,12 +128,11 @@ export interface EveningFooting {
 
 interface MarkProps {
   readonly mark: SeasonMark | null;
-  readonly tip: string | undefined;
   readonly density: Density;
 }
 
-/** One mark, its cell the hover target; drawn from the cell's foot. */
-const Mark = ({ mark, tip, density }: MarkProps): React.JSX.Element => {
+/** One mark's shape, drawn from its cell's foot. */
+const Mark = ({ mark, density }: MarkProps): React.JSX.Element => {
   const shape =
     mark === null
       ? cn("h-px bg-ethereal-ink/25", density.bar)
@@ -141,9 +146,129 @@ const Mark = ({ mark, tip, density }: MarkProps): React.JSX.Element => {
               ? cn("h-2.75 rounded-xs bg-ethereal-incense/50", density.bar)
               : cn("h-5 rounded-xs bg-ethereal-incense/50", density.bar);
   return (
-    <span title={tip} className={cn("flex h-5 shrink-0 items-end justify-center", density.cell)}>
+    <span className={cn("flex h-5 shrink-0 items-end justify-center", density.cell)}>
       <span className={cn("block", shape)} />
     </span>
+  );
+};
+
+/** The four states a slip writes, in the legend's order and words. */
+const WRITABLE_STATES: readonly AttendanceStatus[] = ["PRESENT", "LATE", "EXCUSED", "ABSENT"];
+const SLIP_MARK_DENSITY: Density = { cell: "w-4", bar: "w-2.75", days: "" };
+
+interface MarkCellProps {
+  readonly mark: SeasonMark | null;
+  readonly density: Density;
+  readonly name: string;
+  /** The evening as the slip heads it: "sobota, 14 listopada, Pochwała Stworzenia II". */
+  readonly evening: string;
+  readonly state: string;
+  /** Writes the seat's state; `null` clears it. Absent, the slip only reads. */
+  readonly onSet?: (status: AttendanceStatus | null) => void;
+  /** The evening's roll, named at the slip's foot. */
+  readonly rollHref?: string;
+}
+
+/**
+ * One mark as a target: a tap or a click opens a slip naming the singer, the
+ * evening and the state, on a phone as on the desk. Where the register may
+ * write, the slip carries the four states as the legend draws them, so a gap
+ * or a wrong entry is put right from the register itself; an evening that did
+ * not call the singer has nothing to write.
+ */
+const MarkCell = ({ mark, density, name, evening, state, onSet, rollHref }: MarkCellProps): React.JSX.Element => {
+  const { t } = useTranslation();
+  const [open, setOpen] = React.useState(false);
+  const writable = onSet !== undefined && mark !== null;
+  const legendWord: Record<AttendanceStatus, string> = {
+    PRESENT: t("schedule.season.legend.present", "obecność"),
+    LATE: t("schedule.season.legend.late", "spóźnienie"),
+    EXCUSED: t("schedule.season.legend.excused", "usprawiedliwiona"),
+    ABSENT: t("schedule.season.legend.absent", "nieobecność"),
+  };
+  const write = (status: AttendanceStatus | null): void => {
+    setOpen(false);
+    if (status !== (mark?.status ?? null)) onSet?.(status);
+  };
+
+  return (
+    <RadixPopover.Root open={open} onOpenChange={setOpen}>
+      <RadixPopover.Trigger asChild>
+        <button
+          type="button"
+          aria-label={`${name}: ${evening}, ${state}`}
+          className={cn(
+            "relative flex h-5 shrink-0 items-end justify-center rounded-xs outline-none transition-colors focus-ring",
+            "after:absolute after:inset-x-0 after:-inset-y-1.5 hover:bg-ethereal-ink/6 data-[state=open]:bg-ethereal-ink/8",
+            density.cell,
+          )}
+        >
+          <Mark mark={mark} density={density} />
+        </button>
+      </RadixPopover.Trigger>
+      <RadixPopover.Portal>
+        <RadixPopover.Content
+          side="bottom"
+          align="center"
+          sideOffset={8}
+          collisionPadding={12}
+          className="z-popover w-76 max-w-[calc(100vw-1.5rem)] origin-(--radix-popover-content-transform-origin) rounded-nested border border-hairline bg-ethereal-alabaster p-3.5 shadow-folio outline-none popover-motion"
+        >
+          <Text as="p" size="base" weight="medium" className="text-ethereal-ink">
+            {name}
+          </Text>
+          <Text as="p" size="sm" color="graphite" className="mt-0.5">
+            {evening}
+          </Text>
+          <Text as="p" size="sm" className="mt-2 text-ethereal-ink">
+            {state}
+          </Text>
+          {writable && (
+            <div
+              role="group"
+              aria-label={t("schedule.season.slip.write", "Wpis dla tej próby")}
+              className="mt-3 grid grid-cols-2 gap-1"
+            >
+              {WRITABLE_STATES.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  aria-pressed={mark.status === status}
+                  onClick={() => write(status)}
+                  className="flex min-h-11 items-center gap-1.5 rounded-control px-1.5 text-left outline-none transition-colors hover:bg-ethereal-ink/4 focus-ring aria-pressed:bg-ethereal-ink/7"
+                >
+                  <Mark mark={{ status }} density={SLIP_MARK_DENSITY} />
+                  <Text as="span" size="sm" className="text-ethereal-ink">
+                    {legendWord[status]}
+                  </Text>
+                </button>
+              ))}
+            </div>
+          )}
+          {(rollHref || (writable && mark.status !== null)) && (
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-hairline pt-2.5">
+              {rollHref && (
+                <Link
+                  to={rollHref}
+                  className="rounded-chip text-sm text-ethereal-ink underline decoration-hairline-strong underline-offset-4 focus-ring"
+                >
+                  {t("schedule.season.slip.roll", "Lista obecności")}
+                </Link>
+              )}
+              {writable && mark.status !== null && (
+                <button
+                  type="button"
+                  onClick={() => write(null)}
+                  className="rounded-chip text-sm text-ethereal-graphite outline-none hover:text-ethereal-ink focus-ring"
+                >
+                  {t("schedule.season.slip.clear", "Usuń wpis")}
+                </button>
+              )}
+            </div>
+          )}
+        </RadixPopover.Content>
+      </RadixPopover.Portal>
+    </RadixPopover.Root>
   );
 };
 
@@ -156,6 +281,8 @@ interface SeasonRegisterTableProps {
   readonly eveningHref?: (evening: SeasonEvening) => string;
   /** Each evening's figures, drawn under its column on the desk. */
   readonly footing?: (evening: SeasonEvening) => EveningFooting | null;
+  /** Writes one seat's state from its mark's slip; absent, the register only reads. */
+  readonly onSetMark?: (singer: SeasonSinger, evening: SeasonEvening, status: AttendanceStatus | null) => void;
 }
 
 export const SeasonRegisterTable = ({
@@ -164,6 +291,7 @@ export const SeasonRegisterTable = ({
   runsBy = "project",
   eveningHref,
   footing,
+  onSetMark,
 }: SeasonRegisterTableProps): React.JSX.Element => {
   const { t, i18n } = useTranslation();
   const density = densityOf(register.evenings.length, Boolean(footing));
@@ -182,7 +310,8 @@ export const SeasonRegisterTable = ({
       : { key: evening.project, title: titles.get(evening.project) ?? "", shortTitle: titles.get(evening.project) ?? "" },
   );
 
-  const stateWord = (mark: SeasonMark): string => {
+  const stateWord = (mark: SeasonMark | null): string => {
+    if (mark === null) return t("schedule.season.mark.not_called", "bez wezwania");
     switch (mark.status) {
       case "PRESENT":
         return t("schedule.season.mark.present", "obecność");
@@ -199,32 +328,63 @@ export const SeasonRegisterTable = ({
     }
   };
 
-  const tipOf = (name: string, mark: SeasonMark | null, evening: SeasonEvening): string | undefined => {
-    if (mark === null) return undefined;
-    const parts = [
-      dateOf(evening, { day: "numeric", month: "long" }),
-      titles.get(evening.project) ?? "",
+  const eveningLine = (evening: SeasonEvening): string =>
+    [dateOf(evening, { weekday: "long", day: "numeric", month: "long" }), titles.get(evening.project) ?? ""]
+      .filter(Boolean)
+      .join(", ");
+
+  const stateLine = (mark: SeasonMark | null): string =>
+    [
       stateWord(mark),
-      mark.filled_in_bulk && mark.recorded_at
+      mark?.filled_in_bulk && mark.recorded_at
         ? t("schedule.season.mark.bulk", "wpisane zbiorczo {{date}}", {
             date: formatLocalizedDate(mark.recorded_at, { day: "2-digit", month: "2-digit" }, i18n.language),
           })
         : null,
-    ].filter(Boolean);
-    return `${name}: ${parts.join(", ")}`;
-  };
+    ]
+      .filter(Boolean)
+      .join(", ");
 
-  const strip = (marks: readonly (SeasonMark | null)[], name: string): React.ReactNode => (
-    <span aria-hidden="true" className="flex gap-3 md:gap-5">
+  const strip = (singer: SeasonSinger): React.ReactNode => (
+    <span className="flex gap-3 md:gap-5">
       {runs.map((run) => (
         <span key={run.key} className="flex">
-          {run.evenings.map(({ evening, index }) => (
-            <Mark key={evening.id} mark={marks[index] ?? null} tip={tipOf(name, marks[index] ?? null, evening)} density={density} />
-          ))}
+          {run.evenings.map(({ evening, index }) => {
+            const mark = singer.marks[index] ?? null;
+            return (
+              <MarkCell
+                key={evening.id}
+                mark={mark}
+                density={density}
+                name={`${singer.first_name} ${singer.last_name}`}
+                evening={eveningLine(evening)}
+                state={stateLine(mark)}
+                onSet={onSetMark ? (status) => onSetMark(singer, evening, status) : undefined}
+                rollHref={eveningHref?.(evening)}
+              />
+            );
+          })}
         </span>
       ))}
     </span>
   );
+
+  // Where the columns are too narrow for every day, the head keeps the day of
+  // each run's first evening and of each month's first; the slip names the rest.
+  const anchoredDays = new Set(
+    register.evenings
+      .filter((evening, index) => {
+        const previous = register.evenings[index - 1];
+        if (!previous) return true;
+        return (
+          runs.some((run) => run.evenings[0]?.evening.id === evening.id) ||
+          dateOf(previous, { year: "numeric", month: "2-digit" }) !== dateOf(evening, { year: "numeric", month: "2-digit" })
+        );
+      })
+      .map((evening) => evening.id),
+  );
+  const dayClass = (evening: SeasonEvening): string =>
+    anchoredDays.has(evening.id) ? "overflow-visible whitespace-nowrap" : density.days;
 
   const figure = (count: number): string => (count > 0 ? String(count) : "");
   const sectionName = (section: SeasonSection): string => {
@@ -284,7 +444,7 @@ export const SeasonRegisterTable = ({
                       className={cn(
                         "rounded-chip text-center text-xs tabular-nums text-ethereal-graphite underline decoration-hairline-strong underline-offset-4 hover:text-ethereal-ink focus-ring",
                         density.cell,
-                        density.days,
+                        dayClass(evening),
                       )}
                     >
                       {day}
@@ -294,7 +454,7 @@ export const SeasonRegisterTable = ({
                       key={evening.id}
                       color="muted"
                       title={spoken}
-                      className={cn("text-center tabular-nums", density.cell, density.days)}
+                      className={cn("text-center tabular-nums", density.cell, dayClass(evening))}
                     >
                       {day}
                     </Caption>
@@ -332,7 +492,6 @@ export const SeasonRegisterTable = ({
               </div>
               <ul>
                 {section.members.map(({ singer, tally }) => {
-                  const name = `${singer.first_name} ${singer.last_name}`;
                   const tone = rateTone(tally);
                   const rate = tally.rate === null ? "—" : `${tally.rate} %`;
                   return (
@@ -343,7 +502,7 @@ export const SeasonRegisterTable = ({
                         </Text>{" "}
                         {singer.first_name}
                       </Text>
-                      <span className="order-last col-span-2 md:order-none md:col-span-1">{strip(singer.marks, name)}</span>
+                      <span className="order-last col-span-2 md:order-none md:col-span-1">{strip(singer)}</span>
                       <Text as="span" size="sm" color="graphite" className="hidden text-right tabular-nums md:block">
                         {figure(tally.late)}
                       </Text>
@@ -421,7 +580,7 @@ export const SeasonLegend = (): React.JSX.Element => {
   const density: Density = { cell: "w-4", bar: "w-2.75", days: "" };
   const key = (mark: SeasonMark | null, label: string): React.ReactNode => (
     <span key={label} className="inline-flex items-center gap-1.5">
-      <Mark mark={mark} tip={undefined} density={density} />
+      <Mark mark={mark} density={density} />
       <Caption color="muted">{label}</Caption>
     </span>
   );

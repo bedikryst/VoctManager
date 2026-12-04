@@ -93,7 +93,7 @@ export const ProjectRow = React.memo(function ProjectRow({
   }
   if (project.has_unannounced_changes) {
     flags.push(
-      <Badge key="announce" variant="neutral">
+      <Badge key="announce" variant="ink">
         {t("projects.announce.badge", "Do ogłoszenia")}
       </Badge>,
     );

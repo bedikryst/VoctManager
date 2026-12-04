@@ -17,10 +17,11 @@ import { SheetDialog } from "@/shared/ui/composites/SheetDialog";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
 import { Textarea } from "@/shared/ui/primitives/Textarea";
+import { Tooltip } from "@/shared/ui/primitives/Tooltip";
 
 import type { DocumentCategoryCreateDTO, DocumentCategoryDTO, DocumentIconKey } from "../types/chorister-hub.dto";
 import { categoryAudience, categoryRoles, type Audience } from "./audience";
-import { CATEGORY_ICONS, CATEGORY_ICON_KEYS } from "./categoryIcons";
+import { CATEGORY_ICONS, CATEGORY_ICON_KEYS, CATEGORY_ICON_WORDS } from "./categoryIcons";
 
 /** `DocumentCategory.name`'s column width on the server. */
 const NAME_MAX_LENGTH = 120;
@@ -160,24 +161,26 @@ export const CategoryDialog = ({
             {CATEGORY_ICON_KEYS.map((key) => {
               const Icon = CATEGORY_ICONS[key];
               const isChosen = key === iconKey;
+              const word = t(`knowledge_base.icons.${key}`, CATEGORY_ICON_WORDS[key]);
               return (
-                <button
-                  key={key}
-                  type="button"
-                  role="radio"
-                  aria-checked={isChosen}
-                  aria-label={key}
-                  onClick={() => setIconKey(key)}
-                  disabled={isPending}
-                  className={cn(
-                    "grid size-11 place-items-center rounded-control border text-ethereal-graphite outline-none transition-colors focus-ring fine-pointer:size-9",
-                    isChosen
-                      ? "border-ethereal-ink/35 bg-ethereal-ink/8 text-ethereal-ink"
-                      : "border-hairline-strong hover:text-ethereal-ink",
-                  )}
-                >
-                  <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
-                </button>
+                <Tooltip key={key} content={word}>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={isChosen}
+                    aria-label={word}
+                    onClick={() => setIconKey(key)}
+                    disabled={isPending}
+                    className={cn(
+                      "grid size-11 place-items-center rounded-control border text-ethereal-graphite outline-none transition-colors focus-ring fine-pointer:size-9",
+                      isChosen
+                        ? "border-ethereal-ink/35 bg-ethereal-ink/8 text-ethereal-ink"
+                        : "border-hairline-strong hover:text-ethereal-ink",
+                    )}
+                  >
+                    <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </Tooltip>
               );
             })}
           </div>

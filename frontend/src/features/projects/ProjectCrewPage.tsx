@@ -10,7 +10,8 @@
  *
  * Under the crew, `Z bazy współpracowników` lists the unbooked with `Dodaj`
  * while the base is small (eight or fewer), with `Nowy współpracownik` as its
- * act; a larger base is searched from the head's gold `Dodaj do ekipy`.
+ * act; a larger base is searched from the head's `Dodaj do ekipy`, gold only
+ * while the crew is empty.
  * @module features/projects/ProjectCrewPage
  */
 
@@ -55,7 +56,7 @@ export default function ProjectCrewPage(): React.JSX.Element {
     <>
       <SectionHeadActions>
         <Button
-          variant="primary"
+          variant={crew.length === 0 ? "primary" : "outline"}
           casing="sentence"
           className="h-11 flex-1 md:h-10 md:flex-none md:py-0"
           onClick={() => setAdding(true)}

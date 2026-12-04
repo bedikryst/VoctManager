@@ -18,6 +18,9 @@
  *
  * The whole row is one target: a link to the evening's page, or a button that
  * opens the concert's sheet. Inside an artist preview it opens nothing.
+ * Hover tones the whole row, menu included, as a band reaching past the
+ * column (`RecordRow`'s flush band): wide enough that a concert's tile, which
+ * pulls 12 px into the margin, still sits inside it with room on both sides.
  * @module shared/ui/composites/AgendaRow
  */
 import React from "react";
@@ -105,10 +108,12 @@ export const AgendaRow = ({
             {title}
           </Text>
         )}
-        <Text as="span" size="sm" color="muted" className="mt-0.5 hidden md:block">
+        {/* Graphite at full strength (≥ 4.5:1 on the sheet in both themes): the
+            byline carries what a singer travels by, the call and the place. */}
+        <Text as="span" size="sm" color="graphite" className="mt-0.5 hidden md:block">
           {byline}
         </Text>
-        <Text as="span" size="sm" color="muted" className="mt-0.5 block md:hidden">
+        <Text as="span" size="sm" color="graphite" className="mt-0.5 block md:hidden">
           {bylinePhone}
         </Text>
         {chips && <span className="mt-2 flex flex-wrap gap-1.5">{chips}</span>}
@@ -124,10 +129,8 @@ export const AgendaRow = ({
   );
 
   const grid = cn(ROW_GRID, aside !== undefined ? DESK_COLUMNS_ASIDE : DESK_COLUMNS);
-  const targetClass = cn(
-    grid,
-    "w-full min-w-0 text-left outline-none transition-colors hover:bg-ethereal-ink/3 focus-ring-inset",
-  );
+  const targetClass = cn(grid, "w-full min-w-0 text-left outline-none focus-ring-inset");
+  const opens = href !== undefined || onOpen !== undefined;
 
   const target = href ? (
     <Link to={href} className={targetClass}>
@@ -142,7 +145,14 @@ export const AgendaRow = ({
   );
 
   return (
-    <li id={id} className="scroll-mt-20 border-b border-hairline">
+    <li
+      id={id}
+      className={cn(
+        "relative isolate scroll-mt-20 border-b border-hairline",
+        opens &&
+          "before:pointer-events-none before:absolute before:inset-y-0 before:-inset-x-3 before:-z-10 before:transition-colors hover:before:bg-ethereal-ink/3 md:before:-inset-x-5",
+      )}
+    >
       {menu !== undefined ? (
         <div className="flex items-start">
           <div className="min-w-0 flex-1">{target}</div>

@@ -23,6 +23,7 @@ from .dtos import (
     DocumentCategoryCreateDTO,
     DocumentCategoryUpdateDTO,
     DocumentCreateDTO,
+    DocumentUpdateDTO,
     EnsembleMeDTO,
     MyEnsembleDTO,
     PieceVoiceSectionDTO,
@@ -149,6 +150,24 @@ class DocumentService:
             order=dto.order,
             uploaded_by_id=dto.uploaded_by_id,
         )
+
+    @staticmethod
+    def update_document(document_id: UUID, dto: DocumentUpdateDTO) -> Document:
+        """Rename a document or move it to another category, which must be live."""
+        try:
+            document = Document.objects.get(id=document_id, is_deleted=False)
+        except Document.DoesNotExist:
+            raise DocumentNotFoundError(f"Document {document_id} not found.")
+
+        if dto.category_id is not None:
+            try:
+                document.category = DocumentCategory.objects.get(id=dto.category_id, is_deleted=False)
+            except DocumentCategory.DoesNotExist:
+                raise DocumentCategoryNotFoundError(f"DocumentCategory {dto.category_id} not found.")
+        if dto.title is not None:
+            document.title = dto.title
+        document.save(update_fields=['title', 'category', 'updated_at'])
+        return document
 
     @staticmethod
     def delete_document(document_id: UUID) -> None:

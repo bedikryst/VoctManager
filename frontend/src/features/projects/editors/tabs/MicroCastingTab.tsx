@@ -349,10 +349,13 @@ export const MicroCastingTab = ({
     [selectedPieceId, solos.performersByPiece],
   );
 
+  // The pool offers only who may still sing: the declined leave it, while a
+  // declined singer already on a line stays there as the hole to fill.
   const unassignedMembers = useMemo(
     () =>
       members.filter(
         (member) =>
+          member.status !== "DEC" &&
           !assignedIds.has(member.participationId) &&
           !soloistIds.has(member.participationId),
       ),

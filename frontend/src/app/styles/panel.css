@@ -573,28 +573,54 @@
     transition: background-color 9999s ease-out 0s;
   }
 
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(
-        in srgb,
-        var(--color-ethereal-ink) 20%,
-        transparent
-      )
-      transparent;
+  /*
+   * Scrollbars: a thin rounded thumb, no arrows. Chromium ignores every
+   * ::-webkit-scrollbar rule on an element that sets scrollbar-width or
+   * scrollbar-color, and then draws its native bar, arrows included, so the
+   * standard properties are given only to engines without the pseudo-elements
+   * (Firefox). The thumb is 4 px of ink inside a 10 px gutter the mouse can
+   * still catch; it darkens under the pointer.
+   */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(
+          in srgb,
+          var(--color-ethereal-ink) 20%,
+          transparent
+        )
+        transparent;
+    }
   }
 
   *::-webkit-scrollbar {
-    width: 2px;
-    height: 2px;
+    width: 10px;
+    height: 10px;
   }
 
-  *::-webkit-scrollbar-track {
+  *::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-corner {
     background: transparent;
   }
 
   *::-webkit-scrollbar-thumb {
     background: color-mix(in srgb, var(--color-ethereal-ink) 20%, transparent);
-    border-radius: 10px;
+    background-clip: padding-box;
+    border: 3px solid transparent;
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--color-ethereal-ink) 40%, transparent);
+  }
+
+  /* The sheet's own bar stays clear of its rounded corners. */
+  [data-page-scroller]::-webkit-scrollbar-track {
+    margin-block: var(--radius-sheet);
   }
 }
 /* ========================================== */

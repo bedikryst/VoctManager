@@ -4,7 +4,10 @@
  * sheet). The face is the choir system: a row per canon section with a bar of
  * the confirmed and, once the project is published, the unanswered after them
  * in the section's paler hue, the confirmed count large; an empty section with
- * candidates in the roster offers its dashed `Dodaj sopran` in its row. One
+ * candidates in the roster offers its dashed `Dodaj sopran` in its row, which
+ * opens the add dialog on that section through the address (`?sekcja=`).
+ * Under the system one line names the programme's parts with fewer than two
+ * voices, each piece a link to Divisi at it (`thinPartsOf`). One
  * sentence over it states the cast: its size in a draft, since answers come
  * after publication, and who confirmed and who has not answered once it is
  * published. On a trip a line says who travels and who joins at the venue.
@@ -15,7 +18,8 @@
  * and the declined. At rest the list is the cast without the declined, by
  * section, each row opening the member's dossier (`ArtistDossierHost`).
  *
- * The head's acts are the gold `Dodaj do obsady` (`AddToCastDialog`) and `⋯`
+ * The head's acts are `Dodaj do obsady` (`AddToCastDialog`), gold only while
+ * the cast or a section the roster could fill is empty, and `⋯`
  * with `Ustal kolejność`, the ordering mode: grips on the rows and a bar with
  * `Gotowe`, the gold while it lasts. A drag sorts within its run (the cast
  * order's: the unseated mezzos are a run at the altos' head), so a drop never
@@ -24,8 +28,8 @@
  * @module features/projects/ProjectCastPage
  */
 
-import React, { useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import React, { useMemo, useState } from "react";
+import { Link, useOutletContext, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence } from "framer-motion";
 import {
@@ -46,6 +50,11 @@ import { SectionDot } from "@/features/artists/components/SectionDot";
 import { PitchAxisNames } from "@/features/artists/components/Tessitura";
 import { usePitchNotation } from "@/features/artists/hooks/usePitchNotation";
 import { sectionPresentationOf, type SectionKey } from "@/features/artists/constants/voiceSections";
+import {
+  SECTION_SEARCH_PARAM,
+  sectionFromParams,
+  sectionSearchParams,
+} from "@/features/artists/lib/rosterScope";
 import { cn } from "@/shared/lib/utils";
 import { AutosaveStatus } from "@/shared/ui/composites/AutosaveStatus";
 import { BulkBar } from "@/shared/ui/composites/BulkBar";
@@ -64,6 +73,12 @@ import { Button } from "@/shared/ui/primitives/Button";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
 
 import type { ProjectHubContext } from "./ProjectHubLayout";
+import {
+  useProjectParticipations,
+  useProjectPieceCastings,
+  useProjectPiecesDictionary,
+  useProjectProgram,
+} from "./api/project.read.queries";
 import { AddToCastDialog } from "./components/AddToCastDialog";
 import {
   CAST_COLUMNS,
@@ -83,6 +98,8 @@ import {
 } from "./hooks/useProjectCast";
 import { matchesCastStatusFilter, type CastStatusFilter } from "./lib/castStanding";
 import { hasTravellersPoint } from "./lib/dayTimeline";
+import { projectDivisiPath } from "./lib/projectHubRoutes";
+import { thinPartsOf, type ThinPiece } from "./lib/thinParts";
 
 /** A drag stays upright and inside its section's list, its rows' column. */
 const withinColumn: Modifier = ({ transform, draggingNodeRect, containerNodeRect }) => {
@@ -132,6 +149,58 @@ const CastBar = ({
   );
 };
 
+/**
+ * Under the system, one line naming each part of the programme with fewer than
+ * two voices (A11). Pieces short in the same way share one clause ("Sopran,
+ * 1 osoba: Locus iste, Ave verum corpus"), so a section thin across the whole
+ * programme reads once; each piece is a link to Divisi at it.
+ */
+const ThinPartsLine = ({
+  projectId,
+  pieces,
+}: {
+  readonly projectId: string;
+  readonly pieces: readonly ThinPiece[];
+}): React.JSX.Element => {
+  const { t } = useTranslation();
+  const clauses = new Map<string, { readonly part: ThinPiece["parts"][number]; readonly pieces: ThinPiece[] }>();
+  for (const piece of pieces) {
+    for (const part of piece.parts) {
+      const key = `${part.name}\u0000${part.voices}`;
+      const clause = clauses.get(key) ?? { part, pieces: [] };
+      clause.pieces.push(piece);
+      clauses.set(key, clause);
+    }
+  }
+  const partWords = (part: ThinPiece["parts"][number]): string =>
+    part.voices === 0
+      ? t("projects.cast.thin.empty", { name: part.name, defaultValue: "{{name}}, nikt" })
+      : t("projects.cast.thin.part", { name: part.name, count: part.voices, defaultValue: "{{name}}, {{count}} osoba" });
+  return (
+    <Text as="p" size="base" color="graphite" className="mb-7 max-w-3xl">
+      {t("projects.cast.thin.lead", "Za mało głosów.")}{" "}
+      {[...clauses.entries()].map(([key, clause], index) => (
+        <React.Fragment key={key}>
+          {index > 0 && "; "}
+          {partWords(clause.part)}:{" "}
+          {clause.pieces.map((piece, pieceIndex) => (
+            <React.Fragment key={piece.pieceId}>
+              {pieceIndex > 0 && ", "}
+              <Link
+                to={projectDivisiPath(projectId, piece.pieceId)}
+                className="rounded-chip text-ethereal-ink underline decoration-hairline-strong underline-offset-4 focus-ring"
+              >
+                {piece.title}
+              </Link>
+            </React.Fragment>
+          ))}
+        </React.Fragment>
+      ))}
+      .
+    </Text>
+  );
+};
+
 export default function ProjectCastPage(): React.JSX.Element {
   const { t } = useTranslation();
   const notation = usePitchNotation();
@@ -144,9 +213,54 @@ export default function ProjectCastPage(): React.JSX.Element {
 
   const cast = useProjectCast(projectId, showAnswerState);
   const overlays = useArtistOverlays();
+  const { data: program } = useProjectProgram(projectId);
+  const { data: pieces } = useProjectPiecesDictionary();
+  const { data: castings } = useProjectPieceCastings(projectId);
+  const { data: participations } = useProjectParticipations(projectId);
+  const thinPieces = useMemo(
+    () =>
+      thinPartsOf({
+        program,
+        pieces,
+        castings,
+        participations: participations.filter((seat) => String(seat.project) === projectId),
+        countConfirmedOnly: showAnswerState,
+      }),
+    [program, pieces, castings, participations, projectId, showAnswerState],
+  );
   const [chosenFilter, setChosenFilter] = useState<CastStatusFilter>("ENGAGED");
   const [isOrdering, setOrdering] = useState(false);
-  const [addingTo, setAddingTo] = useState<{ readonly group: CastGroupKey | null } | null>(null);
+  // The add dialog opened on one section lives in the address (`?sekcja=alty`),
+  // so a link from elsewhere opens it there and back closes it.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sectionToAdd = sectionFromParams(searchParams);
+  const [addingAll, setAddingAll] = useState(false);
+  const addingTo: { readonly group: CastGroupKey | null } | null = sectionToAdd
+    ? { group: sectionToAdd }
+    : addingAll
+      ? { group: null }
+      : null;
+  const setAddingTo = (target: { readonly group: CastGroupKey | null } | null): void => {
+    if (target?.group && target.group !== "outside") {
+      setSearchParams(sectionSearchParams(target.group));
+      return;
+    }
+    if (target) {
+      setAddingAll(true);
+      return;
+    }
+    setAddingAll(false);
+    if (sectionToAdd) {
+      setSearchParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          next.delete(SECTION_SEARCH_PARAM);
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  };
   const [seatOf, setSeatOf] = useState<CastEntry | null>(null);
   const [isReachOpen, setReachOpen] = useState(false);
 
@@ -192,6 +306,11 @@ export default function ProjectCastPage(): React.JSX.Element {
         : null;
     return `${[confirmed, awaiting].filter(Boolean).join(", ")}.`;
   })();
+
+  // Gold only while adding is what the page asks for (A3): the cast is empty,
+  // or a section the roster could fill stands empty.
+  const castIsShort =
+    engagedCount === 0 || system.some((section) => section.engagedCount === 0 && section.poolCount > 0);
 
   const largest = Math.max(1, ...system.map((section) => section.engagedCount));
   const systemRows: ChoirSystemRow[] = system.map((section) => {
@@ -299,7 +418,7 @@ export default function ProjectCastPage(): React.JSX.Element {
       {!isOrdering && (
         <SectionHeadActions>
           <Button
-            variant="primary"
+            variant={castIsShort ? "primary" : "outline"}
             casing="sentence"
             className="h-11 flex-1 md:h-10 md:flex-none md:py-0"
             onClick={() => setAddingTo({ group: null })}
@@ -342,7 +461,8 @@ export default function ProjectCastPage(): React.JSX.Element {
         </Caption>
       )}
 
-      <ChoirSystem rows={systemRows} className="mt-5 mb-7" />
+      <ChoirSystem rows={systemRows} className={cn("mt-5", thinPieces.length > 0 ? "mb-3" : "mb-7")} />
+      {thinPieces.length > 0 && <ThinPartsLine projectId={projectId} pieces={thinPieces} />}
 
       {cast.outOfReach.length > 0 && !isOrdering && (
         <FoldLine

@@ -8,8 +8,9 @@
  * sans at 13 px, never an overline in caps.
  *
  * The section's act stands in the head (`.ai/04` § Inside the sheet): at the
- * title's right from `md`, and below it on a phone as one row, the gold the
- * full width and `⋯` beside it. A head owned by a layout takes its acts from
+ * title's right from `md`. On a phone an act that fills the row (`flex-1`, the
+ * gold) takes a row of its own under the title with `⋯` beside it; with no
+ * such act, `⋯` stands on the title's row, so no row holds it alone. A head owned by a layout takes its acts from
  * the page under it through `actionsRef`, the node the page portals into; a
  * head owned by its page passes `actions`. An empty slot takes no room.
  * @module shared/ui/composites/SheetHead
@@ -30,8 +31,8 @@ interface SheetHeadProps {
 }
 
 export const SheetHead = ({ title, over, actions, actionsRef }: SheetHeadProps): React.JSX.Element => (
-  <header className="mb-5.5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
-    <div className="min-w-0">
+  <header className="mb-5.5 flex flex-wrap items-end justify-between gap-x-3 gap-y-4 md:flex-nowrap md:gap-8">
+    <div className="min-w-0 flex-1">
       {over && (
         <Text as="p" size={null} weight="medium" color="muted" className="mb-3.5 text-meta leading-none">
           {over}
@@ -47,7 +48,10 @@ export const SheetHead = ({ title, over, actions, actionsRef }: SheetHeadProps):
       </Heading>
     </div>
     {(actions !== undefined || actionsRef) && (
-      <div ref={actionsRef} className="flex items-center gap-2 empty:hidden md:shrink-0 md:pb-1">
+      <div
+        ref={actionsRef}
+        className="flex shrink-0 items-center gap-2 empty:hidden max-md:has-[>.flex-1]:basis-full md:pb-1"
+      >
         {actions}
       </div>
     )}

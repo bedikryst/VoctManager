@@ -3,8 +3,8 @@
  * @description The `⋯` in Budżet's section head: the open view's own rarer
  * acts (its `children`), then `Projekt w Finansach`, the way to this project's
  * row among every project's money in Biuro. Each view mounts it, so the menu
- * holds what that view offers; Budżet has no gold, since none of its views
- * has one act the state asks for above the others.
+ * holds what that view offers. Budżet's one gold is `Zatwierdź kosztorys` for
+ * the board while a plan waits (`BudgetStandingSection`), set before this.
  * @module features/finance/budget/BudgetHeadMenu
  */
 

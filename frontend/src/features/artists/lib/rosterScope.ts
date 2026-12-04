@@ -56,7 +56,8 @@ export interface RosterFilters {
   readonly only: RosterQuickFilter | "";
 }
 
-const SECTION_PARAM = "sekcja";
+/** The query that names a section, in the roster and in a project's Obsada alike. */
+export const SECTION_SEARCH_PARAM = "sekcja";
 
 const PARAM: Readonly<Record<keyof RosterFilters, string>> = {
   search: "q",
@@ -87,7 +88,11 @@ const isQuickFilter = (value: string | null): value is RosterQuickFilter =>
   (ROSTER_QUICK_FILTERS as readonly (string | null)[]).includes(value);
 
 export const sectionFromParams = (params: URLSearchParams): SectionKey | "" =>
-  sectionFromSlug(params.get(SECTION_PARAM));
+  sectionFromSlug(params.get(SECTION_SEARCH_PARAM));
+
+/** `sekcja=alty`, the section's word as every address spells it. */
+export const sectionSearchParams = (section: SectionKey): URLSearchParams =>
+  new URLSearchParams({ [SECTION_SEARCH_PARAM]: SECTION_SLUG[section] });
 
 export const rosterFiltersFromParams = (params: URLSearchParams): RosterFilters => {
   const range = params.get(PARAM.range);
@@ -109,7 +114,7 @@ export const rosterFiltersFromParams = (params: URLSearchParams): RosterFilters 
  */
 export const rosterQuery = (section: SectionKey | "", filters: RosterFilters): string => {
   const params = new URLSearchParams();
-  if (section) params.set(SECTION_PARAM, SECTION_SLUG[section]);
+  if (section) params.set(SECTION_SEARCH_PARAM, SECTION_SLUG[section]);
   const search = filters.search.trim();
   if (search) params.set(PARAM.search, search);
   if (filters.range !== "all") params.set(PARAM.range, filters.range);

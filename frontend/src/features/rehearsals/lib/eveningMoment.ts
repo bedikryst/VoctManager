@@ -27,14 +27,16 @@ type EveningTimes = Pick<Rehearsal, "date_time" | "end_date_time">;
 
 const startMs = (rehearsal: EveningTimes): number => new Date(rehearsal.date_time).getTime();
 
-const endMs = (rehearsal: EveningTimes): number =>
+/** When the evening ends: its stated end, or four hours after the start without one. */
+export const eveningEndMs = (rehearsal: EveningTimes): number =>
   rehearsal.end_date_time
     ? new Date(rehearsal.end_date_time).getTime()
     : startMs(rehearsal) + UNTIMED_LENGTH_MS;
 
+/** The one clock every reader asks whether an evening runs: the slip, Kalendarz, its page. */
 export const eveningMomentOf = (rehearsal: EveningTimes, nowMs: number): EveningMoment => {
   if (nowMs < startMs(rehearsal) - UNDER_WAY_LEAD_MS) return "before";
-  return nowMs <= endMs(rehearsal) ? "during" : "after";
+  return nowMs <= eveningEndMs(rehearsal) ? "during" : "after";
 };
 
 const minutesOfClock = (clock: string): number | null => {
@@ -69,15 +71,17 @@ export const currentPlanRowId = (
   return current;
 };
 
-/** The evening's place among its project's, counted in date order; null when it is not among them. */
+/**
+ * The evening's place among all its project's, as the server counts it for
+ * every reader: a singer's calendar holds only the evenings that call them,
+ * so counting it there would name the same evening differently per reader.
+ */
 export const eveningOrdinalOf = (
-  rehearsalId: string,
-  rehearsals: readonly Pick<Rehearsal, "id" | "date_time">[],
-): { readonly n: number; readonly of: number } | null => {
-  const sorted = [...rehearsals].sort((a, b) => a.date_time.localeCompare(b.date_time));
-  const index = sorted.findIndex((candidate) => String(candidate.id) === rehearsalId);
-  return index < 0 ? null : { n: index + 1, of: sorted.length };
-};
+  rehearsal: Pick<Rehearsal, "project_ordinal" | "project_evenings">,
+): { readonly n: number; readonly of: number } | null =>
+  rehearsal.project_ordinal && rehearsal.project_evenings
+    ? { n: rehearsal.project_ordinal, of: rehearsal.project_evenings }
+    : null;
 
 /**
  * How far away the evening is, in the reader's language: "za 2 dni", "jutro",

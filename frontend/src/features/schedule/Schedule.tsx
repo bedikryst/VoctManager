@@ -38,6 +38,7 @@ import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import type { RehearsalReader } from "@/features/projects/lib/projectHubRoutes";
 import { dayPagePath, rehearsalPagePath } from "@/features/projects/lib/projectHubRoutes";
+import { eveningOrdinalOf } from "@/features/rehearsals/lib/eveningMoment";
 import type { Rehearsal } from "@/shared/types";
 import { useScheduleData } from "./hooks/useScheduleData";
 import { useScheduleSubject } from "./hooks/useScheduleSubject";
@@ -81,19 +82,14 @@ function SingerSchedule(): React.JSX.Element {
   const requestedRehearsalId = searchParams.get("rehearsal");
   const pendingScrollId = useRef<string | null>(null);
 
-  // "Próba 3 z 3": each rehearsal's place among its project's evenings on this calendar.
+  // "Próba 3 z 5": each rehearsal's place among all its project's evenings, as
+  // the server counts it for every reader, not among the ones on this calendar.
   const ordinals = useMemo(() => {
-    const byProject = new Map<string, TimelineEvent[]>();
+    const result = new Map<string, RehearsalOrdinal>();
     for (const event of allEvents) {
       if (event.type !== "REHEARSAL") continue;
-      const key = String(event.project_id);
-      byProject.set(key, [...(byProject.get(key) ?? []), event]);
-    }
-    const result = new Map<string, RehearsalOrdinal>();
-    for (const evenings of byProject.values()) {
-      evenings
-        .sort((left, right) => left.date_time.getTime() - right.date_time.getTime())
-        .forEach((event, index) => result.set(event.id, { n: index + 1, of: evenings.length }));
+      const ordinal = eveningOrdinalOf(event.rawObj as Rehearsal);
+      if (ordinal) result.set(event.id, ordinal);
     }
     return result;
   }, [allEvents]);

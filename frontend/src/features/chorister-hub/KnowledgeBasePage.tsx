@@ -5,7 +5,8 @@
  * the page (its name in italics, who sees it as a sentence, `Edytuj
  * kategorię` at its right) over its documents as rows. A row opens the
  * document (a PDF in the viewer, anything else in a new tab); its menu
- * downloads or removes it. A document hidden from singers who see its
+ * renames it or moves it to another category (`Edytuj`), downloads it or
+ * removes it. A document hidden from singers who see its
  * category says so with a chip, the one case its own roles change anything.
  *
  * The gold is `Dodaj dokument`, or `Nowa kategoria` while there is no category
@@ -16,7 +17,7 @@
 
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, FilePlus2, FolderPlus, Library, MoreHorizontal, Trash2 } from "lucide-react";
+import { Download, FilePlus2, FolderPlus, Library, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import {
@@ -43,12 +44,13 @@ import {
   useDeleteDocument,
   useDocumentCategories,
   useUpdateCategory,
+  useUpdateDocument,
   useUploadDocument,
 } from "./api/chorister-hub.queries";
 import { DocumentPreviewModal } from "./components/modals/DocumentPreviewModal";
 import { categoryAudience, isNarrowerThanCategory } from "./knowledge-base/audience";
 import { CategoryDialog } from "./knowledge-base/CategoryDialog";
-import { DocumentDialog } from "./knowledge-base/DocumentDialog";
+import { DocumentDialog, type EditedDocument } from "./knowledge-base/DocumentDialog";
 import { documentFacts, isPdfDocument } from "./knowledge-base/documentFacts";
 import type {
   DocumentCategoryCreateDTO,
@@ -87,6 +89,7 @@ export default function KnowledgeBasePage(): React.JSX.Element {
   const deleteCategory = useDeleteCategory();
   const uploadDocument = useUploadDocument();
   const deleteDocument = useDeleteDocument();
+  const updateDocument = useUpdateDocument();
 
   const [categoryDialog, setCategoryDialog] = useState<DialogState<DocumentCategoryDTO | null>>({
     isOpen: false,
@@ -94,6 +97,11 @@ export default function KnowledgeBasePage(): React.JSX.Element {
     target: null,
   });
   const [documentDialog, setDocumentDialog] = useState<DialogState<string | null>>({
+    isOpen: false,
+    key: 0,
+    target: null,
+  });
+  const [editDialog, setEditDialog] = useState<DialogState<EditedDocument | null>>({
     isOpen: false,
     key: 0,
     target: null,
@@ -109,6 +117,9 @@ export default function KnowledgeBasePage(): React.JSX.Element {
   const openDocumentDialog = (categoryId: string | null): void =>
     setDocumentDialog((current) => ({ isOpen: true, key: current.key + 1, target: categoryId }));
   const closeDocumentDialog = (): void => setDocumentDialog((current) => ({ ...current, isOpen: false }));
+  const openEditDialog = (edited: EditedDocument): void =>
+    setEditDialog((current) => ({ isOpen: true, key: current.key + 1, target: edited }));
+  const closeEditDialog = (): void => setEditDialog((current) => ({ ...current, isOpen: false }));
 
   const submitCategory = (values: DocumentCategoryCreateDTO, editId?: string): void => {
     if (editId) updateCategory.mutate({ id: editId, dto: values }, { onSuccess: closeCategoryDialog });
@@ -282,6 +293,12 @@ export default function KnowledgeBasePage(): React.JSX.Element {
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
                                   <DropdownMenuItem
+                                    icon={<Pencil size={15} strokeWidth={1.75} />}
+                                    onSelect={() => openEditDialog({ document, categoryId: category.id })}
+                                  >
+                                    {t("knowledge_base.document.edit", "Edytuj")}
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
                                     icon={<Download size={15} strokeWidth={1.75} />}
                                     onSelect={() => window.open(document.file_url, "_blank", "noopener,noreferrer")}
                                   >
@@ -326,6 +343,7 @@ export default function KnowledgeBasePage(): React.JSX.Element {
       />
       <DocumentDialog
         key={`document-${documentDialog.key}`}
+        mode="new"
         isOpen={documentDialog.isOpen}
         categories={categories}
         initialCategoryId={documentDialog.target}
@@ -333,6 +351,25 @@ export default function KnowledgeBasePage(): React.JSX.Element {
         onClose={closeDocumentDialog}
         onSubmit={submitDocument}
       />
+      {editDialog.target && (
+        <DocumentDialog
+          key={`edit-${editDialog.key}`}
+          mode="edit"
+          isOpen={editDialog.isOpen}
+          categories={categories}
+          edited={editDialog.target}
+          isPending={updateDocument.isPending}
+          onClose={closeEditDialog}
+          onSave={(patch) => {
+            const edited = editDialog.target;
+            if (!edited) return;
+            updateDocument.mutate(
+              { categoryId: edited.categoryId, documentId: edited.document.id, patch },
+              { onSuccess: closeEditDialog },
+            );
+          }}
+        />
+      )}
       <ConfirmModal
         isOpen={pendingDeletion !== null}
         title={deletionCopy.title}

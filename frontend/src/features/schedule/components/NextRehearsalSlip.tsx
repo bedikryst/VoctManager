@@ -7,8 +7,9 @@
  * singer confirms, `Zgłoś nieobecność` beside it. The plan and the pieces are a
  * link to the evening's page, not a third button.
  *
- * From an hour before the start to the end the slip says the rehearsal is
- * under way and the link leads into it. A reader with no participation (a
+ * While the evening runs (`eveningMomentOf`: from an hour before the start to
+ * its stated end) the slip says the rehearsal is under way and the link leads
+ * into it. A reader with no participation (a
  * manager) gets the facts and the link without the reply.
  * @module features/schedule/components/NextRehearsalSlip
  */
@@ -26,6 +27,7 @@ import { INERT_SURFACE } from "@/shared/ui/primitives/inertSurface";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
+import { eveningMomentOf } from "@/features/rehearsals/lib/eveningMoment";
 import { planWindowLabel } from "@/features/rehearsals/lib/planWindow";
 import type { Rehearsal } from "@/shared/types";
 import { useTimelineRehearsalCard } from "../hooks/useTimelineRehearsalCard";
@@ -35,16 +37,11 @@ import { AbsenceReportForm } from "./AbsenceReportForm";
 /** An en dash held to the hours on both sides, so a range never breaks after it. */
 const RANGE_DASH = "\u2060–\u2060";
 
-/** The evening is under way from an hour before its start. */
-const LIVE_BEFORE_MS = 60 * 60 * 1000;
-/** A rehearsal with no stored end is taken to last three hours. */
-const DEFAULT_LENGTH_MS = 3 * 60 * 60 * 1000;
-
-const isUnderWay = (event: TimelineEvent, now: Date): boolean => {
-  const start = event.date_time.getTime();
-  const end = event.ends_at?.getTime() ?? start + DEFAULT_LENGTH_MS;
-  return now.getTime() >= start - LIVE_BEFORE_MS && now.getTime() <= end;
-};
+const isUnderWay = (event: TimelineEvent, now: Date): boolean =>
+  eveningMomentOf(
+    { date_time: event.date_time.toISOString(), end_date_time: event.ends_at?.toISOString() ?? null },
+    now.getTime(),
+  ) === "during";
 
 const useCountdown = (date: Date, now: Date): string => {
   const { t } = useTranslation();

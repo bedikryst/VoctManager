@@ -133,8 +133,12 @@ const IDB_KEY = "client";
  * `joins_on_site`. A snapshot from before would draw an empty plan, name the
  * plan's start by a window no longer served and mute nothing, until the
  * refetch.
+ *
+ * 2026-12-evening-place: a rehearsal carries `project_ordinal` and
+ * `project_evenings`, which every "Próba N z M" reads. A snapshot from before
+ * holds neither, so the calendar would drop the ordinal until the refetch.
  */
-export const QUERY_CACHE_BUSTER = "2026-12-day-plan";
+export const QUERY_CACHE_BUSTER = "2026-12-evening-place";
 
 export const QUERY_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 

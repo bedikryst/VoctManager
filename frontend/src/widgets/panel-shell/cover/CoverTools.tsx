@@ -6,7 +6,9 @@
  * the notes and the feedback move into the avatar menu, which always holds
  * the settings and the way out. A manager's Niezbędnik is Biuro's, so the
  * menu holds no card of theirs; the photo is changed in Ustawienia. The
- * phone's top bar keeps only the bell and the avatar.
+ * phone's top bar keeps the feedback glyph, the bell and the avatar, the two
+ * glyphs at a 44 px target: reporting stays one tap from every page without
+ * a button lying over the content.
  * @module widgets/panel-shell/cover/CoverTools
  */
 
@@ -119,9 +121,15 @@ export const CoverTools = forwardRef<HTMLDivElement, CoverToolsProps>(
           </>
         )}
 
+        {!isDesk && (
+          <Glyph label={feedbackLabel} onPress={() => openFeedback()} className="size-11">
+            <MessageCircleHeart size={19} strokeWidth={1.5} aria-hidden="true" />
+          </Glyph>
+        )}
+
         <Tooltip content={t("notifications.title")}>
           <span className="flex">
-            <NotificationCenter />
+            <NotificationCenter className={isDesk ? undefined : "size-11"} />
           </span>
         </Tooltip>
 
@@ -157,13 +165,15 @@ export const CoverTools = forwardRef<HTMLDivElement, CoverToolsProps>(
             >
               {notesLabel}
             </DropdownMenuItem>
-            <DropdownMenuItem
-              icon={<MessageCircleHeart size={16} strokeWidth={1.75} />}
-              onSelect={() => openFeedback()}
-              className="cover-wide:hidden"
-            >
-              {feedbackLabel}
-            </DropdownMenuItem>
+            {isDesk && (
+              <DropdownMenuItem
+                icon={<MessageCircleHeart size={16} strokeWidth={1.75} />}
+                onSelect={() => openFeedback()}
+                className="cover-wide:hidden"
+              >
+                {feedbackLabel}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator className="cover-wide:hidden" />
             <DropdownMenuItem
               icon={<Settings size={16} strokeWidth={1.75} />}

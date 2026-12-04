@@ -45,3 +45,25 @@ export const CATEGORY_ICONS: Readonly<Record<DocumentIconKey, LucideIcon>> = {
 
 /** The picker's order, the record's own. */
 export const CATEGORY_ICON_KEYS = Object.keys(CATEGORY_ICONS) as DocumentIconKey[];
+
+/**
+ * Each glyph's word, which the picker speaks and shows on hover: the stored
+ * key (`BookOpen`) is the library's name, not a word a manager reads. The
+ * Polish is the fallback; the locales hold `knowledge_base.icons.<key>`.
+ */
+export const CATEGORY_ICON_WORDS: Readonly<Record<DocumentIconKey, string>> = {
+  BookOpen: "Książka",
+  Shirt: "Strój",
+  FileText: "Dokument",
+  Shield: "Ochrona",
+  HeartPulse: "Zdrowie",
+  Music: "Muzyka",
+  Users: "Zespół",
+  Briefcase: "Praca",
+  MapPin: "Miejsce",
+  Landmark: "Instytucja",
+  GraduationCap: "Nauka",
+  ScrollText: "Regulamin",
+  Scale: "Prawo",
+  Mic2: "Mikrofon",
+};

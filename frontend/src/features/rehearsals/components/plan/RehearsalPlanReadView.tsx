@@ -78,10 +78,11 @@ export const RehearsalPlanReadView = ({
   return (
     <section className={cn("flex flex-col", className)}>
       <SectionLabel
+        // A past evening without a plan says so once, in the sentence below.
         count={
           hasRows ? (
             <PlanBudget planned={planned} length={rehearsal.duration_minutes ?? null} />
-          ) : (
+          ) : isOver ? undefined : (
             t("rehearsals.plan.empty.title", "Bez planu")
           )
         }

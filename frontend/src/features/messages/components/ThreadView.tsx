@@ -27,6 +27,8 @@ import {
 } from "@/shared/ui/composites/DropdownMenu";
 import { Button } from "@/shared/ui/primitives/Button";
 import { cn } from "@/shared/lib/utils";
+import { formatLocalizedDate } from "@/shared/lib/time/intl";
+import { artistRoleLabel } from "@/shared/lib/voiceTypes";
 import {
   useMarkThreadRead,
   useOlderThreadMessages,
@@ -66,7 +68,7 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
   form,
   onBack,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: thread, isError, refetch } = useThread(threadId);
   const markRead = useMarkThreadRead();
   const updateThread = useUpdateThread(threadId);
@@ -208,6 +210,9 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
           ) : (
             counterpartName
           ),
+          // A singer's voice, for the manager writing to them; a singer's
+          // counterpart is a manager, who has none to name.
+          !thread.viewer_is_party && artistRoleLabel(t, thread.artist.voice_type || null, null),
           // Only a manager can open the project, so the link is what marks it reachable.
           projectContext &&
             (isManager ? (
@@ -221,6 +226,9 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
             ) : (
               projectContext.name
             )),
+          t("messages.thread.since", "od {{date}}", {
+            date: formatLocalizedDate(thread.created_at, { day: "numeric", month: "long" }, i18n.language),
+          }),
         ]}
         onBack={onBack}
         actions={

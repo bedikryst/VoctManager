@@ -32,6 +32,12 @@ export interface DocumentFileDTO {
   updated_at: string;
 }
 
+/** A document's title and category, changed after upload; the file stays. */
+export interface DocumentUpdateDTO {
+  title?: string;
+  category_id?: string;
+}
+
 export interface DocumentCategoryDTO {
   id: string;
   name: string;

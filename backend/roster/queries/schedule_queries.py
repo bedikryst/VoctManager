@@ -5,7 +5,8 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
-from django.db.models import Count, Prefetch, Q, QuerySet
+from django.db.models import Count, IntegerField, OuterRef, Prefetch, Q, QuerySet, Subquery, Value
+from django.db.models.functions import Coalesce
 
 from core.permissions import user_is_manager
 from core.voice_labels import canonical_section_letters, section_letters_of_seat
@@ -25,6 +26,26 @@ from roster.queries.day_plan_queries import soloist_seat_ids
 
 if TYPE_CHECKING:
     from django.contrib.auth.models import User
+
+def with_project_place(queryset: QuerySet[Rehearsal]) -> QuerySet[Rehearsal]:
+    """Annotate each evening's place among its project's: ``project_ordinal`` of ``project_evenings``.
+
+    Counted over every evening of the project in date order, whoever reads it,
+    so a singer invited to three of five evenings, the conductor and a message
+    name the same evening "Próba 4 z 5". A reader's own calendar cannot count
+    this: it holds only the evenings that call them.
+    """
+    siblings = Rehearsal.objects.filter(project=OuterRef('project'), is_deleted=False).order_by()
+
+    def counted(rows: QuerySet[Rehearsal]) -> Coalesce:
+        total = rows.values('project').annotate(total=Count('id')).values('total')[:1]
+        return Coalesce(Subquery(total, output_field=IntegerField()), Value(0))
+
+    return queryset.annotate(
+        project_ordinal=counted(siblings.filter(date_time__lte=OuterRef('date_time'))),
+        project_evenings=counted(siblings),
+    )
+
 
 # Slack around a wall-clock window before it is handed to the database. Every
 # zone on earth sits inside a day of UTC, so the SQL narrows and the exact edges
@@ -239,7 +260,7 @@ def get_artist_schedule(user: User) -> ArtistSchedule:
         filter=Q(attendances__status__in=["ABSENT", "EXCUSED"]),
         distinct=True,
     )
-    rehearsals_qs = (
+    rehearsals_qs = with_project_place(
         Rehearsal.objects.filter(project_id__in=all_project_ids, is_deleted=False)
         .filter(
             Q(project_id__in=seatless_project_ids)

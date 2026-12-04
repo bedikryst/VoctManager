@@ -1696,7 +1696,8 @@
       "document_delete_error": "Błąd usuwania dokumentu.",
       "document_deleted": "Dokument usunięty.",
       "document_upload_error": "Błąd wgrywania dokumentu.",
-      "document_uploaded": "Dokument wgrany."
+      "document_uploaded": "Dokument wgrany.",
+      "document_update_error": "Nie udało się zapisać dokumentu."
     }
   },
   "common": {
@@ -3819,7 +3820,8 @@
       "assistant_hint": "Odpowiedź przeczyta {{name}}, nie asystent. Nowy problem zgłoś dymkiem na ekranie, na którym go widać.",
       "update_failed": "Nie udało się zmienić stanu wątku.",
       "claim_thread": "Przejmij wątek",
-      "unassigned": "Do przydziału"
+      "unassigned": "Do przydziału",
+      "since": "od {{date}}"
     },
     "time": {
       "minutes_one": "{{count}} min",
@@ -4767,6 +4769,14 @@
       },
       "on_site": {
         "counts": "Jedzie: {{travelling}}, dołącza na miejscu: {{onSite}}"
+      },
+      "thin": {
+        "lead": "Za mało głosów.",
+        "empty": "{{name}}, nikt",
+        "part_one": "{{name}}, {{count}} osoba",
+        "part_few": "{{name}}, {{count}} osoby",
+        "part_many": "{{name}}, {{count}} osób",
+        "part_other": "{{name}}, {{count}} osoby"
       }
     },
     "crew": {
@@ -4898,7 +4908,8 @@
         "ensemble_info": "Informacje dla zespołu",
         "event": "Wydarzenie",
         "onsite": "Na miejscu",
-        "trip_plan": "Plan wyjazdu"
+        "trip_plan": "Plan wyjazdu",
+        "when_where": "Termin i miejsce"
       },
       "event_kind": {
         "concert": "Koncert",
@@ -6505,7 +6516,8 @@
         "excused": "usprawiedliwiona nieobecność",
         "absent": "nieobecność",
         "gap": "bez wpisu",
-        "bulk": "wpisane zbiorczo {{date}}"
+        "bulk": "wpisane zbiorczo {{date}}",
+        "not_called": "bez wezwania"
       },
       "legend": {
         "present": "obecność",
@@ -6520,6 +6532,11 @@
         "attended": "Obecnych",
         "attended_of": "{{attended}} z {{called}}",
         "gaps": "Bez wpisu"
+      },
+      "slip": {
+        "write": "Wpis dla tej próby",
+        "roll": "Lista obecności",
+        "clear": "Usuń wpis"
       }
     }
   },
@@ -7488,7 +7505,8 @@
       "title_label": "Tytuł",
       "description": "Opis",
       "reach": "Kto go widzi",
-      "reach_category": "Jak kategoria"
+      "reach_category": "Jak kategoria",
+      "edit_title": "Edytuj dokument"
     },
     "actions": {
       "new_category": "Nowa kategoria",
@@ -7505,7 +7523,24 @@
     "document": {
       "menu": "Więcej: {{title}}",
       "download": "Pobierz",
-      "delete": "Usuń…"
+      "delete": "Usuń…",
+      "edit": "Edytuj"
+    },
+    "icons": {
+      "BookOpen": "Książka",
+      "Shirt": "Strój",
+      "FileText": "Dokument",
+      "Shield": "Ochrona",
+      "HeartPulse": "Zdrowie",
+      "Music": "Muzyka",
+      "Users": "Zespół",
+      "Briefcase": "Praca",
+      "MapPin": "Miejsce",
+      "Landmark": "Instytucja",
+      "GraduationCap": "Nauka",
+      "ScrollText": "Regulamin",
+      "Scale": "Prawo",
+      "Mic2": "Mikrofon"
     }
   }
 }

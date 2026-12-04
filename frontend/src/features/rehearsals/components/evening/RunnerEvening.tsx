@@ -88,8 +88,6 @@ type EveningView = "PLAN" | "ATTENDANCE";
 interface RunnerEveningProps {
   readonly projectId: string;
   readonly rehearsalId: string;
-  /** The project's evenings as this reader sees them, for "Próba 1 z 3". */
-  readonly evenings: readonly Pick<Rehearsal, "id" | "date_time">[];
   /** The plan editor holds an unsaved draft, which the host guards. */
   readonly onDirtyChange: (isDirty: boolean) => void;
   /** Where the refusal sends a reader the evening is no longer open to. */
@@ -117,7 +115,6 @@ const useTallySentence = (): ((stats: AttendanceTally) => string) => {
 export const RunnerEvening = ({
   projectId,
   rehearsalId,
-  evenings,
   onDirtyChange,
   backTo,
 }: RunnerEveningProps): React.JSX.Element => {
@@ -166,7 +163,6 @@ export const RunnerEvening = ({
       artistMap={artistMap}
       attendanceMap={attendanceMap}
       stats={stats}
-      evenings={evenings}
       onDirtyChange={onDirtyChange}
     />
   );
@@ -181,7 +177,6 @@ interface RunnerSheetProps {
   readonly artistMap: ReturnType<typeof useLeadSheetData>["artistMap"];
   readonly attendanceMap: ReturnType<typeof useLeadSheetData>["attendanceMap"];
   readonly stats: AttendanceTally;
-  readonly evenings: RunnerEveningProps["evenings"];
   readonly onDirtyChange: (isDirty: boolean) => void;
 }
 
@@ -194,7 +189,6 @@ const RunnerSheet = ({
   artistMap,
   attendanceMap,
   stats,
-  evenings,
   onDirtyChange,
 }: RunnerSheetProps): React.JSX.Element => {
   const { t, i18n } = useTranslation();
@@ -266,7 +260,7 @@ const RunnerSheet = ({
   const currentPiece = rows.find((row) => row.id === currentId)?.piece ?? null;
   const forkPlace = moment !== "during" ? "menu" : isDesk ? "head" : "thumb";
 
-  const ordinal = eveningOrdinalOf(rehearsalId, evenings);
+  const ordinal = eveningOrdinalOf(rehearsal);
   const when =
     eveningDistanceLabel(rehearsal, nowMs, i18n.language) ?? t("rehearsals.evening.under_way", "trwa");
   const over = ordinal

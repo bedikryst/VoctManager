@@ -164,6 +164,7 @@ from .queries.materials_queries import (
 )
 from .queries.plan_editor_queries import plan_editor_payload
 from .queries.plan_queries import plan_readings_for_user, plan_row_context
+from .queries.schedule_queries import with_project_place
 from .score_book_cache import CompositionBusy, open_choir_copy
 from .score_package_config import (
     book_binds_instrumental_item,
@@ -2413,9 +2414,11 @@ class RehearsalViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = request_user(self.request)
         absent_annotation = Count('attendances', filter=Q(attendances__status__in=['ABSENT', 'EXCUSED']))
-        qs = Rehearsal.objects.select_related('project', 'led_by', 'debrief_by').prefetch_related(
-            'invited_participations', 'invited_participations__artist', 'plan_items__piece',
-        ).annotate(absent_count=absent_annotation)
+        qs = with_project_place(
+            Rehearsal.objects.select_related('project', 'led_by', 'debrief_by').prefetch_related(
+                'invited_participations', 'invited_participations__artist', 'plan_items__piece',
+            ).annotate(absent_count=absent_annotation)
+        )
 
         if user_is_manager(user):
             return qs
@@ -2844,7 +2847,7 @@ class RehearsalViewSet(viewsets.ModelViewSet):
         """
         try:
             rehearsal = (
-                Rehearsal.objects
+                with_project_place(Rehearsal.objects.all())
                 .select_related('project__conductor', 'location', 'led_by', 'debrief_by')
                 .prefetch_related('invited_participations', 'plan_items__piece')
                 .filter(pk=pk)

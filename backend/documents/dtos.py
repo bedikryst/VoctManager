@@ -92,6 +92,13 @@ class DocumentCreateDTO(DocumentsBaseDTO):
         return _validate_roles(value)
 
 
+class DocumentUpdateDTO(DocumentsBaseDTO):
+    """A document's title and shelf, changed after upload; the file stays as it was."""
+
+    title: str | None = Field(None, min_length=1, max_length=255)
+    category_id: UUID | None = None
+
+
 class ArtistMetricsQueryDTO(DocumentsBaseDTO):
     artist_id: UUID
     user_id: int

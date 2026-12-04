@@ -13,6 +13,7 @@ import type {
   DocumentCategoryCreateDTO,
   DocumentCategoryUpdateDTO,
   DocumentFileDTO,
+  DocumentUpdateDTO,
 } from '../types/chorister-hub.dto';
 
 const CATEGORIES_STALE = 5 * 60 * 1000;
@@ -216,6 +217,60 @@ export const useUploadDocument = () => {
     },
     onSuccess: () => {
       toast.success(t('chorister_hub.toast.document_uploaded', 'Document uploaded.'));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: choristerHubKeys.categories.all });
+    },
+  });
+};
+
+interface UpdateDocumentVariables {
+  readonly categoryId: string;
+  readonly documentId: string;
+  readonly patch: DocumentUpdateDTO;
+}
+
+/** Renames a document or moves it to another category, the row moving with it at once. */
+export const useUpdateDocument = () => {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+
+  return useMutation({
+    mutationFn: ({ categoryId, documentId, patch }: UpdateDocumentVariables) =>
+      ChoristerHubService.updateDocument(categoryId, documentId, patch),
+    onMutate: async ({ categoryId, documentId, patch }) => {
+      await queryClient.cancelQueries({ queryKey: choristerHubKeys.categories.all });
+      const previous = queryClient.getQueryData<DocumentCategoryDTO[]>(choristerHubKeys.categories.list());
+      const moved = previous
+        ?.find((cat) => cat.id === categoryId)
+        ?.documents.find((doc) => doc.id === documentId);
+      if (moved) {
+        const edited = { ...moved, title: patch.title ?? moved.title };
+        const target = patch.category_id ?? categoryId;
+        queryClient.setQueryData<DocumentCategoryDTO[]>(
+          choristerHubKeys.categories.list(),
+          (old) =>
+            old?.map((cat) => {
+              const kept = cat.documents.filter((doc) => doc.id !== documentId);
+              if (cat.id === target) {
+                return {
+                  ...cat,
+                  documents: cat.id === categoryId
+                    ? cat.documents.map((doc) => (doc.id === documentId ? edited : doc))
+                    : [...kept, edited],
+                };
+              }
+              return cat.id === categoryId ? { ...cat, documents: kept } : cat;
+            }) ?? [],
+        );
+      }
+      return { previous };
+    },
+    onError: (err, _vars, ctx) => {
+      if (ctx?.previous) {
+        queryClient.setQueryData(choristerHubKeys.categories.list(), ctx.previous);
+      }
+      toastApiError(err, t, { fallbackDescription: t('chorister_hub.toast.document_update_error', 'Nie udało się zapisać dokumentu.') });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: choristerHubKeys.categories.all });

@@ -6,6 +6,7 @@
  */
 
 import type { ProjectStatus } from "@/features/projects/constants/projectDomain";
+import type { VoiceType } from "@/shared/types";
 
 export type ThreadContextType = "GENERAL" | "PROJECT";
 export type ThreadStatus = "OPEN" | "RESOLVED" | "ARCHIVED";
@@ -20,7 +21,8 @@ export interface UserBrief {
 export interface ThreadArtistBrief {
   id: string;
   name: string;
-  voice_type: string;
+  /** Empty for an artist with no voice on record. */
+  voice_type: VoiceType | "";
   /** Small avatar render; null/undefined → initials fallback. */
   avatar_url?: string | null;
 }

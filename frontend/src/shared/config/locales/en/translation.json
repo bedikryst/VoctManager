@@ -1637,7 +1637,8 @@
       "document_delete_error": "Document deletion failed.",
       "document_deleted": "Document removed.",
       "document_upload_error": "Document upload failed.",
-      "document_uploaded": "Document uploaded."
+      "document_uploaded": "Document uploaded.",
+      "document_update_error": "The document could not be saved."
     }
   },
   "common": {
@@ -3746,7 +3747,8 @@
       "assistant_hint": "{{name}} will read this reply, not the assistant. Report a new problem with the speech bubble, on the screen where you see it.",
       "update_failed": "Could not update the thread.",
       "claim_thread": "Take this thread",
-      "unassigned": "Awaiting assignment"
+      "unassigned": "Awaiting assignment",
+      "since": "since {{date}}"
     },
     "time": {
       "minutes_one": "{{count}} min",
@@ -4628,6 +4630,12 @@
       },
       "on_site": {
         "counts": "Travelling: {{travelling}}, joining at the venue: {{onSite}}"
+      },
+      "thin": {
+        "lead": "Too few voices.",
+        "empty": "{{name}}, nobody",
+        "part_one": "{{name}}, {{count}} person",
+        "part_other": "{{name}}, {{count}} people"
       }
     },
     "crew": {
@@ -4755,7 +4763,8 @@
         "ensemble_info": "Information for the ensemble",
         "event": "Event",
         "onsite": "On site",
-        "trip_plan": "Trip plan"
+        "trip_plan": "Trip plan",
+        "when_where": "Date and venue"
       },
       "event_kind": {
         "concert": "Concert",
@@ -6287,7 +6296,8 @@
         "excused": "excused absence",
         "absent": "absent",
         "gap": "not entered",
-        "bulk": "filled in bulk on {{date}}"
+        "bulk": "filled in bulk on {{date}}",
+        "not_called": "not called"
       },
       "legend": {
         "present": "present",
@@ -6302,6 +6312,11 @@
         "attended": "Present",
         "attended_of": "{{attended}} of {{called}}",
         "gaps": "Not entered"
+      },
+      "slip": {
+        "write": "Entry for this rehearsal",
+        "roll": "Roll call",
+        "clear": "Clear entry"
       }
     }
   },
@@ -7251,7 +7266,8 @@
       "title_label": "Title",
       "description": "Description",
       "reach": "Who sees it",
-      "reach_category": "As its category"
+      "reach_category": "As its category",
+      "edit_title": "Edit document"
     },
     "actions": {
       "new_category": "New category",
@@ -7268,7 +7284,24 @@
     "document": {
       "menu": "More: {{title}}",
       "download": "Download",
-      "delete": "Delete…"
+      "delete": "Delete…",
+      "edit": "Edit"
+    },
+    "icons": {
+      "BookOpen": "Book",
+      "Shirt": "Clothing",
+      "FileText": "Document",
+      "Shield": "Protection",
+      "HeartPulse": "Health",
+      "Music": "Music",
+      "Users": "Ensemble",
+      "Briefcase": "Work",
+      "MapPin": "Place",
+      "Landmark": "Institution",
+      "GraduationCap": "Learning",
+      "ScrollText": "Regulations",
+      "Scale": "Law",
+      "Mic2": "Microphone"
     }
   }
 }

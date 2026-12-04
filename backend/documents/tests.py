@@ -56,6 +56,46 @@ class DocumentCategoryTests(APITestCase):
     def test_document_inherits_roles_from_category(self):
         self.assertEqual(self.document.effective_roles, [AppRole.ARTIST])
 
+    def _document_url(self, document: Document) -> str:
+        return f'/api/documents/categories/{document.category_id}/documents/{document.id}/'
+
+    def test_manager_renames_and_moves_a_document(self):
+        self.client.force_authenticate(user=self.manager_user)
+        response = self.client.patch(
+            self._document_url(self.document),
+            {'title': '  Regulamin stroju  ', 'category_id': str(self.manager_category.id)},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['title'], 'Regulamin stroju')
+        self.document.refresh_from_db()
+        self.assertEqual(self.document.title, 'Regulamin stroju')
+        self.assertEqual(self.document.category_id, self.manager_category.id)
+        self.assertEqual(self.document.file.name, 'dummy.pdf')
+
+    def test_a_document_cannot_move_to_a_removed_category(self):
+        self.manager_category.is_deleted = True
+        self.manager_category.save(update_fields=['is_deleted'])
+        self.client.force_authenticate(user=self.manager_user)
+        response = self.client.patch(
+            self._document_url(self.document),
+            {'category_id': str(self.manager_category.id)},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.document.refresh_from_db()
+        self.assertEqual(self.document.category_id, self.artist_category.id)
+
+    def test_a_blank_title_is_refused(self):
+        self.client.force_authenticate(user=self.manager_user)
+        response = self.client.patch(self._document_url(self.document), {'title': '   '}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_artist_cannot_edit_a_document(self):
+        self.client.force_authenticate(user=self.artist_user)
+        response = self.client.patch(self._document_url(self.document), {'title': 'X'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
     def test_is_manager_sees_all_categories(self):
         self.client.force_authenticate(user=self.manager_user)
         response = self.client.get('/api/documents/categories/')
