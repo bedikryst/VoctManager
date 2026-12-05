@@ -9,7 +9,10 @@
  * no card around any of them.
  *
  * On the desk the row is four columns: the date, the hours, the title over its
- * byline, the place. Exceptions stand as chips under the byline, so the
+ * byline, the place. The place is a fact column under the panel's width rule:
+ * it shares the slack with the title, a share for each 1.6 the title takes,
+ * so at any width it follows the title instead of waiting at the row's far
+ * end. Exceptions stand as chips under the byline, so the
  * columns keep one line down the page. On a phone the hours and the place
  * join the byline. A manager's row adds a fifth column, `aside`, for its
  * exceptions and a past evening's figure (under the byline on a phone), and a
@@ -66,8 +69,8 @@ interface AgendaRowProps {
 
 const ROW_GRID =
   "grid grid-cols-[2.875rem_minmax(0,1fr)] items-start gap-x-3 py-3.5 md:items-baseline md:gap-x-5";
-const DESK_COLUMNS = "md:grid-cols-[4rem_7rem_minmax(0,1fr)_minmax(0,16rem)]";
-const DESK_COLUMNS_ASIDE = "md:grid-cols-[4rem_7rem_minmax(0,1fr)_minmax(0,16rem)_9.5rem]";
+const DESK_COLUMNS = "md:grid-cols-[4rem_7rem_minmax(0,1.6fr)_minmax(0,1fr)]";
+const DESK_COLUMNS_ASIDE = "md:grid-cols-[4rem_7rem_minmax(0,1.6fr)_minmax(0,1fr)_9.5rem]";
 
 export const AgendaRow = ({
   date,

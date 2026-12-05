@@ -3,7 +3,9 @@
  * @description Biuro → Niezbędnik: the ensemble's documents, their categories
  * and who sees them, kept by the management. Each category is a section of
  * the page (its name in italics, who sees it as a sentence, `Edytuj
- * kategorię` at its right) over its documents as rows. A row opens the
+ * kategorię` at its right) over its documents as rows, their file (kind and
+ * size) and when it last changed as fact columns (`DOCUMENT_COLUMNS`), each
+ * in the byline until the row earns its column. A row opens the
  * document (a PDF in the viewer, anything else in a new tab); its menu
  * renames it or moves it to another category (`Edytuj`), downloads it or
  * removes it. A document hidden from singers who see its
@@ -30,13 +32,20 @@ import {
 import { ToolbarButton } from "@/shared/ui/composites/ListToolbar";
 import { LIST_PAGE_COLUMN } from "@/shared/ui/composites/ListPage";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { RecordList, RecordRow, recordActionClass } from "@/shared/ui/composites/RecordList";
+import {
+  RecordColumnHeads,
+  RecordList,
+  RecordRow,
+  recordActionClass,
+  type RecordColumn,
+} from "@/shared/ui/composites/RecordList";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
+import { formatLocalizedDate } from "@/shared/lib/time/intl";
 
 import {
   useCreateCategory,
@@ -57,6 +66,16 @@ import type {
   DocumentCategoryDTO,
   DocumentFileDTO,
 } from "./types/chorister-hub.dto";
+
+/**
+ * Plik (kind, size), then Zmieniono. Rungs from a row holding a 14 rem name
+ * and the menu: the date stands at 36 rem, the file at 42, so the byline
+ * keeps file, date.
+ */
+const DOCUMENT_COLUMNS: readonly RecordColumn[] = [
+  { width: "fact", from: "2xl" },
+  { width: "fact", from: "xl" },
+];
 
 /** A document's or category's row written before the server answered. */
 const isOptimistic = (id: string): boolean => id.startsWith("optimistic-");
@@ -81,7 +100,11 @@ const openDocument = (document: DocumentFileDTO, preview: (document: DocumentFil
 };
 
 export default function KnowledgeBasePage(): React.JSX.Element {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const documentHeads = [
+    t("knowledge_base.columns.file", "Plik"),
+    t("knowledge_base.columns.changed", "Zmieniono"),
+  ];
   const { data: categories } = useDocumentCategories();
 
   const createCategory = useCreateCategory();
@@ -251,7 +274,13 @@ export default function KnowledgeBasePage(): React.JSX.Element {
                       </Button>
                     </div>
                   ) : (
-                    <RecordList label={category.name}>
+                    <>
+                    <RecordColumnHeads
+                      columns={DOCUMENT_COLUMNS}
+                      headMeta={documentHeads}
+                      reserveActions
+                    />
+                    <RecordList label={category.name} columns={DOCUMENT_COLUMNS}>
                       {category.documents.map((document) => {
                         const isWritten = !isOptimistic(document.id);
                         return (
@@ -264,7 +293,14 @@ export default function KnowledgeBasePage(): React.JSX.Element {
                             }
                             title={document.title}
                             voice="name"
-                            facts={documentFacts(document)}
+                            meta={[
+                              documentFacts(document).join(", ") || null,
+                              formatLocalizedDate(
+                                document.updated_at,
+                                { day: "numeric", month: "short", year: "numeric" },
+                                i18n.language,
+                              ),
+                            ]}
                             flags={
                               isNarrowerThanCategory(document, category) ? (
                                 <Badge variant="neutral">
@@ -318,6 +354,7 @@ export default function KnowledgeBasePage(): React.JSX.Element {
                         );
                       })}
                     </RecordList>
+                    </>
                   )}
                 </section>
               );

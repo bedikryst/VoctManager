@@ -5,9 +5,10 @@
  * § Inside the sheet). Three figures open it: everything owed, what is past
  * its due date (in ink, the one that is work) and what falls due within
  * fourteen days, each with its count. Under them, two columns once the page
- * is wide enough: `Najbliższe płatności`, each row a cost with its project in
- * the byline and its due date beside its amount (`po terminie` under a date
- * that has passed), opening the cost in its project; then `Terminy źródeł`
+ * is wide enough: `Najbliższe płatności`, each row a cost with its project as
+ * a fact column (in the byline until the row earns it) and its due date beside
+ * its amount (`po terminie` under a date that has passed), opening the cost in
+ * its project; then `Terminy źródeł`
  * and `Wymaga uwagi`, the budgets with open work. It has no cross-grant
  * balance: an agreement's remaining amount means something only on that
  * agreement's own page. A payment carries no quantity, so a row states none.
@@ -21,7 +22,7 @@ import { useTranslation } from "react-i18next";
 import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
 import { useNow } from "@/shared/lib/dom/useNow";
 import { MetricBlock } from "@/shared/ui/composites/MetricBlock";
-import { RecordList, RecordRow, type RecordColumn } from "@/shared/ui/composites/RecordList";
+import { RecordColumnHeads, RecordList, RecordRow, type RecordColumn } from "@/shared/ui/composites/RecordList";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { Button } from "@/shared/ui/primitives/Button";
@@ -35,8 +36,14 @@ import { useFinanceOutlet } from "./financeOutlet";
 
 const PAYABLES_PATH = "/panel/finance/payables";
 
-/** The due date, then the amount. */
-const PAYMENT_COLUMNS: readonly RecordColumn[] = [{ width: "xl", compact: "stack" }];
+/**
+ * The project, then the due date, then the amount. The project stands from
+ * 42 rem: a 14 rem name, the date, the amount and a project column.
+ */
+const PAYMENT_COLUMNS: readonly RecordColumn[] = [
+  { width: "fact", from: "2xl" },
+  { width: "xl", compact: "stack" },
+];
 
 const payableName = (payable: PayableDTO): string =>
   payable.kind === "FEE" ? payable.payee_name : payable.vendor_name;
@@ -113,6 +120,12 @@ export default function OverviewPage(): React.JSX.Element {
               {t("finance.workspace.overview.next_payments", "Najbliższe płatności")}
             </SectionLabel>
             {overview.payables.results.length > 0 ? (
+              <>
+              <RecordColumnHeads
+                columns={PAYMENT_COLUMNS}
+                headMeta={[t("finance.workspace.overview.project_head", "Projekt")]}
+                reserveFigure
+              />
               <RecordList
                 label={t("finance.workspace.overview.next_payments", "Najbliższe płatności")}
                 columns={PAYMENT_COLUMNS}
@@ -125,8 +138,9 @@ export default function OverviewPage(): React.JSX.Element {
                       open={{ to: costItemHref(payable) }}
                       title={payableName(payable)}
                       voice="name"
-                      facts={[payableDetail(payable) || null, payable.project_title]}
+                      facts={[payableDetail(payable) || null]}
                       meta={[
+                        payable.project_title,
                         <span key="due" className="flex flex-col items-end">
                           <Text
                             as="span"
@@ -155,6 +169,7 @@ export default function OverviewPage(): React.JSX.Element {
                   );
                 })}
               </RecordList>
+              </>
             ) : (
               <Text as="p" size="md" color="graphite">
                 {t("finance.workspace.overview.payments_empty", "Fundacja nie ma płatności do wykonania.")}

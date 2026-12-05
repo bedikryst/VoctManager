@@ -44,12 +44,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/composites/DropdownMenu";
-import {
-  RecordColumnHeads,
-  RecordList,
-  recordActionClass,
-  type RecordColumn,
-} from "@/shared/ui/composites/RecordList";
+import { RecordColumnHeads, RecordList, recordActionClass } from "@/shared/ui/composites/RecordList";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
@@ -78,13 +73,7 @@ import type {
 } from "../types/finance.dto";
 import { EMPTY_LINE, LineSheet, draftOfLine, type LineDraft } from "./components/LineSheet";
 import { BudgetHeadMenu } from "./BudgetHeadMenu";
-import { PlanLineRecord } from "./components/PlanLineRecord";
-
-/** The plan, then what is charged: amounts up to 9 999 999,99 in their cells. */
-const PLAN_COLUMNS: readonly RecordColumn[] = [
-  { width: "lg", compact: "drop" },
-  { width: "lg", compact: "stack" },
-];
+import { PLAN_COLUMNS, PlanLineRecord, planColumnHeads } from "./components/PlanLineRecord";
 
 type OpenSheet =
   | { readonly kind: "line"; readonly line?: PlanLineDTO; readonly initial: LineDraft; readonly note?: string }
@@ -346,7 +335,7 @@ function PlanWorkspace({ projectId }: PlanWorkspaceProps): React.JSX.Element {
       initial: { ...EMPTY_LINE, category: section === "II" ? "ADMINISTRATION" : EMPTY_LINE.category },
     });
 
-  const headMeta = [t("finance.figures.plan", "Plan"), t("finance.figures.actual", "Wykonanie")];
+  const headMeta = planColumnHeads(t);
 
   return (
     <>

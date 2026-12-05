@@ -30,7 +30,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/composites/DropdownMenu";
-import { RecordList, recordActionClass } from "@/shared/ui/composites/RecordList";
+import { RecordColumnHeads, RecordList, recordActionClass } from "@/shared/ui/composites/RecordList";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
@@ -44,7 +44,7 @@ import { formatAmount, isNegativeAmount, isPositiveAmount } from "../lib/money";
 import type { ProjectBudgetDTO, ProjectFundingDTO } from "../types/finance.dto";
 import { ChargeSheet } from "./components/ChargeSheet";
 import { BudgetHeadMenu } from "./BudgetHeadMenu";
-import { FundingRecord } from "./components/FundingRecord";
+import { FUNDING_COLUMNS, FundingRecord, fundingColumnHeads } from "./components/FundingRecord";
 import { FundingSheet } from "./components/FundingSheet";
 
 type OpenSheet =
@@ -267,7 +267,14 @@ function FundingWorkspace({ projectId }: FundingWorkspaceProps): React.JSX.Eleme
               )}
             </Text>
           ) : (
-            <RecordList label={t("finance.funding.sources", "Źródła")}>
+            <>
+            <RecordColumnHeads
+              columns={FUNDING_COLUMNS}
+              headMeta={fundingColumnHeads(t)}
+              reserveFigure
+              reserveActions
+            />
+            <RecordList label={t("finance.funding.sources", "Źródła")} columns={FUNDING_COLUMNS}>
               {fundings.map((funding) => (
                 <FundingRecord
                   key={funding.id}
@@ -279,6 +286,7 @@ function FundingWorkspace({ projectId }: FundingWorkspaceProps): React.JSX.Eleme
                 />
               ))}
             </RecordList>
+            </>
           )}
         </section>
       </div>

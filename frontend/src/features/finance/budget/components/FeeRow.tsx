@@ -1,6 +1,9 @@
 /**
  * @file FeeRow.tsx
- * @description One person's fee in the Honoraria ledger.
+ * @description One person's fee in the Honoraria ledger, a `RecordRow`: the
+ * name over a byline of its role and its exceptions, then the contract and the
+ * payment as fact columns (`FEE_COLUMNS`), in the byline until the row earns
+ * them, and the amount as the list's control column.
  * The amount is a real field while nothing has settled it — pricing a concert
  * is typing fifteen numbers in a row, and tabbing between them has to work —
  * in the ghost fill, so a column of fifteen reads as figures, not boxes. Once a
@@ -9,11 +12,8 @@
  * chip; a contract prints its number once issued; "unpaid" and "unsigned" are
  * silent until the concert has passed, and only then turn into ink work.
  * The currency sits outside the field in every state, which is the only way
- * the amounts line up when some rows are fields and some are text.
- * A typed ledger row, not a `RecordRow`: an amount is typed into it, and a
- * record row holds nothing interactive in its body. It keeps that row's look:
- * hairlines on the column, facts joined by commas, the current row an ink
- * edge, a pending price an ink tint (`.ai/04` § Lists).
+ * the amounts line up when some rows are fields and some are text. The row
+ * opens nothing: its acts are its menu, and a pending price tints it.
  * @module features/finance/budget/components/FeeRow
  */
 
@@ -21,11 +21,13 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Lock } from "lucide-react";
 
+import type { TFunction } from "i18next";
+
 import { cn } from "@/shared/lib/utils";
+import { RecordRow, type RecordColumn } from "@/shared/ui/composites/RecordList";
 import { Badge } from "@/shared/ui/primitives/Badge";
-import { Checkbox } from "@/shared/ui/primitives/Checkbox";
 import { Input } from "@/shared/ui/primitives/Input";
-import { Caption, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 import type { RowPreview } from "../../lib/feeDraft";
 import { isPriceEditable } from "../../lib/feeDraft";
 import {
@@ -36,13 +38,29 @@ import {
 import { formatLedgerAmount } from "../../lib/money";
 import type { LedgerRowDTO } from "../../types/finance.dto";
 
-type CaptionTone = "muted" | "default" | "crimson";
+/**
+ * Umowa, Wypłata, then the amount (the field and its currency). Both facts
+ * stand from 56 rem: a row holding the box, a 14 rem name, the amount and the
+ * menu has a 10 rem column for each there. The role stays first in the byline,
+ * which a column of its own could not keep: what steps out of a byline is its
+ * tail, and a voice is what the reader looks for under a name.
+ */
+export const FEE_COLUMNS: readonly RecordColumn[] = [
+  { width: "fact", from: "4xl" },
+  { width: "fact", from: "4xl" },
+  { width: "2xl", control: true, compact: "stack" },
+];
 
-interface RowFact {
-  readonly key: string;
-  readonly text: string;
-  readonly tone: CaptionTone;
-}
+export const feeColumnHeads = (t: TFunction): readonly React.ReactNode[] => [
+  t("finance.fees.columns.contract", "Umowa"),
+  t("finance.fees.columns.payment", "Wypłata"),
+  null,
+];
+
+/** A byline fact the reader acts on: ink, at the byline's size. */
+const Work = ({ children }: { readonly children: React.ReactNode }) => (
+  <span className="font-medium text-ethereal-ink">{children}</span>
+);
 
 interface FeeRowProps {
   readonly row: LedgerRowDTO;
@@ -52,7 +70,7 @@ interface FeeRowProps {
   readonly outsidePlan: boolean;
   /** Reached from a warning on Przegląd: the row the reader came to see. */
   readonly isFocused: boolean;
-  /** `null` when the row takes no bulk act, so it draws no checkbox at all. */
+  /** `null` when the row takes no bulk act: its box's place stays empty. */
   readonly selection: {
     readonly selected: boolean;
     readonly onToggle: () => void;
@@ -79,56 +97,42 @@ export function FeeRow({
   const editable = !budgetClosed && isPriceEditable(row);
   const chipForm = exceptionalForm(row, preview.next.form);
   const contract = row.contract;
+  const name = row.payee_name || t("finance.row.unknown_payee", "Osoba bez nazwiska");
 
-  const facts: RowFact[] = [];
-  if (row.payee_role) {
-    facts.push({ key: "role", text: row.payee_role, tone: "muted" });
-  }
-  if (row.is_paid && row.origin === "cast" && row.seat_status === "DEC") {
-    facts.push({
-      key: "declined",
-      text: t("finance.row.paid_for_declined", "odmowa udziału — wypłacone"),
-      tone: "crimson",
-    });
-  }
-  if (row.orphaned) {
-    facts.push({
-      key: "orphaned",
-      text: t("finance.row.orphaned", "poza obsadą — nie wlicza się do kosztu"),
-      tone: "default",
-    });
-  }
-  if (outsidePlan) {
-    facts.push({
-      key: "outside_plan",
-      text: t("finance.row.outside_plan", "poza kosztorysem"),
-      tone: "default",
-    });
-  }
-  if (contract) {
-    facts.push({ key: "contract", text: contract.number, tone: "muted" });
-    if (contract.status === "SIGNED") {
-      facts.push({ key: "signed", text: t("finance.row.signed", "podpisana"), tone: "muted" });
-    } else if (concertPassed) {
-      facts.push({ key: "unsigned", text: t("finance.row.unsigned", "niepodpisana"), tone: "default" });
-    }
-  }
-  if (row.paid_on) {
-    facts.push({
-      key: "paid",
-      text: t("finance.row.paid_on", "wypłacone {{date}}", {
-        date: formatFinanceDate(row.paid_on, i18n.language),
-      }),
-      tone: "muted",
-    });
-  } else if (
-    concertPassed &&
-    row.counted &&
-    row.form !== "VOLUNTEER" &&
-    !row.orphaned
-  ) {
-    facts.push({ key: "unpaid", text: t("finance.row.unpaid", "niewypłacone"), tone: "default" });
-  }
+  const facts: React.ReactNode[] = [
+    row.payee_role || null,
+    row.is_paid && row.origin === "cast" && row.seat_status === "DEC" ? (
+      <span key="declined" className="text-ethereal-crimson">
+        {t("finance.row.paid_for_declined", "odmowa udziału — wypłacone")}
+      </span>
+    ) : null,
+    row.orphaned ? (
+      <Work key="orphaned">{t("finance.row.orphaned", "poza obsadą — nie wlicza się do kosztu")}</Work>
+    ) : null,
+    outsidePlan ? <Work key="outside_plan">{t("finance.row.outside_plan", "poza kosztorysem")}</Work> : null,
+  ];
+
+  const contractFact = contract ? (
+    <>
+      {contract.number}
+      {contract.status === "SIGNED" ? (
+        `, ${t("finance.row.signed", "podpisana")}`
+      ) : concertPassed ? (
+        <>
+          {", "}
+          <Work>{t("finance.row.unsigned", "niepodpisana")}</Work>
+        </>
+      ) : null}
+    </>
+  ) : null;
+
+  const paymentFact = row.paid_on ? (
+    t("finance.row.paid_on", "wypłacone {{date}}", {
+      date: formatFinanceDate(row.paid_on, i18n.language),
+    })
+  ) : concertPassed && row.counted && row.form !== "VOLUNTEER" && !row.orphaned ? (
+    <Work>{t("finance.row.unpaid", "niewypłacone")}</Work>
+  ) : null;
 
   const stated = formatLedgerAmount(row.contract_amount);
   const lockedTitle = contract
@@ -137,61 +141,8 @@ export function FeeRow({
       })
     : undefined;
 
-  return (
-    <li
-      id={`fee-row-${row.key}`}
-      className={cn(
-        "relative isolate flex scroll-mt-24 items-center gap-3 py-2",
-        "before:pointer-events-none before:absolute before:inset-y-0 before:-inset-x-2 before:-z-10 before:transition-colors",
-        preview.isPending ? "before:bg-ethereal-ink/4" : "hover:before:bg-ethereal-ink/3",
-        isFocused &&
-          "after:pointer-events-none after:absolute after:inset-y-2 after:-left-2 after:w-0.5 after:rounded-full after:bg-ethereal-ink",
-      )}
-    >
-      <span className="flex w-4 shrink-0 justify-center">
-        {selection && (
-          <Checkbox
-            checked={selection.selected}
-            onChange={selection.onToggle}
-            aria-label={t("finance.row.select_aria", "Zaznacz — {{name}}", {
-              name: row.payee_name,
-            })}
-          />
-        )}
-      </span>
-
-      <span className="flex min-w-0 flex-1 flex-col">
-        <Text as="span" size="base" weight="medium" truncate>
-          {row.payee_name ||
-            t("finance.row.unknown_payee", "Osoba bez nazwiska")}
-        </Text>
-        {facts.length > 0 && (
-          <Text as="span" size="sm" color="muted" className="block truncate">
-            {facts.map((fact, index) => (
-              <React.Fragment key={fact.key}>
-                {index > 0 && ", "}
-                <Caption
-                  as="span"
-                  color={fact.tone}
-                  className={cn("text-sm", fact.tone === "default" && "font-medium")}
-                >
-                  {fact.text}
-                </Caption>
-              </React.Fragment>
-            ))}
-          </Text>
-        )}
-      </span>
-
-      {chipForm && (
-        <Badge
-          variant="neutral"
-          className="hidden shrink-0 sm:inline-flex"
-        >
-          {formShortLabel(t, chipForm)}
-        </Badge>
-      )}
-
+  const amount = (
+    <span className="flex items-center gap-3">
       {editable ? (
         <span className="w-28 shrink-0">
           <Input
@@ -204,9 +155,7 @@ export function FeeRow({
             onChange={(event) => onAmountChange(event.target.value)}
             placeholder="–"
             hasError={preview.isInvalid}
-            aria-label={t("finance.row.amount_aria", "Kwota — {{name}}", {
-              name: row.payee_name,
-            })}
+            aria-label={t("finance.row.amount_aria", "Kwota — {{name}}", { name: row.payee_name })}
             // The ghost fill has no border, so at rest the field would be
             // invisible — and a ledger has to invite typing. One hairline under
             // each amount is the affordance a column of figures wants.
@@ -224,31 +173,41 @@ export function FeeRow({
           title={lockedTitle}
         >
           {row.is_paid ? (
-            <Check
-              size={12}
-              strokeWidth={3}
-              className="shrink-0 text-ethereal-graphite"
-              aria-hidden="true"
-            />
+            <Check size={12} strokeWidth={3} className="shrink-0 text-ethereal-graphite" aria-hidden="true" />
           ) : contract ? (
             <Lock size={11} className="shrink-0 text-ethereal-graphite/50" aria-hidden="true" />
           ) : null}
-          <Text
-            as="span"
-            size="sm"
-            color={row.orphaned ? "muted" : "default"}
-            className="tabular-nums"
-          >
+          <Text as="span" size="sm" color={row.orphaned ? "muted" : "default"} className="tabular-nums">
             {stated ?? "–"}
           </Text>
         </span>
       )}
-
       <Text as="span" size="xs" color="muted" className="w-7 shrink-0">
         {currency}
       </Text>
+    </span>
+  );
 
-      {menu}
-    </li>
+  return (
+    <RecordRow
+      id={`fee-row-${row.key}`}
+      title={name}
+      voice="name"
+      select={
+        selection
+          ? {
+              checked: selection.selected,
+              label: t("finance.row.select_aria", "Zaznacz — {{name}}", { name: row.payee_name }),
+              onChange: selection.onToggle,
+            }
+          : null
+      }
+      flags={chipForm ? <Badge variant="neutral">{formShortLabel(t, chipForm)}</Badge> : undefined}
+      facts={facts}
+      meta={[contractFact, paymentFact, amount]}
+      current={isFocused}
+      pending={preview.isPending}
+      actions={menu}
+    />
   );
 }

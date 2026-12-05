@@ -2178,7 +2178,11 @@
       "one_off_empty": "Nikt spoza obsady",
       "one_off_empty_desc": "Ktoś, komu fundacja płaci, choć nie występuje ani nie pracuje przy koncercie — np. tłumacz tekstów programu.",
       "add_one_off": "Dodaj osobę",
-      "closed": "Budżet jest zamknięty. Zmiany wymagają jego ponownego otwarcia."
+      "closed": "Budżet jest zamknięty. Zmiany wymagają jego ponownego otwarcia.",
+      "columns": {
+        "contract": "Umowa",
+        "payment": "Wypłata"
+      }
     },
     "load_error": {
       "title": "Nie udało się wczytać budżetu.",
@@ -2326,7 +2330,8 @@
         "work_items_one": "{{count}} sprawa do zrobienia",
         "work_items_few": "{{count}} sprawy do zrobienia",
         "work_items_many": "{{count}} spraw do zrobienia",
-        "work_items_other": "{{count}} spraw do zrobienia"
+        "work_items_other": "{{count}} spraw do zrobienia",
+        "project_head": "Projekt"
       },
       "exports": {
         "office_title": "Księga dla biura",
@@ -2526,7 +2531,11 @@
       "within_tolerance": "w tolerancji {{pct}}",
       "from_cast_hint": "Pozycja z liczby osób w obsadzie i najczęstszej stawki",
       "over_tolerance_note": "{{difference}}, ponad {{pct}}",
-      "sources_fact": "źródła: {{sources}}"
+      "sources_fact": "źródła: {{sources}}",
+      "columns": {
+        "formula": "Wyliczenie",
+        "sources": "Źródła"
+      }
     },
     "standing": {
       "planning": "Kosztorys można zmieniać. Zarząd zatwierdza go, gdy plan jest gotowy — koszty zapisuje się w każdym stanie oprócz zamkniętego.",
@@ -2702,7 +2711,12 @@
       "fact_received": "wpłynęło {{amount}}",
       "fact_in_kind": "wkład niefinansowy {{amount}}",
       "fact_plan_over": "źródła ponad kosztorys {{amount}}",
-      "fact_plan_uncovered": "kosztorys bez źródła {{amount}}"
+      "fact_plan_uncovered": "kosztorys bez źródła {{amount}}",
+      "columns": {
+        "kind": "Rodzaj",
+        "status": "Status",
+        "grantor": "Grantodawca"
+      }
     },
     "allocation": {
       "invalid": "To nie jest kwota.",
@@ -7656,6 +7670,10 @@
       "ScrollText": "Regulamin",
       "Scale": "Prawo",
       "Mic2": "Mikrofon"
+    },
+    "columns": {
+      "file": "Plik",
+      "changed": "Zmieniono"
     }
   }
 }

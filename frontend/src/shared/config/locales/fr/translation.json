@@ -2132,7 +2132,11 @@
       "one_off_empty": "Personne hors distribution",
       "one_off_empty_desc": "Quelqu'un que la fondation paie sans qu'il se produise ni travaille sur le concert — p. ex. le traducteur des textes du programme.",
       "add_one_off": "Ajouter",
-      "closed": "Le budget est clôturé. Toute modification exige sa réouverture."
+      "closed": "Le budget est clôturé. Toute modification exige sa réouverture.",
+      "columns": {
+        "contract": "Contrat",
+        "payment": "Paiement"
+      }
     },
     "load_error": {
       "title": "Le budget n'a pas pu être chargé.",
@@ -2276,7 +2280,8 @@
         "problems_count_other": "{{count}} problèmes",
         "work_items_one": "{{count}} chose à faire",
         "work_items_many": "{{count}} choses à faire",
-        "work_items_other": "{{count}} choses à faire"
+        "work_items_other": "{{count}} choses à faire",
+        "project_head": "Projet"
       },
       "exports": {
         "office_title": "Registre pour le bureau",
@@ -2476,7 +2481,11 @@
       "within_tolerance": "dans la tolérance {{pct}}",
       "from_cast_hint": "Une ligne à partir de la distribution et du cachet le plus fréquent",
       "over_tolerance_note": "{{difference}}, au-delà de {{pct}}",
-      "sources_fact": "sources : {{sources}}"
+      "sources_fact": "sources : {{sources}}",
+      "columns": {
+        "formula": "Calcul",
+        "sources": "Sources"
+      }
     },
     "standing": {
       "planning": "Le budget prévisionnel peut être modifié. Le conseil l'approuve quand il est prêt — les coûts s'enregistrent dans tous les états sauf clôturé.",
@@ -2652,7 +2661,12 @@
       "fact_received": "reçu {{amount}}",
       "fact_in_kind": "apport en nature {{amount}}",
       "fact_plan_over": "sources au-delà du budget {{amount}}",
-      "fact_plan_uncovered": "budget sans source {{amount}}"
+      "fact_plan_uncovered": "budget sans source {{amount}}",
+      "columns": {
+        "kind": "Type",
+        "status": "Statut",
+        "grantor": "Financeur"
+      }
     },
     "allocation": {
       "invalid": "Ce n'est pas un montant.",
@@ -7468,6 +7482,10 @@
       "ScrollText": "Règlement",
       "Scale": "Droit",
       "Mic2": "Micro"
+    },
+    "columns": {
+      "file": "Fichier",
+      "changed": "Modifié"
     }
   }
 }

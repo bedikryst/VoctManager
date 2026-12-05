@@ -2119,7 +2119,11 @@
       "one_off_empty": "No one outside the cast",
       "one_off_empty_desc": "Someone the foundation pays who neither performs nor works on the concert — e.g. a translator of the programme texts.",
       "add_one_off": "Add payee",
-      "closed": "The budget is closed. Changes need it reopened."
+      "closed": "The budget is closed. Changes need it reopened.",
+      "columns": {
+        "contract": "Contract",
+        "payment": "Payment"
+      }
     },
     "load_error": {
       "title": "The budget could not be loaded.",
@@ -2259,7 +2263,8 @@
         "problems_count_one": "{{count}} problem",
         "problems_count_other": "{{count}} problems",
         "work_items_one": "{{count}} thing to do",
-        "work_items_other": "{{count}} things to do"
+        "work_items_other": "{{count}} things to do",
+        "project_head": "Project"
       },
       "exports": {
         "office_title": "Ledger for the office",
@@ -2459,7 +2464,11 @@
       "within_tolerance": "within tolerance {{pct}}",
       "from_cast_hint": "A line from the cast size and the most common fee",
       "over_tolerance_note": "{{difference}}, past {{pct}}",
-      "sources_fact": "sources: {{sources}}"
+      "sources_fact": "sources: {{sources}}",
+      "columns": {
+        "formula": "Calculation",
+        "sources": "Sources"
+      }
     },
     "standing": {
       "planning": "The cost plan can be changed. The board approves it once the plan is ready — costs are recorded in every state but closed.",
@@ -2635,7 +2644,12 @@
       "fact_received": "received {{amount}}",
       "fact_in_kind": "in kind {{amount}}",
       "fact_plan_over": "sources over the plan {{amount}}",
-      "fact_plan_uncovered": "plan without a source {{amount}}"
+      "fact_plan_uncovered": "plan without a source {{amount}}",
+      "columns": {
+        "kind": "Kind",
+        "status": "Status",
+        "grantor": "Grantor"
+      }
     },
     "allocation": {
       "invalid": "That is not an amount.",
@@ -7410,6 +7424,10 @@
       "ScrollText": "Regulations",
       "Scale": "Law",
       "Mic2": "Microphone"
+    },
+    "columns": {
+      "file": "File",
+      "changed": "Changed"
     }
   }
 }

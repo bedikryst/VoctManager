@@ -201,9 +201,15 @@ export interface RecordRowProps {
   readonly figure?: ReactNode;
   /** At most one icon button and one `DropdownMenu`, visible at rest. Size icons with `recordActionClass`. */
   readonly actions?: ReactNode;
-  readonly select?: RecordRowSelect;
+  /**
+   * The row's box. `null`: the list selects, but not this row; the box's
+   * place stays empty, so the titles keep one edge down the list.
+   */
+  readonly select?: RecordRowSelect | null;
   /** The record the rest of the screen is showing (a map's focus): an ink edge and `aria-current`. */
   readonly current?: boolean;
+  /** A value typed into the row (a control's) that is not saved yet: an ink tint until it is. */
+  readonly pending?: boolean;
   /** The row's anchor, for the scroll back from the record it opened. */
   readonly id?: string;
   /**
@@ -506,6 +512,7 @@ export function RecordRow({
   actions,
   select,
   current = false,
+  pending = false,
   id,
   arrange,
 }: RecordRowProps): React.JSX.Element {
@@ -626,7 +633,9 @@ export function RecordRow({
         edge.band,
         select?.checked
           ? "before:bg-ethereal-ink/5"
-          : (opens !== undefined || rowToggles) && "hover:before:bg-ethereal-ink/3",
+          : pending
+            ? "before:bg-ethereal-ink/4"
+            : (opens !== undefined || rowToggles) && "hover:before:bg-ethereal-ink/3",
         arrange?.dragging && "z-10 before:bg-ethereal-alabaster before:shadow-folio",
         current &&
           cn(
@@ -637,6 +646,7 @@ export function RecordRow({
     >
       <div className="flex items-center gap-2">
         {arrange && <span className="flex shrink-0 items-center">{arrange.handle}</span>}
+        {select === null && <span aria-hidden="true" className="w-4 shrink-0" />}
         {select && (
           <span className="flex shrink-0 items-center">
             <SelectBox
@@ -816,37 +826,50 @@ function ColumnHeadCells({
  * fixed cell, else from the rung the first fact column it names stands at.
  * Decorative: each row's cells carry their own figures.
  * `reserveFigure` and `reserveActions` keep the widths the rows end with.
+ * `lead` stands at the row's left, over the titles (a ledger's select-all):
+ * with it the row always shows, and each head shows with its own column.
  */
 export function RecordColumnHeads({
   columns,
   headMeta,
+  lead,
   reserveActions = false,
   reserveFigure = false,
 }: {
   readonly columns: readonly RecordColumn[];
   readonly headMeta: readonly ReactNode[];
+  readonly lead?: ReactNode;
   readonly reserveActions?: boolean | ReactNode;
   readonly reserveFigure?: boolean;
 }): React.JSX.Element {
   const frame = columnFrame(columns);
+  const firstControl = columns.findIndex((column) => column.control === true);
+  const inner = firstControl === -1 ? columns : columns.slice(0, firstControl);
   const named = columns.filter((_, index) => isPresent(headMeta[index]));
   const namedRungs = named.filter(isFact).map(factRung);
   const firstRung = RUNG_ORDER.find((rung) => namedRungs.includes(rung));
   // The row shows once something it names stands: from `md` for a fixed
   // cell, from its rung for a fact. A container cannot query itself, so the
   // frame wraps the row it measures.
-  const shows = named.some((column) => !isFact(column))
-    ? "hidden md:flex"
-    : firstRung !== undefined
-      ? RUNG_SHOW_FLEX[firstRung]
-      : "hidden";
+  const shows = isPresent(lead)
+    ? "flex"
+    : named.some((column) => !isFact(column))
+      ? "hidden md:flex"
+      : firstRung !== undefined
+        ? RUNG_SHOW_FLEX[firstRung]
+        : "hidden";
   return (
     <div className={cn(frame.className)} style={frame.style}>
       <Text as="div" size="sm" color="graphite" className={cn("items-center gap-2 pb-1.5", shows)}>
         <span className="flex min-w-0 flex-1 items-center gap-3.5 md:gap-5.5">
-          <span className="flex-1" />
-          <ColumnHeadCells columns={columns} headMeta={headMeta} reserveFigure={reserveFigure} />
+          <span className="flex min-w-0 flex-1 items-center">{lead}</span>
+          <ColumnHeadCells columns={inner} headMeta={headMeta} reserveFigure={reserveFigure} />
         </span>
+        {inner.length < columns.length && (
+          <ControlCells columns={columns} from={inner.length}>
+            {(index) => (isPresent(headMeta[index]) ? <span aria-hidden="true">{headMeta[index]}</span> : null)}
+          </ControlCells>
+        )}
         <ActionsReserve actions={reserveActions} />
       </Text>
     </div>
