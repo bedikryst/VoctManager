@@ -55,8 +55,7 @@
       "cooling_down_for_one": "The choir was told a moment ago. You can send the next notice in {{count}} minute.",
       "cooling_down_for_other": "The choir was told a moment ago. You can send the next notice in {{count}} minutes.",
       "offline": "You can notify the choir once you are back online.",
-      "unavailable": "The choir could not be notified just now. Try again in a moment.",
-      "pieces": "New marks: {{titles}}"
+      "unavailable": "The choir could not be notified just now. Try again in a moment."
     },
     "set_aside": {
       "title": "Set marks aside",
@@ -3440,40 +3439,28 @@
   },
   "materials": {
     "dashboard": {
-      "description": "Scores, the voice mixer and your parts — everything you need to prepare.",
       "empty_archive_desc": "Materials from concerts that have already finished will appear here.",
       "empty_archive_title": "The archive is empty",
       "empty_desc": "You currently have no upcoming projects or the conductor hasn't approved any programme yet.",
       "empty_title": "No assigned materials",
-      "empty_unpracticed_desc": "Great work — you've marked every part as ready.",
-      "empty_unpracticed_title": "Everything practised",
-      "filter_unpracticed": "To practise",
-      "search_placeholder": "Search piece or composer...",
-      "subtitle": "Artist Zone",
+      "filter_unpracticed": "{{count}} to practise",
+      "search_placeholder": "Search a piece or composer…",
       "sync_error_desc": "Failed to load materials. Refresh the page.",
       "sync_error_title": "Sync error",
       "syncing": "Syncing library...",
-      "tab_archive": "Archive ({{count}})",
-      "tab_archive_one": "Archive ({{count}})",
-      "tab_archive_few": "Archive ({{count}})",
-      "tab_archive_many": "Archive ({{count}})",
-      "tab_archive_other": "Archive ({{count}})",
-      "tab_upcoming": "Upcoming ({{count}})",
-      "tab_upcoming_one": "Upcoming ({{count}})",
-      "tab_upcoming_few": "Upcoming ({{count}})",
-      "tab_upcoming_many": "Upcoming ({{count}})",
-      "tab_upcoming_other": "Upcoming ({{count}})",
-      "title": "My",
-      "title_highlight": "Songbook.",
-      "view_aria": "Materials view"
+      "tab_archive": "Archive",
+      "tab_upcoming": "Upcoming",
+      "title": "Songbook",
+      "view_aria": "Materials view",
+      "empty_search_title": "No piece matches",
+      "empty_search_desc": "Change the search."
     },
     "piece": {
       "access_locked_desc": "The project has concluded. Practice materials are no longer available due to intellectual property protection.",
       "access_locked_title": "Access Locked",
       "cast_divisi": "Cast (Divisi)",
-      "encore_badge": "Encore",
       "instrumental_badge": "Instrumental",
-      "lyrics_ipa": "Pronunciation (IPA)",
+      "lyrics_ipa": "Pronunciation",
       "lyrics_translation": "Lyrics and translation",
       "no_divisi": "No voice division defined.",
       "no_pdf": "Sheet music unavailable",
@@ -3481,16 +3468,15 @@
       "other_voice": "Other",
       "program_note_section": "Programme note",
       "traditional": "Traditional / Unknown",
-      "translation_label": "{{lang}}",
-      "translation_singable": "singable",
-      "translations_section": "Translations",
       "unknown_artist": "Artist",
       "your_guidelines": "Your guidelines",
       "your_solos": "Your solos",
       "solos": "Solos",
       "solo_badge": "Solo",
       "solo_badge_count": "Solo ×{{count}}",
-      "solo_open": "not cast yet"
+      "solo_open": "not cast yet",
+      "lyrics_ipa_system": "Pronunciation, {{system}}",
+      "translation_singable_heading": "{{language}}, singable"
     },
     "piece_page": {
       "back_short": "Songbook",
@@ -3562,14 +3548,8 @@
       "loop": "Loop"
     },
     "project": {
-      "archived_badge": "Archive",
-      "conducting_badge": "You conduct",
-      "standing_in_badge": "Assistant",
-      "managing_badge": "Managing",
       "event": "Event:",
-      "readiness_caption": "{{ready}} of {{total}} parts ready",
-      "readiness_withheld": "Readiness hidden",
-      "readiness_withheld_hint": "Part readiness is the singer's private note — we show it to nobody else.",
+      "readiness_withheld": "readiness hidden",
       "today": "Today, {{day}}",
       "tomorrow": "Tomorrow, {{day}}",
       "rehearsal_hours": "Rehearsal {{start}}–{{end}}",
@@ -3581,7 +3561,11 @@
       "open_rehearsal": "Open the rehearsal",
       "no_rehearsal": "No rehearsal is waiting in the calendar.",
       "open_calendar": "Open the calendar",
-      "empty_program": "The programme is still taking shape."
+      "empty_program": "The programme is still taking shape.",
+      "conducting": "you conduct",
+      "managing": "you manage",
+      "standing_in": "you assist",
+      "readiness_count": "{{ready}} of {{total}} ready"
     },
     "readiness": {
       "group_label": "Your readiness",
@@ -3607,10 +3591,8 @@
       "voice_placeholder": "Voice"
     },
     "row": {
-      "listen": "Play",
-      "open_details": "Open piece details",
       "pause": "Pause",
-      "score": "Score"
+      "listen_piece": "Play: {{title}}"
     },
     "day": {
       "index_entry": "Day plan",
@@ -4267,7 +4249,8 @@
       "removed": "Offline materials removed.",
       "retry": "Download again",
       "starting": "Downloading…",
-      "unavailable": "Offline mode isn't available on this device."
+      "unavailable": "Offline mode isn't available on this device.",
+      "remove_short": "Remove"
     },
     "sync": {
       "flushed": "Offline changes synced.",

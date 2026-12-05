@@ -6,8 +6,9 @@
  * and is counted down on the server's clock, so a phone set an hour wrong
  * neither wakes it early nor holds it late; a notice the server could not hand
  * on (503) may be sent again; marks no voice in the cast can be told of name
- * that voice rather than offer a press that is refused; and on the toolbar,
- * where there is no room for a line of text, a press on a held chip says why.
+ * that voice rather than offer a press that is refused. Neither of its surfaces
+ * has room for a line of text, so a held button carries its reason as its
+ * title, and a press on it says why.
  * @module features/annotations/components/NotifyChoirButton.test
  */
 
@@ -63,13 +64,13 @@ describe("offline", () => {
         return HttpResponse.json({ notified_at: "", recipients: 12, pieces: 1 });
       }),
     );
-    renderWithPanel(<NotifyChoirButton projectId="project-1" surface="page" />);
+    renderWithPanel(<NotifyChoirButton projectId="project-1" surface="head" />);
     const button = await screen.findByRole("button", { name: /Powiadom chór/ });
 
     act(() => setOnline(false));
 
-    expect((button as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText("Chór powiadomisz, gdy wróci internet.")).toBeTruthy();
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.getAttribute("title")).toBe("Chór powiadomisz, gdy wróci internet.");
     fireEvent.click(button);
     fireEvent.click(button);
     expect(presses.count).toBe(0);
@@ -92,15 +93,13 @@ describe("the cooldown", () => {
         ),
       ),
     );
-    renderWithPanel(<NotifyChoirButton projectId="project-1" surface="page" />);
+    renderWithPanel(<NotifyChoirButton projectId="project-1" surface="head" />);
 
-    expect(
-      await screen.findByText(
-        "Chór dostał powiadomienie przed chwilą. Następne wyślesz za 5 minut.",
-      ),
-    ).toBeTruthy();
-    const button = screen.getByRole("button", { name: /Powiadom chór/ }) as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
+    const button = await screen.findByRole("button", { name: /Powiadom chór/ });
+    expect(button.getAttribute("title")).toBe(
+      "Chór dostał powiadomienie przed chwilą. Następne wyślesz za 5 minut.",
+    );
+    expect(button.getAttribute("aria-disabled")).toBe("true");
   });
 });
 
@@ -118,7 +117,7 @@ describe("a notice the server could not hand on", () => {
       }),
     );
     const error = vi.spyOn(toast, "error");
-    renderWithPanel(<NotifyChoirButton projectId="project-1" surface="page" />);
+    renderWithPanel(<NotifyChoirButton projectId="project-1" surface="head" />);
     const button = await screen.findByRole("button", { name: /Powiadom chór/ });
 
     fireEvent.click(button);
@@ -130,7 +129,7 @@ describe("a notice the server could not hand on", () => {
       ),
     );
     const again = await screen.findByRole("button", { name: /Powiadom chór/ });
-    await waitFor(() => expect((again as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() => expect(again.getAttribute("aria-disabled")).toBe("false"));
 
     fireEvent.click(again);
     fireEvent.click(await screen.findByRole("button", { name: "Wyślij do 12 osób" }));
@@ -145,19 +144,17 @@ describe("new marks for a section nobody in the cast can be told in", () => {
         HttpResponse.json(news({ pieces: [], recipients: 0, unreached_sections: "T" })),
       ),
     );
-    renderWithPanel(<NotifyChoirButton projectId="project-1" surface="page" />);
+    renderWithPanel(<NotifyChoirButton projectId="project-1" surface="head" />);
 
-    expect(
-      await screen.findByText(
-        "Nowe uwagi są tylko dla sekcji: tenory. Nikt z tej sekcji nie może jeszcze dostać powiadomienia.",
-      ),
-    ).toBeTruthy();
-    const button = screen.getByRole("button", { name: /Powiadom chór/ }) as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
+    const button = await screen.findByRole("button", { name: /Powiadom chór/ });
+    expect(button.getAttribute("title")).toBe(
+      "Nowe uwagi są tylko dla sekcji: tenory. Nikt z tej sekcji nie może jeszcze dostać powiadomienia.",
+    );
+    expect(button.getAttribute("aria-disabled")).toBe("true");
   });
 });
 
-describe("on the toolbar", () => {
+describe("on the score's toolbar", () => {
   it("answers a press on a held chip with the reason, and sends nothing", async () => {
     const presses = { count: 0 };
     server.use(

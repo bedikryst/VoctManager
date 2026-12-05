@@ -3,8 +3,10 @@
  * @description Per-concert "download for offline practice" affordance. Pulls the
  * concert book, every voice track, every score and their markings down so the
  * chorister can rehearse on the train with no signal — the reliable counterpart
- * to passive streaming. Lives in the Songbook project header, and as one icon
- * in the score stand's top band (`surface="band"`).
+ * to passive streaming. In the songbook it is the project section's one act,
+ * in words at its head's right: the download, its progress, then what is
+ * stored with the way to remove it. On the score stand's top band it is one
+ * icon (`surface="band"`).
  *
  * Deliberately ONE control, not "concert" and "concert + book": the book is what
  * a singer reads from at the rehearsal this is meant for, so a download without
@@ -16,9 +18,9 @@ import React, { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Check, CloudDownload, Loader2, RotateCw, Trash2, TriangleAlert } from "lucide-react";
+import { Check, CloudDownload, Loader2, TriangleAlert } from "lucide-react";
 
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 import { bandButton, bandIconButton } from "@/shared/ui/composites/PdfViewer";
 import { cn } from "@/shared/lib/utils";
 import { useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
@@ -34,12 +36,16 @@ import type { MaterialsDashboardGroup } from "../types/materials.dto";
 interface OfflineDownloadControlProps {
   group: MaterialsDashboardGroup;
   /**
-   * `page` for the songbook's project header; `band` for the score stand's top
+   * `page` for the songbook's project section; `band` for the score stand's top
    * band, one icon on the dark band that names its state in its label, so a
    * tablet takes the programme down before an evening without signal.
    */
   surface?: "page" | "band";
 }
+
+/** A word that acts, underlined, at reading size; 44 px tall under a finger. */
+const WORD_ACT =
+  "inline-flex min-h-11 items-center rounded-control text-sm text-ethereal-graphite underline decoration-ethereal-graphite/40 underline-offset-4 transition-colors hover:text-ethereal-ink hover:decoration-ethereal-ink focus-ring fine-pointer:min-h-0";
 
 /** The stand's band: one icon, its state in its name; the count while it fills. */
 const BandOfflineControl = ({
@@ -150,25 +156,16 @@ export const OfflineDownloadControl = ({
     );
   }
 
-  // Inside a preview the three states below would report the MANAGER's own
-  // offline store for this concert, keyed by project alone — "Dostępne offline"
-  // on a screen that is supposed to be the singer's. So the affordance shows in
-  // its resting shape and does nothing: the singer has it, this device is not
-  // the one that gets to fill up with their materials.
+  // Inside a preview the states below would report the MANAGER's own offline
+  // store for this concert, keyed by project alone ("Dostępne offline" on a
+  // screen that is supposed to be the singer's). So the act shows in its
+  // resting words and does nothing: the singer has it, this device is not the
+  // one that gets to fill up with their materials.
   if (isPreview) {
     return (
-      <span
-        inert
-        className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg border border-ethereal-marble bg-ethereal-alabaster px-2.5 py-1.5 text-ethereal-graphite shadow-glass-solid",
-          INERT_SURFACE,
-        )}
-      >
-        <CloudDownload size={13} className="text-ethereal-gold" aria-hidden="true" />
-        <Eyebrow color="inherit">
-          {t("offline.download.action", "Pobierz na offline")}
-        </Eyebrow>
-      </span>
+      <Text as="span" size="base" color="graphite" inert className={INERT_SURFACE}>
+        {t("offline.download.action", "Pobierz na offline")}
+      </Text>
     );
   }
 
@@ -176,74 +173,50 @@ export const OfflineDownloadControl = ({
     const total = progress?.total ?? 0;
     const done = progress?.done ?? 0;
     return (
-      <span
-        className="inline-flex items-center gap-1.5 rounded-lg border border-ethereal-gold/40 bg-ethereal-gold/10 px-2.5 py-1.5 text-ethereal-gold"
-        aria-live="polite"
-      >
-        <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-        <Eyebrow color="inherit" className="tabular-nums">
-          {total > 0
-            ? t("offline.download.progress", "Pobieranie {{done}}/{{total}}", { done, total })
-            : t("offline.download.starting", "Pobieranie…")}
-        </Eyebrow>
-      </span>
+      <Text as="span" size="base" color="graphite" aria-live="polite" className="inline-flex items-center gap-1.5 tabular-nums">
+        <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+        {total > 0
+          ? t("offline.download.progress", "Pobieranie {{done}}/{{total}}", { done, total })
+          : t("offline.download.starting", "Pobieranie…")}
+      </Text>
     );
   }
 
   if (isReady || isPartial) {
     return (
-      <div className="inline-flex items-center gap-1">
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5",
-            isPartial
-              ? "border-ethereal-incense/40 bg-ethereal-incense/10 text-ethereal-incense"
-              : "border-ethereal-sage/40 bg-ethereal-sage/10 text-ethereal-sage",
-          )}
+      <span className="inline-flex flex-wrap items-center gap-x-4">
+        <Text
+          as="span"
+          size="base"
+          color={isPartial ? "default" : "graphite"}
+          weight={isPartial ? "medium" : undefined}
+          className="inline-flex items-center gap-1.5"
         >
-          {isPartial ? (
-            <TriangleAlert size={13} aria-hidden="true" />
-          ) : (
-            <Check size={13} aria-hidden="true" />
-          )}
-          <Eyebrow color="inherit">
-            {isPartial
-              ? t("offline.download.partial_badge", "Częściowo offline")
-              : t("offline.download.ready_badge", "Dostępne offline")}
-          </Eyebrow>
-        </span>
+          {!isPartial && <Check size={14} aria-hidden="true" />}
+          {isPartial
+            ? t("offline.download.partial_badge", "Częściowo offline")
+            : t("offline.download.ready_badge", "Dostępne offline")}
+        </Text>
         {isPartial && (
-          <button
-            type="button"
-            onClick={handleDownload}
-            aria-label={t("offline.download.retry", "Pobierz ponownie")}
-            className="rounded-lg border border-ethereal-marble bg-ethereal-alabaster p-1.5 text-ethereal-graphite shadow-glass-solid transition-all hover:text-ethereal-ink active:scale-95"
-          >
-            <RotateCw size={13} aria-hidden="true" />
+          <button type="button" onClick={() => void handleDownload()} className={WORD_ACT}>
+            {t("offline.download.retry", "Pobierz ponownie")}
           </button>
         )}
         <button
           type="button"
-          onClick={handleEvict}
+          onClick={() => void handleEvict()}
           aria-label={t("offline.download.remove", "Usuń materiały offline")}
-          className="rounded-lg border border-ethereal-marble bg-ethereal-alabaster p-1.5 text-ethereal-graphite shadow-glass-solid transition-all hover:text-ethereal-ink active:scale-95"
+          className={WORD_ACT}
         >
-          <Trash2 size={13} aria-hidden="true" />
+          {t("offline.download.remove_short", "Usuń")}
         </button>
-      </div>
+      </span>
     );
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleDownload}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-ethereal-marble bg-ethereal-alabaster px-2.5 py-1.5 text-ethereal-graphite shadow-glass-solid transition-all hover:border-ethereal-gold/40 hover:text-ethereal-ink active:scale-95"
-    >
-      <CloudDownload size={13} className="text-ethereal-gold" aria-hidden="true" />
-      <Eyebrow color="inherit">
-        {t("offline.download.action", "Pobierz na offline")}
-      </Eyebrow>
+    <button type="button" onClick={() => void handleDownload()} className={WORD_ACT}>
+      {t("offline.download.action", "Pobierz na offline")}
     </button>
   );
 };

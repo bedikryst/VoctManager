@@ -1,42 +1,66 @@
 /**
  * @file PieceLyricsViewer.tsx
- * @description Artist-facing viewer for the sung text and every
- * Score-Compiler-generated study aid attached to a Piece: original lyrics, IPA
- * pronunciation, every multilingual translation, and the audience-facing
- * program note. Each section appears only when data is present, and the whole
- * block renders nothing when none of them are — which is why the block owns
- * its own label rather than the page placing one above it.
+ * @description The sung text and what was written about it, as a singer
+ * reads them on a piece's page, laid on the sheet without a card. Under
+ * `Tekst i tłumaczenie`: the original in the serif at lyric size, beside it
+ * the pronunciation (IPA) from `md`, since the two align line by line; then
+ * each translation under its language's name in words (`Polski`, `Angielski,
+ * do śpiewania`). Under `Notka programowa`, the programme notes; a note names
+ * its language only when there is more than one, and its register only when
+ * two share a language, since the register is how it was written, not
+ * anything a singer chooses.
  *
- * It is the last reader of a piece's text since the dead `repertoire/*` blocks
- * were deleted. It used to be a disclosure: a chevron that collapsed the only
- * body on the Tekst tab, under a header repeating the tab's own name. The tab
- * switcher already governs whether this is on screen, so the header is a label
- * like every other block's on the page.
+ * Each part appears only when it has text, and the whole block renders
+ * nothing when none has, which is why it owns its section labels.
+ * @module features/materials/components/PieceLyricsViewer
  */
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Languages, ScrollText } from "lucide-react";
 
+import { getLanguageLabel } from "@/features/archive/constants/archiveLanguages";
+import { getProgramNoteToneLabel } from "@/features/archive/constants/audienceMaterial";
 import { getLatinPronunciationLabel } from "@/features/archive/constants/latinPronunciation";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { cn } from "@/shared/lib/utils";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
-import type {
-  MaterialsProgramNote,
-  MaterialsTranslation,
-} from "../types/materials.dto";
+import { Text } from "@/shared/ui/primitives/typography";
+import type { MaterialsProgramNote, MaterialsTranslation } from "../types/materials.dto";
 
 interface PieceLyricsViewerProps {
   originalLyrics?: string | null;
   /** AI-extracted IPA transcription. */
   lyricsIpa?: string | null;
-  /** Latin pronunciation the guide follows, named beside its label. */
+  /** Latin pronunciation the guide follows, named beside its heading. */
   lyricsIpaSystem?: string | null;
   /** Multilingual translations from the AI pipeline (en, pl, fr, …). */
   translations?: MaterialsTranslation[];
   /** Audience-facing program notes. */
   programNotes?: MaterialsProgramNote[];
 }
+
+/** A language's name as a heading: the catalogue's word, its first letter raised. */
+const languageHeading = (code: string, label: string): string =>
+  label ? label.charAt(0).toLocaleUpperCase() + label.slice(1) : code.toUpperCase();
+
+/** One part of the text under a sans sub-heading. */
+const TextPart = ({
+  heading,
+  children,
+}: {
+  readonly heading: string | null;
+  readonly children: React.ReactNode;
+}): React.JSX.Element => (
+  <div>
+    {heading && (
+      <Text as="h3" size="md" weight="medium" color="graphite" className="mb-2">
+        {heading}
+      </Text>
+    )}
+    {children}
+  </div>
+);
+
+/** Lines of sung text in the serif at the size the canon gives lyric lines. */
+const LYRIC = "whitespace-pre-wrap font-serif leading-normal";
 
 export const PieceLyricsViewer = ({
   originalLyrics,
@@ -48,151 +72,92 @@ export const PieceLyricsViewer = ({
   const { t } = useTranslation();
   const ipaSystemLabel = getLatinPronunciationLabel(lyricsIpaSystem, t);
 
-  const cleanedTranslations = (translations ?? []).filter((tr) =>
-    Boolean(tr.text?.trim()),
-  );
-  const cleanedProgramNotes = (programNotes ?? []).filter((note) =>
-    Boolean(note.content?.trim()),
-  );
+  const shownTranslations = (translations ?? []).filter((tr) => Boolean(tr.text?.trim()));
+  const shownNotes = (programNotes ?? []).filter((note) => Boolean(note.content?.trim()));
+  const hasText = Boolean(originalLyrics) || Boolean(lyricsIpa) || shownTranslations.length > 0;
 
-  const hasAnything =
-    Boolean(originalLyrics) ||
-    Boolean(lyricsIpa) ||
-    cleanedTranslations.length > 0 ||
-    cleanedProgramNotes.length > 0;
+  if (!hasText && shownNotes.length === 0) return null;
 
-  if (!hasAnything) {
-    return null;
-  }
+  const noteLanguages = new Set(shownNotes.map((note) => note.language));
+  const noteHeading = (note: MaterialsProgramNote): string | null => {
+    if (shownNotes.length < 2) return null;
+    const language = languageHeading(note.language, getLanguageLabel(note.language, t));
+    const sharesLanguage = shownNotes.some(
+      (other) => other.id !== note.id && other.language === note.language,
+    );
+    const tone = sharesLanguage ? getProgramNoteToneLabel(note.target_tone, t) : null;
+    if (noteLanguages.size < 2) return tone ? languageHeading("", tone) : null;
+    return tone ? `${language}, ${tone}` : language;
+  };
 
   return (
-    <>
-      <SectionLabel>
-        {t("materials.piece.lyrics_translation", "Tekst i tłumaczenie")}
-      </SectionLabel>
-      <GlassCard padding="none" variant="ethereal" className="overflow-hidden">
-        <div className="p-4 md:p-6 flex flex-col gap-6">
-          {/* Original + IPA — side by side when both are present, since
-              IPA aligns line-by-line with the original. */}
-          {(originalLyrics || lyricsIpa) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {originalLyrics && (
-                <div>
-                  <div className="border-b border-ethereal-marble pb-2 mb-3">
-                    <Eyebrow color="muted">
-                      {t("materials.piece.original_lyrics", "Oryginał")}
-                    </Eyebrow>
-                  </div>
-                  <Text
-                    color="default"
-                    className="whitespace-pre-wrap leading-relaxed font-serif"
+    <div className="space-y-10">
+      {hasText && (
+        <section>
+          <SectionLabel>{t("materials.piece.lyrics_translation", "Tekst i tłumaczenie")}</SectionLabel>
+          <div className="flex flex-col gap-8 border-t border-hairline pt-4">
+            {/* Original and IPA side by side from `md`: the IPA follows the
+                original line by line. */}
+            {(originalLyrics || lyricsIpa) && (
+              <div className="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2">
+                {originalLyrics && (
+                  <TextPart heading={t("materials.piece.original_lyrics", "Oryginał")}>
+                    <Text as="p" size="xl" className={LYRIC}>
+                      {originalLyrics}
+                    </Text>
+                  </TextPart>
+                )}
+                {lyricsIpa && (
+                  <TextPart
+                    heading={
+                      ipaSystemLabel
+                        ? t("materials.piece.lyrics_ipa_system", "Wymowa, {{system}}", { system: ipaSystemLabel })
+                        : t("materials.piece.lyrics_ipa", "Wymowa")
+                    }
                   >
-                    {originalLyrics}
-                  </Text>
-                </div>
-              )}
-              {lyricsIpa && (
-                <div>
-                  <div className="border-b border-ethereal-marble pb-2 mb-3 flex items-center gap-2">
-                    <Eyebrow color="muted">
-                      {t("materials.piece.lyrics_ipa", "Wymowa (IPA)")}
-                      {ipaSystemLabel ? ` · ${ipaSystemLabel}` : null}
-                    </Eyebrow>
-                  </div>
-                  <pre className="whitespace-pre-wrap leading-relaxed font-serif text-[13px] text-ethereal-ink">
-                    {lyricsIpa}
-                  </pre>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Translations — every target language as its own block. */}
-          {cleanedTranslations.length > 0 && (
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center gap-2 border-b border-ethereal-marble pb-2">
-                <Languages
-                  size={14}
-                  className="text-ethereal-gold"
-                  aria-hidden="true"
-                />
-                <Eyebrow color="muted">
-                  {t(
-                    "materials.piece.translations_section",
-                    "Tłumaczenia",
-                  )}
-                </Eyebrow>
+                    <Text as="p" size="lg" className={LYRIC}>
+                      {lyricsIpa}
+                    </Text>
+                  </TextPart>
+                )}
               </div>
-              {cleanedTranslations.map((tr) => (
-                <article
+            )}
+
+            {shownTranslations.map((tr) => {
+              const language = languageHeading(tr.target_language, getLanguageLabel(tr.target_language, t));
+              return (
+                <TextPart
                   key={tr.id}
-                  className="rounded-2xl border border-ethereal-marble bg-ethereal-alabaster/55 p-3"
+                  heading={
+                    tr.is_singable
+                      ? t("materials.piece.translation_singable_heading", "{{language}}, do śpiewania", { language })
+                      : language
+                  }
                 >
-                  <div className="flex items-baseline justify-between">
-                    <Eyebrow color="muted">
-                      {t(
-                        "materials.piece.translation_label",
-                        "{{lang}}",
-                        { lang: tr.target_language.toUpperCase() },
-                      )}
-                    </Eyebrow>
-                    {tr.is_singable && (
-                      <Text size="xs" color="muted">
-                        {t(
-                          "materials.piece.translation_singable",
-                          "śpiewalne",
-                        )}
-                      </Text>
-                    )}
-                  </div>
-                  <Text
-                    color="graphite"
-                    className="mt-2 whitespace-pre-wrap leading-relaxed font-serif italic"
-                  >
+                  <Text as="p" size="xl" className={cn(LYRIC, "italic")}>
                     {tr.text}
                   </Text>
-                </article>
-              ))}
-            </div>
-          )}
+                </TextPart>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
-          {/* Program notes — audience-facing context, useful for the
-              choir to know what they're singing about. */}
-          {cleanedProgramNotes.length > 0 && (
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2 border-b border-ethereal-marble pb-2">
-                <ScrollText
-                  size={14}
-                  className="text-ethereal-gold"
-                  aria-hidden="true"
-                />
-                <Eyebrow color="muted">
-                  {t(
-                    "materials.piece.program_note_section",
-                    "Notka programowa",
-                  )}
-                </Eyebrow>
-              </div>
-              {cleanedProgramNotes.map((note) => (
-                <article
-                  key={note.id}
-                  className="rounded-2xl border border-ethereal-marble bg-ethereal-alabaster/55 p-3"
-                >
-                  <Eyebrow color="muted">
-                    {note.language.toUpperCase()} · {note.target_tone}
-                  </Eyebrow>
-                  <Text
-                    color="default"
-                    className="mt-2 whitespace-pre-wrap leading-relaxed"
-                  >
-                    {note.content}
-                  </Text>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-      </GlassCard>
-    </>
+      {shownNotes.length > 0 && (
+        <section>
+          <SectionLabel>{t("materials.piece.program_note_section", "Notka programowa")}</SectionLabel>
+          <div className="flex flex-col gap-6 border-t border-hairline pt-4">
+            {shownNotes.map((note) => (
+              <TextPart key={note.id} heading={noteHeading(note)}>
+                <Text as="p" size="md" className="whitespace-pre-wrap">
+                  {note.content}
+                </Text>
+              </TextPart>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
   );
 };

@@ -1,46 +1,26 @@
 /**
  * @file ProjectMaterialGroup.test.tsx
- * @description Who may tell a project's choir about new marks from the songbook.
- *
- * A member preview is the manager's session wearing the member's screen, so a
- * working "Powiadom chór" there paged the real choir from a screen that promises
- * only to look — and the score stand opened from it was the manager's stand,
- * with their pencil and the choir's set-aside. And a project that is over or
- * called off has no cast left to tell.
- *
- * And where a piece's score opens: on the project's score stand at that piece
- * whenever the stand holds it, so a rehearsal stays on one stand.
+ * @description What a project's section in the songbook opens. The score
+ * stand heads a live project's rows and opens on it; a finished project has
+ * no stand to open. A member preview is the manager's session wearing the
+ * member's screen, so there the stand's row and the project's title stay on
+ * the page and open nothing: the stand would be the manager's, with their
+ * pencil, and the title would lead into the manager's own pages.
  * @module features/materials/components/ProjectMaterialGroup.test
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { act, screen } from "@testing-library/react";
-import { HttpResponse, http } from "msw";
+import { screen } from "@testing-library/react";
 
 import { ArtistPreviewProvider } from "@/app/providers/ArtistPreviewProvider";
 import { renderWithPanel } from "@/test/harness";
-import { server } from "@/test/server";
 
 import { ProjectMaterialGroup } from "./ProjectMaterialGroup";
-import type {
-  MaterialsDashboardGroup,
-  MaterialsPiece,
-} from "../types/materials.dto";
+import type { MaterialsDashboardGroup, MaterialsPiece } from "../types/materials.dto";
 
-// The annotations module reaches the viewer, which loads pdf.js, and pdf.js
-// needs a DOMMatrix that jsdom does not have. Nothing here renders a page.
-vi.mock("react-pdf", () => ({
-  Document: () => null,
-  Page: () => null,
-  pdfjs: { GlobalWorkerOptions: {} },
-}));
-
-const { pieceRow } = vi.hoisted(() => ({ pieceRow: vi.fn() }));
-vi.mock("./PieceRow", () => ({
-  PieceRow: (props: unknown) => {
-    pieceRow(props);
-    return null;
-  },
+vi.mock("./PieceRow", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./PieceRow")>()),
+  PieceRow: () => null,
 }));
 vi.mock("./OfflineDownloadControl", () => ({ OfflineDownloadControl: () => null }));
 
@@ -54,11 +34,11 @@ const group = (status = "ACTIVE"): MaterialsDashboardGroup => ({
     location: null,
     has_score_pdf: true,
   },
-  participationId: null,
-  participationStatus: null,
+  participationId: "participation-1",
+  participationStatus: "CON",
   isConducting: false,
   isLeading: false,
-  isManaging: true,
+  isManaging: false,
   program: [
     {
       order: 1,
@@ -66,27 +46,13 @@ const group = (status = "ACTIVE"): MaterialsDashboardGroup => ({
       piece: {
         id: "piece-1",
         title: "Ave verum",
-        my_readiness: null,
+        my_readiness: "READY",
         materials_withheld: false,
         may_mark_for_choir: false,
       } as unknown as MaterialsPiece,
     },
   ],
 });
-
-const arrangeNews = (): void => {
-  server.use(
-    http.get("*/api/projects/:projectId/marks_news/", () =>
-      HttpResponse.json({
-        since: "2026-10-01T10:00:00Z",
-        notified_at: null,
-        next_allowed_at: null,
-        recipients: 12,
-        pieces: [{ piece_id: "piece-1", title: "Ave verum", composer_name: "", count: 3 }],
-      }),
-    ),
-  );
-};
 
 const KASIA = {
   id: "artist-7",
@@ -97,99 +63,29 @@ const KASIA = {
   voiceLabel: null,
 };
 
-describe("Powiadom chór in the songbook", () => {
-  it("is offered to a manager on a live project", async () => {
-    arrangeNews();
+describe("a project's section in the songbook", () => {
+  it("heads a live project's rows with its score stand", () => {
     renderWithPanel(<ProjectMaterialGroup group={group()} />);
 
-    expect(
-      await screen.findByRole("button", { name: /Powiadom chór/ }),
-    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Nuty/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Pochwała stworzenia" })).toBeTruthy();
+    expect(screen.getByText(/1 z 1 gotowych/)).toBeTruthy();
   });
 
-  it("is never offered inside a member preview, and the stand does not open there", async () => {
-    arrangeNews();
+  it("has no stand to open once the project is over", () => {
+    renderWithPanel(<ProjectMaterialGroup group={group("DONE")} />);
+
+    expect(screen.queryByText("Nuty")).toBeNull();
+  });
+
+  it("opens neither the stand nor the project inside a member preview", () => {
     renderWithPanel(
       <ArtistPreviewProvider artist={KASIA}>
         <ProjectMaterialGroup group={group()} />
       </ArtistPreviewProvider>,
     );
 
-    const open = await screen.findByRole("button", { name: "Nuty" });
-    expect(open.closest("[inert]")).not.toBeNull();
-    expect(screen.queryByRole("button", { name: /Powiadom chór/ })).toBeNull();
-  });
-
-  it("is not offered once the project is over or called off", () => {
-    arrangeNews();
-    for (const status of ["DONE", "CANC"]) {
-      const { unmount } = renderWithPanel(<ProjectMaterialGroup group={group(status)} />);
-      expect(screen.queryByRole("button", { name: /Powiadom chór/ })).toBeNull();
-      unmount();
-    }
-  });
-});
-
-type RowProps = { openInStand?: (pieceId: string, order: number) => Promise<boolean> };
-
-const arrangeMap = (boundPages: number[]): void => {
-  server.use(
-    http.get("*/api/projects/:projectId/score_map/", () =>
-      HttpResponse.json({
-        available: true,
-        stamp: "build-1",
-        items: [
-          { id: "item-1", order: 1, title: "Ave verum", composer: "", is_encore: false, first_page: 3, last_page: 4 },
-        ],
-        pages: boundPages.map((page) => ({ page, edition: "edition-1", src_page: page - 2, box: [0, 0, 1, 1] })),
-      }),
-    ),
-  );
-};
-
-const lastRow = (): RowProps => pieceRow.mock.lastCall?.[0] as RowProps;
-
-const openRow = async (): Promise<boolean> => {
-  let opened = false;
-  await act(async () => {
-    opened = (await lastRow().openInStand?.("piece-1", 1)) ?? false;
-  });
-  return opened;
-};
-
-describe("a piece's score in the songbook", () => {
-  it("opens the stand at that piece when the built book binds it", async () => {
-    arrangeNews();
-    arrangeMap([3, 4]);
-    renderWithPanel(<ProjectMaterialGroup group={group()} />);
-
-    expect(await openRow()).toBe(true);
-  });
-
-  it("opens the stand at that piece when the book is a hand-uploaded file", async () => {
-    arrangeNews();
-    arrangeMap([]);
-    renderWithPanel(<ProjectMaterialGroup group={group()} />);
-
-    expect(await openRow()).toBe(true);
-  });
-
-  it("leaves the piece to its edition when the built book holds no pages for it", async () => {
-    arrangeNews();
-    arrangeMap([5, 6]);
-    renderWithPanel(<ProjectMaterialGroup group={group()} />);
-
-    expect(await openRow()).toBe(false);
-  });
-
-  it("does not route a member preview's rows onto the stand", () => {
-    arrangeNews();
-    renderWithPanel(
-      <ArtistPreviewProvider artist={KASIA}>
-        <ProjectMaterialGroup group={group()} />
-      </ArtistPreviewProvider>,
-    );
-
-    expect(lastRow().openInStand).toBeUndefined();
+    expect(screen.getByText("Nuty")).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

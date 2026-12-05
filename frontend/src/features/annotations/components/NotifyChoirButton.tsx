@@ -15,10 +15,10 @@
  * server said was left, on this device's clock, and when that runs out it asks
  * the server again instead of deciding by itself that the time has come.
  *
- * Three surfaces: `page` for the project's materials, with the reason printed
- * under the button; `head` among a page head's acts (the score book's), and
- * `chrome` for the annotation toolbar over a score, both without room for a
- * line of text, so a press on a held button says why instead. Mount it only for a reader who may press it (a manager
+ * Two surfaces: `head` among a page head's acts (the score book's), and
+ * `chrome` for the annotation toolbar over a score. Neither has room for a
+ * line of text, so a held button carries its reason as its title, and a press
+ * on it says why. Mount it only for a reader who may press it (a manager
  * or the podium conductor, never inside a member preview); the server refuses
  * everyone else.
  * @module features/annotations/components
@@ -40,7 +40,7 @@ import { VOICE_SECTION_NAMES } from "./MarkVoicePicker";
 
 interface NotifyChoirButtonProps {
   projectId: string;
-  surface: "page" | "chrome" | "head";
+  surface: "chrome" | "head";
   className?: string;
 }
 
@@ -163,75 +163,48 @@ export const NotifyChoirButton = ({
     );
   }
 
-  if (surface === "chrome") {
-    return (
-      <button
-        type="button"
-        onClick={press}
-        // Held, not disabled: a disabled button takes no tap, and the tap is
-        // the only way the reason reaches a reader on a tablet.
-        aria-disabled={held}
-        aria-label={reason ? `${label}. ${reason}` : label}
-        title={reason ?? titles}
-        className={cn(
-          "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 transition-colors aria-disabled:opacity-40",
-          armed
-            ? "bg-ethereal-gold/90 text-surface-inverse"
-            : "bg-ink-on-inverse/10 text-ink-on-inverse hover:bg-ink-on-inverse/20",
-          className,
-        )}
+  return (
+    <button
+      type="button"
+      onClick={press}
+      // Held, not disabled: a disabled button takes no tap, and the tap is
+      // the only way the reason reaches a reader on a tablet.
+      aria-disabled={held}
+      aria-label={reason ? `${label}. ${reason}` : label}
+      title={reason ?? titles}
+      className={cn(
+        "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 transition-colors aria-disabled:opacity-40",
+        armed
+          ? "bg-ethereal-gold/90 text-surface-inverse"
+          : "bg-ink-on-inverse/10 text-ink-on-inverse hover:bg-ink-on-inverse/20",
+        className,
+      )}
+    >
+      {armed ? (
+        <Check size={14} aria-hidden="true" />
+      ) : (
+        <Megaphone size={14} aria-hidden="true" />
+      )}
+      <Text
+        as="span"
+        size="sm"
+        weight="medium"
+        color="inherit"
+        className={cn(!armed && "hidden sm:inline")}
       >
-        {armed ? (
-          <Check size={14} aria-hidden="true" />
-        ) : (
-          <Megaphone size={14} aria-hidden="true" />
-        )}
+        {label}
+      </Text>
+      {!armed && pieceCount > 0 && (
         <Text
           as="span"
-          size="sm"
-          weight="medium"
+          size="xs"
+          weight="semibold"
           color="inherit"
-          className={cn(!armed && "hidden sm:inline")}
+          className="rounded-full bg-ethereal-gold/90 px-1.5 text-surface-inverse"
         >
-          {label}
+          {pieceCount}
         </Text>
-        {!armed && pieceCount > 0 && (
-          <Text
-            as="span"
-            size="xs"
-            weight="semibold"
-            color="inherit"
-            className="rounded-full bg-ethereal-gold/90 px-1.5 text-surface-inverse"
-          >
-            {pieceCount}
-          </Text>
-        )}
-      </button>
-    );
-  }
-
-  return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <Button
-        variant={armed ? "primary" : "secondary"}
-        size="touch"
-        leftIcon={
-          armed ? <Check size={14} aria-hidden="true" /> : <Megaphone size={14} aria-hidden="true" />
-        }
-        onClick={press}
-        disabled={held}
-        isLoading={notify.isPending}
-        className="w-full sm:w-auto"
-      >
-        {armed
-          ? label
-          : pieceCount > 0
-            ? t("annotations.notify.cta_count", { count: pieceCount })
-            : label}
-      </Button>
-      <Text size="xs" color="muted">
-        {reason ?? t("annotations.notify.pieces", { titles })}
-      </Text>
-    </div>
+      )}
+    </button>
   );
 };

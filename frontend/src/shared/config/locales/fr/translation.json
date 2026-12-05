@@ -55,8 +55,7 @@
       "cooling_down_for_one": "Le chœur vient d'être prévenu. Prochain envoi possible dans {{count}} minute.",
       "cooling_down_for_other": "Le chœur vient d'être prévenu. Prochain envoi possible dans {{count}} minutes.",
       "offline": "Vous pourrez prévenir le chœur une fois la connexion revenue.",
-      "unavailable": "Impossible de prévenir le chœur pour le moment. Réessayez dans un instant.",
-      "pieces": "Nouvelles annotations : {{titles}}"
+      "unavailable": "Impossible de prévenir le chœur pour le moment. Réessayez dans un instant."
     },
     "set_aside": {
       "title": "Mettre les annotations de côté",
@@ -3458,40 +3457,28 @@
   },
   "materials": {
     "dashboard": {
-      "description": "Les partitions, le mixeur de voix et vos parties — tout ce qu'il faut pour vous préparer.",
       "empty_archive_desc": "Les supports des concerts déjà terminés apparaîtront ici.",
       "empty_archive_title": "Les archives sont vides",
       "empty_desc": "Vous n’avez actuellement aucun projet à venir ou le chef n’a pas encore validé le programme.",
       "empty_title": "Aucun support attribué",
-      "empty_unpracticed_desc": "Beau travail — vous avez marqué chaque partie comme prête.",
-      "empty_unpracticed_title": "Tout est travaillé",
-      "filter_unpracticed": "À travailler",
-      "search_placeholder": "Rechercher une pièce ou un compositeur...",
-      "subtitle": "Espace artiste",
+      "filter_unpracticed": "{{count}} à travailler",
+      "search_placeholder": "Rechercher une pièce ou un compositeur…",
       "sync_error_desc": "Impossible de charger les supports. Actualisez la page.",
       "sync_error_title": "Erreur de synchronisation",
       "syncing": "Synchronisation de la bibliothèque...",
-      "tab_archive": "Archives ({{count}})",
-      "tab_archive_one": "Archives ({{count}})",
-      "tab_archive_few": "Archives ({{count}})",
-      "tab_archive_many": "Archives ({{count}})",
-      "tab_archive_other": "Archives ({{count}})",
-      "tab_upcoming": "À venir ({{count}})",
-      "tab_upcoming_one": "À venir ({{count}})",
-      "tab_upcoming_few": "À venir ({{count}})",
-      "tab_upcoming_many": "À venir ({{count}})",
-      "tab_upcoming_other": "À venir ({{count}})",
-      "title": "Mon",
-      "title_highlight": "Carnet.",
-      "view_aria": "Vue des supports"
+      "tab_archive": "Archives",
+      "tab_upcoming": "À venir",
+      "title": "Recueil",
+      "view_aria": "Vue des supports",
+      "empty_search_title": "Aucune pièce ne correspond",
+      "empty_search_desc": "Modifiez la recherche."
     },
     "piece": {
       "access_locked_desc": "Le projet est terminé. Les supports de travail ne sont plus disponibles en raison de la protection de la propriété intellectuelle.",
       "access_locked_title": "Accès verrouillé",
       "cast_divisi": "Distribution (Divisi)",
-      "encore_badge": "Bis",
       "instrumental_badge": "Instrumental",
-      "lyrics_ipa": "Prononciation (API)",
+      "lyrics_ipa": "Prononciation",
       "lyrics_translation": "Paroles et traduction",
       "no_divisi": "Aucune division vocale définie.",
       "no_pdf": "Partition indisponible",
@@ -3499,16 +3486,15 @@
       "other_voice": "Autre",
       "program_note_section": "Note de programme",
       "traditional": "Traditionnel / Inconnu",
-      "translation_label": "{{lang}}",
-      "translation_singable": "chantable",
-      "translations_section": "Traductions",
       "unknown_artist": "Artiste",
       "your_guidelines": "Vos consignes",
       "your_solos": "Vos solos",
       "solos": "Solos",
       "solo_badge": "Solo",
       "solo_badge_count": "Solo ×{{count}}",
-      "solo_open": "pas encore distribué"
+      "solo_open": "pas encore distribué",
+      "lyrics_ipa_system": "Prononciation, {{system}}",
+      "translation_singable_heading": "{{language}}, chantable"
     },
     "piece_page": {
       "back_short": "Carnet",
@@ -3580,14 +3566,8 @@
       "loop": "Boucle"
     },
     "project": {
-      "archived_badge": "Archives",
-      "conducting_badge": "Vous dirigez",
-      "standing_in_badge": "Assistant",
-      "managing_badge": "Gestion",
       "event": "Événement :",
-      "readiness_caption": "{{ready}} parties prêtes sur {{total}}",
-      "readiness_withheld": "Préparation masquée",
-      "readiness_withheld_hint": "La préparation des parties est la note privée du choriste — nous ne la montrons à personne d'autre.",
+      "readiness_withheld": "préparation masquée",
       "today": "Aujourd'hui, {{day}}",
       "tomorrow": "Demain, {{day}}",
       "rehearsal_hours": "Répétition {{start}}–{{end}}",
@@ -3599,7 +3579,11 @@
       "open_rehearsal": "Ouvrir la répétition",
       "no_rehearsal": "Aucune répétition n'attend au calendrier.",
       "open_calendar": "Ouvrir le calendrier",
-      "empty_program": "Le programme se dessine encore."
+      "empty_program": "Le programme se dessine encore.",
+      "conducting": "vous dirigez",
+      "managing": "vous gérez",
+      "standing_in": "vous assistez",
+      "readiness_count": "{{ready}} sur {{total}} prêtes"
     },
     "readiness": {
       "group_label": "Votre préparation",
@@ -3625,10 +3609,8 @@
       "voice_placeholder": "Voix"
     },
     "row": {
-      "listen": "Lecture",
-      "open_details": "Ouvrir les détails de la pièce",
       "pause": "Pause",
-      "score": "Partition"
+      "listen_piece": "Écouter : {{title}}"
     },
     "day": {
       "index_entry": "Plan de la journée",
@@ -4285,7 +4267,8 @@
       "removed": "Fichiers hors ligne supprimés.",
       "retry": "Télécharger à nouveau",
       "starting": "Téléchargement…",
-      "unavailable": "Le mode hors ligne n'est pas disponible sur cet appareil."
+      "unavailable": "Le mode hors ligne n'est pas disponible sur cet appareil.",
+      "remove_short": "Supprimer"
     },
     "sync": {
       "flushed": "Modifications hors ligne synchronisées.",

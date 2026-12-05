@@ -103,7 +103,7 @@ const MediaSessionBridge = ({
               ? `${piece.title} · ${t("materials.player.tempo_giusto", "Tempo giusto")}`
               : piece.title,
           artist: piece.composer || undefined,
-          album: t("materials.dashboard.title_highlight", "Śpiewnik"),
+          album: t("materials.dashboard.title", "Śpiewnik"),
         })
       : null;
   }, [piece, t]);

@@ -2,26 +2,23 @@
  * @file ReadinessControl.tsx
  * @description The singer's three-state practice readiness self-report, as
  * the panel's one value control (`SegmentedTabs`, equal keys across the
- * page's column), plus a compact dot for the songbook's rows in their status
- * hues (sage ready, gold in progress, neutral untouched).
+ * page's column), and the state as a word for the songbook's rows.
  */
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { CircleCheck, CircleDashed, CircleDotDashed } from "lucide-react";
 
-import { cn } from "@/shared/lib/utils";
 import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
+import { Text } from "@/shared/ui/primitives/typography";
 import type { MaterialsReadinessStatus } from "../types/materials.dto";
 
 const STATES: readonly {
   id: MaterialsReadinessStatus;
   labelKey: string;
   fallback: string;
-  Icon: typeof CircleDashed;
 }[] = [
-  { id: "NOT_STARTED", labelKey: "materials.readiness.not_started", fallback: "Nie zaczęte", Icon: CircleDashed },
-  { id: "IN_PROGRESS", labelKey: "materials.readiness.in_progress", fallback: "Ćwiczę", Icon: CircleDotDashed },
-  { id: "READY", labelKey: "materials.readiness.ready", fallback: "Znam partię", Icon: CircleCheck },
+  { id: "NOT_STARTED", labelKey: "materials.readiness.not_started", fallback: "Nie zaczęte" },
+  { id: "IN_PROGRESS", labelKey: "materials.readiness.in_progress", fallback: "Ćwiczę" },
+  { id: "READY", labelKey: "materials.readiness.ready", fallback: "Znam partię" },
 ];
 
 interface ReadinessControlProps {
@@ -53,32 +50,22 @@ export const ReadinessControl = ({
   );
 };
 
-/** Compact status dot for list rows — readable at a glance, no interaction. */
-export const ReadinessDot = ({
+/**
+ * The state as a word in a songbook row: `Znam partię` in ink, `Ćwiczę` in the
+ * row's graphite, and nothing for a part not started, which is where every
+ * part begins and so says nothing.
+ */
+export const ReadinessWord = ({
   value,
-  className,
 }: {
   value: MaterialsReadinessStatus;
-  className?: string;
-}): React.JSX.Element => {
+}): React.JSX.Element | null => {
   const { t } = useTranslation();
+  if (value === "NOT_STARTED") return null;
   const state = STATES.find((entry) => entry.id === value) ?? STATES[0];
-  const Icon = state.Icon;
-
   return (
-    <span
-      title={t(state.labelKey, state.fallback)}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center",
-        value === "READY"
-          ? "text-ethereal-sage"
-          : value === "IN_PROGRESS"
-            ? "text-ethereal-gold"
-            : "text-ethereal-graphite/35",
-        className,
-      )}
-    >
-      <Icon size={15} aria-hidden="true" />
-    </span>
+    <Text as="span" size={null} color={value === "READY" ? "default" : "inherit"} weight={value === "READY" ? "medium" : undefined}>
+      {t(state.labelKey, state.fallback)}
+    </Text>
   );
 };

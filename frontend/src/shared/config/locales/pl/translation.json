@@ -60,8 +60,7 @@
       "cooling_down_for_few": "Chór dostał powiadomienie przed chwilą. Następne wyślesz za {{count}} minuty.",
       "cooling_down_for_many": "Chór dostał powiadomienie przed chwilą. Następne wyślesz za {{count}} minut.",
       "offline": "Chór powiadomisz, gdy wróci internet.",
-      "unavailable": "Nie udało się teraz powiadomić chóru. Spróbuj ponownie za chwilę.",
-      "pieces": "Nowe uwagi: {{titles}}"
+      "unavailable": "Nie udało się teraz powiadomić chóru. Spróbuj ponownie za chwilę."
     },
     "set_aside": {
       "title": "Odłóż uwagi",
@@ -3513,40 +3512,28 @@
   },
   "materials": {
     "dashboard": {
-      "description": "Nuty, mikser głosów i Twoje partie — wszystko, czego potrzebujesz do przygotowań.",
       "empty_archive_desc": "Tu trafią materiały z zakończonych już koncertów.",
       "empty_archive_title": "Archiwum jest puste",
       "empty_desc": "W tej chwili nie masz nadchodzących projektów lub dyrygent nie zatwierdził jeszcze żadnego programu.",
       "empty_title": "Brak przypisanych materiałów",
-      "empty_unpracticed_desc": "Świetna robota — oznaczyłeś każdą partię jako gotową.",
-      "empty_unpracticed_title": "Wszystko przećwiczone",
-      "filter_unpracticed": "Do przećwiczenia",
-      "search_placeholder": "Szukaj utworu lub kompozytora...",
-      "subtitle": "Strefa Artysty",
+      "filter_unpracticed": "{{count}} do przećwiczenia",
+      "search_placeholder": "Szukaj utworu lub kompozytora…",
       "sync_error_desc": "Nie udało się załadować materiałów. Odśwież stronę.",
       "sync_error_title": "Błąd synchronizacji",
       "syncing": "Synchronizacja biblioteki...",
-      "tab_archive": "Archiwum ({{count}})",
-      "tab_archive_one": "Archiwum ({{count}})",
-      "tab_archive_few": "Archiwum ({{count}})",
-      "tab_archive_many": "Archiwum ({{count}})",
-      "tab_archive_other": "Archiwum ({{count}})",
-      "tab_upcoming": "Nadchodzące ({{count}})",
-      "tab_upcoming_one": "Nadchodzące ({{count}})",
-      "tab_upcoming_few": "Nadchodzące ({{count}})",
-      "tab_upcoming_many": "Nadchodzące ({{count}})",
-      "tab_upcoming_other": "Nadchodzące ({{count}})",
-      "title": "Mój",
-      "title_highlight": "Śpiewnik.",
-      "view_aria": "Widok materiałów"
+      "tab_archive": "Archiwum",
+      "tab_upcoming": "Nadchodzące",
+      "title": "Śpiewnik",
+      "view_aria": "Widok materiałów",
+      "empty_search_title": "Żaden utwór nie pasuje",
+      "empty_search_desc": "Zmień wyszukiwanie."
     },
     "piece": {
       "access_locked_desc": "Projekt został zakończony. Materiały ćwiczeniowe nie są już dostępne ze względu na ochronę własności intelektualnej.",
       "access_locked_title": "Dostęp Zablokowany",
       "cast_divisi": "Obsada (Divisi)",
-      "encore_badge": "Bis",
       "instrumental_badge": "Instrumentalny",
-      "lyrics_ipa": "Wymowa (IPA)",
+      "lyrics_ipa": "Wymowa",
       "lyrics_translation": "Tekst i tłumaczenie",
       "no_divisi": "Brak zdefiniowanego podziału głosów.",
       "no_pdf": "Nuty niedostępne",
@@ -3554,16 +3541,15 @@
       "other_voice": "Inne",
       "program_note_section": "Notka programowa",
       "traditional": "Tradycyjny / Nieznany",
-      "translation_label": "{{lang}}",
-      "translation_singable": "śpiewalne",
-      "translations_section": "Tłumaczenia",
       "unknown_artist": "Artysta",
       "your_guidelines": "Twoje wytyczne",
       "your_solos": "Twoje solówki",
       "solos": "Solówki",
       "solo_badge": "Solo",
       "solo_badge_count": "Solo ×{{count}}",
-      "solo_open": "jeszcze nieobsadzona"
+      "solo_open": "jeszcze nieobsadzona",
+      "lyrics_ipa_system": "Wymowa, {{system}}",
+      "translation_singable_heading": "{{language}}, do śpiewania"
     },
     "piece_page": {
       "back_short": "Śpiewnik",
@@ -3635,14 +3621,8 @@
       "loop": "Pętla"
     },
     "project": {
-      "archived_badge": "Archiwum",
-      "conducting_badge": "Prowadzisz",
-      "standing_in_badge": "Asystent",
-      "managing_badge": "Zarządzasz",
       "event": "Wydarzenie:",
-      "readiness_caption": "{{ready}} z {{total}} partii gotowych",
-      "readiness_withheld": "Gotowość ukryta",
-      "readiness_withheld_hint": "Gotowość partii to prywatna notatka chórzysty — nie pokazujemy jej nikomu innemu.",
+      "readiness_withheld": "gotowość ukryta",
       "today": "Dziś, {{day}}",
       "tomorrow": "Jutro, {{day}}",
       "rehearsal_hours": "Próba {{start}}–{{end}}",
@@ -3654,7 +3634,11 @@
       "open_rehearsal": "Otwórz próbę",
       "no_rehearsal": "Żadna próba nie czeka teraz w kalendarzu.",
       "open_calendar": "Otwórz kalendarz",
-      "empty_program": "Program jeszcze się układa."
+      "empty_program": "Program jeszcze się układa.",
+      "conducting": "prowadzisz",
+      "managing": "zarządzasz",
+      "standing_in": "asystujesz",
+      "readiness_count": "{{ready}} z {{total}} gotowych"
     },
     "readiness": {
       "group_label": "Twoja gotowość",
@@ -3680,10 +3664,8 @@
       "voice_placeholder": "Głos"
     },
     "row": {
-      "listen": "Odtwórz",
-      "open_details": "Otwórz szczegóły utworu",
       "pause": "Pauza",
-      "score": "Nuty"
+      "listen_piece": "Odtwórz: {{title}}"
     },
     "day": {
       "index_entry": "Plan dnia",
@@ -4394,7 +4376,8 @@
       "removed": "Usunięto materiały offline.",
       "retry": "Pobierz ponownie",
       "starting": "Pobieranie…",
-      "unavailable": "Tryb offline jest niedostępny na tym urządzeniu."
+      "unavailable": "Tryb offline jest niedostępny na tym urządzeniu.",
+      "remove_short": "Usuń"
     },
     "sync": {
       "flushed": "Zsynchronizowano zmiany zapisane offline.",
