@@ -1,20 +1,30 @@
 /**
  * @file StatePanel.tsx
  * @description Reusable empty, warning, and recovery surface for feature states.
- * Provides a consistent editorial layout for iconography, copy, and actions.
+ * An empty place carries an engraved `sign` (`EngravedSign`): a stave when the viewer can write
+ * in it, a rest when there is nothing now and it is not theirs to change, the final barline when
+ * they finished a queue. A search with no match, a warning and an error carry an `icon` instead.
  */
 
 import React from "react";
 
 import { cn } from "@/shared/lib/utils";
 import { GlassCard } from "@/shared/ui/composites/GlassCard";
+import {
+  EngravedSign,
+  SIGN_STAFF_SPACE,
+  type EngravedSignSpec,
+} from "@/shared/ui/engraving/EngravedSign";
 import { Caption, Eyebrow, Heading, Text } from "@/shared/ui/primitives/typography";
 
 type StateTone = "default" | "warning" | "danger";
 type StateVariant = "page" | "inline";
 
 export interface StatePanelProps extends React.HTMLAttributes<HTMLDivElement> {
-  icon: React.ReactNode;
+  /** A search with no match, a warning, an error; or where a place shows either, its other state. */
+  icon?: React.ReactNode;
+  /** The empty place's engraved sign. Wins over `icon`. */
+  sign?: EngravedSignSpec;
   title: string;
   description?: string;
   eyebrow?: string;
@@ -48,6 +58,7 @@ const inlineToneClassMap: Record<StateTone, string> = {
 
 export function StatePanel({
   icon,
+  sign,
   title,
   description,
   eyebrow,
@@ -70,9 +81,15 @@ export function StatePanel({
         )}
         {...props}
       >
-        <span className={inlineToneClassMap[tone]} aria-hidden="true">
-          {icon}
-        </span>
+        {sign ? (
+          <span className="text-ethereal-graphite">
+            <EngravedSign sign={sign} space={SIGN_STAFF_SPACE.inline} />
+          </span>
+        ) : (
+          <span className={inlineToneClassMap[tone]} aria-hidden="true">
+            {icon}
+          </span>
+        )}
         {eyebrow && <Eyebrow color="muted">{eyebrow}</Eyebrow>}
         <Text size="base" weight="medium" color="graphite">
           {title}
@@ -99,12 +116,19 @@ export function StatePanel({
       )}
       {...props}
     >
-      <div
-        className={cn("rounded-full border p-4 shadow-sm", toneClassMap[tone])}
-        aria-hidden="true"
-      >
-        {icon}
-      </div>
+      {sign ? (
+        // A sign stands on the paper as it does on a page of music: no chip around it.
+        <span className="text-ethereal-graphite">
+          <EngravedSign sign={sign} space={SIGN_STAFF_SPACE.page} />
+        </span>
+      ) : (
+        <div
+          className={cn("rounded-full border p-4 shadow-sm", toneClassMap[tone])}
+          aria-hidden="true"
+        >
+          {icon}
+        </div>
+      )}
 
       <div className={cn("space-y-2", isCentered && "max-w-2xl")}>
         {eyebrow && <Eyebrow color="muted">{eyebrow}</Eyebrow>}

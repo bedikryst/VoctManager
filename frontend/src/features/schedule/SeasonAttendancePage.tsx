@@ -16,7 +16,7 @@
 import React, { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowDownUp, CalendarRange, ClipboardCheck } from "lucide-react";
+import { ArrowDownUp, CalendarRange } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -125,7 +125,7 @@ export default function SeasonAttendancePage(): React.JSX.Element {
           <SheetLoadError onRetry={() => void refetch()} />
         ) : register.evenings.length === 0 ? (
           <StatePanel
-            icon={<ClipboardCheck size={22} aria-hidden="true" />}
+            sign={{ kind: "rest" }}
             title={t("schedule.season.empty_title", "Sezon jeszcze się nie zaczął")}
             description={t("schedule.season.empty_body", "Gdy odbędzie się pierwsza próba, jej lista stanie tutaj.")}
             className="mt-8"

@@ -13,7 +13,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, Users } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { SectionDot } from "@/features/artists/components/SectionDot";
 import { TessituraNames } from "@/features/artists/components/Tessitura";
@@ -26,6 +26,7 @@ import { Avatar } from "@/shared/ui/composites/Avatar";
 import { RecordGroup, RecordRow, type RecordColumn } from "@/shared/ui/composites/RecordList";
 import { SheetDialog } from "@/shared/ui/composites/SheetDialog";
 import { SheetTabs, type SheetTabItem } from "@/shared/ui/composites/SheetTabs";
+import { useHappenedHere } from "@/shared/lib/useHappenedHere";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
@@ -132,6 +133,8 @@ export const AddToCastDialog = ({
   ];
   const shown = tab === "ALL" ? groups.filter((group) => group.entries.length > 0) : groups.filter((g) => g.key === tab);
   const isEmpty = shown.every((group) => group.entries.length === 0);
+  // Ruled when this viewer adds the last member, not when the dialog opens on a full cast.
+  const castHere = useHappenedHere(pool.length === 0);
 
   return (
     <SheetDialog
@@ -166,7 +169,8 @@ export const AddToCastDialog = ({
           <StatePanel
             variant="inline"
             className="py-10"
-            icon={query.trim() ? <Search size={24} aria-hidden="true" /> : <Users size={24} aria-hidden="true" />}
+            sign={query.trim() ? undefined : pool.length === 0 ? { kind: "final", ruled: castHere } : { kind: "rest" }}
+            icon={<Search size={24} aria-hidden="true" />}
             title={
               query.trim()
                 ? t("projects.cast.empty_no_matches", "Brak wyników")

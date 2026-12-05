@@ -19,7 +19,7 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Archive, ArrowLeft, ChevronRight, CircleAlert, Inbox, Plus, RotateCw, Search, SearchX } from "lucide-react";
+import { Archive, ArrowLeft, ChevronRight, CircleAlert, Plus, RotateCw, Search, SearchX } from "lucide-react";
 
 import { FoldLine } from "@/shared/ui/composites/FoldLine";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
@@ -272,7 +272,7 @@ const MessagesPage: React.FC = () => {
     ) : (
       <StatePanel
         variant="inline"
-        icon={<Inbox size={24} strokeWidth={1.5} />}
+        sign={{ kind: "stave" }}
         title={t("messages.list.empty_title", "Cisza w skrzynce")}
         description={t("messages.list.empty", "Nie ma jeszcze żadnych rozmów. Zacznij nową wiadomością.")}
       />

@@ -32,7 +32,6 @@ import {
   CheckCircle2,
   CircleAlert,
   FileText,
-  Loader2,
   Sparkles,
   UploadCloud,
   X,
@@ -44,6 +43,8 @@ import { Button } from "@/shared/ui/primitives/Button";
 import { Select } from "@/shared/ui/primitives/Select";
 import { Caption, Heading, Text } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
+import { useHappenedHere } from "@/shared/lib/useHappenedHere";
+import { ConductorHand } from "@/shared/ui/kinematics/ConductorHand";
 import { INGESTION_STATUS, type LatinPronunciationCode } from "@/shared/types";
 
 import { useLiveIngestion } from "../api/archive.queries";
@@ -281,16 +282,23 @@ const UploadRow = ({ entry, onRemove }: UploadRowProps): React.JSX.Element => {
                 : "ingesting"; // HTTP upload done, pipeline still running
 
   const isErr = view === "upload_failed" || view === "ingest_failed";
+  const isWorking = view === "ingesting" || view === "uploading";
+  // A run that finished while this row was watched gets the cut-off before its result; one found
+  // finished on arrival shows the result at once.
+  const finishedHere = useHappenedHere(view === "awaiting" || view === "ready");
+  const [cutOff, setCutOff] = useState(false);
+  const releasing = finishedHere && !cutOff;
+  const toneView: RowView = releasing ? "ingesting" : view;
 
   const avatarTone = isErr
     ? "border-ethereal-crimson/50 bg-ethereal-crimson/10 text-ethereal-crimson"
-    : view === "ready"
+    : toneView === "ready"
       ? "border-ethereal-sage/50 bg-ethereal-sage/15 text-ethereal-sage"
-      : view === "awaiting"
+      : toneView === "awaiting"
         ? "border-ethereal-gold/50 bg-ethereal-gold/15 text-ethereal-gold"
         : overloaded
           ? "border-ethereal-gold/50 bg-ethereal-gold/10 text-ethereal-gold"
-          : view === "ingesting"
+          : toneView === "ingesting"
             ? "border-ethereal-amethyst/40 bg-ethereal-amethyst/10 text-ethereal-amethyst"
             : "border-hairline-strong bg-ethereal-marble/80 text-ethereal-graphite";
 
@@ -312,12 +320,18 @@ const UploadRow = ({ entry, onRemove }: UploadRowProps): React.JSX.Element => {
       >
         {isErr ? (
           <CircleAlert size={16} strokeWidth={2} />
+        ) : isWorking || releasing ? (
+          // One element through work and its ending, so the hand that cuts off is the one
+          // that was beating.
+          <ConductorHand
+            kind={releasing ? "done" : overloaded ? "held" : "work"}
+            size="inline"
+            onCutOff={() => setCutOff(true)}
+          />
         ) : view === "ready" ? (
           <CheckCircle2 size={16} strokeWidth={2} />
         ) : view === "awaiting" ? (
           <Sparkles size={16} strokeWidth={2} />
-        ) : view === "ingesting" || view === "uploading" ? (
-          <Loader2 size={16} strokeWidth={2} className="animate-spin" />
         ) : (
           <FileText size={16} strokeWidth={1.8} />
         )}

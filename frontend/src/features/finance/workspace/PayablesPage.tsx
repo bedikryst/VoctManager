@@ -451,7 +451,11 @@ export default function PayablesPage(): React.JSX.Element {
       selection={selection}
       footer={footer}
       className={cn("transition-opacity", query.isPlaceholderData && "opacity-60")}
-      empty={{ icon: <HandCoins size={22} strokeWidth={1.5} />, title: emptyTitle }}
+      empty={{
+        icon: <HandCoins size={22} strokeWidth={1.5} />,
+        sign: hasFilters ? undefined : unpaid ? { kind: "final" } : { kind: "rest" },
+        title: emptyTitle,
+      }}
       mobile={{
         title: payeeOf,
         flags: refusal,

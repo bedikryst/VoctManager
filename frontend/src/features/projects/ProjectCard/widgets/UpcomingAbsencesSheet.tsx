@@ -22,7 +22,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { CalendarCheck, ChevronRight, Grid } from "lucide-react";
+import { ChevronRight, Grid } from "lucide-react";
 
 import { ATTENDANCE_STATUS_META } from "@/features/rehearsals/constants/attendanceMeta";
 import { cn } from "@/shared/lib/utils";
@@ -116,7 +116,7 @@ export const UpcomingAbsencesSheet = ({
       {groups.length === 0 ? (
         <StatePanel
           variant="inline"
-          icon={<CalendarCheck size={28} aria-hidden="true" />}
+          sign={{ kind: "rest" }}
           title={t(
             "projects.overview.absences_sheet.empty",
             "Na nadchodzących próbach nikt nie zgłosił nieobecności.",

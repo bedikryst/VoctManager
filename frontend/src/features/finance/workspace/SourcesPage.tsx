@@ -14,7 +14,6 @@
 
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Landmark } from "lucide-react";
 
 import { useIsOnline } from "@/shared/lib/dom/useIsOnline";
 import { useNow } from "@/shared/lib/dom/useNow";
@@ -211,7 +210,7 @@ export default function SourcesPage(): React.JSX.Element {
             sort={sort}
             onSortChange={setSort}
             empty={{
-              icon: <Landmark size={22} strokeWidth={1.5} />,
+              sign: { kind: "stave" },
               title: t("finance.portfolio.sources_empty", "Fundacja nie ma jeszcze źródeł finansowania."),
               description: t(
                 "finance.portfolio.sources_empty_desc",

@@ -249,7 +249,7 @@ function ChargesTable({ charges }: { readonly charges: readonly SourceChargeDTO[
       sort={sort}
       onSortChange={setSort}
       empty={{
-        icon: <ReceiptText size={22} strokeWidth={1.5} />,
+        icon: <ReceiptText size={22} strokeWidth={1.5} />, sign: { kind: "rest" },
         title: t("finance.source_page.charges_empty", "Tego źródła nie obciąża jeszcze żaden koszt."),
         description: t(
           "finance.source_page.charges_empty_desc",

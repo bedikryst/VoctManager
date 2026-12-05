@@ -51,6 +51,7 @@ import { toastApiError } from "@/shared/api/errors";
 import { useBottomBarSlot } from "@/shared/lib/dom/useBottomBarSlot";
 import { useMediaQuery } from "@/shared/lib/dom/useMediaQuery";
 import { useScrollSpy } from "@/shared/lib/dom/useScrollSpy";
+import { tempoFromMarking } from "@/shared/lib/music/tempoFromMarking";
 import { pageScrollRoot, scrollPageToTop } from "@/shared/lib/dom/pageScroller";
 import { Portal } from "@/shared/lib/dom/Portal";
 import { cn } from "@/shared/lib/utils";
@@ -288,6 +289,8 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
   const isTwoPane = useMediaQuery("(min-width: 1024px)");
 
   const { data: piece, isLoading, isError, error } = usePiece(id);
+  // A score opens on its first movement, so that movement's marking gives the upbeat its tempo.
+  const scoreTempo = tempoFromMarking(piece?.movements[0]?.tempo_marking);
   const [searchParams] = useSearchParams();
   const scope = readCardScope(searchParams);
   const backPath = libraryPath(scope?.filters ?? null);
@@ -589,6 +592,7 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
           >
             <ScorePane
               pieceTitle={piece.title}
+              tempo={scoreTempo}
               scorePdf={scorePdf}
               initialPage={deskStartPage}
               onAddEdition={editionPicker.open}
@@ -854,6 +858,7 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
           isOpen={isStandOpen && standPdf !== null}
           initialPage={standEdition?.page}
           editionId={standPdf?.id ?? null}
+          tempo={scoreTempo}
           mode="conductor"
           title={piece.title}
           subtitle={standPdf?.label}

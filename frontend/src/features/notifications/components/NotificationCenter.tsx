@@ -34,7 +34,7 @@ import {
   type Transition,
 } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { Bell, BellOff, ChevronDown, X } from "lucide-react";
+import { Bell, ChevronDown, X } from "lucide-react";
 
 import {
   useNotifications,
@@ -279,7 +279,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         <StatePanel
           variant="inline"
           className="min-h-[240px] px-6"
-          icon={<BellOff size={26} strokeWidth={1.5} aria-hidden="true" />}
+          sign={{ kind: "rest" }}
           title={t("notifications.empty_title")}
           description={t("notifications.empty_subtitle")}
         />

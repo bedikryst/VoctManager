@@ -112,6 +112,7 @@ export const PdfViewer = ({
   title,
   subtitle,
   fileName,
+  tempo,
   onEvent,
   toolbarSlot,
   renderPageOverlay,
@@ -997,7 +998,7 @@ export const PdfViewer = ({
               page grows the box, so centring collapses to top-aligned + scroll. */}
           <div className="mx-auto flex min-h-full w-full items-center justify-center">
             {showLoadingState ? (
-              <div className="flex min-h-full w-full items-center justify-center py-16"><EtherealLoader /></div>
+              <div className="flex min-h-full w-full items-center justify-center py-16"><EtherealLoader tempo={tempo} /></div>
             ) : isWaitingForNetwork ? (
               <div className="flex min-h-full w-full items-center justify-center px-6 py-12 sm:px-10">
                 <StatePanel
@@ -1028,7 +1029,7 @@ export const PdfViewer = ({
                 onLoadSuccess={handleDocumentLoadSuccess}
                 onLoadError={flagViewerError}
                 onSourceError={flagViewerError}
-                loading={<div className="flex min-h-full w-full items-center justify-center py-16"><EtherealLoader /></div>}
+                loading={<div className="flex min-h-full w-full items-center justify-center py-16"><EtherealLoader tempo={tempo} /></div>}
                 className="mx-auto"
               >
                 {/* Page window: the stable page sits in flow and defines the
@@ -1067,7 +1068,7 @@ export const PdfViewer = ({
                           onLoadError={flagViewerError}
                           onRenderError={(error) => handlePageRenderError(page, error)}
                           loading={isVisible
-                            ? <div className="flex min-h-[12rem] items-center justify-center py-8"><EtherealLoader /></div>
+                            ? <div className="flex min-h-[12rem] items-center justify-center py-8"><EtherealLoader tempo={tempo} /></div>
                             : null}
                           className={cn(
                             "overflow-hidden bg-white",
@@ -1108,7 +1109,7 @@ export const PdfViewer = ({
                 </div>
               </Document>
             ) : (
-              <div className="flex min-h-full w-full items-center justify-center py-16"><EtherealLoader /></div>
+              <div className="flex min-h-full w-full items-center justify-center py-16"><EtherealLoader tempo={tempo} /></div>
             )}
           </div>
         </div>

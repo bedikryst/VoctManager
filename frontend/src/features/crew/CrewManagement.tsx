@@ -163,6 +163,7 @@ export default function CrewManagement(): React.JSX.Element {
         ) : (
           <StatePanel
             variant="inline"
+            sign={hasActiveFilters ? undefined : { kind: "stave" }}
             icon={<UsersRound size={32} aria-hidden="true" />}
             title={
               hasActiveFilters

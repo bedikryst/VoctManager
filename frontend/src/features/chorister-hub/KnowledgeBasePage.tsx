@@ -19,7 +19,7 @@
 
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, FilePlus2, FolderPlus, Library, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Download, FilePlus2, FolderPlus, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import {
@@ -215,7 +215,7 @@ export default function KnowledgeBasePage(): React.JSX.Element {
         {!hasCategories ? (
           <StatePanel
             variant="inline"
-            icon={<Library size={24} strokeWidth={1.5} />}
+            sign={{ kind: "stave" }}
             title={t("knowledge_base.empty.title", "Niezbędnik jest pusty")}
             description={t(
               "knowledge_base.empty.body",

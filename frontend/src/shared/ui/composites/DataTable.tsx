@@ -47,6 +47,7 @@ import { cn } from "@/shared/lib/utils";
 import { RecordList, RecordRow, SelectBox, type RecordVoice } from "@/shared/ui/composites/RecordList";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { Label } from "@/shared/ui/primitives/typography";
+import type { EngravedSignSpec } from "@/shared/ui/engraving/EngravedSign";
 
 export type SortDirection = "asc" | "desc";
 
@@ -93,7 +94,9 @@ export interface DataTableMobileRow<T> {
 }
 
 export interface DataTableEmpty {
-  readonly icon: React.ReactNode;
+  readonly icon?: React.ReactNode;
+  /** The empty place's engraved sign; see `StatePanel`. */
+  readonly sign?: EngravedSignSpec;
   readonly title: string;
   readonly description?: string;
 }
@@ -389,6 +392,7 @@ export function DataTable<T>({
           variant="inline"
           className="py-10"
           icon={empty.icon}
+          sign={empty.sign}
           title={empty.title}
           description={empty.description}
         />

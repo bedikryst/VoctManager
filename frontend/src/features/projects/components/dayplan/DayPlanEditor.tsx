@@ -20,7 +20,7 @@
 
 import React, { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Clock, ListOrdered, Plus } from "lucide-react";
+import { ListOrdered, Plus } from "lucide-react";
 
 import { useLocations } from "@/features/logistics/api/logistics.queries";
 import { PlanTextEntry, type PlanTextEntryCopy, type PlanTextSource } from "@/features/rehearsals/components/plan/PlanTextEntry";
@@ -400,7 +400,7 @@ export const DayPlanEditor = ({ form }: DayPlanEditorProps): React.JSX.Element =
           <StatePanel
             variant="inline"
             className="border-t border-hairline py-8"
-            icon={<Clock size={22} aria-hidden="true" />}
+            sign={{ kind: "stave" }}
             title={t("projects.day_plan.empty.title", "Bez planu dnia")}
             description={
               canLayTypicalDay

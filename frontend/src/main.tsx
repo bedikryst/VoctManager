@@ -14,6 +14,7 @@ import {
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 
 import { AuthProvider } from "./app/providers/AuthProvider";
+import { ViewerClefProvider } from "./app/providers/ViewerClefProvider";
 import { registerOfflineReconcilers } from "./app/offline/registerOfflineReconcilers";
 import {
   createQueryPersister,
@@ -106,7 +107,9 @@ const renderApp = (): void => {
       }}
     >
       <AuthProvider>
-        <RouterProvider router={router} />
+        <ViewerClefProvider>
+          <RouterProvider router={router} />
+        </ViewerClefProvider>
       </AuthProvider>
     </PersistQueryClientProvider>
   </React.StrictMode>,

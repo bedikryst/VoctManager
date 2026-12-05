@@ -23,7 +23,6 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
   BellOff,
-  Inbox,
   Megaphone,
   Send,
   UserMinus,
@@ -361,7 +360,7 @@ export const AnnouncementReviewSheet = ({
 
         {isEmpty && (
           <StatePanel
-            icon={<Inbox size={24} aria-hidden="true" />}
+            sign={{ kind: "final" }}
             eyebrow={t("projects.announce.eyebrow", "Kolejka ogłoszeń")}
             title={t("projects.announce.empty_title", "Nic nie czeka")}
             description={t(

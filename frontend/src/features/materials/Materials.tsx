@@ -193,6 +193,7 @@ export const Materials = (): React.JSX.Element => {
           <StatePanel
             variant="inline"
             className="px-5 py-10"
+            sign={searchQuery.trim() ? undefined : { kind: "rest" }}
             icon={<Music size={32} aria-hidden="true" />}
             title={empty.title}
             description={empty.description}

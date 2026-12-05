@@ -1,54 +1,59 @@
 /**
  * @file EtherealLoader.tsx
- * @description Centralized Ethereal UI loading state with organic kinematics.
+ * @description The panel's loading state: the conductor's hand over one line of text. `opening`
+ * (the default) is anything the user opened; `work` a process that runs on its own. Without a
+ * network either becomes `held`, the fermata: that wait resumes by itself. A score passes its tempo
+ * (`tempoFromMarking`), so the upbeat gives the piece's tempo.
  * @module shared/ui/kinematics/EtherealLoader
  */
 
 import React from "react";
 import { useTranslation } from "react-i18next";
+
+import { useIsOnline } from "@/shared/lib/dom/useIsOnline";
 import { cn } from "@/shared/lib/utils";
 import { Eyebrow } from "@/shared/ui/primitives/typography";
+
+import { ConductorHand, type HandSize } from "./ConductorHand";
 
 export interface EtherealLoaderProps {
   message?: string;
   className?: string;
+  /** The whole work area waits (a route, a page): the tall box and the hand at full size. */
   fullHeight?: boolean;
+  kind?: "opening" | "work";
+  /** Beats per minute; a score's alone. */
+  tempo?: number;
+  /** Defaults to the empty-screen hand when `fullHeight`, the card hand otherwise. */
+  size?: HandSize;
 }
 
 export function EtherealLoader({
   message,
   className,
   fullHeight = true,
+  kind = "opening",
+  tempo,
+  size,
 }: EtherealLoaderProps): React.JSX.Element {
   const { t } = useTranslation();
-  const defaultMessage = t(
-    "shared.loader.authorizing",
-    "Synchronizacja nut...",
-  );
+  const isOnline = useIsOnline();
+  const defaultMessage = t("shared.loader.authorizing", "Synchronizacja nut...");
 
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center space-y-8",
+        "flex flex-col items-center justify-center gap-6",
         fullHeight ? "h-[70vh]" : "h-full py-12",
         className,
       )}
       aria-busy="true"
     >
-      <div className="relative flex items-center justify-center">
-        {/* Both marks animate opacity and transform ONLY, which is what keeps
-            them affordable on the one screen that is up while a route chunk is
-            still downloading and parsing. The halo's blur is static: the layer
-            is rasterized once and the keyframes vary its alpha, so the filter is
-            never recomputed. Animating the blur RADIUS here would be stage 1's
-            defect — that is the line, not the pulse itself. */}
-        <div className="absolute w-24 h-24 bg-ethereal-gold/10 rounded-full blur-xl animate-pulse" />
-        <div className="absolute w-12 h-12 border border-ethereal-gold/30 rounded-full animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite]" />
-        <div className="w-2 h-2 bg-ethereal-gold rounded-full shadow-[0_0_10px_rgba(194,168,120,0.8)]" />
-      </div>
-      {/* The mark carries the motion; the word carries the message. Pulsing the
-          text too said "working" a third time and dimmed the only readable
-          thing on the screen while it did. */}
+      <ConductorHand
+        kind={isOnline ? kind : "held"}
+        tempo={tempo}
+        size={size ?? (fullHeight ? "screen" : "card")}
+      />
       <Eyebrow size="overline-sm" color="graphite">
         {message || defaultMessage}
       </Eyebrow>

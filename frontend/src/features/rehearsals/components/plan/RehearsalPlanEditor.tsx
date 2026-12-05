@@ -673,7 +673,7 @@ export const RehearsalPlanEditor = ({
           <StatePanel
             variant="inline"
             className="px-5 py-8"
-            icon={<ListMusic size={22} aria-hidden="true" />}
+            sign={{ kind: "stave" }}
             title={t("rehearsals.plan.empty.title", "Bez planu")}
             description={
               focusText !== null

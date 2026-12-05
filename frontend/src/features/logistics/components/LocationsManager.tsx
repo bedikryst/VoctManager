@@ -265,6 +265,7 @@ export const LocationsManager = (): React.JSX.Element => {
       ) : (
         <StatePanel
           variant={emptyVariant}
+          sign={isFiltered ? undefined : { kind: "rest" }}
           icon={<CalendarClock size={22} aria-hidden="true" />}
           title={
             isFiltered
@@ -297,6 +298,7 @@ export const LocationsManager = (): React.JSX.Element => {
     ) : (
       <StatePanel
         variant={emptyVariant}
+        sign={isNarrowed ? undefined : { kind: "stave" }}
         icon={<MapPin size={22} aria-hidden="true" />}
         title={
           isNarrowed

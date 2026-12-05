@@ -57,6 +57,8 @@ export interface PdfViewerModalProps {
   title: string;
   subtitle?: string;
   fileName?: string;
+  /** Beats per minute of the piece, when the document is a score. */
+  tempo?: number;
   fetchBlob: (() => Promise<Blob>) | null;
   /** Cache identity of the bytes — see `PdfViewerProps.docKey`. */
   docKey?: string | number;
@@ -122,6 +124,7 @@ export const PdfViewerModal = ({
   title,
   subtitle,
   fileName,
+  tempo,
   fetchBlob,
   docKey,
   initialPage,
@@ -276,6 +279,7 @@ export const PdfViewerModal = ({
                   title={title}
                   subtitle={subtitle}
                   fileName={fileName}
+                  tempo={tempo}
                   onEvent={onEvent}
                   toolbarSlot={toolbarSlot}
                   renderPageOverlay={renderPageOverlay}

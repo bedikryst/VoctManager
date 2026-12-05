@@ -12,7 +12,7 @@
 import React, { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { FileDown, Paperclip, Trash2, Upload } from "lucide-react";
+import { FileDown, Trash2, Upload } from "lucide-react";
 
 import { useIsOnline } from "@/shared/lib/dom/useIsOnline";
 import { BottomSheet } from "@/shared/ui/composites/BottomSheet";
@@ -125,7 +125,7 @@ export function ExpenseFilesSheet({
           <StatePanel
             variant="inline"
             className="py-6"
-            icon={<Paperclip size={22} strokeWidth={1.5} />}
+            sign={writable ? { kind: "stave" } : { kind: "rest" }}
             title={t("finance.files.empty", "Brak plików")}
             description={t(
               "finance.files.empty_desc",

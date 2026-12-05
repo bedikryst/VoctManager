@@ -44,6 +44,8 @@ export interface ScoreStandModalProps {
   readonly title: string;
   readonly subtitle?: string;
   readonly fileName?: string;
+  /** Beats per minute of the piece (`tempoFromMarking`), for the hand that opens the score. */
+  readonly tempo?: number;
   /**
    * conductor → managers draw the shared/conductor layers; leader → a project
    * leader also writes the layers in `delegateLayers`; personal → choristers
@@ -96,6 +98,7 @@ export const ScoreStandModal = ({
   title,
   subtitle,
   fileName,
+  tempo,
   mode,
   delegateLayers,
   sheetSection,
@@ -144,6 +147,7 @@ export const ScoreStandModal = ({
       title={title}
       subtitle={subtitle}
       fileName={fileName}
+      tempo={tempo}
       fetchBlob={fetchBlob}
       initialPage={initialPage}
       docKey={docKey ?? editionId ?? undefined}

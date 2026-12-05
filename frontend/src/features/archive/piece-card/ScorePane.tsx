@@ -10,7 +10,7 @@
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronsLeft, ChevronsRight, FileText, Plus } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Plus } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import {
@@ -29,6 +29,8 @@ import type { PiecePdfLink } from "../constants/piecePdfs";
 
 interface ScorePaneProps {
   readonly pieceTitle: string;
+  /** Beats per minute of the piece, for the hand that opens the score. */
+  readonly tempo: number;
   readonly scorePdf: PiecePdfLink | null;
   /** The page the edition opens at when it comes onto the desk. */
   readonly initialPage: number;
@@ -44,6 +46,7 @@ interface ScorePaneProps {
 
 export const ScorePane = ({
   pieceTitle,
+  tempo,
   scorePdf,
   initialPage,
   onAddEdition,
@@ -61,7 +64,7 @@ export const ScorePane = ({
       <div className="flex h-full flex-col items-center justify-center p-8">
         <StatePanel
           variant="inline"
-          icon={<FileText size={32} aria-hidden="true" />}
+          sign={{ kind: "stave" }}
           title={t("archive.piece_card.no_pdf", "Brak PDF dla tego utworu")}
           description={t("archive.piece_card.no_pdf_hint_desk")}
           actions={
@@ -121,6 +124,7 @@ export const ScorePane = ({
       docKey={scorePdf.id}
       initialPage={initialPage}
       title={pieceTitle}
+      tempo={tempo}
       subtitle={scorePdf.label}
       fileName={scorePdf.label}
       canExport={scorePdf.canExport}

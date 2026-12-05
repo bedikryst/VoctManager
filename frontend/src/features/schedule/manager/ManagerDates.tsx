@@ -19,7 +19,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarHeart, CalendarPlus, ClipboardCheck, History, Plus, SlidersHorizontal } from "lucide-react";
+import { CalendarPlus, ClipboardCheck, History, Plus, SlidersHorizontal } from "lucide-react";
 
 import { NewRehearsalDialog } from "@/features/projects/components/NewRehearsalDialog";
 import { getEventMomentPresentation } from "@/features/projects/lib/projectPresentation";
@@ -306,7 +306,7 @@ export const ManagerDates = (): React.JSX.Element => {
 
             {view.upcoming.length === 0 && (
               <StatePanel
-                icon={<CalendarHeart size={22} aria-hidden="true" />}
+                sign={{ kind: "stave" }}
                 title={t("schedule.manager.empty_title", "Nic przed nami")}
                 description={
                   filtered

@@ -17,7 +17,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Library, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { VoicingLetters } from "@/features/archive/components/VoicingLetters";
 import { foldDiacritics } from "@/shared/lib/text";
@@ -118,7 +118,8 @@ export const AddToProgramDialog = ({
           <StatePanel
             variant="inline"
             className="py-10"
-            icon={typed ? <Search size={24} aria-hidden="true" /> : <Library size={24} aria-hidden="true" />}
+            sign={typed ? undefined : { kind: "stave" }}
+            icon={<Search size={24} aria-hidden="true" />}
             title={
               typed
                 ? t("projects.program.add.no_matches", "Biblioteka nie ma takiego utworu")

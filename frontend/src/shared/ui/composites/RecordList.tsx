@@ -79,6 +79,7 @@ import { cn } from "@/shared/lib/utils";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { Checkbox } from "@/shared/ui/primitives/Checkbox";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
+import type { EngravedSignSpec } from "@/shared/ui/engraving/EngravedSign";
 
 /** `work`: a titled work, in Cormorant. `name`: a person, a place, a payee, in sans. */
 export type RecordVoice = "work" | "name";
@@ -221,7 +222,9 @@ export interface RecordRowProps {
 }
 
 export interface RecordListEmpty {
-  readonly icon: ReactNode;
+  readonly icon?: ReactNode;
+  /** The empty place's engraved sign; see `StatePanel`. */
+  readonly sign?: EngravedSignSpec;
   readonly title: string;
   readonly description?: string;
 }
@@ -721,6 +724,7 @@ export function RecordList({
         variant="inline"
         className="px-5 py-10"
         icon={empty.icon}
+        sign={empty.sign}
         title={empty.title}
         description={empty.description}
       />

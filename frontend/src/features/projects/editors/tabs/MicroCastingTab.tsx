@@ -35,7 +35,6 @@ import {
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import {
   ListChecks,
-  ListOrdered,
   PlayCircleIcon,
   Search,
   Users,
@@ -72,6 +71,7 @@ import { SoloAssignmentsEditor } from "./components/SoloAssignmentsEditor";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { EditorActionBar } from "@/shared/ui/composites/EditorActionBar";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
+import { useHappenedHere } from "@/shared/lib/useHappenedHere";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { Badge } from "@/shared/ui/primitives/Badge";
@@ -401,6 +401,8 @@ export const MicroCastingTab = ({
     [members, assignedIds, soloistIds],
   );
 
+  // The final barline is ruled when this viewer assigns the last singer here, not on arrival.
+  const assignedHere = useHappenedHere(unassignedMembers.length === 0 && soloOnlyMembers.length === 0);
   const poolGroups = useMemo<PoolGroup[]>(() => {
     const needle = foldDiacritics(poolQuery.trim());
     const matches = (member: CastMember): boolean =>
@@ -544,7 +546,7 @@ export const MicroCastingTab = ({
       <StatePanel
         variant="inline"
         className="py-10"
-        icon={<ListOrdered size={24} aria-hidden="true" />}
+        sign={{ kind: "stave" }}
         title={t("projects.micro_cast.empty.pieces", "Program jest pusty")}
         description={t(
           "projects.micro_cast.empty.pieces_desc",
@@ -630,6 +632,7 @@ export const MicroCastingTab = ({
                   <StatePanel
                     variant="inline"
                     className="px-5 py-8"
+                    sign={poolQuery.trim() ? undefined : { kind: "final", ruled: assignedHere }}
                     icon={<Users size={22} aria-hidden="true" />}
                     title={
                       poolQuery.trim()

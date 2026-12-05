@@ -20,12 +20,12 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Ban, Loader2 } from "lucide-react";
+import { Ban } from "lucide-react";
 
 import { FoldLine } from "@/shared/ui/composites/FoldLine";
 import { RecordList, RecordRow, type RecordColumn } from "@/shared/ui/composites/RecordList";
 import { Text } from "@/shared/ui/primitives/typography";
-import { cn } from "@/shared/lib/utils";
+import { ConductorHand } from "@/shared/ui/kinematics/ConductorHand";
 
 import { useActiveIngestions, useCancelEdition } from "../api/archive.queries";
 import type { ActiveIngestion } from "../api/archive.service";
@@ -66,7 +66,12 @@ export const ActiveIngestionsPanel = (): React.JSX.Element | null => {
     <FoldLine
       label={t("archive.active.aria", "Przetwarzanie AI w toku")}
       summary={t("archive.active.summary", "AI analizuje {{count}} plików", { count: active.length })}
-      icon={<Loader2 size={16} strokeWidth={2} className="animate-spin text-ethereal-amethyst" />}
+      icon={
+        <ConductorHand
+          kind={active.every((item) => isOverloadWait(item.ingestion_progress)) ? "held" : "work"}
+          size="inline"
+        />
+      }
       open={isOpen}
       onToggle={() => {
         // The clock stood still while folded; restart it from now.
@@ -117,15 +122,7 @@ const ActiveRow = ({ item, now }: ActiveRowProps): React.JSX.Element => {
       title={workTitle ?? item.original_filename}
       voice={workTitle ? "work" : "name"}
       leading={
-        <Loader2
-          size={16}
-          strokeWidth={2}
-          aria-hidden="true"
-          className={cn(
-            "animate-spin",
-            overloaded ? "text-ethereal-gold" : "text-ethereal-amethyst",
-          )}
-        />
+        <ConductorHand kind={overloaded ? "held" : "work"} size="inline" />
       }
       facts={[
         overloaded ? (

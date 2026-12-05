@@ -7,7 +7,6 @@
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { NotebookPen } from "lucide-react";
 
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 
@@ -16,7 +15,7 @@ export const NotesEmptyState = (): React.JSX.Element => {
 
   return (
     <StatePanel
-      icon={<NotebookPen size={22} strokeWidth={1.5} aria-hidden="true" />}
+      sign={{ kind: "stave" }}
       title={t("notes.empty.title", "Pusty notatnik")}
       description={t(
         "notes.empty.description",

@@ -28,7 +28,7 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { CalendarX2, Check, Circle, CircleDashed, Music, Plus, X } from "lucide-react";
+import { Check, Circle, CircleDashed, Plus, X } from "lucide-react";
 
 import type { Rehearsal } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
@@ -392,7 +392,7 @@ export const ProjectPlanGrid = ({
         <StatePanel
           variant="inline"
           className="px-5 py-10"
-          icon={<CalendarX2 size={24} aria-hidden="true" />}
+          sign={{ kind: "stave" }}
           title={t("rehearsals.plan.grid.empty.rehearsals_title", "Brak prób")}
           description={t(
             "rehearsals.plan.grid.empty.rehearsals_desc",
@@ -407,7 +407,7 @@ export const ProjectPlanGrid = ({
         <StatePanel
           variant="inline"
           className="px-5 py-10"
-          icon={<Music size={24} aria-hidden="true" />}
+          sign={{ kind: "stave" }}
           title={t("rehearsals.plan.grid.empty.program_title", "Program jest pusty")}
           description={t(
             "rehearsals.plan.grid.empty.program_desc",

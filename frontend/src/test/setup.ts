@@ -48,6 +48,19 @@ if (!("ResizeObserver" in window)) {
     } as unknown as typeof ResizeObserver;
 }
 
+// Nor does it ship the Web Animations API, which the conductor's hand and the
+// ruled barline play through on mount. A stand-in animation that never runs
+// keeps their effects quiet; no flow test asserts on motion.
+if (typeof Element.prototype.animate !== "function") {
+  Element.prototype.animate = function animate(): Animation {
+    return {
+      currentTime: 0,
+      cancel: () => {},
+      finished: Promise.resolve(),
+    } as unknown as Animation;
+  };
+}
+
 // The language detector reads this key first and jsdom's navigator reports
 // en-US, so seed it before i18n initialises — afterwards the bundle is already
 // chosen. Polish is the panel's primary locale and the one the tests assert.

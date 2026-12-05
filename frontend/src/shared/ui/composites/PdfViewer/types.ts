@@ -192,6 +192,11 @@ export interface PdfViewerProps {
   title: string;
   subtitle?: string;
   fileName?: string;
+  /**
+   * Beats per minute of the piece, when the document is a score (`tempoFromMarking`): the hand
+   * that opens it gives the piece's tempo in its upbeat. Any other document leaves it out.
+   */
+  tempo?: number;
   onEvent?: (event: PdfViewerEvent) => void;
   toolbarSlot?: ReactNode;
   /**

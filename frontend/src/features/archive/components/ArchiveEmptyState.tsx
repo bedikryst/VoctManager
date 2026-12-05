@@ -45,6 +45,7 @@ export function ArchiveEmptyState({
 
   return (
     <StatePanel
+      sign={searchTerm || hasActiveFilters ? undefined : { kind: "stave" }}
       icon={<Layers size={32} aria-hidden="true" />}
       title={t("archive.empty_state.title", "Brak utworów w bieżącym widoku")}
       description={description}

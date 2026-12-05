@@ -12,7 +12,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, UsersRound } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { CREW_COLUMNS, crewFacts } from "@/features/crew/components/CrewRow";
 import { getCrewSpecialtyOption } from "@/features/crew/constants/crewSpecialties";
@@ -20,6 +20,7 @@ import { foldDiacritics } from "@/shared/lib/text";
 import type { Collaborator } from "@/shared/types";
 import { RecordList, RecordRow } from "@/shared/ui/composites/RecordList";
 import { SheetDialog } from "@/shared/ui/composites/SheetDialog";
+import { useHappenedHere } from "@/shared/lib/useHappenedHere";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
@@ -90,6 +91,8 @@ export const AddToCrewDialog = ({
       ).includes(needle),
     );
   }, [pool, query, t]);
+  // Ruled when this viewer adds the last collaborator, not when the dialog opens on a full crew.
+  const crewHere = useHappenedHere(pool.length === 0);
 
   return (
     <SheetDialog
@@ -133,7 +136,8 @@ export const AddToCrewDialog = ({
           <StatePanel
             variant="inline"
             className="py-10"
-            icon={query.trim() ? <Search size={24} aria-hidden="true" /> : <UsersRound size={24} aria-hidden="true" />}
+            sign={query.trim() ? undefined : { kind: "final", ruled: crewHere }}
+            icon={<Search size={24} aria-hidden="true" />}
             title={
               query.trim()
                 ? t("projects.crew.empty_no_matches", "Brak wyników")

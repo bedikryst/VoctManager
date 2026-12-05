@@ -226,6 +226,7 @@ export default function ArchiveComposersPage(): React.JSX.Element {
 
         {visible.length === 0 ? (
           <StatePanel
+            sign={isNarrowed ? undefined : { kind: "stave" }}
             icon={<Users size={32} aria-hidden="true" />}
             title={
               isNarrowed

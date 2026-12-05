@@ -21,7 +21,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CalendarHeart, CalendarPlus, History } from "lucide-react";
+import { CalendarPlus, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -273,7 +273,7 @@ function SingerSchedule(): React.JSX.Element {
 
             {upcomingEvents.length === 0 && (
               <StatePanel
-                icon={<CalendarHeart size={22} aria-hidden="true" />}
+                sign={{ kind: "rest" }}
                 title={t("schedule.empty.heading_upcoming", "Czysty horyzont")}
                 description={t(
                   "schedule.empty.description",

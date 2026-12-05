@@ -190,7 +190,11 @@ export const ProjectDashboard = (): React.JSX.Element => {
               : t("projects.dashboard.tab_open", "W przygotowaniu")
           }
           columns={PROJECT_COLUMNS}
-          empty={{ icon: <Layers size={32} aria-hidden="true" />, ...empty }}
+          empty={{
+            icon: <Layers size={32} aria-hidden="true" />,
+            sign: isNarrowed ? undefined : shelf === "archive" ? { kind: "rest" } : { kind: "stave" },
+            ...empty,
+          }}
         >
           {displayProjects.map((project) => (
             <ProjectRow
