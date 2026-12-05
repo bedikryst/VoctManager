@@ -26,7 +26,7 @@ import type { AuthUser } from "@/shared/auth/auth.types";
 import { isArtist, isManager } from "@/shared/auth/rbac";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { SheetLoadError } from "@/shared/ui/composites/SheetLoadError";
-import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
+import { PanelRouteWait } from "@/shared/ui/kinematics/PanelRouteWait";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { artistKeys } from "@/features/artists/api/artist.queries";
 import { ArtistService } from "@/features/artists/api/artist.service";
@@ -45,7 +45,7 @@ const PROFILE_STALE_TIME = 1000 * 60 * 5;
 
 const HomeLoader = (): React.JSX.Element => (
   <div className="flex min-h-(--sheet-h) items-center justify-center">
-    <EtherealLoader fullHeight={false} />
+    <PanelRouteWait fullHeight={false} />
   </div>
 );
 

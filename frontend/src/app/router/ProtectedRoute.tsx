@@ -9,7 +9,7 @@
 import React from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/app/providers/AuthProvider";
-import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
+import { PanelRouteWait } from "@/shared/ui/kinematics/PanelRouteWait";
 
 export default function ProtectedRoute(): React.JSX.Element {
   const { isAuthenticated, isLoading } = useAuth();
@@ -17,7 +17,7 @@ export default function ProtectedRoute(): React.JSX.Element {
 
   // Intercept render tree while authenticating session token via backend
   if (isLoading) {
-    return <EtherealLoader />;
+    return <PanelRouteWait />;
   }
 
   // Redirect unauthorized traffic to login, persisting target path for post-login redirection

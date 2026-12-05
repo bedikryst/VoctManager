@@ -23,7 +23,7 @@ import { panelLayoutOf } from "./routeHandle";
 import { PanelErrorBoundary } from "@/app/router/PanelErrorBoundary";
 import { CommandPaletteProvider } from "./command/CommandPaletteProvider";
 import { NotesPanelProvider } from "./notes/NotesPanelProvider";
-import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
+import { PanelRouteWait } from "@/shared/ui/kinematics/PanelRouteWait";
 import { usePushDeviceSync } from "@/features/notifications/hooks/usePushDeviceSync";
 import { usePushNudgeHost } from "@/features/notifications/hooks/usePushNudgeHost";
 import { usePushLiveRefresh } from "@/features/notifications/hooks/usePushLiveRefresh";
@@ -95,7 +95,7 @@ const transitionKeyOf = (pathname: string): string => {
 
 const DashboardRouteFallback = (): React.JSX.Element => (
   <div className="flex min-h-105 w-full items-center justify-center">
-    <EtherealLoader fullHeight={false} />
+    <PanelRouteWait fullHeight={false} />
   </div>
 );
 

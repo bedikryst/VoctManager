@@ -19,7 +19,7 @@ import { PanelToaster } from "@/shared/ui/composites/PanelToaster";
 
 import { useTheme } from "@/shared/theme/useTheme";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
-import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
+import { PanelRouteWait, PanelRouteWaitProvider } from "@/shared/ui/kinematics/PanelRouteWait";
 import RouteErrorBoundary from "./router/RouteErrorBoundary";
 import ProtectedRoute from "./router/ProtectedRoute";
 import ManagerRoute from "./router/ManagerRoute";
@@ -346,13 +346,13 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
  * anything outside it is the public site and must open there, not in the
  * installed app. nginx redirects the SPA's older top-level addresses here.
  *
- * Suspense strategy: EtherealLoader is panel-only.
+ * Suspense strategy: PanelRouteWait is panel-only.
  *  - Auth lazy routes (`/panel/login`, `/panel/activate`) and
  *    `/panel/documents/*` suspend against this outer boundary with a `null`
  *    fallback, so no global spinner flashes on public auth or full-screen
  *    authed surfaces.
  *  - Only the dashboard tree's lazy chunks resolve against the inner boundary
- *    that renders <EtherealLoader />.
+ *    that renders <PanelRouteWait />.
  *
  * NO Google Maps provider lives on this route tree, deliberately. It used to
  * wrap <ProtectedRoute>, which loaded the Maps SDK for every authenticated
@@ -369,9 +369,11 @@ function RootLayout(): React.JSX.Element {
 
   return (
     <CSRFProvider>
-      <Suspense fallback={null}>
-        <Outlet />
-      </Suspense>
+      <PanelRouteWaitProvider>
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
+      </PanelRouteWaitProvider>
       <PanelToaster theme={resolved} />
     </CSRFProvider>
   );
@@ -422,7 +424,7 @@ export const router = createBrowserRouter(
         <Route
           path="/panel"
           element={
-            <Suspense fallback={<EtherealLoader />}>
+            <Suspense fallback={<PanelRouteWait />}>
               <DashboardLayout
                 routePreloaders={PANEL_ROUTE_PRELOADERS}
                 dataPreloaders={PANEL_DATA_PRELOADERS}

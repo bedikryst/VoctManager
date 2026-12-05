@@ -7162,6 +7162,7 @@
   },
   "shared": {
     "loader": {
+      "opening_panel": "Otwieranie panelu…",
       "authorizing": "Synchronizacja nut..."
     },
     "search_select": {

@@ -6988,6 +6988,7 @@
   },
   "shared": {
     "loader": {
+      "opening_panel": "Ouverture du panneau…",
       "authorizing": "Synchronisation des partitions..."
     },
     "search_select": {

@@ -6932,6 +6932,7 @@
   },
   "shared": {
     "loader": {
+      "opening_panel": "Opening the panel…",
       "authorizing": "Synchronizing..."
     },
     "search_select": {

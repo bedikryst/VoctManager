@@ -32,7 +32,7 @@ import { scrollPageToTop } from "@/shared/lib/dom/pageScroller";
 import { pageTurnOf } from "@/shared/lib/navigation/pageTurn";
 import { cn } from "@/shared/lib/utils";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
-import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
+import { PanelRouteWait } from "@/shared/ui/kinematics/PanelRouteWait";
 import { PAGE_TURN_VARIANTS } from "@/shared/ui/kinematics/pageTurnMotion";
 import { SheetLoadError } from "@/shared/ui/composites/SheetLoadError";
 import { ShellBackLink, ShellSheet } from "@/shared/ui/composites/ShellSheet";
@@ -77,7 +77,7 @@ export default function SingerProjectLayout(): React.JSX.Element {
   if (!isLoaded) {
     return (
       <div className="flex min-h-105 items-center justify-center">
-        <EtherealLoader fullHeight={false} />
+        <PanelRouteWait fullHeight={false} />
       </div>
     );
   }
