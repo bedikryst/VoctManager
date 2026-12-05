@@ -71,8 +71,8 @@ const MessagesPage: React.FC = () => {
   const isDesk = useIsShellDesk();
   const threadsQuery = useThreads();
   const channelsQuery = useChannels();
-  const { data: threads = [], isLoading: threadsLoading } = threadsQuery;
-  const { data: channels = [], isLoading: channelsLoading } = channelsQuery;
+  const { data: threads = [], isPending: threadsLoading } = threadsQuery;
+  const { data: channels = [], isPending: channelsLoading } = channelsQuery;
   const [isComposerOpen, setComposerOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<TriageFilter>("all");
@@ -96,6 +96,7 @@ const MessagesPage: React.FC = () => {
   /** The conversation owns the whole screen: a phone with one open. */
   const isImmersive = hasSelection && !isDesk;
   const isLoading = threadsLoading || channelsLoading;
+  const inboxPaused = (threadsLoading && threadsQuery.isPaused) || (channelsLoading && channelsQuery.isPaused);
   // Only a list that never arrived is a failure. A poll failing over an inbox
   // already on screen keeps it — the interval retries on its own. Either half
   // missing counts: an inbox without its channels would read as complete.
@@ -255,9 +256,7 @@ const MessagesPage: React.FC = () => {
         </Button>
       }
     />
-  ) : isLoading ? (
-    <EtherealLoader fullHeight={false} message={t("messages.list.loading", "Ładowanie…")} />
-  ) : nothingToShow ? (
+  ) : isLoading ? null : nothingToShow ? (
     isNarrowed ? (
       <StatePanel
         variant="inline"
@@ -269,7 +268,7 @@ const MessagesPage: React.FC = () => {
           </Button>
         }
       />
-    ) : (
+    ) : isDesk ? null : (
       <StatePanel
         variant="inline"
         sign={{ kind: "stave" }}
@@ -383,7 +382,17 @@ const MessagesPage: React.FC = () => {
           ariaLabel={t("messages.filter.aria", "Filtruj rozmowy")}
         />
       )}
-      {inboxList}
+      <div className="relative">
+        {!inboxFailed && (isDesk || isLoading || !nothingToShow) && (
+          <EtherealLoader
+            state={inboxPaused ? "held" : isLoading ? "opening" : "ready"}
+            fullHeight={false}
+            className={isLoading ? undefined : "pointer-events-none absolute inset-x-0 top-0 h-auto"}
+            message={t("messages.list.loading", "Wczytywanie rozmów…")}
+          />
+        )}
+        {inboxList}
+      </div>
     </div>
   );
 
@@ -401,17 +410,9 @@ const MessagesPage: React.FC = () => {
     return (
       <PageTransition className="flex min-h-full flex-col">
         <ShellSheet index={inbox} fill>
-          {/* A failed inbox leaves the page empty: the sentence would read the
-              missing lists as "all clear", and the column already carries the
-              error and the retry. */}
-          {inboxFailed && !conversation
-            ? null
-            : (conversation ??
-              (isLoading ? (
-                <EtherealLoader fullHeight={false} />
-              ) : (
-                <InboxIdle threads={threads} channels={channels} isManager={isManager} onCompose={openComposer} />
-              )))}
+          {conversation ?? (!inboxFailed && !isLoading && (
+            <InboxIdle threads={threads} channels={channels} isManager={isManager} onCompose={openComposer} />
+          ))}
         </ShellSheet>
         {composer}
       </PageTransition>

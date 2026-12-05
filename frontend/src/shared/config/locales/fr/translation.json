@@ -3741,7 +3741,7 @@
       "empty": "Aucune conversation pour l'instant. Commencez par un nouveau message.",
       "empty_title": "La boîte est silencieuse",
       "load_failed": "Impossible de charger la boîte de réception",
-      "loading": "Chargement…",
+      "loading": "Chargement des conversations…",
       "management": "Direction",
       "no_match": "Aucune conversation pour ce filtre.",
       "reset": "Tout afficher",
@@ -4307,6 +4307,7 @@
     }
   },
   "pdf_viewer": {
+    "opening": "Ouverture du document…",
     "download": "Télécharger",
     "download_pdf": "Télécharger le PDF",
     "error_403": "Vous n'avez pas la permission de voir ce document.",

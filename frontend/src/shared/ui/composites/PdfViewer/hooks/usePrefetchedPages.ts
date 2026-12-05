@@ -25,6 +25,7 @@ interface PrefetchedPages {
   pagesToRender: number[];
   /** The page actually shown — lags currentPage until the target has rendered. */
   stablePage: number;
+  hasReadyPage: boolean;
   /** Report a page's canvas as rasterized (react-pdf onRenderSuccess). */
   markRendered: (page: number) => void;
 }
@@ -36,6 +37,7 @@ export const usePrefetchedPages = ({
   prefetchNeighbors,
 }: UsePrefetchedPagesArgs): PrefetchedPages => {
   const renderedRef = useRef<Set<number>>(new Set());
+  const [readyUrl, setReadyUrl] = useState<string | null>(null);
   const [stablePage, setStablePage] = useState(currentPage);
   const currentPageRef = useRef(currentPage);
   currentPageRef.current = currentPage;
@@ -49,13 +51,19 @@ export const usePrefetchedPages = ({
   // Swap before paint when the target is already rasterized — this is the
   // zero-flash path for adjacent (prefetched) page turns.
   useLayoutEffect(() => {
-    if (renderedRef.current.has(currentPage)) setStablePage(currentPage);
-  }, [currentPage]);
+    if (renderedRef.current.has(currentPage)) {
+      setStablePage(currentPage);
+      setReadyUrl(resetKey);
+    }
+  }, [currentPage, resetKey]);
 
   const markRendered = useCallback((page: number) => {
     renderedRef.current.add(page);
-    if (page === currentPageRef.current) setStablePage(page);
-  }, []);
+    if (page === currentPageRef.current) {
+      setStablePage(page);
+      setReadyUrl(resetKey);
+    }
+  }, [resetKey]);
 
   const pagesToRender = useMemo(() => {
     const upperBound = numPages ?? currentPage;
@@ -65,5 +73,5 @@ export const usePrefetchedPages = ({
     return [...new Set(pageWindow.filter((page) => page >= 1 && page <= upperBound))];
   }, [currentPage, numPages, prefetchNeighbors, stablePage]);
 
-  return { pagesToRender, stablePage, markRendered };
+  return { pagesToRender, stablePage, markRendered, hasReadyPage: resetKey !== null && readyUrl === resetKey };
 };

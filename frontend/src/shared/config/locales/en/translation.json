@@ -3723,7 +3723,7 @@
       "empty": "No conversations yet. Start a new message.",
       "empty_title": "The inbox is quiet",
       "load_failed": "Could not load the inbox",
-      "loading": "Loading…",
+      "loading": "Loading conversations…",
       "management": "Management",
       "no_match": "No conversations for this filter.",
       "reset": "Show all",
@@ -4289,6 +4289,7 @@
     }
   },
   "pdf_viewer": {
+    "opening": "Opening document…",
     "download": "Download",
     "download_pdf": "Download PDF",
     "error_403": "You do not have permission to view this document.",

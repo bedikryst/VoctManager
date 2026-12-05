@@ -28,6 +28,7 @@
  * @module features/annotations/components/ScoreBookModal
  */
 
+import { MODERATE_BPM } from "@/shared/lib/music/tempoFromMarking";
 import React, { useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -228,6 +229,7 @@ export const ScoreBookModal = ({
 
   return (
     <PdfViewerModal
+      tempo={MODERATE_BPM}
       isOpen={isOpen}
       title={title}
       subtitle={subtitle}

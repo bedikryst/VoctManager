@@ -32,7 +32,7 @@ export interface ConductorHandProps {
   /** Beats per minute of a score's upbeat (`tempoFromMarking`); every other wait leaves it out. */
   tempo?: number;
   size?: HandSize;
-  /** `done` only: the cut-off, when the result takes the hand's place. */
+  /** Called after an opening downbeat or a work cut-off. */
   onCutOff?: () => void;
   className?: string;
 }
@@ -46,7 +46,6 @@ export function ConductorHand({
 }: ConductorHandProps): React.JSX.Element {
   const reduced = useReducedMotion() ?? false;
   const take = useMemo(() => openingTakeFor(tempo ?? WAIT_BPM), [tempo]);
-  const stageRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const arcRef = useRef<SVGSVGElement>(null);
@@ -58,22 +57,12 @@ export function ConductorHand({
     onCutOffRef.current = onCutOff;
   });
 
-  // Declared first so that, on unmount, it runs while the hand still moves: React runs a
-  // component's layout cleanups in order, before its nodes leave the document.
-  useLayoutEffect(
-    () => () => {
-      handRef.current?.leave();
-    },
-    [],
-  );
-
   useLayoutEffect(() => {
-    const stage = stageRef.current;
     const mark = markRef.current;
     const dot = dotRef.current;
     const arc = arcRef.current;
-    if (!stage || !mark || !dot || !arc) return undefined;
-    const hand = new Hand({ stage, mark, dot, arc }, size, take, reduced, () => onCutOffRef.current?.());
+    if (!mark || !dot || !arc) return undefined;
+    const hand = new Hand({ mark, dot, arc }, size, take, reduced, () => onCutOffRef.current?.());
     handRef.current = hand;
     hand.play(kindRef.current);
     return () => {
@@ -89,14 +78,13 @@ export function ConductorHand({
   const { box, point } = HAND_SLOTS[size];
   return (
     <div
-      ref={stageRef}
-      className={cn("relative shrink-0", className)}
+      className={cn("relative shrink-0 text-ethereal-ink", className)}
       style={{ width: box, height: box }}
       aria-hidden="true"
     >
       <svg
         ref={arcRef}
-        className="absolute inset-0 overflow-visible text-ethereal-ink"
+        className="absolute inset-0 overflow-visible"
         width={box}
         height={box}
         style={{ opacity: 0 }}
@@ -106,7 +94,7 @@ export function ConductorHand({
       <div ref={markRef} className="absolute inset-0">
         <div
           ref={dotRef}
-          className="absolute left-0 top-0 rounded-full bg-ethereal-ink"
+          className="absolute left-0 top-0 rounded-full bg-current"
           style={{
             width: point,
             height: point,

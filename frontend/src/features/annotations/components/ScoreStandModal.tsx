@@ -20,6 +20,7 @@
  * @module features/annotations/components/ScoreStandModal
  */
 
+import { MODERATE_BPM } from "@/shared/lib/music/tempoFromMarking";
 import React, { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -98,7 +99,7 @@ export const ScoreStandModal = ({
   title,
   subtitle,
   fileName,
-  tempo,
+  tempo = MODERATE_BPM,
   mode,
   delegateLayers,
   sheetSection,

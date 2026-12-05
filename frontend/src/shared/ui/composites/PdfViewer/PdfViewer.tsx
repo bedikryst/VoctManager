@@ -34,10 +34,10 @@ import React, {
 import { flushSync } from "react-dom";
 import { Document, Page, pdfjs } from "react-pdf";
 import { useQuery } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useIsPresent } from "framer-motion";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
-import { FileWarning, WifiOff } from "lucide-react";
+import { FileWarning } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/shared/lib/utils";
@@ -104,7 +104,11 @@ const CHIP_PAGE_DURATION_MS = 1200;
  */
 type PendingPark = { mode: "top" } | { mode: "bottom" } | { mode: "focus"; y: number };
 
-export const PdfViewer = ({
+export const PdfViewer = (props: PdfViewerProps): React.JSX.Element => (
+  <PdfDocumentSurface key={props.docKey} {...props} />
+);
+
+const PdfDocumentSurface = ({
   fetchBlob,
   docKey,
   initialPage = 1,
@@ -139,6 +143,7 @@ export const PdfViewer = ({
   className,
 }: PdfViewerProps): React.JSX.Element => {
   const { t } = useTranslation();
+  const isPresent = useIsPresent();
   const isDesk = ground === "desk";
 
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -262,7 +267,6 @@ export const PdfViewer = ({
   const {
     data: documentBlob,
     isPending: isFetchingBlob,
-    isFetching: isRefetchingBlob,
     fetchStatus: blobFetchStatus,
     isError: isFetchError,
     error: fetchError,
@@ -479,13 +483,7 @@ export const PdfViewer = ({
     if (chipTimerRef.current) window.clearTimeout(chipTimerRef.current);
   }, []);
 
-  const isIdle = !fetchBlob;
-  // The one attempt made without signal found nothing in the device's store,
-  // and the retries are parked until the network returns. Not a failure: the
-  // query resumes by itself on reconnect and the document opens where it is.
-  const isWaitingForNetwork = !isIdle && isFetchingBlob && blobFetchStatus === "paused";
-  const showLoadingState =
-    (isIdle && !blobUrl) || (!isIdle && (isFetchingBlob || isRefetchingBlob) && !isWaitingForNetwork && !blobUrl);
+  const isWaitingForNetwork = !!fetchBlob && isFetchingBlob && blobFetchStatus === "paused" && !documentBlob;
   const showPdfChrome = !!blobUrl && numPages !== null && !isFetchError && !viewerError;
   // Printed numbers, once the document's length can confirm they fit it.
   const labelling = useMemo(
@@ -498,7 +496,7 @@ export const PdfViewer = ({
   // An open score on a stand must never sleep mid-rehearsal.
   useWakeLock(!!blobUrl && !isFetchError);
 
-  const { pagesToRender, stablePage, markRendered } = usePrefetchedPages({
+  const { pagesToRender, stablePage, markRendered, hasReadyPage } = usePrefetchedPages({
     currentPage,
     numPages,
     resetKey: blobUrl,
@@ -997,22 +995,7 @@ export const PdfViewer = ({
               min-h-full it's overflow-safe — a taller-than-viewport (zoomed)
               page grows the box, so centring collapses to top-aligned + scroll. */}
           <div className="mx-auto flex min-h-full w-full items-center justify-center">
-            {showLoadingState ? (
-              <div className="flex min-h-full w-full items-center justify-center py-16"><EtherealLoader tempo={tempo} /></div>
-            ) : isWaitingForNetwork ? (
-              <div className="flex min-h-full w-full items-center justify-center px-6 py-12 sm:px-10">
-                <StatePanel
-                  tone="warning"
-                  icon={<WifiOff size={28} className="text-ethereal-gold" aria-hidden="true" />}
-                  title={t("pdf_viewer.offline_title", "No internet connection")}
-                  description={t(
-                    "pdf_viewer.offline_description",
-                    "This document isn't stored on this device. It will open on its own once you're back online.",
-                  )}
-                  className="w-full max-w-md shadow-glass-ethereal"
-                />
-              </div>
-            ) : isFetchError || viewerError ? (
+            {isFetchError || viewerError ? (
               <div className="flex min-h-full w-full items-center justify-center px-6 py-12 sm:px-10">
                 <StatePanel
                   tone="danger"
@@ -1029,7 +1012,7 @@ export const PdfViewer = ({
                 onLoadSuccess={handleDocumentLoadSuccess}
                 onLoadError={flagViewerError}
                 onSourceError={flagViewerError}
-                loading={<div className="flex min-h-full w-full items-center justify-center py-16"><EtherealLoader tempo={tempo} /></div>}
+                loading={null}
                 className="mx-auto"
               >
                 {/* Page window: the stable page sits in flow and defines the
@@ -1067,9 +1050,7 @@ export const PdfViewer = ({
                           }}
                           onLoadError={flagViewerError}
                           onRenderError={(error) => handlePageRenderError(page, error)}
-                          loading={isVisible
-                            ? <div className="flex min-h-[12rem] items-center justify-center py-8"><EtherealLoader tempo={tempo} /></div>
-                            : null}
+                          loading={null}
                           className={cn(
                             "overflow-hidden bg-white",
                             pageCornerClass,
@@ -1108,11 +1089,21 @@ export const PdfViewer = ({
                   )}
                 </div>
               </Document>
-            ) : (
-              <div className="flex min-h-full w-full items-center justify-center py-16"><EtherealLoader tempo={tempo} /></div>
-            )}
+            ) : null}
           </div>
         </div>
+        {isPresent && !errorReason && (
+          <EtherealLoader
+            state={hasReadyPage ? "ready" : isWaitingForNetwork ? "held" : "opening"}
+            tempo={tempo}
+            fullHeight={false}
+            size="screen"
+            inverse={!isDesk}
+            className="pointer-events-none absolute inset-0 px-6"
+            message={isWaitingForNetwork ? t("pdf_viewer.offline_title") : t("pdf_viewer.opening")}
+            description={isWaitingForNetwork ? t("pdf_viewer.offline_description") : undefined}
+          />
+        )}
 
         {showPdfChrome && isImmersive && (
           <TapZoneHints

@@ -18,7 +18,7 @@
  * @module features/projects/editors/tabs/MicroCastingTab
  */
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -71,7 +71,6 @@ import { SoloAssignmentsEditor } from "./components/SoloAssignmentsEditor";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
 import { EditorActionBar } from "@/shared/ui/composites/EditorActionBar";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
-import { useHappenedHere } from "@/shared/lib/useHappenedHere";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { Badge } from "@/shared/ui/primitives/Badge";
@@ -242,6 +241,7 @@ export const MicroCastingTab = ({
 
   const handleFillPiece = (): void => {
     const result = fillPieceFromLineUp();
+    notePlacement(result.seats.map(seat => seat.participationId));
     toast.success(
       t("projects.micro_cast.toast.fill_piece", "Obsadzono ze składu", {
         count: result.seats.length,
@@ -263,6 +263,8 @@ export const MicroCastingTab = ({
     const plan = await fillProgramFromLineUp();
     setIsProgramFillOpen(false);
     if (!plan) return;
+    const board = plan.boards.find(board => board.piece === selectedPieceId);
+    if (board) notePlacement(board.castings.map(seat => seat.participation));
 
     toast.success(
       t("projects.micro_cast.toast.fill_program", "Program obsadzony", {
@@ -401,8 +403,24 @@ export const MicroCastingTab = ({
     [members, assignedIds, soloistIds],
   );
 
-  // The final barline is ruled when this viewer assigns the last singer here, not on arrival.
-  const assignedHere = useHappenedHere(unassignedMembers.length === 0 && soloOnlyMembers.length === 0);
+  const [placement, setPlacement] = useState<string | null>(null);
+  const [ruledFor, setRuledFor] = useState<string | null>(null);
+  const poolEmpty = unassignedMembers.length === 0 && soloOnlyMembers.length === 0;
+  const showsFinal = poolEmpty && !poolQuery.trim() && !isLoading;
+
+  // Only an assignment covering everyone still in this pool can sign its next commit.
+  const notePlacement = (ids: readonly string[]): void => {
+    const seated = new Set(ids);
+    if (!poolEmpty && !poolQuery.trim() &&
+        [...unassignedMembers, ...soloOnlyMembers].every(member => seated.has(member.participationId))) {
+      setPlacement(selectedPieceId);
+    }
+  };
+  useLayoutEffect(() => {
+    if (placement !== null) setPlacement(null);
+    if (showsFinal && placement !== null && placement === selectedPieceId) setRuledFor(placement);
+    else if (ruledFor !== null && (!showsFinal || ruledFor !== selectedPieceId)) setRuledFor(null);
+  }, [placement, ruledFor, selectedPieceId, showsFinal]);
   const poolGroups = useMemo<PoolGroup[]>(() => {
     const needle = foldDiacritics(poolQuery.trim());
     const matches = (member: CastMember): boolean =>
@@ -574,7 +592,10 @@ export const MicroCastingTab = ({
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
+        onDragEnd={(event) => {
+          if (!isSaving && event.over && event.over.id !== "UNASSIGNED") notePlacement([String(event.active.id)]);
+          handleDragEnd(event);
+        }}
       >
         <StaggeredBentoContainer className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           {/* ── Programme + the people still to place ─────────────────────── */}
@@ -632,7 +653,7 @@ export const MicroCastingTab = ({
                   <StatePanel
                     variant="inline"
                     className="px-5 py-8"
-                    sign={poolQuery.trim() ? undefined : { kind: "final", ruled: assignedHere }}
+                    sign={poolQuery.trim() ? undefined : { kind: "final", ruled: ruledFor !== null && ruledFor === selectedPieceId }}
                     icon={<Users size={22} aria-hidden="true" />}
                     title={
                       poolQuery.trim()

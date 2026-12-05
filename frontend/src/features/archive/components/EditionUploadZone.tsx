@@ -43,7 +43,6 @@ import { Button } from "@/shared/ui/primitives/Button";
 import { Select } from "@/shared/ui/primitives/Select";
 import { Caption, Heading, Text } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
-import { useHappenedHere } from "@/shared/lib/useHappenedHere";
 import { ConductorHand } from "@/shared/ui/kinematics/ConductorHand";
 import { INGESTION_STATUS, type LatinPronunciationCode } from "@/shared/types";
 
@@ -283,11 +282,11 @@ const UploadRow = ({ entry, onRemove }: UploadRowProps): React.JSX.Element => {
 
   const isErr = view === "upload_failed" || view === "ingest_failed";
   const isWorking = view === "ingesting" || view === "uploading";
-  // A run that finished while this row was watched gets the cut-off before its result; one found
-  // finished on arrival shows the result at once.
-  const finishedHere = useHappenedHere(view === "awaiting" || view === "ready");
-  const [cutOff, setCutOff] = useState(false);
-  const releasing = finishedHere && !cutOff;
+  const hasResult = view === "awaiting" || view === "ready";
+  const [watchedWork, setWatchedWork] = useState(isWorking);
+  if (isWorking && !watchedWork) setWatchedWork(true);
+  if (!isWorking && !hasResult && watchedWork) setWatchedWork(false);
+  const releasing = hasResult && watchedWork;
   const toneView: RowView = releasing ? "ingesting" : view;
 
   const avatarTone = isErr
@@ -326,7 +325,7 @@ const UploadRow = ({ entry, onRemove }: UploadRowProps): React.JSX.Element => {
           <ConductorHand
             kind={releasing ? "done" : overloaded ? "held" : "work"}
             size="inline"
-            onCutOff={() => setCutOff(true)}
+            onCutOff={() => setWatchedWork(false)}
           />
         ) : view === "ready" ? (
           <CheckCircle2 size={16} strokeWidth={2} />

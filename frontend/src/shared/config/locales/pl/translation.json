@@ -3796,7 +3796,7 @@
       "empty": "Nie ma jeszcze żadnych rozmów. Zacznij nową wiadomością.",
       "empty_title": "Cisza w skrzynce",
       "load_failed": "Nie udało się wczytać skrzynki",
-      "loading": "Ładowanie…",
+      "loading": "Wczytywanie rozmów…",
       "management": "Zarząd",
       "no_match": "Brak rozmów dla tego filtra.",
       "reset": "Pokaż wszystkie",
@@ -4416,6 +4416,7 @@
     }
   },
   "pdf_viewer": {
+    "opening": "Otwieranie dokumentu…",
     "download": "Pobierz",
     "download_pdf": "Pobierz PDF",
     "error_403": "Nie masz uprawnień do wyświetlenia tego dokumentu.",

@@ -8,6 +8,7 @@
  * a tap on a detected number keeps it on that page alone. Rules bind to the
  * edition file's hash; the server refuses a save against a changed file.
  */
+import { MODERATE_BPM } from "@/shared/lib/music/tempoFromMarking";
 import { useState, type PointerEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -284,7 +285,7 @@ export function EditionFolioPreview({
     void cache.invalidateQueries({ queryKey: projectKeys.scorePackage.byProject(project) });
     close();
   };
-  return <PdfViewerModal isOpen title={title} onClose={onClose}
+  return <PdfViewerModal tempo={MODERATE_BPM} isOpen title={title} onClose={onClose}
     subtitle={t("folioReview.subtitle", "Numery stron wydawcy")}
     // The bytes are the edition's; the review's hash is not part of their identity.
     docKey={`edition-${edition}`}

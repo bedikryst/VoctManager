@@ -14,6 +14,7 @@
  * @module features/projects/components/ScoreBookView
  */
 
+import { MODERATE_BPM } from "@/shared/lib/music/tempoFromMarking";
 import React, { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
@@ -708,6 +709,7 @@ export function ScoreBookView({ projectId, projectTitle, canNotifyChoir }: Score
           marks composed into it are often minutes old. */}
       <PdfViewerModal
         isOpen={copyPreview !== null}
+        tempo={MODERATE_BPM}
         title={projectTitle}
         subtitle={copyPreview ? audienceLabels[copyPreview] : undefined}
         fileName={copyPreview ? bookCopyFileName(fileStem, layersOf(copyPreview), t) : undefined}

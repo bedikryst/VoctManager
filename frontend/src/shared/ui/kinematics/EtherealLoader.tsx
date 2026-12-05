@@ -7,17 +7,21 @@
  * @module shared/ui/kinematics/EtherealLoader
  */
 
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useIsOnline } from "@/shared/lib/dom/useIsOnline";
 import { cn } from "@/shared/lib/utils";
-import { Eyebrow } from "@/shared/ui/primitives/typography";
+import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
 
 import { ConductorHand, type HandSize } from "./ConductorHand";
 
 export interface EtherealLoaderProps {
   message?: string;
+  description?: string;
+  inverse?: boolean;
+  /** An owned wait stays mounted through readiness. Removing its surface cancels the gesture. */
+  state?: "opening" | "held" | "ready";
   className?: string;
   /** The whole work area waits (a route, a page): the tall box and the hand at full size. */
   fullHeight?: boolean;
@@ -30,14 +34,21 @@ export interface EtherealLoaderProps {
 
 export function EtherealLoader({
   message,
+  description,
+  inverse = false,
+  state,
   className,
   fullHeight = true,
   kind = "opening",
   tempo,
   size,
-}: EtherealLoaderProps): React.JSX.Element {
+}: EtherealLoaderProps): React.JSX.Element | null {
   const { t } = useTranslation();
   const isOnline = useIsOnline();
+  const ready = state === "ready";
+  const [settled, setSettled] = useState(ready);
+  if (settled && !ready) setSettled(false);
+  if (settled && ready) return null;
   const defaultMessage = t("shared.loader.authorizing", "Synchronizacja nut...");
 
   return (
@@ -47,16 +58,20 @@ export function EtherealLoader({
         fullHeight ? "h-[70vh]" : "h-full py-12",
         className,
       )}
-      aria-busy="true"
+      aria-busy={!ready}
+      aria-hidden={ready || undefined}
     >
       <ConductorHand
-        kind={isOnline ? kind : "held"}
+        kind={state ?? (isOnline ? kind : "held")}
+        className={inverse ? "text-ink-on-inverse" : undefined}
+        onCutOff={() => setSettled(true)}
         tempo={tempo}
         size={size ?? (fullHeight ? "screen" : "card")}
       />
-      <Eyebrow size="overline-sm" color="graphite">
+      <Eyebrow size="overline-sm" color={inverse ? "ink-on-inverse-muted" : "graphite"} className={ready ? "invisible" : undefined}>
         {message || defaultMessage}
       </Eyebrow>
+      {description && <Text size="sm" color={inverse ? "ink-on-inverse-muted" : "muted"} className="max-w-md text-center">{description}</Text>}
     </div>
   );
 }
