@@ -1,8 +1,11 @@
 /**
  * @file ExpenseRecord.tsx
  * @description One expense as a row of Wydatki's list: who was paid, a
- * byline of what for, its category, its document and where it sits in the
- * plan, and the amount as the row's figure. The resting state says little (a
+ * byline of what for, then its category, where it sits in the plan, its
+ * document and its payment as fact columns (`EXPENSE_COLUMNS`), each in the
+ * byline until the row earns its column, and the amount as the row's figure.
+ * The payment steps out first, then the document, the category and the
+ * plan's line. The resting state says little (a
  * document number, a line number); the exceptions speak in ink: a cost
  * outside the plan once there is a plan, a due date that has passed. A
  * payment is a plain fact, since paying is the resting end of an expense.
@@ -13,7 +16,9 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Paperclip } from "lucide-react";
 
-import { RecordRow } from "@/shared/ui/composites/RecordList";
+import type { TFunction } from "i18next";
+
+import { RecordRow, type RecordColumn } from "@/shared/ui/composites/RecordList";
 import { Text } from "@/shared/ui/primitives/typography";
 import {
   categoryLabel,
@@ -35,6 +40,25 @@ interface ExpenseRecordProps {
   readonly onOpen?: () => void;
   readonly menu: React.ReactNode;
 }
+
+/**
+ * Kategoria, Pozycja, Dokument, Płatność. Rungs from a row holding a 14 rem
+ * name, the figure and the menu: one column at 36 rem, two at 48, three at
+ * 56, four at 64.
+ */
+export const EXPENSE_COLUMNS: readonly RecordColumn[] = [
+  { width: "fact", from: "4xl" },
+  { width: "fact", from: "5xl" },
+  { width: "fact", from: "3xl" },
+  { width: "fact", from: "xl" },
+];
+
+export const expenseColumnHeads = (t: TFunction): readonly string[] => [
+  t("finance.expenses.columns.category", "Kategoria"),
+  t("finance.expenses.columns.line", "Pozycja"),
+  t("finance.expenses.columns.document", "Dokument"),
+  t("finance.expenses.columns.payment", "Płatność"),
+];
 
 const Ink = ({ children }: { readonly children: React.ReactNode }) => (
   <span className="font-medium text-ethereal-ink">{children}</span>
@@ -75,11 +99,11 @@ export function ExpenseRecord({
           />
         ) : undefined
       }
-      facts={[
-        expense.description || null,
+      facts={[expense.description || null]}
+      meta={[
         categoryLabel(t, expense.category),
-        document,
         line ? line.number : hasPlan ? <Ink>{t("finance.row.outside_plan", "poza kosztorysem")}</Ink> : null,
+        document,
         expense.paid_on
           ? t("finance.expenses.paid_on", "zapłacone {{date}}", {
               date: formatFinanceDate(expense.paid_on, language),

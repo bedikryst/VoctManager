@@ -4,11 +4,11 @@
  * `RecordRow` that opens the project's piece page. It leads with the piece's
  * number as the programme prints it (`bis` for an encore), the title in the
  * work's serif and the composer under it. In the list's columns the voicing,
- * the duration (stacked on a phone) and, on a wide list, the edition the
+ * the duration (stacked on a phone) and, in a row of 72 rem, the edition the
  * programme sings from: a select whose resting value names the edition where
  * the piece was published more than once, the imprint where once, and
  * `brak nut` in ink where never, the exception the book cannot bind. That
- * exception is also a flag below the wide list, so no width hides it.
+ * exception is also a flag in a narrower row, so no width hides it.
  *
  * In a Mass a piece with no moment stands in its own place with a dashed
  * `Wybierz miejsce` instead of the columns (`PROGRAM_UNPLACED_COLUMNS`). The
@@ -50,7 +50,7 @@ import { formatClockDuration } from "../lib/programDuration";
 export const PROGRAM_COLUMNS: readonly RecordColumn[] = [
   { width: "xl", align: "start" },
   { width: "xs", compact: "stack" },
-  { width: "2xl", align: "start", from: "wide", control: true },
+  { width: "2xl", align: "start", from: "6xl", control: true },
 ];
 
 /** A piece with no moment yet: `Wybierz miejsce` stands where the columns would. */

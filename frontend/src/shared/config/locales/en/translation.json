@@ -517,7 +517,10 @@
       "pieces_one": "{{count}} piece",
       "pieces_few": "{{count}} pieces",
       "pieces_many": "{{count}} pieces",
-      "pieces_other": "{{count}} pieces"
+      "pieces_other": "{{count}} pieces",
+      "columns": {
+        "lifespan": "Lifespan"
+      }
     },
     "composer_record": {
       "fields": {
@@ -1101,6 +1104,10 @@
       "delete_short": "Delete",
       "deleted": "Uploaded file deleted.",
       "delete_failed": "Couldn't delete the file."
+    },
+    "columns": {
+      "language": "Language",
+      "edition": "Edition"
     }
   },
   "artists": {
@@ -2377,7 +2384,13 @@
       "delete_with_sources": "It also leaves the sources it was charged to: {{sources}}.",
       "fact_total": "total {{amount}} {{currency}}",
       "fact_paid": "paid {{amount}} {{currency}}",
-      "fact_outstanding": "to pay {{amount}} {{currency}}"
+      "fact_outstanding": "to pay {{amount}} {{currency}}",
+      "columns": {
+        "category": "Category",
+        "line": "Line",
+        "document": "Document",
+        "payment": "Payment"
+      }
     },
     "plan": {
       "title": "Cost plan",
@@ -2894,6 +2907,13 @@
       "call": "Call",
       "email": "Send an email",
       "delete": "Delete"
+    },
+    "columns": {
+      "specialty": "Specialty",
+      "company": "Company",
+      "role": "On this project",
+      "phone": "Phone",
+      "email": "Email"
     }
   },
   "dashboard": {
@@ -5657,6 +5677,11 @@
         "late": "Late: {{names}}.",
         "absent": "Unexcused absences: {{names}}."
       }
+    },
+    "columns": {
+      "day": "Date",
+      "venue": "Venue",
+      "conductor": "Conductor"
     }
   },
   "pwa": {

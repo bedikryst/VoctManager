@@ -37,7 +37,7 @@ import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
 import { ListPage } from "@/shared/ui/composites/ListPage";
 import { ListCensus, ToolbarButton } from "@/shared/ui/composites/ListToolbar";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { RecordList } from "@/shared/ui/composites/RecordList";
+import { RecordColumnHeads, RecordList } from "@/shared/ui/composites/RecordList";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 
@@ -53,7 +53,7 @@ import { EditionUploadDrawer } from "./components/EditionUploadDrawer";
 import { NewPieceDialog } from "./components/NewPieceDialog";
 import { OrphanIngestionsPanel } from "./components/OrphanIngestionsPanel";
 import { PieceBulkBar } from "./components/PieceBulkBar";
-import { PIECE_COLUMNS, PieceRow, pieceRowId } from "./components/PieceRow";
+import { PIECE_COLUMNS, PieceRow, pieceColumnHeads, pieceRowId } from "./components/PieceRow";
 import { useArchiveData } from "./hooks/useArchiveData";
 import { getArchiveEpochOptions } from "./constants/archiveEpochs";
 import {
@@ -367,6 +367,12 @@ export default function ArchiveManagement(): React.JSX.Element {
             />
 
             {deferredPieces.length > 0 ? (
+              <div>
+              <RecordColumnHeads
+                columns={PIECE_COLUMNS}
+                headMeta={pieceColumnHeads(t)}
+                reserveActions={!selectionMode}
+              />
               <RecordList label={t("archive.list_aria", "Utwory w bibliotece")} columns={PIECE_COLUMNS}>
                 {deferredPieces.map((piece) => (
                   <PieceRow
@@ -382,6 +388,7 @@ export default function ArchiveManagement(): React.JSX.Element {
                   />
                 ))}
               </RecordList>
+              </div>
             ) : (
               <ArchiveEmptyState
                 searchTerm={normalizedSearchTerm}

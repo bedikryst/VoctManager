@@ -4,7 +4,9 @@
  * project, as a dialog over Ekipa, with a search by name, company or
  * specialty and `Dodaj` per row. `Nowy współpracownik` stands at its foot,
  * for a person the base does not hold yet. `CrewPoolRow` is also the row
- * Ekipa lists under its crew while the base is small.
+ * Ekipa lists under its crew while the base is small; its facts fill the
+ * base's columns (`CREW_COLUMNS`), which in the dialog's width all read in the
+ * byline.
  * @module features/projects/components/AddToCrewDialog
  */
 
@@ -12,6 +14,7 @@ import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Search, UsersRound } from "lucide-react";
 
+import { CREW_COLUMNS, crewFacts } from "@/features/crew/components/CrewRow";
 import { getCrewSpecialtyOption } from "@/features/crew/constants/crewSpecialties";
 import { foldDiacritics } from "@/shared/lib/text";
 import type { Collaborator } from "@/shared/types";
@@ -44,7 +47,7 @@ export const CrewPoolRow = ({
           <SpecialtyIcon size={18} strokeWidth={1.75} aria-hidden="true" />
         </span>
       }
-      facts={[specialty.value === "OTHER" ? null : specialty.label, person.company_name?.trim() || null]}
+      meta={crewFacts(t, person)}
       actions={
         <Button
           variant="outline"
@@ -116,7 +119,7 @@ export const AddToCrewDialog = ({
           aria-label={t("projects.crew.search_placeholder", "Szukaj po nazwisku, firmie lub specjalizacji...")}
         />
         {found.length > 0 ? (
-          <RecordList label={t("projects.crew.add.title", "Dodaj do ekipy")}>
+          <RecordList label={t("projects.crew.add.title", "Dodaj do ekipy")} columns={CREW_COLUMNS}>
             {found.map((person) => (
               <CrewPoolRow
                 key={person.id}

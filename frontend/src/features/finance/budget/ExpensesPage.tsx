@@ -40,7 +40,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/composites/DropdownMenu";
-import { RecordList, recordActionClass } from "@/shared/ui/composites/RecordList";
+import { RecordColumnHeads, RecordList, recordActionClass } from "@/shared/ui/composites/RecordList";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
@@ -56,7 +56,7 @@ import type { ExpenseRowDTO } from "../types/finance.dto";
 import { PaySheet, ReasonSheet } from "./components/ActSheets";
 import { ExpenseFilesSheet } from "./components/ExpenseFilesSheet";
 import { BudgetHeadMenu } from "./BudgetHeadMenu";
-import { ExpenseRecord } from "./components/ExpenseRecord";
+import { EXPENSE_COLUMNS, ExpenseRecord, expenseColumnHeads } from "./components/ExpenseRecord";
 import { ExpenseSheet } from "./components/ExpenseSheet";
 
 type OpenSheet =
@@ -259,7 +259,14 @@ function ExpensesWorkspace({ projectId }: ExpensesWorkspaceProps): React.JSX.Ele
               )}
             </Text>
           ) : (
-            <RecordList label={t("finance.expenses.list", "Dokumenty")}>
+            <>
+            <RecordColumnHeads
+              columns={EXPENSE_COLUMNS}
+              headMeta={expenseColumnHeads(t)}
+              reserveFigure
+              reserveActions
+            />
+            <RecordList label={t("finance.expenses.list", "Dokumenty")} columns={EXPENSE_COLUMNS}>
               {expenses.map((expense) => (
                 <ExpenseRecord
                   key={expense.id}
@@ -272,6 +279,7 @@ function ExpensesWorkspace({ projectId }: ExpensesWorkspaceProps): React.JSX.Ele
                 />
               ))}
             </RecordList>
+            </>
           )}
         </section>
 

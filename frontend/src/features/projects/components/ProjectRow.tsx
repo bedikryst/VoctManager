@@ -4,7 +4,8 @@
  * whole row opens its hub, and its one menu finishes, reopens or deletes it.
  *
  * The title is the concert's name in the work voice. Under it, one byline in
- * catalogue form: the day, the venue, the conductor. Chips appear only for
+ * catalogue form: the day, the venue, the conductor, each stepping out into a
+ * fact column of its own as the row widens. Chips appear only for
  * what departs from the shelf's resting state: a draft among published
  * projects, a published project past its day, changes the cast has not been
  * told about, and a cancellation in the archive. A finished project in the
@@ -12,7 +13,7 @@
  *
  * The figures stand in the columns the list declares (`PROJECT_COLUMNS`):
  * rehearsals held of planned, the cast ("w obsadzie", since a cast may hold
- * players as well as singers) and the crew, and, on a wide list, the
+ * players as well as singers) and the crew, and, in a row of 72 rem, the
  * programme's length. A zero leaves its cell empty: a figure that has nothing
  * to count is not a fact about the project. On a phone the figures are the
  * hub's; the row keeps the title, its chips and the byline.
@@ -21,6 +22,7 @@
 
 import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { ArchiveRestore, CheckCircle2, MoreHorizontal, Trash2 } from "lucide-react";
 
 import type { Project } from "@/shared/types";
@@ -41,12 +43,30 @@ import { projectHubPath } from "../lib/projectHubRoutes";
 import { isProjectOverdue } from "../lib/projectListScope";
 import { getArtistDisplayName, getLocationLabel } from "../lib/projectPresentation";
 
-/** The programme (wide lists only), rehearsals, cast, crew. */
+/**
+ * The day, the venue and the conductor as fact columns, then the programme,
+ * rehearsals, cast and crew. The conductor steps out of the byline first and
+ * the day last, so what stays in the byline keeps its catalogue order.
+ */
 export const PROJECT_COLUMNS: readonly RecordColumn[] = [
-  { width: "lg", from: "wide" },
+  { width: "fact", from: "7xl" },
+  { width: "fact", from: "5xl" },
+  { width: "fact", from: "3xl" },
+  { width: "lg", from: "6xl" },
   { width: "lg" },
   { width: "lg" },
   { width: "lg", from: "lg" },
+];
+
+/** The heads of `PROJECT_COLUMNS`: the fact columns; the figures name themselves. */
+export const projectColumnHeads = (t: TFunction): readonly (string | null)[] => [
+  t("projects.columns.day", "Termin"),
+  t("projects.columns.venue", "Miejsce"),
+  t("projects.columns.conductor", "Dyrygent"),
+  null,
+  null,
+  null,
+  null,
 ];
 
 interface ProjectRowProps {
@@ -122,6 +142,9 @@ export const ProjectRow = React.memo(function ProjectRow({
   const crew = project.crew_total ?? 0;
 
   const meta = [
+    day,
+    getLocationLabel(project.location),
+    getArtistDisplayName(project.conductor, project.conductor_name),
     pieces > 0 ? t("projects.row.pieces", "{{count}} utworów", { count: pieces }) : null,
     rehearsalsTotal > 0
       ? t("projects.row.rehearsals", "{{held}} z {{count}} prób", {
@@ -139,11 +162,6 @@ export const ProjectRow = React.memo(function ProjectRow({
       title={project.title}
       voice="work"
       flags={flags.length > 0 ? flags : null}
-      facts={[
-        day,
-        getLocationLabel(project.location),
-        getArtistDisplayName(project.conductor, project.conductor_name),
-      ]}
       meta={meta}
       actions={
         <DropdownMenu>

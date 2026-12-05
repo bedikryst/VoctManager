@@ -25,12 +25,12 @@ import { FilterToggle, FilterTokens, type FilterToken } from "@/shared/ui/compos
 import { ListPage } from "@/shared/ui/composites/ListPage";
 import { ListCensus, ListToolbar, ToolbarButton } from "@/shared/ui/composites/ListToolbar";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { RecordList } from "@/shared/ui/composites/RecordList";
+import { RecordColumnHeads, RecordList } from "@/shared/ui/composites/RecordList";
 import { RouteTabs, type RouteTabItem } from "@/shared/ui/composites/RouteTabs";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 import { Input } from "@/shared/ui/primitives/Input";
 
-import { PROJECT_COLUMNS, ProjectRow } from "./components/ProjectRow";
+import { PROJECT_COLUMNS, ProjectRow, projectColumnHeads } from "./components/ProjectRow";
 import { useProjectDashboard } from "./hooks/useProjectDashboard";
 import { NEW_PROJECT_PATH, PROJECT_QUICK_FILTERS, type ProjectQuickFilter } from "./lib/projectListScope";
 
@@ -179,6 +179,10 @@ export const ProjectDashboard = (): React.JSX.Element => {
           census={hasCensus ? census : undefined}
         />
 
+        <div>
+        {displayProjects.length > 0 && (
+          <RecordColumnHeads columns={PROJECT_COLUMNS} headMeta={projectColumnHeads(t)} reserveActions />
+        )}
         <RecordList
           label={
             shelf === "archive"
@@ -198,6 +202,7 @@ export const ProjectDashboard = (): React.JSX.Element => {
             />
           ))}
         </RecordList>
+        </div>
       </ListPage>
 
       <ConfirmModal

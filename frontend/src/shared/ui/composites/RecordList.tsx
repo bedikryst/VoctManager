@@ -17,22 +17,34 @@
  * edition a programme sings from) stands in its cell outside the open element,
  * after the record's other cells, so it lines up down the list like a figure.
  *
- * The title takes the width. It is the title line alone; flags wrap under it
- * before they narrow it. Under it, the facts read as a catalogue byline,
- * joined by commas ("Arvo Pärt, 1990"). Figures about the record (`meta`) fill
- * the cells the list declares (`columns`): one width per column for every row,
- * so a voicing stands under a voicing and a length under a length, and an
- * empty cell keeps its width. Below `md` the name needs the width: the columns
- * a list marks `stack` stand one per line in a single right column, and the
- * rest are left to the record. A list with columns is a size container, so a
- * column can wait for the list itself to be wide (`wide`, 72 rem): on a
- * 1920 px screen the title is a fraction of the row, and the width a page
- * gives its list goes to facts that are otherwise one click away, not to an
- * empty middle. A breakpoint on the screen could not say that, because a list
- * beside a map or inside a panel is narrow on any screen. A ledger's figure (`figure`) keeps its right
- * column at every width: it is what a reader scans down the list. The title's
- * voice is a prop, not a class, so a row cannot break the settled rule: serif
- * for a titled work, sans for a person or a place.
+ * The title leads. It is the title line alone; flags wrap under it before
+ * they narrow it. Under it, the facts read as a catalogue byline, joined by
+ * commas ("Arvo Pärt, 1990"). What else the list says about every record
+ * (`meta`) fills the cells it declares (`columns`), by position, in two kinds.
+ *
+ * A row earns its facts. A fact column (`width: "fact"`) stands from a width
+ * of the row it declares (`from`, a rung of the container scale) and below it
+ * reads in the byline, after the row's own facts; so as the list widens, facts
+ * step out of the byline into columns of their own, the one standing from the
+ * narrowest rung first. Standing fact columns share the slack with the title,
+ * a fact column a share for each 1.6 the title takes, measured from the row's
+ * width: the slack never pools at the row's end or in an empty middle, and a
+ * head over the list stands on its column whatever precedes the title in a row
+ * (a grip, a box, an avatar). Every width is declared, never read from the
+ * rows, so a filter or a search never moves a column.
+ *
+ * A fixed cell (any other width: a figure, a control, the pitch axis) keeps
+ * one width in every row, so a voicing stands under a voicing and an empty
+ * cell keeps its place. Below `md` the name needs the width: the fixed cells a
+ * list marks `stack` stand one per line in a single right column, and the rest
+ * are left to the record. A fixed cell too wide for a narrow row steps out by
+ * the same container rungs. A list with columns is a size container (each run
+ * of a `RecordGroup`, and each column a `RecordRuns` flows into), because a
+ * list beside a map or inside a panel is narrow on any screen. A ledger's
+ * figure (`figure`) keeps its right column at every width: it is what a reader
+ * scans down the list. The title's voice is a prop, not a class, so a row
+ * cannot break the settled rule: serif for a titled work, sans for a person or
+ * a place.
  *
  * Selection comes in two scopes. A standing selection (`box`, a ledger's) puts
  * a box beside a row that still opens its record. A selection mode a toolbar
@@ -49,7 +61,12 @@
  *
  * A list that stands in runs (the roster's sections) is a `RecordGroup` per
  * run: a head with the run's name, laid out as a row so what it says about a
- * column stands on that column, then the run's own list.
+ * column stands on that column, then the run's own list. Inside `RecordRuns`
+ * the runs flow side by side once two columns of the list's minimum row fit
+ * (`--container-run`), each run whole in its column; a lone run (a filter
+ * left one) continues its rows into the same columns, so a row keeps its
+ * geometry between the full list and the filtered one. A flat list never
+ * flows.
  *
  * `SelectBox` lives here because both this list and `DataTable` draw it.
  * @module shared/ui/composites/RecordList
@@ -69,28 +86,36 @@ export type RecordVoice = "work" | "name";
 export type RecordListEdge = "flush" | "inset";
 
 /**
- * A meta cell's width, the same in every row of the list: 3, 4, 5, 6, 8 or
+ * A fixed cell's width, the same in every row of the list: 3, 4, 5, 6, 8 or
  * 10 rem, or `axis`, a pitch axis whose drawing reaches past the cell's height
  * to meet the next row's (the roster's tessituras). The axis is 300 px, and
- * 480 px on a wide list, where a half step becomes a distance the eye can read.
+ * 480 px in a row of at least 72 rem, where a half step becomes a distance the
+ * eye can read. `fact`: a fact column, sharing the slack with the title.
  */
-export type RecordColumnWidth = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "axis";
+export type RecordColumnWidth = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "axis" | "fact";
+
+/** A row's width on the container scale (36, 42, 48, 56, 64, 72, 80 rem), from which a column stands. */
+export type RecordRung = "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl";
 
 export interface RecordColumn {
   readonly width: RecordColumnWidth;
-  /** `end` (default) for a figure, so the digits line up; `start` for a label such as a voicing. */
+  /** `end` (default) for a figure, so the digits line up; `start` for a label such as a voicing. A fact reads from the start. */
   readonly align?: "start" | "end";
   /**
-   * Below `md`: `stack` keeps the cell, one per line in the row's right
-   * column, the way `figure` stands; `drop` (default) leaves it to the record.
+   * Below `md`, for a fixed cell: `stack` keeps it, one per line in the row's
+   * right column, the way `figure` stands; `drop` (default) leaves it to the
+   * record. Below its rung, a fact column reads in the byline, unless it is
+   * `drop`: a fact the row only spares room for (a phone number, an address)
+   * is left to the record.
    */
   readonly compact?: "stack" | "drop";
   /**
-   * `lg`: the cell shows from `lg` only, for one too wide to leave a name room
-   * on a tablet. `wide`: the cell shows only while the list itself is at least
-   * 72 rem wide, for a fact the row can spare at every other width.
+   * Where the column stands from. `md`, `lg`: the screen, for a fixed cell too
+   * wide to leave a name room on a tablet. A rung: the row's own width, which
+   * a fact column requires (below it, the fact reads in the byline) and a fixed
+   * cell uses to step out of a row too narrow for it.
    */
-  readonly from?: "md" | "lg" | "wide";
+  readonly from?: "md" | "lg" | RecordRung;
   /**
    * The cell holds a control, so it stands outside the row's open element.
    * Control columns are declared after every other column. Below `md` a
@@ -162,12 +187,17 @@ export interface RecordRowProps {
    */
   readonly factsTone?: "muted" | "graphite";
   /**
-   * Figures about the record, one per column the list declares, by position:
-   * a null keeps its cell empty. A list with columns gives every row the same
-   * actions, or the cells of a row without them stand further right.
+   * What the row says in the list's columns, one per column it declares, by
+   * position: a null keeps its cell empty. A fact column's entry reads in the
+   * byline while its column does not stand. A list with columns gives every
+   * row the same actions, or the cells of a row without them stand further right.
    */
   readonly meta?: readonly ReactNode[];
-  /** A ledger's figure, its lines stacked: a right column at every width. */
+  /**
+   * A ledger's figure, its lines stacked: a right column at every width. In a
+   * list with fact columns it is at least `FIGURE_WIDTH` wide from `md`, so the
+   * columns before it hold one place down the list.
+   */
   readonly figure?: ReactNode;
   /** At most one icon button and one `DropdownMenu`, visible at rest. Size icons with `recordActionClass`. */
   readonly actions?: ReactNode;
@@ -254,7 +284,7 @@ const ROW_EDGE: Readonly<Record<RecordListEdge, RowEdge>> = {
   },
 };
 
-const COLUMN_WIDTH: Readonly<Record<RecordColumnWidth, string>> = {
+const COLUMN_WIDTH: Readonly<Record<Exclude<RecordColumnWidth, "fact">, string>> = {
   xs: "w-12",
   sm: "w-16",
   md: "w-20",
@@ -264,25 +294,109 @@ const COLUMN_WIDTH: Readonly<Record<RecordColumnWidth, string>> = {
   axis: "w-75 @6xl:w-120",
 };
 
-/**
- * The size container a list with columns establishes, on its list and on a
- * group's head, for the `@6xl` (72 rem) queries of `wide` cells and the axis.
- * A list without columns stays an ordinary block.
- */
-const columnsContainerClass = (columns: readonly RecordColumn[]): string | false =>
-  columns.length > 0 && "@container";
+/** A fixed cell's rem, for the slack a list's fact columns share. The axis at its narrower width. */
+const COLUMN_REM: Readonly<Record<Exclude<RecordColumnWidth, "fact">, number>> = {
+  xs: 3,
+  sm: 4,
+  md: 5,
+  lg: 6,
+  xl: 8,
+  "2xl": 10,
+  axis: 18.75,
+};
 
-/** One declared column's cell, in a row or in a group's head. */
+/** The figure's least width beside fact columns, in a row and reserved in a head. */
+const FIGURE_WIDTH = "md:min-w-28";
+
+/**
+ * Static class names per rung, since Tailwind reads classes from the source.
+ * `show`: the cell stands from the rung (`flex` for a control's box).
+ * `hide`: a byline entry gives way to its column at the rung.
+ */
+const RUNG_SHOW: Readonly<Record<RecordRung, string>> = {
+  xl: "hidden @xl:block",
+  "2xl": "hidden @2xl:block",
+  "3xl": "hidden @3xl:block",
+  "4xl": "hidden @4xl:block",
+  "5xl": "hidden @5xl:block",
+  "6xl": "hidden @6xl:block",
+  "7xl": "hidden @7xl:block",
+};
+const RUNG_SHOW_FLEX: Readonly<Record<RecordRung, string>> = {
+  xl: "hidden @xl:flex",
+  "2xl": "hidden @2xl:flex",
+  "3xl": "hidden @3xl:flex",
+  "4xl": "hidden @4xl:flex",
+  "5xl": "hidden @5xl:flex",
+  "6xl": "hidden @6xl:flex",
+  "7xl": "hidden @7xl:flex",
+};
+const RUNG_HIDE: Readonly<Record<RecordRung, string>> = {
+  xl: "@xl:hidden",
+  "2xl": "@2xl:hidden",
+  "3xl": "@3xl:hidden",
+  "4xl": "@4xl:hidden",
+  "5xl": "@5xl:hidden",
+  "6xl": "@6xl:hidden",
+  "7xl": "@7xl:hidden",
+};
+const RUNG_ORDER: readonly RecordRung[] = ["xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"];
+
+const isRung = (from: RecordColumn["from"]): from is RecordRung =>
+  from !== undefined && from !== "md" && from !== "lg";
+
+const isFact = (column: RecordColumn): boolean => column.width === "fact";
+
+/** A fact column's rung: one declared without a rung stands from the narrowest. */
+const factRung = (column: RecordColumn): RecordRung => (isRung(column.from) ? column.from : "xl");
+
+/**
+ * The frame a list with columns sets on its size container (a list, a run's
+ * head, a heads row): the container itself, and for fact columns the width
+ * each one takes, a share of the row's width less its fixed cells, the title
+ * taking 1.6 shares. Measured from the container, never from what precedes
+ * the title in a row, so a head's fact columns stand over the rows' whatever
+ * the rows lead with. Below a fact column's rung the title keeps its share.
+ */
+interface ColumnFrame {
+  readonly className: string | false;
+  readonly style: CSSProperties | undefined;
+}
+
+const columnFrame = (columns: readonly RecordColumn[]): ColumnFrame => {
+  if (columns.length === 0) return { className: false, style: undefined };
+  const facts = columns.filter(isFact).length;
+  if (facts === 0) return { className: "@container", style: undefined };
+  // Every column's gap, the fixed cells, and about the width of a leading
+  // avatar and an action: what the slack is measured after. Only the columns
+  // enter it, so a head and its list always compute the same width.
+  const fixed =
+    columns.reduce(
+      (sum, column) => sum + 1.375 + (column.width === "fact" ? 0 : COLUMN_REM[column.width]),
+      0,
+    ) + 6;
+  const shares = 1.6 + facts;
+  return {
+    className: "@container",
+    style: { "--record-fact-w": `calc((100cqi - ${fixed}rem) / ${shares})` } as CSSProperties,
+  };
+};
+
+/** One fixed column's cell, in a row or in a head. */
 const columnCellClass = (column: RecordColumn): string =>
   cn(
     "tabular-nums",
-    COLUMN_WIDTH[column.width],
+    column.width !== "fact" && COLUMN_WIDTH[column.width],
     // An axis draws past its cell's height, so it is never clipped.
     column.width === "axis" ? "relative self-stretch" : "truncate",
     column.align === "start" ? "text-left" : "text-right",
     column.from === "lg" && "max-lg:hidden",
-    column.from === "wide" && "hidden @6xl:block",
+    isRung(column.from) && RUNG_SHOW[column.from],
   );
+
+/** One fact column's cell, in a row or in a head: its share of the slack, from its rung. */
+const factCellClass = (column: RecordColumn): string =>
+  cn("w-(--record-fact-w) min-w-0 shrink-0 truncate text-left", RUNG_SHOW[factRung(column)]);
 
 interface RecordListContextValue {
   readonly edge: RecordListEdge;
@@ -292,6 +406,9 @@ interface RecordListContextValue {
 const NO_COLUMNS: readonly RecordColumn[] = [];
 
 const RecordListContext = createContext<RecordListContextValue>({ edge: "flush", columns: NO_COLUMNS });
+
+/** Set by `RecordRuns` for its groups: `lone` when one run stands and may break across columns. */
+const RecordRunsContext = createContext<{ readonly lone: boolean } | null>(null);
 
 /**
  * A checkbox inside a label that widens its target past the 16 px box.
@@ -329,13 +446,39 @@ export function SelectBox({
 const isPresent = (node: ReactNode): boolean =>
   node !== null && node !== undefined && node !== false && node !== "";
 
-/** The items joined by a comma, catalogue style, with keys, skipping the empty ones. */
-const joinFacts = (items: readonly ReactNode[]): ReactNode[] =>
-  items.filter(isPresent).flatMap((item, index) =>
-    index === 0
-      ? [<React.Fragment key={index}>{item}</React.Fragment>]
-      : [", ", <React.Fragment key={index}>{item}</React.Fragment>],
+/**
+ * A row's byline, catalogue style, joined by commas and skipping the empty:
+ * its own facts, then its fact columns' entries, the widest rung first, each
+ * hidden from the rung its column stands at. Columns step out from the
+ * narrowest rung up, so the entries that give way are always the byline's
+ * tail and no comma is left without a fact after it.
+ */
+const bylineEntries = (
+  facts: readonly ReactNode[],
+  factColumns: readonly { readonly column: RecordColumn; readonly index: number }[],
+  meta: readonly ReactNode[],
+): ReactNode[] => {
+  const entries: { readonly node: ReactNode; readonly hide?: string }[] = [
+    ...facts.filter(isPresent).map((node) => ({ node })),
+    ...[...factColumns]
+      .sort((a, b) => RUNG_ORDER.indexOf(factRung(b.column)) - RUNG_ORDER.indexOf(factRung(a.column)))
+      .filter(({ column, index }) => column.compact !== "drop" && isPresent(meta[index]))
+      .map(({ column, index }) => ({ node: meta[index], hide: RUNG_HIDE[factRung(column)] })),
+  ];
+  return entries.map(({ node, hide }, position) =>
+    hide === undefined ? (
+      <React.Fragment key={position}>
+        {position > 0 && ", "}
+        {node}
+      </React.Fragment>
+    ) : (
+      <span key={position} className={hide}>
+        {position > 0 && ", "}
+        {node}
+      </span>
+    ),
   );
+};
 
 function RecordTitle({ title, voice }: { readonly title: string; readonly voice: RecordVoice }): React.JSX.Element {
   return voice === "work" ? (
@@ -370,12 +513,17 @@ export function RecordRow({
   const isArranging = arrange !== undefined && arrange.scope !== "grip";
   const opens = isArranging ? undefined : open;
   const edge = ROW_EDGE[edgeName];
-  const shownFacts = facts.filter(isPresent);
   const stacked = columns.flatMap((column, index) =>
-    !column.control && column.compact === "stack" && isPresent(meta[index]) ? [{ index, cell: meta[index] }] : [],
+    !column.control && !isFact(column) && column.compact === "stack" && isPresent(meta[index])
+      ? [{ index, cell: meta[index] }]
+      : [],
   );
   const firstControl = columns.findIndex((column) => column.control === true);
   const innerCount = firstControl === -1 ? columns.length : firstControl;
+  const indexed = columns.slice(0, innerCount).map((column, index) => ({ column, index }));
+  const factColumns = indexed.filter(({ column }) => isFact(column));
+  const fixedColumns = indexed.filter(({ column }) => !isFact(column));
+  const byline = bylineEntries(facts, factColumns, meta);
 
   const body = (
     <>
@@ -391,15 +539,20 @@ export function RecordRow({
             <span className="flex max-w-full flex-wrap items-center gap-1">{flags}</span>
           )}
         </span>
-        {shownFacts.length > 0 && (
+        {byline.length > 0 && (
           <Text as="span" size="sm" color={factsTone} className="block truncate">
-            {joinFacts(shownFacts)}
+            {byline}
           </Text>
         )}
       </span>
-      {innerCount > 0 && (
+      {factColumns.map(({ column, index }) => (
+        <Text key={index} as="span" size="sm" color="graphite" className={factCellClass(column)}>
+          {isPresent(meta[index]) ? meta[index] : null}
+        </Text>
+      ))}
+      {fixedColumns.length > 0 && (
         <span className="hidden shrink-0 items-center gap-4 self-stretch md:flex">
-          {columns.slice(0, innerCount).map((column, index) => (
+          {fixedColumns.map(({ column, index }) => (
             <Text key={index} as="span" size="sm" color="graphite" className={columnCellClass(column)}>
               {isPresent(meta[index]) ? meta[index] : null}
             </Text>
@@ -416,7 +569,14 @@ export function RecordRow({
         </span>
       )}
       {isPresent(figure) && (
-        <span className="flex shrink-0 flex-col items-end text-right tabular-nums">{figure}</span>
+        <span
+          className={cn(
+            "flex shrink-0 flex-col items-end text-right tabular-nums",
+            factColumns.length > 0 && FIGURE_WIDTH,
+          )}
+        >
+          {figure}
+        </span>
       )}
     </>
   );
@@ -453,14 +613,15 @@ export function RecordRow({
   );
 
   // `isolate` keeps the tone's negative z-index inside the row: it paints
-  // behind the row's content and above whatever the list stands on.
+  // behind the row's content and above whatever the list stands on. A row
+  // never breaks across the columns a `RecordRuns` flows into.
   return (
     <li
       id={id}
       ref={arrange?.nodeRef}
       style={arrange?.style}
       className={cn(
-        "relative isolate before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:transition-colors",
+        "relative isolate break-inside-avoid before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:transition-colors",
         edge.row,
         edge.band,
         select?.checked
@@ -519,11 +680,11 @@ function ControlCells({
           key={from + offset}
           className={cn(
             "flex items-center",
-            COLUMN_WIDTH[column.width],
+            column.width !== "fact" && COLUMN_WIDTH[column.width],
             column.align === "start" ? "justify-start" : "justify-end",
             column.compact !== "stack" && "max-md:hidden",
             column.from === "lg" && "max-lg:hidden",
-            column.from === "wide" && "hidden @6xl:flex",
+            isRung(column.from) && RUNG_SHOW_FLEX[column.from],
           )}
         >
           {children(from + offset)}
@@ -542,6 +703,7 @@ export function RecordList({
   className,
 }: RecordListProps): React.JSX.Element {
   const context = useMemo<RecordListContextValue>(() => ({ edge, columns }), [edge, columns]);
+  const frame = columnFrame(columns);
 
   if (empty && Children.toArray(children).length === 0) {
     return (
@@ -560,11 +722,12 @@ export function RecordList({
     <RecordListContext.Provider value={context}>
       <ul
         aria-label={label}
+        style={frame.style}
         className={cn(
           edge === "flush"
             ? "[&>li]:border-t [&>li]:border-hairline [&>li:last-child]:border-b"
             : "divide-y divide-hairline",
-          columnsContainerClass(columns),
+          frame.className,
           className,
         )}
       >
@@ -606,55 +769,103 @@ export function RecordCellLines({
   );
 }
 
-/** The heads of a list's declared columns, standing over the cells as a row lays them out. */
+/**
+ * The heads of a list's declared columns, standing over the cells as a row
+ * lays them out: the fact columns' names at their shares, then the fixed
+ * cells, then the figure's width where the rows carry one.
+ */
 function ColumnHeadCells({
   columns,
   headMeta,
+  reserveFigure = false,
 }: {
   readonly columns: readonly RecordColumn[];
   readonly headMeta: readonly ReactNode[];
+  readonly reserveFigure?: boolean;
 }): React.JSX.Element {
+  const indexed = columns.map((column, index) => ({ column, index }));
+  const fixed = indexed.filter(({ column }) => !isFact(column));
+  const head = (index: number): ReactNode => (isPresent(headMeta[index]) ? headMeta[index] : null);
   return (
-    <span aria-hidden="true" className="hidden shrink-0 items-center gap-4 self-stretch md:flex">
-      {columns.map((column, index) => (
-        <span key={index} className={columnCellClass(column)}>
-          {isPresent(headMeta[index]) ? headMeta[index] : null}
+    <>
+      {indexed
+        .filter(({ column }) => isFact(column))
+        .map(({ column, index }) => (
+          <Text key={index} as="span" size="sm" color="graphite" aria-hidden="true" className={factCellClass(column)}>
+            {head(index)}
+          </Text>
+        ))}
+      {fixed.length > 0 && (
+        <span aria-hidden="true" className="hidden shrink-0 items-center gap-4 self-stretch md:flex">
+          {fixed.map(({ column, index }) => (
+            <span key={index} className={columnCellClass(column)}>
+              {head(index)}
+            </span>
+          ))}
         </span>
-      ))}
-    </span>
+      )}
+      {reserveFigure && <span aria-hidden="true" className={cn("hidden shrink-0 md:block", FIGURE_WIDTH)} />}
+    </>
   );
 }
 
 /**
  * A head row over a list's columns where a `SectionLabel` already names the
  * run (a kosztorys chapter's `Plan · Wykonanie`): only the cells' names, in
- * graphite at the byline's size, from `md`. Decorative: each row's cells
- * carry their own figures.
+ * graphite at the byline's size; the row shows from `md` where it names a
+ * fixed cell, else from the rung the first fact column it names stands at.
+ * Decorative: each row's cells carry their own figures.
+ * `reserveFigure` and `reserveActions` keep the widths the rows end with.
  */
 export function RecordColumnHeads({
   columns,
   headMeta,
   reserveActions = false,
+  reserveFigure = false,
 }: {
   readonly columns: readonly RecordColumn[];
   readonly headMeta: readonly ReactNode[];
-  readonly reserveActions?: boolean;
+  readonly reserveActions?: boolean | ReactNode;
+  readonly reserveFigure?: boolean;
 }): React.JSX.Element {
+  const frame = columnFrame(columns);
+  const named = columns.filter((_, index) => isPresent(headMeta[index]));
+  const namedRungs = named.filter(isFact).map(factRung);
+  const firstRung = RUNG_ORDER.find((rung) => namedRungs.includes(rung));
+  // The row shows once something it names stands: from `md` for a fixed
+  // cell, from its rung for a fact. A container cannot query itself, so the
+  // frame wraps the row it measures.
+  const shows = named.some((column) => !isFact(column))
+    ? "hidden md:flex"
+    : firstRung !== undefined
+      ? RUNG_SHOW_FLEX[firstRung]
+      : "hidden";
   return (
-    <Text
-      as="div"
-      size="sm"
-      color="graphite"
-      className={cn("hidden items-center gap-2 pb-1.5 md:flex", columnsContainerClass(columns))}
-    >
-      <span className="flex min-w-0 flex-1 items-center gap-3.5 md:gap-5.5">
-        <span className="flex-1" />
-        <ColumnHeadCells columns={columns} headMeta={headMeta} />
-      </span>
-      {reserveActions && (
-        <span aria-hidden="true" className={cn(recordActionClass, "invisible h-0 fine-pointer:h-0")} />
-      )}
-    </Text>
+    <div className={cn(frame.className)} style={frame.style}>
+      <Text as="div" size="sm" color="graphite" className={cn("items-center gap-2 pb-1.5", shows)}>
+        <span className="flex min-w-0 flex-1 items-center gap-3.5 md:gap-5.5">
+          <span className="flex-1" />
+          <ColumnHeadCells columns={columns} headMeta={headMeta} reserveFigure={reserveFigure} />
+        </span>
+        <ActionsReserve actions={reserveActions} />
+      </Text>
+    </div>
+  );
+}
+
+/**
+ * The width a head keeps for its rows' actions, never their height, so the head
+ * stays a line of type: `true` for a row's icon action, or the rows' action
+ * itself (`Dodaj`), drawn invisible and inert, for one sized by its words.
+ */
+function ActionsReserve({ actions }: { readonly actions: boolean | ReactNode }): React.JSX.Element | null {
+  if (actions === false || !isPresent(actions)) return null;
+  return actions === true ? (
+    <span aria-hidden="true" className={cn(recordActionClass, "invisible h-0 fine-pointer:h-0")} />
+  ) : (
+    <span aria-hidden="true" inert className="invisible flex h-0 shrink-0 items-start overflow-hidden">
+      {actions}
+    </span>
   );
 }
 
@@ -669,10 +880,13 @@ export interface RecordGroupProps {
   readonly headMeta?: readonly ReactNode[];
   /**
    * The rows carry their action button: the head keeps that width at its end,
-   * so its cells stand over the rows'. Off while the rows are toggles, which
+   * so its cells stand over the rows'. `true` for an icon action, or the
+   * action itself for one with words. Off while the rows are toggles, which
    * set their actions aside.
    */
-  readonly reserveActions?: boolean;
+  readonly reserveActions?: boolean | ReactNode;
+  /** The rows carry a ledger's `figure`: the head keeps its width before the actions'. */
+  readonly reserveFigure?: boolean;
   readonly columns?: readonly RecordColumn[];
   readonly children: ReactNode;
 }
@@ -682,7 +896,8 @@ export interface RecordGroupProps {
  * group's name in graphite sans, with whatever the head says about the columns
  * standing in those columns. The head is laid out as a row is (the same gaps,
  * the same cells, the actions' width kept), so what it draws over a column
- * stands on that column by construction, at every width.
+ * stands on that column by construction, at every width. Inside `RecordRuns`
+ * a run stays whole in its column unless it is the only one.
  */
 export function RecordGroup({
   label,
@@ -690,15 +905,18 @@ export function RecordGroup({
   size,
   headMeta = [],
   reserveActions = false,
+  reserveFigure = false,
   columns = NO_COLUMNS,
   children,
 }: RecordGroupProps): React.JSX.Element {
   const headingId = useId();
+  const runs = useContext(RecordRunsContext);
   const firstControl = columns.findIndex((column) => column.control === true);
   const headInner = firstControl === -1 ? columns : columns.slice(0, firstControl);
-  return (
-    <section aria-labelledby={headingId} className={cn(columnsContainerClass(columns))}>
-      <div className="flex items-center gap-2 pt-4 pb-2 md:pt-5.5">
+  const frame = columnFrame(columns);
+  const lone = runs?.lone === true;
+  const head = (
+      <div className="flex break-after-avoid items-center gap-2 pt-4 pb-2 md:pt-5.5">
         <div className="flex min-w-0 flex-1 items-center gap-3.5 md:gap-5.5">
           <span className="flex min-w-0 flex-1 items-center gap-2.5">
             {mark}
@@ -711,21 +929,67 @@ export function RecordGroup({
               </Text>
             )}
           </span>
-          {headInner.length > 0 && <ColumnHeadCells columns={headInner} headMeta={headMeta} />}
+          {(headInner.length > 0 || reserveFigure) && (
+            <ColumnHeadCells columns={headInner} headMeta={headMeta} reserveFigure={reserveFigure} />
+          )}
         </div>
         {headInner.length < columns.length && (
           <ControlCells columns={columns} from={headInner.length}>
             {() => null}
           </ControlCells>
         )}
-        {/* The actions' width, never their height: the head stays a line of type. */}
-        {reserveActions && (
-          <span aria-hidden="true" className={cn(recordActionClass, "invisible h-0 fine-pointer:h-0")} />
-        )}
+        <ActionsReserve actions={reserveActions} />
       </div>
-      <RecordList label={label} columns={columns}>
-        {children}
-      </RecordList>
+  );
+  const list = (
+    <RecordList label={label} columns={columns}>
+      {children}
+    </RecordList>
+  );
+
+  // A lone run's rows flow into the columns under its head, so every column
+  // starts with a row. The head stands in the first cell of a grid that
+  // divides the width as the columns do (as many tracks of at least the run's
+  // width as fit, the same gap), so what it says over a column stands on the
+  // first column's cells.
+  if (lone) {
+    return (
+      <section aria-labelledby={headingId}>
+        <div className="lg:grid lg:grid-cols-[repeat(auto-fill,minmax(var(--container-run),1fr))] lg:gap-x-16">
+          <div className={cn(frame.className)} style={frame.style}>
+            {head}
+          </div>
+        </div>
+        <div className="lg:columns-run lg:gap-x-16">{list}</div>
+      </section>
+    );
+  }
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      style={frame.style}
+      className={cn(frame.className, runs !== null && "break-inside-avoid")}
+    >
+      {head}
+      {list}
     </section>
+  );
+}
+
+/**
+ * A list in runs, its `RecordGroup`s flowing side by side from `lg` once two
+ * columns of the list's minimum row (`--container-run`) fit, read down each
+ * column in order. Each run's list is its own size container, so in a column
+ * its rows lay out at the column's width, never the whole list's. A lone run
+ * continues its rows into the same columns, under its head (`RecordGroup`).
+ */
+export function RecordRuns({ children }: { readonly children: ReactNode }): React.JSX.Element {
+  const runs = Children.toArray(children).length;
+  const context = useMemo(() => ({ lone: runs < 2 }), [runs]);
+  return (
+    <RecordRunsContext.Provider value={context}>
+      <div className={cn(runs > 1 && "lg:columns-run lg:gap-x-16")}>{children}</div>
+    </RecordRunsContext.Provider>
   );
 }

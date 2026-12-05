@@ -6,10 +6,9 @@
  * and, while an invitation waits, when it went out. To the right, in the
  * columns the roster declares (`ARTIST_COLUMNS`), a singer's tessitura as a
  * bar on the shared pitch axis and in pitch names (`Tessitura`). On a phone
- * the axis goes and the names stay; the axis also waits for `lg`, where the
- * name still has room beside it. On a wide list the axis is drawn larger and
- * the phone number stands last, so a 1920 px screen reads as a call sheet
- * instead of a name, an empty middle and a bar.
+ * the axis goes and the names stay; the axis also waits for a row wide enough
+ * to leave the name room beside it. In a row of 72 rem the axis is drawn
+ * larger and the phone number stands last.
  *
  * Flags speak only for a member who needs a hand: an invitation unanswered or
  * expired, an address never given, a detached account. "Asystent" is the one
@@ -59,15 +58,17 @@ import { rowRanges } from "../lib/vocalRangeProposal";
 import { TessituraBar, TessituraNames } from "./Tessitura";
 
 /**
- * The roster's columns, in `ArtistRow`'s `meta` order: the pitch axis (from
- * `lg`), then the range in pitch names, which stands in the right column on a
- * phone, then on a wide list the phone number. A section's head draws the
- * axis's names in the first (`RecordGroup`).
+ * The roster's columns, in `ArtistRow`'s `meta` order: the pitch axis, in a
+ * row of 48 rem, where the avatar, the names and the menu still leave the name
+ * its room; then the range in pitch names, which stands in the right column on
+ * a phone; then, in a row of 72 rem, the phone number. The sections flow into
+ * columns (`RecordRuns`), so on a wide screen a column, not the page, decides.
+ * A section's head draws the axis's names in the first (`RecordGroup`).
  */
 export const ARTIST_COLUMNS: readonly RecordColumn[] = [
-  { width: "axis", from: "lg" },
+  { width: "axis", from: "3xl" },
   { width: "xl", align: "start", compact: "stack" },
-  { width: "2xl", align: "start", from: "wide" },
+  { width: "2xl", align: "start", from: "6xl" },
 ];
 
 interface ArtistRowProps {

@@ -252,6 +252,11 @@
      it under them and the popup renders behind the panel that spawned it — still
      mounted, still hit-testable (Radix drops `pointer-events` on the body while
      it is open), so the field can be changed by a click nobody can see. */
+  /* The narrowest column a list in runs flows into (`RecordRuns`): the name's
+     minimum, the cells that never step out and the actions of the roster's rows.
+     The hub's 1336 px at 1920 takes two such columns; its 856 px at 1440, one. */
+  --container-run: 38rem;
+
   --z-dock-bar: 75;
   --z-nav-sheet: 80;
   --z-focus-trap: 90;

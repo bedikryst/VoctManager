@@ -3,7 +3,9 @@
  * @description Ekipa: who runs this concert from the technical side (`.ai/04`
  * § Inside the sheet). The crew is a list on the sheet, each row
  * Zespół → Ekipa's own (`CrewRow`) as a booking: the specialty's glyph in
- * graphite, the role on this concert (else the specialty) and the company,
+ * graphite, the specialty, the company, the role on this concert, the phone
+ * and the address as fact columns as the sheet widens (the role and the
+ * company in the byline below them; heads over each list),
  * `Wstępnie` until the booking is confirmed by hand, since crew have no
  * accounts to answer from. A row opens the collaborator's editor; its `⋯`
  * holds the booking's status, its role, the contact and the removal.
@@ -20,10 +22,15 @@ import { useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { CrewEditorPanel } from "@/features/crew/components/CrewEditorPanel";
-import { CrewRow } from "@/features/crew/components/CrewRow";
+import {
+  CREW_BOOKING_COLUMNS,
+  CREW_COLUMNS,
+  CrewRow,
+  crewColumnHeads,
+} from "@/features/crew/components/CrewRow";
 import type { Collaborator } from "@/shared/types";
 import { AutosaveStatus } from "@/shared/ui/composites/AutosaveStatus";
-import { RecordList } from "@/shared/ui/composites/RecordList";
+import { RecordColumnHeads, RecordList } from "@/shared/ui/composites/RecordList";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
@@ -65,7 +72,13 @@ export default function ProjectCrewPage(): React.JSX.Element {
       </SectionHeadActions>
 
       {crew.length > 0 ? (
-        <RecordList label={t("projects.editor.tabs.crew", "Ekipa")}>
+        <>
+        <RecordColumnHeads
+          columns={CREW_BOOKING_COLUMNS}
+          headMeta={crewColumnHeads(t, true)}
+          reserveActions
+        />
+        <RecordList label={t("projects.editor.tabs.crew", "Ekipa")} columns={CREW_BOOKING_COLUMNS}>
           {crew.map((entry) => (
             <CrewRow
               key={entry.assignmentId}
@@ -82,6 +95,7 @@ export default function ProjectCrewPage(): React.JSX.Element {
             />
           ))}
         </RecordList>
+        </>
       ) : (
         <Text as="p" size="md" color="graphite" className="max-w-3xl">
           {t(
@@ -109,7 +123,17 @@ export default function ProjectCrewPage(): React.JSX.Element {
               : t("projects.crew.empty_available", "Cała baza jest już w ekipie")}
           </Text>
         ) : pool.length <= POOL_LISTED_UP_TO ? (
-          <RecordList label={t("projects.crew.pool.title", "Z bazy współpracowników")}>
+          <>
+          <RecordColumnHeads
+            columns={CREW_COLUMNS}
+            headMeta={crewColumnHeads(t)}
+            reserveActions={
+              <Button variant="outline" size="sm" tabIndex={-1}>
+                {t("projects.crew.add.one", "Dodaj")}
+              </Button>
+            }
+          />
+          <RecordList label={t("projects.crew.pool.title", "Z bazy współpracowników")} columns={CREW_COLUMNS}>
             {pool.map((person) => (
               <CrewPoolRow
                 key={person.id}
@@ -119,6 +143,7 @@ export default function ProjectCrewPage(): React.JSX.Element {
               />
             ))}
           </RecordList>
+          </>
         ) : (
           <Text as="p" size="sm" color="muted">
             {t("projects.crew.pool.many", "Wyszukasz je przez „Dodaj do ekipy”.")}

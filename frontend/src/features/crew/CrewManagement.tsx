@@ -23,14 +23,14 @@ import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
 import { ListPage } from "@/shared/ui/composites/ListPage";
 import { ListCensus, ToolbarButton } from "@/shared/ui/composites/ListToolbar";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { RecordList } from "@/shared/ui/composites/RecordList";
+import { RecordColumnHeads, RecordList } from "@/shared/ui/composites/RecordList";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { Button } from "@/shared/ui/primitives/Button";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 
 import { CrewEditorPanel } from "./components/CrewEditorPanel";
-import { CrewRow } from "./components/CrewRow";
+import { CREW_COLUMNS, CrewRow, crewColumnHeads } from "./components/CrewRow";
 import { CrewToolbar } from "./components/CrewToolbar";
 import { getCrewSpecialtyOptions } from "./constants/crewSpecialties";
 import { useCrewData } from "./hooks/useCrewData";
@@ -152,11 +152,14 @@ export default function CrewManagement(): React.JSX.Element {
         />
 
         {deferredCrew.length > 0 ? (
-          <RecordList label={t("crew.list_aria", "Ekipa techniczna")}>
+          <div>
+          <RecordColumnHeads columns={CREW_COLUMNS} headMeta={crewColumnHeads(t)} reserveActions />
+          <RecordList label={t("crew.list_aria", "Ekipa techniczna")} columns={CREW_COLUMNS}>
             {deferredCrew.map((person) => (
               <CrewRow key={person.id} person={person} onOpen={openPanel} onDelete={requestDelete} />
             ))}
           </RecordList>
+          </div>
         ) : (
           <StatePanel
             variant="inline"

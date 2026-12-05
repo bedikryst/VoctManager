@@ -540,7 +540,10 @@
       "pieces_one": "{{count}} utwór",
       "pieces_few": "{{count}} utwory",
       "pieces_many": "{{count}} utworów",
-      "pieces_other": "{{count}} utworu"
+      "pieces_other": "{{count}} utworu",
+      "columns": {
+        "lifespan": "Lata życia"
+      }
     },
     "composer_record": {
       "fields": {
@@ -1140,6 +1143,10 @@
       "delete_short": "Usuń",
       "deleted": "Usunięto wgrany plik.",
       "delete_failed": "Nie udało się usunąć pliku."
+    },
+    "columns": {
+      "language": "Język",
+      "edition": "Wydanie"
     }
   },
   "artists": {
@@ -2444,7 +2451,13 @@
       "delete_with_sources": "Zniknie też z obciążonych nim źródeł: {{sources}}.",
       "fact_total": "razem {{amount}} {{currency}}",
       "fact_paid": "zapłacono {{amount}} {{currency}}",
-      "fact_outstanding": "do zapłaty {{amount}} {{currency}}"
+      "fact_outstanding": "do zapłaty {{amount}} {{currency}}",
+      "columns": {
+        "category": "Kategoria",
+        "line": "Pozycja",
+        "document": "Dokument",
+        "payment": "Płatność"
+      }
     },
     "plan": {
       "title": "Kosztorys",
@@ -2965,6 +2978,13 @@
       "call": "Zadzwoń",
       "email": "Napisz e-mail",
       "delete": "Usuń"
+    },
+    "columns": {
+      "specialty": "Specjalność",
+      "company": "Firma",
+      "role": "W projekcie",
+      "phone": "Telefon",
+      "email": "E-mail"
     }
   },
   "dashboard": {
@@ -5839,6 +5859,11 @@
         "late": "Spóźnienia: {{names}}.",
         "absent": "Nieobecności bez usprawiedliwienia: {{names}}."
       }
+    },
+    "columns": {
+      "day": "Termin",
+      "venue": "Miejsce",
+      "conductor": "Dyrygent"
     }
   },
   "pwa": {

@@ -4,8 +4,9 @@
  * § Inside the sheet; spec `panel-redesign-closing-2026-12.md` § 5c, P1–P8).
  * One sentence states its size and length. In a Mass or a wedding the pieces
  * stand in the rite's moments, a `RecordGroup` per moment used, in the rite's
- * order, then the pieces with no moment yet, then the encores; a concert is
- * one list with its encores after it. The order and the moment cannot
+ * order, then the pieces with no moment yet, then the encores, flowing into
+ * columns once two fit (`RecordRuns`), read down each; a concert is one list
+ * with its encores after it, and a flat list never flows. The order and the moment cannot
  * disagree, so a drag sorts within its place and another place is the row's
  * act. Under the groups one line names the kind's moments the choir does not
  * sing at yet, each a way into `Dodaj utwór` on that moment.
@@ -40,7 +41,7 @@ import { useIsFinePointer } from "@/shared/lib/dom/useMediaQuery";
 import { AutosaveStatus } from "@/shared/ui/composites/AutosaveStatus";
 import { BulkBar } from "@/shared/ui/composites/BulkBar";
 import { RECORD_DRAG_MODIFIERS, RECORD_GRIP_ATTRIBUTE } from "@/shared/ui/composites/RecordArrange";
-import { RecordGroup, RecordList, type RecordColumn } from "@/shared/ui/composites/RecordList";
+import { RecordGroup, RecordList, RecordRuns, type RecordColumn } from "@/shared/ui/composites/RecordList";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
 
@@ -273,7 +274,20 @@ export default function ProjectProgramPage(): React.JSX.Element {
       )}
 
       <div className="mt-3">
-        {groups.map((group) =>
+        {groups.every((group) => group.label !== null) ? (
+          <RecordRuns>
+            {groups.map((group) => (
+              <RecordGroup
+                key={group.key}
+                label={group.label ?? ""}
+                columns={columnsOf(group)}
+                reserveActions={arrangeScope !== "mode"}
+              >
+                {rowsOf(group)}
+              </RecordGroup>
+            ))}
+          </RecordRuns>
+        ) : groups.map((group) =>
           group.label === null ? (
             <RecordList
               key={group.key}

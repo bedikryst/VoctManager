@@ -102,7 +102,7 @@ const COPY_COLUMNS: readonly RecordColumn[] = [{ width: "2xl", align: "start", c
 const CONTENTS_COLUMNS: readonly RecordColumn[] = [
   { width: "2xl", align: "start", from: "lg" },
   { width: "md", compact: "stack" },
-  { width: "lg", from: "wide" },
+  { width: "lg", from: "6xl" },
 ];
 
 const sanitizeFilename = (title: string): string =>

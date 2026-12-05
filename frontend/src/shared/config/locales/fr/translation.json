@@ -524,7 +524,10 @@
       "pieces_one": "{{count}} œuvre",
       "pieces_few": "{{count}} œuvres",
       "pieces_many": "{{count}} œuvres",
-      "pieces_other": "{{count}} œuvres"
+      "pieces_other": "{{count}} œuvres",
+      "columns": {
+        "lifespan": "Dates"
+      }
     },
     "composer_record": {
       "fields": {
@@ -1112,6 +1115,10 @@
       "delete_short": "Supprimer",
       "deleted": "Fichier importé supprimé.",
       "delete_failed": "Impossible de supprimer le fichier."
+    },
+    "columns": {
+      "language": "Langue",
+      "edition": "Édition"
     }
   },
   "artists": {
@@ -2394,7 +2401,13 @@
       "delete_with_sources": "Elle quitte aussi les sources auxquelles elle était imputée : {{sources}}.",
       "fact_total": "total {{amount}} {{currency}}",
       "fact_paid": "payé {{amount}} {{currency}}",
-      "fact_outstanding": "à payer {{amount}} {{currency}}"
+      "fact_outstanding": "à payer {{amount}} {{currency}}",
+      "columns": {
+        "category": "Catégorie",
+        "line": "Ligne",
+        "document": "Pièce",
+        "payment": "Paiement"
+      }
     },
     "plan": {
       "title": "Budget prévisionnel",
@@ -2912,6 +2925,13 @@
       "call": "Appeler",
       "email": "Écrire un e-mail",
       "delete": "Supprimer"
+    },
+    "columns": {
+      "specialty": "Spécialité",
+      "company": "Société",
+      "role": "Sur ce projet",
+      "phone": "Téléphone",
+      "email": "E-mail"
     }
   },
   "dashboard": {
@@ -5694,6 +5714,11 @@
         "late": "Retards : {{names}}.",
         "absent": "Absences non excusées : {{names}}."
       }
+    },
+    "columns": {
+      "day": "Date",
+      "venue": "Lieu",
+      "conductor": "Chef de chœur"
     }
   },
   "pwa": {

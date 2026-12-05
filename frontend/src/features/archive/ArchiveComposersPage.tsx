@@ -30,7 +30,7 @@ import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
 import { ListPage } from "@/shared/ui/composites/ListPage";
 import { ListCensus, ListToolbar, ToolbarButton } from "@/shared/ui/composites/ListToolbar";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { RecordList } from "@/shared/ui/composites/RecordList";
+import { RecordColumnHeads, RecordList } from "@/shared/ui/composites/RecordList";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
@@ -264,6 +264,12 @@ export default function ArchiveComposersPage(): React.JSX.Element {
             }
           />
         ) : (
+          <div>
+          <RecordColumnHeads
+            columns={COMPOSER_COLUMNS}
+            headMeta={[t("archive.composers.columns.lifespan", "Lata życia"), null]}
+            reserveActions={!mergeMode}
+          />
           <RecordList label={t("archive.composers.list_aria", "Kompozytorzy w bibliotece")} columns={COMPOSER_COLUMNS}>
             {visible.map((composer) => (
               <ComposerRow
@@ -277,6 +283,7 @@ export default function ArchiveComposersPage(): React.JSX.Element {
               />
             ))}
           </RecordList>
+          </div>
         )}
       </ListPage>
 

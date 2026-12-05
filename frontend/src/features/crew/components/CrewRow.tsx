@@ -16,11 +16,17 @@
  * booking (the default, since crew have no accounts to answer from) carries
  * `Wstępnie` until it is confirmed by hand, and the menu opens with the
  * booking's acts and ends with "Usuń z ekipy" instead of the base's "Usuń".
+ *
+ * The facts are the list's fact columns (`CREW_COLUMNS`, `CREW_BOOKING_COLUMNS`),
+ * stepping out of the byline as the row widens: the company first, then the
+ * role or the specialty, then the phone and the address, which the byline
+ * never carries (the menu does).
  * @module features/crew/components/CrewRow
  */
 
 import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { BadgeCheck, CircleDashed, Mail, MoreHorizontal, Pencil, Phone, Trash2 } from "lucide-react";
 
 import type { Collaborator } from "@/shared/types";
@@ -30,11 +36,61 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/shared/ui/composites/DropdownMenu";
-import { RecordRow, recordActionClass } from "@/shared/ui/composites/RecordList";
+import { RecordRow, recordActionClass, type RecordColumn } from "@/shared/ui/composites/RecordList";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 
 import { getCrewSpecialtyOption } from "../constants/crewSpecialties";
+
+/**
+ * The base's fact columns, in `crewFacts`'s order: Specjalność, Firma, Telefon,
+ * E-mail. Rungs from what a row with the glyph, a 14 rem name and the menu
+ * holds: one column at 36 rem, two at 42, three at 56, four at 64.
+ */
+export const CREW_COLUMNS: readonly RecordColumn[] = [
+  { width: "fact", from: "2xl" },
+  { width: "fact", from: "xl" },
+  { width: "fact", from: "4xl", compact: "drop" },
+  { width: "fact", from: "5xl", compact: "drop" },
+];
+
+/**
+ * A project's crew: Specjalność, Firma, W projekcie, Telefon, E-mail. The role
+ * and the company read in the byline below their rungs; the specialty, which
+ * the row's glyph already shows, stands only as a column.
+ */
+export const CREW_BOOKING_COLUMNS: readonly RecordColumn[] = [
+  { width: "fact", from: "4xl", compact: "drop" },
+  { width: "fact", from: "xl" },
+  { width: "fact", from: "2xl" },
+  { width: "fact", from: "5xl", compact: "drop" },
+  { width: "fact", from: "6xl", compact: "drop" },
+];
+
+/** The heads of `CREW_COLUMNS`, or of `CREW_BOOKING_COLUMNS` for a project's crew. */
+export const crewColumnHeads = (t: TFunction, booking = false): readonly string[] => [
+  t("crew.columns.specialty", "Specjalność"),
+  t("crew.columns.company", "Firma"),
+  ...(booking ? [t("crew.columns.role", "W projekcie")] : []),
+  t("crew.columns.phone", "Telefon"),
+  t("crew.columns.email", "E-mail"),
+];
+
+/** A collaborator's facts in the order of `crewColumnHeads`. "Inne" names no specialty. */
+export const crewFacts = (
+  t: TFunction,
+  person: Collaborator,
+  role?: string,
+): readonly (string | null)[] => {
+  const specialty = getCrewSpecialtyOption(t, person.specialty);
+  return [
+    specialty.value === "OTHER" ? null : specialty.label,
+    person.company_name?.trim() || null,
+    ...(role === undefined ? [] : [role || null]),
+    person.phone_number?.trim() || null,
+    person.email?.trim() || null,
+  ];
+};
 
 /** A collaborator booked on one project. */
 export interface CrewRowBooking {
@@ -66,7 +122,6 @@ const CrewRowComponent = ({ person, onOpen, onDelete, booking }: CrewRowProps): 
   const SpecialtyIcon = specialty.icon;
   const phone = person.phone_number?.trim() || null;
   const email = person.email?.trim() || null;
-  const specialtyFact = specialty.value === "OTHER" ? null : specialty.label;
 
   return (
     <RecordRow
@@ -83,7 +138,7 @@ const CrewRowComponent = ({ person, onOpen, onDelete, booking }: CrewRowProps): 
           <Badge variant="neutral">{t("projects.crew.row.tentative", "Wstępnie")}</Badge>
         ) : null
       }
-      facts={[booking?.role || specialtyFact, person.company_name?.trim() || null]}
+      meta={crewFacts(t, person, booking?.role)}
       actions={
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

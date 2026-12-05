@@ -37,7 +37,7 @@ import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
 import { ListPage } from "@/shared/ui/composites/ListPage";
 import { ListCensus, ToolbarButton } from "@/shared/ui/composites/ListToolbar";
 import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { RecordGroup } from "@/shared/ui/composites/RecordList";
+import { RecordGroup, RecordRuns } from "@/shared/ui/composites/RecordList";
 import { SegmentedTabs, type SegmentedTabItem } from "@/shared/ui/composites/SegmentedTabs";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
@@ -258,7 +258,7 @@ export default function ArtistManagement(): React.JSX.Element {
         />
 
         {displayArtists.length > 0 ? (
-          <div>
+          <RecordRuns>
             {groups.map((group) => (
               <RecordGroup
                 key={group.key}
@@ -285,7 +285,7 @@ export default function ArtistManagement(): React.JSX.Element {
                 ))}
               </RecordGroup>
             ))}
-          </div>
+          </RecordRuns>
         ) : (
           <StatePanel
             variant="inline"

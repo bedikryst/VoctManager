@@ -7,7 +7,7 @@
  * the basses), a player's instrument, and `prowadzi sekcję` for a section's
  * leader, in graphite: a fact, not an exception, so neither a chip nor a glyph
  * (a star already means BIS in the same project's Program). In the list's
- * columns the tessitura as a bar on the roster's pitch axis (from `lg`) and in
+ * columns the tessitura as a bar on the roster's pitch axis (in a wide row) and in
  * pitch names (`Skala`), and the seat in the line-up (`Linia`), empty while
  * the divisi fill reads the line off the voice; while nobody in the cast has
  * a seat, the page leaves that column out (`CAST_COLUMNS_UNSEATED`).
@@ -56,11 +56,14 @@ import type { CastEntry } from "../hooks/useProjectCast";
 
 /**
  * Obsada's columns, in `CastRow`'s `meta` order, as the roster's: the
- * tessitura on the pitch axis from `lg` (a section's head names the axis),
- * then in pitch names, which stand on a phone too, then the seat.
+ * tessitura on the pitch axis (a section's head names the axis), then in pitch
+ * names, which stand on a phone too, then the seat. The axis stands in a row
+ * of 64 rem, where the grip, the avatar, the names, the seat and the menu
+ * still leave the name its 14 rem: the sections flow into columns narrower
+ * than that, and there the pitch names carry the range alone.
  */
 export const CAST_COLUMNS: readonly RecordColumn[] = [
-  { width: "axis", from: "lg" },
+  { width: "axis", from: "5xl" },
   { width: "xl", align: "start", compact: "stack" },
   { width: "lg", align: "start" },
 ];

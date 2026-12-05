@@ -2,7 +2,8 @@
  * @file ComposerRow.tsx
  * @description One composer in the composers list, as a `RecordRow`: the row
  * opens the composer's record, where every edit happens. The name is set
- * surname first, the order the list is sorted in; under it the lifespan, and
+ * surname first, the order the list is sorted in; the lifespan, under it or,
+ * in a row of 36 rem, as a fact column (`COMPOSER_COLUMNS`), and
  * to the right the number of pieces the library holds by this composer.
  *
  * The row carries no flags and no portrait: a composer missing its MusicBrainz
@@ -29,7 +30,10 @@ import { RecordRow, recordActionClass, type RecordColumn } from "@/shared/ui/com
 import { Button } from "@/shared/ui/primitives/Button";
 
 /** The composers list's one figure column, the piece count, kept on a phone too. */
-export const COMPOSER_COLUMNS: readonly RecordColumn[] = [{ width: "lg", compact: "stack" }];
+export const COMPOSER_COLUMNS: readonly RecordColumn[] = [
+  { width: "fact", from: "xl" },
+  { width: "lg", compact: "stack" },
+];
 
 interface ComposerRowProps {
   readonly composer: Composer;
@@ -74,8 +78,8 @@ export const ComposerRow = ({
       open={{ onOpen: () => onOpen(composer) }}
       title={name}
       voice="name"
-      facts={[composerLifespan(composer)]}
       meta={[
+        composerLifespan(composer),
         piecesCount > 0
           ? t("archive.composers.pieces", "{{count}} utworów", { count: piecesCount })
           : null,

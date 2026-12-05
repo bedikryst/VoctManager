@@ -68,7 +68,7 @@ import { ChoirSystem, type ChoirSystemRow } from "@/shared/ui/composites/ChoirSy
 import { FilterToggle } from "@/shared/ui/composites/FilterTokens";
 import { FoldLine } from "@/shared/ui/composites/FoldLine";
 import { RECORD_DRAG_MODIFIERS, RECORD_GRIP_ATTRIBUTE } from "@/shared/ui/composites/RecordArrange";
-import { RecordGroup, RecordList } from "@/shared/ui/composites/RecordList";
+import { RecordGroup, RecordList, RecordRuns } from "@/shared/ui/composites/RecordList";
 import { ACCENT_FILL, ACCENT_PALE, type EtherealAccent } from "@/shared/ui/primitives/accents";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Caption, Text } from "@/shared/ui/primitives/typography";
@@ -506,6 +506,7 @@ export default function ProjectCastPage(): React.JSX.Element {
         </div>
       )}
 
+      <RecordRuns>
       {listed.map((group, index) => {
         const accent = group.key === "outside" ? null : sectionPresentationOf(group.key).accent;
         return (
@@ -569,6 +570,7 @@ export default function ProjectCastPage(): React.JSX.Element {
           </RecordGroup>
         );
       })}
+      </RecordRuns>
 
       <AnimatePresence>
         {inOrderingMode && (

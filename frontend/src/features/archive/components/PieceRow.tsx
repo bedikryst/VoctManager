@@ -6,10 +6,10 @@
  * voice; under it, the composer and the year as a catalogue byline ("Arvo
  * Pärt, 1990"); to the right, the voicing in its letters (`VoicingLetters`),
  * the length and the practice tracks in the columns the library declares
- * (`PIECE_COLUMNS`). On a wide list the sung language and the imprint of the
- * edition page one shows ("Carus · 2003") stand between the voicing and the
- * length: on a 1920 px screen they fill what would be an empty middle with
- * what a conductor choosing repertoire asks next. The epoch is not on the row:
+ * (`PIECE_COLUMNS`). As the row widens, the sung language and the imprint of
+ * the edition page one shows ("Carus · 2003") step in after the title as fact
+ * columns sharing its slack: what a conductor choosing repertoire asks next,
+ * never an empty middle. The epoch is not on the row:
  * the year carries it, and the list filters by it. On a phone page one goes,
  * so the title gets the width, the voicing and the length stand in the right
  * column and the track count goes.
@@ -27,6 +27,7 @@
 
 import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { MoreHorizontal, Trash2 } from "lucide-react";
 
 import { INGESTION_STATUS, type IngestionStatusCode } from "@/shared/types";
@@ -59,16 +60,26 @@ interface PieceRowProps {
 }
 
 /**
- * The library list's figure columns, in `PieceRow`'s `meta` order: the voicing
- * (tracked "SSATB SATB" fits), on a wide list the language ("cerkiewnosłowiański"
- * fits) and the edition's imprint, then the length and the practice tracks.
+ * The library list's columns, in `PieceRow`'s `meta` order: the voicing
+ * (tracked "SSATB SATB" fits), the language and the edition's imprint as fact
+ * columns (one in a row of 56 rem, both in 64, left to the card below), then
+ * the length and the practice tracks.
  */
 export const PIECE_COLUMNS: readonly RecordColumn[] = [
   { width: "xl", align: "start", compact: "stack" },
-  { width: "2xl", align: "start", from: "wide" },
-  { width: "2xl", align: "start", from: "wide" },
+  { width: "fact", from: "4xl", compact: "drop" },
+  { width: "fact", from: "5xl", compact: "drop" },
   { width: "xs", compact: "stack" },
   { width: "md" },
+];
+
+/** The heads of `PIECE_COLUMNS`: only the fact columns are named. */
+export const pieceColumnHeads = (t: TFunction): readonly (string | null)[] => [
+  null,
+  t("archive.columns.language", "Język"),
+  t("archive.columns.edition", "Wydanie"),
+  null,
+  null,
 ];
 
 /** The row's DOM id, which the library scrolls to on the way back from a card. */
