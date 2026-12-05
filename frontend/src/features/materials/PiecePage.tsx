@@ -32,6 +32,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowUpRight, EyeOff, Languages, Lock, Music2, Users, Youtube } from "lucide-react";
 
@@ -76,6 +77,23 @@ import type { MaterialsReadinessStatus } from "./types/materials.dto";
 type PieceTab = "practice" | "text" | "cast";
 
 const pdfFileName = (label: string): string => (label.toLowerCase().endsWith(".pdf") ? label : `${label}.pdf`);
+
+/**
+ * An edition as a singer is told about it: its publisher and year ("Carus,
+ * 2003"), else its place among the piece's editions. Never the upload's file
+ * name, which is the librarian's and can be anything; that name stays only on
+ * a downloaded file.
+ */
+const imprintOf = (pdf: PiecePdfLink): string | null =>
+  [pdf.publisher, pdf.edition_year].filter(Boolean).join(", ") || null;
+
+const editionName = (pdf: PiecePdfLink, index: number, count: number, t: TFunction): string => {
+  const imprint = imprintOf(pdf);
+  if (imprint) return t("materials.piece_page.edition_imprint", "Wydanie {{imprint}}", { imprint });
+  return count > 2
+    ? t("materials.piece_page.edition_number", "Wydanie {{number}}", { number: index + 1 })
+    : t("materials.piece_page.edition_other", "Inne wydanie");
+};
 
 /** What the sheet a piece page stands in gives it. */
 export interface PieceSheet {
@@ -317,9 +335,9 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
                   {t("materials.piece.no_pdf", "Nuty niedostępne")}
                 </Text>
               )}
-              {pdfLinks.slice(1).map((pdf) => (
+              {pdfLinks.slice(1).map((pdf, index) => (
                 <Button key={pdf.id} variant="ghost" onClick={() => setOpenEdition(pdf)}>
-                  {pdf.label}
+                  {editionName(pdf, index + 1, pdfLinks.length, t)}
                 </Button>
               ))}
               {sheet?.manager && (
@@ -590,7 +608,7 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
             mayMarkWithConductor: piece.may_mark_with_conductor === true,
           })}
           title={piece.title}
-          subtitle={openEdition?.label ?? composerName}
+          subtitle={(openEdition && imprintOf(openEdition)) ?? composerName}
           fileName={openEdition ? pdfFileName(openEdition.label) : undefined}
           fetchBlob={openEdition ? () => MaterialsService.fetchScoreEditionBlob(openEdition.id) : null}
           canExport={openEdition?.canExport ?? true}
