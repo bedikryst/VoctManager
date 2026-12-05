@@ -44,6 +44,7 @@ import { Heading } from "@/shared/ui/primitives/typography/Heading";
 import { Text } from "@/shared/ui/primitives/typography/Text";
 import { useWelcomeTone } from "@/shared/ui/instruments/useWelcomeTone";
 import { useProjectInvitationQueue } from "@/features/notifications/hooks/useProjectInvitationQueue";
+import { formatEventMoment } from "@/features/notifications/lib/notificationFormat";
 import { useInstallPrompt } from "@/shared/pwa/useInstallPrompt";
 import { getSectionPresentation } from "@/features/artists/constants/voiceSections";
 import { settingsService } from "@/features/settings/api/settings.service";
@@ -57,10 +58,20 @@ interface WelcomeMomentProps {
 export const WelcomeMoment = ({
   name,
 }: WelcomeMomentProps): React.JSX.Element | null => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, refreshUser } = useAuth();
   const { toggle, stop, isPlaying } = useWelcomeTone();
   const invitation = useProjectInvitationQueue();
+  // The canonical moment in the reader's language, as the invitation dialog
+  // and the bell say it; `date_range` only for rows that lack one.
+  const invitationWhen = invitation.current
+    ? formatEventMoment(
+        invitation.current.metadata,
+        i18n.language,
+        t,
+        invitation.current.metadata.date_range,
+      )
+    : undefined;
   const { canPrompt, isInstalled, promptInstall } = useInstallPrompt();
   const reduceMotion = useReducedMotion() ?? false;
   const [mounted, setMounted] = useState(false);
@@ -314,10 +325,9 @@ export const WelcomeMoment = ({
                     {invitation.current.metadata.project_name}
                   </Heading>
 
-                  {(invitation.current.metadata.date_range ||
-                    invitation.current.metadata.location) && (
+                  {(invitationWhen || invitation.current.metadata.location) && (
                     <div className="mt-2 flex flex-col gap-1.5">
-                      {invitation.current.metadata.date_range && (
+                      {invitationWhen && (
                         <div className="flex items-center gap-2.5 text-ethereal-graphite">
                           <Calendar
                             size={15}
@@ -325,7 +335,7 @@ export const WelcomeMoment = ({
                             aria-hidden="true"
                           />
                           <Text size="sm">
-                            {invitation.current.metadata.date_range}
+                            {invitationWhen}
                           </Text>
                         </div>
                       )}

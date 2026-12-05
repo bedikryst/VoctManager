@@ -10,7 +10,7 @@
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/shared/lib/utils";
-import { Eyebrow, Heading } from "@/shared/ui/primitives/typography";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { EASE } from "@/shared/ui/kinematics/motion-presets";
 
 interface AuthBrandProps {
@@ -73,12 +73,14 @@ export const AuthBrand = ({
       </span>
 
       {tagline && (
-        <Eyebrow
-          color={tone === "ink" ? "muted" : "ink-on-inverse-muted"}
+        <Text
+          as="p"
+          size="sm"
+          color={tone === "ink" ? "graphite" : "ink-on-inverse-muted"}
           className="relative mt-3"
         >
           {tagline}
-        </Eyebrow>
+        </Text>
       )}
     </div>
   );

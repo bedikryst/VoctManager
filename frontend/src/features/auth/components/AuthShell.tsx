@@ -12,7 +12,7 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { Eyebrow } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 import { AuthLanguageSwitcher } from "@features/auth/components/AuthLanguageSwitcher";
 
 interface AuthShellProps {
@@ -51,13 +51,15 @@ export const AuthShell = ({
       <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-6 sm:px-8 sm:py-8">
         <Link
           to={backTo}
-          className="group flex items-center gap-2 text-ethereal-graphite/70 transition-colors hover:text-ethereal-gold"
+          className="group flex items-center gap-2 rounded-chip text-ethereal-graphite transition-colors hover:text-ethereal-ink focus-ring"
         >
           <ArrowLeft
             className="h-4 w-4 transition-transform group-hover:-translate-x-0.5"
             aria-hidden="true"
           />
-          <Eyebrow color="inherit">{backLabel}</Eyebrow>
+          <Text as="span" size="base" color="inherit">
+            {backLabel}
+          </Text>
         </Link>
 
         <AuthLanguageSwitcher />
