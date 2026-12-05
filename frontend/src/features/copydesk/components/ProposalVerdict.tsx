@@ -21,7 +21,7 @@
 
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, MessageSquareQuote, PenLine, X } from "lucide-react";
+import { Check, PenLine, X } from "lucide-react";
 
 import { formatRelativeTime } from "@/shared/lib/time/intl";
 import { Badge } from "@/shared/ui/primitives/Badge";
@@ -80,7 +80,7 @@ export const ProposalVerdict = ({
             {t("copy_desk.queue.note_only", "Tylko uwaga")}
           </Badge>
         )}
-        {/* Gold, never crimson: a translation written against a Polish that has
+        {/* Ink, never crimson: a translation written against a Polish that has
             since moved is work waiting, not something broken. It is also the one
             chip here that changes what accepting MEANS — the value would go into
             the repository rendering a sentence the site no longer carries. */}
@@ -123,17 +123,11 @@ export const ProposalVerdict = ({
         />
       )}
 
+      {/* The editor's note to the publisher, quoted under a rule. */}
       {proposal.comment && (
-        <div className="flex items-start gap-2 px-1">
-          <MessageSquareQuote
-            size={14}
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 text-ethereal-incense"
-          />
-          <Text size="sm" color="graphite" className="italic">
-            {proposal.comment}
-          </Text>
-        </div>
+        <Text size="sm" color="graphite" className="ml-2.5 border-l border-hairline-strong pl-3 text-pretty">
+          {proposal.comment}
+        </Text>
       )}
 
       <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -171,8 +165,10 @@ export const ProposalVerdict = ({
         >
           {t("copy_desk.queue.reject", "Odrzuć")}
         </Button>
+        {/* Outlined, not gold: a queue holds a verdict per proposal, and a
+            column of gold buttons would leave the page no primary act. */}
         <Button
-          variant="primary"
+          variant="outline"
           size="sm"
           leftIcon={<Check size={13} aria-hidden="true" />}
           isLoading={isPending}

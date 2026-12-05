@@ -2,7 +2,8 @@
  * @file CollectionForm.tsx
  * @description The collection desk's form: one running total per offline
  * source, the gateway half beside them read-only, then the goal and the rail
- * switch, under one save.
+ * switch, under one save: two `FormSection`s on the page's ground, the save
+ * outlined until a field changes and gold from then on.
  *
  * The form keeps a draft only for a field somebody has typed in. Every other
  * field shows the server's value, so a refetch (a colleague's save, a payment
@@ -18,16 +19,15 @@
 
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Globe, HandCoins, Target } from "lucide-react";
 import { toast } from "sonner";
 
 import { toastApiError } from "@/shared/api/errors";
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
+import { FormSection } from "@/shared/ui/composites/FormSection";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Checkbox } from "@/shared/ui/primitives/Checkbox";
 import { Input } from "@/shared/ui/primitives/Input";
-import { Caption, Text, Unit } from "@/shared/ui/primitives/typography";
+import { Text, Unit } from "@/shared/ui/primitives/typography";
 import { useSaveCollection } from "../api/collection.queries";
 import {
   COLLECTION_SOURCES,
@@ -201,13 +201,10 @@ export const CollectionForm = ({
   };
 
   return (
-    <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
-      <SectionCard
-        title={t("copy_desk.collection.sources_title", "Wpłaty poza stroną")}
-        icon={<HandCoins size={16} aria-hidden="true" />}
-        bodyClassName="flex flex-col gap-6"
-      >
-        <Text size="sm" color="graphite">
+    <form className="flex flex-col gap-10" onSubmit={submit} noValidate>
+      <FormSection heading={t("copy_desk.collection.sources_title", "Wpłaty poza stroną")}>
+        <div className="flex flex-col gap-6">
+        <Text color="graphite" className="text-pretty">
           {t(
             "copy_desk.collection.sources_intro",
             "Przy każdym źródle wpisz całą sumę, jaką widzisz w jego panelu lub na wyciągu, a nie tylko nowe wpłaty.",
@@ -227,9 +224,9 @@ export const CollectionForm = ({
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                 <Text weight="medium">{sourceLabel(source)}</Text>
-                <Caption color="muted">{lastChange(tally)}</Caption>
+                <Text size="sm" color="muted">{lastChange(tally)}</Text>
               </div>
-              <Caption color="muted">{sourceHint(source)}</Caption>
+              <Text size="sm" color="muted">{sourceHint(source)}</Text>
               <div className="grid grid-cols-2 gap-3">
                 <Input
                   label={t("copy_desk.collection.amount", "Kwota")}
@@ -259,31 +256,28 @@ export const CollectionForm = ({
 
         <div className="flex flex-col gap-1 border-t border-hairline pt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-            <Text weight="medium" className="inline-flex items-center gap-2">
-              <Globe size={14} aria-hidden="true" />
+            <Text weight="medium">
               {t("copy_desk.collection.gateway_label", "Płatności na stronie")}
             </Text>
-            <Text size="sm" className="tabular-nums">
+            <Text className="tabular-nums">
               {`${formatPln(desk.gateway.raised, language)} · ${t(
                 "copy_desk.collection.donor_count",
                 { count: desk.gateway.donors, defaultValue: "{{count}} darczyńców" },
               )}`}
             </Text>
           </div>
-          <Caption color="muted">
+          <Text size="sm" color="muted">
             {t(
               "copy_desk.collection.gateway_hint",
               "Liczone automatycznie z bramki płatności. Nie wpisuj ich w pola wyżej, bo policzą się dwa razy.",
             )}
-          </Caption>
+          </Text>
         </div>
-      </SectionCard>
+        </div>
+      </FormSection>
 
-      <SectionCard
-        title={t("copy_desk.collection.settings_title", "Cel i pasek")}
-        icon={<Target size={16} aria-hidden="true" />}
-        bodyClassName="flex flex-col gap-5"
-      >
+      <FormSection heading={t("copy_desk.collection.settings_title", "Cel i pasek")}>
+        <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
           <Input
             label={t("copy_desk.collection.goal", "Cel zbiórki")}
@@ -297,13 +291,13 @@ export const CollectionForm = ({
             className="tabular-nums"
             rightElement={<Unit>zł</Unit>}
           />
-          <Caption color="muted">
+          <Text size="sm" color="muted">
             {t("copy_desk.collection.goal_hint", {
               amount: formatPln(desk.default_goal, language),
               defaultValue:
                 "Puste pole oznacza cel z konfiguracji serwera: {{amount}}.",
             })}
-          </Caption>
+          </Text>
         </div>
 
         <label className="flex cursor-pointer items-start gap-3">
@@ -317,28 +311,30 @@ export const CollectionForm = ({
             <Text as="span" weight="medium">
               {t("copy_desk.collection.rail_label", "Pokazuj pasek postępu w skarbcu")}
             </Text>
-            <Caption as="span" color="muted">
+            <Text as="span" size="sm" color="muted">
               {t("copy_desk.collection.rail_hint", {
                 threshold: RAIL_ADVICE_PERCENT,
                 percent,
                 defaultValue:
                   "Rada: włączaj od około {{threshold}}% celu. Krótki pasek obok zapowiedzianego koncertu wygląda jak wątpliwość, czy wieczór się odbędzie. Teraz: {{percent}}%.",
               })}
-            </Caption>
+            </Text>
           </span>
         </label>
-      </SectionCard>
+        </div>
+      </FormSection>
 
-      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <Caption color="muted">
+      <div className="flex flex-col items-start gap-3 border-t border-hairline pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <Text size="sm" color="muted" className="text-pretty">
           {t(
             "copy_desk.collection.live_note",
             "Zapis trafia na stronę od razu, bez przeglądu. Każda zmiana kwoty zostaje w historii poniżej.",
           )}
-        </Caption>
+        </Text>
+        {/* Gold only once there is something to save. */}
         <Button
           type="submit"
-          variant="primary"
+          variant={isDirty && !hasErrors ? "primary" : "outline"}
           disabled={!isDirty || hasErrors}
           isLoading={save.isPending}
         >

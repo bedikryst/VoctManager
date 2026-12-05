@@ -14,8 +14,8 @@
  * written, whether a digest has been raised for it, and how it is being read.
  * Leaving the desk ends it; the proposals themselves are on the server either
  * way. "I have finished" (`SittingClosure`) belongs to the sitting, not to any
- * one page, so it stands at the head of every page, beside the step back to
- * the contents from a page of text.
+ * one page, so the sitting's store holds its state and each page an editor
+ * writes from (the contents, a page of text) sets it among its head's acts.
  *
  * What the workspace deliberately does NOT do is stamp anything. Reading marks
  * are per page and per reader (`CopyScopeVisit`); a desk-wide stamp written on
@@ -32,7 +32,6 @@ import { useCopyDeskContents } from "../api/copydesk.queries";
 import { useCopyDeskSitting } from "../model/sittingStore";
 import type { CopyDeskContents } from "../types/copydesk.dto";
 import { CopyDeskAccessRefusal } from "./CopyDeskAccessRefusal";
-import { SittingClosure } from "./SittingClosure";
 import { ShellBackLink } from "@/shared/ui/composites/ShellSheet";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 
@@ -60,21 +59,19 @@ export const CopyDeskWorkspace = (): React.JSX.Element => {
     return isLoading ? (
       <EtherealLoader fullHeight={false} message={t("copy_desk.loading", "Otwieram redakcję...")} />
     ) : (
-      <div className="mx-auto w-full max-w-xl py-12">
-        <CopyDeskAccessRefusal error={error} onRetry={() => void refetch()} />
-      </div>
+      <CopyDeskAccessRefusal error={error} onRetry={() => void refetch()} />
     );
   }
 
+  // Every page under the contents opens under the same way back, on the
+  // page's own left edge, which is where its title and text start too.
   return (
     <div className="flex min-w-0 flex-col">
-      {/* Empty on the contents until this visit has written something. */}
-      <div className="flex items-start justify-between gap-3 empty:hidden">
-        {!isContents && <ShellBackLink to={COPY_DESK_PATH} label={t("copy_desk.review.back", "Spis treści")} />}
-        <div className="ml-auto empty:hidden">
-          <SittingClosure />
+      {!isContents && (
+        <div>
+          <ShellBackLink to={COPY_DESK_PATH} label={t("copy_desk.review.back", "Spis treści")} />
         </div>
-      </div>
+      )}
       <Suspense fallback={<EtherealLoader fullHeight={false} />}>
         <Outlet context={{ contents } satisfies CopyDeskOutletContext} />
       </Suspense>

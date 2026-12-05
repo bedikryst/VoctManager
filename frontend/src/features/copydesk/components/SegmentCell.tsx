@@ -31,7 +31,7 @@ import {
   FIELD_TEXT_SCALE,
   fieldShellVariants,
 } from "@/shared/ui/primitives/fieldShell";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 
 import { GrowingTextarea } from "./GrowingTextarea";
 import { LOCALE_MARKS } from "../lib/localeView";
@@ -141,13 +141,15 @@ export const SegmentCell = ({
   return (
     <div className="flex min-w-0 gap-2">
       {withMark && (
-        <Eyebrow
-          size="overline-sm"
+        <Text
+          as="span"
+          size="sm"
+          weight="medium"
           color={hasNewWording(cell) ? "default" : "muted"}
-          className="w-6 shrink-0 pt-2"
+          className="w-6 shrink-0 pt-2.5"
         >
           {LOCALE_MARKS[segment.locale]}
-        </Eyebrow>
+        </Text>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -160,7 +162,7 @@ export const SegmentCell = ({
             queue(next, comment);
           }}
           onBlur={flush}
-          className={cn(hasNewWording(cell) && "bg-ethereal-gold/6")}
+          className={cn(hasNewWording(cell) && "bg-ethereal-ink/4")}
         />
 
         {isEmptied && (
@@ -178,8 +180,8 @@ export const SegmentCell = ({
           mine?.self_accepted) && (
           <div className="flex flex-wrap items-center gap-1.5 px-1.5">
             {segment.is_stale && (
-              // Gold: a translation whose source has moved is work waiting, not
-              // something broken.
+              // Ink, not crimson: a translation whose source has moved is work
+              // waiting, not something broken.
               <Badge variant="ink">
                 {t("copy_desk.editor.stale", "Polski się zmienił")}
               </Badge>
@@ -208,17 +210,18 @@ export const SegmentCell = ({
           </div>
         )}
 
-        {/* The decided sentence, while it is still only decided. Gold rather
-            than the parchment of "Na serwisie": this is not what the site says,
-            it is what the site will say once the patch is written out. */}
+        {/* The decided sentence, while it is still only decided: not what the
+            site says, but what it will say once the patch is written out. A
+            quotation under its label, ruled at its left as "Na serwisie" is,
+            the label in ink because this is the newer of the two. */}
         {awaiting && (
-          <div className="rounded-nested border border-ethereal-gold/25 bg-ethereal-gold/6 px-2.5 py-2">
-            <Eyebrow size="overline-sm" color="default">
+          <div className="ml-2.5 border-l border-hairline-strong py-0.5 pl-3">
+            <Text size="sm" weight="medium">
               {t(
                 "copy_desk.editor.awaiting",
                 "Przyjęte — czeka na wpisanie do repozytorium",
               )}
-            </Eyebrow>
+            </Text>
             <Text
               size="sm"
               color="graphite"
@@ -270,10 +273,10 @@ export const SegmentCell = ({
         )}
 
         {showsOriginal && (
-          <div className="rounded-nested border border-hairline bg-ethereal-parchment/50 px-2.5 py-2">
-            <Eyebrow size="overline-sm" color="muted">
+          <div className="ml-2.5 border-l border-hairline-strong py-0.5 pl-3">
+            <Text size="sm" weight="medium" color="muted">
               {t("copy_desk.editor.original", "Na serwisie")}
-            </Eyebrow>
+            </Text>
             <Text size="sm" color="graphite" className="whitespace-pre-wrap">
               {segment.value}
             </Text>

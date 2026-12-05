@@ -8,19 +8,20 @@
  * is not copy: a save is live backend data that reaches the site within a
  * minute, with no review, no `copy:apply` and no deploy. Staff only, which is a
  * narrower gate than the desk's own; an editor who reaches the address without
- * it is refused here, inside the desk.
+ * it is refused here, inside the desk. Laid as the desk's other pages are:
+ * under the back link, the title, what the vault prints now, then the form's
+ * sections and the trail of changes on the page's left edge.
  * @module pages/copydesk/CopyDeskCollectionPage
  */
 
 import React from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { KeyRound } from "lucide-react";
 
 import { useCollectionDesk } from "@/features/copydesk/api/collection.queries";
 import { CollectionForm } from "@/features/copydesk/components/CollectionForm";
 import { CollectionHistory } from "@/features/copydesk/components/CollectionHistory";
 import { CopyDeskAccessRefusal } from "@/features/copydesk/components/CopyDeskAccessRefusal";
+import { DeskNotice } from "@/features/copydesk/components/DeskNotice";
 import {
   effectiveGoal,
   formatPln,
@@ -28,10 +29,8 @@ import {
 } from "@/features/copydesk/lib/collection";
 import { formatCount } from "@/features/copydesk/lib/scopeGroups";
 import { parseApiError } from "@/shared/api/errors";
-import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { StatePanel } from "@/shared/ui/composites/StatePanel";
+import { SheetHead } from "@/shared/ui/composites/SheetHead";
 import { StatLine, type StatLineItem } from "@/shared/ui/composites/StatLine";
-import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
@@ -41,40 +40,23 @@ export default function CopyDeskCollectionPage(): React.JSX.Element {
   const language = i18n.language || "pl";
   const { data: desk, isLoading, error, refetch } = useCollectionDesk();
 
-  const header = (
-    <PageHeader
-      title={t("copy_desk.collection.title", "Stan")}
-      titleHighlight={t("copy_desk.collection.title_highlight", "zbiórki")}
-    />
-  );
-
   if (!desk) {
     const { kind } = parseApiError(error);
     return (
       <PageTransition className="min-h-0">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pb-16 pt-6">
-          {header}
-          {isLoading ? (
-            <EtherealLoader fullHeight={false} />
-          ) : kind === "permission" || kind === "auth" ? (
-            <StatePanel
-              icon={<KeyRound size={22} aria-hidden="true" />}
-              eyebrow={t("copy_desk.eyebrow", "Redakcja")}
-              title={t("copy_desk.collection.refused_title", "Zbiórkę prowadzą administratorzy")}
-              description={t(
-                "copy_desk.collection.refused_description",
-                "Ta strona zmienia kwotę, którą widzi każdy odwiedzający, więc mają do niej dostęp tylko konta administratorów.",
-              )}
-              actions={
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/panel/redakcja">{t("copy_desk.review.back", "Spis treści")}</Link>
-                </Button>
-              }
-            />
-          ) : (
-            <CopyDeskAccessRefusal error={error} onRetry={() => void refetch()} />
-          )}
-        </div>
+        {isLoading ? (
+          <EtherealLoader fullHeight={false} />
+        ) : kind === "permission" || kind === "auth" ? (
+          <DeskNotice
+            title={t("copy_desk.collection.refused_title", "Zbiórkę prowadzą administratorzy")}
+            description={t(
+              "copy_desk.collection.refused_description",
+              "Ta strona zmienia kwotę, którą widzi każdy odwiedzający, więc mają do niej dostęp tylko konta administratorów.",
+            )}
+          />
+        ) : (
+          <CopyDeskAccessRefusal error={error} onRetry={() => void refetch()} />
+        )}
       </PageTransition>
     );
   }
@@ -108,15 +90,17 @@ export default function CopyDeskCollectionPage(): React.JSX.Element {
 
   return (
     <PageTransition className="min-h-0">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pb-16 pt-6">
-        {header}
-        <StatLine stats={site} />
-        <Text size="sm" color="graphite">
-          {t(
-            "copy_desk.collection.intro",
-            "Tyle pokazuje skarbiec na stronie. Płatności przez stronę liczą się same; Zrzutkę, przelewy i gotówkę wpisujecie tutaj.",
-          )}
-        </Text>
+      <SheetHead title={t("copy_desk.collection.title", "Stan zbiórki")} />
+      <div className="flex max-w-2xl flex-col gap-12 pb-16">
+        <div className="-mt-1.5 flex flex-col gap-2">
+          <StatLine stats={site} />
+          <Text color="muted" className="text-pretty">
+            {t(
+              "copy_desk.collection.intro",
+              "Tyle pokazuje skarbiec na stronie. Płatności przez stronę liczą się same; Zrzutkę, przelewy i gotówkę wpisujecie tutaj.",
+            )}
+          </Text>
+        </div>
         <CollectionForm desk={desk} />
         <CollectionHistory revisions={desk.revisions} />
       </div>

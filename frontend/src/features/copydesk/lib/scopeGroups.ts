@@ -5,8 +5,6 @@
  * @module features/copydesk/lib/scopeGroups
  */
 
-import { FileText, Music2, type LucideIcon } from "lucide-react";
-
 import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import type { CopyDeskScopeSummary } from "../types/copydesk.dto";
 
@@ -41,32 +39,8 @@ export interface CopyDeskScopeSplit {
   readonly reviewed: readonly CopyDeskScopeSummary[];
 }
 
-/**
- * Families the desk has a name for, in the order it prints them. A family that
- * is not here keeps its raw prefix as its heading — visible, and therefore
- * fixable, the day a new one appears; inventing a label for it would be a
- * heading nobody wrote.
- */
+/** Families in the order the desk prints them; one not here sorts after them. */
 const FAMILY_ORDER: readonly string[] = ["concert"];
-
-export const FAMILY_LABELS: Readonly<
-  Record<string, { readonly key: string; readonly fallback: string }>
-> = {
-  concert: { key: "copy_desk.families.concert", fallback: "Koncerty" },
-};
-
-/**
- * Same map as the labels, and in the same place for the same reason: the
- * contents list and the reviewer's queue both head a page with it, and two
- * private copies is how one surface starts marking a concert with a different
- * glyph than the other. A family the desk has no icon for keeps the neutral one.
- */
-const FAMILY_ICONS: Readonly<Record<string, LucideIcon>> = {
-  concert: Music2,
-};
-
-export const familyIcon = (family: string): LucideIcon =>
-  FAMILY_ICONS[family] ?? FileText;
 
 /**
  * The two halves the desk opens on, each in reading order.
@@ -74,8 +48,9 @@ export const familyIcon = (family: string): LucideIcon =>
  * The division is by review state rather than by family, because that is the
  * question an editor arrives with — where is there something I have not looked
  * at — and it answers it before they have read a single title. Family survives
- * as the first sort key and as the glyph on the row, which is as much structure
- * as a corpus of a dozen pages can carry without a second level of nesting.
+ * as the first sort key and as the row's voice (a concert in the serif), which
+ * is as much structure as a corpus of a dozen pages can carry without a second
+ * level of nesting.
  *
  * Within a family: alphabetical by the page's own title. The payload arrives
  * ordered by scope KEY, which is the slug — so the six concerts come back in an

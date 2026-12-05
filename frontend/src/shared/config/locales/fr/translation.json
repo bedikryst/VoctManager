@@ -7089,6 +7089,12 @@
     "editor": {
       "loading": "Ouverture de la page...",
       "locale_switch": "Langues à l'écran",
+      "views": {
+        "pl": "Polonais",
+        "pl_en": "Avec l’anglais",
+        "pl_fr": "Avec le français",
+        "all": "Les trois"
+      },
       "fields_one": "champ",
       "fields_other": "champs",
       "new": "Nouveau",
@@ -7112,6 +7118,8 @@
       "controls_note": "Sous un champ, dès que vous y écrivez : « Original » montre le texte que le site porte aujourd'hui, « Remarque » ajoute un mot pour l'éditeur, et « Annuler » retire votre proposition et laisse le texte du site.",
       "marks_note": "Les mentions à côté d'un champ : « Accepté » et « Refusé » sont le verdict de l'éditeur, « Le polonais a changé » signifie que la traduction a été écrite sur une version antérieure du polonais, « Nouveau » que le champ est apparu depuis que vous avez marqué cette page comme relue, et « Modifié » qu'il était déjà là et que son texte a bougé depuis.",
       "markup_note": "Certains champs laissent voir le balisage de la page : « <em> » met un mot en valeur, « <a …> » crée un lien. Modifiez le texte entre les balises et laissez-les en place — une balise supprimée emporte avec elle la mise en valeur ou le lien.",
+      "legend": "Ce que signifient les boutons et les marques près d’un champ",
+      "legend_label": "Légende",
       "autosave_note": "Tout s'enregistre seul. L'éditeur reçoit un récapitulatif une demi-heure après votre dernière frappe — ou tout de suite, si vous cliquez « J'ai fini » en haut.",
       "comment_mode": "Ouvrir cette page en mode commentaire",
       "missing_title": "Cette page n'est pas dans la rédaction",
@@ -7125,7 +7133,6 @@
       "done": "Enregistré. Cette page est désormais parmi les relues.",
       "failed": "Impossible d'enregistrer. Réessayez dans un instant."
     },
-    "eyebrow": "Rédaction",
     "back_to_panel": "Panneau",
     "loading": "Ouverture de la rédaction...",
     "refused": {
@@ -7137,12 +7144,8 @@
       "description": "Le sommaire n'a pas pu être chargé. Réessayez dans un instant.",
       "retry": "Réessayer"
     },
-    "families": {
-      "concert": "Concerts"
-    },
     "contents": {
-      "title": "Textes",
-      "title_highlight": "du site",
+      "title": "Textes du site",
       "segments_one": "segment",
       "segments_other": "segments",
       "pages_one": "page",
@@ -7159,7 +7162,7 @@
       "stale_badge_other": "{{count}} obsolètes",
       "pending_title": "À relire",
       "reviewed_title": "Relues",
-      "seen_on": "Relue le {{date}}",
+      "seen_fact": "relue le {{date}}",
       "pending_empty_title": "Vous avez tout relu",
       "pending_empty_description": "Aucune page n'a bougé depuis votre lecture. Elles reviennent ici d'elles-mêmes dès que le texte du site change.",
       "segment_note": "Un segment, c'est un champ d'une page dans une seule langue.",
@@ -7171,16 +7174,12 @@
       "link": "Relecture",
       "link_count": "Relecture ({{count}})",
       "back": "Sommaire",
-      "title": "Propositions",
-      "title_highlight": "à relire",
       "refused_title": "La relecture revient à l'éditeur",
       "refused_description": "Accepter une modification se termine par un commit dans le dépôt : c'est donc la personne qui publie le site qui tranche. Vos propositions l'attendent dans le sommaire."
     },
     "queue": {
       "loading": "Rassemblement des propositions...",
       "rule": "Accepter ne touche pas au site : la modification rejoint un lot qu'une commande à part écrit dans le dépôt. Elle n'atteint la page que par un commit.",
-      "proposals_one": "proposition",
-      "proposals_other": "propositions",
       "empty_title": "Rien n'attend de décision",
       "empty_description": "Dès qu'un rédacteur enregistre une modification, elle apparaît ici, l'ancienne et la nouvelle formulation côte à côte.",
       "unreachable_description": "La file n'a pas pu être chargée. Rien n'a été tranché — réessayez dans un instant.",
@@ -7213,8 +7212,7 @@
     },
     "collection": {
       "link": "Collecte",
-      "title": "État",
-      "title_highlight": "de la collecte",
+      "title": "État de la collecte",
       "refused_title": "La collecte est tenue par les administrateurs",
       "refused_description": "Cette page modifie le montant que voit chaque visiteur ; seuls les comptes administrateurs y ont donc accès.",
       "stat_raised": "collectés",

@@ -12,95 +12,75 @@
  * against one watermark per page, so a page leaves the top half by being read
  * and comes back on its own when the site's text moves under it.
  *
- * Two kinds of figure inside a row, and the difference is the point. A page's
- * size and the work already done on it are FACTS, so they read as a sentence in
- * plain type. What is NEW, what has CHANGED, and what has gone stale under an
- * edited Polish are exceptions — they wear a chip, they appear only when they
- * exist, and a page nobody has touched says nothing beyond how big it is.
+ * Each half is a section on the sheet (`SectionLabel`) over `RecordRow`s. A
+ * page's size, the work already done on it and the day it was read are facts,
+ * so they are the row's byline. What is NEW, what has CHANGED, and what has
+ * gone stale under an edited Polish are exceptions: they are the row's chips,
+ * and a page nobody has touched says nothing beyond how big it is. A concert
+ * is a titled work and reads in the serif; a page of the site (the home page,
+ * the vault) is named in the sans.
  * @module features/copydesk/components/ScopeContentsList
  */
 
 import React, { useMemo } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CheckCircle2, Eye } from "lucide-react";
 
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import { StatLine, type StatLineItem } from "@/shared/ui/composites/StatLine";
-import { StatePanel } from "@/shared/ui/composites/StatePanel";
+import { RecordList, RecordRow } from "@/shared/ui/composites/RecordList";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Badge } from "@/shared/ui/primitives/Badge";
-import { Caption, Heading } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 
-import {
-  familyIcon,
-  formatCount,
-  scopeFamily,
-  seenOnDate,
-  splitScopes,
-} from "../lib/scopeGroups";
+import { formatCount, scopeFamily, seenOnDate, splitScopes } from "../lib/scopeGroups";
 import type { CopyDeskScopeSummary } from "../types/copydesk.dto";
 
 interface ScopeContentsListProps {
   readonly scopes: readonly CopyDeskScopeSummary[];
 }
 
-export const ScopeContentsList = ({
-  scopes,
-}: ScopeContentsListProps): React.JSX.Element => {
+export const ScopeContentsList = ({ scopes }: ScopeContentsListProps): React.JSX.Element => {
   const { t, i18n } = useTranslation();
   const language = i18n.language || "pl";
-  const { pending, reviewed } = useMemo(
-    () => splitScopes(scopes, language),
-    [scopes, language],
-  );
+  const { pending, reviewed } = useMemo(() => splitScopes(scopes, language), [scopes, language]);
+  const pendingTitle = t("copy_desk.contents.pending_title", "Do przejrzenia");
+  const reviewedTitle = t("copy_desk.contents.reviewed_title", "Przejrzane");
 
   return (
-    <div className="flex flex-col gap-5">
-      <SectionCard
-        as="h2"
-        title={t("copy_desk.contents.pending_title", "Do przejrzenia")}
-        icon={<Eye size={15} strokeWidth={1.5} aria-hidden="true" />}
-        bodyClassName="p-0"
-      >
+    <div className="flex flex-col gap-12">
+      <section>
+        <SectionLabel count={pending.length > 0 ? pending.length : undefined}>{pendingTitle}</SectionLabel>
         {pending.length === 0 ? (
-          // The resting case, and it earns a sentence rather than an empty box:
-          // an editor who has read everything should be told so, not left
-          // wondering whether the list failed to load.
-          <div className="px-5 py-8">
-            <StatePanel
-              icon={<CheckCircle2 size={22} aria-hidden="true" />}
-              title={t(
-                "copy_desk.contents.pending_empty_title",
-                "Przejrzałeś wszystko",
-              )}
-              description={t(
+          // The resting case, and it earns a sentence rather than an empty
+          // gap: an editor who has read everything should be told so, not
+          // left wondering whether the list failed to load.
+          <div className="max-w-2xl border-t border-hairline pt-4">
+            <Text weight="medium">
+              {t("copy_desk.contents.pending_empty_title", "Przejrzałeś wszystko")}
+            </Text>
+            <Text color="muted" className="mt-1 text-pretty">
+              {t(
                 "copy_desk.contents.pending_empty_description",
                 "Żadna strona nie zmieniła się od czasu, kiedy ją czytałeś. Wrócą tu same, kiedy tekst serwisu się ruszy.",
               )}
-            />
+            </Text>
           </div>
         ) : (
-          <ul className="divide-y divide-hairline">
+          <RecordList label={pendingTitle}>
             {pending.map((scope) => (
               <ScopeRow key={scope.scope} scope={scope} language={language} />
             ))}
-          </ul>
+          </RecordList>
         )}
-      </SectionCard>
+      </section>
 
       {reviewed.length > 0 && (
-        <SectionCard
-          as="h2"
-          title={t("copy_desk.contents.reviewed_title", "Przejrzane")}
-          icon={<CheckCircle2 size={15} strokeWidth={1.5} aria-hidden="true" />}
-          bodyClassName="p-0"
-        >
-          <ul className="divide-y divide-hairline">
+        <section>
+          <SectionLabel count={reviewed.length}>{reviewedTitle}</SectionLabel>
+          <RecordList label={reviewedTitle}>
             {reviewed.map((scope) => (
               <ScopeRow key={scope.scope} scope={scope} language={language} />
             ))}
-          </ul>
-        </SectionCard>
+          </RecordList>
+        </section>
       )}
     </div>
   );
@@ -113,113 +93,70 @@ interface ScopeRowProps {
 
 const ScopeRow = ({ scope, language }: ScopeRowProps): React.JSX.Element => {
   const { t } = useTranslation();
-  // The family used to be the heading a row sat under; the halves are the
-  // heading now, so it travels on the row itself rather than disappearing.
-  const Icon = familyIcon(scopeFamily(scope.scope));
 
-  const facts: StatLineItem[] = [
-    {
-      id: "segments",
-      value: formatCount(scope.segments, language),
-      label: t("copy_desk.contents.segments", {
-        count: scope.segments,
-        defaultValue: "segmentów",
-      }),
-    },
+  const facts: string[] = [
+    `${formatCount(scope.segments, language)} ${t("copy_desk.contents.segments", {
+      count: scope.segments,
+      defaultValue: "segmentów",
+    })}`,
   ];
   if (scope.touched > 0) {
-    facts.push({
-      id: "touched",
-      value: formatCount(scope.touched, language),
-      label: t("copy_desk.contents.touched", {
+    facts.push(
+      `${formatCount(scope.touched, language)} ${t("copy_desk.contents.touched", {
         count: scope.touched,
         defaultValue: "ruszonych",
-      }),
-    });
+      })}`,
+    );
   }
   if (scope.accepted > 0) {
-    facts.push({
-      id: "accepted",
-      value: formatCount(scope.accepted, language),
-      label: t("copy_desk.contents.accepted", {
+    facts.push(
+      `${formatCount(scope.accepted, language)} ${t("copy_desk.contents.accepted", {
         count: scope.accepted,
         defaultValue: "przyjętych",
+      })}`,
+    );
+  }
+  if (scope.seen_at !== null) {
+    facts.push(
+      t("copy_desk.contents.seen_fact", {
+        date: seenOnDate(scope.seen_at, language),
+        defaultValue: "przejrzane {{date}}",
       }),
-    });
+    );
   }
 
-  return (
-    <li>
-      {/* The whole row is the way in — a per-row button would be chrome
-          competing with the titles it lists, and the titles are what an editor
-          is scanning for. */}
-      {/* Stacked on a phone, and that is not a cosmetic choice: a row can now
-          carry three chips at once, and beside a 390px title they take the line
-          and leave the page's own name truncated to nothing. The title is what
-          an editor is scanning for, so it keeps the full measure and the marks
-          sit under it until there is room for both. */}
-      <Link
-        to={`/panel/redakcja/${scope.scope}`}
-        className="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-ethereal-gold/8 focus-ring-inset sm:flex-row sm:items-start sm:justify-between sm:gap-4"
-      >
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <div className="flex min-w-0 items-center gap-2">
-            <Icon
-              size={14}
-              strokeWidth={1.5}
-              aria-hidden="true"
-              className="shrink-0 text-ethereal-graphite"
-            />
-            {/* The serif marks a titled event — a concert here, a static page
-                once stage G brings them in — the same voice it wears in the row
-                lists everywhere else in the panel. */}
-            <Heading as="h3" size="lg" className="truncate">
-              {scope.label || scope.scope}
-            </Heading>
-          </div>
-          <StatLine stats={facts} />
-          {scope.seen_at !== null && (
-            <Caption color="graphite">
-              {t("copy_desk.contents.seen_on", {
-                date: seenOnDate(scope.seen_at, language),
-                defaultValue: "Przejrzane {{date}}",
-              })}
-            </Caption>
-          )}
-        </div>
+  const flags = [
+    // On a page never marked read everything is new, and the chip would only
+    // repeat the byline's size.
+    scope.seen_at !== null && scope.new > 0 && (
+      <Badge key="new" variant="incense">
+        {t("copy_desk.contents.new_badge", "{{count}} nowych", { count: scope.new })}
+      </Badge>
+    ),
+    // Not "new" and not "broken": text that was already on the page when this
+    // reader went through it, and has moved since.
+    scope.changed > 0 && (
+      <Badge key="changed" variant="incense">
+        {t("copy_desk.contents.changed_badge", "{{count}} zmienionych", { count: scope.changed })}
+      </Badge>
+    ),
+    // Ink, not crimson: a translation whose Polish has moved is work waiting,
+    // not something broken. It sits on rows in BOTH halves — being read does
+    // not clear it, which is why it takes no part in deciding the half.
+    scope.stale > 0 && (
+      <Badge key="stale" variant="ink">
+        {t("copy_desk.contents.stale_badge", "{{count}} nieaktualnych", { count: scope.stale })}
+      </Badge>
+    ),
+  ].filter(Boolean);
 
-        {(scope.new > 0 || scope.changed > 0 || scope.stale > 0) && (
-          <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0 sm:justify-end">
-            {scope.new > 0 && (
-              <Badge variant="incense">
-                {t("copy_desk.contents.new_badge", "{{count}} nowych", {
-                  count: scope.new,
-                })}
-              </Badge>
-            )}
-            {/* Not "new" and not "broken": text that was already on the page
-                when this reader went through it, and has moved since. */}
-            {scope.changed > 0 && (
-              <Badge variant="incense">
-                {t("copy_desk.contents.changed_badge", "{{count}} zmienionych", {
-                  count: scope.changed,
-                })}
-              </Badge>
-            )}
-            {/* Gold, not crimson: a translation whose Polish has moved is work
-                waiting, not something broken. It sits on rows in BOTH halves —
-                being read does not clear it, which is why it takes no part in
-                deciding which half a page belongs to. */}
-            {scope.stale > 0 && (
-              <Badge variant="ink">
-                {t("copy_desk.contents.stale_badge", "{{count}} nieaktualnych", {
-                  count: scope.stale,
-                })}
-              </Badge>
-            )}
-          </div>
-        )}
-      </Link>
-    </li>
+  return (
+    <RecordRow
+      open={{ to: `/panel/redakcja/${scope.scope}` }}
+      title={scope.label || scope.scope}
+      voice={scopeFamily(scope.scope) === "concert" ? "work" : "name"}
+      flags={flags.length > 0 ? flags : undefined}
+      facts={facts}
+    />
   );
 };

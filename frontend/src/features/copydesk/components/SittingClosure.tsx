@@ -13,14 +13,15 @@
  * It appears only once this visit has actually written something, and comes
  * back if the editor carries on writing after pressing it: work nobody has been
  * told about is the exception the button exists for, and an offer that is
- * always on screen is a control nobody reads.
+ * always on screen is a control nobody reads. While it stands, it is its
+ * page's primary act, among the head's acts of the contents and of a page.
  * @module features/copydesk/components/SittingClosure
  */
 
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Check, Send } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
@@ -77,14 +78,9 @@ export const SittingClosure = (): React.JSX.Element | null => {
     });
   };
 
+  // The page's one gold while the sitting holds work nobody has been told of.
   return (
-    <Button
-      variant="secondary"
-      size="sm"
-      isLoading={notify.isPending}
-      leftIcon={<Send size={13} aria-hidden="true" />}
-      onClick={raiseDigest}
-    >
+    <Button variant="primary" isLoading={notify.isPending} onClick={raiseDigest}>
       {t("copy_desk.sitting.finish", "Skończyłem")}
     </Button>
   );

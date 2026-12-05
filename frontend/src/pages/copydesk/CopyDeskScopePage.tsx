@@ -8,20 +8,27 @@
  * editor scrolling this is walking the concert page. Everything else on screen
  * is either a language of the same paragraph or an exception worth a chip.
  *
- * The width follows the locale switch. One language wants a measure a person
- * can read; three want the room, and a page that stayed 3xl wide would print
- * the French of a several-hundred-word `note` in a ribbon.
+ * The page opens under its title (`SheetHead`, the page's name), a muted line
+ * of where the reader stands, and the languages on screen as the sheet's tab
+ * row (`SheetTabs`, in words). The legend of the fields' controls and chips is
+ * folded into one line; only the notes with a consequence (markup, French
+ * spacing) stand open. Everything starts on the page's left edge, under the
+ * back link, and the width follows the locale switch: one language wants a
+ * measure a person can read; three want the room, and a column that stayed
+ * 3xl wide would print the French of a several-hundred-word `note` in a ribbon.
  * @module pages/copydesk/CopyDeskScopePage
  */
 
-import React, { useCallback, useMemo } from "react";
-import { Link, useOutletContext, useParams } from "react-router-dom";
+import React, { useCallback, useMemo, useState } from "react";
+import { useOutletContext, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ExternalLink, FileQuestion } from "lucide-react";
+import { CircleHelp, ExternalLink } from "lucide-react";
 
+import { DeskNotice } from "@/features/copydesk/components/DeskNotice";
 import { ScopeReviewMark } from "@/features/copydesk/components/ScopeReviewMark";
 import { SegmentRow } from "@/features/copydesk/components/SegmentRow";
+import { SittingClosure } from "@/features/copydesk/components/SittingClosure";
 import {
   useCopyDeskSegments,
   useSaveProposal,
@@ -39,12 +46,13 @@ import { isOwnRevisable } from "@/features/copydesk/lib/proposals";
 import { useCopyDeskSitting } from "@/features/copydesk/model/sittingStore";
 import type { CopyDeskProposalWrite } from "@/features/copydesk/types/copydesk.dto";
 import type { CopyDeskOutletContext } from "@/features/copydesk/components/CopyDeskWorkspace";
+import { cn } from "@/shared/lib/utils";
 import { AutosaveStatus } from "@/shared/ui/composites/AutosaveStatus";
-import { SegmentedTabs } from "@/shared/ui/composites/SegmentedTabs";
-import { StatePanel } from "@/shared/ui/composites/StatePanel";
-import { StatLine, type StatLineItem } from "@/shared/ui/composites/StatLine";
+import { FoldLine } from "@/shared/ui/composites/FoldLine";
+import { SheetHead } from "@/shared/ui/composites/SheetHead";
+import { SheetTabs } from "@/shared/ui/composites/SheetTabs";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Caption, Heading } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 
@@ -62,14 +70,6 @@ const VIEW_WIDTH: Readonly<Record<LocaleViewId, string>> = {
   "pl-en": "max-w-295",
   "pl-fr": "max-w-295",
   all: "max-w-none",
-};
-
-/** The switch says what it does in the languages themselves; nothing to translate. */
-const VIEW_LABELS: Readonly<Record<LocaleViewId, string>> = {
-  pl: "PL",
-  "pl-en": "+EN",
-  "pl-fr": "+FR",
-  all: "+EN +FR",
 };
 
 /**
@@ -90,6 +90,7 @@ export default function CopyDeskScopePage(): React.JSX.Element {
   const view = useCopyDeskSitting((state) => state.localeView);
   const setView = useCopyDeskSitting((state) => state.setLocaleView);
   const noteEdit = useCopyDeskSitting((state) => state.noteEdit);
+  const [isLegendOpen, setIsLegendOpen] = useState(false);
 
   const { data, isLoading, error, refetch } = useCopyDeskSegments(scope);
   // `mutate` is stable across renders; the mutation object is not, and a cell
@@ -147,170 +148,165 @@ export default function CopyDeskScopePage(): React.JSX.Element {
     [segments],
   );
 
-  const facts: StatLineItem[] = [
-    {
-      id: "fields",
-      value: formatCount(fields.length, language),
-      label: t("copy_desk.editor.fields", {
+  const lede = useMemo(() => {
+    const parts = [
+      `${formatCount(fields.length, language)} ${t("copy_desk.editor.fields", {
         count: fields.length,
         defaultValue: "pól",
-      }),
-    },
-    {
-      id: "segments",
-      value: formatCount(segments.length, language),
-      label: t("copy_desk.contents.segments", {
+      })}`,
+      `${formatCount(segments.length, language)} ${t("copy_desk.contents.segments", {
         count: segments.length,
         defaultValue: "segmentów",
-      }),
-    },
-  ];
-  if (touched > 0) {
-    facts.push({
-      id: "touched",
-      value: formatCount(touched, language),
-      label: t("copy_desk.contents.touched", {
-        count: touched,
-        defaultValue: "ruszonych",
-      }),
-    });
-  }
+      })}`,
+    ];
+    if (touched > 0) {
+      parts.push(
+        `${formatCount(touched, language)} ${t("copy_desk.contents.touched", {
+          count: touched,
+          defaultValue: "ruszonych",
+        })}`,
+      );
+    }
+    // Silent on a page never marked: that is the resting state, and a line
+    // saying "not yet read" would stand on every page of a corpus nobody has
+    // started.
+    if (summary?.seen_at) {
+      parts.push(
+        t("copy_desk.contents.seen_fact", {
+          date: seenOnDate(summary.seen_at, language),
+          defaultValue: "przejrzane {{date}}",
+        }),
+      );
+    }
+    return `${parts.join(", ")}.`;
+  }, [fields.length, language, segments.length, summary?.seen_at, t, touched]);
+
+  const viewLabels: Readonly<Record<LocaleViewId, string>> = {
+    pl: t("copy_desk.editor.views.pl", "Polski"),
+    "pl-en": t("copy_desk.editor.views.pl_en", "Z angielskim"),
+    "pl-fr": t("copy_desk.editor.views.pl_fr", "Z francuskim"),
+    all: t("copy_desk.editor.views.all", "Trzy języki"),
+  };
 
   if (isLoading) {
-    return <EtherealLoader message={t("copy_desk.editor.loading", "Otwieram stronę...")} />;
+    return <EtherealLoader fullHeight={false} message={t("copy_desk.editor.loading", "Otwieram stronę...")} />;
   }
 
   if (error || fields.length === 0) {
     return (
       <PageTransition className="min-h-0">
-        <div className="mx-auto w-full max-w-xl py-12">
-          <StatePanel
-            icon={<FileQuestion size={22} aria-hidden="true" />}
-            eyebrow={t("copy_desk.eyebrow", "Redakcja")}
-            title={t("copy_desk.editor.missing_title", "Tej strony nie ma w redakcji")}
-            description={t(
-              "copy_desk.editor.missing_description",
-              "Korpus wchodzi tu prosto z repozytorium, osobnym krokiem (copy:sync). Wróć do spisu i wybierz stronę z listy.",
-            )}
-            actions={
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button variant="secondary" size="sm" asChild>
-                  <Link to="/panel/redakcja">
-                    {t("copy_desk.review.back", "Spis treści")}
-                  </Link>
-                </Button>
-                {error && (
-                  <Button variant="outline" size="sm" onClick={() => void refetch()}>
-                    {t("copy_desk.unreachable.retry", "Spróbuj ponownie")}
-                  </Button>
-                )}
-              </div>
-            }
-          />
-        </div>
+        <DeskNotice
+          isAlert={Boolean(error)}
+          title={t("copy_desk.editor.missing_title", "Tej strony nie ma w redakcji")}
+          description={t(
+            "copy_desk.editor.missing_description",
+            "Korpus wchodzi tu prosto z repozytorium, osobnym krokiem (copy:sync). Wróć do spisu i wybierz stronę z listy.",
+          )}
+          action={
+            error ? (
+              <Button variant="outline" onClick={() => void refetch()}>
+                {t("copy_desk.unreachable.retry", "Spróbuj ponownie")}
+              </Button>
+            ) : undefined
+          }
+        />
       </PageTransition>
     );
   }
 
   return (
     <PageTransition className="min-h-0">
-      <div
-        className={`mx-auto flex w-full flex-col gap-2 pb-16 pt-4 ${VIEW_WIDTH[view]}`}
-      >
-        <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            {/* Serif: a concert is a titled event, and the desk names it in the
-                same voice the site and the panel do. */}
-            <Heading as="h1" size="xl" className="truncate">
-              {title}
-            </Heading>
-            <StatLine stats={facts} />
-            {/* Where the reader stands on arrival. The ACT is at the foot, where
-                a page has actually been read; this is the same fact stated on
-                the way in, read from the same summary so the two cannot
-                disagree. Silent on a page never marked — that is the resting
-                state, and a line saying "not yet read" would be on every row of
-                a corpus nobody has started. */}
-            {summary?.seen_at && (
-              <Caption color="graphite">
-                {t("copy_desk.contents.seen_on", {
-                  date: seenOnDate(summary.seen_at, language),
-                  defaultValue: "Przejrzane {{date}}",
-                })}
-              </Caption>
-            )}
+      <SheetHead
+        title={title}
+        actions={
+          // A row of its own under the title on a phone (`flex-1` makes the
+          // head give it the full width), where the acts wrap; at their
+          // natural width beside the title from `md`.
+          <div className="flex flex-1 flex-wrap items-center gap-2 md:flex-none">
             {/* Absent where the page has no route the mode runs on: the 404,
                 the vault, the legal pages, a concert without a page. */}
             {summary?.path && (
-              <Button
-                variant="secondary"
-                size="sm"
-                asChild
-                className="mt-2 self-start"
-                rightIcon={<ExternalLink size={14} aria-hidden="true" />}
-              >
+              <Button variant="outline" asChild rightIcon={<ExternalLink size={14} aria-hidden="true" />}>
                 <a href={commentModeHref(summary.path)} target="_blank" rel="noopener">
                   {t("copy_desk.editor.comment_mode", "Otwórz tę stronę w trybie uwag")}
                 </a>
               </Button>
             )}
+            <SittingClosure />
           </div>
-          <SegmentedTabs
-            items={LOCALE_VIEW_ORDER.map((id) => ({
-              id,
-              label: VIEW_LABELS[id],
-            }))}
-            value={view}
-            onChange={setView}
-            ariaLabel={t("copy_desk.editor.locale_switch", "Języki na ekranie")}
-            className="sm:w-auto"
-          />
-        </header>
+        }
+      />
+      {/* Where the reader stands on arrival: the page's size, the work on it,
+          and the day it was read. The ACT of marking it read is at the foot,
+          where a page has actually been read; this states the same fact on
+          the way in, from the same summary, so the two cannot disagree. */}
+      <Text color="muted" className="-mt-1.5 mb-6 max-w-3xl text-pretty">
+        {lede}
+      </Text>
 
+      <SheetTabs
+        items={LOCALE_VIEW_ORDER.map((id) => ({ id, label: viewLabels[id] }))}
+        value={view}
+        onChange={setView}
+        ariaLabel={t("copy_desk.editor.locale_switch", "Języki na ekranie")}
+        className="mb-4"
+      />
+
+      <div className={cn("flex w-full flex-col gap-3 pb-16", VIEW_WIDTH[view])}>
         {/* The controls appear under a field only once it has been touched, and
-            the chips appear only where a fact exists — so a legend is the one
-            place an editor can meet either before meeting it unannounced. Above
-            the text, because that is where the question gets asked, and stated
-            in two lines rather than a panel, because it is chrome about chrome. */}
-        <Caption color="graphite">
-          {t(
-            "copy_desk.editor.controls_note",
-            "Pod polem, kiedy coś w nim napiszesz: „Oryginał” pokazuje tekst, który jest teraz na stronie, „Uwaga” dopisuje notkę dla wydawcy, „Cofnij” kasuje Twoją propozycję i zostawia tekst ze strony.",
-          )}
-        </Caption>
-        <Caption color="graphite">
-          {t(
-            "copy_desk.editor.marks_note",
-            "Oznaczenia przy polu: „Przyjęte” i „Odrzucone” to werdykt wydawcy, „Polski się zmienił” znaczy, że tłumaczenie napisano do starszej wersji polskiego, a „Nowe” — że pole pojawiło się od Twojej ostatniej wizyty.",
-          )}
-        </Caption>
+            the chips only where a fact exists, so the legend is the one place
+            an editor can meet either before meeting it unannounced. Folded:
+            it is chrome about chrome, and the page opens on its text. */}
+        <FoldLine
+          label={t("copy_desk.editor.legend_label", "Objaśnienia")}
+          summary={t("copy_desk.editor.legend", "Co znaczą przyciski i oznaczenia przy polach")}
+          icon={<CircleHelp size={16} aria-hidden="true" className="text-ethereal-graphite" />}
+          open={isLegendOpen}
+          onToggle={() => setIsLegendOpen((open) => !open)}
+        >
+          <div className="flex flex-col gap-2 pb-2 pl-7">
+            <Text color="graphite" className="text-pretty">
+              {t(
+                "copy_desk.editor.controls_note",
+                "Pod polem, kiedy coś w nim napiszesz: „Oryginał” pokazuje tekst, który jest teraz na stronie, „Uwaga” dopisuje notkę dla wydawcy, „Cofnij” kasuje Twoją propozycję i zostawia tekst ze strony.",
+              )}
+            </Text>
+            <Text color="graphite" className="text-pretty">
+              {t(
+                "copy_desk.editor.marks_note",
+                "Oznaczenia przy polu: „Przyjęte” i „Odrzucone” to werdykt wydawcy, „Polski się zmienił” znaczy, że tłumaczenie napisano do starszej wersji polskiego, a „Nowe” — że pole pojawiło się od Twojej ostatniej wizyty.",
+              )}
+            </Text>
+          </div>
+        </FoldLine>
 
-        {/* Said once for the page rather than on each of its markup rows: a
-            field carrying tags is self-identifying — the editor can see them —
-            and what they cannot see is that this is deliberate, that they are
-            editing the field's own source, and that a tag they delete takes
-            the emphasis or the link off the site with it. */}
+        {/* Not folded, because it has a consequence: a field carrying tags is
+            self-identifying (the editor can see them), and what they cannot
+            see is that a tag they delete takes the emphasis or the link off
+            the site with it. Said once for the page rather than on each of
+            its markup rows. */}
         {hasMarkup && (
-          <Caption color="graphite">
+          <Text color="graphite" className="text-pretty">
             {t(
               "copy_desk.editor.markup_note",
               "W niektórych polach widać znaczniki strony: „<em>” wyróżnia słowo, „<a …>” robi odnośnik. Poprawiaj tekst między nimi i zostaw je na miejscu — skasowany znacznik zabiera ze strony wyróżnienie albo odnośnik.",
             )}
-          </Caption>
+          </Text>
         )}
 
         {locales.includes("fr") && (
-          <Caption color="graphite" lang="fr">
+          <Text color="graphite" lang="fr">
             {FRENCH_SPACING_NOTE}
-          </Caption>
+          </Text>
         )}
 
-        <ul className="flex flex-col">
+        <ul className="mt-2 flex flex-col">
           {fields.map((field) => (
             <SegmentRow
               key={field.key}
               field={field}
               locales={locales}
+              readBefore={Boolean(summary?.seen_at)}
               onSave={onSave}
               onWithdraw={onWithdraw}
             />
@@ -325,12 +321,12 @@ export default function CopyDeskScopePage(): React.JSX.Element {
         {/* And this one is the desk explaining its own silence. An editor who
             never presses "Skończyłem" has lost nothing, and the sentence that
             says so belongs where the question arises. */}
-        <Caption color="graphite">
+        <Text color="muted" className="text-pretty">
           {t(
             "copy_desk.editor.autosave_note",
             "Zapisuje się samo. Wydawca dostaje zestawienie pół godziny po tym, jak przestaniesz pisać — albo od razu, kiedy klikniesz „Skończyłem” u góry.",
           )}
-        </Caption>
+        </Text>
       </div>
 
       {/* The panel's own answer to "is my work saved". It costs the page no

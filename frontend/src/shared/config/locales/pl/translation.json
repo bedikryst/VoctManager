@@ -7264,6 +7264,12 @@
     "editor": {
       "loading": "Otwieram stronę...",
       "locale_switch": "Języki na ekranie",
+      "views": {
+        "pl": "Polski",
+        "pl_en": "Z angielskim",
+        "pl_fr": "Z francuskim",
+        "all": "Trzy języki"
+      },
       "fields_one": "pole",
       "fields_few": "pola",
       "fields_many": "pól",
@@ -7288,6 +7294,8 @@
       "controls_note": "Pod polem, kiedy coś w nim napiszesz: „Oryginał” pokazuje tekst, który jest teraz na stronie, „Uwaga” dopisuje notkę dla wydawcy, „Cofnij” kasuje Twoją propozycję i zostawia tekst ze strony.",
       "marks_note": "Oznaczenia przy polu: „Przyjęte” i „Odrzucone” to werdykt wydawcy, „Polski się zmienił” znaczy, że tłumaczenie napisano do starszej wersji polskiego, „Nowe” — że pole pojawiło się od czasu, kiedy oznaczyłeś tę stronę jako przejrzaną, a „Zmienione” — że stało tu wtedy, ale tekst się od tego czasu ruszył.",
       "markup_note": "W niektórych polach widać znaczniki strony: „<em>” wyróżnia słowo, „<a …>” robi odnośnik. Poprawiaj tekst między nimi i zostaw je na miejscu — skasowany znacznik zabiera ze strony wyróżnienie albo odnośnik.",
+      "legend": "Co znaczą przyciski i oznaczenia przy polach",
+      "legend_label": "Objaśnienia",
       "autosave_note": "Zapisuje się samo. Wydawca dostaje zestawienie pół godziny po tym, jak przestaniesz pisać — albo od razu, kiedy klikniesz „Skończyłem” u góry.",
       "comment_mode": "Otwórz tę stronę w trybie uwag",
       "missing_title": "Tej strony nie ma w redakcji",
@@ -7301,7 +7309,6 @@
       "done": "Zapisane. Ta strona jest teraz wśród przejrzanych.",
       "failed": "Nie udało się tego zapisać. Spróbuj ponownie za chwilę."
     },
-    "eyebrow": "Redakcja",
     "back_to_panel": "Panel",
     "loading": "Otwieram redakcję...",
     "refused": {
@@ -7313,12 +7320,8 @@
       "description": "Nie udało się pobrać spisu treści. Spróbuj ponownie za chwilę.",
       "retry": "Spróbuj ponownie"
     },
-    "families": {
-      "concert": "Koncerty"
-    },
     "contents": {
-      "title": "Teksty",
-      "title_highlight": "serwisu",
+      "title": "Teksty serwisu",
       "segments_one": "segment",
       "segments_few": "segmenty",
       "segments_many": "segmentów",
@@ -7342,7 +7345,7 @@
       "stale_badge_many": "{{count}} nieaktualnych",
       "pending_title": "Do przejrzenia",
       "reviewed_title": "Przejrzane",
-      "seen_on": "Przejrzane {{date}}",
+      "seen_fact": "przejrzane {{date}}",
       "pending_empty_title": "Przejrzałeś wszystko",
       "pending_empty_description": "Żadna strona nie zmieniła się od czasu, kiedy ją czytałeś. Wrócą tu same, kiedy tekst serwisu się ruszy.",
       "segment_note": "Segment to jedno pole strony w jednym języku.",
@@ -7354,17 +7357,12 @@
       "link": "Przegląd zmian",
       "link_count": "Przegląd zmian ({{count}})",
       "back": "Spis treści",
-      "title": "Przegląd",
-      "title_highlight": "zmian",
       "refused_title": "Przegląd należy do wydawcy",
       "refused_description": "Przyjęcie zmiany kończy się wpisem do repozytorium, więc rozstrzyga ją osoba, która publikuje serwis. Twoje propozycje czekają na nią w spisie."
     },
     "queue": {
       "loading": "Zbieram propozycje...",
       "rule": "Przyjęcie nie dotyka serwisu: zbiera zmianę do paczki, którą wpisuje się do repozytorium osobnym poleceniem. Na stronę wchodzi dopiero przez commit.",
-      "proposals_one": "propozycja",
-      "proposals_few": "propozycje",
-      "proposals_many": "propozycji",
       "empty_title": "Nic nie czeka na decyzję",
       "empty_description": "Kiedy redaktor zapisze zmianę, pojawi się tutaj — ze starym i nowym brzmieniem obok siebie.",
       "unreachable_description": "Nie udało się pobrać kolejki. Nic nie zostało rozstrzygnięte — spróbuj ponownie za chwilę.",
@@ -7399,8 +7397,7 @@
     },
     "collection": {
       "link": "Zbiórka",
-      "title": "Stan",
-      "title_highlight": "zbiórki",
+      "title": "Stan zbiórki",
       "refused_title": "Zbiórkę prowadzą administratorzy",
       "refused_description": "Ta strona zmienia kwotę, którą widzi każdy odwiedzający, więc mają do niej dostęp tylko konta administratorów.",
       "stat_raised": "zebrane",

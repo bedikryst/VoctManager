@@ -1,7 +1,8 @@
 /**
  * @file CopyDeskPrimer.tsx
  * @description What happens to a sentence after it is edited here, in three
- * steps, on the desk's front page.
+ * steps, at the foot of the desk's front page: a section on the sheet, its
+ * steps numbered in plain figures.
  *
  * It exists because the desk is the one surface in the app whose effect is not
  * visible from the surface itself: an edit changes nothing a reader can see,
@@ -9,8 +10,10 @@
  * review, a command run from a checkout, and a deploy. An editor who does not
  * know that reads their own untouched page as a bug and edits it again.
  *
- * Stated once, at the front, and not repeated on the pages themselves — the
- * text is what those are for. The third step is deliberately vague about
+ * Stated once, under the contents, and not repeated on the pages themselves —
+ * the text is what those are for. Under the list rather than above it: the
+ * desk has one reader, who comes back to finish pages, and the list is what
+ * they came for; the route a sentence takes is there to look up. The third step is deliberately vague about
  * timing: the honest answer is "when the developer next writes the patch out",
  * and inventing an interval would promise something nobody is holding.
  * @module features/copydesk/components/CopyDeskPrimer
@@ -18,10 +21,8 @@
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Route } from "lucide-react";
-
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import { Label, Text } from "@/shared/ui/primitives/typography";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
+import { Text } from "@/shared/ui/primitives/typography";
 
 interface PrimerStep {
   readonly id: string;
@@ -60,31 +61,22 @@ const STEPS: readonly PrimerStep[] = [
 
 export const CopyDeskPrimer = (): React.JSX.Element => {
   const { t } = useTranslation();
+  const title = t("copy_desk.primer.title", "Jak to działa");
 
   return (
-    <SectionCard
-      as="h2"
-      title={t("copy_desk.primer.title", "Jak to działa")}
-      icon={<Route size={15} strokeWidth={1.5} aria-hidden="true" />}
-    >
-      <ol className="flex flex-col gap-3.5">
+    <section aria-label={title} className="max-w-2xl">
+      <SectionLabel>{title}</SectionLabel>
+      <ol className="flex flex-col gap-4 border-t border-hairline pt-4">
         {STEPS.map((step, index) => (
           <li key={step.id} className="flex gap-3">
             {/* The numeral carries the ordering, so the text never has to say
                 "first" or "then" in three languages. */}
-            <span
-              aria-hidden="true"
-              className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-ethereal-gold/30 bg-ethereal-gold/8"
-            >
-              <Label size="xs" weight="semibold" color="default">
-                {index + 1}
-              </Label>
-            </span>
+            <Text as="span" weight="medium" aria-hidden="true" className="w-4 shrink-0 tabular-nums">
+              {index + 1}
+            </Text>
             <div className="flex min-w-0 flex-col gap-0.5">
-              <Label size="sm" weight="semibold" color="default">
-                {t(step.titleKey, step.titleFallback)}
-              </Label>
-              <Text size="sm" color="graphite">
+              <Text weight="medium">{t(step.titleKey, step.titleFallback)}</Text>
+              <Text color="graphite" className="text-pretty">
                 {t(step.bodyKey, step.bodyFallback)}
               </Text>
             </div>
@@ -95,13 +87,13 @@ export const CopyDeskPrimer = (): React.JSX.Element => {
       {/* The one rule that explains a chip an editor will otherwise read as an
           error: Polish is the source, and a translation whose source moved is
           work waiting rather than something broken. */}
-      <Text size="sm" color="graphite" className="mt-4 border-t border-hairline pt-3.5">
+      <Text color="graphite" className="mt-5 border-t border-hairline pt-4 text-pretty">
         {t(
           "copy_desk.primer.source_note",
           "Polski jest źródłem. Kiedy polskie zdanie się zmieni, tłumaczenia przy nim zostają oznaczone jako nieaktualne — nic nie znika i nic nie publikuje się samo.",
         )}
       </Text>
-    </SectionCard>
+    </section>
   );
 };
 

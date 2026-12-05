@@ -21,6 +21,13 @@
  * opinion about wording, it is the decision to put a value into the repository.
  * An editor who reaches this address is told that rather than shown a queue
  * they could look at and never settle.
+ *
+ * Laid as the desk's other pages are: the back link and the title on the
+ * page's left edge, the rule as the muted line under it, each page of the
+ * site a section (`SectionLabel`, with `Cała strona` as its act) over its
+ * fields on hairlines, and the pile waiting for `copy:apply` last. No verdict
+ * is gold: the queue holds one per proposal, so none of them is the page's
+ * one primary act.
  * @module pages/copydesk/CopyDeskReviewPage
  */
 
@@ -28,28 +35,22 @@ import React, { useCallback, useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Inbox, ShieldCheck, TriangleAlert } from "lucide-react";
 
+import { DeskNotice } from "@/features/copydesk/components/DeskNotice";
 import { PatchBand } from "@/features/copydesk/components/PatchBand";
 import { QueueField } from "@/features/copydesk/components/QueueField";
 import {
   useCopyDeskQueue,
   useReviewProposal,
 } from "@/features/copydesk/api/copydesk.queries";
-import { buildQueue, countQueue } from "@/features/copydesk/lib/queue";
-import {
-  familyIcon,
-  formatCount,
-  scopeFamily,
-} from "@/features/copydesk/lib/scopeGroups";
+import { buildQueue } from "@/features/copydesk/lib/queue";
+import { formatCount } from "@/features/copydesk/lib/scopeGroups";
 import type { CopyDeskOutletContext } from "@/features/copydesk/components/CopyDeskWorkspace";
 import { parseApiError } from "@/shared/api/errors/parseApiError";
-import { PageHeader } from "@/shared/ui/composites/PageHeader";
-import { SectionCard } from "@/shared/ui/composites/SectionCard";
-import { StatePanel } from "@/shared/ui/composites/StatePanel";
-import { StatLine, type StatLineItem } from "@/shared/ui/composites/StatLine";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
+import { SheetHead } from "@/shared/ui/composites/SheetHead";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Caption, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
 
@@ -66,7 +67,6 @@ export default function CopyDeskReviewPage(): React.JSX.Element {
     : null;
 
   const groups = useMemo(() => buildQueue(data?.segments ?? []), [data]);
-  const totals = useMemo(() => countQueue(groups), [groups]);
 
   const onDecide = useCallback(
     (proposalId: string, status: "ACCEPTED" | "REJECTED", value?: string) => {
@@ -100,171 +100,107 @@ export default function CopyDeskReviewPage(): React.JSX.Element {
     [review, t],
   );
 
-  const backToContents = (
-    <Button variant="outline" size="sm" asChild>
-      <Link to="/panel/redakcja">{t("copy_desk.review.back", "Spis treści")}</Link>
-    </Button>
-  );
-
   if (!isReviewer) {
     return (
       <PageTransition className="min-h-0">
-        <div className="mx-auto w-full max-w-xl py-12">
-          <StatePanel
-            icon={<ShieldCheck size={22} aria-hidden="true" />}
-            eyebrow={t("copy_desk.eyebrow", "Redakcja")}
-            title={t(
-              "copy_desk.review.refused_title",
-              "Przegląd należy do wydawcy",
-            )}
-            description={t(
-              "copy_desk.review.refused_description",
-              "Przyjęcie zmiany kończy się wpisem do repozytorium, więc rozstrzyga ją osoba, która publikuje serwis. Twoje propozycje czekają na nią w spisie.",
-            )}
-            actions={backToContents}
-          />
-        </div>
+        <DeskNotice
+          title={t("copy_desk.review.refused_title", "Przegląd należy do wydawcy")}
+          description={t(
+            "copy_desk.review.refused_description",
+            "Przyjęcie zmiany kończy się wpisem do repozytorium, więc rozstrzyga ją osoba, która publikuje serwis. Twoje propozycje czekają na nią w spisie.",
+          )}
+        />
       </PageTransition>
     );
   }
 
   if (isLoading) {
-    return (
-      <EtherealLoader
-        message={t("copy_desk.queue.loading", "Zbieram propozycje...")}
-      />
-    );
+    return <EtherealLoader fullHeight={false} message={t("copy_desk.queue.loading", "Zbieram propozycje...")} />;
   }
 
   if (error || !data) {
     return (
       <PageTransition className="min-h-0">
-        <div className="mx-auto w-full max-w-xl py-12">
-          <StatePanel
-            icon={<TriangleAlert size={22} aria-hidden="true" />}
-            eyebrow={t("copy_desk.eyebrow", "Redakcja")}
-            title={t("copy_desk.unreachable.title", "Redakcja się nie otworzyła")}
-            description={t(
-              "copy_desk.queue.unreachable_description",
-              "Nie udało się pobrać kolejki. Nic nie zostało rozstrzygnięte — spróbuj ponownie za chwilę.",
-            )}
-            actions={
-              <Button variant="secondary" size="sm" onClick={() => void refetch()}>
-                {t("copy_desk.unreachable.retry", "Spróbuj ponownie")}
-              </Button>
-            }
-          />
-        </div>
+        <DeskNotice
+          isAlert
+          title={t("copy_desk.unreachable.title", "Redakcja się nie otworzyła")}
+          description={t(
+            "copy_desk.queue.unreachable_description",
+            "Nie udało się pobrać kolejki. Nic nie zostało rozstrzygnięte — spróbuj ponownie za chwilę.",
+          )}
+          action={
+            <Button variant="outline" onClick={() => void refetch()}>
+              {t("copy_desk.unreachable.retry", "Spróbuj ponownie")}
+            </Button>
+          }
+        />
       </PageTransition>
     );
   }
 
-  // Counted from the rows this page is drawing, so the sentence and the cards
-  // below it answer for the same set.
-  const census: StatLineItem[] = [
-    {
-      id: "proposals",
-      value: formatCount(totals.proposals, language),
-      label: t("copy_desk.queue.proposals", {
-        count: totals.proposals,
-        defaultValue: "propozycji",
-      }),
-    },
-    {
-      id: "fields",
-      value: formatCount(totals.fields, language),
-      label: t("copy_desk.editor.fields", {
-        count: totals.fields,
-        defaultValue: "pól",
-      }),
-    },
-    {
-      id: "pages",
-      value: formatCount(totals.pages, language),
-      label: t("copy_desk.contents.pages", {
-        count: totals.pages,
-        defaultValue: "stron",
-      }),
-    },
-  ];
-
   return (
     <PageTransition className="min-h-0">
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 pb-16 pt-6">
-        <PageHeader
-          title={t("copy_desk.review.title", "Przegląd")}
-          titleHighlight={t("copy_desk.review.title_highlight", "zmian")}
-          rightContent={backToContents}
-        />
+      <SheetHead title={t("copy_desk.review.link", "Przegląd zmian")} />
+      {/* The rule, said once and before the first verdict — the moment the
+          question "what does this button do to the site" actually arises. */}
+      <Text color="muted" className="-mt-1.5 mb-10 max-w-3xl text-pretty">
+        {t(
+          "copy_desk.queue.rule",
+          "Przyjęcie nie dotyka serwisu: zbiera zmianę do paczki, którą wpisuje się do repozytorium osobnym poleceniem. Na stronę wchodzi dopiero przez commit.",
+        )}
+      </Text>
 
-        {/* The rule, said once and before the first verdict — the moment the
-            question "what does this button do to the site" actually arises. */}
-        <Text size="sm" color="graphite">
-          {t(
-            "copy_desk.queue.rule",
-            "Przyjęcie nie dotyka serwisu: zbiera zmianę do paczki, którą wpisuje się do repozytorium osobnym poleceniem. Na stronę wchodzi dopiero przez commit.",
-          )}
-        </Text>
-
-        <PatchBand patch={data.patch} />
-
+      <div className="flex max-w-4xl flex-col gap-12 pb-16">
         {groups.length === 0 ? (
-          <StatePanel
-            icon={<Inbox size={22} aria-hidden="true" />}
-            eyebrow={t("copy_desk.eyebrow", "Redakcja")}
-            title={t("copy_desk.queue.empty_title", "Nic nie czeka na decyzję")}
-            description={t(
-              "copy_desk.queue.empty_description",
-              "Kiedy redaktor zapisze zmianę, pojawi się tutaj — ze starym i nowym brzmieniem obok siebie.",
-            )}
-            actions={backToContents}
-          />
+          <div className="max-w-2xl border-t border-hairline pt-4">
+            <Text weight="medium">{t("copy_desk.queue.empty_title", "Nic nie czeka na decyzję")}</Text>
+            <Text color="muted" className="mt-1 text-pretty">
+              {t(
+                "copy_desk.queue.empty_description",
+                "Kiedy redaktor zapisze zmianę, pojawi się tutaj — ze starym i nowym brzmieniem obok siebie.",
+              )}
+            </Text>
+          </div>
         ) : (
-          <>
-            <StatLine stats={census} />
-
-            {groups.map((group) => {
-              const Icon = familyIcon(scopeFamily(group.scope));
-              return (
-                <SectionCard
-                  key={group.scope}
-                  as="h2"
-                  title={group.label}
-                  icon={<Icon size={15} strokeWidth={1.5} aria-hidden="true" />}
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-12">
+            {groups.map((group) => (
+              <section key={group.scope} aria-label={group.label}>
+                <SectionLabel
+                  count={formatCount(group.proposals, language)}
                   action={
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link to={`/panel/redakcja/${group.scope}`}>
-                        {t("copy_desk.queue.open_page", "Cała strona")}
-                      </Link>
-                    </Button>
+                    <Link
+                      to={`/panel/redakcja/${group.scope}`}
+                      className="rounded-chip text-sm text-ethereal-ink underline decoration-ethereal-ink/40 underline-offset-4 transition-colors hover:decoration-ethereal-ink focus-ring"
+                    >
+                      {t("copy_desk.queue.open_page", "Cała strona")}
+                    </Link>
                   }
-                  bodyClassName="p-0"
                 >
-                  <ul className="divide-y divide-hairline">
-                    {group.entries.map((entry) => (
-                      <QueueField
-                        key={entry.segment.id}
-                        entry={entry}
-                        onDecide={onDecide}
-                        pendingId={pendingId}
-                      />
-                    ))}
-                  </ul>
-                </SectionCard>
-              );
-            })}
+                  {group.label}
+                </SectionLabel>
+                <ul className="flex flex-col border-b border-hairline">
+                  {group.entries.map((entry) => (
+                    <QueueField key={entry.segment.id} entry={entry} onDecide={onDecide} pendingId={pendingId} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+            </div>
 
             {/* The consequence a reviewer cannot see from any one row, and the
                 reason §2 exists: the translations built on a Polish sentence are
                 out of date the moment it is accepted. */}
-            <Caption color="graphite" className="border-t border-hairline pt-3">
+            <Text color="graphite" className="max-w-3xl text-pretty">
               {t(
                 "copy_desk.queue.polish_note",
                 "Przyjęcie polskiego unieważnia tłumaczenia tego pola — wrócą tu jako nieaktualne, kiedy paczka trafi do repozytorium.",
               )}
-            </Caption>
-          </>
+            </Text>
+          </div>
         )}
+
+        <PatchBand patch={data.patch} />
       </div>
     </PageTransition>
   );

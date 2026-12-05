@@ -92,12 +92,3 @@ export const buildQueue = (
       proposals: group.entries.reduce((total, entry) => total + entry.open.length, 0),
     }));
 };
-
-/** What the header states, counted from the rows the page is drawing. */
-export const countQueue = (
-  groups: readonly QueueGroup[],
-): { proposals: number; fields: number; pages: number } => ({
-  proposals: groups.reduce((total, group) => total + group.proposals, 0),
-  fields: groups.reduce((total, group) => total + group.entries.length, 0),
-  pages: groups.length,
-});

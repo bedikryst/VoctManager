@@ -16,11 +16,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { KeyRound, PlugZap } from "lucide-react";
 
 import { parseApiError } from "@/shared/api/errors";
-import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { Button } from "@/shared/ui/primitives/Button";
+
+import { DeskNotice } from "./DeskNotice";
 
 interface CopyDeskAccessRefusalProps {
   readonly error: unknown;
@@ -37,19 +37,15 @@ export const CopyDeskAccessRefusal = ({
 
   if (isRefused) {
     return (
-      <StatePanel
-        icon={<KeyRound size={22} aria-hidden="true" />}
-        eyebrow={t("copy_desk.eyebrow", "Redakcja")}
+      <DeskNotice
         title={t("copy_desk.refused.title", "To nie jest twoje biurko")}
         description={t(
           "copy_desk.refused.description",
           "Redakcja tekstów serwisu jest osobnym uprawnieniem — przyznaje je administrator, nie rola w zespole.",
         )}
-        actions={
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/panel">
-              {t("copy_desk.back_to_panel", "Wróć do panelu")}
-            </Link>
+        action={
+          <Button variant="outline" asChild>
+            <Link to="/panel">{t("copy_desk.back_to_panel", "Wróć do panelu")}</Link>
           </Button>
         }
       />
@@ -57,11 +53,9 @@ export const CopyDeskAccessRefusal = ({
   }
 
   return (
-    <StatePanel
-      tone="warning"
-      icon={<PlugZap size={22} aria-hidden="true" />}
-      eyebrow={t("copy_desk.eyebrow", "Redakcja")}
-      title={t("copy_desk.unreachable.title", "Desk się nie otworzył")}
+    <DeskNotice
+      isAlert
+      title={t("copy_desk.unreachable.title", "Redakcja się nie otworzyła")}
       description={
         serverMessage ??
         t(
@@ -69,8 +63,8 @@ export const CopyDeskAccessRefusal = ({
           "Nie udało się pobrać spisu treści. Spróbuj ponownie za chwilę.",
         )
       }
-      actions={
-        <Button variant="secondary" size="sm" onClick={onRetry}>
+      action={
+        <Button variant="outline" onClick={onRetry}>
           {t("copy_desk.unreachable.retry", "Spróbuj ponownie")}
         </Button>
       }

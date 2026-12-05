@@ -9,15 +9,16 @@
  *    is no "old", so nothing is marked: the whole paragraph is the proposal.
  *  - **An edit** — the usual case the desk was built for (§1: nuance, word
  *    choice, clause order). One paragraph, with what left struck through and
- *    what arrived on gold. Two stacked copies of a three-hundred-word `note`
+ *    what arrived underlined in ink. Two stacked copies of a three-hundred-word `note`
  *    would be six hundred words to read for a verdict about one.
  *  - **A replacement** — where too little survived for an alignment to be a
  *    reading rather than a shredding, the two texts are printed whole, in
  *    order. The threshold is the diff's own `kept` ratio; nobody is asked.
  *
- * Gold for what arrives, graphite for what leaves. A deletion is not an alarm,
- * and crimson on the desk would be the one colour the panel spends on things
- * that are actually wrong.
+ * Ink, underlined, for what arrives (the mark a proofreader's insertion
+ * wears), graphite struck through for what leaves. No hue: gold is the page's
+ * primary act, a deletion is not an alarm, and crimson on the desk would be
+ * the one colour the panel spends on things that are actually wrong.
  * @module features/copydesk/components/DiffText
  */
 
@@ -25,7 +26,7 @@ import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/shared/lib/utils";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 
 import { GROWING_PADDING, GROWING_TEXT } from "./GrowingTextarea";
 import { wordDiff } from "../lib/wordDiff";
@@ -73,17 +74,17 @@ export const DiffText = ({
     return (
       <div className="flex flex-col gap-1.5">
         <div>
-          <Eyebrow size="overline-sm" color="muted">
+          <Text size="sm" weight="medium" color="muted" className="mb-1">
             {t("copy_desk.queue.on_the_site", "Na serwisie")}
-          </Eyebrow>
+          </Text>
           <Text lang={lang} color="graphite" className={BLOCK}>
             {before}
           </Text>
         </div>
         <div>
-          <Eyebrow size="overline-sm" color="default">
+          <Text size="sm" weight="medium" className="mb-1">
             {t("copy_desk.queue.proposed", "Propozycja")}
-          </Eyebrow>
+          </Text>
           <Text lang={lang} className={BLOCK}>
             {after}
           </Text>
@@ -107,7 +108,7 @@ export const DiffText = ({
             <Text
               as="mark"
               key={`${index}-added`}
-              className="bg-ethereal-gold/20 text-ethereal-ink"
+              className="bg-ethereal-ink/8 text-ethereal-ink underline decoration-ethereal-ink/50 underline-offset-2"
             >
               {part.text}
             </Text>
