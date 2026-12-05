@@ -3,32 +3,27 @@
  * @description Self-service password recovery on the shared auth threshold.
  * One route, two modes derived from the URL: without a signed link it asks for
  * an e-mail (enumeration-safe "we sent it if it exists"); with uid+token it
- * lets the member set a new password. Mirrors the login card aesthetic.
+ * lets the member set a new password. The login's own shape: the wordmark and one
+ * sheet on the desk (`AuthThreshold`).
  * @module pages/auth/ResetPasswordPage
  */
 
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, CheckCircle2, Mail, MailCheck } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 
 import { usePasswordReset } from "@features/auth/hooks/usePasswordReset";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
 import { PasswordInput } from "@/shared/ui/primitives/PasswordInput";
 import { PasswordStrengthMeter } from "@/shared/ui/composites/PasswordStrengthMeter";
-import { Heading, Text, Eyebrow } from "@/shared/ui/primitives/typography";
-import { EASE } from "@/shared/ui/kinematics/motion-presets";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { AuthShell } from "@features/auth/components/AuthShell";
-import { AuthBrand } from "@features/auth/components/AuthBrand";
+import { AuthThreshold } from "@features/auth/components/AuthSheet";
 import { AuthAlert } from "@features/auth/components/AuthAlert";
 import { AuthOutcome } from "@features/auth/components/AuthOutcome";
 import { PasswordRequirements } from "@features/auth/components/PasswordRequirements";
-
-const CARD_SHADOW =
-  "shadow-[inset_0_1px_1px_var(--glass-highlight),0_2px_6px_-2px_var(--glass-contact),0_30px_64px_-22px_var(--glass-shade-strong)]";
 
 export default function ResetPasswordPage(): React.JSX.Element {
   const { t } = useTranslation();
@@ -59,13 +54,15 @@ export default function ResetPasswordPage(): React.JSX.Element {
     <button
       type="button"
       onClick={() => navigate("/panel/login")}
-      className="group mt-7 flex w-full items-center justify-center gap-2 border-t border-hairline pt-5 text-ethereal-graphite/70 transition-colors hover:text-ethereal-gold"
+      className="group mt-7 flex w-full items-center justify-center gap-2 border-t border-hairline pt-5 text-ethereal-graphite transition-colors hover:text-ethereal-ink focus-ring"
     >
       <ArrowLeft
-        className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5"
+        className="h-4 w-4 transition-transform group-hover:-translate-x-0.5"
         aria-hidden="true"
       />
-      <Eyebrow color="inherit">{t("auth.reset.back_to_login")}</Eyebrow>
+      <Text as="span" size="base" color="inherit">
+        {t("auth.reset.back_to_login")}
+      </Text>
     </button>
   );
 
@@ -75,9 +72,6 @@ export default function ResetPasswordPage(): React.JSX.Element {
       if (resetData) {
         return (
           <AuthOutcome
-            tone="success"
-            icon={<CheckCircle2 className="h-7 w-7" />}
-            eyebrow={t("auth.reset.success_eyebrow")}
             title={t("auth.reset.success_title")}
             description={t("auth.reset.success_desc")}
             actions={
@@ -97,13 +91,10 @@ export default function ResetPasswordPage(): React.JSX.Element {
 
       return (
         <>
-          <Eyebrow color="incense-muted" as="p" className="mb-1.5">
-            {t("auth.reset.confirm_eyebrow")}
-          </Eyebrow>
           <Heading as="h1" size="2xl" color="default">
             {t("auth.reset.confirm_title")}
           </Heading>
-          <Text size="sm" color="graphite" className="mt-3 leading-7">
+          <Text size="base" color="graphite" className="mt-3 leading-6">
             {t("auth.reset.confirm_description")}
           </Text>
 
@@ -169,9 +160,6 @@ export default function ResetPasswordPage(): React.JSX.Element {
       return (
         <>
           <AuthOutcome
-            tone="info"
-            icon={<MailCheck className="h-7 w-7" />}
-            eyebrow={t("auth.reset.sent_eyebrow")}
             title={t("auth.reset.sent_title")}
             description={t("auth.reset.sent_desc")}
           />
@@ -182,13 +170,10 @@ export default function ResetPasswordPage(): React.JSX.Element {
 
     return (
       <>
-        <Eyebrow color="incense-muted" as="p" className="mb-1.5">
-          {t("auth.reset.request_eyebrow")}
-        </Eyebrow>
         <Heading as="h1" size="2xl" color="default">
           {t("auth.reset.request_title")}
         </Heading>
-        <Text size="sm" color="graphite" className="mt-3 leading-7">
+        <Text size="base" color="graphite" className="mt-3 leading-6">
           {t("auth.reset.request_description")}
         </Text>
 
@@ -230,32 +215,7 @@ export default function ResetPasswordPage(): React.JSX.Element {
 
   return (
     <AuthShell backLabel={t("auth.login.back_to_lobby")}>
-      <div className="w-full max-w-[26rem]">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE.buttery }}
-          className="mb-9 flex flex-col items-center"
-        >
-          <AuthBrand tagline={t("auth.login.subtitle")} />
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 26 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.12, ease: EASE.buttery }}
-        >
-          <GlassCard
-            variant="ethereal"
-            padding="lg"
-            glow
-            isHoverable={false}
-            className={CARD_SHADOW}
-          >
-            {renderBody()}
-          </GlassCard>
-        </motion.div>
-      </div>
+      <AuthThreshold tagline={t("auth.login.subtitle")}>{renderBody()}</AuthThreshold>
     </AuthShell>
   );
 }

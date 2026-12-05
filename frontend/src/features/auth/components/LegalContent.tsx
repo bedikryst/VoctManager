@@ -45,21 +45,19 @@ export const LEGAL_DOCS_UPDATED_DISPLAY = "10.11.2026";
  */
 
 /**
- * Both surfaces that render this document are wide — a 4xl modal and a 3xl page
- * — and a legal text is read, not scanned, so the column is capped at a normal
- * measure and centred rather than run to the edge of whatever contains it.
+ * A legal text is read, not scanned, so the column is capped at a reading
+ * measure and centred rather than run to the edge of whatever contains it (the
+ * printable page's sheet, the dialog at the sign-in).
  */
 const DOCUMENT_COLUMN = "mx-auto max-w-prose space-y-8";
 
 /**
- * A section title outranks its body by size, family, weight AND colour: ink
- * serif over graphite sans. It used to be 16px graphite semibold above 16px
- * graphite text — the same size and the same colour as the paragraph under it,
- * so the only thing marking a heading was the serif, and the document read as
- * one undifferentiated slab. Five call sites had each typed that recipe out.
+ * A section title outranks its body by size, family and colour: ink serif over
+ * graphite sans, at 22 px, where Cormorant stops reading smaller than the sans
+ * beside it. Sentence case, as every heading in the panel.
  */
 const LegalHeading: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Heading as="h3" size="lg" weight="semibold" color="default">
+  <Heading as="h3" size="2xl" weight="medium" color="default">
     {children}
   </Heading>
 );
@@ -211,12 +209,11 @@ export const TermsContent: React.FC = () => {
 
       <div className="space-y-2">
         <LegalHeading>{t("auth.legal.terms.intellectual_property")}</LegalHeading>
-        {/* The one clause the foundation needs a member to actually notice. */}
-        <div className="border-l-2 border-ethereal-gold bg-ethereal-gold/10 p-4">
-          <Text size="base" color="graphite" className="italic">
-            {t("auth.legal.terms.intellectual_property_desc")}
-          </Text>
-        </div>
+        {/* The one clause the foundation needs a member to actually notice:
+            set in ink among graphite paragraphs, not boxed. */}
+        <Text size="base" weight="medium" color="default">
+          {t("auth.legal.terms.intellectual_property_desc")}
+        </Text>
       </div>
 
       <LegalSection

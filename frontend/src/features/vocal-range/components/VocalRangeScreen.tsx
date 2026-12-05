@@ -84,7 +84,6 @@ import {
   type KeyboardReach,
   type SingingVoice,
 } from "@/features/artists/constants/voices";
-import { getSectionPresentation } from "@/features/artists/constants/voiceSections";
 import { usePitchNotation } from "@/features/artists/hooks/usePitchNotation";
 import {
   playArpeggio,
@@ -122,11 +121,9 @@ import {
 } from "@/shared/ui/instruments/VerticalKeyboard";
 import { EASE } from "@/shared/ui/kinematics/motion-presets";
 import { NaveScene } from "@/shared/ui/kinematics/NaveScene";
-import { ACCENT_BADGE } from "@/shared/ui/primitives/accents";
-import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Textarea } from "@/shared/ui/primitives/Textarea";
-import { Eyebrow, Heading, Text } from "@/shared/ui/primitives/typography";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
 
 import { useSubmitVocalRange } from "../hooks/useSubmitVocalRange";
 import {
@@ -572,7 +569,6 @@ const VocalRangeStage = ({
   const micButtonLabel = isListening
     ? t("vocal_range.mic.stop", "Gotowe")
     : t("vocal_range.mic.start", "Zaśpiewaj");
-  const presentation = getSectionPresentation(voice);
   const voiceLabel = (each: SingingVoice): string =>
     artistRoleLabel(t, each, null);
 
@@ -627,16 +623,11 @@ const VocalRangeStage = ({
             className="flex flex-col items-start lg:col-span-2 lg:col-start-1"
           >
             <motion.div variants={riseIn}>
-              <Eyebrow color="default" as="p">
-                {t("vocal_range.eyebrow", "Skala głosu")}
-              </Eyebrow>
-            </motion.div>
-            <motion.div variants={riseIn}>
               <Heading
                 as="h1"
                 id={titleId}
                 size="5xl"
-                className="mt-3 text-balance leading-[1.05] sm:text-5xl lg:text-6xl"
+                className="text-balance leading-[1.05] sm:text-5xl lg:text-6xl"
               >
                 {t(
                   "vocal_range.title",
@@ -658,12 +649,12 @@ const VocalRangeStage = ({
                 variants={riseIn}
                 className="mt-5 flex flex-col items-start gap-2"
               >
-                <Eyebrow color="default" as="p">
+                <Text as="p" size="base" weight="medium" color="default">
                   {t(
                     "vocal_range.trial.notice",
                     "Tryb próbny: nic nie zostanie zapisane",
                   )}
-                </Eyebrow>
+                </Text>
                 <SegmentedTabs
                   items={SINGING_VOICES.map((each) => ({
                     id: each,
@@ -676,21 +667,14 @@ const VocalRangeStage = ({
                 />
               </motion.div>
             ) : (
-              <motion.span
-                variants={riseIn}
-                className="mt-4 inline-flex items-center gap-2"
-              >
-                <Eyebrow color="muted">
-                  {t("vocal_range.voice_label", "Twój głos")}
-                </Eyebrow>
-                <Badge
-                  variant={
-                    presentation ? ACCENT_BADGE[presentation.accent] : "outline"
-                  }
-                >
-                  {artistRoleLabel(t, voice, user?.instrument)}
-                </Badge>
-              </motion.span>
+              <motion.div variants={riseIn} className="mt-4">
+                <Text size="md" color="graphite">
+                  {t("vocal_range.voice_label", "Twój głos")}:{" "}
+                  <Text as="span" size="md" weight="medium" color="default">
+                    {artistRoleLabel(t, voice, user?.instrument)}
+                  </Text>
+                </Text>
+              </motion.div>
             )}
           </motion.header>
 

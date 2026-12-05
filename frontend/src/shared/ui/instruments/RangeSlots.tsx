@@ -11,8 +11,10 @@
  * them, the way the conductor writes them. The whole line stands on one
  * baseline.
  *
- * One gold rule marks the selected slot and glides to the next. An empty slot
- * shows a faint blank and its caption; a filled one shows only its note. The
+ * One ink rule marks the selected slot and glides to the next: a chosen value,
+ * so ink, not gold. An empty slot shows a faint blank and its caption, a word
+ * in the sentence's own lower case (`od`, `najniżej`); a filled one shows only
+ * its note. The
  * empty line reads as an instruction, the finished one as notation. A note
  * enters from the side its pitch moved to (a higher note from above) and sends
  * out one ring: the echo of the key that sounded it.
@@ -58,8 +60,8 @@ import { cn } from "@/shared/lib/utils";
 import { PitchName } from "@/shared/ui/instruments/PitchName";
 import { EASE } from "@/shared/ui/kinematics/motion-presets";
 import {
-  Eyebrow,
   Metric,
+  Text,
   type TypographyProps,
 } from "@/shared/ui/primitives/typography";
 
@@ -290,7 +292,7 @@ const SlotButton = ({
           <motion.span
             key={shown.echo}
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-full -translate-x-1/2 -translate-y-1/2 rounded-full border border-ethereal-gold/60"
+            className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-full -translate-x-1/2 -translate-y-1/2 rounded-full border border-ethereal-ink/40"
             initial={{ scale: 0.5, opacity: 0.7 }}
             animate={{ scale: 1.9, opacity: 0 }}
             transition={{ duration: 0.9, ease: "easeOut" }}
@@ -315,7 +317,7 @@ const SlotButton = ({
 
         {/* The rule under the note: the entrance draws it in from the left.
             An empty slot shows a faint blank there, a filled one shows it only
-            under a hovering pointer, and the selected one carries the gold
+            under a hovering pointer, and the selected one carries the ink
             mark, which glides from slot to slot. */}
         <motion.span
           aria-hidden="true"
@@ -324,7 +326,7 @@ const SlotButton = ({
         >
           <span
             className={cn(
-              "h-px w-3/5 self-end bg-ethereal-incense/50 transition duration-300 group-hover:bg-ethereal-gold/50",
+              "h-px w-3/5 self-end bg-ethereal-ink/25 transition duration-300 group-hover:bg-ethereal-ink/50",
               selected
                 ? "opacity-0"
                 : filled
@@ -335,7 +337,7 @@ const SlotButton = ({
           {selected ? (
             <motion.span
               layoutId="selected-slot"
-              className="absolute inset-0 bg-ethereal-gold"
+              className="absolute inset-0 bg-ethereal-ink"
               transition={{ duration: 0.35, ease: EASE.buttery }}
             />
           ) : null}
@@ -346,17 +348,19 @@ const SlotButton = ({
           name is wider than its note. It shows while it is needed, on the
           selected slot and on an empty one, and its row always keeps its
           height. */}
-      <span className="relative h-3 w-full" aria-hidden="true">
-        <Eyebrow
-          size="overline-sm"
-          color={selected ? "default" : "muted"}
+      <span className="relative h-4 w-full" aria-hidden="true">
+        <Text
+          as="span"
+          size="sm"
+          weight={selected ? "medium" : "normal"}
+          color={selected ? "default" : "graphite"}
           className={cn(
-            "absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap transition-opacity duration-300",
+            "absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap leading-4 transition-opacity duration-300",
             selected || !filled ? "opacity-100" : "opacity-0 group-hover:opacity-100",
           )}
         >
           {t(`vocal_range.slots.${key}.caption`)}
-        </Eyebrow>
+        </Text>
       </span>
     </button>
   );
@@ -365,7 +369,7 @@ const SlotButton = ({
 export interface RangeSlotsProps {
   readonly draft: VocalRangeMidi;
   /** Null where no slot is being written, as in the editor while its
-   *  keyboard is closed: no gold mark, and the first slot is the tab stop. */
+   *  keyboard is closed: no mark, and the first slot is the tab stop. */
   readonly selected: RangeSlot | null;
   readonly notation: PitchNotation;
   /** The keyboard's window: the names a slot can hold, which size it. */
@@ -434,7 +438,7 @@ export const RangeSlots = ({
   );
 
   return (
-    // The gold mark's layout id is scoped to this line.
+    // The selection mark's layout id is scoped to this line.
     <LayoutGroup id={groupId}>
       {/* Two sides and the dash between them; a narrow phone wraps before the
           dash, so each side stays whole. */}

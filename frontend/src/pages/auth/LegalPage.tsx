@@ -3,15 +3,20 @@
  * @description Public, printable full-page view of a legal document (Terms of
  * Service or Privacy Policy). Satisfies the UŚUDE requirement that the terms
  * be retrievable and reproducible outside the app: linkable URL, plain
- * document layout, working print styling. Content comes from LegalContent.tsx
- * — the same source the pre-login LegalModal renders.
+ * document layout, working print styling. Content comes from LegalContent.tsx,
+ * the same source the sign-in's LegalModal renders.
+ *
+ * On screen the document is a sheet of paper on the desk, its back link and
+ * print act on the desk above it; the title, then the date in a plain line. On
+ * paper the chrome and the sheet's cast go and the page is white.
+ * @module pages/auth/LegalPage
  */
 
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, Printer } from "lucide-react";
-import { Heading, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { Button } from "@/shared/ui/primitives/Button";
 import {
   PrivacyContent,
@@ -33,45 +38,48 @@ export default function LegalPage(): React.JSX.Element {
       : t("auth.legal.terms.title");
 
   return (
-    // `print:bg-white` is a literal on purpose, and dark mode made it load-
-    // bearing rather than decorative: paper has no theme, so the printable
-    // document has to leave the ladder at the printer the same way the score's
-    // page canvas does. A token here would print a member's dark card stock.
-    <div className="min-h-screen bg-ethereal-alabaster print:bg-white">
-      <div className="mx-auto w-full max-w-3xl px-6 py-12 print:max-w-none print:px-0 print:py-0">
-        {/* Chrome — hidden on paper */}
-        <div className="mb-10 flex items-center justify-between print:hidden">
+    // `print:bg-white` is a literal on purpose: paper has no theme, so the
+    // printable document leaves the ladder at the printer the same way the
+    // score's page canvas does. A token here would print a member's dark stock.
+    <div className="min-h-screen px-4 py-8 sm:px-6 sm:py-12 print:bg-white print:p-0">
+      <div className="mx-auto w-full max-w-3xl">
+        <div className="mb-6 flex items-center justify-between print:hidden">
           <Link
             to="/panel/login"
-            className="inline-flex items-center gap-2 text-ethereal-graphite transition-colors hover:text-ethereal-ink"
+            className="group inline-flex items-center gap-2 rounded-chip text-ethereal-graphite transition-colors hover:text-ethereal-ink focus-ring"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <Text size="sm" color="graphite" as="span">
+            <ArrowLeft
+              className="h-4 w-4 transition-transform group-hover:-translate-x-0.5"
+              aria-hidden="true"
+            />
+            <Text size="base" color="inherit" as="span">
               {t("auth.reset.back_to_login")}
             </Text>
           </Link>
-          <Button variant="ghost" size="sm" onClick={() => window.print()}>
-            <Printer className="mr-2 h-4 w-4" aria-hidden="true" />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => window.print()}
+            leftIcon={<Printer className="h-4 w-4" aria-hidden="true" />}
+          >
             {t("auth.legal.common.print")}
           </Button>
         </div>
 
-        {/* Document header */}
-        <header className="mb-10 border-b border-hairline-strong pb-6">
-          <Eyebrow color="muted" className="mb-2">
-            VoctManager
-          </Eyebrow>
-          <Heading size="3xl" weight="medium" color="default">
-            {title}
-          </Heading>
-          <Eyebrow color="muted" className="mt-2">
-            {t("auth.legal.common.last_updated", {
-              date: LEGAL_DOCS_UPDATED_DISPLAY,
-            })}
-          </Eyebrow>
-        </header>
+        <article className="bg-ethereal-alabaster px-6 py-10 shadow-paper sm:px-12 sm:py-14 print:bg-white print:p-0 print:shadow-none">
+          <header className="mx-auto mb-10 max-w-prose">
+            <Heading as="h1" size="4xl" weight="medium" color="default">
+              {title}
+            </Heading>
+            <Text size="base" color="graphite" className="mt-2">
+              {t("auth.legal.common.last_updated", {
+                date: LEGAL_DOCS_UPDATED_DISPLAY,
+              })}
+            </Text>
+          </header>
 
-        {type === "privacy" ? <PrivacyContent /> : <TermsContent />}
+          {type === "privacy" ? <PrivacyContent /> : <TermsContent />}
+        </article>
       </div>
     </div>
   );

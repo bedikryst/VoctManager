@@ -6,20 +6,19 @@
  * in is the primary way forward and a new invitation is the quiet fallback.
  *
  * Deliberately not an alarm. Nothing here failed, nothing is lost, and the
- * member did nothing wrong — the medallion is the warm tone, and the way home
- * is the shell's own back link rather than a second gold slab competing with the
- * one action that actually resolves this.
+ * member did nothing wrong; the way home is the shell's own back link rather
+ * than a second slab competing with the one action that resolves this.
  * @module features/auth/components/ActivationLinkClosed
  */
 
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Hourglass, Link2Off } from "lucide-react";
 
 import { Button } from "@/shared/ui/primitives/Button";
 import { Text } from "@/shared/ui/primitives/typography";
 import { AuthOutcome } from "@features/auth/components/AuthOutcome";
+import { AuthTextLink } from "@features/auth/components/AuthTextLink";
 
 interface ActivationLinkClosedProps {
   /** `expired` also covers a link already spent — activating invalidates it. */
@@ -36,15 +35,6 @@ export const ActivationLinkClosed = ({
 
   return (
     <AuthOutcome
-      tone="info"
-      icon={
-        isExpired ? (
-          <Hourglass className="h-6 w-6" strokeWidth={1.6} />
-        ) : (
-          <Link2Off className="h-6 w-6" strokeWidth={1.6} />
-        )
-      }
-      eyebrow={t("auth.activate.invalid.eyebrow")}
       title={
         isExpired
           ? t("auth.activate.invalid.expired_title")
@@ -68,17 +58,12 @@ export const ActivationLinkClosed = ({
           </Button>
 
           <Text
-            size="xs"
+            size="base"
             color="graphite"
             className="border-t border-hairline pt-5 leading-6"
           >
             {t("auth.activate.invalid.help_prefix")}{" "}
-            <a
-              href={`mailto:${supportEmail}`}
-              className="font-medium text-ethereal-gold underline decoration-ethereal-gold/40 underline-offset-4 transition-colors hover:text-ethereal-ink"
-            >
-              {supportEmail}
-            </a>
+            <AuthTextLink href={`mailto:${supportEmail}`}>{supportEmail}</AuthTextLink>
           </Text>
         </>
       }

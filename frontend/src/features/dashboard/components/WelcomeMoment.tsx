@@ -13,6 +13,11 @@
  * setup nudges (install, finish configuration) sit quietly below the ceremony —
  * offered after the warmth, never as a wall of permission asks before it.
  *
+ * Gold is the one way in (`Wejdź do swojej przestrzeni`). The greeting, the
+ * kamerton's letter and its rings are ink, the voice is a sentence, a pending
+ * invitation is a section under a hairline with its facts as lines, and the
+ * setup nudges are underlined words.
+ *
  * When the vocal-range prompt is owed next, the welcome does not fade out to
  * the dashboard. Its words leave at once, the scene stays until the refreshed
  * user lets the prompt open, and the prompt's words arrive over the same lit
@@ -28,7 +33,6 @@ import { artistRoleLabel } from "@/shared/lib/voiceTypes";
 import type { VoiceType } from "@/shared/types";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Calendar, Download, MapPin, Settings, Sparkles } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -36,22 +40,23 @@ import { BodyScrollLock } from "@/shared/lib/dom/useBodyScrollLock";
 import { useFocusTrap } from "@/shared/lib/dom/useFocusTrap";
 import { EASE } from "@/shared/ui/kinematics/motion-presets";
 import { NaveScene } from "@/shared/ui/kinematics/NaveScene";
-import { Badge } from "@/shared/ui/primitives/Badge";
+import { FactList, type Fact } from "@/shared/ui/composites/FactList";
 import { Button } from "@/shared/ui/primitives/Button";
-import { ACCENT_BADGE } from "@/shared/ui/primitives/accents";
-import { Eyebrow } from "@/shared/ui/primitives/typography/Eyebrow";
 import { Heading } from "@/shared/ui/primitives/typography/Heading";
 import { Text } from "@/shared/ui/primitives/typography/Text";
 import { useWelcomeTone } from "@/shared/ui/instruments/useWelcomeTone";
 import { useProjectInvitationQueue } from "@/features/notifications/hooks/useProjectInvitationQueue";
 import { formatEventMoment } from "@/features/notifications/lib/notificationFormat";
 import { useInstallPrompt } from "@/shared/pwa/useInstallPrompt";
-import { getSectionPresentation } from "@/features/artists/constants/voiceSections";
 import { settingsService } from "@/features/settings/api/settings.service";
 import { isVocalRangePromptPending } from "@/features/vocal-range/hooks/useVocalRangePromptDue";
 
+/** A setup nudge under the ceremony: an underlined word, ink on hover. */
+const NUDGE_CLASS =
+  "rounded-chip text-ethereal-graphite underline decoration-ethereal-graphite/30 underline-offset-4 transition-colors hover:text-ethereal-ink hover:decoration-ethereal-ink focus-ring";
+
 interface WelcomeMomentProps {
-  /** The singer's name (vocative-aware), highlighted in the greeting. */
+  /** The singer's name (vocative-aware), ending the greeting. */
   readonly name?: string | null;
 }
 
@@ -112,10 +117,24 @@ export const WelcomeMoment = ({
   }, [handsOver, leaving, refreshUser, stop]);
 
   const voiceType = user?.voice_type ?? null;
-  const voicePresentation = getSectionPresentation(voiceType);
   const voiceLabel = voiceType
     ? artistRoleLabel(t, voiceType as VoiceType, user?.instrument)
     : null;
+
+  const invitationFacts: Fact[] = invitation.current
+    ? [
+        {
+          id: "dates",
+          label: t("notifications.invitation_toast.fact_dates", "Termin"),
+          value: invitationWhen,
+        },
+        {
+          id: "location",
+          label: t("notifications.invitation_toast.fact_location", "Miejsce"),
+          value: invitation.current.metadata.location,
+        },
+      ].filter((fact) => Boolean(fact.value))
+    : [];
 
   // Offer a one-tap install only where the browser actually hands us a prompt
   // (Chromium). iOS / already-installed members meet the ambient pill later.
@@ -136,7 +155,7 @@ export const WelcomeMoment = ({
           className="fixed inset-0 z-focus-trap outline-none"
           role="dialog"
           aria-modal="true"
-          aria-label={t("dashboard.artist.welcome.eyebrow", "Witamy w zespole")}
+          aria-label={t("dashboard.artist.welcome.dialog_label", "Witamy w zespole")}
           // Takes a click on its bare scene, so focus never drops to the page
           // behind and out of the focus trap's reach.
           tabIndex={-1}
@@ -162,15 +181,15 @@ export const WelcomeMoment = ({
               overflowing column never clips its own first line. */}
           <div className="relative z-10 flex h-full overflow-y-auto px-5 py-10">
             <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 22 }}
+              initial={reduceMotion ? false : { opacity: 0, transform: "translateY(22px)" }}
               animate={
                 handingOver
                   ? {
                       opacity: 0,
-                      y: reduceMotion ? 0 : -8,
+                      transform: reduceMotion ? "translateY(0px)" : "translateY(-8px)",
                       transition: { duration: 0.35, ease: EASE.buttery },
                     }
-                  : { opacity: 1, y: 0 }
+                  : { opacity: 1, transform: "translateY(0px)" }
               }
               transition={{ duration: 0.8, delay: 0.1, ease: EASE.buttery }}
               className={cn(
@@ -178,44 +197,23 @@ export const WelcomeMoment = ({
                 handingOver && "pointer-events-none",
               )}
             >
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-ethereal-gold" aria-hidden="true" />
-                <Eyebrow color="default" as="p">
-                  {t("dashboard.artist.welcome.eyebrow", "Witamy w zespole")}
-                </Eyebrow>
-              </div>
-
               <Heading
                 as="h1"
                 size="5xl"
                 color="default"
-                className="mt-5 leading-[1.05]"
+                className="leading-[1.05]"
               >
                 {t("dashboard.artist.welcome.title", "Dobrze, że jesteś")}
-                {name ? (
-                  <>
-                    ,<span className="italic text-ethereal-gold"> {name}</span>
-                  </>
-                ) : (
-                  "."
-                )}
+                {name ? `, ${name}` : "."}
               </Heading>
 
               {voiceLabel && (
-                <span className="mt-5 inline-flex items-center gap-2">
-                  <Eyebrow color="muted">
-                    {t("dashboard.artist.welcome.voice_label", "Twój głos")}
-                  </Eyebrow>
-                  <Badge
-                    variant={
-                      voicePresentation
-                        ? ACCENT_BADGE[voicePresentation.accent]
-                        : "outline"
-                    }
-                  >
+                <Text size="md" color="graphite" className="mt-5">
+                  {t("dashboard.artist.welcome.voice_label", "Twój głos")}:{" "}
+                  <Text as="span" size="md" weight="medium" color="default">
                     {voiceLabel}
-                  </Badge>
-                </span>
+                  </Text>
+                </Text>
               )}
 
               <Text size="base" color="graphite" className="mt-5 max-w-md leading-7">
@@ -228,21 +226,14 @@ export const WelcomeMoment = ({
               {/* ── The kamerton — the honest centrepiece: the A every rehearsal
                   starts from. Tap to ring, tap again to silence. ── */}
               <div className="relative mt-10 grid place-items-center">
-                {/* A golden halo that answers the ringing tone. */}
-                <motion.span
-                  className="pointer-events-none absolute h-48 w-48 rounded-full bg-ethereal-gold/25 blur-2xl"
-                  initial={false}
-                  animate={{ opacity: isPlaying ? 1 : 0, scale: isPlaying ? 1 : 0.8 }}
-                  transition={{ duration: 1, ease: EASE.buttery }}
-                  aria-hidden="true"
-                />
-
+                {/* While it rings, the tone spreads in ink rings; the scene
+                    behind answers it too (`NaveScene isToneRinging`). */}
                 {isPlaying && !reduceMotion && (
                   <>
                     {[0, 0.8, 1.6].map((delay) => (
                       <motion.span
                         key={delay}
-                        className="pointer-events-none absolute h-32 w-32 rounded-full border border-ethereal-gold/40"
+                        className="pointer-events-none absolute h-32 w-32 rounded-full border border-ethereal-ink/25"
                         initial={{ scale: 1, opacity: 0.5 }}
                         animate={{ scale: 2.3, opacity: 0 }}
                         transition={{ duration: 2.4, delay, ease: "easeOut", repeat: Infinity }}
@@ -264,16 +255,13 @@ export const WelcomeMoment = ({
                   className={cn(
                     "group relative grid h-32 w-32 place-items-center rounded-full border transition-[transform,background-color,border-color] duration-500 focus-ring",
                     isPlaying
-                      ? "scale-105 border-ethereal-gold/60 bg-ethereal-gold/15 shadow-glass-ethereal-hover"
-                      : "border-ethereal-incense/30 bg-ethereal-marble/60 shadow-glass-ethereal hover:scale-105 hover:border-ethereal-gold/50 hover:bg-ethereal-gold/8 active:scale-100",
+                      ? "scale-105 border-ethereal-ink/45 bg-ethereal-alabaster shadow-paper"
+                      : "border-ethereal-ink/20 bg-ethereal-alabaster/70 shadow-folio hover:scale-105 hover:border-ethereal-ink/40 active:scale-100",
                   )}
                 >
                   {/* The pitch made visible: the letter of the tone itself. */}
                   <span
-                    className={cn(
-                      "font-serif text-6xl italic leading-none transition-colors duration-500",
-                      isPlaying ? "text-ethereal-gold" : "text-ethereal-gold/75 group-hover:text-ethereal-gold",
-                    )}
+                    className="font-serif text-6xl italic leading-none text-ethereal-ink"
                     aria-hidden="true"
                   >
                     a
@@ -281,10 +269,10 @@ export const WelcomeMoment = ({
                 </button>
               </div>
 
-              <Eyebrow color="default" as="p" className="mt-5">
+              <Text size="base" weight="medium" color="default" className="mt-5">
                 {t("dashboard.artist.welcome.tone_label", "Kamerton · A 440 Hz")}
-              </Eyebrow>
-              <Text size="xs" color="muted" className="mt-1.5">
+              </Text>
+              <Text size="base" color="graphite" className="mt-1">
                 {isPlaying
                   ? t(
                       "dashboard.artist.welcome.tone_playing",
@@ -297,79 +285,55 @@ export const WelcomeMoment = ({
               </Text>
 
               {/* ── A pending concert invitation, offered as an act inside the
-                  ceremony — not a second takeover stacked on top of it. Quiet,
-                  in the overlay's own language; full details stay one tap away in
-                  the panel afterwards. ── */}
+                  ceremony, not a second takeover stacked on top of it: a
+                  section under a hairline, its facts as lines. Full details
+                  stay one tap away in the panel afterwards. The ceremony's one
+                  gold act is the way in, so accepting is the outlined act. ── */}
               {invitation.current && (
-                <div className="mt-8 w-full max-w-md rounded-surface border border-ethereal-gold/30 bg-ethereal-marble/55 p-4 text-left shadow-glass-ethereal">
-                  <div className="flex items-center gap-2">
-                    <Eyebrow color="default">
+                <section className="mt-10 w-full max-w-md border-t border-hairline pt-6 text-left">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <Text size="base" color="graphite">
                       {t(
-                        "dashboard.artist.welcome.invitation.eyebrow",
+                        "dashboard.artist.welcome.invitation.waiting",
                         "Czeka na Ciebie zaproszenie",
                       )}
-                    </Eyebrow>
+                    </Text>
                     {invitation.pendingCount > 1 && (
-                      <Badge variant="neutral" className="tabular-nums">
+                      <Text as="span" size="base" color="graphite" className="tabular-nums">
                         1 / {invitation.pendingCount}
-                      </Badge>
+                      </Text>
                     )}
                   </div>
 
                   <Heading
                     as="h2"
-                    size="xl"
-                    weight="bold"
+                    size="2xl"
+                    weight="medium"
                     className="mt-1 leading-tight break-words"
                   >
                     {invitation.current.metadata.project_name}
                   </Heading>
 
-                  {(invitationWhen || invitation.current.metadata.location) && (
-                    <div className="mt-2 flex flex-col gap-1.5">
-                      {invitationWhen && (
-                        <div className="flex items-center gap-2.5 text-ethereal-graphite">
-                          <Calendar
-                            size={15}
-                            className="shrink-0 text-ethereal-sage"
-                            aria-hidden="true"
-                          />
-                          <Text size="sm">
-                            {invitationWhen}
-                          </Text>
-                        </div>
-                      )}
-                      {invitation.current.metadata.location && (
-                        <div className="flex items-center gap-2.5 text-ethereal-graphite">
-                          <MapPin
-                            size={15}
-                            className="shrink-0 text-ethereal-gold"
-                            aria-hidden="true"
-                          />
-                          <Text size="sm" className="truncate">
-                            {invitation.current.metadata.location}
-                          </Text>
-                        </div>
-                      )}
-                    </div>
+                  {invitationFacts.length > 0 && (
+                    <FactList facts={invitationFacts} gutter="dialog" className="mt-3" />
                   )}
 
-                  <div className="mt-4 flex gap-3">
+                  <div className="mt-5 flex gap-3">
                     <Button
                       type="button"
                       variant="ghost"
                       size="touch"
                       onClick={invitation.decline}
-                      className="flex-1 text-ethereal-crimson hover:bg-ethereal-crimson/10"
+                      className="flex-1"
                     >
                       {t("notifications.invitation_toast.decline")}
                     </Button>
                     <Button
                       type="button"
-                      variant="primary"
+                      variant="outline"
                       size="touch"
                       onClick={invitation.accept}
-                      className="flex-1"
+                      className="flex-1 text-ethereal-ink"
                     >
                       {t("notifications.invitation_toast.accept")}
                     </Button>
@@ -388,7 +352,7 @@ export const WelcomeMoment = ({
                       "Zdecyduję później",
                     )}
                   </Button>
-                </div>
+                </section>
               )}
 
               <Button
@@ -403,25 +367,22 @@ export const WelcomeMoment = ({
 
               {/* ── Quiet, optional setup — offered AFTER the moment, never before.
                   Install (one-tap, Chromium) + a nudge to finish configuration. ── */}
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
                 {canInstall && (
                   <button
                     type="button"
                     onClick={() => void promptInstall()}
-                    className="inline-flex items-center gap-2 rounded-full border border-ethereal-incense/25 bg-ethereal-marble/40 px-4 py-2 text-xs font-semibold text-ethereal-graphite transition-colors hover:border-ethereal-gold/45 hover:text-ethereal-ink"
+                    className={NUDGE_CLASS}
                   >
-                    <Download size={14} strokeWidth={2} className="text-ethereal-gold" aria-hidden="true" />
-                    {t("dashboard.artist.welcome.install_cta", "Zainstaluj aplikację")}
+                    <Text as="span" size="base" color="inherit">
+                      {t("dashboard.artist.welcome.install_cta", "Zainstaluj aplikację")}
+                    </Text>
                   </button>
                 )}
-                <Link
-                  to="/panel/settings"
-                  onClick={dismiss}
-                  className="group inline-flex items-center gap-2 rounded-full border border-dashed border-ethereal-incense/30 bg-ethereal-marble/25 px-4 py-2 text-xs font-semibold text-ethereal-graphite transition-colors hover:border-ethereal-gold/40 hover:text-ethereal-ink"
-                >
-                  <Settings size={14} strokeWidth={1.75} className="text-ethereal-graphite/55 group-hover:text-ethereal-gold" aria-hidden="true" />
-                  {t("dashboard.artist.welcome.settings_cta", "Dokończ konfigurację")}
-                  <ArrowRight size={13} strokeWidth={2} className="text-ethereal-graphite/40 transition-transform group-hover:translate-x-0.5 group-hover:text-ethereal-gold" aria-hidden="true" />
+                <Link to="/panel/settings" onClick={dismiss} className={NUDGE_CLASS}>
+                  <Text as="span" size="base" color="inherit">
+                    {t("dashboard.artist.welcome.settings_cta", "Dokończ konfigurację")}
+                  </Text>
                 </Link>
               </div>
             </motion.div>

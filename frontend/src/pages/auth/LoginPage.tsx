@@ -1,29 +1,26 @@
 /**
  * @file LoginPage.tsx
- * @description Authentication threshold for the VoctManager panel. A single
- * elevated card on the shared Nave-of-Light field — the calm "return" gesture
- * for members already inside the ensemble. Built entirely on Ethereal
- * primitives (no raw inputs) and the shared AuthShell so it reads as one
- * vestibule with the activation screen.
+ * @description Authentication threshold for the VoctManager panel: the
+ * wordmark and one sheet of paper on the desk (`AuthThreshold`), the calm
+ * "return" for members already inside the ensemble. Gold is the submit alone;
+ * every other way out of the form is a line of type.
  * @module pages/auth/LoginPage
  */
 
 import React, { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Mail } from "lucide-react";
 
 import { useAuth } from "@/app/providers/AuthProvider";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
 import { PasswordInput } from "@/shared/ui/primitives/PasswordInput";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
-import { EASE } from "@/shared/ui/kinematics/motion-presets";
 import { readLastWorkspace } from "@/shared/lib/navigation/lastWorkspace";
 import { AuthShell } from "@features/auth/components/AuthShell";
-import { AuthBrand } from "@features/auth/components/AuthBrand";
+import { AuthThreshold } from "@features/auth/components/AuthSheet";
+import { AuthTextLink } from "@features/auth/components/AuthTextLink";
 import { AuthAlert } from "@features/auth/components/AuthAlert";
 import { LegalModal } from "@features/auth/components/LegalModals";
 
@@ -125,145 +122,113 @@ export default function LoginPage(): React.JSX.Element {
 
   return (
     <AuthShell backLabel={t("auth.login.back_to_lobby")}>
-      <div className="w-full max-w-[26rem]">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE.buttery }}
-          className="mb-9 flex flex-col items-center"
-        >
-          <AuthBrand tagline={t("auth.login.subtitle")} />
-        </motion.div>
+      <AuthThreshold tagline={t("auth.login.subtitle")}>
+        <Heading as="h1" size="2xl" color="default" className="mb-7">
+          {t("auth.login.welcome")}
+        </Heading>
 
-        <motion.div
-          initial={{ opacity: 0, y: 26 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.12, ease: EASE.buttery }}
-        >
-          <GlassCard
-            variant="ethereal"
-            padding="lg"
-            glow
-            isHoverable={false}
-            className="shadow-[inset_0_1px_1px_var(--glass-highlight),0_2px_6px_-2px_var(--glass-contact),0_30px_64px_-22px_var(--glass-shade-strong)]"
+        <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            label={t("auth.login.email_label")}
+            autoComplete="email"
+            required
+            disabled={isSubmitting}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={t("auth.login.email_placeholder")}
+            leftIcon={<Mail className="h-4 w-4" />}
+            error={emailError ?? undefined}
+            hasError={Boolean(signInError)}
+          />
+
+          <PasswordInput
+            id="password"
+            name="password"
+            label={t("auth.login.password_label")}
+            autoComplete="current-password"
+            required
+            disabled={isSubmitting}
+            value={password}
+            onChange={setPassword}
+            placeholder={t("auth.login.password_placeholder")}
+            capsLockHint
+            error={passwordError ?? undefined}
+            hasError={Boolean(signInError)}
+          />
+
+          <AuthAlert message={signInError} />
+
+          <div className="pt-1">
+            <Button
+              type="submit"
+              variant="primary"
+              fullWidth
+              size="lg"
+              isLoading={isSubmitting}
+            >
+              {isSubmitting
+                ? t("auth.login.submitting")
+                : t("auth.login.submit_button")}
+            </Button>
+          </div>
+        </form>
+
+        {/* The two ways in that are not this form, told apart: a member who has
+            a password but forgot it, and a singer who has no account at all.
+            Three ranks under the submit, and they must stay three: a real
+            action at the sheet's body size, the one sentence for someone with
+            no account a step below it, and the legal pair quieter again. */}
+        <div className="mt-5 text-center">
+          <Link
+            to="/panel/reset-password"
+            className="rounded-chip text-ethereal-ink underline decoration-ethereal-ink/30 underline-offset-4 transition-colors hover:decoration-ethereal-ink focus-ring"
           >
-            <Heading as="h1" size="2xl" color="default" className="mb-7">
-              {t("auth.login.welcome")}
-            </Heading>
+            <Text as="span" size="base" color="inherit">
+              {t("auth.login.forgot_password")}
+            </Text>
+          </Link>
+        </div>
 
-            <form className="space-y-5" onSubmit={handleSubmit} noValidate>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                label={t("auth.login.email_label")}
-                autoComplete="email"
-                required
-                disabled={isSubmitting}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t("auth.login.email_placeholder")}
-                leftIcon={<Mail className="h-4 w-4" />}
-                error={emailError ?? undefined}
-                hasError={Boolean(signInError)}
-              />
+        <div className="mt-6 space-y-3 border-t border-hairline pt-5 text-center">
+          <Text size="base" color="graphite" className="leading-6">
+            {t("auth.login.no_account")}{" "}
+            <AuthTextLink href={`mailto:${supportEmail}`}>{supportEmail}</AuthTextLink>
+          </Text>
 
-              <PasswordInput
-                id="password"
-                name="password"
-                label={t("auth.login.password_label")}
-                autoComplete="current-password"
-                required
-                disabled={isSubmitting}
-                value={password}
-                onChange={setPassword}
-                placeholder={t("auth.login.password_placeholder")}
-                capsLockHint
-                error={passwordError ?? undefined}
-                hasError={Boolean(signInError)}
-              />
-
-              <AuthAlert message={signInError} />
-
-              <div className="pt-1">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  fullWidth
-                  size="lg"
-                  isLoading={isSubmitting}
-                >
-                  {isSubmitting
-                    ? t("auth.login.submitting")
-                    : t("auth.login.submit_button")}
-                </Button>
-              </div>
-            </form>
-
-            {/* The two ways in that are not this form, told apart: a member who
-                has a password but forgot it, and a singer who has no account at
-                all. They used to share one accordion, one question and three
-                competing controls. */}
-            {/* Three ranks under the submit, and they must stay three: a real
-                action at the card's body size, the one sentence for someone
-                with no account a step below it, and the legal pair quieter
-                again. All three sat at 10–12px, which put the fine print level
-                with the action it is not. */}
-            <div className="mt-5 text-center">
-              <Link
-                to="/panel/reset-password"
-                className="text-ethereal-graphite underline decoration-ethereal-incense/40 underline-offset-4 transition-colors hover:text-ethereal-gold"
-              >
-                <Text as="span" size="base" color="inherit">
-                  {t("auth.login.forgot_password")}
-                </Text>
-              </Link>
-            </div>
-
-            <div className="mt-6 space-y-3 border-t border-hairline pt-5 text-center">
-              <Text size="sm" color="graphite">
-                {t("auth.login.no_account")}{" "}
-                <a
-                  href={`mailto:${supportEmail}`}
-                  className="font-medium text-ethereal-gold underline decoration-ethereal-gold/40 underline-offset-4 transition-colors hover:text-ethereal-ink"
-                >
-                  {supportEmail}
-                </a>
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={(e) => handleOpenLegalModal("terms", e)}
+              className="rounded-chip text-ethereal-graphite underline decoration-ethereal-graphite/30 underline-offset-4 transition-colors hover:text-ethereal-ink focus-ring"
+            >
+              <Text as="span" size="sm" color="inherit">
+                {t("auth.login.terms_link")}
               </Text>
-
-              <div className="flex items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={(e) => handleOpenLegalModal("terms", e)}
-                  className="text-ethereal-graphite/60 underline decoration-ethereal-incense/40 underline-offset-4 transition-colors hover:text-ethereal-gold"
-                >
-                  <Text as="span" size="sm" color="inherit">
-                    {t("auth.login.terms_link")}
-                  </Text>
-                </button>
-                <Text
-                  as="span"
-                  size="sm"
-                  color="inherit"
-                  className="text-ethereal-graphite/25"
-                  aria-hidden="true"
-                >
-                  •
-                </Text>
-                <button
-                  type="button"
-                  onClick={(e) => handleOpenLegalModal("privacy", e)}
-                  className="text-ethereal-graphite/60 underline decoration-ethereal-incense/40 underline-offset-4 transition-colors hover:text-ethereal-gold"
-                >
-                  <Text as="span" size="sm" color="inherit">
-                    {t("auth.login.privacy_link")}
-                  </Text>
-                </button>
-              </div>
-            </div>
-          </GlassCard>
-        </motion.div>
-      </div>
+            </button>
+            <Text
+              as="span"
+              size="sm"
+              color="inherit"
+              className="text-ethereal-graphite/40"
+              aria-hidden="true"
+            >
+              ·
+            </Text>
+            <button
+              type="button"
+              onClick={(e) => handleOpenLegalModal("privacy", e)}
+              className="rounded-chip text-ethereal-graphite underline decoration-ethereal-graphite/30 underline-offset-4 transition-colors hover:text-ethereal-ink focus-ring"
+            >
+              <Text as="span" size="sm" color="inherit">
+                {t("auth.login.privacy_link")}
+              </Text>
+            </button>
+          </div>
+        </div>
+      </AuthThreshold>
 
       <LegalModal
         isOpen={legalModalState.isOpen}

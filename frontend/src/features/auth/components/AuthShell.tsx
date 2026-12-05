@@ -1,11 +1,11 @@
 /**
  * @file AuthShell.tsx
- * @description Shared "threshold" chrome for the unauthenticated zone (login,
- * activation). Lays a shaft of light over the desk, the back-to-home link and
- * the language switcher, restores native cursors (`admin-mode`) and centres the
- * page's card composition. Both auth screens share this so they read as one
- * cohesive vestibule before the panel. PageTransition is applied by the router,
- * so this shell deliberately does not re-wrap it.
+ * @description Shared chrome for the unauthenticated zone (sign-in, activation,
+ * password reset): the back link and the language switcher over the desk the
+ * body paints, native cursors restored (`admin-mode`), and the page's
+ * composition centred. No light or vignette is laid over the desk: the threshold
+ * is the same ground as every route behind it (`.ai/04` § The desk). The router
+ * applies `PageTransition`, so this shell does not wrap it again.
  * @module features/auth/components/AuthShell
  */
 
@@ -32,22 +32,7 @@ export const AuthShell = ({
   }, []);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden">
-      {/* A soft shaft of light from above — "Nawa światła" made literal:
-          brightest at the wordmark, fading down across the card, so the eye is
-          drawn down the vertical axis instead of floating on a flat wash. */}
-      <div
-        className="pointer-events-none absolute left-1/2 top-0 z-0 h-[960px] w-[760px] -translate-x-1/2 -translate-y-[20%] rounded-[50%] bg-[radial-gradient(50%_50%_at_50%_30%,var(--aura-shaft)_0%,var(--aura-shaft-soft)_42%,transparent_70%)] blur-2xl"
-        aria-hidden="true"
-      />
-
-      {/* Chiaroscuro vignette — let the edges recede so the lit centre and the
-          card read with real depth instead of floating on a flat field. */}
-      <div
-        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(120%_110%_at_50%_38%,transparent_52%,var(--aura-vignette-deep)_100%)]"
-        aria-hidden="true"
-      />
-
+    <div className="relative min-h-screen w-full">
       <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-6 sm:px-8 sm:py-8">
         <Link
           to={backTo}

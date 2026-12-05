@@ -5,7 +5,8 @@
  * either screen states the rule: it is visible from the first paint, before
  * anything is typed, so nobody has to guess what will be accepted and no static
  * prose above the field has to repeat it. Mirrors the rules the hooks enforce
- * on submit.
+ * on submit. Two lines on the sheet, no box: a met rule turns ink with a filled
+ * mark, an unmet one stays graphite beside an empty ring.
  * @module features/auth/components/PasswordRequirements
  */
 
@@ -25,21 +26,19 @@ const Row = ({
   <li className="flex items-center gap-2.5">
     <span
       className={cn(
-        "flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors duration-300",
+        "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-300",
         met
-          ? "bg-ethereal-sage/20 text-ethereal-sage"
-          : "bg-ethereal-ink/8 text-transparent",
+          ? "border-ethereal-ink bg-ethereal-ink text-ethereal-alabaster"
+          : "border-ethereal-graphite/30 text-transparent",
       )}
       aria-hidden="true"
     >
       <Check className="h-2.5 w-2.5" strokeWidth={3} />
     </span>
     <Text
-      size="xs"
-      className={cn(
-        "transition-colors duration-300",
-        met ? "text-ethereal-sage" : "text-ethereal-graphite/60",
-      )}
+      size="base"
+      color={met ? "default" : "graphite"}
+      className="transition-colors duration-300"
     >
       {label}
     </Text>
@@ -60,7 +59,7 @@ export const PasswordRequirements = ({
   const meetsMatch = confirmPassword.length > 0 && password === confirmPassword;
 
   return (
-    <ul className="space-y-2 rounded-nested border border-hairline-strong bg-ethereal-marble/30 p-4">
+    <ul className="space-y-2">
       <Row met={meetsLength} label={t("auth.requirements.length")} />
       <Row met={meetsMatch} label={t("auth.requirements.match")} />
     </ul>

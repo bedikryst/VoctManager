@@ -1342,7 +1342,6 @@
   "auth": {
     "activate": {
       "back_to_home": "Back to homepage",
-      "badge": "Invite Activation",
       "checking_link": "Checking your invitation…",
       "description": "One step left: choose your own password. On the other side are your ensemble's rehearsals, projects and materials.",
       "errors": {
@@ -1360,9 +1359,9 @@
         "confirm_password_placeholder": "Repeat the password",
         "new_password": "New password",
         "new_password_placeholder": "Create a secure password",
-        "privacy_link": "VoctManager Privacy Policy",
+        "privacy_link": "VoctManager privacy policy",
         "terms_and": " and ",
-        "terms_link": "VoctManager Terms of Service",
+        "terms_link": "VoctManager terms of service",
         "terms_prefix": "I accept the ",
         "title": "Set your password"
       },
@@ -1371,128 +1370,117 @@
         "cta_login": "Go to sign-in",
         "expired_desc": "Invitations have a time limit, and a single-use link also stops working once the account has been activated.",
         "expired_title": "This link no longer works",
-        "eyebrow": "Invitation",
         "help_prefix": "Need a new invitation? Write to",
         "invalid_desc": "The address looks incomplete — mail clients sometimes break long links. Open the invitation again and copy the whole address.",
         "invalid_title": "That isn't a valid link"
       },
       "login_hint": "You'll sign in with this address and your new password.",
       "login_label": "Your panel login",
-      "subtitle": "VoctManager Access",
+      "subtitle": "Access to VoctManager",
       "success": {
         "copied": "Copied",
         "copy_login": "Copy login",
         "desc": "Your account is active. Sign in with the email address below and your new password.",
         "go_to_login": "Go to login",
-        "subtitle": "Activation complete",
         "title": "Your panel is ready",
         "tone_cta": "Tuning fork · the A",
         "tone_playing": "Ringing… silence it"
       },
-      "title_1": "Activate your",
-      "title_2": "artist panel"
+      "title": "Activate your artist panel"
     },
     "language_switcher": {
       "aria_label": "Change language"
     },
     "legal": {
       "common": {
-        "close_button": "I understand and close",
         "last_updated": "Last updated: {{date}}",
         "print": "Print"
       },
       "privacy": {
-        "administrator": "Data Controller",
+        "administrator": "Data controller",
         "administrator_desc": "The controller of your data is Fundacja VoctFoundation, a foundation under Polish law with its registered office in Krakow (31-150), ul. Św. Filipa 23/3, entered in the National Court Register under KRS number 0001237252, NIP 6762718992, REGON 544621525. General contact: kontakt@voctensemble.com; data protection matters: rodo@voctensemble.com. The Foundation has not appointed a data protection officer — for any matter concerning your data, write directly to the addresses above.",
         "analytics_desc": "To support the ensemble's organisation, we present aggregated indicators derived from your activity to the board (e.g. attendance statistics or casting history). These serve organisational and artistic purposes only. We do not make automated decisions about you that produce legal effects or similarly significantly affect you (Art. 22 GDPR) — casting and participation decisions are made by people.",
-        "analytics_title": "Internal Analytics and Automated Decisions",
+        "analytics_title": "Internal analytics and automated decisions",
         "contact_email": "rodo@voctensemble.com",
         "embeds_desc": "Concert pages may offer an optional embedded Spotify reference player. It is never loaded automatically: it connects to Spotify Inc. (cookies, your IP address and usage data) only after you actively consent (\"click to load\"). Your consent is remembered on your device and can be withdrawn at any time in Settings → Privacy, just as easily as it was given. A link that opens the playlist directly in Spotify is always available without loading the embed. Spotify's own processing is governed by its privacy policy.",
-        "embeds_title": "Embedded Content (Spotify)",
-        "goals_and_basis": "Goals and Legal Basis for Processing",
+        "embeds_title": "Embedded content (Spotify)",
+        "goals_and_basis": "Goals and legal basis for processing",
         "goals_items": {
           "account": {
             "desc": "First name, last name, email, phone – data necessary to fulfill the Foundation's statutory goals and artistic cooperation (Art. 6 (1) (b) GDPR).",
-            "title": "Account and Cooperation"
+            "title": "Account and cooperation"
           },
           "contracts": {
             "desc": "First and last name are used to generate document templates (Art. 6(1)(b) GDPR — steps towards concluding and performing a contract). Other data (PESEL, address) are filled in manually by the User outside the system.",
-            "title": "Contract Preparation"
+            "title": "Contract preparation"
           },
           "logistics": {
             "desc": "Clothing size (costumes) and event location data – our legitimate interest in organizing concert production (Art. 6(1)(f) GDPR). We deliberately do not collect dietary or allergy data in the panel — catering is coordinated off-system.",
-            "title": "Logistics and Production"
+            "title": "Logistics and production"
           },
           "voice": {
             "desc": "Voice type, approximate vocal range and working organisational-artistic notes of the conductor and the board (e.g. repertoire readiness, an approximate sight-reading assessment) – used solely for casting and the ensemble's artistic work (Art. 6(1)(f) GDPR). They are visible only to the board and the conductor; you have the right to access and rectify this data.",
-            "title": "Artistic Record"
+            "title": "Artistic record"
           }
         },
-        "internal_comm_desc": "The application provides internal messaging (one-to-one threads with the board and per-project channels). Message content is personal data and is stored in our database solely to coordinate the ensemble's organisational and artistic work (Art. 6(1)(f) GDPR — legitimate interest). We also process related metadata: a read marker for each message and the assignment of a thread to a board member. Notifications about new messages are delivered through the channels listed under ‘Data Recipients’; the conversation content itself is never shared with external messengers.",
+        "internal_comm_desc": "The application provides internal messaging (one-to-one threads with the board and per-project channels). Message content is personal data and is stored in our database solely to coordinate the ensemble's organisational and artistic work (Art. 6(1)(f) GDPR — legitimate interest). We also process related metadata: a read marker for each message and the assignment of a thread to a board member. Notifications about new messages are delivered through the channels listed under ‘Data recipients’; the conversation content itself is never shared with external messengers.",
         "internal_comm_retention": "When you delete your account, the content of your messages is permanently erased and your threads and channel memberships are removed.",
-        "internal_comm_title": "Internal Communication",
+        "internal_comm_title": "Internal communication",
         "internal_sharing_desc": "Some of your data is visible to other ensemble members — only to the extent needed for working together: your first and last name, your part/voice in a given concert's cast, and your profile picture. Contact details, logistics data and the artistic record are not visible to other members; only those managing the ensemble have access to them, within the scope of their duties.",
-        "internal_sharing_title": "Data Visibility Within the Ensemble",
+        "internal_sharing_title": "Data visibility within the ensemble",
         "minors_desc": "The panel is intended exclusively for adults. The ensemble does not admit minors and we do not knowingly process data of persons under 18 years of age.",
         "minors_title": "Minors",
-        "recipients": "Data Recipients",
+        "recipients": "Data recipients",
         "recipients_desc": "We entrust data to trusted providers — acting on our instructions as processors or as separate controllers: a server infrastructure provider (hosting), Google (map services) and EmailLabs — Vercom S.A., established in Poznań, Poland (email delivery). Push notifications are sent from our own infrastructure (the VAPID standard) — their content is encrypted, but technical delivery goes through your browser vendor's push service (e.g. Google, Mozilla or Apple), which cannot read the notification content. Fonts are served locally. We use Anthropic's AI services for two purposes. For automated analysis of sheet music in the archive we send it only score files and piece metadata. To prepare a reply to a report sent from the panel we send the report's text (together with your reports sent up to 20 minutes before or after it), the screen it was sent from and your role in the ensemble, without your name or email address. When a project has a reference playlist attached, its overview embeds a Spotify player — loading it sends technical data (e.g. your IP address) to Spotify under that service's own policy.",
-        "recipients_title": "Data Recipients",
-        "reporting": "Report any system errors, inconsistencies in schedules, or access issues to: kontakt@voctensemble.com.",
-        "reporting_title": "Reporting Issues and Support",
         "retention_desc": "We keep your account and profile data (e.g. name, email, phone, profile photo, logistics details, calendar token) for as long as your account exists. When you delete it (right to erasure), we anonymise your identity, delete your profile and photo, permanently erase the content of your messages, and remove your threads and channel memberships. Operational records tied to the ensemble's work (e.g. project participation and attendance) are anonymised or removed accordingly. The exception is data we must keep to meet legal obligations — in particular settlement records, which are subject to the statutory retention periods under accounting and tax law. Authentication tokens are short-lived, and technical server logs are kept for no longer than 90 days.",
-        "retention_title": "Data Retention",
+        "retention_title": "Data retention",
         "score_protection_desc": "Some sheet music in the archive is subject to publisher licences. To honour their terms and protect third-party rights, copies of protected materials served in the app carry a footer with your first and last name and a copy number, and every access to protected scores is recorded in an internal register (who, when and which material). The legal basis is our legitimate interest in fulfilling licensing obligations (Art. 6(1)(f) GDPR).",
-        "score_protection_title": "Protection of Licensed Materials",
-        "security_and_tech": "Technologies and Security (JWT)",
+        "score_protection_title": "Protection of licensed materials",
+        "security_and_tech": "Technologies and security (JWT)",
         "security_desc": "The application uses JWT (JSON Web Token) technology stored in the browser's memory (LocalStorage) solely to maintain login sessions and ensure secure data access. We do not use tracking cookies. The panel also works as an offline app (PWA): working data (e.g. your schedule or materials downloaded for a concert) may be temporarily stored on your device and is removed on logout. Technical server logs (including IP address and security events) are processed to keep the service secure (Art. 6(1)(f) GDPR).",
         "source_desc": "Your panel account is created for you by the ensemble's board, based on an individual invitation. The basic data (first and last name, email address, phone, voice) is entered by the board — it comes from the information you provide when joining the ensemble. The remaining data (e.g. profile picture, logistics details, preferences) you fill in yourself in your profile. Providing data is voluntary, but the account data (name, surname, email) is necessary to maintain your account and cooperate with the ensemble — without it, using the panel is not possible.",
-        "source_title": "Where Your Data Comes From",
-        "subtitle": "Privacy Policy",
-        "title": "Privacy Policy",
+        "source_title": "Where your data comes from",
+        "title": "Privacy policy",
         "transfers_desc": "We keep our core infrastructure in the European Union and limit transfers outside the European Economic Area to what is necessary. Mail is sent through a Polish provider (EmailLabs / Vercom S.A.), so email does not leave the EEA. Some of the remaining services may nonetheless process data outside the EEA: automated sheet-music analysis and replies to reports (Anthropic) and the embedded Spotify player. Such transfers rely on an adequacy decision, the EU–US Data Privacy Framework, or standard contractual clauses (SCC).",
-        "transfers_title": "Transfers Outside the EEA",
-        "your_rights": "Your Rights",
+        "transfers_title": "Transfers outside the EEA",
         "your_rights_desc": "You have the right to: access your data, correct it, delete it, restrict processing, data portability, and object to processing based on legitimate interest. Where processing is based on consent, you may withdraw it at any time — without affecting the lawfulness of processing carried out before the withdrawal. To exercise these rights, write to rodo@voctensemble.com. You also have the right to lodge a complaint with the President of the Office for Personal Data Protection (PUODO).",
-        "your_rights_title": "Your Rights"
+        "your_rights_title": "Your rights"
       },
       "terms": {
         "access_desc": "A panel account is created by the ensemble's board on the basis of an individual invitation. The contract for the electronically supplied service is concluded upon account activation — acceptance of these Terms is a condition of activation — and runs for an indefinite period. Use of the panel is free of charge. The User may terminate the contract at any time by requesting account deletion — in the account settings or by email to kontakt@voctensemble.com. The Privacy Policy describes how data is removed after the account is closed.",
-        "access_title": "Concluding and Terminating the Contract",
-        "blocking_account": "Responsibility and Account Blocking",
+        "access_title": "Concluding and terminating the contract",
+        "blocking_account": "Responsibility and account blocking",
         "blocking_desc": "The Foundation reserves the right to temporarily suspend or permanently delete a User's account in case of confidentiality violation or gross breach of team working rules. The panel is provided for the Foundation's operational needs on an \"as is\" basis, and we do not guarantee uninterrupted availability. The Foundation is not liable for downtime resulting from external providers' fault.",
         "changes_desc": "These Terms may be updated when the scope or operation of the panel changes. We will announce significant changes in the application or by email at least 14 days before they take effect. If you do not accept the changes, you may terminate the contract before that date by requesting account deletion; continued use of the panel after the changes take effect constitutes acceptance.",
         "changes_title": "Changes to the Terms",
-        "character_and_usage": "System Character and Usage Rules",
+        "character_and_usage": "System character and usage rules",
         "character_desc": "These Terms set out the rules for using the VoctManager panel; by using the panel, you accept them. VoctManager is an internal operational tool of the Foundation, and access is granted individually. You are responsible for keeping your login credentials confidential; sharing access credentials or personal iCal links with third parties is prohibited.",
         "complaints_desc": "Complaints about the operation of the panel may be submitted by email to kontakt@voctensemble.com, describing the issue encountered. The Foundation handles complaints within 14 days of receipt and sends its response to the address the complaint was sent from.",
         "complaints_title": "Complaints",
         "confidentiality": "Confidentiality and NDA",
         "confidentiality_desc": "Information about rates, production plans, rehearsal locations, and cast assignments is subject to professional secrecy. Taking screenshots of the application's interior and sharing them on social media without Board approval is prohibited.",
         "data_desc": "How your personal data is processed in the panel is described in the Privacy Policy. By using VoctManager you confirm that you have read it. For data-protection matters, write to rodo@voctensemble.com.",
-        "data_title": "Personal Data",
+        "data_title": "Personal data",
         "definitions_desc": "Foundation — Fundacja VoctFoundation, with its registered office in Krakow, the provider of the Panel. Panel — the VoctManager web application, the Foundation's internal operational tool. User — a natural person to whom the Foundation has granted an individual account in the Panel. Materials — sheet music, recordings, documents and other content made available in the Panel. Terms — this document.",
         "definitions_title": "Definitions",
         "embeds_desc": "The panel may link to or optionally embed third-party reference content (e.g. Spotify playlists). Such content is optional, off by default, and governed by the terms and policies of the respective provider; the Foundation is not responsible for third-party services.",
-        "embeds_title": "External Content",
+        "embeds_title": "External content",
         "governing_law_desc": "These Terms are governed by Polish law. The GDPR applies to the protection of personal data. Any disputes are resolved by the competent common courts in Poland.",
-        "governing_law_title": "Governing Law",
-        "intellectual_property": "Intellectual Property and Materials",
+        "governing_law_title": "Governing law",
+        "intellectual_property": "Intellectual property and materials",
         "intellectual_property_desc": "All sheet music (PDF), demo recordings (MP3), and educational materials provided in the system are the property of the Foundation or cooperating entities. Downloading materials is allowed only for preparation for VoctEnsemble concerts. Copying and distributing them without permission is prohibited.",
         "language_desc": "The Terms and the Privacy Policy are drawn up in Polish. The English and French versions are provided for information only — in case of discrepancies, the Polish version prevails.",
-        "language_title": "Language of the Documents",
+        "language_title": "Language of the documents",
         "provider_desc": "The provider of the VoctManager panel is Fundacja VoctFoundation, a foundation under Polish law with its registered office in Krakow (31-150), ul. Św. Filipa 23/3, entered in the National Court Register under KRS number 0001237252, NIP 6762718992, REGON 544621525, email: kontakt@voctensemble.com.",
-        "provider_title": "Service Provider",
-        "subtitle": "Terms of Service",
+        "provider_title": "Service provider",
         "support_desc_prefix": "Report any system errors, inconsistencies in schedules, or access issues to",
         "support_desc_suffix": ".",
-        "support_title": "Reporting Issues and Support",
+        "support_title": "Reporting issues and support",
         "tech_desc": "Using the panel requires: a device with Internet access and a current version of a web browser with JavaScript and local storage enabled (e.g. Chrome, Firefox, Safari, Edge). The panel can optionally be installed as an app (PWA); additional features — push notifications and offline mode — require device-level consent and are not necessary for basic use of the panel.",
-        "tech_title": "Technical Requirements",
-        "title": "Terms of Service",
-        "title_highlight": "VoctManager",
-        "unlawful_desc": "Supplying unlawful, offensive or third-party-rights-infringing content through the panel is prohibited — this applies in particular to messages and annotations made on sheet music. The Foundation may remove content that breaches this prohibition and, in gross cases, block the account in accordance with the \"Responsibility and Account Blocking\" section.",
-        "unlawful_title": "User Content"
+        "tech_title": "Technical requirements",
+        "title": "Terms of service",
+        "unlawful_desc": "Supplying unlawful, offensive or third-party-rights-infringing content through the panel is prohibited — this applies in particular to messages and annotations made on sheet music. The Foundation may remove content that breaches this prohibition and, in gross cases, block the account in accordance with the \"Responsibility and account blocking\" section.",
+        "unlawful_title": "User content"
       }
     },
     "login": {
@@ -1509,16 +1497,15 @@
         "unexpected": "Something went wrong signing you in. Please try again."
       },
       "forgot_password": "Forgotten your password?",
-      "heading": "Sign in to the panel",
       "no_account": "No account yet? Accounts in VoctManager are created by the ensemble's board — write to",
       "password_label": "Password",
       "password_placeholder": "••••••••",
-      "privacy_link": "Privacy Policy",
+      "privacy_link": "Privacy policy",
       "submit_button": "Sign in",
       "submitting": "Signing in…",
       "subtitle": "The VoctEnsemble workspace",
       "support_email": "kontakt@voctensemble.com",
-      "terms_link": "Terms of Service",
+      "terms_link": "Terms of service",
       "welcome": "Welcome back"
     },
     "logout": "Log out",
@@ -1529,7 +1516,6 @@
     "reset": {
       "back_to_login": "Back to login",
       "confirm_description": "Choose a new, secure password for your account.",
-      "confirm_eyebrow": "New password",
       "confirm_password": "Confirm password",
       "confirm_password_placeholder": "Repeat the password",
       "confirm_title": "Set a new password",
@@ -1547,17 +1533,14 @@
       "new_password": "New password",
       "new_password_placeholder": "Create a secure password",
       "request_description": "Enter the email linked to your account. If it exists, we'll send a link to set a new password.",
-      "request_eyebrow": "Account recovery",
       "request_title": "Reset your password",
       "sent_desc": "If an account exists for this address, we've sent it a link to reset the password. Check your spam folder too.",
-      "sent_eyebrow": "Link sent",
       "sent_title": "Check your inbox",
       "submit_confirm": "Set new password",
       "submit_request": "Send reset link",
       "submitting_confirm": "Saving…",
       "submitting_request": "Sending…",
       "success_desc": "Your new password is active. Sign in to enter the panel.",
-      "success_eyebrow": "Done",
       "success_title": "Your password has been changed"
     }
   },
@@ -2929,10 +2912,10 @@
     "artist": {
       "welcome": {
         "enter": "Step into your space",
-        "eyebrow": "Welcome to the ensemble",
+        "dialog_label": "Welcome to the ensemble",
         "install_cta": "Install the app",
         "invitation": {
-          "eyebrow": "An invitation awaits you",
+          "waiting": "An invitation awaits you",
           "later": "I'll decide later"
         },
         "overlay_intro": "This is your space — your next rehearsal, your part, and your attendance in one place. And it begins the way every rehearsal does: with a single tone.",
@@ -3522,7 +3505,10 @@
       "my_solo_clause": "solo “{{label}}”",
       "my_solo_bare": "solo",
       "gives_pitch_clause": "you give the pitch",
-      "reference_featured": "recommended"
+      "reference_featured": "recommended",
+      "edition_imprint": "Edition {{imprint}}",
+      "edition_number": "Edition {{number}}",
+      "edition_other": "Other edition"
     },
     "player": {
       "clear_loop": "Turn off loop",
@@ -7282,7 +7268,6 @@
     }
   },
   "vocal_range": {
-    "eyebrow": "Vocal range",
     "title": "What is your tessitura when you sing in the ensemble?",
     "intro": "Enter your tessitura: the range of notes you can sing freely and naturally in an ensemble, piano included. In brackets you may also add the extreme notes of your range, the lowest and the highest you can reach. This is for the conductor and will help in assigning parts. Other choristers will not see it.",
     "voice_label": "Your voice",
