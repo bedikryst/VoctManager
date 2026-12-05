@@ -4920,7 +4920,7 @@
         "gives_pitch": "Gives the starting pitch",
         "note_placeholder": "e.g. down",
         "pending_label": "Unsaved",
-        "awaiting": "Awaiting",
+        "awaiting": "Awaiting an answer",
         "declined": "Declined",
         "unknown": "Unknown member"
       },
@@ -4928,6 +4928,10 @@
         "define_requirements": "Add requirements",
         "free_mode": "open assignment",
         "free_mode_hint": "This piece has no voice requirements on record: assign singers to any line.",
+        "instrumental": "instrumental",
+        "instrumental_hint": "Only instrumentalists play this piece, so the choir is not given its score.",
+        "show_choir": "Show the choir's parts",
+        "hide_choir": "Hide the choir's parts",
         "title": "Piece casting",
         "cast_count": "{{filled}} of {{required}} cast"
       },

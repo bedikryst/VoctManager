@@ -1,10 +1,11 @@
 /**
  * @file DivisiBucket.tsx
  * @description One voice line on the casting board: what it needs, who is on it,
- * and how big the hole is. The surface stays neutral in every state — a line
- * that is still short is ordinary work in progress, not an alarm, and washing
- * the whole box in crimson made the board unreadable long before the deficit
- * itself did. Only the figure and the empty slot carry the state.
+ * and how big the hole is. A column of the sheet, not a card: the line's name
+ * and its figure over an ink rule, then its people as rows on hairlines, the
+ * way a part is listed on a printed cast sheet. A line still short is ordinary
+ * work in progress, not an alarm, so no state colours the column; the figure
+ * and the sentence under the rows say it.
  * @module features/projects/editors/tabs/components/DivisiBucket
  */
 
@@ -14,8 +15,7 @@ import { Check } from "lucide-react";
 
 import type { PieceCasting } from "@/shared/types";
 import type { CastMember } from "../../hooks/useMicroCasting";
-import { cn } from "@/shared/lib/utils";
-import { Caption, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 import { CastMemberChip } from "./CastMemberChip";
 import { DroppableBucket } from "./DroppableBucket";
 
@@ -53,94 +53,53 @@ export const DivisiBucket = ({
   const missing = requirement === null ? 0 : Math.max(requirement - covered, 0);
   const over = requirement === null ? 0 : Math.max(covered - requirement, 0);
   const isComplete = requirement !== null && missing === 0 && over === 0;
+  const rows = castings.flatMap((casting) => {
+    const member = memberMap.get(String(casting.participation));
+    return member ? [{ casting, member }] : [];
+  });
 
   return (
     <DroppableBucket id={voiceLine} title={title} className="h-full">
-      <div
-        className={cn(
-          "flex h-full min-h-32 flex-col rounded-nested border bg-ethereal-marble p-3 transition-colors",
-          isComplete ? "border-ethereal-sage/30" : "border-hairline-strong",
-        )}
-      >
-        <div className="flex items-center justify-between gap-2 border-b border-hairline pb-2">
-          <Text as="span" size="sm" weight="semibold" color="graphite" truncate>
-            {title}
+      <div className="flex items-baseline justify-between gap-3 border-b border-ethereal-ink/25 pb-1.5">
+        <Text as="h4" size="sm" weight="semibold" truncate>
+          {title}
+        </Text>
+        <span className="flex shrink-0 items-center gap-1 text-ethereal-graphite">
+          {isComplete && <Check size={13} aria-hidden="true" />}
+          <Text as="span" size="sm" color="graphite" className="tabular-nums">
+            {requirement === null ? covered : `${covered}/${requirement}`}
           </Text>
+        </span>
+      </div>
 
-          {requirement === null ? (
-            <Text
-              as="span"
-              size="sm"
-              weight="medium"
-              color="muted"
-              className="shrink-0 tabular-nums"
-            >
-              {covered}
-            </Text>
-          ) : (
-            <span className="flex shrink-0 items-center gap-1">
-              {isComplete && (
-                <Check
-                  size={13}
-                  className="text-ethereal-sage"
-                  aria-hidden="true"
-                />
-              )}
-              <Text
-                as="span"
-                size="sm"
-                weight="medium"
-                color={isComplete ? "sage" : "default"}
-                className="tabular-nums"
-              >
-                {covered}/{requirement}
-              </Text>
-            </span>
-          )}
-        </div>
+      {/* The column keeps a row's height while empty: it is still where a
+          dragged person lands, and the head alone is too thin a target. */}
+      <div className="flex min-h-11 flex-1 flex-col divide-y divide-hairline">
+        {rows.map(({ casting, member }) => (
+          <CastMemberChip
+            key={casting.id}
+            member={member}
+            casting={casting}
+            showAnswerState={showAnswerState}
+            onUpdateNote={onUpdateNote}
+            onTogglePitch={onTogglePitch}
+          />
+        ))}
 
-        <div className="flex flex-1 flex-col gap-1.5 pt-2.5">
-          {castings.map((casting) => {
-            const member = memberMap.get(String(casting.participation));
-            if (!member) return null;
-            return (
-              <CastMemberChip
-                key={casting.id}
-                member={member}
-                casting={casting}
-                showAnswerState={showAnswerState}
-                onUpdateNote={onUpdateNote}
-                onTogglePitch={onTogglePitch}
-              />
-            );
-          })}
-
-          {missing > 0 && (
-            <div className="flex items-center justify-center rounded-control border border-dashed border-ethereal-ink/30 px-2 py-1.5">
-              <Text as="span" size="sm" weight="medium" color="default">
-                {t("projects.micro_cast.status.missing", "Brakuje {{count}}", {
-                  count: missing,
-                })}
-              </Text>
-            </div>
-          )}
-
-          {/* An empty line in free mode needs a target, not a caption: the same
-              "drop here" repeated down eighteen boxes says nothing. */}
-          {requirement === null && castings.length === 0 && (
-            <div
-              aria-hidden="true"
-              className="h-7 rounded-control border border-dashed border-hairline-strong"
-            />
-          )}
-        </div>
+        {missing > 0 && (
+          <Text as="p" size="sm" color="graphite" className="py-2">
+            {t("projects.micro_cast.status.missing", "Brakuje {{count}}", {
+              count: missing,
+            })}
+          </Text>
+        )}
 
         {over > 0 && (
-          <Caption color="default" className="pt-2">
+          <Text as="p" size="sm" color="graphite" className="py-2">
             {t("projects.micro_cast.status.over", "Ponad plan: {{count}}", {
               count: over,
             })}
-          </Caption>
+          </Text>
         )}
       </div>
     </DroppableBucket>

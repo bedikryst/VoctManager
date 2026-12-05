@@ -1,8 +1,8 @@
 /**
  * @file DroppableBucket.tsx
- * @description Droppable container for the micro-casting Kanban.
- * Wraps `useDroppable` and renders a tactile, motion-aware highlight while
- * a draggable artist hovers above it.
+ * @description A drop target on the divisi board (a voice line, the pool).
+ * Wraps `useDroppable` and tones the area in ink while a dragged person is
+ * over it.
  * @module features/projects/editors/tabs/components/DroppableBucket
  */
 
@@ -46,24 +46,18 @@ export function DroppableBucket({
           : t("projects.micro_cast.bucket.aria", "Sekcja upuszczania")
       }
       className={cn(
-        // The highlight is drawn INSIDE the box: a drop target that fills its
-        // card edge-to-edge (the unassigned pool) would have an outward ring
-        // clipped away by the card's own overflow.
-        "relative rounded-control border border-transparent transition-[background-color,box-shadow] duration-200",
+        // The highlight is drawn INSIDE the box: a drop target that fills a
+        // scroller edge-to-edge (the unassigned pool) would have an outward
+        // ring clipped away by the scroller's overflow. Ink, as a selected row
+        // is: the target is a place on the sheet, not the page's act.
+        "relative transition-colors duration-200",
         isOver
-          ? "bg-ethereal-gold/8 shadow-[inset_0_0_0_2px_rgba(194,168,120,0.45)]"
+          ? "bg-ethereal-ink/4 ring-1 ring-inset ring-ethereal-ink/20"
           : "bg-transparent",
         className,
       )}
     >
-      {isOver && (
-        <div
-          className="absolute inset-0 pointer-events-none rounded-control bg-linear-to-b from-ethereal-gold/8 via-transparent to-transparent"
-          aria-hidden="true"
-        />
-      )}
-
-      <div className="relative z-10 flex h-full flex-col">{children}</div>
+      <div className="relative flex h-full flex-col">{children}</div>
     </div>
   );
 }

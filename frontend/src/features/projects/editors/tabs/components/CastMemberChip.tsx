@@ -1,7 +1,8 @@
 /**
  * @file CastMemberChip.tsx
  * @description One person on the casting board — in the unassigned pool or on a
- * voice line. The grip is the only drag surface, so the two detail edits a
+ * voice line — as a row of the sheet: no box, a tone on hover, and a slip
+ * (`shadow-folio`) only while lifted. The grip is the only drag surface, so the two detail edits a
  * casting carries (the starting pitch and a free-text note) can be plain
  * buttons inside the chip instead of a separate editor.
  * Everything here is a draft: edits route through the parent hook and are only
@@ -17,8 +18,7 @@ import { GripVertical, KeyRound, Pencil } from "lucide-react";
 import type { PieceCasting } from "@/shared/types";
 import type { CastMember } from "../../hooks/useMicroCasting";
 import { cn } from "@/shared/lib/utils";
-import { Badge } from "@/shared/ui/primitives/Badge";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 import { FIELD_TEXT_SCALE } from "@/shared/ui/primitives/fieldShell";
 
 interface CastMemberChipProps {
@@ -46,6 +46,14 @@ const isPending = (casting?: PieceCasting): boolean =>
  */
 const ACTION_CLASS =
   "flex h-7 w-7 shrink-0 items-center justify-center rounded-chip transition-colors focus-ring pointer-coarse:h-9 pointer-coarse:w-9";
+
+/**
+ * An edit nobody has made takes no width until the row is pointed at or
+ * focused: in a voice line's narrow column, two reserved squares cut every
+ * surname. Touch has no hover, so there they always stand.
+ */
+const HIDDEN_ACTION_CLASS =
+  "hidden text-ethereal-graphite/40 hover:text-ethereal-ink group-hover/chip:flex group-focus-within/chip:flex pointer-coarse:flex";
 
 export const CastMemberChip = React.memo(function CastMemberChip({
   member,
@@ -99,39 +107,25 @@ export const CastMemberChip = React.memo(function CastMemberChip({
     >
       <div
         className={cn(
-          "relative flex w-full items-center gap-2 rounded-control border px-2 py-1.5 transition-colors",
-          isBlocked
-            ? "border-ethereal-crimson/25 bg-ethereal-crimson/5"
-            : "border-hairline-strong bg-ethereal-marble",
+          "relative flex w-full items-center gap-2 py-1 pr-1 transition-colors",
           isOverlay
-            ? "rotate-1 border-ethereal-gold/50 shadow-glass-ethereal"
-            : !isBlocked && "hover:border-ethereal-gold/45",
+            ? "bg-ethereal-alabaster px-2 shadow-folio"
+            : !isBlocked && "hover:bg-ethereal-ink/3",
         )}
       >
-        {pending && !isOverlay && (
-          <span
-            className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-ethereal-gold ring-2 ring-ethereal-marble/60"
-            aria-label={t(
-              "projects.micro_cast.artist.pending_label",
-              "Niezapisane",
-            )}
-          />
-        )}
-
-        {/* Compact on a fine pointer — the -my-1 bleeds the hit area into the
-            chip's own padding so the row height is unchanged. On touch it grows
-            to a ~44px target and the chip grows with it. */}
+        {/* Compact on a fine pointer, so the row stays a line of text; on touch
+            it grows to a ~44px target and the row grows with it. */}
         <div
           {...(isBlocked ? {} : listeners)}
           {...attributes}
           className={cn(
-            "-my-1 -ml-1 flex min-h-8 min-w-6 shrink-0 select-none items-center justify-center rounded-chip transition-colors",
+            "flex min-h-8 min-w-6 shrink-0 select-none items-center justify-center rounded-chip transition-colors",
             "pointer-coarse:min-h-11 pointer-coarse:min-w-9",
             isBlocked
               ? "cursor-not-allowed text-ethereal-graphite/25"
               : isOverlay
-                ? "cursor-grabbing text-ethereal-gold"
-                : "cursor-grab text-ethereal-graphite/35 hover:bg-ethereal-gold/10 hover:text-ethereal-gold active:cursor-grabbing",
+                ? "cursor-grabbing text-ethereal-ink"
+                : "cursor-grab text-ethereal-graphite/40 hover:text-ethereal-ink active:cursor-grabbing",
           )}
           aria-label={t(
             "projects.micro_cast.artist.drag_aria",
@@ -142,19 +136,17 @@ export const CastMemberChip = React.memo(function CastMemberChip({
           <GripVertical size={14} aria-hidden="true" />
         </div>
 
-        <span
-          className={cn(
-            "flex h-5 min-w-5 shrink-0 items-center justify-center rounded-chip border px-1",
-            isOverlay
-              ? "border-ethereal-gold/40 bg-ethereal-gold/15 text-ethereal-gold"
-              : "border-hairline-strong bg-ethereal-alabaster text-ethereal-graphite/70",
-          )}
+        {/* The voice as a letter in its own column: on a line it shows who
+            sings out of their own part (a mezzo on Sopran 2) at a glance. */}
+        <Text
+          as="span"
+          size="xs"
+          color="muted"
+          className="w-3 shrink-0 text-center"
           title={member.voiceLabel}
         >
-          <Eyebrow as="span" size="overline-sm" color="inherit">
-            {voiceInitial}
-          </Eyebrow>
-        </span>
+          {voiceInitial}
+        </Text>
 
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <Text
@@ -167,7 +159,7 @@ export const CastMemberChip = React.memo(function CastMemberChip({
                 ? "crimson"
                 : member.isUnresolved
                   ? "muted"
-                  : "graphite"
+                  : "default"
             }
             className={member.isUnresolved ? "italic" : undefined}
           >
@@ -196,7 +188,7 @@ export const CastMemberChip = React.memo(function CastMemberChip({
                 "np. góra",
               )}
               className={cn(
-                "w-full rounded-chip border border-ethereal-gold/40 bg-ethereal-alabaster px-1.5 py-0.5 text-ethereal-ink outline-none placeholder:text-ethereal-incense focus:border-ethereal-ink/40",
+                "w-full rounded-chip border border-hairline-strong bg-ethereal-alabaster px-1.5 py-0.5 text-ethereal-ink outline-none placeholder:text-ethereal-incense focus:border-ethereal-ink/40",
                 FIELD_TEXT_SCALE.xs,
               )}
             />
@@ -207,17 +199,31 @@ export const CastMemberChip = React.memo(function CastMemberChip({
               </Caption>
             )
           )}
+
+          {/* The answer is a line under the name, not a chip beside it: in
+              the pool's narrow column a chip took the surname. */}
+          {isBlocked && (
+            <Caption color="crimson">
+              {t("projects.micro_cast.artist.declined", "Odmowa")}
+            </Caption>
+          )}
+          {isAwaitingAnswer && (
+            <Caption color="muted">
+              {t("projects.micro_cast.artist.awaiting", "Czeka na odpowiedź")}
+            </Caption>
+          )}
         </div>
 
-        {isBlocked && (
-          <Badge variant="danger" className="shrink-0 px-1.5 py-0.5">
-            {t("projects.micro_cast.artist.declined", "Odmowa")}
-          </Badge>
-        )}
-        {isAwaitingAnswer && (
-          <Badge variant="outline" className="shrink-0 px-1.5 py-0.5">
-            {t("projects.micro_cast.artist.awaiting", "Czeka")}
-          </Badge>
+        {pending && !isOverlay && (
+          <span
+            role="img"
+            className="h-1.5 w-1.5 shrink-0 rounded-full bg-ethereal-graphite/60"
+            title={t("projects.micro_cast.artist.pending_label", "Niezapisane")}
+            aria-label={t(
+              "projects.micro_cast.artist.pending_label",
+              "Niezapisane",
+            )}
+          />
         )}
 
         {isEditable && (
@@ -235,9 +241,7 @@ export const CastMemberChip = React.memo(function CastMemberChip({
               )}
               className={cn(
                 ACTION_CLASS,
-                givesPitch
-                  ? "bg-ethereal-gold/15 text-ethereal-gold"
-                  : "text-ethereal-graphite/35 opacity-0 hover:bg-ethereal-gold/10 hover:text-ethereal-gold focus-visible:opacity-100 group-hover/chip:opacity-100 pointer-coarse:opacity-100",
+                givesPitch ? "text-ethereal-ink" : HIDDEN_ACTION_CLASS,
               )}
             >
               <KeyRound size={13} aria-hidden="true" />
@@ -255,10 +259,7 @@ export const CastMemberChip = React.memo(function CastMemberChip({
                   "projects.micro_cast.artist.add_note",
                   "Dodaj notatkę",
                 )}
-                className={cn(
-                  ACTION_CLASS,
-                  "text-ethereal-graphite/35 opacity-0 hover:bg-ethereal-gold/10 hover:text-ethereal-gold focus-visible:opacity-100 group-hover/chip:opacity-100 pointer-coarse:opacity-100",
-                )}
+                className={cn(ACTION_CLASS, HIDDEN_ACTION_CLASS)}
               >
                 <Pencil size={13} aria-hidden="true" />
               </button>

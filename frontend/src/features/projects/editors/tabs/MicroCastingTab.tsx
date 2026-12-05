@@ -7,7 +7,10 @@
  * draft is dirty is gated behind a confirmation.
  * The pool stays pinned beside the board rather than under it, so a long piece
  * can be scrolled while the people to place remain a short drag away. Each
- * part is a section of the sheet under its `SectionLabel`, with no card.
+ * part is a section of the sheet under its `SectionLabel`, with no card, and
+ * each voice line a column of rows under its own head.
+ * A piece only players are cast on, declaring no lines, opens on the players'
+ * lines and the players alone; the choir's lines open behind one word.
  * Both the pool and every voice line read in the order the Cast tab arranged
  * each section — the board shows the choir as it stands, not as it was dragged.
  * Named solos sit under the board as a second layer with its own draft; one
@@ -56,6 +59,7 @@ import {
   type VoiceFamilyId,
 } from "@/shared/lib/voiceFamilies";
 import { foldDiacritics } from "@/shared/lib/text";
+import { isInstrumentalist } from "@/shared/lib/voiceTypes";
 import { getPrimaryReferenceRecording } from "@/features/archive/constants/referenceRecordings";
 import { CastMemberChip } from "./components/CastMemberChip";
 import { DivisiBucket } from "./components/DivisiBucket";
@@ -73,7 +77,7 @@ import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Input } from "@/shared/ui/primitives/Input";
-import { Caption, Heading, Text } from "@/shared/ui/primitives/typography";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
 import {
   StaggeredBentoContainer,
   StaggeredBentoItem,
@@ -92,6 +96,16 @@ interface PoolGroup {
 
 /** Below this the pool is one glance and a search field is just another control. */
 const POOL_SEARCH_THRESHOLD = 6;
+
+/**
+ * Lines stand side by side as columns of the sheet, divided by space alone:
+ * each carries its own head over a rule, so a gutter is all that parts them.
+ */
+const LINE_GRID =
+  "grid grid-cols-1 items-stretch gap-x-8 gap-y-8 sm:grid-cols-2 2xl:grid-cols-3";
+
+/** The lines a player is seated on; every other line is sung. */
+const PLAYER_LINES: ReadonlySet<string> = new Set(["ACC"]);
 
 export const MicroCastingTab = ({
   project,
@@ -141,6 +155,9 @@ export const MicroCastingTab = ({
 
   const [poolQuery, setPoolQuery] = useState<string>("");
   const [isProgramFillOpen, setIsProgramFillOpen] = useState(false);
+  // The piece whose choir lines the manager asked to see although its seats
+  // are all players'; switching pieces closes them again.
+  const [choirShownFor, setChoirShownFor] = useState<string | null>(null);
 
   const hasChanges = isDirty || solos.isDirty;
   const isBusy = isSaving || solos.isSaving;
@@ -213,6 +230,15 @@ export const MicroCastingTab = ({
     ? getPrimaryReferenceRecording(selectedPiece)
     : null;
   const progress = selectedPieceId ? pieceProgress[selectedPieceId] : undefined;
+
+  // A piece only players are cast on, with no lines of its own declared, is
+  // the organ's: the board offers the players' lines and the players, and the
+  // choir's lines stay closed behind one word. Declared lines are the piece's
+  // own statement and are always offered.
+  const isInstrumentalBoard =
+    requirements.length === 0 && Boolean(progress?.isInstrumental);
+  const choirClosed =
+    isInstrumentalBoard && choirShownFor !== selectedPieceId;
 
   const handleFillPiece = (): void => {
     const result = fillPieceFromLineUp();
@@ -350,16 +376,19 @@ export const MicroCastingTab = ({
   );
 
   // The pool offers only who may still sing: the declined leave it, while a
-  // declined singer already on a line stays there as the hole to fill.
+  // declined singer already on a line stays there as the hole to fill. While
+  // the choir's lines are closed, the singers are not missing from the piece,
+  // so only the players are left to place.
   const unassignedMembers = useMemo(
     () =>
       members.filter(
         (member) =>
           member.status !== "DEC" &&
           !assignedIds.has(member.participationId) &&
-          !soloistIds.has(member.participationId),
+          !soloistIds.has(member.participationId) &&
+          (!choirClosed || isInstrumentalist(member.voiceType)),
       ),
-    [members, assignedIds, soloistIds],
+    [members, assignedIds, soloistIds, choirClosed],
   );
 
   const soloOnlyMembers = useMemo(
@@ -426,6 +455,18 @@ export const MicroCastingTab = ({
         ),
       })).filter((group) => group.lines.length > 0),
     [voiceLines],
+  );
+
+  // The players' line, and any line a seat already stands on, so closing the
+  // choir never hides someone who is cast.
+  const instrumentalLines = useMemo(
+    () =>
+      voiceLines.filter(
+        (line) =>
+          PLAYER_LINES.has(String(line.value)) ||
+          localCastings.some((casting) => casting.voice_line === line.value),
+      ),
+    [voiceLines, localCastings],
   );
 
   const familyLabels: Record<VoiceFamilyId, string> = {
@@ -573,7 +614,7 @@ export const MicroCastingTab = ({
                         {group.label}
                       </Text>
                     </div>
-                    <div className="flex flex-col gap-1.5 px-1 py-2.5">
+                    <div className="flex flex-col divide-y divide-hairline">
                       {group.members.map((member) => (
                         <CastMemberChip
                           key={member.participationId}
@@ -618,7 +659,9 @@ export const MicroCastingTab = ({
                         filled: progress.filled,
                         required: progress.required,
                       })
-                    : t("projects.micro_cast.board.free_mode", "tryb dowolny")
+                    : isInstrumentalBoard
+                      ? t("projects.micro_cast.board.instrumental", "instrumentalny")
+                      : t("projects.micro_cast.board.free_mode", "tryb dowolny")
                 }
               >
                 {t("projects.micro_cast.board.title", "Obsada utworu")}
@@ -626,7 +669,7 @@ export const MicroCastingTab = ({
               {selectedPiece && (
                   <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-hairline pb-4">
                     <div className="min-w-0">
-                      <Heading as="h3" size="work" truncate>
+                      <Heading as="h3" size="work">
                         {selectedPiece.title}
                       </Heading>
                       {composerLabel && (
@@ -636,22 +679,26 @@ export const MicroCastingTab = ({
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        leftIcon={<Wand2 size={12} aria-hidden="true" />}
-                        onClick={handleFillPiece}
-                        disabled={pieceFill.seats.length === 0 || isSaving}
-                        title={t(
-                          "projects.micro_cast.buttons.fill_piece_hint",
-                          "Sadza każdego wolnego śpiewaka na jego linii ze składu wydarzenia. Pomija tych, dla których wybór nie jest jednoznaczny.",
-                        )}
-                      >
-                        {t(
-                          "projects.micro_cast.buttons.fill_piece",
-                          "Uzupełnij ten utwór",
-                        )}
-                      </Button>
+                      {/* An instrumental board has nobody the line-up would
+                          seat: the fill would only hand the choir its lines. */}
+                      {!isInstrumentalBoard && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          leftIcon={<Wand2 size={12} aria-hidden="true" />}
+                          onClick={handleFillPiece}
+                          disabled={pieceFill.seats.length === 0 || isSaving}
+                          title={t(
+                            "projects.micro_cast.buttons.fill_piece_hint",
+                            "Sadza każdego wolnego śpiewaka na jego linii ze składu wydarzenia. Pomija tych, dla których wybór nie jest jednoznaczny.",
+                          )}
+                        >
+                          {t(
+                            "projects.micro_cast.buttons.fill_piece",
+                            "Uzupełnij ten utwór",
+                          )}
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="sm"
@@ -701,36 +748,72 @@ export const MicroCastingTab = ({
                   </div>
               )}
               {requirements.length === 0 ? (
-                <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-8">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <Caption color="muted" className="min-w-0 flex-1">
-                      {t(
-                        "projects.micro_cast.board.free_mode_hint",
-                        "Ten utwór nie ma zapisanych wymagań głosowych: przypisz śpiewaków do dowolnych linii.",
-                      )}
-                    </Caption>
-                    {selectedPieceId && (
-                      <Button asChild variant="ghost" size="sm">
-                        <Link
-                          to={`/panel/archive-management/${selectedPieceId}`}
-                        >
-                          {t(
-                            "projects.micro_cast.board.define_requirements",
-                            "Uzupełnij wymagania",
+                    <Text as="p" size="sm" color="muted" className="min-w-0 flex-1">
+                      {isInstrumentalBoard
+                        ? t(
+                            "projects.micro_cast.board.instrumental_hint",
+                            "Grają tylko instrumentaliści, więc chór nie dostaje tych nut.",
+                          )
+                        : t(
+                            "projects.micro_cast.board.free_mode_hint",
+                            "Ten utwór nie ma zapisanych wymagań głosowych: przypisz śpiewaków do dowolnych linii.",
                           )}
-                        </Link>
+                    </Text>
+                    {isInstrumentalBoard && selectedPieceId ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-expanded={!choirClosed}
+                        onClick={() =>
+                          setChoirShownFor(choirClosed ? selectedPieceId : null)
+                        }
+                      >
+                        {choirClosed
+                          ? t("projects.micro_cast.board.show_choir", "Pokaż partie chóru")
+                          : t("projects.micro_cast.board.hide_choir", "Ukryj partie chóru")}
                       </Button>
+                    ) : (
+                      selectedPieceId && (
+                        <Button asChild variant="ghost" size="sm">
+                          <Link
+                            to={`/panel/archive-management/${selectedPieceId}`}
+                          >
+                            {t(
+                              "projects.micro_cast.board.define_requirements",
+                              "Uzupełnij wymagania",
+                            )}
+                          </Link>
+                        </Button>
+                      )
                     )}
                   </div>
 
-                  {freeModeGroups.map((group) => (
+                  {choirClosed && (
+                    <div className={LINE_GRID}>
+                      {instrumentalLines.map((line) => (
+                        <DivisiBucket
+                          key={String(line.value)}
+                          voiceLine={String(line.value)}
+                          title={line.label || String(line.value)}
+                          requirement={null}
+                          castings={castingsFor(String(line.value))}
+                          memberMap={memberMap}
+                          showAnswerState={showAnswerState}
+                          onUpdateNote={handleUpdateNote}
+                          onTogglePitch={handleTogglePitch}
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  {!choirClosed && freeModeGroups.map((group) => (
                     <section key={group.family} className="flex flex-col gap-3">
-                      <div className="border-b border-hairline pb-1.5">
-                        <Text as="h4" size="sm" weight="semibold" color="graphite">
-                          {familyLabels[group.family]}
-                        </Text>
-                      </div>
-                      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      <Text as="h4" size="sm" color="muted">
+                        {familyLabels[group.family]}
+                      </Text>
+                      <div className={LINE_GRID}>
                         {group.lines.map((line) => (
                           <DivisiBucket
                             key={String(line.value)}
@@ -749,7 +832,7 @@ export const MicroCastingTab = ({
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <div className={LINE_GRID}>
                   {sortedRequirements.map((requirement) => (
                     <DivisiBucket
                       key={requirement.voice_line}

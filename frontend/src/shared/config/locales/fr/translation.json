@@ -4946,7 +4946,7 @@
         "drag_aria": "Faire glisser {{name}}",
         "gives_pitch": "Donne le ton",
         "note_placeholder": "ex. Haut",
-        "pending_label": "En attente",
+        "pending_label": "Non enregistré",
         "awaiting": "Sans réponse",
         "declined": "Refus",
         "unknown": "Participant inconnu"
@@ -4955,6 +4955,10 @@
         "define_requirements": "Compléter les exigences",
         "free_mode": "affectation libre",
         "free_mode_hint": "Cette pièce n'a aucune exigence vocale enregistrée : affectez les chanteurs à n'importe quelle ligne.",
+        "instrumental": "instrumentale",
+        "instrumental_hint": "Seuls les instrumentistes jouent cette pièce : le chœur n'en reçoit pas la partition.",
+        "show_choir": "Afficher les pupitres du chœur",
+        "hide_choir": "Masquer les pupitres du chœur",
         "title": "Distribution de la pièce",
         "cast_count": "{{filled}} sur {{required}} distribuées"
       },

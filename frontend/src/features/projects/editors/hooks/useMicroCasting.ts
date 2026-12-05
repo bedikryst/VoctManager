@@ -196,6 +196,7 @@ export interface MicroCastingSoloLayer {
 }
 
 const NO_SOLO_PERFORMERS: ReadonlySet<string> = new Set();
+const NO_FILL: AutoCastResult = { seats: [], skipped: [] };
 
 export const useMicroCasting = (
   projectId: string,
@@ -397,6 +398,26 @@ export const useMicroCasting = (
     };
   }, [localCastings, originalCastings]);
 
+  // The server's reading of a board (`castings_are_instrumental`): at least one
+  // seat, and every one a player's. A solo is a seat for this purpose — a
+  // soprano singing over the organ keeps the score in the choir's hands.
+  const readsInstrumental = useCallback(
+    (pieceId: string, castings: readonly PieceCasting[]): boolean => {
+      const performers = [
+        ...castings.map((casting) => String(casting.participation)),
+        ...(legacySoloists.get(pieceId) ?? NO_SOLO_PERFORMERS),
+        ...(soloPerformersByPiece.get(pieceId) ?? NO_SOLO_PERFORMERS),
+      ].filter((participationId) => memberMap.has(participationId));
+      return (
+        performers.length > 0 &&
+        performers.every((participationId) =>
+          isInstrumentalist(memberMap.get(participationId)?.voiceType ?? null),
+        )
+      );
+    },
+    [legacySoloists, soloPerformersByPiece, memberMap],
+  );
+
   // Fulfilment of every piece in the programme, so the rail can say which ones
   // are still short before any of them is opened. The selected piece is scored
   // against the user's draft, so the rail moves while the board is being built.
@@ -430,21 +451,9 @@ export const useMicroCasting = (
                 memberMap.has(String(casting.participation)),
             );
 
-      // The server's reading of the same board (`castings_are_instrumental`):
-      // at least one seat, and every one a player's. A solo is a seat for
-      // this purpose — a soprano singing over the organ keeps the score in
-      // the choir's hands. Read from the drafts so the rail shows the piece
-      // turning instrumental while the manager is still casting it.
-      const performers = [
-        ...effectiveCastings.map((casting) => String(casting.participation)),
-        ...(legacySoloists.get(pieceId) ?? NO_SOLO_PERFORMERS),
-        ...(soloPerformersByPiece.get(pieceId) ?? NO_SOLO_PERFORMERS),
-      ].filter((participationId) => memberMap.has(participationId));
-      const isInstrumental =
-        performers.length > 0 &&
-        performers.every((participationId) =>
-          isInstrumentalist(memberMap.get(participationId)?.voiceType ?? null),
-        );
+      // Read from the drafts so the rail shows the piece turning instrumental
+      // while the manager is still casting it.
+      const isInstrumental = readsInstrumental(pieceId, effectiveCastings);
 
       if (requirements.length === 0) {
         progress[pieceId] = {
@@ -494,8 +503,7 @@ export const useMicroCasting = (
     selectedPieceId,
     localCastings,
     memberMap,
-    legacySoloists,
-    soloPerformersByPiece,
+    readsInstrumental,
   ]);
 
   // The arrangement THIS concert binds — a piece published in unison and in
@@ -519,14 +527,23 @@ export const useMicroCasting = (
   );
   const selectedSoloCount = declaredSoloCount(selectedScopedRequirements);
 
+  // A piece that declares no lines is filled on the implicit choral ones, which
+  // on an organ piece would hand the whole choir a score it does not sing. The
+  // players are the board's statement there, so the fill leaves it alone; the
+  // first singer placed by hand ends the reading and the fill comes back.
+  const selectedIsInstrumental = Boolean(
+    selectedPieceId && pieceProgress[selectedPieceId]?.isInstrumental,
+  );
   const pieceFill = useMemo<AutoCastResult>(
     () =>
-      autoCastPiece(
-        members,
-        selectedRequirements.map((requirement) => requirement.voice_line),
-        new Set(localCastings.map((casting) => String(casting.participation))),
-      ),
-    [members, selectedRequirements, localCastings],
+      selectedIsInstrumental && selectedRequirements.length === 0
+        ? NO_FILL
+        : autoCastPiece(
+            members,
+            selectedRequirements.map((requirement) => requirement.voice_line),
+            new Set(localCastings.map((casting) => String(casting.participation))),
+          ),
+    [members, selectedRequirements, localCastings, selectedIsInstrumental],
   );
 
   /**
@@ -560,6 +577,7 @@ export const useMicroCasting = (
         seen.add(participationId);
         existing.push(casting);
       }
+      if (lines.length === 0 && readsInstrumental(pieceId, existing)) continue;
       const result = autoCastPiece(
         members,
         lines,
@@ -591,7 +609,7 @@ export const useMicroCasting = (
     }
 
     return { boards, pieces: boards.length, seats, unresolved: unresolved.size };
-  }, [program, pieces, pieceCastings, members, memberMap]);
+  }, [program, pieces, pieceCastings, members, memberMap, readsInstrumental]);
 
   const fillPieceFromLineUp = useCallback((): AutoCastResult => {
     if (!selectedPieceId || pieceFill.seats.length === 0) return pieceFill;

@@ -5065,7 +5065,7 @@
         "gives_pitch": "Podaje ton",
         "note_placeholder": "np. góra",
         "pending_label": "Niezapisane",
-        "awaiting": "Czeka",
+        "awaiting": "Czeka na odpowiedź",
         "declined": "Odmowa",
         "unknown": "Nieznany uczestnik"
       },
@@ -5073,6 +5073,10 @@
         "define_requirements": "Uzupełnij wymagania",
         "free_mode": "tryb dowolny",
         "free_mode_hint": "Ten utwór nie ma zapisanych wymagań głosowych: przypisz śpiewaków do dowolnych linii.",
+        "instrumental": "instrumentalny",
+        "instrumental_hint": "Grają tylko instrumentaliści, więc chór nie dostaje tych nut.",
+        "show_choir": "Pokaż partie chóru",
+        "hide_choir": "Ukryj partie chóru",
         "title": "Obsada utworu",
         "cast_count": "obsadzone {{filled}} z {{required}}"
       },
