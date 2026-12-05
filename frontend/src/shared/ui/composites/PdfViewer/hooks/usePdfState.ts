@@ -4,10 +4,12 @@
  * aspect and the fit maths that decides how large a page is drawn.
  *
  * The rule the rest of the viewer leans on: `renderedPageWidth` is the BASE
- * width for a fit; `zoom` multiplies it. Fitting the whole page to the shorter
- * side — the only behaviour this hook used to have — is correct for an upright
- * tablet and wasteful everywhere else, so the fit is a mode, and `auto` picks
- * it from the measured box rather than from a device guess.
+ * width for a fit; `zoom` multiplies it. The fit is a mode the reader chooses
+ * and the device remembers. A reader who has not chosen sees the whole page:
+ * singers read a score a page at a time, most of them on a tablet, and a page
+ * cut at two thirds turns them mid-system. Two thirds, the width and `auto`
+ * (which picks two thirds where it draws the music meaningfully bigger) stay
+ * in the reading panel.
  * @module shared/ui/composites/PdfViewer
  */
 
@@ -56,15 +58,18 @@ const LEGACY_HALF_FIT = "half";
 
 const fitStorageKey = (scope: string): string => `${FIT_STORAGE_PREFIX}:${scope}`;
 
+/** Before a reader has chosen, the whole page. */
+const DEFAULT_FIT: FitMode = "page";
+
 /** The fit a reader last chose on this device — it describes their eyes, not the document. */
 const readStoredFit = (scope: string): FitMode => {
-  if (typeof window === "undefined") return "auto";
+  if (typeof window === "undefined") return DEFAULT_FIT;
   try {
     const stored = window.localStorage.getItem(fitStorageKey(scope));
     if (stored === LEGACY_HALF_FIT) return "two-thirds";
-    return isFitMode(stored) ? stored : "auto";
+    return isFitMode(stored) ? stored : DEFAULT_FIT;
   } catch {
-    return "auto";
+    return DEFAULT_FIT;
   }
 };
 

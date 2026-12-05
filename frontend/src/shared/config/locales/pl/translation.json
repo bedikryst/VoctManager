@@ -3862,6 +3862,11 @@
       "mark_read": "Oznacz jako przeczytane",
       "open_link": "Otwórz link"
     },
+    "levels": {
+      "INFO": "Informacja",
+      "WARNING": "Ważne",
+      "URGENT": "Pilne"
+    },
     "empty_subtitle": "Nie masz nowych powiadomień.",
     "empty_title": "Wszystko przeczytane",
     "invitation_toast": {
@@ -4165,7 +4170,8 @@
       "message_more_many": "i jeszcze {{count}} wiadomości",
       "message_more_other": "i jeszcze {{count}} wiadomości",
       "admin_message": "przesyła wiadomość „{{title}}”.",
-      "admin_message_anonymous": "Wiadomość „{{title}}”."
+      "admin_message_anonymous": "Wiadomość „{{title}}”.",
+      "urgent_kind": "{{kind}}, pilne"
     },
     "quote": "„{{text}}”",
     "changes": {

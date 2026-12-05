@@ -1,38 +1,22 @@
 /**
  * @file NotificationItem.tsx
- * @description A single notification row in the Ethereal language. The row
- * reads as one sentence — the actor in semibold, the rest of the sentence in
- * regular weight — under a category eyebrow, then what the sentence did not
- * say and any text a person wrote, quoted. A folded entry (a singer's sitting of
+ * @description One row of the bell's list, laid on its sheet as a `RecordRow`
+ * is: a hairline above it, a tone on hover, no tile, fill or glyph. Its first
+ * words are its kind in sentence case ("Odwołanie", "Kanał projektu") with the
+ * time at the right; then one sentence (the actor in semibold, the rest in
+ * regular weight), what the sentence did not say, and any text a person wrote,
+ * quoted. Unread is an ink dot before the kind and the sentence in ink; read,
+ * both step back to graphite. The only hue is crimson, on the kind of an URGENT
+ * row, which also says so in a word. A folded entry (a singer's sitting of
  * attendance reports and absence requests, a thread's messages) renders as one
  * row over all its members and is read whole. A row decides nothing: an absence
- * is accepted on the list the row opens. Accent is driven by type (gold=project, sage=schedule/positive, amethyst=content,
- * incense=message) and escalated to crimson only for genuine alarms
- * (URGENT level, cancellations, rejections) — crimson stays alarm-only.
+ * is accepted on the list the row opens.
  * @module features/notifications/components
  */
 
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import {
-  Briefcase,
-  Calendar,
-  Music,
-  AlertTriangle,
-  Info,
-  CheckCircle,
-  XCircle,
-  Headphones,
-  ClipboardCheck,
-  MessageCircle,
-  Megaphone,
-  NotebookPen,
-  PencilLine,
-  UserCheck,
-  UserMinus,
-  type LucideIcon,
-} from "lucide-react";
 
 import type {
   BriefingItemMetadata,
@@ -71,8 +55,7 @@ import { isManager } from "@/shared/auth/rbac";
 import { cn } from "@/shared/lib/utils";
 import { onActivate } from "@/shared/lib/dom/a11y";
 import { formatRelativeTime } from "@/shared/lib/time/intl";
-import { Badge } from "@/shared/ui/primitives/Badge";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 
 interface NotificationItemProps {
   /** The row rendered; for a folded entry, its newest member. */
@@ -356,8 +339,8 @@ interface RowContent {
   /** Under the quote, what a folded thread holds beyond it ("i jeszcze
    *  2 wiadomości"). */
   more?: string;
-  /** Structured field-change chips. */
-  changeChips?: string[];
+  /** What changed, field by field, or what was granted: one line each. */
+  changes?: string[];
   /** A briefing's items, one scannable line each. */
   bullets?: string[];
 }
@@ -397,7 +380,7 @@ const describe = (
       }
       return {
         sentence: t("notifications.row.project_updated", values),
-        changeChips: renderChanges(t, m.changes),
+        changes:renderChanges(t, m.changes),
       };
     }
     case "PROJECT_BRIEFING": {
@@ -444,7 +427,7 @@ const describe = (
     case "REHEARSAL_UPDATED": {
       // Three different pieces of news share this type: the evening moved, its
       // plan went out, or something else about it changed. Each is its own
-      // sentence, and the chips say what exactly.
+      // sentence, and the lines under it say what exactly.
       const m = notification.metadata;
       const when = formatEventPhrase(m, lang, t);
       const fields = (m.changes ?? []).map((change) => change.field);
@@ -455,7 +438,7 @@ const describe = (
         planOnly ? undefined : m.location,
       );
       if (planOnly) {
-        // The sentence names the plan, so it carries no chip repeating it.
+        // The sentence names the plan, so no line under it repeats it.
         return {
           sentence: withMoment(
             t,
@@ -474,11 +457,11 @@ const describe = (
             ? t("notifications.row.rehearsal_moved", { when })
             : t("notifications.row.rehearsal_moved_undated"),
         context,
-        // A changed topic is already a chip; the quote states the one standing.
+        // A changed topic is already a line; the quote states the one standing.
         quote: fields.includes("focus") ? undefined : focusQuote(t, m.focus),
         // A resend of the plan names itself as a change, not as the plan
         // arriving again.
-        changeChips: renderChanges(
+        changes:renderChanges(
           t,
           m.plan_revised
             ? m.changes.map((change) =>
@@ -530,7 +513,7 @@ const describe = (
     }
     case "REHEARSAL_DELEGATED": {
       // The scopes are the whole point, so the row lists the ones that were
-      // actually granted. A scope withheld contributes nothing: the chip IS
+      // actually granted. A scope withheld contributes nothing: the line IS
       // the power, and there is no greyed-out version of a locked door.
       const scopes = [
         notification.metadata.can_see_leader_marks
@@ -557,7 +540,7 @@ const describe = (
           ? t("notifications.row.delegated", values)
           : t("notifications.row.delegated_anonymous", values),
         quote: quoted(t, m.note),
-        changeChips: scopes,
+        changes:scopes,
       };
     }
     case "REHEARSAL_DELEGATION_ENDED":
@@ -568,7 +551,7 @@ const describe = (
         }),
       };
     case "REHEARSAL_LEAD_ASSIGNED": {
-      // The date is the message. A sectional names its sections as chips —
+      // The date is the message. A sectional names its sections, a line each —
       // the one fact that changes what the reader prepares; a tutti has none.
       const m = notification.metadata;
       const sections = (m.sections ?? []).map((code) => sectionName(t, code));
@@ -581,7 +564,7 @@ const describe = (
           m.location,
         ),
         quote: focusQuote(t, m.focus),
-        changeChips: sections.length > 0 ? sections : undefined,
+        changes:sections.length > 0 ? sections : undefined,
       };
     }
     case "REHEARSAL_DEBRIEF_POSTED": {
@@ -640,19 +623,19 @@ const describe = (
         };
       }
       // A solo notice carries no voice line, and its sentence says "solos" so
-      // the news cannot read as a move of the reader's choir part; the chips
+      // the news cannot read as a move of the reader's choir part; the lines
       // name each passage that was given, renamed or taken away.
       if (isSoloChange(m.changes)) {
         return {
           sentence: t("notifications.row.casting_solos", { piece: m.piece_title }),
           context: m.project_name,
-          changeChips: renderChanges(t, m.changes),
+          changes:renderChanges(t, m.changes),
         };
       }
       return {
         sentence: t("notifications.row.casting_updated", { piece: m.piece_title }),
         context: m.project_name,
-        changeChips: renderChanges(t, m.changes, voiceScopeOf(m)),
+        changes:renderChanges(t, m.changes, voiceScopeOf(m)),
       };
     }
     case "MATERIAL_UPLOADED": {
@@ -686,7 +669,7 @@ const describe = (
     }
     case "ABSENCE_APPROVED":
     case "ABSENCE_REJECTED": {
-      // The verdict is the sentence, so the eyebrow is only the category. The
+      // The verdict is the sentence, so the kind is only the category. The
       // singer pressed "I won't be there" rather than asking, so a refusal says
       // "we can't excuse you", never "your request was declined".
       const m = notification.metadata;
@@ -887,29 +870,6 @@ const describe = (
   }
 };
 
-type Accent = "gold" | "sage" | "amethyst" | "incense" | "crimson" | "neutral";
-
-const ACCENT: Record<Accent, { tile: string; dot: string }> = {
-  gold: { tile: "bg-ethereal-gold/12 text-ethereal-gold", dot: "bg-ethereal-gold" },
-  sage: { tile: "bg-ethereal-sage/15 text-ethereal-sage", dot: "bg-ethereal-sage" },
-  amethyst: {
-    tile: "bg-ethereal-amethyst/15 text-ethereal-amethyst",
-    dot: "bg-ethereal-amethyst",
-  },
-  incense: {
-    tile: "bg-ethereal-incense/15 text-ethereal-incense",
-    dot: "bg-ethereal-incense",
-  },
-  crimson: {
-    tile: "bg-ethereal-crimson/12 text-ethereal-crimson",
-    dot: "bg-ethereal-crimson",
-  },
-  neutral: {
-    tile: "bg-ethereal-graphite/10 text-ethereal-graphite/70",
-    dot: "bg-ethereal-graphite/45",
-  },
-};
-
 /** Full, localized date+time — surfaced on hover/long-press so the relative
  *  label ("2 days ago") never costs the reader the actual moment. */
 const getAbsoluteTime = (dateString: string, lang: string): string => {
@@ -920,84 +880,6 @@ const getAbsoluteTime = (dateString: string, lang: string): string => {
     }).format(new Date(dateString));
   } catch {
     return "";
-  }
-};
-
-const resolveVisual = (
-  type: NotificationDTO["notification_type"],
-  level: NotificationDTO["level"],
-): { icon: LucideIcon; accent: Accent } => {
-  if (String(level || "INFO").toUpperCase() === "URGENT") {
-    return { icon: AlertTriangle, accent: "crimson" };
-  }
-
-  switch (type) {
-    case "PROJECT_INVITATION":
-    case "PROJECT_UPDATED":
-    case "PROJECT_BRIEFING":
-    case "PROJECT_REMINDER":
-    case "PARTICIPATION_RESPONSE":
-      return { icon: Briefcase, accent: "gold" };
-    case "PROJECT_CANCELLED":
-      return { icon: Briefcase, accent: "crimson" };
-    case "REHEARSAL_SCHEDULED":
-    case "REHEARSAL_UPDATED":
-    case "REHEARSAL_REMINDER":
-      return { icon: Calendar, accent: "sage" };
-    case "REHEARSAL_CANCELLED":
-      return { icon: Calendar, accent: "crimson" };
-    case "REHEARSAL_DELEGATED":
-      // Amethyst, the same hue the leader layer wears on the score — the one
-      // place this person will meet the delegation again.
-      return { icon: UserCheck, accent: "amethyst" };
-    case "REHEARSAL_LEAD_ASSIGNED":
-      // Gold, the schedule's own "Prowadzisz" badge: this is a date on the
-      // reader's calendar, not a change to what they may do.
-      return { icon: ClipboardCheck, accent: "gold" };
-    case "REHEARSAL_DEBRIEF_POSTED":
-      // Sage, with the attendance reports: a record of an evening that has
-      // already happened, filed to the manager's console.
-      return { icon: NotebookPen, accent: "sage" };
-    case "REHEARSAL_DELEGATION_ENDED":
-      // Neutral, deliberately not crimson: somebody's plans changed, which is
-      // ordinary organisation. The alarm colour is for what is actually wrong,
-      // and a cover being rearranged is not that.
-      return { icon: UserMinus, accent: "neutral" };
-    case "MATERIAL_UPLOADED":
-      return { icon: Headphones, accent: "amethyst" };
-    case "SCORE_MARKS_SHARED":
-      // Amethyst with the other content on the scores; the pen says it is the
-      // conductor's hand on them rather than a new file.
-      return { icon: PencilLine, accent: "amethyst" };
-    case "PIECE_CASTING_ASSIGNED":
-    case "PIECE_CASTING_UPDATED":
-      return { icon: Music, accent: "amethyst" };
-    case "ABSENCE_APPROVED":
-      return { icon: CheckCircle, accent: "sage" };
-    case "ABSENCE_REJECTED":
-      return { icon: XCircle, accent: "crimson" };
-    case "ATTENDANCE_SUBMITTED":
-      return { icon: ClipboardCheck, accent: "sage" };
-    case "ANNOUNCEMENT_PENDING":
-      // Gold, not crimson: a queue waiting to be sent is a decision the conductor
-      // has not made yet, not a fault. A queue holding a reschedule arrives at
-      // URGENT and is escalated to crimson above, by level rather than by type.
-      return { icon: Megaphone, accent: "gold" };
-    case "SITE_COPY_PROPOSED":
-      // Amethyst, the content hue: this is work on the site's text, next to the
-      // scores and recordings rather than next to the schedule.
-      return { icon: PencilLine, accent: "amethyst" };
-    case "MESSAGE_RECEIVED":
-    case "CHANNEL_MESSAGE":
-      return { icon: MessageCircle, accent: "incense" };
-    case "NOTIFICATION_READ_RECEIPT":
-      return { icon: CheckCircle, accent: "sage" };
-    case "CONTRACT_ISSUED":
-      return { icon: Briefcase, accent: "gold" };
-    case "SYSTEM_ALERT":
-      return { icon: AlertTriangle, accent: "neutral" };
-    default:
-      return { icon: Info, accent: "neutral" };
   }
 };
 
@@ -1016,20 +898,15 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   const isAdmin = isManager(user);
   const isRead = notification.is_read;
 
-  // A sitting that holds an absence wears the absence's look whichever report
-  // came last: its sentence leads with the absence, and the attendance tick
-  // would read as all clear.
+  // A sitting that holds an absence is named for the absence whichever report
+  // came last: its sentence leads with it, and "Obecność" would read as all clear.
   const leadsWithAbsence = latestPerRehearsal(members).some((report) => report.absence);
-  const { icon: Icon, accent } = resolveVisual(
-    leadsWithAbsence ? "ABSENCE_REQUESTED" : notification.notification_type,
-    notification.level,
-  );
-  const accentStyle = ACCENT[accent];
+  const kindType = leadsWithAbsence ? "ABSENCE_REQUESTED" : notification.notification_type;
   const timeAgo = formatRelativeTime(notification.created_at, i18n.language);
   const absoluteTime = getAbsoluteTime(notification.created_at, i18n.language);
-  // Genuine alarms (cancellations, rejections, URGENT) resolve to crimson — give
-  // those rows a left accent so they're triaged at a glance, not just by icon hue.
-  const isAlarm = accent === "crimson";
+  // URGENT is the one alarm the bell raises. It says so in a word as well as in
+  // crimson, since a hue alone is never the only signal.
+  const isUrgent = String(notification.level || "INFO").toUpperCase() === "URGENT";
 
   const navigateToContext = () => {
     const type = notification.notification_type;
@@ -1202,7 +1079,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   };
 
   const {
-    actor, sentence, title, context, planStart, detail, quote, more, changeChips, bullets,
+    actor, sentence, title, context, planStart, detail, quote, more, changes, bullets,
   } = describe(notification, members, t, i18n.language);
   // A sentence written to continue a name opens lowercase; should the name be
   // missing, it has to stand as a sentence of its own.
@@ -1210,9 +1087,10 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     sentence && !actor ? sentence.charAt(0).toUpperCase() + sentence.slice(1) : sentence;
   // The fallback covers a type the client doesn't know yet (a backend deploy
   // ahead of the app); it has to be localized like everything else.
-  const typeLabel = t(`notifications.types.${notification.notification_type}`, {
+  const kind = t(`notifications.types.${kindType}`, {
     defaultValue: t("notifications.types.fallback"),
   });
+  const lines = [...(bullets ?? []), ...(changes ?? [])];
 
   return (
     <div
@@ -1221,132 +1099,108 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       onClick={handleClick}
       onKeyDown={onActivate(handleClick)}
       className={cn(
-        "group relative flex cursor-pointer gap-3 rounded-nested p-3 outline-none transition-colors duration-200 focus-ring",
-        isRead
-          ? "hover:bg-ethereal-ink/[0.035]"
-          : "bg-ethereal-ink/[0.03] hover:bg-ethereal-ink/[0.055]",
+        "relative isolate flex cursor-pointer gap-2.5 border-t border-hairline py-3 outline-none focus-ring-inset",
+        // The tone reaches past the column into the slip's margin, as a
+        // `RecordRow`'s does, so the text keeps its edge.
+        "before:pointer-events-none before:absolute before:inset-y-0 before:-inset-x-3 before:-z-10 before:transition-colors hover:before:bg-ethereal-ink/3",
       )}
     >
-      {isAlarm && (
-        <span
-          className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-ethereal-crimson/70"
-          aria-hidden="true"
-        />
-      )}
-
-      <div
+      <span
+        aria-hidden="true"
         className={cn(
-          "flex h-10 w-10 shrink-0 items-center justify-center rounded-control transition-transform duration-200 group-hover:scale-[1.03]",
-          accentStyle.tile,
+          "mt-1.25 size-1.5 shrink-0 rounded-full",
+          isRead ? "bg-transparent" : "bg-ethereal-ink",
         )}
-      >
-        <Icon size={18} strokeWidth={2} aria-hidden="true" />
-      </div>
+      />
 
       <div className="min-w-0 flex-1">
-        {/* Kicker + timestamp on one baseline — the unread state reads as an inline
-            accent dot rather than a floating corner dot. */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-1.5">
-            {!isRead && (
-              <span
-                className={cn("h-1.5 w-1.5 shrink-0 rounded-full", accentStyle.dot)}
-                aria-hidden="true"
-              />
-            )}
-            <Eyebrow
-              color="inherit"
-              className={cn(
-                "truncate",
-                isRead ? "text-ethereal-graphite/55" : "text-ethereal-graphite/85",
-              )}
-            >
-              {typeLabel}
-            </Eyebrow>
-          </div>
-          <time
-            dateTime={notification.created_at}
-            title={absoluteTime}
-            className="shrink-0"
+        <div className="flex items-baseline justify-between gap-3">
+          <Text
+            as="span"
+            size="sm"
+            weight="medium"
+            color={isUrgent ? "crimson" : isRead ? "muted" : "graphite"}
+            className="truncate"
           >
-            <Caption color="muted">{timeAgo}</Caption>
+            {isUrgent ? t("notifications.row.urgent_kind", { kind }) : kind}
+          </Text>
+          {/* A flex box takes its text's line, not the body's taller one,
+              which would push the kind off the dot's line. */}
+          <time dateTime={notification.created_at} title={absoluteTime} className="flex shrink-0">
+            <Text as="span" size="sm" color="muted">
+              {timeAgo}
+            </Text>
           </time>
         </div>
 
         {(standalone || title) && (
-          <div className="mt-1.5">
+          <Text
+            color={isRead ? "graphite" : "default"}
+            className="mt-1 leading-snug"
+          >
             {standalone && actor ? (
-              <Text size="sm" className="leading-snug">
-                <Text as="span" size="sm" weight="semibold" className="leading-snug">
+              <>
+                <Text as="span" color="inherit" weight="semibold">
                   {actor}
                 </Text>{" "}
                 {standalone}
-              </Text>
+              </>
             ) : (
-              <Text size="sm" weight="semibold" className="leading-snug">
+              <Text as="span" color="inherit" weight="medium">
                 {standalone || title}
               </Text>
             )}
-          </div>
+          </Text>
         )}
 
         {context && (
-          <Caption color="muted" className="mt-1 line-clamp-2 leading-snug">
+          <Text size="sm" color="graphite" className="mt-1 line-clamp-2 leading-snug">
             {context}
-          </Caption>
+          </Text>
         )}
 
         {planStart && (
-          <Caption color="graphite" className="mt-1 line-clamp-2 leading-snug">
+          <Text size="sm" color="graphite" className="mt-1 line-clamp-2 leading-snug">
             {planStart}
-          </Caption>
+          </Text>
         )}
 
         {detail && (
-          <Caption color="graphite" className="mt-1 line-clamp-3 leading-snug">
+          <Text size="sm" color="graphite" className="mt-1 line-clamp-3 leading-snug">
             {detail}
-          </Caption>
+          </Text>
         )}
 
         {quote && (
-          <Caption color="graphite" className="mt-1 line-clamp-2 leading-snug">
+          <Text size="sm" color="graphite" className="mt-1 line-clamp-2 leading-snug">
             {quote}
-          </Caption>
+          </Text>
         )}
 
         {more && (
-          <Caption color="muted" className="mt-0.5 leading-snug">
+          <Text size="sm" color="muted" className="mt-0.5 leading-snug">
             {more}
-          </Caption>
+          </Text>
         )}
 
-        {bullets && bullets.length > 0 && (
+        {lines.length > 0 && (
           <ul className="mt-1.5 space-y-0.5">
-            {bullets.map((line, index) => (
-              <Caption
+            {lines.map((line, index) => (
+              <Text
                 as="li"
                 key={index}
-                color="muted"
-                className="flex gap-1.5 leading-snug"
+                size="sm"
+                color="graphite"
+                className="flex gap-2 leading-snug"
               >
                 <span
-                  className="mt-1.75 h-1 w-1 shrink-0 rounded-full bg-ethereal-gold/60"
+                  className="mt-1.75 size-1 shrink-0 rounded-full bg-ethereal-graphite/50"
                   aria-hidden="true"
                 />
                 <span className="min-w-0 flex-1">{line}</span>
-              </Caption>
+              </Text>
             ))}
           </ul>
-        )}
-
-        {changeChips && changeChips.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {changeChips.map((change, index) => (
-              <Badge key={index} variant="neutral">
-                {change}
-              </Badge>
-            ))}
-          </div>
         )}
       </div>
     </div>

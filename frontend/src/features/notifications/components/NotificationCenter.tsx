@@ -3,9 +3,14 @@
  * @description The bell on the cover (`ShellCover`) and the surface it opens.
  * Where the cover is a top bar (from 1024 px) it is a slip of paper dropping
  * from under the bell at the sheet's right edge; on the phone it rises as a
- * draggable bottom sheet. Both share one body (header +
- * unread/earlier sections + empty/loading states); each section folds a burst
- * or a thread into one row (lib/notificationFold). Real enter/exit animations:
+ * draggable bottom sheet. Both share one body: a head (the title, the unread
+ * count in a sentence, the close), the push line when this device lacks push,
+ * then the sections under italic labels as on a page of the sheet ("Nowe",
+ * whose one act marks everything read, then the days), each a list of hairline
+ * rows (`NotificationItem`). A section folds a burst or a thread into one row
+ * (lib/notificationFold). The bell names itself on hover and keyboard focus;
+ * its tooltip wraps the button alone, since React carries the surface's pointer
+ * and focus events up through the portal to whatever wraps it. Real enter/exit animations:
  * the scrim and panel are direct `AnimatePresence` children (motion elements),
  * not wrapped in a static div, so closing animates instead of snapping.
  * @module features/notifications/components
@@ -29,7 +34,7 @@ import {
   type Transition,
 } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { Bell, BellOff, Check, ChevronDown, Info, X } from "lucide-react";
+import { Bell, BellOff, ChevronDown, X } from "lucide-react";
 
 import {
   useNotifications,
@@ -43,9 +48,10 @@ import { NotificationItem } from "./NotificationItem";
 import { NotificationItemBoundary } from "./NotificationItemBoundary";
 import { PushInboxRow } from "./PushInboxRow";
 
-import { Heading, Eyebrow, Text } from "@/shared/ui/primitives/typography";
-import { Badge } from "@/shared/ui/primitives/Badge";
+import { Text } from "@/shared/ui/primitives/typography";
 import { Button } from "@/shared/ui/primitives/Button";
+import { Tooltip } from "@/shared/ui/primitives/Tooltip";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { cn } from "@/shared/lib/utils";
@@ -129,16 +135,17 @@ const groupByDay = (
 const FallbackRow: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-3 rounded-nested p-3">
-      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-ethereal-graphite/10 text-ethereal-graphite/45">
-        <Info size={16} strokeWidth={2} aria-hidden="true" />
-      </div>
-      <Text size="sm" color="muted">
+    <div className="border-t border-hairline py-3 pl-4">
+      <Text color="muted">
         {t("notifications.render_error", "Nie udało się wyświetlić tego powiadomienia.")}
       </Text>
     </div>
   );
 };
+
+/** An act set in words on the sheet: ink, underlined, sentence case. */
+const SHEET_ACT =
+  "rounded-chip text-sm font-medium text-ethereal-ink underline decoration-hairline-strong underline-offset-4 transition-colors hover:decoration-ethereal-ink focus-ring";
 
 export const NotificationCenter: React.FC<NotificationCenterProps> = ({
   className,
@@ -212,28 +219,18 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
     }
   };
 
-  // The count is of notifications, not rows — the unit of the header and the
-  // bell badge — and a folded row states how many it holds.
+  // The head counts the unread already, so the sections carry no size; the
+  // new one carries the act that empties it.
   const renderSection = (
     label: string,
     items: readonly BellEntry[],
-    withCount: boolean,
+    action?: React.ReactNode,
   ): React.JSX.Element => (
-    <div className="mb-1.5 last:mb-0">
-      <div className="flex items-center gap-2 px-3 pb-1.5 pt-3">
-        <Eyebrow
-          color="muted"
-          weight="medium"
-        >
-          {label}
-        </Eyebrow>
-        {withCount && (
-          <Badge variant="ink" className="tabular-nums">
-            {items.reduce((total, entry) => total + entry.members.length, 0)}
-          </Badge>
-        )}
-      </div>
-      <div className="flex flex-col gap-0.5">
+    <section className="mt-5 first:mt-4">
+      <SectionLabel as="h3" action={action} className="mb-1.5">
+        {label}
+      </SectionLabel>
+      <div className="flex flex-col border-b border-hairline">
         {items.map((entry) => (
           <NotificationItemBoundary key={entry.lead.id} fallback={<FallbackRow />}>
             <NotificationItem
@@ -244,48 +241,35 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           </NotificationItemBoundary>
         ))}
       </div>
-    </div>
+    </section>
   );
 
   const header = (
     <div className="flex shrink-0 items-center justify-between gap-3 px-5 pt-4 pb-3">
       <div className="flex min-w-0 flex-col">
-        <Heading size="2xl" className="leading-tight text-ethereal-ink">
+        <Text as="h2" size="lg" weight="semibold">
           {t("notifications.title")}
-        </Heading>
-        <Text as="span" size="sm" color="muted" className="mt-0.5">
+        </Text>
+        <Text as="span" color="muted" className="mt-0.5">
           {unreadCount > 0
             ? t("notifications.unread_count", { count: unreadCount })
             : t("notifications.all_read", "Wszystko przeczytane")}
         </Text>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1">
-        {unreadCount > 0 && (
-          <button
-            type="button"
-            onClick={() => markAllRead()}
-            title={t("notifications.mark_all_read")}
-            aria-label={t("notifications.mark_all_read")}
-            className="grid h-9 w-9 place-items-center rounded-control text-ethereal-graphite/60 outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-ring"
-          >
-            <Check size={16} strokeWidth={2} aria-hidden="true" />
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={close}
-          aria-label={t("common.close", "Zamknij")}
-          className="grid h-9 w-9 place-items-center rounded-control text-ethereal-graphite/60 outline-none transition-colors hover:bg-ethereal-crimson/10 hover:text-ethereal-crimson focus-ring"
-        >
-          <X size={16} strokeWidth={2} aria-hidden="true" />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={close}
+        aria-label={t("common.close", "Zamknij")}
+        className="-mr-2 grid size-11 shrink-0 place-items-center rounded-control text-ethereal-graphite outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-ring"
+      >
+        <X size={18} strokeWidth={1.75} aria-hidden="true" />
+      </button>
     </div>
   );
 
   const body = (
-    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-[max(env(safe-area-inset-bottom),1rem)]">
+    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(env(safe-area-inset-bottom),1rem)]">
       <PushInboxRow onNavigate={close} />
       {isLoading ? (
         <div className="flex h-40 items-center justify-center">
@@ -302,20 +286,22 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
       ) : (
         <>
           {unread.length > 0 &&
-            renderSection(t("notifications.section_new", "Nowe"), unread, true)}
+            renderSection(
+              t("notifications.section_new", "Nowe"),
+              unread,
+              <button type="button" onClick={() => markAllRead()} className={SHEET_ACT}>
+                {t("notifications.mark_all_read")}
+              </button>,
+            )}
 
           {readGroups.map((group) => (
             <React.Fragment key={group.key}>
-              {renderSection(
-                t(`notifications.groups.${group.key}`),
-                group.items,
-                false,
-              )}
+              {renderSection(t(`notifications.groups.${group.key}`), group.items)}
             </React.Fragment>
           ))}
 
           {hasNextPage && (
-            <div className="flex justify-center pb-2 pt-1">
+            <div className="flex justify-center pb-2 pt-3">
               <Button
                 type="button"
                 variant="ghost"
@@ -349,19 +335,21 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        aria-label={t("notifications.title")}
-        aria-haspopup="dialog"
-        className={cn(
-          "relative flex size-9 items-center justify-center rounded-full text-folder-quiet outline-none transition-colors hover:text-folder-ink focus-ring-inverse",
-          className,
-        )}
-      >
-        <Bell size={18} strokeWidth={1.5} aria-hidden="true" />
-        <AnimatePresence>{countBadge}</AnimatePresence>
-      </button>
+      <Tooltip content={t("notifications.title")} disabled={isOpen}>
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-label={t("notifications.title")}
+          aria-haspopup="dialog"
+          className={cn(
+            "relative flex size-9 items-center justify-center rounded-full text-folder-quiet outline-none transition-colors hover:text-folder-ink focus-ring-inverse",
+            className,
+          )}
+        >
+          <Bell size={18} strokeWidth={1.5} aria-hidden="true" />
+          <AnimatePresence>{countBadge}</AnimatePresence>
+        </button>
+      </Tooltip>
 
       {typeof document !== "undefined" &&
         createPortal(
@@ -405,7 +393,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 >
                   <BodyScrollLock />
                   {header}
-                  <div className="mx-3 h-px shrink-0 bg-hairline-strong" />
+                  <div className="mx-5 h-px shrink-0 bg-hairline-strong" />
                   {body}
                 </motion.div>
               ) : (
@@ -446,7 +434,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                       <span className="block h-[3px] w-9 rounded-full bg-ethereal-graphite/15" />
                     </div>
                     {header}
-                    <div className="mx-3 h-px shrink-0 bg-hairline-strong" />
+                    <div className="mx-5 h-px shrink-0 bg-hairline-strong" />
                     {body}
                   </motion.div>
                 </motion.div>

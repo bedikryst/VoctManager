@@ -10,15 +10,16 @@
  * places: not yet enabled is one tap here, blocked is the browser's own site
  * settings, and an Apple device in a browser tab needs the Home Screen app first.
  * The not-yet-enabled line names what the member is missing rather than the
- * technology: "push" means nothing to most of the choir.
+ * technology: "push" means nothing to most of the choir. On the bell's sheet it
+ * is a sentence with its act after it, an underlined ink word, over a hairline:
+ * no box, glyph or gold, since it asks for nothing the member came to do.
  * @module features/notifications/components/PushInboxRow
  */
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { BellOff, BellRing, Smartphone } from "lucide-react";
 
-import { Button } from "@/shared/ui/primitives/Button";
+import { cn } from "@/shared/lib/utils";
 import { Text } from "@/shared/ui/primitives/typography";
 import { usePushDeviceSummary } from "../api/devices";
 import { usePushNotifications } from "../hooks/usePushNotifications";
@@ -70,42 +71,41 @@ export const PushInboxRow = ({ onNavigate }: PushInboxRowProps): React.JSX.Eleme
         ? t("notifications.push.inbox.blocked")
         : t("notifications.push.inbox.install");
 
-  return (
-    <div className="mb-2 mt-1 flex items-center gap-3 rounded-nested border border-ethereal-gold/20 bg-ethereal-gold/5 px-3 py-2.5">
-      <BellOff size={16} className="shrink-0 text-ethereal-gold" aria-hidden="true" />
-      <Text size="sm" className="min-w-0 flex-1 leading-snug">
-        {message}
-      </Text>
-      {state.kind === "enable" ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          className="shrink-0"
-          isLoading={isLoading}
-          leftIcon={!isLoading ? <BellRing size={14} aria-hidden="true" /> : undefined}
-          onClick={() => {
+  const act =
+    state.kind === "enable"
+      ? {
+          label: t("notifications.push.nudge.enable"),
+          run: () => {
             void subscribe().then((enabled) => {
               if (enabled) void sendTest();
             });
-          }}
-        >
-          {t("notifications.push.nudge.enable")}
-        </Button>
-      ) : (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="shrink-0"
-          leftIcon={state.kind === "install" ? <Smartphone size={14} aria-hidden="true" /> : undefined}
-          onClick={() =>
-            goTo(state.kind === "install" ? "/panel/settings/app" : "/panel/settings/notifications")
-          }
-        >
-          {state.kind === "install"
-            ? t("notifications.push.nudge.show_how")
-            : t("notifications.push.inbox.how_to_unblock")}
-        </Button>
-      )}
+          },
+        }
+      : state.kind === "install"
+        ? { label: t("notifications.push.nudge.show_how"), run: () => goTo("/panel/settings/app") }
+        : {
+            label: t("notifications.push.inbox.how_to_unblock"),
+            run: () => goTo("/panel/settings/notifications"),
+          };
+  const busy = state.kind === "enable" && isLoading;
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 border-b border-hairline py-2.5">
+      <Text color="graphite" className="leading-snug">
+        {message}
+      </Text>
+      <button
+        type="button"
+        onClick={act.run}
+        disabled={busy}
+        aria-busy={busy || undefined}
+        className={cn(
+          "inline-flex min-h-11 items-center rounded-chip text-sm font-medium text-ethereal-ink underline decoration-hairline-strong underline-offset-4 outline-none transition-colors hover:decoration-ethereal-ink focus-ring lg:min-h-9",
+          busy && "opacity-60",
+        )}
+      >
+        {act.label}
+      </button>
     </div>
   );
 };

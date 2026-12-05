@@ -3789,6 +3789,11 @@
       "mark_read": "Mark as read",
       "open_link": "Open link"
     },
+    "levels": {
+      "INFO": "Notice",
+      "WARNING": "Important",
+      "URGENT": "Urgent"
+    },
     "empty_subtitle": "You have no new notifications.",
     "empty_title": "All caught up!",
     "invitation_toast": {
@@ -4039,7 +4044,8 @@
       "message_more_one": "and {{count}} more message",
       "message_more_other": "and {{count}} more messages",
       "admin_message": "sends you the message “{{title}}”.",
-      "admin_message_anonymous": "Message “{{title}}”."
+      "admin_message_anonymous": "Message “{{title}}”.",
+      "urgent_kind": "{{kind}}, urgent"
     },
     "quote": "“{{text}}”",
     "changes": {

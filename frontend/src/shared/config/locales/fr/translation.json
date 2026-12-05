@@ -3807,6 +3807,11 @@
       "mark_read": "Marquer comme lu",
       "open_link": "Ouvrir le lien"
     },
+    "levels": {
+      "INFO": "Information",
+      "WARNING": "Important",
+      "URGENT": "Urgent"
+    },
     "empty_subtitle": "Vous n'avez pas de nouvelles notifications.",
     "empty_title": "À jour !",
     "invitation_toast": {
@@ -4057,7 +4062,8 @@
       "message_more_one": "et {{count}} autre message",
       "message_more_other": "et {{count}} autres messages",
       "admin_message": "vous envoie le message « {{title}} ».",
-      "admin_message_anonymous": "Message « {{title}} »."
+      "admin_message_anonymous": "Message « {{title}} ».",
+      "urgent_kind": "{{kind}}, urgent"
     },
     "quote": "« {{text}} »",
     "changes": {

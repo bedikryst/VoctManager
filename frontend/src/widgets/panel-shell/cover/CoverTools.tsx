@@ -127,11 +127,7 @@ export const CoverTools = forwardRef<HTMLDivElement, CoverToolsProps>(
           </Glyph>
         )}
 
-        <Tooltip content={t("notifications.title")}>
-          <span className="flex">
-            <NotificationCenter className={isDesk ? undefined : "size-11"} />
-          </span>
-        </Tooltip>
+        <NotificationCenter className={isDesk ? undefined : "size-11"} />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

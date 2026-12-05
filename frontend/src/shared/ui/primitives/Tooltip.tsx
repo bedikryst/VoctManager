@@ -4,11 +4,13 @@
  * cover's tools below 1600 px, the notes rail, icon buttons), on hover and
  * keyboard focus. A Radix tooltip,
  * so it never opens on touch; a term that must reveal on touch is a
- * `GlossaryTerm`.
+ * `GlossaryTerm`. Focus opens it only when the focus is visible: focus that a
+ * closing surface hands back after a tap or a click would open a name nobody
+ * asked for, and on touch it would stay until the next tap.
  * @module shared/ui/primitives/Tooltip
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { motion, AnimatePresence } from "framer-motion";
 import { Label } from "./typography";
@@ -40,6 +42,7 @@ export const Tooltip = ({
   disabled = false,
 }: TooltipProps): React.JSX.Element => {
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   // A tooltip that becomes redundant while open (its label appeared beside the
   // trigger) closes at once.
@@ -54,6 +57,16 @@ export const Tooltip = ({
       setIsOpen(false);
       return;
     }
+    const trigger = triggerRef.current;
+    if (
+      open &&
+      trigger &&
+      !trigger.matches(":hover") &&
+      !trigger.matches(":focus-visible") &&
+      !trigger.querySelector(":focus-visible")
+    ) {
+      return;
+    }
     setIsOpen(open);
   };
 
@@ -63,7 +76,9 @@ export const Tooltip = ({
       onOpenChange={handleOpenChange}
       delayDuration={10}
     >
-      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+      <TooltipPrimitive.Trigger ref={triggerRef} asChild>
+        {children}
+      </TooltipPrimitive.Trigger>
 
       <AnimatePresence>
         {isOpen && !disabled && (

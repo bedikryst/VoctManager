@@ -1,27 +1,37 @@
+/**
+ * @file CustomAdminMessageToast.tsx
+ * @description A message the ensemble's managers wrote, raised as a toast once
+ * per unread message. It is a slip like every toast (`PanelToaster` lays the
+ * surface) and lays out only its content: its level in a word first ("Pilne"
+ * in crimson, "Ważne" in ink, "Informacja" in graphite), the title, who wrote
+ * it, the message whole, then its link and `Oznacz jako przeczytane`. An urgent
+ * message stays until it is answered; the others leave after fourteen seconds
+ * and wait in the bell. Its own close lays it aside unread.
+ * @module features/notifications/components
+ */
 import React, { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { MessageSquare, ExternalLink, AlertTriangle, Info } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
+
 import {
   useNotifications,
   useMarkNotificationRead,
 } from "../api/notifications.queries";
-import type { CustomAdminMessageMetadata } from "../types/notifications.dto";
-import { Text, Heading } from "@/shared/ui/primitives/typography";
+import type {
+  CustomAdminMessageMetadata,
+  NotificationDTO,
+} from "../types/notifications.dto";
+import { Text } from "@/shared/ui/primitives/typography";
 import { Button } from "@/shared/ui/primitives/Button";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { useAuth } from "@/app/providers/AuthProvider";
 
-const LEVEL_ICON = {
-  INFO: <Info size={15} className="text-ethereal-amethyst shrink-0" />,
-  WARNING: <AlertTriangle size={15} className="text-ethereal-gold shrink-0" />,
-  URGENT: <AlertTriangle size={15} className="text-ethereal-crimson shrink-0" />,
-};
+type Level = NotificationDTO["level"];
 
-const LEVEL_BORDER = {
-  INFO: "border-l-ethereal-amethyst",
-  WARNING: "border-l-ethereal-gold",
-  URGENT: "border-l-ethereal-crimson",
+const LEVEL_COLOR: Record<Level, "graphite" | "default" | "crimson"> = {
+  INFO: "graphite",
+  WARNING: "default",
+  URGENT: "crimson",
 };
 
 export const CustomAdminMessageToast: React.FC = () => {
@@ -41,54 +51,60 @@ export const CustomAdminMessageToast: React.FC = () => {
       shownToastsRef.current.add(notification.id);
 
       const meta = notification.metadata as CustomAdminMessageMetadata;
-      const level = notification.level;
-      const borderClass = LEVEL_BORDER[level] ?? LEVEL_BORDER.INFO;
+      const level: Level = notification.level in LEVEL_COLOR ? notification.level : "INFO";
 
       toast.custom(
         (toastId) => (
-          <GlassCard
-            className={`p-4 w-full min-w-[320px] max-w-[420px] border-l-2 ${borderClass}`}
-            contentClassName="gap-3"
-          >
-            <div className="flex items-start gap-2">
-              {LEVEL_ICON[level] ?? LEVEL_ICON.INFO}
-              <div className="flex-1 min-w-0">
-                <Heading as="h5" size="lg" color="graphite" className="leading-tight">
+          <div className="flex w-full min-w-0 flex-col">
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <Text
+                  as="span"
+                  size="sm"
+                  weight="semibold"
+                  color={LEVEL_COLOR[level]}
+                >
+                  {t(`notifications.levels.${level}`)}
+                </Text>
+                <Text size="md" weight="semibold" className="mt-1 leading-snug">
                   {meta.title}
-                </Heading>
-                <Text size="xs" color="graphite" className="opacity-60 mt-0.5">
-                  {t("notifications.custom_message.from", {
-                    name: meta.sender_name,
-                  })}
+                </Text>
+                <Text size="sm" color="muted" className="mt-0.5">
+                  {t("notifications.custom_message.from", { name: meta.sender_name })}
                 </Text>
               </div>
+              <button
+                type="button"
+                onClick={() => toast.dismiss(toastId)}
+                aria-label={t("common.close", "Zamknij")}
+                className="-mr-2 -mt-1.5 grid size-9 shrink-0 place-items-center rounded-control text-ethereal-graphite outline-none transition-colors hover:bg-ethereal-ink/5 hover:text-ethereal-ink focus-ring"
+              >
+                <X size={16} strokeWidth={2} aria-hidden="true" />
+              </button>
             </div>
 
-            <Text
-              size="sm"
-              color="graphite"
-              className="whitespace-pre-line leading-relaxed opacity-80"
-            >
+            <Text color="graphite" className="mt-2 whitespace-pre-line leading-relaxed">
               {meta.message}
             </Text>
 
-            <div className="flex items-center justify-between gap-2 mt-1">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               {meta.cta_url ? (
                 <a
                   href={meta.cta_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-xs font-medium text-ethereal-amethyst hover:underline"
+                  className="inline-flex items-center gap-1.5 rounded-chip text-sm font-medium text-ethereal-ink underline decoration-hairline-strong underline-offset-4 transition-colors hover:decoration-ethereal-ink focus-ring"
                 >
-                  <ExternalLink size={12} />
                   {meta.cta_label ?? t("notifications.custom_message.open_link")}
+                  <ExternalLink size={13} aria-hidden="true" />
                 </a>
               ) : (
                 <span />
               )}
               <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
+                className="ml-auto"
                 onClick={() => {
                   toast.dismiss(toastId);
                   markAsRead(notification.id);
@@ -97,16 +113,14 @@ export const CustomAdminMessageToast: React.FC = () => {
                 {t("notifications.custom_message.mark_read")}
               </Button>
             </div>
-          </GlassCard>
+          </div>
         ),
         {
-          // URGENT must be acknowledged — keep it on screen until the user acts.
-          // Lower levels also persist in the notification centre, so let the toast
-          // auto-dismiss instead of stacking into a permanent pile on every load.
+          // URGENT must be acknowledged: it stays on screen until the user acts.
+          // Lower levels also wait in the bell, so the toast leaves by itself
+          // instead of stacking into a pile on every load.
           duration: level === "URGENT" ? Infinity : 14000,
           id: notification.id,
-          position: "top-center",
-          icon: <MessageSquare size={16} />,
         },
       );
     });

@@ -15,7 +15,7 @@ import {
   Outlet,
   Navigate,
 } from "react-router-dom";
-import { Toaster } from "sonner";
+import { PanelToaster } from "@/shared/ui/composites/PanelToaster";
 
 import { useTheme } from "@/shared/theme/useTheme";
 import { PageTransition } from "@/shared/ui/kinematics/PageTransition";
@@ -362,7 +362,7 @@ const PANEL_ROUTE_PRELOADERS: readonly DashboardRoutePreloader[] = [
  * forgot its own gate.
  */
 function RootLayout(): React.JSX.Element {
-  // sonner paints its own skin and would otherwise pick it from the OS, which
+  // sonner draws its loader for a theme and would otherwise pick it from the OS, which
   // is the wrong source once the member can force a theme per device. The
   // controller has already resolved `system` away, so hand it the literal.
   const { resolved } = useTheme();
@@ -372,13 +372,7 @@ function RootLayout(): React.JSX.Element {
       <Suspense fallback={null}>
         <Outlet />
       </Suspense>
-      <Toaster
-        position="top-right"
-        theme={resolved}
-        richColors
-        closeButton
-        duration={4000}
-      />
+      <PanelToaster theme={resolved} />
     </CSRFProvider>
   );
 }
