@@ -151,10 +151,10 @@ export const CreateComposer = ({ initialLastName = "", returnFocusId, onCreated,
       title={t("archive.composers.add_form_title")}
       footer={
         <>
-          <Button type="button" variant="ghost" casing="sentence" disabled={isSubmitting} onClick={onClose}>
+          <Button type="button" variant="ghost" disabled={isSubmitting} onClick={onClose}>
             {t("common.actions.cancel")}
           </Button>
-          <Button type="submit" form={formId} variant="primary" casing="sentence" isLoading={isSubmitting}>
+          <Button type="submit" form={formId} variant="primary" isLoading={isSubmitting}>
             {t(created ? "common.actions.retry" : "archive.composers.add_submit")}
           </Button>
         </>

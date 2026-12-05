@@ -106,7 +106,6 @@ export function GrantorSection({ projectId, budget }: GrantorSectionProps): Reac
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
               <Button
                 variant="outline"
-                casing="sentence"
                 className="self-start"
                 onClick={() => void run("plan", () => FinanceService.downloadKosztorys(projectId, "plan", source))}
                 isLoading={downloading === "plan"}
@@ -116,7 +115,6 @@ export function GrantorSection({ projectId, budget }: GrantorSectionProps): Reac
               </Button>
               <Button
                 variant="outline"
-                casing="sentence"
                 className="self-start"
                 onClick={() => void run("actual", () => FinanceService.downloadKosztorys(projectId, "actual", source))}
                 isLoading={downloading === "actual"}
@@ -145,7 +143,6 @@ export function GrantorSection({ projectId, budget }: GrantorSectionProps): Reac
           {hasNotes ? (
             <Button
               variant="outline"
-              casing="sentence"
               className="self-start"
               onClick={() => void run("notes", () => FinanceService.downloadDocumentNotes(projectId, source))}
               isLoading={downloading === "notes"}

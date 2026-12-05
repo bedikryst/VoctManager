@@ -218,14 +218,13 @@ export const NewRehearsalDialog = ({ projectId, isOpen, onClose }: NewRehearsalD
       description={project?.title}
       footer={
         <>
-          <Button type="button" variant="ghost" casing="sentence" onClick={close} disabled={schedule.isPending}>
+          <Button type="button" variant="ghost" onClick={close} disabled={schedule.isPending}>
             {t("common.actions.cancel", "Anuluj")}
           </Button>
           <Button
             type="submit"
             form={formId}
             variant="primary"
-            casing="sentence"
             isLoading={schedule.isPending}
             disabled={!canSubmit}
           >

@@ -76,7 +76,6 @@ export function CrewEditorPanel({
           type="submit"
           form={formId}
           variant="primary"
-          casing="sentence"
           fullWidth
           disabled={isSubmitting}
           isLoading={isSubmitting}

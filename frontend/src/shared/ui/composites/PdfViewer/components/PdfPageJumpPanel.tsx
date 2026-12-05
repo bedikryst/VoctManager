@@ -136,7 +136,7 @@ export const PdfPageJumpPanel = ({
         }}
         aria-label={t("pdf_viewer.jump_to_page", "Przejdź do strony")}
         aria-valuetext={draftText}
-        className="mt-3 w-full accent-ethereal-gold"
+        className="fader fader-inverse mt-3 w-full"
       />
     </div>
   );

@@ -135,7 +135,6 @@ export const SoloAssignmentsEditor = ({
           <Button
             variant="ghost"
             size="sm"
-            casing="sentence"
             leftIcon={<Plus size={12} aria-hidden="true" />}
             onClick={onAdd}
             disabled={disabled}

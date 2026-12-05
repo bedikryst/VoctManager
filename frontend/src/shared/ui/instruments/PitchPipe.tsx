@@ -410,7 +410,6 @@ export const PitchPipe = ({
           <Button
             variant="outline"
             size="sm"
-            casing="sentence"
             onClick={() => (sequence === "all" ? stopSequence() : soundSequence(piece.pitches, "all"))}
             leftIcon={
               sequence === "all" ? <Square size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />

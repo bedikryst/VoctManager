@@ -410,7 +410,6 @@ export function ScoreBookView({ projectId, projectTitle, canNotifyChoir }: Score
       <SectionHeadActions>
         <Button
           variant={buildIsPrimary ? "primary" : "outline"}
-          casing="sentence"
           className={HEAD_ACT}
           isLoading={busy}
           disabled={busy || !hasProgram || state.bindable_pieces === 0}
@@ -594,7 +593,6 @@ export function ScoreBookView({ projectId, projectTitle, canNotifyChoir }: Score
                 <Button
                   variant="ghost"
                   size="sm"
-                  casing="sentence"
                   leftIcon={<Download size={14} aria-hidden="true" />}
                   onClick={() => void download("clean")}
                 >

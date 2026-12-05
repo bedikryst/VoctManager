@@ -3,8 +3,11 @@
  * @description What a conversation shows before it has a conversation to show —
  * and, either way, the way back out of it.
  *
- * Two states, never one. `checking` is a history still in flight; `failed` is a
- * request that came back with nothing. On a desktop the difference is a detail
+ * Three states, never one. `checking` is a history still in flight; `failed` is a
+ * request that came back with nothing and may come back with something on a
+ * retry; `missing` is an answer that will not change (the conversation is gone,
+ * or the reader is not part of it, as after a stale link), so it offers no
+ * retry and does not blame the connection. On a desktop the difference is a detail
  * in a pane beside an inbox that is still there; on a phone the conversation
  * owns the display, so a loader that also stands in for a dead request is the
  * whole app spinning with no answer and no exit. The back band renders first,
@@ -15,13 +18,21 @@
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, CircleAlert, RotateCw } from "lucide-react";
+import { ArrowLeft, CircleAlert, MessageSquareOff, RotateCw } from "lucide-react";
 
+import { parseApiError } from "@/shared/api/errors";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
 import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
 import { Button } from "@/shared/ui/primitives/Button";
 
-export type ConversationGateStatus = "checking" | "failed";
+export type ConversationGateStatus = "checking" | "failed" | "missing";
+
+/** The gate's state for a read that has no data yet: a 404 or a 403 is final. */
+export const conversationGateStatus = (isError: boolean, error: unknown): ConversationGateStatus => {
+  if (!isError) return "checking";
+  const { kind } = parseApiError(error);
+  return kind === "notfound" || kind === "permission" ? "missing" : "failed";
+};
 
 interface ConversationGateProps {
   status: ConversationGateStatus;
@@ -56,7 +67,18 @@ export const ConversationGate: React.FC<ConversationGateProps> = ({
         </div>
       )}
 
-      {status === "failed" ? (
+      {status === "missing" ? (
+        <StatePanel
+          variant="inline"
+          icon={<MessageSquareOff size={24} strokeWidth={1.5} />}
+          title={t("messages.conversation.missing", "Ta rozmowa jest niedostępna")}
+          description={t(
+            "messages.conversation.missing_desc",
+            "Mogła zostać usunięta albo nie bierzesz w niej udziału.",
+          )}
+          className="px-6"
+        />
+      ) : status === "failed" ? (
         <StatePanel
           variant="inline"
           tone="danger"

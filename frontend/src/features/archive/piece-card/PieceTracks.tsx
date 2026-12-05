@@ -151,7 +151,6 @@ const TrackRow = ({ track, label, editionLabel, autosave }: TrackRowProps) => {
             type="button"
             variant="ghost"
             size="sm"
-            casing="sentence"
             // An offer for an empty value, quiet like the "Dodaj: …" line of Dane.
             className="text-ethereal-graphite hover:text-ethereal-ink"
             aria-label={t("archive.tracks.add_note_aria", { label })}
@@ -169,7 +168,6 @@ const TrackRow = ({ track, label, editionLabel, autosave }: TrackRowProps) => {
             type="button"
             variant="ghost"
             size="sm"
-            casing="sentence"
             isLoading={isMoving}
             leftIcon={<ArrowRightLeft size={16} aria-hidden="true" />}
             onClick={() => move(moveTo)}
@@ -392,7 +390,6 @@ export const PieceTracks = ({ piece, autosave, batch }: PieceTracksProps) => {
                 type="button"
                 variant="ghost"
                 size="sm"
-                casing="sentence"
                 leftIcon={<FolderUp size={16} aria-hidden="true" />}
                 onClick={picker.open}
               >

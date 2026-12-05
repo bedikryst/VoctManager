@@ -57,7 +57,6 @@ export default function ProjectCrewPage(): React.JSX.Element {
       <SectionHeadActions>
         <Button
           variant={crew.length === 0 ? "primary" : "outline"}
-          casing="sentence"
           className="h-11 flex-1 md:h-10 md:flex-none md:py-0"
           onClick={() => setAdding(true)}
         >
@@ -96,7 +95,7 @@ export default function ProjectCrewPage(): React.JSX.Element {
         <SectionLabel
           count={pool.length > 0 ? pool.length : undefined}
           action={
-            <Button variant="ghost" size="sm" casing="sentence" onClick={() => openEditor(null)}>
+            <Button variant="ghost" size="sm" onClick={() => openEditor(null)}>
               {t("projects.crew.add.new", "Nowy współpracownik")}
             </Button>
           }

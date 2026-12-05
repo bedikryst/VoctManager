@@ -113,7 +113,6 @@ export const ProgramRow = ({ projectId, entry, unplaced, acts, arrange }: Progra
     <Button
       variant="outline"
       size="sm"
-      casing="sentence"
       className="border-dashed border-hairline-strong"
       onClick={acts.onPlace}
     >

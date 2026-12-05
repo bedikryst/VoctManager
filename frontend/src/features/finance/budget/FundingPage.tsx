@@ -250,7 +250,6 @@ function FundingWorkspace({ projectId }: FundingWorkspaceProps): React.JSX.Eleme
                 <Button
                   variant="outline"
                   size="sm"
-                  casing="sentence"
                   onClick={() => setOpenSheet({ kind: "add" })}
                 >
                   {t("finance.funding.add", "Dodaj źródło")}

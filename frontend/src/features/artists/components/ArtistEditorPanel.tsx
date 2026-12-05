@@ -240,7 +240,6 @@ export default function ArtistEditorPanel({
           type="submit"
           form={formId}
           variant="primary"
-          casing="sentence"
           fullWidth
           disabled={isSubmitting}
           isLoading={isSubmitting}
@@ -410,7 +409,6 @@ export default function ArtistEditorPanel({
                     type="button"
                     variant="outline"
                     size="sm"
-                    casing="sentence"
                     onClick={() => setAssessed(proposal)}
                     disabled={isSubmitting}
                   >

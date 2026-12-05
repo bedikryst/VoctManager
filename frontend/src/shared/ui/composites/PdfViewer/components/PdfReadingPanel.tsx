@@ -286,8 +286,10 @@ export const PdfReadingPanel = ({
                 aria-pressed={isActive}
                 className={cn(
                   "flex h-10 items-center gap-2 rounded-chip px-3 text-left transition-colors",
+                  // A chosen value is ink, never gold (.ai/04, "The desk"): on the
+                  // island that is its ivory, with the island's ground for the label.
                   isActive
-                    ? "bg-ethereal-gold/15 text-ethereal-gold"
+                    ? "bg-ink-on-inverse text-surface-inverse"
                     : "bg-ink-on-inverse/5 text-ink-on-inverse hover:bg-ink-on-inverse/10",
                 )}
               >

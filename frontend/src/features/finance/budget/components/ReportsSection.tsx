@@ -86,7 +86,6 @@ export function ReportsSection({ projectId, budget }: ReportsSectionProps): Reac
           </Text>
           <Button
             variant="outline"
-            casing="sentence"
             className="self-start"
             onClick={() => void download("board")}
             isLoading={downloading === "board"}
@@ -120,7 +119,6 @@ export function ReportsSection({ projectId, budget }: ReportsSectionProps): Reac
           {isDirty && (
             <Button
               variant="ghost"
-              casing="sentence"
               className="self-start"
               onClick={save}
               isLoading={saveSummary.isPending}
@@ -149,7 +147,6 @@ export function ReportsSection({ projectId, budget }: ReportsSectionProps): Reac
           )}
           <Button
             variant="outline"
-            casing="sentence"
             className="self-start"
             onClick={() => void download("patron")}
             isLoading={downloading === "patron"}

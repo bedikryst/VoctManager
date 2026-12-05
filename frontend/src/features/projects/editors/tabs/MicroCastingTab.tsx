@@ -510,7 +510,7 @@ export const MicroCastingTab = ({
           "Divisi rozdziela głosy w konkretnym utworze, więc najpierw ułóż program.",
         )}
         actions={
-          <Button asChild variant="outline" size="sm" casing="sentence">
+          <Button asChild variant="outline" size="sm">
             <Link to={projectHubPath(projectId, "program")}>
               {t("projects.micro_cast.empty.pieces_action", "Otwórz program")}
             </Link>
@@ -639,7 +639,6 @@ export const MicroCastingTab = ({
                       <Button
                         variant="outline"
                         size="sm"
-                        casing="sentence"
                         leftIcon={<Wand2 size={12} aria-hidden="true" />}
                         onClick={handleFillPiece}
                         disabled={pieceFill.seats.length === 0 || isSaving}
@@ -656,7 +655,6 @@ export const MicroCastingTab = ({
                       <Button
                         variant="ghost"
                         size="sm"
-                        casing="sentence"
                         leftIcon={<ListChecks size={12} aria-hidden="true" />}
                         onClick={() => setIsProgramFillOpen(true)}
                         disabled={programFill.seats === 0 || isDirty || isSaving}
@@ -682,7 +680,6 @@ export const MicroCastingTab = ({
                           asChild
                           variant="outline"
                           size="sm"
-                          casing="sentence"
                           leftIcon={
                             <PlayCircleIcon size={12} aria-hidden="true" />
                           }
@@ -713,7 +710,7 @@ export const MicroCastingTab = ({
                       )}
                     </Caption>
                     {selectedPieceId && (
-                      <Button asChild variant="ghost" size="sm" casing="sentence">
+                      <Button asChild variant="ghost" size="sm">
                         <Link
                           to={`/panel/archive-management/${selectedPieceId}`}
                         >

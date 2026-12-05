@@ -60,7 +60,11 @@ export const ChoirSystem = ({
           key={row.key}
           className="grid min-h-7 grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 md:flex md:min-h-8.5 md:gap-4.5"
         >
-          <Text as="span" size="base" weight="medium" className="md:w-24 md:shrink-0">
+          {/* The name column holds the longest section name on the desk
+              (`Instrumentaliści`). A phone cannot spare that width from the
+              measure, so a long name breaks there, hyphenated in the page's
+              language, instead of running under its bar. */}
+          <Text as="span" size="base" weight="medium" className="min-w-0 hyphens-auto wrap-break-word md:w-36 md:shrink-0">
             {row.name}
           </Text>
           {(row.measure !== undefined || row.action === undefined) && (

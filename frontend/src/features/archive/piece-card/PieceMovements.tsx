@@ -49,7 +49,6 @@ const PageLink = ({ score, editionId, page }: {
       type="button"
       variant="ghost"
       size="sm"
-      casing="sentence"
       className="min-h-8 max-w-56 px-2"
       aria-label={edition
         ? t("archive.piece_card.go_to_page_in_edition", { page, edition: editionLabel })

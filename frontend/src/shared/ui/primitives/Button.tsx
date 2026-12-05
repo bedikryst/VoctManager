@@ -12,11 +12,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/shared/lib/utils";
 
 export const buttonVariants = cva(
-  // Control type: the overline sizes at the control tracking (0.1em). The wider
-  // 0.14em is the `Eyebrow` role and stays out of here — a button label sits
-  // beside chips and inputs, not beside headings. No `!important` on the size:
-  // a caller that needs a different one must be able to say so.
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-overline uppercase tracking-[0.1em] font-bold antialiased transition-all duration-300 focus-ring disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] cursor-pointer",
+  // One casing, the desk's (`.ai/04_design_system.md`, "The desk"): a label is
+  // sentence case at reading size, medium, never tracked out, so no screen can
+  // set its buttons in capitals. No `!important` on the size: a caller that
+  // needs a different one must be able to say so.
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-sm font-medium antialiased transition-all duration-300 focus-ring disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] cursor-pointer",
   {
     variants: {
       variant: {
@@ -31,8 +31,9 @@ export const buttonVariants = cva(
         // Flat: no bevel, no cast, no glow. The fill alone marks the primary
         // act, and the hover presses it a step darker rather than lifting it.
         // The transparent border keeps its height equal to an outlined button's.
+        // The one primary action keeps a heavier weight than its neighbours.
         primary:
-          "bg-ethereal-gold text-surface-inverse border border-transparent hover:bg-ethereal-gold-deep",
+          "bg-ethereal-gold text-surface-inverse border border-transparent font-semibold hover:bg-ethereal-gold-deep",
         // `marble` rather than white: the fill means "a step brighter than the
         // card under me", which is a rung, not a colour. On light the two are
         // within one value step of each other; on dark it lifts off the card
@@ -49,11 +50,11 @@ export const buttonVariants = cva(
       },
       size: {
         default: "px-5 py-2.5",
-        sm: "px-4 py-2 text-overline-sm",
+        sm: "px-4 py-2",
         // `touch` guarantees a >=44px hit area for thumb-driven primary actions
-        // (schedule RSVP, sheet footers) without shrinking the type like `sm`.
+        // (schedule RSVP, sheet footers).
         touch: "min-h-11 px-5 py-3",
-        lg: "px-8 py-3.5 text-xs",
+        lg: "px-8 py-3.5",
         // 44px, not 40: an icon-only control is the smallest target on the
         // screen and has no label to widen it, so it is exactly where the touch
         // floor matters most.
@@ -62,24 +63,11 @@ export const buttonVariants = cva(
       fullWidth: {
         true: "w-full",
       },
-      // `label` is the panel's control type above. `sentence` is the redesigned
-      // screens': sentence case at reading size, no tracking, for a screen
-      // that sets nothing in caps (`.ai/04_design_system.md`, "The desk").
-      // Declared after `size`, so its type size wins.
-      casing: {
-        label: "",
-        sentence: "normal-case tracking-normal text-sm font-medium",
-      },
     },
-    compoundVariants: [
-      // The one primary action keeps a heavier weight than its neighbours.
-      { variant: "primary", casing: "sentence", class: "font-semibold" },
-    ],
     defaultVariants: {
       variant: "primary",
       size: "default",
       fullWidth: false,
-      casing: "label",
     },
   },
 );
@@ -110,7 +98,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       variant,
       size,
       fullWidth,
-      casing,
       isLoading = false,
       leftIcon,
       rightIcon,
@@ -178,7 +165,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Comp
         ref={ref}
-        className={cn(buttonVariants({ variant, size, fullWidth, casing, className }))}
+        className={cn(buttonVariants({ variant, size, fullWidth, className }))}
         disabled={isDisabled}
         aria-disabled={isDisabled}
         // A loading button is disabled, and a disabled control announces nothing

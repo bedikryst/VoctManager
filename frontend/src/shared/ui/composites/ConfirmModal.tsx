@@ -15,7 +15,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cva } from "class-variance-authority";
-import { Button, type ButtonProps } from "@/shared/ui/primitives/Button";
+import { Button } from "@/shared/ui/primitives/Button";
 import { Heading, Text } from "@/shared/ui/primitives/typography";
 import { BodyScrollLock } from "@/shared/lib/dom/useBodyScrollLock";
 import { useFocusTrap } from "@/shared/lib/dom/useFocusTrap";
@@ -61,8 +61,6 @@ export interface ConfirmModalProps {
    * step larger.
    */
   icon?: React.ReactNode | null;
-  /** The buttons' casing; a screen whose buttons are sentence case passes it. */
-  casing?: ButtonProps["casing"];
 }
 
 export const ConfirmModal = ({
@@ -81,7 +79,6 @@ export const ConfirmModal = ({
   cancelText,
   isDestructive = true,
   icon,
-  casing,
 }: ConfirmModalProps): React.ReactPortal | null => {
   const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
@@ -182,13 +179,12 @@ export const ConfirmModal = ({
             </div>
 
             <div className="bg-ethereal-alabaster px-6 py-4 flex justify-end gap-3 border-t border-ethereal-incense/10">
-              <Button ref={cancelRef} variant="ghost" casing={casing} onClick={onCancel} disabled={isLoading}>
+              <Button ref={cancelRef} variant="ghost" onClick={onCancel} disabled={isLoading}>
                 {resolvedCancelText}
               </Button>
               <Button
                 ref={confirmRef}
                 variant={isDestructive ? "destructive" : "primary"}
-                casing={casing}
                 onClick={onConfirm}
                 isLoading={isLoading}
                 disabled={confirmDisabled}

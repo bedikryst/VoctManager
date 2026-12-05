@@ -132,13 +132,13 @@ export const ManagerDates = (): React.JSX.Element => {
   const newRehearsalLabel = t("schedule.manager.new_rehearsal", "Nowa próba");
   const newRehearsal =
     projects.length === 0 ? null : filtered ? (
-      <Button variant="outline" casing="sentence" className="hidden md:inline-flex" onClick={() => setCreatingFor(filtered.id)}>
+      <Button variant="outline" className="hidden md:inline-flex" onClick={() => setCreatingFor(filtered.id)}>
         {newRehearsalLabel}
       </Button>
     ) : (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" casing="sentence" className="hidden md:inline-flex">
+          <Button variant="outline" className="hidden md:inline-flex">
             {newRehearsalLabel}
           </Button>
         </DropdownMenuTrigger>

@@ -92,7 +92,6 @@ export function LocationEditorPanel({
           type="submit"
           form={formId}
           variant="primary"
-          casing="sentence"
           disabled={isSubmitting}
           isLoading={isSubmitting}
           fullWidth

@@ -49,7 +49,6 @@ export const CrewPoolRow = ({
         <Button
           variant="outline"
           size="sm"
-          casing="sentence"
           isLoading={isBusy}
           onClick={onAdd}
           aria-label={t("projects.crew.card.add_aria", "Dodaj {{name}} do ekipy", { name })}
@@ -97,10 +96,10 @@ export const AddToCrewDialog = ({
       title={t("projects.crew.add.title", "Dodaj do ekipy")}
       footer={
         <>
-          <Button type="button" variant="ghost" casing="sentence" onClick={onNew}>
+          <Button type="button" variant="ghost" onClick={onNew}>
             {t("projects.crew.add.new", "Nowy współpracownik")}
           </Button>
-          <Button type="button" variant="outline" casing="sentence" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             {t("projects.crew.add.done", "Gotowe")}
           </Button>
         </>

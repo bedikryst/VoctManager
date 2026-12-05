@@ -89,11 +89,11 @@ export const RehearsalPlanReadView = ({
         action={
           onEdit &&
           (!hasRows && isOver ? (
-            <Button variant="outline" casing="sentence" className="h-10 py-0" onClick={onEdit}>
+            <Button variant="outline" className="h-10 py-0" onClick={onEdit}>
               {t("rehearsals.plan.record", "Zapisz, co było ćwiczone")}
             </Button>
           ) : (
-            <Button variant="ghost" casing="sentence" className="h-10 py-0" onClick={onEdit}>
+            <Button variant="ghost" className="h-10 py-0" onClick={onEdit}>
               {hasRows ? t("rehearsals.plan.edit", "Edytuj plan") : t("rehearsals.plan.compose", "Ułóż plan")}
             </Button>
           ))

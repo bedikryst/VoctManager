@@ -275,7 +275,6 @@ export const TrackBatchUpload = ({
             type="button"
             variant="outline"
             size="sm"
-            casing="sentence"
             onClick={() => void run()}
             disabled={!canRun}
             isLoading={isRunning}
@@ -294,7 +293,6 @@ export const TrackBatchUpload = ({
           type="button"
           variant="ghost"
           size="sm"
-          casing="sentence"
           onClick={onDone}
           disabled={isRunning}
         >

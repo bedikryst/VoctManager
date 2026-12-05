@@ -1,8 +1,9 @@
 /**
  * @file OfflineReadyCard.tsx
- * @description One strip on the chorister's home: take every upcoming concert
- * offline in a single tap, and — the half that matters more — say plainly what
- * that means before they tap.
+ * @description One section of the chorister's home, on the sheet like the plan
+ * above it: take every upcoming concert offline in a single tap, and — the half
+ * that matters more — say plainly what that means before they tap. The download
+ * is the page's gold until everything is stored; then it is an outline refresh.
  *
  * The per-concert control in the Songbook is precise but buried: it sits in a
  * project header a singer has to go looking for, which is not where the thought
@@ -14,13 +15,12 @@
  * @module features/materials/components
  */
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useId, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
   Check,
-  CircleHelp,
   CloudDownload,
   Loader2,
   Lock,
@@ -28,16 +28,15 @@ import {
   PencilLine,
   RotateCw,
   TriangleAlert,
-  WifiOff,
 } from "lucide-react";
 
 import { useOfflineStore } from "@/shared/offline/useOfflineStore";
 import { useArtistPreview } from "@/app/providers/ArtistPreviewProvider";
 import { isServiceWorkerSupported } from "@/shared/offline/offlineClient";
 import { BottomSheet } from "@/shared/ui/composites/BottomSheet";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Text } from "@/shared/ui/primitives/typography";
 
 import {
   downloadGroupWithMarks,
@@ -63,6 +62,7 @@ export const OfflineReadyCard = (): React.JSX.Element | null => {
 
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const headingId = useId();
 
   const stored = groups.filter((group) => manifests[group.project.id]).length;
   const allStored = groups.length > 0 && stored === groups.length;
@@ -112,78 +112,57 @@ export const OfflineReadyCard = (): React.JSX.Element | null => {
 
   return (
     <>
-      <GlassCard contentClassName="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <span
-            className={
-              allStored
-                ? "mt-0.5 shrink-0 rounded-full bg-ethereal-sage/15 p-2.5 text-ethereal-sage"
-                : "mt-0.5 shrink-0 rounded-full bg-ethereal-gold/15 p-2.5 text-ethereal-gold"
+      <section aria-labelledby={headingId} className="border-t border-hairline pt-6">
+        <SectionLabel id={headingId}>{t("offline.prep.eyebrow", "Bez internetu")}</SectionLabel>
+        <Text as="p" size="md" weight="medium" className="flex items-center gap-2">
+          {allStored && <Check size={16} className="shrink-0 text-ethereal-sage" aria-hidden="true" />}
+          {allStored
+            ? t("offline.prep.title_ready", "Masz wszystko na swoim telefonie")
+            : t("offline.prep.title", "Przygotuj się na próbę")}
+        </Text>
+        <Text as="p" size="sm" color="graphite" className="mt-1">
+          {t("offline.prep.scope", {
+            defaultValue:
+              "{{concerts}} nadchodzące · {{pieces}} utworów · {{tracks}} nagrań · nuty z oznaczeniami",
+            concerts: scope.concerts,
+            pieces: scope.pieces,
+            tracks: scope.tracks,
+          })}
+        </Text>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Button
+            variant={allStored ? "outline" : "primary"}
+            size="touch"
+            onClick={handleDownload}
+            disabled={busy !== null}
+            leftIcon={
+              busy !== null ? (
+                <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+              ) : allStored ? (
+                <RotateCw size={16} aria-hidden="true" />
+              ) : (
+                <CloudDownload size={16} aria-hidden="true" />
+              )
             }
           >
-            {allStored ? (
-              <Check size={18} aria-hidden="true" />
-            ) : (
-              <WifiOff size={18} aria-hidden="true" />
-            )}
-          </span>
-          <div className="min-w-0">
-            <Eyebrow as="p" color="muted">
-              {t("offline.prep.eyebrow", "Bez internetu")}
-            </Eyebrow>
-            <Text as="p" weight="semibold" className="mt-0.5">
-              {allStored
-                ? t("offline.prep.title_ready", "Masz wszystko na swoim telefonie")
-                : t("offline.prep.title", "Przygotuj się na próbę")}
-            </Text>
-            <Caption color="muted" className="mt-1 block">
-              {t("offline.prep.scope", {
-                defaultValue:
-                  "{{concerts}} nadchodzące · {{pieces}} utworów · {{tracks}} nagrań · nuty z oznaczeniami",
-                concerts: scope.concerts,
-                pieces: scope.pieces,
-                tracks: scope.tracks,
-              })}
-            </Caption>
-            <button
-              type="button"
-              onClick={() => setSheetOpen(true)}
-              className="mt-1.5 inline-flex items-center gap-1.5 text-ethereal-graphite/70 transition-colors hover:text-ethereal-gold"
-            >
-              <CircleHelp size={13} aria-hidden="true" />
-              <Caption>
-                {t("offline.prep.explain", "Co dokładnie się pobierze?")}
-              </Caption>
-            </button>
-          </div>
+            {busy !== null
+              ? t("offline.prep.busy", "Pobieram… {{done}}/{{total}}", {
+                  done: busy.done,
+                  total: busy.total,
+                })
+              : allStored
+                ? t("offline.prep.refresh", "Odśwież")
+                : t("offline.prep.action", "Pobierz na offline")}
+          </Button>
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            className="inline-flex min-h-11 items-center rounded-control text-sm text-ethereal-graphite underline decoration-ethereal-graphite/40 underline-offset-4 transition-colors hover:text-ethereal-ink hover:decoration-ethereal-ink focus-ring"
+          >
+            {t("offline.prep.explain", "Co dokładnie się pobierze?")}
+          </button>
         </div>
-
-        <Button
-          variant={allStored ? "ghost" : "primary"}
-          size="touch"
-          onClick={handleDownload}
-          disabled={busy !== null}
-          className="shrink-0"
-          leftIcon={
-            busy !== null ? (
-              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-            ) : allStored ? (
-              <RotateCw size={16} aria-hidden="true" />
-            ) : (
-              <CloudDownload size={16} aria-hidden="true" />
-            )
-          }
-        >
-          {busy !== null
-            ? t("offline.prep.busy", "Pobieram… {{done}}/{{total}}", {
-                done: busy.done,
-                total: busy.total,
-              })
-            : allStored
-              ? t("offline.prep.refresh", "Odśwież")
-              : t("offline.prep.action", "Pobierz na offline")}
-        </Button>
-      </GlassCard>
+      </section>
 
       <BottomSheet
         isOpen={sheetOpen}
@@ -243,7 +222,7 @@ const SheetFact = ({
   body: string;
 }): React.JSX.Element => (
   <li className="flex items-start gap-3">
-    <span className="mt-0.5 shrink-0 rounded-full bg-ethereal-gold/12 p-2 text-ethereal-gold">
+    <span className="mt-0.5 shrink-0 text-ethereal-graphite">
       <Icon size={15} aria-hidden="true" />
     </span>
     <div className="min-w-0">

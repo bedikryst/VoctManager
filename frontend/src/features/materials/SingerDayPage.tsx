@@ -128,7 +128,6 @@ const SingerDay = ({ event }: { readonly event: TimelineEvent }): React.JSX.Elem
           would open their own copy under the member's name: present, and inert. */}
       <Button
         variant="outline"
-        casing="sentence"
         inert={isPreview}
         className={cn("h-11 flex-1 md:h-10 md:flex-none md:py-0", isPreview && INERT_SURFACE)}
         onClick={() => setCardOpen(true)}

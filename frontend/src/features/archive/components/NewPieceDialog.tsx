@@ -133,14 +133,13 @@ export const NewPieceDialog = ({
       description={t("archive.new_piece.hint", "Resztę danych uzupełnisz na karcie utworu.")}
       footer={
         <>
-          <Button type="button" variant="ghost" casing="sentence" disabled={isPending} onClick={onClose}>
+          <Button type="button" variant="ghost" disabled={isPending} onClick={onClose}>
             {t("common.actions.cancel", "Anuluj")}
           </Button>
           <Button
             type="submit"
             form={formId}
             variant="primary"
-            casing="sentence"
             isLoading={isPending}
             disabled={!title.trim()}
           >

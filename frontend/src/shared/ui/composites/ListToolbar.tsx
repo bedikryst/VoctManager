@@ -119,7 +119,7 @@ export const ListCensus = ({ total, noun, narrowed }: ListCensusProps): React.JS
 );
 
 interface ToolbarButtonProps
-  extends Omit<ButtonProps, "children" | "leftIcon" | "rightIcon" | "casing" | "asChild"> {
+  extends Omit<ButtonProps, "children" | "leftIcon" | "rightIcon" | "asChild"> {
   readonly icon: React.ReactNode;
   readonly label: string;
   /**
@@ -148,7 +148,6 @@ export const ToolbarButton = ({
 }: ToolbarButtonProps): React.JSX.Element => (
   <Button
     variant={variant}
-    casing="sentence"
     leftIcon={icon}
     className={cn(
       "shrink-0 max-md:size-11 max-md:gap-0 max-md:p-0 md:h-10 md:py-0",

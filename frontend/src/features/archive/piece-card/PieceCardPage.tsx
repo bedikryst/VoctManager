@@ -233,7 +233,6 @@ const PhoneReviewBar = ({
         <Button
           variant="primary"
           size="sm"
-          casing="sentence"
           data-review-approve=""
           isLoading={isApproving}
           onClick={onApprove}
@@ -267,7 +266,6 @@ const ApprovalProgress = ({ progress, isPublishing, canPublish, onPublish }: {
           type="button"
           variant="ghost"
           size="sm"
-          casing="sentence"
           isLoading={isPublishing}
           disabled={!canPublish}
           onClick={onPublish}
@@ -656,7 +654,6 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
                     {isReviewing && (
                       <Button
                         variant="primary"
-                        casing="sentence"
                         data-review-approve=""
                         className="max-w-full whitespace-normal"
                         isLoading={approveEdition.isPending}
@@ -731,7 +728,6 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
                     <Button
                       variant="outline"
                       size="sm"
-                      casing="sentence"
                       aria-label={t("archive.piece_card.open_score")}
                       onClick={() => showEdition(scorePdf.id)}
                     >
@@ -755,7 +751,6 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
                       <Button
                         variant="primary"
                         size="sm"
-                        casing="sentence"
                         data-review-approve=""
                         isLoading={approveEdition.isPending}
                         onClick={() => setIsApproveOpen(true)}
@@ -813,7 +808,6 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
         description={t("archive.piece_card.approve_modal_body")}
         icon={null}
         isDestructive={false}
-        casing="sentence"
         confirmText={t(hasUnchecked ? "archive.piece_card.approve_back_to_review" : "archive.piece_card.approve_btn")}
         cancelText={t("common.actions.cancel")}
         isLoading={!hasUnchecked && (approveEdition.isPending || autosave.isSaving)}
@@ -838,12 +832,12 @@ const PieceCard = ({ id }: { id: string }): React.JSX.Element => {
             <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto">
               {autosave.drafts.map((draft) => (
                 <li key={draft.id} className="flex flex-wrap items-center justify-between gap-1">
-                  <Button type="button" variant="ghost" size="sm" casing="sentence" disabled={autosave.isSaving}
+                  <Button type="button" variant="ghost" size="sm" disabled={autosave.isSaving}
                     onClick={draft.retry ?? (() => leaveApprovalForField(draft.id))}
                   >
                     {t(draft.retry ? "archive.piece_card.retry_draft" : "archive.piece_card.edit_draft", { field: draft.label })}
                   </Button>
-                  <Button type="button" variant="ghost" size="sm" casing="sentence" disabled={autosave.isSaving}
+                  <Button type="button" variant="ghost" size="sm" disabled={autosave.isSaving}
                     onClick={draft.discard}
                   >
                     {t("archive.piece_card.discard_draft", { field: draft.label })}

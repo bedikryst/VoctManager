@@ -128,7 +128,6 @@ export const IpaRecomputeActions = ({ piece, ipa }: {
             <Button
               size="sm"
               variant="outline"
-              casing="sentence"
               leftIcon={<RefreshCw size={14} aria-hidden="true" />}
               isLoading={isRunning}
               disabled={isRunning}

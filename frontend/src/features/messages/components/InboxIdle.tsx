@@ -56,7 +56,7 @@ export const InboxIdle = ({ threads, channels, isManager, onCompose }: InboxIdle
         {hint}
       </Text>
       {isEmpty && (
-        <Button type="button" variant="primary" casing="sentence" onClick={onCompose} className="mt-6">
+        <Button type="button" variant="primary" onClick={onCompose} className="mt-6">
           {t("messages.new", "Nowa wiadomość")}
         </Button>
       )}

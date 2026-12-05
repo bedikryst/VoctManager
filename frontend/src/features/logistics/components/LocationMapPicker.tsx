@@ -455,7 +455,6 @@ const MapPickerSurface = ({
         <Button
           type="button"
           variant="secondary"
-          casing="sentence"
           onClick={handleLocateMe}
           disabled={isLocating}
           leftIcon={

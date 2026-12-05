@@ -269,7 +269,6 @@ export const ComposerRecordDialog = ({
               type="button"
               variant="outline"
               size="sm"
-              casing="sentence"
               onClick={runRefresh}
               isLoading={refresh.isPending}
               leftIcon={refresh.isPending ? undefined : <RefreshCcw size={16} aria-hidden="true" />}

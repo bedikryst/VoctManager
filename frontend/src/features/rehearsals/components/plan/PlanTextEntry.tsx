@@ -149,10 +149,10 @@ export const PlanTextEntry = <T,>({
       )}
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button variant="ghost" size="sm" casing="sentence" onClick={onCancel}>
+        <Button variant="ghost" size="sm" onClick={onCancel}>
           {t("common.actions.cancel", "Anuluj")}
         </Button>
-        <Button variant="primary" size="sm" casing="sentence" onClick={insert} disabled={rows.length === 0}>
+        <Button variant="primary" size="sm" onClick={insert} disabled={rows.length === 0}>
           {t("rehearsals.plan.text.insert", "Dodaj {{count}} punktów", { count: rows.length })}
         </Button>
       </div>

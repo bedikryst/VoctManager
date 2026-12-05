@@ -144,7 +144,7 @@ export const RunnerEvening = ({
           "Nie jesteś już asystentem w tym projekcie albo próby już nie ma. Zapytaj menedżera, jeśli to pomyłka.",
         )}
         actions={
-          <Button variant="outline" casing="sentence" asChild>
+          <Button variant="outline" asChild>
             <Link to={backTo.to}>{backTo.label}</Link>
           </Button>
         }
@@ -362,7 +362,6 @@ const RunnerSheet = ({
       {gold && (
         <Button
           variant="primary"
-          casing="sentence"
           className="h-11 flex-1 md:h-10 md:flex-none md:py-0"
           onClick={gold.run}
           isLoading={gold.busy}
@@ -521,7 +520,6 @@ const RunnerSheet = ({
           <div className="mt-6 flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-4">
             <Button
               variant="outline"
-              casing="sentence"
               className="shrink-0"
               onClick={() => void carryOver()}
               isLoading={carryPlan.isPending}

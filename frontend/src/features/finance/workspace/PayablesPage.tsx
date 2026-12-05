@@ -566,7 +566,6 @@ export default function PayablesPage(): React.JSX.Element {
           {hasFilters && (
             <Button
               variant="ghost"
-              casing="sentence"
               onClick={clearFilters}
               leftIcon={<X size={14} aria-hidden="true" />}
               className="self-start xl:self-end"

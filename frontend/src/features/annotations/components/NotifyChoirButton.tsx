@@ -143,7 +143,6 @@ export const NotifyChoirButton = ({
     return (
       <Button
         variant={armed ? "primary" : "outline"}
-        casing="sentence"
         leftIcon={
           armed ? <Check size={14} aria-hidden="true" /> : <Megaphone size={14} aria-hidden="true" />
         }

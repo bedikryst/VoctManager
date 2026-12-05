@@ -145,7 +145,6 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
           <Button
             type="button"
             variant={form === "page" ? "outline" : "primary"}
-            casing={form === "page" ? "sentence" : undefined}
             onClick={onSend}
             disabled={isEmpty}
             leftIcon={<Send size={14} />}

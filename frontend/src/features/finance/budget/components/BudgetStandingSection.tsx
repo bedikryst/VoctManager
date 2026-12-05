@@ -114,7 +114,6 @@ export function BudgetStandingSection({ projectId, budget, isBoard }: BudgetStan
     <>
       <Button
         variant="outline"
-        casing="sentence"
         className="self-start"
         onClick={() => setOpenAct("close")}
         disabled={unsettled}
@@ -153,7 +152,6 @@ export function BudgetStandingSection({ projectId, budget, isBoard }: BudgetStan
               <SectionHeadActions>
                 <Button
                   variant="primary"
-                  casing="sentence"
                   className="order-first h-11 flex-1 md:h-10 md:flex-none md:py-0"
                   onClick={() => setOpenAct("approve")}
                   leftIcon={<Lock size={14} aria-hidden="true" />}
@@ -168,7 +166,6 @@ export function BudgetStandingSection({ projectId, budget, isBoard }: BudgetStan
                 {closeAct}
                 <Button
                   variant="ghost"
-                  casing="sentence"
                   className="self-start"
                   onClick={() => setOpenAct("reopen")}
                   leftIcon={<LockOpen size={14} aria-hidden="true" />}
@@ -180,7 +177,6 @@ export function BudgetStandingSection({ projectId, budget, isBoard }: BudgetStan
             {status === "CLOSED" && (
               <Button
                 variant="ghost"
-                casing="sentence"
                 className="self-start"
                 onClick={() => setOpenAct("reopen")}
                 leftIcon={<Undo2 size={14} aria-hidden="true" />}

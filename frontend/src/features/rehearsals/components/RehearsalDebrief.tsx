@@ -111,7 +111,6 @@ const DebriefEditor = ({
         <Stamp rehearsal={rehearsal} />
         <Button
           variant="outline"
-          casing="sentence"
           onClick={handleSave}
           disabled={!isDirty || isSaving}
           isLoading={isSaving}

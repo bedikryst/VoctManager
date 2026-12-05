@@ -1,6 +1,6 @@
 /**
  * @file RehearsalPlanTimeline.tsx
- * @description The plan as it is read, not edited: a gold spine, a clock
+ * @description The plan as it is read, not edited: a hairline spine, a clock
  * rubric where the reader is shown one (`shownClocks`: every effective clock
  * for staff; anchors and the reader's own arrival and release for a
  * chorister — promises, not the budget), the title, the note under it, and a tick
@@ -36,7 +36,7 @@ import { Check } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import { toastApiError } from "@/shared/api/errors";
-import { Caption, Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 import type { RehearsalPlanItem } from "@/shared/types";
 import { shownClocks } from "../../lib/rehearsalPlan";
 
@@ -190,7 +190,7 @@ export const RehearsalPlanTimeline = ({
                 ? "border-ethereal-sage bg-ethereal-sage text-ethereal-alabaster"
                 : isBreak
                   ? "border-ethereal-graphite/25 bg-ethereal-marble"
-                  : "border-ethereal-gold bg-ethereal-marble",
+                  : "border-ethereal-graphite bg-ethereal-marble",
             )}
           >
             {isDone && (
@@ -206,7 +206,7 @@ export const RehearsalPlanTimeline = ({
             {href ? (
               <Link
                 to={href}
-                className="rounded-chip focus-ring hover:text-ethereal-gold"
+                className="rounded-chip underline-offset-4 focus-ring hover:underline"
               >
                 {title}
               </Link>
@@ -236,7 +236,7 @@ export const RehearsalPlanTimeline = ({
         const isCurrent = row.id === currentId;
         const column = cn(
           "relative flex min-w-0 flex-1 flex-col gap-0.5 border-l",
-          isCurrent ? "border-l-2 border-ethereal-ink" : "border-ethereal-gold/40",
+          isCurrent ? "border-l-2 border-ethereal-ink" : "border-ethereal-graphite/25",
           row.is_reserve && "border-dashed",
           indent,
           isLast ? "pb-0" : isStand ? "pb-5" : "pb-3",
@@ -248,14 +248,14 @@ export const RehearsalPlanTimeline = ({
                 <span aria-hidden="true" className={cn("shrink-0", clockWidth)} />
                 <div
                   className={cn(
-                    "min-w-0 flex-1 border-l border-dashed border-ethereal-gold/40",
+                    "min-w-0 flex-1 border-l border-dashed border-ethereal-graphite/25",
                     indent,
                     isStand ? "pb-5" : "pb-3",
                   )}
                 >
-                  <Eyebrow color="default">
+                  <Text as="p" size={isStand ? "md" : "sm"} weight="medium" color="graphite">
                     {t("rehearsals.plan.reserve.title", "Jeśli starczy czasu")}
-                  </Eyebrow>
+                  </Text>
                 </div>
               </li>
             )}

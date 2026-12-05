@@ -76,7 +76,6 @@ export function OfficeExport(): React.JSX.Element {
         />
         <Button
           variant="outline"
-          casing="sentence"
           onClick={() => void handleExport()}
           isLoading={isExporting}
           leftIcon={<FileSpreadsheet size={14} aria-hidden="true" />}

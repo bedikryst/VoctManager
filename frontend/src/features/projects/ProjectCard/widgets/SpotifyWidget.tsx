@@ -67,7 +67,7 @@ export function SpotifyWidget({ playlistUrl }: SpotifyWidgetProps): React.JSX.El
   const consented = useSpotifyConsent();
 
   const openOutside = externalUrl && (
-    <Button asChild variant="outline" casing="sentence" className="h-11 md:h-10 md:py-0">
+    <Button asChild variant="outline" className="h-11 md:h-10 md:py-0">
       <a href={externalUrl} target="_blank" rel="noopener noreferrer">
         <ExternalLink size={14} aria-hidden="true" />
         {t("projects.spotify.open_external", "Otwórz w Spotify")}
@@ -105,7 +105,6 @@ export function SpotifyWidget({ playlistUrl }: SpotifyWidgetProps): React.JSX.El
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
-          casing="sentence"
           className="h-11 md:h-10 md:py-0"
           onClick={() => setSpotifyConsent(true)}
           leftIcon={<PlayCircle size={14} aria-hidden="true" />}

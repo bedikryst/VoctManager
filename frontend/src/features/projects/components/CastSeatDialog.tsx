@@ -54,10 +54,10 @@ export const CastSeatDialog = ({ name, seat, options, onSave, onClose }: CastSea
       description={name}
       footer={
         <>
-          <Button type="button" variant="ghost" casing="sentence" onClick={onClose} disabled={isSaving}>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={isSaving}>
             {t("common.actions.cancel", "Anuluj")}
           </Button>
-          <Button type="submit" form={formId} variant="primary" casing="sentence" isLoading={isSaving}>
+          <Button type="submit" form={formId} variant="primary" isLoading={isSaving}>
             {t("common.actions.save", "Zapisz")}
           </Button>
         </>

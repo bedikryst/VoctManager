@@ -244,7 +244,6 @@ export default function ArchiveComposersPage(): React.JSX.Element {
               isNarrowed ? (
                 <Button
                   variant="ghost"
-                  casing="sentence"
                   onClick={() => {
                     setSearchTerm("");
                     setFilter(null);
@@ -256,7 +255,6 @@ export default function ArchiveComposersPage(): React.JSX.Element {
               ) : (
                 <Button
                   variant="outline"
-                  casing="sentence"
                   onClick={() => setIsAdding(true)}
                   leftIcon={<Plus size={16} aria-hidden="true" />}
                 >
@@ -314,7 +312,6 @@ export default function ArchiveComposersPage(): React.JSX.Element {
       <ConfirmModal
         isOpen={pendingDelete !== null}
         isDestructive
-        casing="sentence"
         title={t("archive.composers.delete_modal_title", "Usunąć kompozytora?")}
         description={t(
           "archive.composers.delete_modal_desc",

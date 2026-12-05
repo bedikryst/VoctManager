@@ -147,13 +147,13 @@ export const ShelfSlip = ({
           </ul>
         )}
         <div className="mb-3 mt-3.5 flex flex-wrap gap-2.5">
-          <Button asChild variant="outline" size="sm" casing="sentence">
+          <Button asChild variant="outline" size="sm">
             <Link to={archiveTo} onClick={onClose}>
               {t("dashboard.shell.shelf.archive")}
             </Link>
           </Button>
           {newProjectTo && (
-            <Button asChild variant="outline" size="sm" casing="sentence">
+            <Button asChild variant="outline" size="sm">
               <Link to={newProjectTo} onClick={onClose}>
                 <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
                 {t("dashboard.shell.shelf.new")}

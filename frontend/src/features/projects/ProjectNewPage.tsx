@@ -47,7 +47,7 @@ export default function ProjectNewPage(): React.JSX.Element {
     <PageTransition>
       <div className="relative mx-auto max-w-4xl pb-24 pt-6">
         <header className="mb-8 flex items-center gap-3">
-          <Button asChild variant="ghost" casing="sentence" size="sm" leftIcon={<ArrowLeft size={14} aria-hidden="true" />}>
+          <Button asChild variant="ghost" size="sm" leftIcon={<ArrowLeft size={14} aria-hidden="true" />}>
             <Link to={projectListPath()}>{t("projects.hub.back", "Projekty")}</Link>
           </Button>
           <ChevronRight size={14} aria-hidden="true" className="text-ethereal-graphite/40" />

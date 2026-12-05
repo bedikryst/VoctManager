@@ -59,7 +59,6 @@ export const ComposerMergeBar = ({
           <Button
             variant="primary"
             size="sm"
-            casing="sentence"
             onClick={onMerge}
             disabled={selectedCount < 2}
             leftIcon={<GitMerge size={16} aria-hidden="true" />}
@@ -69,7 +68,6 @@ export const ComposerMergeBar = ({
           <Button
             variant="ghost"
             size="sm"
-            casing="sentence"
             onClick={onExit}
             leftIcon={<X size={16} aria-hidden="true" />}
           >
@@ -137,14 +135,13 @@ export const ComposerMergeDialog = ({
       )}
       footer={
         <>
-          <Button type="button" variant="ghost" casing="sentence" disabled={isPending} onClick={onClose}>
+          <Button type="button" variant="ghost" disabled={isPending} onClick={onClose}>
             {t("common.actions.cancel", "Anuluj")}
           </Button>
           <Button
             type="submit"
             form={formId}
             variant="primary"
-            casing="sentence"
             isLoading={isPending}
             disabled={!target || sources.length === 0}
             leftIcon={<GitMerge size={16} aria-hidden="true" />}

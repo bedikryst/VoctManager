@@ -181,14 +181,14 @@ export const ProjectAttentionList = ({
     if (!project.score_pdf) {
       next.push({
         id: "no-score",
-        title: t("projects.overview.attention.no_score", "Brak partytury (PDF)"),
+        title: t("projects.overview.attention.no_score", "Brak książki nutowej"),
         detail: t("projects.overview.attention.no_score_desc", "Książka nutowa dla śpiewaków nie jest jeszcze złożona."),
         target: { label: score, view: "score" },
       });
     } else if (scorePackage?.is_stale) {
       next.push({
         id: "stale-score",
-        title: t("projects.overview.attention.stale_score", "Partytura nieaktualna"),
+        title: t("projects.overview.attention.stale_score", "Książka nutowa nieaktualna"),
         detail: t(
           "projects.overview.attention.stale_score_desc",
           "Program albo nuty zmieniły się od ostatniego złożenia książki nutowej.",

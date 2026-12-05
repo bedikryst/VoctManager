@@ -67,7 +67,6 @@ export const ScorePane = ({
           actions={
             <Button
               variant="outline"
-              casing="sentence"
               leftIcon={<Plus size={16} aria-hidden="true" />}
               onClick={onAddEdition}
             >

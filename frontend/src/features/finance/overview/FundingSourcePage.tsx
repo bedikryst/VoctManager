@@ -319,7 +319,7 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
       <SheetHead
         title={source.name}
         actions={
-          <Button variant="outline" casing="sentence" onClick={() => setSheet("edit")} disabled={!isOnline}>
+          <Button variant="outline" onClick={() => setSheet("edit")} disabled={!isOnline}>
             {t("finance.source_page.edit", "Edytuj")}
           </Button>
         }
@@ -443,7 +443,6 @@ function SourceBody({ detail }: { readonly detail: SourceDetailDTO }): React.JSX
           {figures.project_count === 0 && (
             <Button
               variant="ghost"
-              casing="sentence"
               onClick={() => setSheet("delete")}
               disabled={!isOnline}
               leftIcon={<Trash2 size={14} aria-hidden="true" />}

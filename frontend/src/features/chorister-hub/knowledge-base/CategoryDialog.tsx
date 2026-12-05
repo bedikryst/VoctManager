@@ -96,7 +96,6 @@ export const CategoryDialog = ({
             <Button
               type="button"
               variant="ghost"
-              casing="sentence"
               disabled={isPending}
               onClick={() => onDelete(category)}
               className="mr-auto text-ethereal-crimson hover:text-ethereal-crimson"
@@ -104,14 +103,13 @@ export const CategoryDialog = ({
               {t("knowledge_base.category_dialog.delete", "Usuń kategorię")}
             </Button>
           )}
-          <Button type="button" variant="ghost" casing="sentence" disabled={isPending} onClick={onClose}>
+          <Button type="button" variant="ghost" disabled={isPending} onClick={onClose}>
             {t("common.actions.cancel", "Anuluj")}
           </Button>
           <Button
             type="submit"
             form={formId}
             variant="primary"
-            casing="sentence"
             isLoading={isPending}
             disabled={!name.trim()}
           >

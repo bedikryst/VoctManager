@@ -140,7 +140,6 @@ export const OpenRolls = ({ entries, onFilled, onRestored }: OpenRollsProps): Re
               <Button
                 variant="outline"
                 size="sm"
-                casing="sentence"
                 disabled={fill.isPending}
                 onClick={() => void fillRoll(entry, title)}
               >

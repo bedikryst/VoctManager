@@ -40,7 +40,7 @@ import { dayLabel, groupMessagesByDay, isOptimisticId } from "../lib/time";
 import { useConversationDraft } from "../lib/useConversationDraft";
 import { useStickyScroll } from "../lib/useStickyScroll";
 import type { ChannelMessageDTO, UserBrief } from "../types/messages.dto";
-import { ConversationGate } from "./ConversationGate";
+import { ConversationGate, conversationGateStatus } from "./ConversationGate";
 import { ConversationHead, type ConversationForm } from "./ConversationHead";
 import { PROJECT_STATUS } from "@/features/projects/constants/projectDomain";
 import { projectHubPath } from "@/features/projects/lib/projectHubRoutes";
@@ -70,7 +70,7 @@ interface ChannelViewProps {
 
 export const ChannelView: React.FC<ChannelViewProps> = ({ channelId, isManager, me, form, onBack }) => {
   const { t } = useTranslation();
-  const { data: channel, isError, refetch } = useChannel(channelId);
+  const { data: channel, isError, error, refetch } = useChannel(channelId);
   const markRead = useMarkChannelRead();
   const {
     draft: body,
@@ -117,7 +117,7 @@ export const ChannelView: React.FC<ChannelViewProps> = ({ channelId, isManager, 
   if (!channel) {
     return (
       <ConversationGate
-        status={isError ? "failed" : "checking"}
+        status={conversationGateStatus(isError, error)}
         loadingMessage={t("messages.channel.loading", "Ładowanie kanału…")}
         onRetry={() => void refetch()}
         onBack={onBack}

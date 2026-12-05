@@ -240,7 +240,7 @@ export const LocationsManager = (): React.JSX.Element => {
   );
 
   const clearFiltersButton = (
-    <Button variant="outline" casing="sentence" onClick={resetFilters}>
+    <Button variant="outline" onClick={resetFilters}>
       {t("logistics.filters.clear_filters", "Wyczyść filtry")}
     </Button>
   );
@@ -317,7 +317,6 @@ export const LocationsManager = (): React.JSX.Element => {
           ) : (
             <Button
               variant="secondary"
-              casing="sentence"
               onClick={() => openPanel(null)}
               leftIcon={<MapPinPlusInside size={16} aria-hidden="true" />}
             >

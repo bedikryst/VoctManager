@@ -100,7 +100,6 @@ export const SightReadingInput = ({
             type="button"
             variant="ghost"
             size="sm"
-            casing="sentence"
             onClick={() => onChange("")}
             disabled={disabled}
           >

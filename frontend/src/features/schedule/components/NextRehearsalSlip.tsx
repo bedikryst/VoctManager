@@ -159,7 +159,6 @@ export const NextRehearsalSlip = ({
           {currentMaskedStatus !== "PRESENT" && !live && (
             <Button
               variant="primary"
-              casing="sentence"
               size="touch"
               onClick={handleConfirmPresence}
               isLoading={isSubmitting}
@@ -171,7 +170,6 @@ export const NextRehearsalSlip = ({
           )}
           <Button
             variant="outline"
-            casing="sentence"
             size="touch"
             onClick={enableReportingMode}
             className="w-full sm:w-auto"

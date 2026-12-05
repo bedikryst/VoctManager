@@ -187,7 +187,6 @@ export default function CrewManagement(): React.JSX.Element {
               <>
                 <Button
                   variant="secondary"
-                  casing="sentence"
                   onClick={() => openPanel(null, normalizedSearchTerm)}
                   leftIcon={<UserPlus size={16} aria-hidden="true" />}
                 >
@@ -201,7 +200,6 @@ export default function CrewManagement(): React.JSX.Element {
                 {hasActiveFilters && (
                   <Button
                     variant="ghost"
-                    casing="sentence"
                     onClick={() => {
                       resetFilters();
                       setOnlyMissingContact(false);

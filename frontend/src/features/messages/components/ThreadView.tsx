@@ -43,7 +43,7 @@ import { dayLabel, groupMessagesByDay } from "../lib/time";
 import { useConversationDraft } from "../lib/useConversationDraft";
 import { useStickyScroll } from "../lib/useStickyScroll";
 import type { UserBrief } from "../types/messages.dto";
-import { ConversationGate } from "./ConversationGate";
+import { ConversationGate, conversationGateStatus } from "./ConversationGate";
 import { ConversationHead, type ConversationForm } from "./ConversationHead";
 import { EarlierMessages } from "./EarlierMessages";
 import { MessageBubble } from "./MessageBubble";
@@ -69,7 +69,7 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
   onBack,
 }) => {
   const { t, i18n } = useTranslation();
-  const { data: thread, isError, refetch } = useThread(threadId);
+  const { data: thread, isError, error, refetch } = useThread(threadId);
   const markRead = useMarkThreadRead();
   const updateThread = useUpdateThread(threadId);
   const {
@@ -118,7 +118,7 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
   if (!thread) {
     return (
       <ConversationGate
-        status={isError ? "failed" : "checking"}
+        status={conversationGateStatus(isError, error)}
         loadingMessage={t("messages.thread.loading", "Ładowanie rozmowy…")}
         onRetry={() => void refetch()}
         onBack={onBack}
@@ -237,7 +237,6 @@ export const ThreadView: React.FC<ThreadViewProps> = ({
               <Button
                 type="button"
                 variant="primary"
-                casing="sentence"
                 isLoading={updateThread.isPending}
                 onClick={() => updateThread.mutate({ assignee_id: me.id })}
               >

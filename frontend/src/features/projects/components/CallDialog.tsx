@@ -78,14 +78,13 @@ export const CallDialog = ({ projectId, evening, description, isOpen, onClose }:
       description={description}
       footer={
         <>
-          <Button type="button" variant="ghost" casing="sentence" onClick={close} disabled={update.isPending}>
+          <Button type="button" variant="ghost" onClick={close} disabled={update.isPending}>
             {t("common.actions.cancel", "Anuluj")}
           </Button>
           <Button
             type="submit"
             form={formId}
             variant="primary"
-            casing="sentence"
             isLoading={update.isPending}
             disabled={isCallEmpty(values.call)}
           >

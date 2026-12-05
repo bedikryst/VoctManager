@@ -231,7 +231,7 @@ export default function ProjectsPage(): React.JSX.Element {
             }}
             footer={
               hidden > 0 ? (
-                <Button variant="ghost" casing="sentence" onClick={toggleAll} aria-pressed={showAll}>
+                <Button variant="ghost" onClick={toggleAll} aria-pressed={showAll}>
                   {showAll
                     ? t("finance.workspace.projects.hide_empty", "Ukryj projekty bez kosztów")
                     : t("finance.workspace.projects.show_empty", "Pokaż projekty bez kosztów ({{count}})", {

@@ -88,7 +88,6 @@ const PoolRow = ({
         <Button
           variant="outline"
           size="sm"
-          casing="sentence"
           isLoading={isBusy}
           onClick={onAdd}
           aria-label={t("projects.cast.card.add_aria", "Dodaj {{name}} do obsady", { name: entry.displayName })}
@@ -141,7 +140,7 @@ export const AddToCastDialog = ({
       size="xl"
       title={t("projects.cast.add.title", "Dodaj do obsady")}
       footer={
-        <Button type="button" variant="outline" casing="sentence" onClick={onClose}>
+        <Button type="button" variant="outline" onClick={onClose}>
           {t("projects.cast.add.done", "Gotowe")}
         </Button>
       }

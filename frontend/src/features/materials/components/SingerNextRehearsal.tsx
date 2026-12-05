@@ -58,7 +58,7 @@ export const SingerNextRehearsal = ({ projectId }: { readonly projectId: string 
           {t("materials.project.no_rehearsal", "Żadna próba nie czeka teraz w kalendarzu.")}
         </Heading>
         {!isPreview && (
-          <Button variant="ghost" casing="sentence" className="-ml-5" asChild>
+          <Button variant="ghost" className="-ml-5" asChild>
             <Link to="/panel/schedule">{t("materials.project.open_calendar", "Otwórz kalendarz")}</Link>
           </Button>
         )}
@@ -128,7 +128,7 @@ export const SingerNextRehearsal = ({ projectId }: { readonly projectId: string 
 
       {!isPreview && (
         <div className="mt-7">
-          <Button variant="ghost" casing="sentence" className="-ml-5" asChild>
+          <Button variant="ghost" className="-ml-5" asChild>
             <Link to={rehearsalPagePath({ projectId, rehearsalId: rehearsal.id, as: "singer" })}>
               {t("materials.project.open_rehearsal", "Otwórz próbę")}
             </Link>

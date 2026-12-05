@@ -304,7 +304,6 @@ export const AssistantConductorSection = ({ projectId }: AssistantConductorSecti
               <Button
                 type="button"
                 variant="outline"
-                casing="sentence"
                 size="sm"
                 leftIcon={<UserPlus size={14} aria-hidden="true" />}
                 onClick={openCreate}
@@ -374,7 +373,6 @@ export const AssistantConductorSection = ({ projectId }: AssistantConductorSecti
                     <Button
                       type="button"
                       variant="ghost"
-                      casing="sentence"
                       size="sm"
                       leftIcon={<SlidersHorizontal size={14} aria-hidden="true" />}
                       onClick={() => openEdit(row)}
@@ -384,7 +382,6 @@ export const AssistantConductorSection = ({ projectId }: AssistantConductorSecti
                     <Button
                       type="button"
                       variant="ghost"
-                      casing="sentence"
                       size="sm"
                       leftIcon={<X size={14} aria-hidden="true" />}
                       onClick={() => setPendingRevoke(row)}
@@ -434,7 +431,6 @@ export const AssistantConductorSection = ({ projectId }: AssistantConductorSecti
               <Button
                 type="button"
                 variant="ghost"
-                casing="sentence"
                 size="sm"
                 className="self-start"
                 aria-expanded={scopesOpen}
@@ -539,10 +535,10 @@ export const AssistantConductorSection = ({ projectId }: AssistantConductorSecti
             />
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button type="button" variant="ghost" casing="sentence" onClick={closeForm}>
+              <Button type="button" variant="ghost" onClick={closeForm}>
                 {t("common.actions.cancel", "Anuluj")}
               </Button>
-              <Button type="button" casing="sentence" onClick={submit} disabled={!canSubmit}>
+              <Button type="button" onClick={submit} disabled={!canSubmit}>
                 {editing ? t("common.actions.save", "Zapisz") : t("projects.delegates.form.submit", "Mianuj asystenta")}
               </Button>
             </div>

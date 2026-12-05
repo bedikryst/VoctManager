@@ -117,7 +117,7 @@ export const EmptyShelf = ({ role, lastClosed, nextDate = null }: EmptyShelfProp
         {t("dashboard.empty.title", "Żaden projekt nie jest teraz w przygotowaniu.")}
       </Heading>
       {role === "manager" ? (
-        <Button variant="primary" casing="sentence" asChild>
+        <Button variant="primary" asChild>
           <Link to={NEW_PROJECT_PATH} className="inline-flex items-center gap-2.5">
             <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
             {t("dashboard.shell.shelf.new", "Nowy projekt")}

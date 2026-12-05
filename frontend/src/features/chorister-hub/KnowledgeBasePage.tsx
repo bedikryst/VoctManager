@@ -219,7 +219,6 @@ export default function KnowledgeBasePage(): React.JSX.Element {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        casing="sentence"
                         disabled={isPending}
                         onClick={() => openCategoryDialog(category)}
                       >
@@ -245,7 +244,6 @@ export default function KnowledgeBasePage(): React.JSX.Element {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        casing="sentence"
                         disabled={isPending}
                         onClick={() => openDocumentDialog(category.id)}
                       >

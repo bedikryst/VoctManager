@@ -141,14 +141,13 @@ export const DocumentDialog = (props: DocumentDialogProps): React.JSX.Element =>
       }
       footer={
         <>
-          <Button type="button" variant="ghost" casing="sentence" disabled={isPending} onClick={onClose}>
+          <Button type="button" variant="ghost" disabled={isPending} onClick={onClose}>
             {t("common.actions.cancel", "Anuluj")}
           </Button>
           <Button
             type="submit"
             form={formId}
             variant="primary"
-            casing="sentence"
             isLoading={isPending}
             disabled={!category || !title.trim() || (isEdit ? !isChanged : !file)}
           >
@@ -183,7 +182,6 @@ export const DocumentDialog = (props: DocumentDialogProps): React.JSX.Element =>
             <Button
               type="button"
               variant="outline"
-              casing="sentence"
               leftIcon={<Paperclip size={15} aria-hidden="true" />}
               onClick={() => fileInputRef.current?.click()}
               disabled={isPending}

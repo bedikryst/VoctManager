@@ -89,7 +89,7 @@ export const AddToProgramDialog = ({
       size="xl"
       title={t("projects.program.add.title", "Dodaj utwór")}
       footer={
-        <Button type="button" variant="outline" casing="sentence" onClick={onClose}>
+        <Button type="button" variant="outline" onClick={onClose}>
           {t("projects.program.add.done", "Gotowe")}
         </Button>
       }
@@ -126,7 +126,7 @@ export const AddToProgramDialog = ({
             }
             actions={
               typed ? (
-                <Button variant="outline" casing="sentence" onClick={() => onNewPiece(typed)}>
+                <Button variant="outline" onClick={() => onNewPiece(typed)}>
                   {t("projects.program.add.new_piece", "Nowy utwór „{{title}}”", { title: typed })}
                 </Button>
               ) : undefined
@@ -157,7 +157,6 @@ export const AddToProgramDialog = ({
                       <Button
                         variant="outline"
                         size="sm"
-                        casing="sentence"
                         isLoading={addingPieceId === pieceId}
                         onClick={() => onAdd(pieceId)}
                         aria-label={t("projects.program.add.one_aria", "Dodaj {{title}} do programu", {

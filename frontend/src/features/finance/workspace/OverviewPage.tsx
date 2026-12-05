@@ -100,7 +100,7 @@ export default function OverviewPage(): React.JSX.Element {
             <SectionLabel
               action={
                 overview.payables.count > 0 ? (
-                  <Button variant="ghost" size="sm" casing="sentence" asChild>
+                  <Button variant="ghost" size="sm" asChild>
                     <Link to={PAYABLES_PATH}>
                       {t("finance.workspace.overview.all_payments_count", "Wszystkie ({{count}})", {
                         count: overview.payables.count,

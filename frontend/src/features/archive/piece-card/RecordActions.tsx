@@ -80,10 +80,10 @@ export const RecordAdd = ({ label, draftKey, autosave, disabled, children, onSub
       </fieldset>
       {error && <Text size="sm" role="alert" color="crimson">{error}</Text>}
       <div className="flex flex-wrap gap-1">
-        <Button type="submit" casing="sentence" size="sm" variant="outline" isLoading={pending} disabled={disabled}>
+        <Button type="submit" size="sm" variant="outline" isLoading={pending} disabled={disabled}>
           {t("archive.review.save_row")}
         </Button>
-        <Button type="button" casing="sentence" size="sm" variant="ghost" onClick={() => close()} disabled={pending}>
+        <Button type="button" size="sm" variant="ghost" onClick={() => close()} disabled={pending}>
           {t("common.actions.cancel")}
         </Button>
       </div>
@@ -92,7 +92,6 @@ export const RecordAdd = ({ label, draftKey, autosave, disabled, children, onSub
     <Button
       ref={trigger}
       type="button"
-      casing="sentence"
       size="sm"
       variant="ghost"
       disabled={disabled}

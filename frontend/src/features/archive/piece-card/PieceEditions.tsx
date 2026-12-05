@@ -434,7 +434,7 @@ const UploadRow = ({ upload, uploads }: { upload: PendingUpload; uploads: Editio
             />
           </div>
           {sample && <Text size="sm" color="muted" className="pb-2">{`${LATIN_SAMPLE_WORDS} [${sample}]`}</Text>}
-          <Button variant="outline" size="sm" casing="sentence" className="mb-0.5 ml-auto" onClick={() => void uploads.send(upload, system)}>
+          <Button variant="outline" size="sm" className="mb-0.5 ml-auto" onClick={() => void uploads.send(upload, system)}>
             {t("archive.piece_card.upload_send")}
           </Button>
           <Text size="sm" color="muted" className="basis-full">
@@ -532,7 +532,6 @@ export const PieceEditions = ({ piece, autosave, desk, uploads, onAddEdition }: 
       )}
       <Button
         type="button"
-        casing="sentence"
         size="sm"
         variant="ghost"
         leftIcon={<Plus size={16} aria-hidden="true" />}

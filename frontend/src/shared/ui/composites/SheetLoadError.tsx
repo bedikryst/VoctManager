@@ -28,7 +28,7 @@ export const SheetLoadError = ({ onRetry }: SheetLoadErrorProps): React.JSX.Elem
       <Text as="p" size="md" color="graphite" className="max-w-[32em] text-balance">
         {t("common.load_error.description", "Serwer nie odpowiedział. Sprawdź połączenie i spróbuj ponownie.")}
       </Text>
-      <Button variant="outline" casing="sentence" onClick={onRetry}>
+      <Button variant="outline" onClick={onRetry}>
         {t("common.actions.retry", "Spróbuj ponownie")}
       </Button>
     </div>

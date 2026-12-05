@@ -39,7 +39,6 @@ export const NewRehearsalAction = ({ project }: { readonly project: Project }): 
       <SectionHeadActions>
         <Button
           variant={beforeConcert && !hasComing ? "primary" : "outline"}
-          casing="sentence"
           className="h-11 flex-1 md:h-10 md:flex-none md:py-0"
           onClick={() => setIsOpen(true)}
         >

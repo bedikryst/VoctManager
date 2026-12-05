@@ -138,7 +138,6 @@ export const DuplicateReview = ({ groups }: DuplicateReviewProps): React.JSX.Ele
                         type="button"
                         variant="outline"
                         size="sm"
-                        casing="sentence"
                         onClick={() =>
                           setPending({
                             survivor: artist,

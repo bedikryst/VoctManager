@@ -203,7 +203,6 @@ const ProjectFirstPageMenus = ({
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              casing="sentence"
               className="h-10 py-0"
               isLoading={actions.isDownloading}
               rightIcon={<ChevronDown size={14} aria-hidden="true" />}
@@ -275,13 +274,12 @@ export default function ProjectFirstPage(): React.JSX.Element {
       {(status === PROJECT_STATUS.DRAFT || isOverdue) && (
         <div className="-mt-2 mb-8.5 flex">
           {status === PROJECT_STATUS.DRAFT ? (
-            <Button variant="primary" casing="sentence" className="h-11 md:h-10 md:py-0" onClick={actions.publish}>
+            <Button variant="primary" className="h-11 md:h-10 md:py-0" onClick={actions.publish}>
               {t("projects.actions.publish", "Opublikuj projekt")}
             </Button>
           ) : (
             <Button
               variant="primary"
-              casing="sentence"
               className="h-11 md:h-10 md:py-0"
               onClick={() => actions.changeStatus(PROJECT_STATUS.DONE)}
             >

@@ -360,7 +360,6 @@ function PieceBody({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    casing="sentence"
                     leftIcon={<BookOpen size={14} aria-hidden="true" />}
                     onClick={() => onPreviewEdition()}
                   >
@@ -375,7 +374,6 @@ function PieceBody({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  casing="sentence"
                   className="self-start"
                   leftIcon={<Sparkles size={14} aria-hidden="true" />}
                   onClick={() => onPatch({ pdf_page_start: item.suggested_start })}
@@ -416,7 +414,7 @@ function PieceBody({
                       </Text>
                     )}
                   </div>
-                  <Button type="button" variant="ghost" size="sm" casing="sentence" onClick={() => onPreviewEdition(true)}>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => onPreviewEdition(true)}>
                     {t("projects.score_package.item.source_folios_check", "Sprawdź numery stron")}
                   </Button>
                 </div>
@@ -468,7 +466,6 @@ function PieceBody({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  casing="sentence"
                   leftIcon={<RotateCcw size={14} aria-hidden="true" />}
                   onClick={() => onPatch({ card_elements: null })}
                 >
@@ -479,7 +476,6 @@ function PieceBody({
                 type="button"
                 variant="ghost"
                 size="sm"
-                casing="sentence"
                 disabled={!cardsActive}
                 leftIcon={<Eye size={14} aria-hidden="true" />}
                 onClick={onPreviewCard}

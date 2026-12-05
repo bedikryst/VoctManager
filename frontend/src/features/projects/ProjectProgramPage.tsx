@@ -252,7 +252,6 @@ export default function ProjectProgramPage(): React.JSX.Element {
         <SectionHeadActions>
           <Button
             variant={entries.length === 0 ? "primary" : "outline"}
-            casing="sentence"
             className="h-11 flex-1 md:h-10 md:flex-none md:py-0"
             onClick={() => openAdding("")}
           >
@@ -267,7 +266,7 @@ export default function ProjectProgramPage(): React.JSX.Element {
 
       {showOrderingEntry && (
         <div className="mt-3 flex justify-end">
-          <Button variant="outline" size="touch" casing="sentence" onClick={() => setOrdering(true)}>
+          <Button variant="outline" size="touch" onClick={() => setOrdering(true)}>
             {t("projects.program.order.start", "Ustal kolejność")}
           </Button>
         </div>
@@ -344,7 +343,7 @@ export default function ProjectProgramPage(): React.JSX.Element {
               </Text>
             }
             actions={
-              <Button variant="primary" casing="sentence" onClick={() => setOrdering(false)}>
+              <Button variant="primary" onClick={() => setOrdering(false)}>
                 {t("projects.program.order.done", "Gotowe")}
               </Button>
             }

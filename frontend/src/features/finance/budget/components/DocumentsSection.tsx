@@ -77,7 +77,6 @@ export function DocumentsSection({ projectId, contractCount }: DocumentsSectionP
           </Text>
           <Button
             variant="outline"
-            casing="sentence"
             className="self-start"
             onClick={() => void exportCsv()}
             isLoading={isExporting}
@@ -97,7 +96,6 @@ export function DocumentsSection({ projectId, contractCount }: DocumentsSectionP
               </Text>
               <Button
                 variant="outline"
-                casing="sentence"
                 className="self-start"
                 onClick={() => void exportZip()}
                 isLoading={zip.state === "working"}

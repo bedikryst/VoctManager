@@ -9,19 +9,19 @@
  * The lines read as a score does: one row per voice family, the family's
  * lines side by side in two columns (a third wraps under them), an undivided
  * family in the left cell alone — so Tenor never shares a row with Bas I.
- * Two columns on a phone as well: side by side is the point.
+ * Two columns on a phone as well: side by side is the point. A section on the
+ * sheet under its own label, as the piece page's other sections; the reader's
+ * own name is set in ink and weight, with a dot before it.
  * @module features/materials/components/PieceDivisiRoster
  */
 
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Users } from "lucide-react";
-
 import { cn } from "@/shared/lib/utils";
 import { castRowsByFamily } from "@/shared/lib/voiceFamilies";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { GlossaryTerm } from "@/shared/ui/composites/glossary/GlossaryTerm";
-import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
+import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
+import { Text } from "@/shared/ui/primitives/typography";
 import type { MaterialsCasting, MaterialsSolo } from "../types/materials.dto";
 
 interface PieceDivisiRosterProps {
@@ -31,7 +31,7 @@ interface PieceDivisiRosterProps {
 
 const MeMarker = (): React.JSX.Element => (
   <div
-    className="w-1.5 h-1.5 bg-ethereal-gold rounded-full animate-pulse shadow-glass-solid shrink-0"
+    className="size-1.5 shrink-0 rounded-full bg-ethereal-ink"
     aria-hidden="true"
   />
 );
@@ -59,19 +59,12 @@ export const PieceDivisiRoster = ({
   );
 
   return (
-    <GlassCard variant="ethereal">
-      <div className="flex items-center gap-1.5 border-b border-ethereal-marble pb-2 mb-3">
-        <Users
-          size={13}
-          className="text-ethereal-graphite"
-          aria-hidden="true"
-        />
-        <Eyebrow color="muted">
-          <GlossaryTerm term="divisi">
-            {t("materials.piece.cast_divisi", "Obsada (Divisi)")}
-          </GlossaryTerm>
-        </Eyebrow>
-      </div>
+    <section>
+      <SectionLabel>
+        <GlossaryTerm term="divisi">
+          {t("materials.piece.cast_divisi", "Obsada (Divisi)")}
+        </GlossaryTerm>
+      </SectionLabel>
 
       {castings.length > 0 ? (
         <div className="grid grid-cols-2 gap-x-4 gap-y-4">
@@ -82,7 +75,9 @@ export const PieceDivisiRoster = ({
                 // A family opens a new grid row, whatever column the last one ended in.
                 className={cn("min-w-0 space-y-1.5", index === 0 && "col-start-1")}
               >
-                <Eyebrow color="muted">{line.label}</Eyebrow>
+                <Text as="p" size="sm" weight="medium" color="graphite">
+                  {line.label}
+                </Text>
                 <ul className="space-y-1">
                   {line.members.map((c) => (
                     <li key={c.artist_id} className="flex items-center gap-1.5">
@@ -112,10 +107,10 @@ export const PieceDivisiRoster = ({
       )}
 
       {solos.length > 0 && (
-        <div className="mt-4 space-y-1.5 border-t border-ethereal-marble pt-3">
-          <Eyebrow color="amethyst">
+        <div className="mt-5 space-y-1.5 border-t border-hairline pt-4">
+          <Text as="p" size="sm" weight="medium" color="graphite">
             {t("materials.piece.solos", "Solówki")}
-          </Eyebrow>
+          </Text>
           <ul className="space-y-1.5">
             {solos.map((solo) => (
               <li key={solo.id} className="flex items-start gap-1.5">
@@ -142,6 +137,6 @@ export const PieceDivisiRoster = ({
           </ul>
         </div>
       )}
-    </GlassCard>
+    </section>
   );
 };

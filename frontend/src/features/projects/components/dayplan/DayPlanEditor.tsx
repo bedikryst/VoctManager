@@ -301,7 +301,6 @@ export const DayPlanEditor = ({ form }: DayPlanEditorProps): React.JSX.Element =
           type="button"
           variant="ghost"
           size="sm"
-          casing="sentence"
           leftIcon={<Plus size={14} aria-hidden="true" />}
           onClick={() => addPoint(day)}
         >
@@ -316,7 +315,6 @@ export const DayPlanEditor = ({ form }: DayPlanEditorProps): React.JSX.Element =
         <SectionHeadActions>
           <Button
             variant="primary"
-            casing="sentence"
             className="h-11 flex-1 md:h-10 md:flex-none md:py-0"
             onClick={() => {
               setOpenKey(null);
@@ -336,7 +334,6 @@ export const DayPlanEditor = ({ form }: DayPlanEditorProps): React.JSX.Element =
               type="button"
               variant="ghost"
               size="sm"
-              casing="sentence"
               leftIcon={<ListOrdered size={14} aria-hidden="true" />}
               onClick={() => {
                 openRow(null);
@@ -349,7 +346,6 @@ export const DayPlanEditor = ({ form }: DayPlanEditorProps): React.JSX.Element =
               type="button"
               variant="ghost"
               size="sm"
-              casing="sentence"
               leftIcon={<Plus size={14} aria-hidden="true" />}
               onClick={() => addPoint()}
             >

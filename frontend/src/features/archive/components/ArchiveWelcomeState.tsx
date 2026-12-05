@@ -61,7 +61,6 @@ export const ArchiveWelcomeState = ({
         <Eyebrow color="muted">{t("archive.welcome.or", "Albo")}</Eyebrow>
         <Button
           variant="outline"
-          casing="sentence"
           onClick={onAddManually}
           leftIcon={<Plus size={16} aria-hidden="true" />}
         >

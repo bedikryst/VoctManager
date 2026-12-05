@@ -180,10 +180,10 @@ export const EveningMenu = ({ evening, project, title, siblings }: EveningMenuPr
         description={`${title}, ${project.title}`}
         footer={
           <>
-            <Button variant="ghost" casing="sentence" onClick={() => setMoving(false)}>
+            <Button variant="ghost" onClick={() => setMoving(false)}>
               {t("common.actions.cancel", "Anuluj")}
             </Button>
-            <Button type="submit" form={formId} variant="primary" casing="sentence" isLoading={update.isPending}>
+            <Button type="submit" form={formId} variant="primary" isLoading={update.isPending}>
               {t("schedule.manager.move.submit", "Przesuń")}
             </Button>
           </>
@@ -217,7 +217,6 @@ export const EveningMenu = ({ evening, project, title, siblings }: EveningMenuPr
           "Próba zniknie z kalendarza. Jeśli chór o niej wiedział, dostanie powiadomienie.",
         )}
         confirmText={t("schedule.manager.cancel.confirm", "Odwołaj próbę")}
-        casing="sentence"
         isLoading={remove.isPending}
         onConfirm={confirmCancel}
         onCancel={() => setCancelling(false)}

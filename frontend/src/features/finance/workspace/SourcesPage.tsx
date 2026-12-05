@@ -195,7 +195,6 @@ export default function SourcesPage(): React.JSX.Element {
       <FinanceHeadActions>
         <Button
           variant={overview.sources.length === 0 ? "primary" : "outline"}
-          casing="sentence"
           onClick={() => setIsCreating(true)}
           disabled={!isOnline}
         >

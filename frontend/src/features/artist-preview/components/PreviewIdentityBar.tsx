@@ -1,26 +1,25 @@
 /**
  * @file PreviewIdentityBar.tsx
- * @description The header that never leaves the preview: whose view this is,
+ * @description The head that never leaves the preview: whose view this is,
  * and that it only looks.
  *
  * It stays on screen through every tab because the surfaces below it are the
  * artist's own, verbatim — "Mój Harmonogram", "Twoja gotowość", a greeting in
- * the second person. Read without this bar for two seconds, the page claims to
+ * the second person. Read without this head for two seconds, the page claims to
  * be the reader's. Naming the member once, at the top, is what keeps every
- * possessive underneath truthful.
+ * possessive underneath truthful. It stands on the sheet as a page's head does,
+ * under the way up to Zespół, with no card around it.
  * @module features/artist-preview/components/PreviewIdentityBar
  */
 
 import React from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 
 import { Avatar } from "@/shared/ui/composites/Avatar";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
+import { ShellBackLink } from "@/shared/ui/composites/ShellSheet";
 import { Badge } from "@/shared/ui/primitives/Badge";
-import { Button } from "@/shared/ui/primitives/Button";
-import { Eyebrow, Heading, Text } from "@/shared/ui/primitives/typography";
+import { Heading, Text } from "@/shared/ui/primitives/typography";
 import type { PreviewArtistIdentity } from "@/app/providers/ArtistPreviewProvider";
 
 import { PreviewBoundaries } from "./PreviewBoundaries";
@@ -35,8 +34,9 @@ export const PreviewIdentityBar = ({
   const { t } = useTranslation();
 
   return (
-    <GlassCard variant="ethereal" padding="md" isHoverable={false}>
-      <div className="flex flex-wrap items-center gap-4">
+    <header className="border-b border-hairline pb-5">
+      <ShellBackLink to="/panel/artists" label={t("dashboard.shell.rooms.ensemble", "Zespół")} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <Avatar
           src={artist.avatarUrl}
           name={artist.fullName}
@@ -46,15 +46,12 @@ export const PreviewIdentityBar = ({
         />
 
         <div className="min-w-0 flex-1">
-          <Eyebrow color="muted" className="block">
-            {t("artist_preview.eyebrow", "Podgląd chórzysty")}
-          </Eyebrow>
           <Heading as="h1" size="2xl" truncate className="tracking-tight">
             {t("artist_preview.title", "Co widzi {{name}}", {
               name: artist.firstName || artist.fullName,
             })}
           </Heading>
-          <Text size="sm" color="muted" className="mt-1 block">
+          <Text size="sm" color="graphite" className="mt-1 block">
             {/* Not "exactly these data": practice readiness is deliberately
                 withheld from a preview, so a claim of exactness would be false
                 in the one place a manager is most likely to check. The sheet
@@ -74,18 +71,8 @@ export const PreviewIdentityBar = ({
               question "can they see the fees?" is asked while looking at this
               person, not from a settings page. */}
           <PreviewBoundaries />
-          <Button
-            variant="outline"
-            size="sm"
-            asChild
-            leftIcon={<ArrowLeft size={13} aria-hidden="true" />}
-          >
-            <Link to="/panel/artists">
-              {t("artist_preview.back_to_roster", "Baza Artystów")}
-            </Link>
-          </Button>
         </div>
       </div>
-    </GlassCard>
+    </header>
   );
 };

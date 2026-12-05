@@ -310,7 +310,6 @@ export default function ArtistManagement(): React.JSX.Element {
             actions={
               <Button
                 variant="secondary"
-                casing="sentence"
                 onClick={() => openPanel(null, term)}
                 leftIcon={<UserPlus size={16} aria-hidden="true" />}
               >

@@ -618,7 +618,6 @@ export const ArtistDossier = ({
                 <Button
                   variant="secondary"
                   size="sm"
-                  casing="sentence"
                   onClick={() => onResendActivation(artist)}
                   isLoading={isResending}
                   className="mt-3"

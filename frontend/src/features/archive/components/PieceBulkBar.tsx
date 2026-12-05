@@ -53,7 +53,6 @@ export const PieceBulkBar = ({
           <Button
             variant="ghost"
             size="sm"
-            casing="sentence"
             onClick={allSelected ? onClear : onSelectAll}
             leftIcon={<CheckCheck size={16} aria-hidden="true" />}
           >
@@ -62,7 +61,7 @@ export const PieceBulkBar = ({
               : t("archive.bulk.select_all", "Zaznacz wszystkie")}
           </Button>
           {withoutDivisiCount > 0 && (
-            <Button variant="ghost" size="sm" casing="sentence" onClick={onSelectWithoutDivisi}>
+            <Button variant="ghost" size="sm" onClick={onSelectWithoutDivisi}>
               {t("archive.bulk.select_without_divisi", {
                 defaultValue: "Bez rozkładu ({{n}})",
                 n: withoutDivisiCount,
@@ -76,7 +75,6 @@ export const PieceBulkBar = ({
           <Button
             variant="primary"
             size="sm"
-            casing="sentence"
             onClick={onSetDivisi}
             disabled={selectedCount === 0}
             leftIcon={<ListMusic size={16} aria-hidden="true" />}
@@ -86,7 +84,6 @@ export const PieceBulkBar = ({
           <Button
             variant="ghost"
             size="sm"
-            casing="sentence"
             onClick={onExit}
             leftIcon={<X size={16} aria-hidden="true" />}
           >

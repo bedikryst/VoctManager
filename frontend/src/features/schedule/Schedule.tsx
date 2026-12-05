@@ -259,7 +259,7 @@ function SingerSchedule(): React.JSX.Element {
                   <div className="pb-4">
                     {attendanceStats.rate !== null && <MyAttendancePanel stats={attendanceStats} />}
                     {hasMorePast && (
-                      <Button variant="ghost" size="sm" casing="sentence" onClick={loadMorePast} className="mt-3">
+                      <Button variant="ghost" size="sm" onClick={loadMorePast} className="mt-3">
                         {t("schedule.past.load_more", "Pokaż starsze")}
                       </Button>
                     )}

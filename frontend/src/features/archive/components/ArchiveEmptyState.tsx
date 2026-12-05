@@ -52,7 +52,6 @@ export function ArchiveEmptyState({
         <>
           <Button
             variant="secondary"
-            casing="sentence"
             onClick={onCreatePiece}
             leftIcon={<Plus size={14} aria-hidden="true" />}
           >
@@ -65,7 +64,6 @@ export function ArchiveEmptyState({
           {hasActiveFilters && (
             <Button
               variant="ghost"
-              casing="sentence"
               onClick={onResetFilters}
               leftIcon={<RotateCcw size={14} aria-hidden="true" />}
             >

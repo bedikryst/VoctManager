@@ -352,7 +352,6 @@ export default function ProjectCastPage(): React.JSX.Element {
             <Button
               variant="outline"
               size="sm"
-              casing="sentence"
               className="border-dashed border-hairline-strong"
               onClick={() => setAddingTo({ group: section.key })}
             >
@@ -448,7 +447,6 @@ export default function ProjectCastPage(): React.JSX.Element {
         <SectionHeadActions>
           <Button
             variant={castIsShort ? "primary" : "outline"}
-            casing="sentence"
             className="h-11 flex-1 md:h-10 md:flex-none md:py-0"
             onClick={() => setAddingTo({ group: null })}
           >
@@ -499,7 +497,6 @@ export default function ProjectCastPage(): React.JSX.Element {
             <Button
               variant="outline"
               size="touch"
-              casing="sentence"
               className="ml-auto"
               onClick={() => setOrdering(true)}
             >
@@ -583,7 +580,7 @@ export default function ProjectCastPage(): React.JSX.Element {
               </Text>
             }
             actions={
-              <Button variant="primary" casing="sentence" onClick={() => setOrdering(false)}>
+              <Button variant="primary" onClick={() => setOrdering(false)}>
                 {t("projects.cast.order.done", "Gotowe")}
               </Button>
             }

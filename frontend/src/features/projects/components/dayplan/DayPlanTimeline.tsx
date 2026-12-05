@@ -1,7 +1,7 @@
 /**
  * @file DayPlanTimeline.tsx
  * @description The concert day as it is read, not edited (DP5, DP6, DP13), in
- * the row grammar of the rehearsal's plan: a clock gutter, a gold spine with a
+ * the row grammar of the rehearsal's plan: a clock gutter, a hairline spine with a
  * dot per row, the name, the note under it. The call and the downbeat stand
  * among the points as the day's two anchors, a filled dot each; a point has a
  * hollow one. The gutter gives a point's hours with their end
@@ -133,15 +133,15 @@ export const DayPlanTimeline = ({
         <div
           className={cn(
             "relative flex min-w-0 flex-1 flex-col gap-0.5 border-l pl-4",
-            isCurrent ? "border-l-2 border-ethereal-ink" : "border-ethereal-gold/40",
+            isCurrent ? "border-l-2 border-ethereal-ink" : "border-ethereal-graphite/25",
             isLast ? "pb-0" : "pb-4",
           )}
         >
           <span
             aria-hidden="true"
             className={cn(
-              "absolute -left-1.75 top-1.5 size-3 rounded-full border-2 border-ethereal-gold",
-              point ? "bg-ethereal-marble" : "bg-ethereal-gold",
+              "absolute -left-1.75 top-1.5 size-3 rounded-full border-2",
+              point ? "border-ethereal-graphite bg-ethereal-marble" : "border-ethereal-ink bg-ethereal-ink",
             )}
           />
           <Text as="span" size="base" weight={point ? "medium" : "semibold"} className="block leading-snug">

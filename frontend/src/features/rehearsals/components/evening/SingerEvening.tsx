@@ -93,7 +93,7 @@ export const SingerEvening = ({
           "Ta próba została odwołana albo nie jesteś na nią wezwany. Zajrzyj do harmonogramu.",
         )}
         actions={
-          <Button variant="outline" casing="sentence" asChild>
+          <Button variant="outline" asChild>
             <Link to={backTo.to}>{backTo.label}</Link>
           </Button>
         }
@@ -193,7 +193,6 @@ const SingerSheet = ({ rehearsal, answer }: SingerSheetProps): React.JSX.Element
       {asksToConfirm && card && (
         <Button
           variant="primary"
-          casing="sentence"
           className="h-11 flex-1 md:h-10 md:flex-none md:py-0"
           onClick={card.handleConfirmPresence}
           isLoading={card.isSubmitting}
@@ -205,7 +204,6 @@ const SingerSheet = ({ rehearsal, answer }: SingerSheetProps): React.JSX.Element
       {offersDecline && card && !declineInMenu && (
         <Button
           variant="outline"
-          casing="sentence"
           className={cn("h-11 md:h-10 md:py-0", !asksToConfirm && "flex-1 md:flex-none")}
           onClick={openReport}
         >

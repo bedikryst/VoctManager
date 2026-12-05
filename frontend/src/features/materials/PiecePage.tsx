@@ -307,7 +307,6 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
               {pdfLinks.length > 0 ? (
                 <Button
                   variant="primary"
-                  casing="sentence"
                   onClick={() => void openPrimaryScore()}
                   disabled={openingScore}
                 >
@@ -319,12 +318,12 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
                 </Text>
               )}
               {pdfLinks.slice(1).map((pdf) => (
-                <Button key={pdf.id} variant="ghost" casing="sentence" onClick={() => setOpenEdition(pdf)}>
+                <Button key={pdf.id} variant="ghost" onClick={() => setOpenEdition(pdf)}>
                   {pdf.label}
                 </Button>
               ))}
               {sheet?.manager && (
-                <Button variant="ghost" casing="sentence" asChild>
+                <Button variant="ghost" asChild>
                   <Link to={sheet.manager.libraryPath}>
                     {t("materials.piece_page.library_card", "Karta w bibliotece")}
                   </Link>
@@ -343,7 +342,7 @@ export const PiecePage = ({ projectId, pieceId, sheet }: PiecePageProps): React.
                   "Projekt jest zakończony, więc jego nuty i ścieżki nie są już w śpiewniku. Utwór i jego materiały są w bibliotece.",
                 )}
               </Text>
-              <Button variant="ghost" casing="sentence" className="-ml-5" asChild>
+              <Button variant="ghost" className="-ml-5" asChild>
                 <Link to={sheet.manager.libraryPath}>
                   {t("materials.piece_page.library_card", "Karta w bibliotece")}
                 </Link>

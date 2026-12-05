@@ -440,7 +440,6 @@ function FeesWorkspace({
               <Button
                 variant="outline"
                 size="sm"
-                casing="sentence"
                 // Live even offline: the sheet it opens says why it cannot save.
                 onClick={() => setOpenAct({ kind: "one_off" })}
                 leftIcon={<UserPlus size={14} aria-hidden="true" />}

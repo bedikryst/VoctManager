@@ -85,7 +85,6 @@ export function HistorySection({ projectId }: HistorySectionProps): React.JSX.El
                 <Button
                   variant="ghost"
                   size="sm"
-                  casing="sentence"
                   isLoading={query.isFetchingNextPage}
                   onClick={() => void query.fetchNextPage()}
                 >

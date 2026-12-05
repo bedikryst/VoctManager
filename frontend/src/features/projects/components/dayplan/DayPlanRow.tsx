@@ -341,7 +341,7 @@ const OpenRow = ({
         point.starts_at &&
         followsAnother && (
           <div>
-            <Button type="button" variant="ghost" size="sm" casing="sentence" onClick={() => update({ starts_at: null })}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => update({ starts_at: null })}>
               {t("projects.day_plan.row.flow", "Zacznij po poprzednim punkcie")}
             </Button>
           </div>
@@ -416,7 +416,7 @@ const OpenRow = ({
       )}
 
       <div className="flex justify-end">
-        <Button type="button" variant="ghost" size="sm" casing="sentence" onClick={onClose}>
+        <Button type="button" variant="ghost" size="sm" onClick={onClose}>
           {t("projects.day_plan.row.done", "Gotowe")}
         </Button>
       </div>

@@ -16,7 +16,7 @@ import { Globe } from "lucide-react";
 
 import { getAvailableTimezones } from "@/shared/lib/time/timezone";
 import { Select } from "@/shared/ui/primitives/Select";
-import { Caption, Eyebrow } from "@/shared/ui/primitives/typography";
+import { Caption, Text } from "@/shared/ui/primitives/typography";
 
 interface TimezoneFieldProps {
   readonly timezone: string;
@@ -45,7 +45,7 @@ export const TimezoneField = ({
       >
         <Globe
           size={13}
-          className="shrink-0 text-ethereal-graphite/40 transition-colors group-hover:text-ethereal-gold"
+          className="shrink-0 text-ethereal-graphite/40 transition-colors group-hover:text-ethereal-ink"
           aria-hidden="true"
         />
         <Caption color="muted">
@@ -53,9 +53,9 @@ export const TimezoneField = ({
             timezone: timezone.replace(/_/g, " "),
           })}
         </Caption>
-        <Eyebrow size="overline-sm" color="default">
+        <Text as="span" size="sm" weight="medium" className="underline decoration-ethereal-graphite/40 underline-offset-4">
           {t("common.actions.change", "Zmień")}
-        </Eyebrow>
+        </Text>
       </button>
     );
   }

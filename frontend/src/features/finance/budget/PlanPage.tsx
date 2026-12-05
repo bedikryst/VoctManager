@@ -374,7 +374,7 @@ function PlanWorkspace({ projectId }: PlanWorkspaceProps): React.JSX.Element {
               count={sectionLines.length > 0 ? sectionLines.length : undefined}
               action={
                 editable ? (
-                  <Button variant="outline" size="sm" casing="sentence" onClick={() => addLine(section)}>
+                  <Button variant="outline" size="sm" onClick={() => addLine(section)}>
                     {t("finance.plan.add", "Dodaj pozycję")}
                   </Button>
                 ) : undefined

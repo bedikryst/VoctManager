@@ -154,7 +154,6 @@ const VoiceRow = ({ name, quantity, largest, barClass, onQuantity, onRemove }: V
             type="button"
             variant="ghost"
             size="sm"
-            casing="sentence"
             fullWidth
             className="justify-start text-ethereal-crimson hover:text-ethereal-crimson"
             leftIcon={<Trash2 size={14} aria-hidden="true" />}

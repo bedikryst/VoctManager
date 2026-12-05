@@ -159,7 +159,6 @@ export const TranslationGenerator = ({ piece, schedule }: {
       />
       <Button
         variant="outline"
-        casing="sentence"
         size="sm"
         leftIcon={<Sparkles size={14} aria-hidden="true" />}
         isLoading={busy}
@@ -242,7 +241,6 @@ export const ProgramNoteGenerator = ({ piece, schedule, renderManual, manualOpen
         />
         <Button
           variant="outline"
-          casing="sentence"
           size="sm"
           leftIcon={<Sparkles size={14} aria-hidden="true" />}
           isLoading={busy}

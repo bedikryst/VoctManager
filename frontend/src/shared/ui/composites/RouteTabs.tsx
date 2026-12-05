@@ -76,10 +76,13 @@ export const RouteTabs = ({ items, ariaLabel, className }: RouteTabsProps): Reac
 
   return (
     <nav aria-label={ariaLabel} className={cn(underlineTabRowClass(), className)}>
-      <div className="relative">
+      {/* The scroller's bleed moves to the box the chevrons are placed in, so a
+          chevron stands at the row's visible edge, over the faded label, and no
+          label shows past it. */}
+      <div className="relative -mx-2">
         {hidden.start && <EdgeChevron side="start" onPress={() => scrollPage(-1)} />}
         {hidden.end && <EdgeChevron side="end" onPress={() => scrollPage(1)} />}
-        <div ref={rowRef} className={cn(UNDERLINE_TAB_SCROLLER, "relative", edgeMaskClass(hidden))}>
+        <div ref={rowRef} className={cn(UNDERLINE_TAB_SCROLLER, "relative mx-0", edgeMaskClass(hidden))}>
           {items.map((item) =>
             item.active === undefined ? (
               <NavLink
