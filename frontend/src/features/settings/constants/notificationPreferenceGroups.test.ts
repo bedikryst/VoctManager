@@ -108,8 +108,8 @@ describe("groupNotificationPreferences", () => {
   });
 
   it("carries the group's contract through to the section", () => {
-    // A one-member group is still a group: it carries a recommendation of its own
-    // and a glyph, exactly like the four-member ones.
+    // A one-member group is still a group: it carries a recommendation of its own,
+    // exactly like the four-member ones.
     const result = groupNotificationPreferences(
       matrix(
         [group("safety_net", { recommended_email: true })],
@@ -118,7 +118,6 @@ describe("groupNotificationPreferences", () => {
     );
     expect(result[0].manager_only).toBe(true);
     expect(result[0].recommended_email).toBe(true);
-    expect(result[0].icon).toBeTruthy();
   });
 
   it("returns nothing while the matrix is still loading", () => {

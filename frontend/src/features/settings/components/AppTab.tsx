@@ -1,43 +1,28 @@
 /**
  * @file AppTab.tsx
- * @description "Aplikacja" settings pane — everything scoped to the DEVICE
- * rather than the account. Primarily a deterministic, always-available home for
- * installing VoctManager here, independent of the ambient nudge card which is
- * best-effort by nature: it resolves every platform case (installed / one-tap
- * Chromium / the four Apple routes to the home screen / other browsers). It
- * also carries the appearance (light/dark) switch and lets users hand the app
- * to the ensemble via link, native share sheet, or a scannable QR. Closes with
- * the colophon: the build this device is running, the dedication, the credit.
+ * @description Aplikacja: everything scoped to this DEVICE rather than the
+ * account. First the install, a deterministic, always-available home for it
+ * beside the ambient nudge, which is best-effort by nature: it resolves every
+ * platform case (installed, one-tap Chromium, the Apple routes to the home
+ * screen, other browsers), the steps as a numbered list. Then the appearance
+ * (light, dark, the system's), the app handed on by link, share sheet or QR,
+ * and the colophon: the build this device runs, the dedication, the credit.
+ * The install's one-tap act is the page's gold while it is on offer.
  * @module features/settings/components/AppTab
  */
 import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import {
-  Check,
-  Copy,
-  Download,
-  ExternalLink,
-  Link2,
-  Maximize2,
-  Share,
-  Share2,
-  Smartphone,
-  SquarePlus,
-  SunMoon,
-  WifiOff,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
 
-import { GlassCard } from "@ui/composites/GlassCard";
-import { SectionHeader } from "@ui/composites/SectionHeader";
+import { FormSection } from "@ui/composites/FormSection";
 import { SegmentedTabs } from "@ui/composites/SegmentedTabs";
 import { Button } from "@ui/primitives/Button";
-import { Text, Caption } from "@ui/primitives/typography";
+import { Input } from "@ui/primitives/Input";
+import { Text } from "@ui/primitives/typography";
 import type { AppleInstallGuide } from "@/shared/pwa/platform";
 import { useInstallPrompt } from "@/shared/pwa/useInstallPrompt";
 import { useTheme } from "@/shared/theme/useTheme";
+import { SettingsSection } from "./SettingsSection";
 
 const InstallQrCode = lazy(() =>
   import("./InstallQrCode").then((m) => ({ default: m.InstallQrCode })),
@@ -45,43 +30,11 @@ const InstallQrCode = lazy(() =>
 
 const COPIED_RESET_MS = 2000;
 
-const Benefit = ({
-  icon: Icon,
-  label,
-}: {
-  icon: LucideIcon;
-  label: string;
-}): React.JSX.Element => (
-  <div className="flex items-center gap-2.5 rounded-control border border-hairline-strong bg-ethereal-marble/40 px-3 py-2.5">
-    <Icon
-      className="h-4 w-4 shrink-0 text-ethereal-gold"
-      strokeWidth={1.5}
-      aria-hidden="true"
-    />
-    <Text size="sm" color="graphite" className="leading-snug">
-      {label}
-    </Text>
-  </div>
+const Steps = ({ children }: { children: React.ReactNode }): React.JSX.Element => (
+  <ol className="list-decimal space-y-1.5 pl-5 marker:text-ethereal-graphite">{children}</ol>
 );
 
-const Step = ({
-  icon: Icon,
-  children,
-}: {
-  icon: LucideIcon;
-  children: React.ReactNode;
-}): React.JSX.Element => (
-  <li className="flex items-start gap-2.5">
-    <Icon
-      size={15}
-      className="mt-0.5 shrink-0 text-ethereal-gold"
-      aria-hidden="true"
-    />
-    <Text size="sm" color="graphite">
-      {children}
-    </Text>
-  </li>
-);
+const Step = ({ children }: { children: React.ReactNode }): React.JSX.Element => <Text as="li">{children}</Text>;
 
 /**
  * The manual route to the home screen, told for the app the member is actually
@@ -93,7 +46,7 @@ const Step = ({
  * variant closes with a fallback, because the detection is user-agent sniffing
  * and iPadOS desktop mode can still make Chrome look like Safari.
  */
-const AppleInstallCard = ({
+const AppleInstallSteps = ({
   guide,
 }: {
   guide: AppleInstallGuide;
@@ -102,7 +55,7 @@ const AppleInstallCard = ({
 
   if (guide === "in-app") {
     return (
-      <div className="space-y-3 rounded-nested border border-hairline-strong bg-ethereal-marble/40 p-4">
+      <div className="max-w-2xl space-y-3">
         <Text weight="medium">
           {t("settings.app.in_app.title", "Otwórz stronę w Safari")}
         </Text>
@@ -112,67 +65,67 @@ const AppleInstallCard = ({
             "Ta strona działa w okienku wbudowanym w inną aplikację (np. Messenger, Gmail). Taka przeglądarka nie potrafi dodać aplikacji do ekranu początkowego.",
           )}
         </Text>
-        <ol className="space-y-2.5">
-          <Step icon={ExternalLink}>
+        <Steps>
+          <Step>
             {t(
               "settings.app.in_app.step_1",
               "Dotknij „•••” w rogu okna i wybierz „Otwórz w Safari”",
             )}
           </Step>
-          <Step icon={SquarePlus}>
+          <Step>
             {t(
               "settings.app.in_app.step_2",
               "W Safari dodaj aplikację do ekranu początkowego",
             )}
           </Step>
-        </ol>
+        </Steps>
       </div>
     );
   }
 
   if (guide === "other-browser") {
     return (
-      <div className="space-y-3 rounded-nested border border-hairline-strong bg-ethereal-marble/40 p-4">
+      <div className="max-w-2xl space-y-3">
         <Text weight="medium">
           {t("settings.app.apple_other.title", "Dodaj do ekranu początkowego")}
         </Text>
-        <ol className="space-y-2.5">
-          <Step icon={Share}>
+        <Steps>
+          <Step>
             {t(
               "settings.app.apple_other.step_1",
               "Dotknij ikony Udostępnij w pasku adresu",
             )}
           </Step>
-          <Step icon={SquarePlus}>
+          <Step>
             {t(
               "settings.app.apple_other.step_2",
               "Wybierz „Do ekranu początkowego” — bywa niżej na liście, przewiń arkusz",
             )}
           </Step>
-          <Step icon={Check}>
+          <Step>
             {t(
               "settings.app.apple_other.step_3",
               "Potwierdź — ikona pojawi się na ekranie początkowym",
             )}
           </Step>
-        </ol>
-        <Caption as="p" color="muted">
+        </Steps>
+        <Text as="p" size="sm" color="muted">
           {t(
             "settings.app.apple_other.hint",
             "Nie ma tej pozycji? Otwórz ten adres w Safari — tam dodawanie jest zawsze dostępne.",
           )}
-        </Caption>
+        </Text>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3 rounded-nested border border-hairline-strong bg-ethereal-marble/40 p-4">
+    <div className="max-w-2xl space-y-3">
       <Text weight="medium">
         {t("settings.app.ios.title", "Dodaj do ekranu początkowego")}
       </Text>
-      <ol className="space-y-2.5">
-        <Step icon={Share}>
+      <Steps>
+        <Step>
           {/* An iPad keeps Share on the top toolbar; on iPhone the compact
               layout iOS 26 defaults to hides it under "•••" by the address
               bar. Pointing at the wrong edge is as good as no instruction. */}
@@ -186,22 +139,22 @@ const AppleInstallCard = ({
                 "Dotknij ikony Udostępnij przy pasku adresu — w układzie kompaktowym kryje się pod „•••”",
               )}
         </Step>
-        <Step icon={SquarePlus}>
+        <Step>
           {t("settings.app.ios.step_2", "Wybierz „Do ekranu początkowego”")}
         </Step>
-        <Step icon={Check}>
+        <Step>
           {t(
             "settings.app.ios.step_3",
             "Potwierdź — ikona pojawi się na ekranie początkowym",
           )}
         </Step>
-      </ol>
-      <Caption as="p" color="muted">
+      </Steps>
+      <Text as="p" size="sm" color="muted">
         {t(
           "settings.app.ios.hint",
           "Nie widzisz ikony Udostępnij? Rozwiń „•••” (Więcej) — albo w Ustawieniach → Aplikacje → Safari → Karty wybierz układ „Dół” lub „Góra”.",
         )}
-      </Caption>
+      </Text>
     </div>
   );
 };
@@ -266,109 +219,53 @@ export const AppTab = (): React.JSX.Element => {
   }, [appUrl, t]);
 
   return (
-    <div className="space-y-6">
-      {/* ── INSTALL ─────────────────────────────────── */}
-      <GlassCard variant="light" isHoverable={false}>
-        <SectionHeader
-          title={t("settings.app.title", "Aplikacja")}
-          icon={<Smartphone className="h-5 w-5" />}
-        />
-        <Text color="muted" className="mb-6 mt-1">
-          {t(
-            "settings.app.subtitle",
-            "Zainstaluj VoctManager na urządzeniu — pełny ekran, błyskawiczny dostęp i ćwiczenia offline. Działa na telefonie, tablecie i komputerze.",
-          )}
-        </Text>
-
+    <SettingsSection
+      id="app"
+      lede={t(
+        "settings.app.subtitle",
+        "Zainstaluj VoctManager na tym urządzeniu: pełny ekran, ikona obok innych aplikacji i ćwiczenia bez internetu. Działa na telefonie, tablecie i komputerze.",
+      )}
+    >
+      <FormSection heading={t("settings.app.install_title", "Na tym urządzeniu")}>
         {isInstalled ? (
-          <div className="flex items-center gap-3 rounded-nested border border-ethereal-gold/30 bg-ethereal-gold/6 p-4">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ethereal-gold/15 text-ethereal-gold">
-              <Check className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <Text weight="medium">
-                {t("settings.app.installed.title", "Aplikacja jest zainstalowana")}
-              </Text>
-              <Text size="sm" color="muted">
-                {t(
-                  "settings.app.installed.desc",
-                  "Uruchamiasz VoctManager jako aplikację na tym urządzeniu.",
-                )}
-              </Text>
-            </div>
+          <div className="max-w-2xl space-y-1">
+            <Text weight="medium">{t("settings.app.installed.title", "Aplikacja jest zainstalowana")}</Text>
+            <Text color="muted">
+              {t("settings.app.installed.desc", "Uruchamiasz VoctManager jako aplikację na tym urządzeniu.")}
+            </Text>
           </div>
         ) : canPrompt ? (
-          <div className="flex flex-col gap-4 rounded-nested border border-ethereal-gold/25 bg-ethereal-gold/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ethereal-gold/15 text-ethereal-gold">
-                <Download className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <Text weight="medium">
-                  {t("settings.app.install_ready", "Gotowe do instalacji")}
-                </Text>
-                <Text size="sm" color="muted">
-                  {t(
-                    "settings.app.install_ready_desc",
-                    "Jedno dotknięcie dodaje VoctManager do tego urządzenia.",
-                  )}
-                </Text>
-              </div>
+          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-10">
+            <div className="max-w-2xl space-y-1">
+              <Text weight="medium">{t("settings.app.install_ready", "Gotowe do instalacji")}</Text>
+              <Text color="muted">
+                {t("settings.app.install_ready_desc", "Jedno dotknięcie dodaje VoctManager do tego urządzenia.")}
+              </Text>
             </div>
-            <Button
-              variant="primary"
-              size="touch"
-              leftIcon={<Download size={15} aria-hidden="true" />}
-              onClick={() => void promptInstall()}
-              className="w-full shrink-0 sm:w-auto"
-            >
+            <Button variant="primary" onClick={() => void promptInstall()} className="shrink-0 self-start">
               {t("settings.app.install_action", "Zainstaluj aplikację")}
             </Button>
           </div>
         ) : isIOS && appleGuide !== null ? (
-          <AppleInstallCard guide={appleGuide} />
+          <AppleInstallSteps guide={appleGuide} />
         ) : (
-          <div className="space-y-2 rounded-nested border border-hairline-strong bg-ethereal-marble/40 p-4">
-            <Text weight="medium">
-              {t("settings.app.other.title", "Instalacja w tej przeglądarce")}
-            </Text>
-            <Text size="sm" color="muted">
+          <div className="max-w-2xl space-y-1">
+            <Text weight="medium">{t("settings.app.other.title", "Instalacja w tej przeglądarce")}</Text>
+            <Text color="muted">
               {t(
                 "settings.app.other.desc",
-                "Aby zainstalować aplikację, otwórz ten adres w Chrome lub Edge — albo na telefonie. Link do wysłania znajdziesz poniżej.",
+                "Aby zainstalować aplikację, otwórz ten adres w Chrome lub Edge albo na telefonie. Link do wysłania znajdziesz niżej.",
               )}
             </Text>
           </div>
         )}
+      </FormSection>
 
-        {!isInstalled && (
-          <div className="mt-5 grid gap-2 sm:grid-cols-3">
-            <Benefit
-              icon={Maximize2}
-              label={t("settings.app.benefits.fullscreen", "Pełny ekran, bez paska przeglądarki")}
-            />
-            <Benefit
-              icon={WifiOff}
-              label={t("settings.app.benefits.offline", "Nuty i obecności także offline")}
-            />
-            <Benefit
-              icon={Zap}
-              label={t("settings.app.benefits.fast", "Ikona na ekranie — jak zwykła aplikacja")}
-            />
-          </div>
-        )}
-      </GlassCard>
-
-      {/* ── APPEARANCE ──────────────────────────────── */}
-      {/* Lives on this tab, not on "Ogólne": that one is account-scoped
-          (language, timezone) and would imply the choice follows the member to
-          every device — which is exactly what the subtitle has to deny. */}
-      <GlassCard variant="light" isHoverable={false}>
-        <SectionHeader
-          title={t("settings.app.theme.title")}
-          icon={<SunMoon className="h-5 w-5" />}
-        />
-        <Text color="muted" className="mb-5 mt-1">
+      {/* Here, not in Profil: Profil is account-scoped (language, timezone)
+          and would imply the choice follows the member to every device, which
+          is exactly what the sentence has to deny. */}
+      <FormSection heading={t("settings.app.theme.title")}>
+        <Text color="muted" className="mb-4 max-w-2xl">
           {t("settings.app.theme.subtitle")}
         </Text>
         <SegmentedTabs
@@ -377,107 +274,68 @@ export const AppTab = (): React.JSX.Element => {
           onChange={setPreference}
           ariaLabel={t("settings.app.theme.title")}
         />
-      </GlassCard>
+      </FormSection>
 
-      {/* ── SHARE ───────────────────────────────────── */}
-      <GlassCard variant="light" isHoverable={false}>
-        <SectionHeader
-          title={t("settings.app.share.title", "Udostępnij aplikację")}
-          icon={<Share2 className="h-5 w-5" />}
-        />
-        <Text color="muted" className="mb-5 mt-1">
+      <FormSection heading={t("settings.app.share.title", "Udostępnij aplikację")}>
+        <Text color="muted" className="mb-5 max-w-2xl">
           {t(
             "settings.app.share.subtitle",
-            "Wyślij link chórzystom albo pokaż kod QR na próbie — wystarczy zeskanować telefonem.",
+            "Wyślij link chórzystom albo pokaż kod QR na próbie: wystarczy zeskanować go telefonem.",
           )}
         </Text>
-
-        <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
+        <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
           <div className="min-w-0 space-y-3">
-            <div className="flex items-center gap-2 rounded-control border border-hairline-strong bg-ethereal-marble/50 px-3 py-2.5">
-              <Link2
-                size={15}
-                className="shrink-0 text-ethereal-graphite/50"
-                aria-hidden="true"
-              />
-              <span className="truncate font-mono text-sm text-ethereal-graphite">
-                {appUrl}
-              </span>
-            </div>
+            <Input readOnly value={appUrl} aria-label={t("settings.app.share.title", "Udostępnij aplikację")} className="font-mono" />
             <div className="flex flex-wrap gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                leftIcon={
-                  justCopied ? (
-                    <Check size={14} aria-hidden="true" />
-                  ) : (
-                    <Copy size={14} aria-hidden="true" />
-                  )
-                }
-                onClick={() => void copyLink()}
-              >
+              <Button variant="outline" onClick={() => void copyLink()}>
                 {justCopied
                   ? t("settings.app.share.copied_short", "Skopiowano")
                   : t("settings.app.share.copy", "Kopiuj link")}
               </Button>
               {canShare && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  leftIcon={<Share size={14} aria-hidden="true" />}
-                  onClick={shareLink}
-                >
+                <Button variant="outline" onClick={shareLink}>
                   {t("settings.app.share.share", "Udostępnij")}
                 </Button>
               )}
             </div>
           </div>
 
-          <div className="flex flex-col items-center gap-2 justify-self-center sm:justify-self-end">
-            <div className="rounded-nested border border-hairline-strong bg-white p-3 shadow-sm">
+          {/* The code is printed on white in both themes: a scanner reads dark
+              modules on a light field, and paper is white anyway. */}
+          <figure className="flex flex-col items-center gap-2 justify-self-center sm:justify-self-end">
+            <div className="bg-white p-3 shadow-folio">
               <Suspense
-                fallback={
-                  <div
-                    className="animate-pulse rounded-control bg-ethereal-ink/5"
-                    style={{ height: 156, width: 156 }}
-                    aria-hidden="true"
-                  />
-                }
+                fallback={<div className="h-39 w-39" aria-hidden="true" />}
               >
                 <InstallQrCode url={appUrl} size={156} />
               </Suspense>
             </div>
-            <Caption color="muted">
+            <Text as="figcaption" size="sm" color="muted">
               {t("settings.app.share.qr_hint", "Zeskanuj telefonem")}
-            </Caption>
-          </div>
+            </Text>
+          </figure>
         </div>
-      </GlassCard>
+      </FormSection>
 
-      {/* ── COLOPHON ────────────────────────────────── */}
       {/* The version is the same stamp every feedback report carries, so a
           member reading it out names exactly the build the triage queue sees —
           and a service worker still serving an old shell shows as an old stamp. */}
-      <footer className="space-y-1 pt-2 text-center">
-        <Caption as="p">
-          {t("settings.app.colophon.version", "VoctManager · wersja {{build}}", {
+      <footer className="space-y-1 border-t border-hairline pt-5">
+        <Text as="p" size="sm" color="muted">
+          {t("settings.app.colophon.version", "VoctManager, wersja {{build}}", {
             build: __APP_BUILD__,
           })}
-        </Caption>
+        </Text>
         {/* A dedication to the ensemble that uses the app, never an ownership
             line: who holds the code's rights is settled by agreement with its
             author, and the legal parties are named in the terms. */}
-        <Caption as="p">
+        <Text as="p" size="sm" color="muted">
           {t("settings.app.colophon.dedication", "Stworzone dla VoctEnsemble")}
-        </Caption>
-        <Caption as="p">
-          {t(
-            "settings.app.colophon.credit",
-            "Projekt i wykonanie: Krystian Bugalski",
-          )}
-        </Caption>
+        </Text>
+        <Text as="p" size="sm" color="muted">
+          {t("settings.app.colophon.credit", "Projekt i wykonanie: Krystian Bugalski")}
+        </Text>
       </footer>
-    </div>
+    </SettingsSection>
   );
 };

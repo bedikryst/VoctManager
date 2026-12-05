@@ -572,8 +572,12 @@ export const router = createBrowserRouter(
           </Route>
           <Route path="schedule" element={<Schedule />} />
           <Route path="schedule/next" element={<NextRehearsalRoute />} />
-          <Route path="settings" element={<SettingsPage />} />
-          <Route path="settings/:section" element={<SettingsPage />} />
+          {/* Ustawienia lay their index and the open section in the sheet
+              (`ShellSheet`); the bare address opens the profile. */}
+          <Route path="settings" handle={BLEED_ROUTE_HANDLE}>
+            <Route index element={<Navigate to="profile" replace />} />
+            <Route path=":section" element={<SettingsPage />} />
+          </Route>
           {/* Wiadomości lays its own column and page in the sheet (`ShellSheet`). */}
           <Route path="messages" element={<MessagesPage />} handle={BLEED_ROUTE_HANDLE} />
           <Route path="messages/channel/:channelId" element={<MessagesPage />} handle={BLEED_ROUTE_HANDLE} />

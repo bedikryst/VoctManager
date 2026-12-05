@@ -1,33 +1,20 @@
 /**
  * @file NotificationsTab.tsx
- * @description Notification preferences: a stateful Web Push hero above a ledger
- * of consequences. Each group ("what you committed to", "someone writing to you",
- * "materials and reminders") is one email/push decision; the per-event rows behind
- * it stay reachable under a details disclosure for anyone who wants that grain.
- * Turning a recommended channel off says what it costs instead of blocking it.
- * "Co dostanę?" beside the description opens examples of what these settings
- * actually deliver, composed by the server.
+ * @description Powiadomienia: this device's push first, as a section with its
+ * state in one sentence and its act (`Włącz powiadomienia` is the page's gold
+ * while push is on offer), then the ledger of what reaches the member by
+ * e-mail and push. Each group ("what you committed to", "someone writing to
+ * you", "materials and reminders") is one row with its two switches; the
+ * per-event rows behind it open under `Szczegóły`. Rows lie on hairlines, the
+ * switches are ink, and turning a recommended channel off says what it costs
+ * instead of blocking it. `Co dostanę?` beside the title opens examples of what
+ * these settings actually deliver, composed by the server.
  * @module settings/NotificationsTab
  */
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Bell,
-  BellOff,
-  BellRing,
-  CheckCircle2,
-  ChevronDown,
-  Eye,
-  Inbox,
-  Info,
-  RotateCcw,
-  Send,
-  ShieldAlert,
-  Smartphone,
-} from "lucide-react";
-import * as Switch from "@radix-ui/react-switch";
+import { ChevronDown } from "lucide-react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { motion } from "framer-motion";
 
 import {
   useNotificationPreferences,
@@ -53,20 +40,19 @@ import {
 } from "@/features/notifications/lib/preferences";
 import {
   groupNotificationPreferences,
-  notificationTypeIcon,
   type NotificationGroupId,
   type NotificationPreferenceGroup,
 } from "@/features/settings/constants/notificationPreferenceGroups";
 import { DeliveryPreviewModal } from "@/features/settings/components/DeliveryPreviewModal";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
-import { SectionHeader } from "@/shared/ui/composites/SectionHeader";
 import { ConfirmModal } from "@/shared/ui/composites/ConfirmModal";
+import { FormSection } from "@/shared/ui/composites/FormSection";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Select } from "@/shared/ui/primitives/Select";
-import { Text, Eyebrow } from "@/shared/ui/primitives/typography";
-import { EtherealLoader } from "@/shared/ui/kinematics/EtherealLoader";
+import { LockedSwitch, Switch } from "@/shared/ui/primitives/Switch";
+import { Text } from "@/shared/ui/primitives/typography";
 import { cn } from "@/shared/lib/utils";
+import { SettingsLoading, SettingsSection } from "./SettingsSection";
 
 type TFunc = ReturnType<typeof useTranslation>["t"];
 
@@ -85,43 +71,6 @@ const channelGrid = (showPush: boolean) =>
 
 const channelHeaderGrid = (showPush: boolean) =>
   showPush ? "grid-cols-[1fr_100px_100px]" : "grid-cols-[1fr_100px]";
-
-interface NotificationSwitchProps {
-  state: GroupChannelState;
-  onToggle: () => void;
-  ariaLabel: string;
-}
-
-/**
- * A switch that can also say "some of these". `mixed` is a real state here — a
- * reader who once answered per event has one, and painting it as plain off would
- * misreport their own settings back to them. Clicking resolves it upward.
- */
-const NotificationSwitch = ({ state, onToggle, ariaLabel }: NotificationSwitchProps) => (
-  <Switch.Root
-    checked={state === "on"}
-    onCheckedChange={onToggle}
-    aria-label={ariaLabel}
-    data-mixed={state === "mixed" ? "" : undefined}
-    className={cn(
-      "group/switch w-11 h-6 bg-ethereal-parchment rounded-full relative transition-colors cursor-pointer outline-none focus:ring-2 ring-ethereal-gold/50 ring-offset-2 ring-offset-ethereal-alabaster shrink-0",
-      "data-[state=checked]:bg-ethereal-gold data-mixed:bg-ethereal-gold/35",
-    )}
-  >
-    <Switch.Thumb
-      className={cn(
-        "block w-5 h-5 bg-ethereal-marble rounded-full transition-transform duration-100 translate-x-0.5",
-        "data-[state=checked]:translate-x-5.5 group-data-mixed/switch:translate-x-3",
-      )}
-    />
-  </Switch.Root>
-);
-
-const LockedOffSwitch = () => (
-  <div className="w-11 h-6 bg-ethereal-parchment/60 rounded-full flex items-center px-0.5 opacity-40 cursor-not-allowed shrink-0">
-    <div className="w-5 h-5 bg-ethereal-graphite/40 rounded-full translate-x-0.5" />
-  </div>
-);
 
 interface ChannelCellsProps {
   t: TFunc;
@@ -153,48 +102,38 @@ const ChannelCells: React.FC<ChannelCellsProps> = ({
   pushLabel,
   pushCaption,
 }) => (
-  <div className="flex flex-col gap-4 sm:contents px-1 sm:px-0 bg-ethereal-parchment/5 sm:bg-transparent rounded-control p-4 sm:p-0">
-    <div className="flex items-center justify-between sm:justify-center w-full">
-      <Eyebrow className="sm:hidden">{t("settings.notifications.table.email")}</Eyebrow>
-      <NotificationSwitch
-        state={emailState}
-        ariaLabel={emailLabel}
-        onToggle={() => onToggle("email_enabled", emailState)}
-      />
+  <div className="flex flex-col gap-3 sm:contents">
+    <div className="flex items-center justify-between sm:justify-center">
+      <Text size="sm" color="graphite" className="sm:hidden">
+        {t("settings.notifications.table.email")}
+      </Text>
+      <Switch state={emailState} ariaLabel={emailLabel} onToggle={() => onToggle("email_enabled", emailState)} />
     </div>
 
     {showPushColumn && (
-      <div className="flex items-center justify-between sm:justify-center w-full">
-        {/* Mobile has no column header, so this label is the only place a
-            phone reader learns what the switch governs. */}
-        <div className="sm:hidden flex items-baseline gap-1.5">
-          <Eyebrow>{t("settings.notifications.table.push")}</Eyebrow>
-          {pushCaption && (
-            <Text size="xs" color="muted">
-              {pushCaption}
-            </Text>
-          )}
-        </div>
+      <div className="flex items-center justify-between sm:justify-center">
+        {/* A phone has no column head, so this label is the only place its
+            reader learns what the switch governs. */}
+        <Text size="sm" color="graphite" className="sm:hidden">
+          {t("settings.notifications.table.push")}
+          {pushCaption && <span className="text-ethereal-graphite/80">{`, ${pushCaption}`}</span>}
+        </Text>
         {canManagePush ? (
-          <NotificationSwitch
-            state={pushState}
-            ariaLabel={pushLabel}
-            onToggle={() => onToggle("push_enabled", pushState)}
-          />
+          <Switch state={pushState} ariaLabel={pushLabel} onToggle={() => onToggle("push_enabled", pushState)} />
         ) : (
-          // Push is available but not yet activated — a locked teaser that
-          // invites the user to turn it on via the hero above.
+          // Push is available but not switched on here yet: a locked switch
+          // whose tooltip points at the device section above.
           <Tooltip.Root>
             <Tooltip.Trigger asChild>
-              <span className="flex">
-                <LockedOffSwitch />
+              <span className="flex" tabIndex={0} aria-label={t("settings.notifications.tooltips.activate_first")}>
+                <LockedSwitch />
               </span>
             </Tooltip.Trigger>
             <Tooltip.Portal>
               <Tooltip.Content
                 side="left"
                 sideOffset={6}
-                className="bg-ethereal-ink text-ethereal-marble text-xs px-3 py-1.5 rounded-control shadow-glass-solid max-w-55 text-center leading-snug z-nav-sheet"
+                className="z-popover max-w-55 bg-ethereal-ink px-3 py-1.5 text-center text-xs leading-snug text-ethereal-marble"
               >
                 {t("settings.notifications.tooltips.activate_first")}
                 <Tooltip.Arrow className="fill-ethereal-ink" />
@@ -208,58 +147,6 @@ const ChannelCells: React.FC<ChannelCellsProps> = ({
 );
 
 type HeroVariant = "subscribed" | "ready" | "denied" | "unsupported" | "misconfigured";
-
-interface HeroPalette {
-  ring: string;
-  iconBg: string;
-  iconColor: string;
-  Icon: React.ComponentType<{ className?: string }>;
-  eyebrow: string;
-  eyebrowTone: string;
-}
-
-const PALETTES: Record<HeroVariant, HeroPalette> = {
-  subscribed: {
-    ring: "ring-ethereal-sage/30",
-    iconBg: "bg-ethereal-sage/15",
-    iconColor: "text-ethereal-sage",
-    Icon: CheckCircle2,
-    eyebrow: "active",
-    eyebrowTone: "text-ethereal-sage",
-  },
-  ready: {
-    ring: "ring-ethereal-gold/25",
-    iconBg: "bg-ethereal-gold/10",
-    iconColor: "text-ethereal-gold",
-    Icon: BellRing,
-    eyebrow: "recommended",
-    eyebrowTone: "text-ethereal-gold",
-  },
-  denied: {
-    ring: "ring-ethereal-crimson/25",
-    iconBg: "bg-ethereal-crimson/10",
-    iconColor: "text-ethereal-crimson",
-    Icon: ShieldAlert,
-    eyebrow: "blocked",
-    eyebrowTone: "text-ethereal-crimson",
-  },
-  unsupported: {
-    ring: "ring-ethereal-parchment/50",
-    iconBg: "bg-ethereal-parchment/40",
-    iconColor: "text-ethereal-graphite/70",
-    Icon: Smartphone,
-    eyebrow: "unavailable",
-    eyebrowTone: "text-ethereal-graphite/70",
-  },
-  misconfigured: {
-    ring: "ring-ethereal-amethyst/30",
-    iconBg: "bg-ethereal-amethyst/10",
-    iconColor: "text-ethereal-amethyst",
-    Icon: Info,
-    eyebrow: "configuration",
-    eyebrowTone: "text-ethereal-amethyst",
-  },
-};
 
 export const NotificationsTab: React.FC = () => {
   const { t } = useTranslation();
@@ -310,17 +197,7 @@ export const NotificationsTab: React.FC = () => {
     ? t("settings.notifications.table.push_by_email")
     : undefined;
 
-  if (isLoading) {
-    return (
-      <GlassCard
-        variant="light"
-        isHoverable={false}
-        className="flex items-center justify-center py-20"
-      >
-        <EtherealLoader />
-      </GlassCard>
-    );
-  }
+  if (isLoading) return <SettingsLoading />;
 
   const heroVariant: HeroVariant = (() => {
     if (availability.kind === "misconfigured") return "misconfigured";
@@ -425,22 +302,16 @@ export const NotificationsTab: React.FC = () => {
 
   return (
     <Tooltip.Provider delayDuration={200}>
-      <GlassCard variant="light" isHoverable={false}>
-        <SectionHeader title={t("settings.notifications.title")} icon={<Bell className="w-5 h-5" />} />
-        <div className="mt-1 mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-          <Text color="muted">{t("settings.notifications.description")}</Text>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setPreviewOpen(true)}
-            leftIcon={<Eye className="w-3.5 h-3.5" aria-hidden="true" />}
-            className="self-start shrink-0"
-          >
+      <SettingsSection
+        id="notifications"
+        lede={t("settings.notifications.description")}
+        actions={
+          <Button variant="ghost" onClick={() => setPreviewOpen(true)}>
             {t("settings.notifications.preview.open")}
           </Button>
-        </div>
-
-        <PushHero
+        }
+      >
+        <PushDevice
           variant={heroVariant}
           availability={availability}
           isLoading={pushLoading}
@@ -448,83 +319,84 @@ export const NotificationsTab: React.FC = () => {
           onActivate={() => setPrimerOpen(true)}
           onDeactivate={() => setUnsubConfirmOpen(true)}
           onSendTest={runTestPush}
-        />
-
-        {showPushEmailOffer && (
-          <PushEmailOffer
-            t={t}
-            isBusy={digestMutation.isPending || markOfferSeen.isPending}
-            onMute={handleMuteEmail}
-            onKeep={handleKeepEmail}
-          />
-        )}
-
-        {!emailMasterEnabled && (
-          <EmailMutedNotice
-            t={t}
-            isBusy={digestMutation.isPending}
-            onUnmute={handleUnmuteEmail}
-          />
-        )}
-
-        {/* Account-wide, not this device: the server mails push-first events
-            only while none of the member's devices takes a push. */}
-        {emailStandsIn && (
-          <Text size="xs" color="muted" className="mb-2 leading-relaxed">
-            {t("settings.notifications.email_stands_in")}
-          </Text>
-        )}
-
-        <Text size="xs" color="muted" className="mb-4 leading-relaxed">
-          {t("settings.notifications.in_app_note")}
-        </Text>
-
-        <div
-          className={cn(
-            "hidden sm:grid gap-4 pb-2 px-5 border-b border-ethereal-parchment/40",
-            channelHeaderGrid(showPushColumn),
-          )}
         >
-          <div>
-            <Eyebrow>{t("settings.notifications.table.event_type")}</Eyebrow>
-          </div>
-          <div className="text-center">
-            <Eyebrow>{t("settings.notifications.table.email")}</Eyebrow>
-          </div>
-          {showPushColumn && (
-            <div className="text-center">
-              <Eyebrow>{t("settings.notifications.table.push")}</Eyebrow>
-              {pushCaption && (
-                <Text size="xs" color="muted" className="leading-tight mt-0.5">
-                  {pushCaption}
-                </Text>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-3 pt-4">
-          {groups.map((group) => (
-            <PreferenceGroupPanel
-              key={group.id}
-              group={group}
+          {showPushEmailOffer && (
+            <PushEmailOffer
               t={t}
-              expanded={expanded.has(group.id)}
-              onToggleExpanded={() => toggleExpanded(group.id)}
-              showPushColumn={showPushColumn}
-              canManagePush={canManagePushColumn}
-              pushCaption={pushCaption}
-              onGroupToggle={(channel, state) => handleGroupToggle(group, channel, state)}
-              onRowToggle={handleRowToggle}
-              onRestore={() => handleRestore(group)}
-              isRestoring={restoreMutation.isPending && restoringGroup === group.id}
+              isBusy={digestMutation.isPending || markOfferSeen.isPending}
+              onMute={handleMuteEmail}
+              onKeep={handleKeepEmail}
             />
-          ))}
-          {/* Team operations is the last group, so the digest lands directly
-              beneath the alerts whose e-mail it shapes. */}
-          {teamEmailOn && <DigestPanel />}
-        </div>
-      </GlassCard>
+          )}
+        </PushDevice>
+
+        <section aria-labelledby="notification-ledger">
+          <Text as="h3" id="notification-ledger" size="base" weight="semibold" className="mb-2">
+            {t("settings.notifications.ledger_title")}
+          </Text>
+
+          {!emailMasterEnabled && (
+            <EmailMutedNotice t={t} isBusy={digestMutation.isPending} onUnmute={handleUnmuteEmail} />
+          )}
+
+          <Text size="sm" color="muted" className="max-w-2xl">
+            {t("settings.notifications.in_app_note")}
+          </Text>
+          {/* Account-wide, not this device: the server mails push-first events
+              only while none of the member's devices takes a push. */}
+          {emailStandsIn && (
+            <Text size="sm" color="muted" className="mt-1.5 max-w-2xl">
+              {t("settings.notifications.email_stands_in")}
+            </Text>
+          )}
+
+          <div
+            className={cn(
+              "mt-6 hidden gap-4 border-b border-hairline-strong pb-2 sm:grid",
+              channelHeaderGrid(showPushColumn),
+            )}
+          >
+            <span />
+            <Text size="sm" color="graphite" className="text-center">
+              {t("settings.notifications.table.email")}
+            </Text>
+            {showPushColumn && (
+              <div className="text-center">
+                <Text size="sm" color="graphite">
+                  {t("settings.notifications.table.push")}
+                </Text>
+                {pushCaption && (
+                  <Text size="xs" color="muted" className="mt-0.5 leading-tight">
+                    {pushCaption}
+                  </Text>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="max-sm:mt-4">
+            {groups.map((group) => (
+              <PreferenceGroupPanel
+                key={group.id}
+                group={group}
+                t={t}
+                expanded={expanded.has(group.id)}
+                onToggleExpanded={() => toggleExpanded(group.id)}
+                showPushColumn={showPushColumn}
+                canManagePush={canManagePushColumn}
+                pushCaption={pushCaption}
+                onGroupToggle={(channel, state) => handleGroupToggle(group, channel, state)}
+                onRowToggle={handleRowToggle}
+                onRestore={() => handleRestore(group)}
+                isRestoring={restoreMutation.isPending && restoringGroup === group.id}
+              />
+            ))}
+            {/* Team operations is the last group, so the digest lands directly
+                beneath the alerts whose e-mail it shapes. */}
+            {teamEmailOn && <DigestPanel />}
+          </div>
+        </section>
+      </SettingsSection>
 
       <DeliveryPreviewModal isOpen={previewOpen} onClose={() => setPreviewOpen(false)} />
 
@@ -580,7 +452,6 @@ const PreferenceGroupPanel: React.FC<PreferenceGroupPanelProps> = ({
   onRestore,
   isRestoring,
 }) => {
-  const GroupIcon = group.icon;
   const name = t(`settings.notifications.groups.${group.id}`);
   const hasCustomized = group.preferences.some((pref) =>
     isPreferenceCustomized(pref, showPushColumn),
@@ -608,36 +479,20 @@ const PreferenceGroupPanel: React.FC<PreferenceGroupPanelProps> = ({
     );
 
   return (
-    <section className="rounded-nested border border-ethereal-parchment/40 bg-ethereal-parchment/10 px-4 py-4 sm:px-5">
-      <div
-        className={cn(
-          "flex flex-col sm:grid sm:items-center gap-y-4 sm:gap-4",
-          channelGrid(showPushColumn),
-        )}
-      >
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="mt-0.5 p-2 rounded-control bg-ethereal-gold/10 shrink-0">
-            <GroupIcon className="w-4 h-4 text-ethereal-gold" />
+    <section className="border-b border-hairline py-5">
+      <div className={cn("flex flex-col gap-y-4 sm:grid sm:items-start sm:gap-4", channelGrid(showPushColumn))}>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <Text weight="medium">{name}</Text>
+            {isPartial && (
+              <Badge variant="ink" className="shrink-0" title={t("settings.notifications.partial_hint")}>
+                {t("settings.notifications.partial_badge")}
+              </Badge>
+            )}
           </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Text size="sm" weight="medium">
-                {name}
-              </Text>
-              {isPartial && (
-                <Badge
-                  variant="ink"
-                  className="shrink-0"
-                  title={t("settings.notifications.partial_hint")}
-                >
-                  {t("settings.notifications.partial_badge")}
-                </Badge>
-              )}
-            </div>
-            <Text size="xs" color="muted" className="leading-snug mt-0.5">
-              {t(`settings.notifications.groups_desc.${group.id}`)}
-            </Text>
-          </div>
+          <Text size="sm" color="muted" className="mt-1 max-w-2xl">
+            {t(`settings.notifications.groups_desc.${group.id}`)}
+          </Text>
         </div>
 
         <ChannelCells
@@ -654,54 +509,41 @@ const PreferenceGroupPanel: React.FC<PreferenceGroupPanelProps> = ({
       </div>
 
       {showEmailConsequence && (
-        <div className="mt-3 flex items-start gap-2 rounded-control bg-ethereal-parchment/25 px-3 py-2.5">
-          <Info className="w-3.5 h-3.5 text-ethereal-graphite/70 shrink-0 mt-0.5" aria-hidden />
-          <Text size="xs" color="muted" className="leading-relaxed">
-            {t(`settings.notifications.groups_email_off.${group.id}`)}
-          </Text>
-        </div>
+        <Text size="sm" className="mt-3 max-w-2xl border-l-2 border-ethereal-ink pl-3">
+          {t(`settings.notifications.groups_email_off.${group.id}`)}
+        </Text>
       )}
 
-      <div className="mt-3 flex items-center justify-between gap-3 border-t border-ethereal-parchment/30 pt-2">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onToggleExpanded}
           aria-expanded={expanded}
-          className="flex items-center gap-1.5 rounded-control px-1 -mx-1 py-1 text-ethereal-graphite/70 hover:text-ethereal-ink transition-colors outline-none focus-ring"
+          className="-mx-1 flex items-center gap-1.5 rounded-chip px-1 py-1 text-ethereal-graphite outline-none transition-colors hover:text-ethereal-ink focus-ring"
         >
           <ChevronDown
-            className={cn(
-              "w-3.5 h-3.5 transition-transform duration-200",
-              !expanded && "-rotate-90",
-            )}
+            className={cn("h-4 w-4 transition-transform duration-200", !expanded && "-rotate-90")}
+            aria-hidden="true"
           />
-          <Eyebrow>
+          <Text as="span" size="sm" color="inherit">
             {expanded
               ? t("settings.notifications.details_hide")
-              : // `n`, not `count` — the number is parenthesised, so no locale
+              : // `n`, not `count`: the number is parenthesised, so no locale
                 // needs to agree with it and i18next's plural machinery would
                 // only add suffixed keys nobody writes.
-                t("settings.notifications.details_show", {
-                  n: group.preferences.length,
-                })}
-          </Eyebrow>
+                t("settings.notifications.details_show", { n: group.preferences.length })}
+          </Text>
         </button>
 
         {hasCustomized && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onRestore}
-            isLoading={isRestoring}
-            leftIcon={!isRestoring ? <RotateCcw className="w-3.5 h-3.5" /> : undefined}
-          >
+          <Button variant="ghost" size="sm" onClick={onRestore} isLoading={isRestoring}>
             {t("settings.notifications.restore_recommended")}
           </Button>
         )}
       </div>
 
       {expanded && (
-        <div className="flex flex-col divide-y divide-ethereal-parchment/30">
+        <div className="mt-2 flex flex-col divide-y divide-hairline border-t border-hairline">
           {group.preferences.map((pref) => (
             <PreferenceRow
               key={pref.notification_type}
@@ -739,7 +581,6 @@ const PreferenceRow: React.FC<PreferenceRowProps> = ({
   pushCaption,
   onToggle,
 }) => {
-  const RowIcon = notificationTypeIcon(pref.notification_type);
   const label = t(
     `settings.notifications.types.${pref.notification_type}`,
     pref.label || pref.notification_type.replace(/_/g, " "),
@@ -748,35 +589,21 @@ const PreferenceRow: React.FC<PreferenceRowProps> = ({
   const customized = isPreferenceCustomized(pref, showPushColumn);
 
   return (
-    <div
-      className={cn(
-        "flex flex-col sm:grid sm:items-center gap-y-4 sm:gap-4 py-4 rounded-control sm:rounded-none",
-        channelGrid(showPushColumn),
-      )}
-    >
-      <div className="flex items-start gap-3 pl-1 sm:pl-3">
-        <div className="mt-0.5 p-1.5 rounded-chip bg-ethereal-parchment/40 shrink-0">
-          <RowIcon className="w-4 h-4 text-ethereal-graphite" />
-        </div>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Text size="sm">{label}</Text>
-            {customized && (
-              <Badge
-                variant="ink"
-                className="shrink-0"
-                title={t("settings.notifications.customized_hint")}
-              >
-                {t("settings.notifications.customized_badge")}
-              </Badge>
-            )}
-          </div>
-          {description && (
-            <Text size="xs" color="muted" className="leading-snug mt-0.5">
-              {description}
-            </Text>
+    <div className={cn("flex flex-col gap-y-3 py-4 sm:grid sm:items-start sm:gap-4", channelGrid(showPushColumn))}>
+      <div className="min-w-0 sm:pl-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Text size="sm">{label}</Text>
+          {customized && (
+            <Badge variant="ink" className="shrink-0" title={t("settings.notifications.customized_hint")}>
+              {t("settings.notifications.customized_badge")}
+            </Badge>
           )}
         </div>
+        {description && (
+          <Text size="sm" color="muted" className="mt-0.5 max-w-2xl">
+            {description}
+          </Text>
+        )}
       </div>
 
       <ChannelCells
@@ -810,48 +637,25 @@ interface PushEmailOfferProps {
  * answers settle it for good — "Zostaw" is a real answer, not a postponement,
  * and a question that returns until it gets the answer we prefer is a nag.
  *
- * Gold, never crimson: nothing is lost here and everything is reversible from
- * the notice this offer's acceptance puts in its place.
+ * It stands under the device's sentence, which says push works here, and its
+ * accepting act is gold: the device section shows no gold while push is on, and
+ * nothing is lost here, since the notice its acceptance puts in place undoes it.
  */
 const PushEmailOffer: React.FC<PushEmailOfferProps> = ({ t, isBusy, onMute, onKeep }) => (
-  <motion.div
-    layout
-    initial={{ opacity: 0, y: 8 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="mb-6 flex flex-col gap-4 rounded-nested border border-ethereal-gold/30 bg-ethereal-gold/5 p-5 sm:p-6"
-  >
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-      <div className="self-start shrink-0 rounded-control bg-ethereal-gold/10 p-3">
-        <BellRing className="h-5 w-5 text-ethereal-gold" aria-hidden="true" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <Eyebrow className="text-ethereal-gold">
-          {t("settings.notifications.push_email_offer.eyebrow")}
-        </Eyebrow>
-        <Text size="sm" weight="medium" className="mt-1">
-          {t("settings.notifications.push_email_offer.title")}
-        </Text>
-        <Text size="xs" color="muted" className="mt-1 leading-relaxed">
-          {t("settings.notifications.push_email_offer.description")}
-        </Text>
-      </div>
-    </div>
-
-    <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-      <Button variant="ghost" size="sm" onClick={() => void onKeep()} disabled={isBusy}>
-        {t("settings.notifications.push_email_offer.keep")}
-      </Button>
-      <Button
-        variant="primary"
-        size="sm"
-        onClick={() => void onMute()}
-        isLoading={isBusy}
-        leftIcon={<Inbox size={14} aria-hidden="true" />}
-      >
+  <div className="mt-6 max-w-2xl border-t border-hairline pt-5">
+    <Text weight="medium">{t("settings.notifications.push_email_offer.title")}</Text>
+    <Text color="muted" className="mt-1">
+      {t("settings.notifications.push_email_offer.description")}
+    </Text>
+    <div className="mt-4 flex flex-wrap gap-2">
+      <Button variant="primary" onClick={() => void onMute()} isLoading={isBusy}>
         {t("settings.notifications.push_email_offer.mute")}
       </Button>
+      <Button variant="ghost" onClick={() => void onKeep()} disabled={isBusy}>
+        {t("settings.notifications.push_email_offer.keep")}
+      </Button>
     </div>
-  </motion.div>
+  </div>
 );
 
 interface EmailMutedNoticeProps {
@@ -871,31 +675,20 @@ interface EmailMutedNoticeProps {
  * a switched-off master over a ledger full of "on" toggles is otherwise a lie.
  */
 const EmailMutedNotice: React.FC<EmailMutedNoticeProps> = ({ t, isBusy, onUnmute }) => (
-  <div className="mb-6 flex flex-col gap-3 rounded-nested border border-hairline-strong bg-ethereal-ink/4 p-4 sm:flex-row sm:items-center sm:justify-between">
-    <div className="flex min-w-0 items-start gap-3">
-      <Inbox className="mt-0.5 h-4 w-4 shrink-0 text-ethereal-graphite/70" aria-hidden="true" />
-      <div className="min-w-0">
-        <Text size="sm" weight="medium">
-          {t("settings.notifications.email_muted.title")}
-        </Text>
-        <Text size="xs" color="muted" className="mt-0.5 leading-relaxed">
-          {t("settings.notifications.email_muted.description")}
-        </Text>
-      </div>
+  <div className="mb-5 flex flex-col gap-3 border-l-2 border-ethereal-ink pl-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+    <div className="min-w-0 max-w-2xl">
+      <Text weight="medium">{t("settings.notifications.email_muted.title")}</Text>
+      <Text size="sm" color="muted" className="mt-0.5">
+        {t("settings.notifications.email_muted.description")}
+      </Text>
     </div>
-    <Button
-      variant="secondary"
-      size="sm"
-      onClick={() => void onUnmute()}
-      isLoading={isBusy}
-      className="shrink-0"
-    >
+    <Button variant="outline" onClick={() => void onUnmute()} isLoading={isBusy} className="shrink-0 self-start">
       {t("settings.notifications.email_muted.restore")}
     </Button>
   </div>
 );
 
-interface PushHeroProps {
+interface PushDeviceProps {
   variant: HeroVariant;
   availability: ReturnType<typeof usePushNotifications>["availability"];
   isLoading: boolean;
@@ -903,9 +696,17 @@ interface PushHeroProps {
   onActivate: () => void;
   onDeactivate: () => void;
   onSendTest: () => void | Promise<void>;
+  /** What follows from the state, under its sentence (the e-mail offer). */
+  children?: React.ReactNode;
 }
 
-const PushHero: React.FC<PushHeroProps> = ({
+/**
+ * This device's push, the page's first section: the state as a sentence and
+ * its act. `Włącz powiadomienia` is gold, being what the state asks for; a
+ * working push offers a test and the way out, neither gold. A browser that
+ * blocks or cannot push says so and names the way round, with no act.
+ */
+const PushDevice: React.FC<PushDeviceProps> = ({
   variant,
   availability,
   isLoading,
@@ -913,83 +714,45 @@ const PushHero: React.FC<PushHeroProps> = ({
   onActivate,
   onDeactivate,
   onSendTest,
+  children,
 }) => {
-  const palette = PALETTES[variant];
-  const { Icon } = palette;
-
   const { t } = useTranslation();
   const { title, description } = describe(variant, availability, t);
 
   return (
-    <motion.div
-      layout
-      className={`relative overflow-hidden flex flex-col gap-4 p-5 sm:p-6 mb-6 rounded-nested bg-ethereal-parchment/15 border border-ethereal-parchment/40 ring-1 ${palette.ring}`}
-    >
-      <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-        {/* `self-start`, not `shrink-0`: the tile is stacked above the text below
-            `sm`, and a column flex child stretches across the cross axis unless
-            it opts out — which turned the tinted square into a full-width band. */}
-        <div className={`self-start p-3 rounded-control shrink-0 ${palette.iconBg}`}>
-          <Icon className={`w-5 h-5 ${palette.iconColor}`} />
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <Eyebrow className={palette.eyebrowTone}>{t(`settings.notifications.hero_variant.${palette.eyebrow}`)}</Eyebrow>
-          </div>
-          <Text size="sm" weight="medium">
-            {title}
-          </Text>
-          <Text size="xs" color="muted" className="mt-1 leading-relaxed">
+    <FormSection heading={t("settings.notifications.device_title")}>
+      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-10">
+        <div className="min-w-0 max-w-2xl">
+          <Text weight="medium">{title}</Text>
+          <Text color="muted" className="mt-1">
             {description}
           </Text>
+          {variant === "denied" && (
+            <Text size="sm" className="mt-2">
+              {t("settings.notifications.actions.manual_change_required")}
+            </Text>
+          )}
         </div>
-      </div>
 
-      <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-2 border-t border-ethereal-parchment/40 sm:border-0 sm:pt-0">
         {variant === "subscribed" && (
-          <>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onDeactivate}
-              disabled={isLoading}
-              leftIcon={<BellOff className="w-3.5 h-3.5" />}
-            >
-              {t("settings.notifications.actions.disable")}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={onSendTest}
-              isLoading={isSendingTest}
-              disabled={isLoading}
-              leftIcon={!isSendingTest ? <Send className="w-3.5 h-3.5" /> : undefined}
-            >
+          <div className="flex shrink-0 flex-wrap gap-2 self-start">
+            <Button variant="outline" onClick={onSendTest} isLoading={isSendingTest} disabled={isLoading}>
               {t("settings.notifications.actions.send_test")}
             </Button>
-          </>
+            <Button variant="ghost" onClick={onDeactivate} disabled={isLoading}>
+              {t("settings.notifications.actions.disable")}
+            </Button>
+          </div>
         )}
 
         {variant === "ready" && (
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={onActivate}
-            isLoading={isLoading}
-            leftIcon={!isLoading ? <BellRing className="w-3.5 h-3.5" /> : undefined}
-          >
+          <Button variant="primary" onClick={onActivate} isLoading={isLoading} className="shrink-0 self-start">
             {t("settings.notifications.actions.enable")}
           </Button>
         )}
-
-        {variant === "denied" && (
-          <Text size="xs" color="crimson" className="text-right leading-snug">
-            {t("settings.notifications.actions.manual_change_required")}
-          </Text>
-        )}
       </div>
-    </motion.div>
+      {children}
+    </FormSection>
   );
 };
 
@@ -1014,25 +777,20 @@ const DigestPanel: React.FC = () => {
   const timezone = user.profile.timezone;
 
   return (
-    <div className="mt-2 rounded-nested border border-ethereal-gold/20 bg-ethereal-gold/5 p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <Inbox className="w-4 h-4 text-ethereal-gold shrink-0" />
-            <Text size="sm" weight="medium">
-              {t("settings.notifications.digest.title")}
-            </Text>
-          </div>
-          <Text size="xs" color="muted" className="mt-1 leading-relaxed">
+    <section className="border-b border-hairline py-5">
+      <div className="flex items-start justify-between gap-6">
+        <div className="min-w-0 max-w-2xl">
+          <Text weight="medium">{t("settings.notifications.digest.title")}</Text>
+          <Text size="sm" color="muted" className="mt-1">
             {enabled
               ? t("settings.notifications.digest.description")
               : t("settings.notifications.digest.description_off")}
           </Text>
-          <Text size="xs" color="muted" className="mt-1 leading-relaxed">
+          <Text size="sm" color="muted" className="mt-1">
             {t("settings.notifications.digest.push_note")}
           </Text>
         </div>
-        <NotificationSwitch
+        <Switch
           state={enabled ? "on" : "off"}
           ariaLabel={t("settings.notifications.digest.title")}
           onToggle={() => updateDigest.mutate({ digest_enabled: !enabled })}
@@ -1040,29 +798,23 @@ const DigestPanel: React.FC = () => {
       </div>
 
       {enabled && (
-        <div className="mt-4 flex items-end justify-between gap-4 border-t border-ethereal-gold/15 pt-4">
-          <div className="min-w-0">
-            <Eyebrow>{t("settings.notifications.digest.hour_label")}</Eyebrow>
-            {timezone && (
-              <Text size="xs" color="muted" className="mt-1">
-                {t("settings.notifications.digest.timezone_note", { timezone })}
-              </Text>
-            )}
-          </div>
-          <div className="w-32 shrink-0">
+        <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-2">
+          <div className="w-40">
             <Select
-              variant="solid"
+              label={t("settings.notifications.digest.hour_label")}
               value={String(hour)}
-              ariaLabel={t("settings.notifications.digest.hour_label")}
-              onValueChange={(value) =>
-                updateDigest.mutate({ digest_hour: Number(value) })
-              }
+              onValueChange={(value) => updateDigest.mutate({ digest_hour: Number(value) })}
               options={DIGEST_HOURS}
             />
           </div>
+          {timezone && (
+            <Text size="sm" color="muted" className="pb-2.5">
+              {t("settings.notifications.digest.timezone_note", { timezone })}
+            </Text>
+          )}
         </div>
       )}
-    </div>
+    </section>
   );
 };
 

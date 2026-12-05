@@ -1,39 +1,27 @@
 /**
  * @file GeneralTab.tsx
- * @description "Profil" pane: personal data + contact, the (read-only) login
- * e-mail with a shortcut to the security pane where it can be changed, the
- * singer's own vocal range (a row that exists only under its rollout flag),
- * and interface preferences (language, the pitch notation a manager reads
- * vocal ranges in, timezone, salutation). Voice type lives in the identity card
- * at the layout level.
+ * @description Profil: the member's name and phone, the sign-in e-mail (read
+ * here, changed in Logowanie, where the password confirms it), the singer's own
+ * vocal range (a section that exists only under its rollout flag), and how the
+ * panel speaks to them: language, the pitch notation a manager reads vocal
+ * ranges in, timezone, salutation. One form and one save; the voice and role
+ * stand in the index's identity.
  * @module features/settings/components/GeneralTab
  */
 
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import {
-  AlertTriangle,
-  ArrowRight,
-  AtSign,
-  Clock,
-  Globe,
-  Music,
-  Phone,
-  User,
-} from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
 
-import { GlassCard } from "@ui/composites/GlassCard";
-import { SectionHeader } from "@ui/composites/SectionHeader";
+import { FormSection } from "@ui/composites/FormSection";
 import { Input } from "@ui/primitives/Input";
 import { Select } from "@ui/primitives/Select";
-import { Text, Caption } from "@ui/primitives/typography";
-import { EtherealLoader } from "@ui/kinematics/EtherealLoader";
-import { DURATION, EASE } from "@ui/kinematics/motion-presets";
+import { Text } from "@ui/primitives/typography";
 import type { PitchNotationPreference } from "@/shared/lib/music/pitchNotation";
 import { VocalRangeSettingsRow } from "@/features/vocal-range/components/VocalRangeSettingsRow";
+import { settingsPath } from "../constants/sections";
 import { useGeneralSettings } from "../hooks/useGeneralSettings";
 import { SettingsSaveFooter } from "./SettingsSaveFooter";
+import { SettingsLoading, SettingsSection } from "./SettingsSection";
 
 /** Each language names itself — the one label set i18n must never touch. */
 const LANGUAGE_OPTIONS = [
@@ -50,13 +38,15 @@ const LANGUAGE_OPTIONS = [
 const FOLLOW_LANGUAGE = "language";
 
 const TIMEZONES = [
-  { value: "UTC", label: "UTC (Uniwersalna)" },
+  { value: "UTC", label: "UTC" },
   { value: "Europe/Warsaw", label: "Europe / Warsaw" },
   { value: "Europe/Berlin", label: "Europe / Berlin" },
   { value: "Europe/Paris", label: "Europe / Paris" },
   { value: "Europe/London", label: "Europe / London" },
   { value: "America/New_York", label: "America / New York" },
 ];
+
+const HINT_CLASS = "mt-1.5";
 
 export const GeneralTab = () => {
   const { t } = useTranslation();
@@ -94,7 +84,6 @@ export const GeneralTab = () => {
       label: t("settings.general.pitch_notation.french", "Francuski (la3)"),
     },
   ];
-  const navigate = useNavigate();
   const {
     formData,
     user,
@@ -107,117 +96,58 @@ export const GeneralTab = () => {
     handleSubmit,
   } = useGeneralSettings();
 
-  if (isFetching) {
-    return (
-      <GlassCard
-        variant="light"
-        isHoverable={false}
-        className="flex items-center justify-center py-20"
-      >
-        <EtherealLoader />
-      </GlassCard>
-    );
-  }
+  if (isFetching) return <SettingsLoading />;
 
   return (
-    <GlassCard variant="light" isHoverable={false}>
-      <SectionHeader
-        title={t("settings.general.title", "Profil")}
-        icon={<User className="h-5 w-5" />}
-      />
-      <Text color="muted" className="mb-6 mt-1">
-        {t(
-          "settings.general.subtitle",
-          "Twoje dane osobowe i preferencje aplikacji.",
-        )}
-      </Text>
-
-      <AnimatePresence>
-        {status.type === "error" && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: DURATION.fast, ease: EASE.buttery }}
-            className="mb-5 overflow-hidden"
-          >
-            <GlassCard variant="outline" padding="sm" isHoverable={false}>
-              <div className="flex items-start gap-3">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ethereal-crimson" />
-                <Text size="sm" color="crimson">
-                  {status.message}
-                </Text>
-              </div>
-            </GlassCard>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          <Input
-            label={t("settings.general.firstName", "Imię")}
-            value={formData.first_name}
-            onChange={(e) => handleChange("first_name", e.target.value)}
-            leftIcon={<User className="h-4 w-4" />}
-          />
-          <Input
-            label={t("settings.general.lastName", "Nazwisko")}
-            value={formData.last_name}
-            onChange={(e) => handleChange("last_name", e.target.value)}
-            leftIcon={<User className="h-4 w-4" />}
-          />
-          <Input
-            label={t("settings.general.phone", "Numer telefonu")}
-            value={formData.profile.phone_number}
-            onChange={(e) =>
-              handleProfileChange("phone_number", e.target.value)
-            }
-            leftIcon={<Phone className="h-4 w-4" />}
-          />
-          <div className="flex flex-col gap-1.5">
+    <SettingsSection
+      id="profile"
+      lede={t("settings.general.subtitle", "Jak się nazywasz, jak się z Tobą skontaktować i w jakim języku mówi do Ciebie panel.")}
+    >
+      <form onSubmit={handleSubmit} className="space-y-10">
+        <FormSection heading={t("settings.general.contact_title", "Dane kontaktowe")}>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <Input
-              label={t("settings.general.email_label", "Adres e-mail (login)")}
-              value={user?.email ?? ""}
-              readOnly
-              leftIcon={<AtSign className="h-4 w-4" />}
-              className="text-ethereal-graphite/80"
+              label={t("settings.general.firstName", "Imię")}
+              value={formData.first_name}
+              onChange={(e) => handleChange("first_name", e.target.value)}
+              autoComplete="given-name"
             />
-            <button
-              type="button"
-              onClick={() => navigate("/panel/settings/security")}
-              className="group ml-1 inline-flex items-center gap-1 self-start outline-none focus-ring"
-            >
-              <Caption
-                color="muted"
-                className="transition-colors group-hover:text-ethereal-gold"
-              >
-                {t(
-                  "settings.general.email_cta",
-                  "Zmień adres w sekcji Bezpieczeństwo",
-                )}
-              </Caption>
-              <ArrowRight
-                size={11}
-                className="text-ethereal-graphite/50 transition-colors group-hover:text-ethereal-gold"
-                aria-hidden="true"
+            <Input
+              label={t("settings.general.lastName", "Nazwisko")}
+              value={formData.last_name}
+              onChange={(e) => handleChange("last_name", e.target.value)}
+              autoComplete="family-name"
+            />
+            <Input
+              label={t("settings.general.phone", "Numer telefonu")}
+              value={formData.profile.phone_number}
+              onChange={(e) => handleProfileChange("phone_number", e.target.value)}
+              autoComplete="tel"
+            />
+            <div>
+              <Input
+                label={t("settings.general.email_label", "Adres e-mail (login)")}
+                value={user?.email ?? ""}
+                readOnly
               />
-            </button>
+              <Text as="p" size="sm" color="muted" className={HINT_CLASS}>
+                <Link
+                  to={settingsPath("security")}
+                  className="rounded-chip text-ethereal-ink underline decoration-hairline-strong underline-offset-4 outline-none transition-colors hover:decoration-ethereal-ink focus-ring"
+                >
+                  {t("settings.general.email_cta", "Adres zmienisz w Logowaniu")}
+                </Link>
+              </Text>
+            </div>
           </div>
-        </div>
+        </FormSection>
 
         <VocalRangeSettingsRow />
 
-        <div className="pt-2">
-          <SectionHeader
-            title={t("settings.general.preferencesTitle", "Preferencje")}
-            icon={<Globe className="h-4 w-4" />}
-            withFluidDivider
-          />
-          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <FormSection heading={t("settings.general.preferencesTitle", "Język i zapis")}>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <Select
               label={t("settings.general.language", "Język interfejsu")}
-              leftIcon={<Globe className="h-4 w-4" />}
               value={formData.profile.language}
               onValueChange={(value) => handleProfileChange("language", value)}
               options={LANGUAGE_OPTIONS}
@@ -230,7 +160,6 @@ export const GeneralTab = () => {
               <div>
                 <Select
                   label={t("settings.general.pitch_notation.label", "Zapis wysokości dźwięków")}
-                  leftIcon={<Music className="h-4 w-4" />}
                   value={formData.profile.pitch_notation || FOLLOW_LANGUAGE}
                   onValueChange={(value) => {
                     const option = notationOptions.find((each) => each.value === value);
@@ -238,18 +167,14 @@ export const GeneralTab = () => {
                   }}
                   options={notationOptions}
                 />
-                <Text as="p" size="xs" color="muted" className="ml-1 mt-1.5">
-                  {t(
-                    "settings.general.pitch_notation.hint",
-                    "W tym zapisie zobaczysz skale głosu w całym panelu.",
-                  )}
+                <Text as="p" size="sm" color="muted" className={HINT_CLASS}>
+                  {t("settings.general.pitch_notation.hint", "W tym zapisie zobaczysz skale głosu w całym panelu.")}
                 </Text>
               </div>
             )}
 
             <Select
               label={t("settings.general.timezone", "Strefa czasowa")}
-              leftIcon={<Clock className="h-4 w-4" />}
               value={formData.profile.timezone}
               onValueChange={(value) => handleProfileChange("timezone", value)}
               options={TIMEZONES}
@@ -262,22 +187,20 @@ export const GeneralTab = () => {
                 onValueChange={(value) => handleProfileChange("salutation", value)}
                 options={salutationOptions}
               />
-              <Text as="p" size="xs" color="muted" className="ml-1 mt-1.5">
-                {t(
-                  "common.salutation.settings_hint",
-                  "Używana tylko w powitaniach w e-mailach i powiadomieniach.",
-                )}
+              <Text as="p" size="sm" color="muted" className={HINT_CLASS}>
+                {t("common.salutation.settings_hint", "Używana tylko w powitaniach w e-mailach i powiadomieniach.")}
               </Text>
             </div>
           </div>
-        </div>
+        </FormSection>
 
         <SettingsSaveFooter
           isDirty={isDirty}
           isPending={isPending}
           showSuccess={status.type === "success"}
+          error={status.type === "error" ? status.message : undefined}
         />
       </form>
-    </GlassCard>
+    </SettingsSection>
   );
 };

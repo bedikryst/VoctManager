@@ -6428,11 +6428,6 @@
   },
   "settings": {
     "app": {
-      "benefits": {
-        "fast": "An icon on your screen — like a native app",
-        "fullscreen": "Full screen, no browser bar",
-        "offline": "Scores and attendance, even offline"
-      },
       "install_action": "Install app",
       "install_ready": "Ready to install",
       "install_ready_desc": "One tap adds VoctManager to this device.",
@@ -6482,7 +6477,7 @@
         "subtitle": "Send the link to choristers or show the QR code at rehearsal — just scan it with a phone.",
         "title": "Share the app"
       },
-      "subtitle": "Install VoctManager on your device — full screen, instant access and offline practice. Works on phone, tablet and desktop.",
+      "subtitle": "Install VoctManager on this device: full screen, an icon beside your other apps, and practice without internet. Works on phone, tablet and computer.",
       "theme": {
         "active": "Active",
         "dark": "Dark",
@@ -6492,7 +6487,7 @@
         "system": "Match system",
         "title": "Appearance"
       },
-      "title": "App"
+      "install_title": "On this device"
     },
     "avatar": {
       "change_photo": "Change photo",
@@ -6517,7 +6512,7 @@
       "unknown_error": "An error occurred. Please try again."
     },
     "general": {
-      "email_cta": "Change the address in the Security section",
+      "email_cta": "Change it under Sign-in",
       "email_label": "Email address (login)",
       "firstName": "First Name",
       "language": "Interface Language",
@@ -6531,29 +6526,28 @@
         "label": "Pitch notation",
         "polish": "Polish and German (a¹)"
       },
-      "preferencesTitle": "Preferences",
-      "subtitle": "Manage your data and application preferences.",
+      "preferencesTitle": "Language and notation",
+      "subtitle": "Your name, how to reach you, and the language the panel speaks to you in.",
       "timezone": "Time Zone",
-      "title": "General Settings"
+      "contact_title": "Contact details"
     },
     "integrations": {
       "calendar_url_label": "Your private calendar address",
       "copied": "Copied",
-      "copy_link": "Copy Link",
+      "copy_link": "Copy address",
       "ios_desc": "On iPhone use this address rather than the button above — the button goes through an unencrypted connection, which iPhone warns about. It is the same live subscription.",
       "ios_legacy": "Older iPhone: Settings → Calendar → Accounts → Add Account → Other → Add Subscribed Calendar.",
       "ios_step_copy": "Copy the address above.",
       "ios_step_path": "Calendar → Calendars → Add Calendar → Add Subscription Calendar.",
       "ios_step_paste": "Paste the address and confirm the subscription.",
       "ios_title": "iPhone and iPad",
-      "live_sync_desc": "Use this link to subscribe to the choir calendar. Your rehearsals and concerts will update automatically. Add it as a URL subscription, not as a one-time downloaded file.",
-      "live_sync_title": "Live Sync (Apple, Google, Outlook)",
-      "quick_apple": "Apple / Outlook",
-      "quick_google": "Google Calendar",
-      "quick_title": "Subscribe with one tap",
-      "reset_btn": "Generate New Link",
-      "reset_desc": "If you suspect unauthorized access to your calendar link, generate it again. The previous address will stop working immediately.",
-      "reset_title": "Reset your link",
+      "live_sync_desc": "Subscribe to the choir’s calendar and rehearsals and concerts update on their own. It is a live subscription, not a one-off file.",
+      "live_sync_title": "Subscription",
+      "quick_apple": "Add to Apple or Outlook",
+      "quick_google": "Add to Google Calendar",
+      "reset_btn": "Generate a new address",
+      "reset_desc": "If you suspect someone else knows your calendar’s address, generate a new one. The old one stops working at once.",
+      "reset_title": "New address",
       "season": {
         "desc": "A second, separate subscription: every published rehearsal and event of the ensemble that you are not taking part in. On your phone it appears as a calendar of its own, which you can hide or bring back with one tap.",
         "ios_note": "On iPhone, add it the same way as the calendar above: copy this address and paste it into Calendar as a subscription.",
@@ -6564,34 +6558,23 @@
         "toggle_label": "Whole-season calendar",
         "url_label": "Season calendar address"
       },
-      "subtitle": "Synchronize the rehearsal schedule with your phone calendar.",
-      "title": "Integrations and Calendars"
+      "subtitle": "Rehearsals and concerts in your phone’s calendar, kept up to date on their own."
     },
     "logistics": {
       "clothing_size": "Clothing Size",
       "clothing_size_clear": "Prefer not to say",
       "height": "Height (cm)",
       "height_placeholder": "e.g. 175",
-      "sections": {
-        "measurements": "Measurements and Costumes"
-      },
       "shoe_size": "Shoe Size (EU)",
       "shoe_size_placeholder": "e.g. 42",
-      "subtitle": "Data used by management to order costumes.",
-      "title": "Logistics and Travel"
+      "subtitle": "The sizes the ensemble orders concert outfits by."
     },
     "membership": {
       "voice": "Your Voice"
     },
     "nav": {
-      "aria": "Settings menu",
-      "groups": {
-        "account": "Account",
-        "connections": "Connections",
-        "data": "Data & privacy",
-        "preferences": "Preferences"
-      },
-      "logistics_pending": "Add your outfit measurements"
+      "aria": "Settings index",
+      "logistics_pending": "to fill in"
     },
     "notifications": {
       "actions": {
@@ -6617,22 +6600,13 @@
         "unsupported_desc": "Use the latest version of Chrome, Edge, Firefox, or Safari. In-app notifications still work normally.",
         "unsupported_title": "This browser does not support push notifications"
       },
-      "description": "Choose what you want to hear about — and how it reaches you.",
-      "hero_variant": {
-        "active": "Active",
-        "blocked": "Blocked",
-        "configuration": "Configuration",
-        "recommended": "Recommended",
-        "unavailable": "Unavailable"
-      },
+      "description": "Choose what you want to hear about and how it reaches you.",
       "table": {
         "email": "Email",
-        "event_type": "Notifications",
         "in_app": "In-App",
         "push": "Push",
         "push_by_email": "by email for now"
       },
-      "title": "Notifications",
       "tooltips": {
         "activate_first": "Activate push notifications at the top to manage these settings.",
         "denied": "Notifications are blocked. Unblock them in your browser settings.",
@@ -6809,19 +6783,19 @@
           "not_activated": "Your account is not active yet",
           "never": "In the app only"
         }
-      }
+      },
+      "device_title": "On this device",
+      "ledger_title": "What reaches you, and how"
     },
     "page": {
-      "highlight": "account",
-      "role": "USER PANEL",
       "title": "Settings"
     },
     "privacy": {
       "confirmPasswordLabel": "Confirm with your password to delete the account",
       "deleteDesc": "Permanently block access to the application. Historical rehearsal and concert data will be anonymized for choir statistics.",
-      "deleteTitle": "Delete Account",
+      "deleteTitle": "Deleting the account",
       "exportDesc": "Download a copy of the data assigned to your account in machine-readable JSON format. Settlements (fees, contracts and payments) are not included — the foundation's board provides them on request.",
-      "exportTitle": "Data Export",
+      "exportTitle": "Data export",
       "modalDescLine1Highlight": "irreversible",
       "modalDescLine1Prefix": "This action is",
       "modalDescLine1Suffix": "You will lose access to all choir materials, scores, and schedules.",
@@ -6832,40 +6806,33 @@
       "spotifyDescOn": "Spotify players load automatically thanks to your consent (they connect to Spotify's servers, with cookies and data). You can withdraw consent at any time.",
       "spotifyGrant": "Allow",
       "spotifyRevoke": "Withdraw consent",
-      "spotifyTitle": "Embedded players (Spotify)",
-      "subtitle": "Manage your personal data and account permissions.",
-      "title": "Privacy and Data (GDPR)",
+      "spotifyTitle": "Spotify players",
+      "subtitle": "What your data is used for and what you can do with it.",
       "salutationTitle": "Form of address",
-      "salutationDesc": "We store an optional form of address (feminine / masculine / neutral) solely so we can greet you correctly in email and notification salutations. It is optional, never shared, and you can change it or set it to neutral at any time in the General tab."
+      "salutationDesc": "We store an optional form of address (feminine, masculine or neutral) solely to greet you correctly in e-mails and notifications. It is never shared, and you can change it at any time under Profile.",
+      "exportAction": "Download data"
     },
     "sections": {
       "app": {
-        "label": "App",
-        "short": "App"
+        "label": "App"
       },
       "calendar": {
-        "label": "Calendar",
-        "short": "Calendar"
+        "label": "Calendar"
       },
       "logistics": {
-        "label": "Stage logistics",
-        "short": "Outfits"
+        "label": "Outfits"
       },
       "notifications": {
-        "label": "Notifications",
-        "short": "Alerts"
+        "label": "Notifications"
       },
       "privacy": {
-        "label": "Privacy (GDPR)",
-        "short": "GDPR"
+        "label": "Privacy"
       },
       "profile": {
-        "label": "Profile",
-        "short": "Profile"
+        "label": "Profile"
       },
       "security": {
-        "label": "Security & sign-in",
-        "short": "Sign-in"
+        "label": "Sign-in"
       }
     },
     "security": {
@@ -6879,10 +6846,9 @@
       "newPassword": "New Password",
       "oldPassword": "Current Password",
       "password_mismatch": "The passwords don't match. Enter them again.",
-      "password_section": "Change password",
-      "subtitle": "Manage your password and account security settings.",
+      "password_section": "Password",
+      "subtitle": "The password and e-mail address you sign in with.",
       "success": "Your password has been changed successfully.",
-      "title": "Security",
       "update_email": "Change email address",
       "updatePassword": "Change Password"
     },
@@ -6910,6 +6876,13 @@
       "security": {
         "label": "Security",
         "short": "Password"
+      }
+    },
+    "identity": {
+      "roles": {
+        "MANAGER": "manager",
+        "ARTIST": "artist",
+        "CREW": "crew"
       }
     }
   },
@@ -7338,7 +7311,10 @@
     },
     "settings_row": {
       "title": "My vocal range",
-      "empty": "Not given yet"
+      "empty": "Not given yet",
+      "try": "Try it",
+      "change": "Change",
+      "give": "Give your range"
     }
   },
   "knowledge_base": {

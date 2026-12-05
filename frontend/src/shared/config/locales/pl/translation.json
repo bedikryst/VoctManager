@@ -6656,11 +6656,6 @@
   },
   "settings": {
     "app": {
-      "benefits": {
-        "fast": "Ikona na ekranie — jak zwykła aplikacja",
-        "fullscreen": "Pełny ekran, bez paska przeglądarki",
-        "offline": "Nuty i obecności także offline"
-      },
       "install_action": "Zainstaluj aplikację",
       "install_ready": "Gotowe do instalacji",
       "install_ready_desc": "Jedno dotknięcie dodaje VoctManager do tego urządzenia.",
@@ -6710,7 +6705,7 @@
         "subtitle": "Wyślij link chórzystom albo pokaż kod QR na próbie — wystarczy zeskanować telefonem.",
         "title": "Udostępnij aplikację"
       },
-      "subtitle": "Zainstaluj VoctManager na urządzeniu — pełny ekran, błyskawiczny dostęp i ćwiczenia offline. Działa na telefonie, tablecie i komputerze.",
+      "subtitle": "Zainstaluj VoctManager na tym urządzeniu: pełny ekran, ikona obok innych aplikacji i ćwiczenia bez internetu. Działa na telefonie, tablecie i komputerze.",
       "theme": {
         "active": "Aktywny",
         "dark": "Ciemny",
@@ -6720,7 +6715,7 @@
         "system": "Jak w systemie",
         "title": "Wygląd"
       },
-      "title": "Aplikacja"
+      "install_title": "Na tym urządzeniu"
     },
     "avatar": {
       "change_photo": "Zmień zdjęcie",
@@ -6745,7 +6740,7 @@
       "unknown_error": "Wystąpił nieoczekiwany błąd."
     },
     "general": {
-      "email_cta": "Zmień adres w sekcji Bezpieczeństwo",
+      "email_cta": "Adres zmienisz w Logowaniu",
       "email_label": "Adres e-mail (login)",
       "firstName": "Imię",
       "language": "Język interfejsu",
@@ -6759,29 +6754,28 @@
         "label": "Zapis wysokości dźwięków",
         "polish": "Polski i niemiecki (a¹)"
       },
-      "preferencesTitle": "Preferencje",
-      "subtitle": "Zarządzaj swoimi danymi i preferencjami aplikacji.",
+      "preferencesTitle": "Język i zapis",
+      "subtitle": "Jak się nazywasz, jak się z Tobą skontaktować i w jakim języku mówi do Ciebie panel.",
       "timezone": "Strefa czasowa",
-      "title": "Ustawienia ogólne"
+      "contact_title": "Dane kontaktowe"
     },
     "integrations": {
       "calendar_url_label": "Twój prywatny adres kalendarza",
       "copied": "Skopiowano",
-      "copy_link": "Kopiuj link",
+      "copy_link": "Kopiuj adres",
       "ios_desc": "Na iPhonie użyj tego adresu zamiast przycisku powyżej — przycisk prowadzi przez połączenie nieszyfrowane, przed którym iPhone ostrzega. To ta sama subskrypcja na żywo.",
       "ios_legacy": "Starszy iPhone: Ustawienia → Kalendarz → Konta → Dodaj konto → Inne → Dodaj subskrybowany kalendarz.",
       "ios_step_copy": "Skopiuj adres powyżej.",
       "ios_step_path": "Kalendarz → Kalendarze → Dodaj kalendarz → Dodaj kalendarz subskrypcji.",
       "ios_step_paste": "Wklej adres i zatwierdź subskrypcję.",
       "ios_title": "iPhone i iPad",
-      "live_sync_desc": "Użyj tego linku, aby zasubskrybować kalendarz chóru. Twoje próby i koncerty będą aktualizować się automatycznie. Dodaj go jako \"Subskrypcję\" (URL), a nie jednorazowy plik pobrany z dysku.",
-      "live_sync_title": "Synchronizacja na żywo (Apple, Google, Outlook)",
-      "quick_apple": "Apple / Outlook",
-      "quick_google": "Google Kalendarz",
-      "quick_title": "Subskrybuj jednym dotknięciem",
-      "reset_btn": "Wygeneruj nowy link",
-      "reset_desc": "Jeśli podejrzewasz, że ktoś niepowołany uzyskał dostęp do Twojego linku kalendarza, wygeneruj go ponownie. Poprzedni adres natychmiast przestanie działać.",
-      "reset_title": "Zresetuj swój link",
+      "live_sync_desc": "Zasubskrybuj kalendarz chóru, a próby i koncerty będą aktualizować się same. To subskrypcja na żywo, nie jednorazowy plik.",
+      "live_sync_title": "Subskrypcja",
+      "quick_apple": "Dodaj do Apple lub Outlooka",
+      "quick_google": "Dodaj do Kalendarza Google",
+      "reset_btn": "Wygeneruj nowy adres",
+      "reset_desc": "Jeśli podejrzewasz, że ktoś niepowołany zna adres Twojego kalendarza, wygeneruj nowy. Poprzedni od razu przestanie działać.",
+      "reset_title": "Nowy adres",
       "season": {
         "desc": "Druga, osobna subskrypcja: wszystkie opublikowane próby i wydarzenia zespołu, w których nie bierzesz udziału. W telefonie pojawi się jako osobny kalendarz, który ukryjesz albo przywrócisz jednym dotknięciem.",
         "ios_note": "Na iPhonie dodaj go tak samo jak kalendarz powyżej: skopiuj ten adres i wklej go w Kalendarzu jako subskrypcję.",
@@ -6792,34 +6786,23 @@
         "toggle_label": "Kalendarz całego sezonu",
         "url_label": "Adres kalendarza sezonu"
       },
-      "subtitle": "Zsynchronizuj harmonogram prób ze swoim kalendarzem w telefonie.",
-      "title": "Integracje i kalendarze"
+      "subtitle": "Próby i koncerty w kalendarzu Twojego telefonu, aktualizowane same."
     },
     "logistics": {
       "clothing_size": "Rozmiar ubrań",
       "clothing_size_clear": "Nie podaję",
       "height": "Wzrost (cm)",
       "height_placeholder": "Np. 175",
-      "sections": {
-        "measurements": "Wymiary i stroje"
-      },
       "shoe_size": "Rozmiar buta (EU)",
       "shoe_size_placeholder": "Np. 42",
-      "subtitle": "Dane wykorzystywane przez management do zamawiania strojów.",
-      "title": "Logistyka i trasy"
+      "subtitle": "Rozmiary, według których zespół zamawia stroje koncertowe."
     },
     "membership": {
       "voice": "Twój głos"
     },
     "nav": {
-      "aria": "Menu ustawień",
-      "groups": {
-        "account": "Konto",
-        "connections": "Połączenia",
-        "data": "Dane i prywatność",
-        "preferences": "Preferencje"
-      },
-      "logistics_pending": "Uzupełnij wymiary strojów"
+      "aria": "Spis ustawień",
+      "logistics_pending": "do uzupełnienia"
     },
     "notifications": {
       "actions": {
@@ -6845,22 +6828,13 @@
         "unsupported_desc": "Skorzystaj z najnowszej wersji Chrome, Edge, Firefox lub Safari. Powiadomienia w aplikacji nadal działają normalnie.",
         "unsupported_title": "Ta przeglądarka nie obsługuje powiadomień push"
       },
-      "description": "Wybierz, o czym chcesz słyszeć — i którą drogą.",
-      "hero_variant": {
-        "active": "Aktywne",
-        "blocked": "Zablokowane",
-        "configuration": "Konfiguracja",
-        "recommended": "Zalecane",
-        "unavailable": "Niedostępne"
-      },
+      "description": "Wybierz, o czym chcesz wiedzieć i którą drogą ma to do Ciebie dotrzeć.",
       "table": {
         "email": "E-mail",
-        "event_type": "Powiadomienia",
         "in_app": "In-App",
         "push": "Push",
         "push_by_email": "na razie mailem"
       },
-      "title": "Powiadomienia",
       "tooltips": {
         "activate_first": "Aktywuj powiadomienia push u góry, aby zarządzać tymi ustawieniami.",
         "denied": "Powiadomienia są zablokowane. Odblokuj je w ustawieniach przeglądarki.",
@@ -7039,17 +7013,17 @@
           "not_activated": "Konto nie jest jeszcze aktywne",
           "never": "Tylko w aplikacji"
         }
-      }
+      },
+      "device_title": "Na tym urządzeniu",
+      "ledger_title": "Co dostajesz i którędy"
     },
     "page": {
-      "highlight": "konta",
-      "role": "PANEL UŻYTKOWNIKA",
       "title": "Ustawienia"
     },
     "privacy": {
       "confirmPasswordLabel": "Potwierdź hasłem, aby usunąć konto",
       "deleteDesc": "Trwale zablokuj dostęp do aplikacji. Historyczne dane z prób i koncertów zostaną zanonimizowane na potrzeby statystyki chóru.",
-      "deleteTitle": "Usuń konto",
+      "deleteTitle": "Usunięcie konta",
       "exportDesc": "Pobierz kopię danych przypisanych do Twojego konta w maszynowo czytelnym formacie JSON. Eksport nie obejmuje rozliczeń (honorariów, umów i wypłat) — na Twoją prośbę przekaże je zarząd fundacji.",
       "exportTitle": "Eksport danych",
       "modalDescLine1Highlight": "nieodwracalna",
@@ -7062,40 +7036,33 @@
       "spotifyDescOn": "Odtwarzacze Spotify ładują się automatycznie dzięki Twojej zgodzie (łączą się z serwerami Spotify, pliki cookie i dane). Możesz cofnąć zgodę w każdej chwili.",
       "spotifyGrant": "Zezwól",
       "spotifyRevoke": "Cofnij zgodę",
-      "spotifyTitle": "Wbudowane odtwarzacze (Spotify)",
-      "subtitle": "Zarządzaj swoimi danymi osobowymi oraz uprawnieniami do konta.",
-      "title": "Prywatność i dane (RODO)",
+      "spotifyTitle": "Odtwarzacze Spotify",
+      "subtitle": "Do czego służą Twoje dane i co możesz z nimi zrobić.",
       "salutationTitle": "Forma zwrotu",
-      "salutationDesc": "Przechowujemy opcjonalną formę zwrotu (kobieca / męska / neutralna) wyłącznie po to, by poprawnie zwracać się do Ciebie w powitaniach w e-mailach i powiadomieniach. Jest opcjonalna, nie udostępniamy jej nikomu, a Ty możesz ją w każdej chwili zmienić lub ustawić jako neutralną w zakładce „Ogólne”."
+      "salutationDesc": "Przechowujemy opcjonalną formę zwrotu (kobiecą, męską albo neutralną) wyłącznie po to, by poprawnie zwracać się do Ciebie w powitaniach w e-mailach i powiadomieniach. Nie udostępniamy jej nikomu, a zmienisz ją w każdej chwili w Profilu.",
+      "exportAction": "Pobierz dane"
     },
     "sections": {
       "app": {
-        "label": "Aplikacja",
-        "short": "Aplikacja"
+        "label": "Aplikacja"
       },
       "calendar": {
-        "label": "Kalendarz",
-        "short": "Kalendarz"
+        "label": "Kalendarz"
       },
       "logistics": {
-        "label": "Logistyka sceniczna",
-        "short": "Stroje"
+        "label": "Stroje"
       },
       "notifications": {
-        "label": "Powiadomienia",
-        "short": "Alerty"
+        "label": "Powiadomienia"
       },
       "privacy": {
-        "label": "Prywatność (RODO)",
-        "short": "RODO"
+        "label": "Prywatność"
       },
       "profile": {
-        "label": "Profil",
-        "short": "Profil"
+        "label": "Profil"
       },
       "security": {
-        "label": "Bezpieczeństwo i logowanie",
-        "short": "Logowanie"
+        "label": "Logowanie"
       }
     },
     "security": {
@@ -7109,10 +7076,9 @@
       "newPassword": "Nowe hasło",
       "oldPassword": "Obecne hasło",
       "password_mismatch": "Hasła różnią się od siebie. Wpisz je ponownie.",
-      "password_section": "Zmiana hasła",
-      "subtitle": "Zarządzaj hasłem i zabezpieczeniami konta.",
+      "password_section": "Hasło",
+      "subtitle": "Hasło i adres e-mail, którymi logujesz się do panelu.",
       "success": "Hasło zostało pomyślnie zmienione.",
-      "title": "Bezpieczeństwo",
       "update_email": "Zmień adres e-mail",
       "updatePassword": "Zmień hasło"
     },
@@ -7140,6 +7106,13 @@
       "security": {
         "label": "Bezpieczeństwo",
         "short": "Hasło"
+      }
+    },
+    "identity": {
+      "roles": {
+        "MANAGER": "menedżer",
+        "ARTIST": "artysta",
+        "CREW": "obsługa techniczna"
       }
     }
   },
@@ -7585,7 +7558,10 @@
     },
     "settings_row": {
       "title": "Moja skala głosu",
-      "empty": "Jeszcze nie podano"
+      "empty": "Jeszcze nie podano",
+      "try": "Wypróbuj",
+      "change": "Zmień",
+      "give": "Podaj skalę"
     }
   },
   "knowledge_base": {

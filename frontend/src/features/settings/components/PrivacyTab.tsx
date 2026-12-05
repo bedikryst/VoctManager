@@ -1,34 +1,33 @@
 /**
  * @file PrivacyTab.tsx
- * @description "Prywatność i dane" pane: GDPR data export plus the account
- * deletion danger zone (re-auth with password, soft delete on the backend).
+ * @description Prywatność: what the account's data is used for and what the
+ * member can do with it, one section each: the optional salutation (the GDPR
+ * art. 13 note), the data export, the consent to embedded Spotify players
+ * (revocable as easily as granted, art. 7(3)), and the account's deletion
+ * (re-auth with the password, a soft delete on the backend). Each act is a
+ * plain button beside its sentence; only the deletion is crimson, in its
+ * button and its confirmation, never as a tinted box.
  * @module features/settings/components/PrivacyTab
  */
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Fingerprint,
-  Download,
-  Trash2,
-  FileJson,
-  Music,
-  MessageSquareQuote,
-} from "lucide-react";
 import axios from "axios";
 
-import { GlassCard } from "@ui/composites/GlassCard";
-import { SectionHeader } from "@ui/composites/SectionHeader";
+import { FormSection } from "@ui/composites/FormSection";
 import { ConfirmModal } from "@ui/composites/ConfirmModal";
 import { Button } from "@ui/primitives/Button";
 import { Input } from "@ui/primitives/Input";
-import { Text, Eyebrow, Caption } from "@ui/primitives/typography";
+import { Text, Caption } from "@ui/primitives/typography";
 import {
   setSpotifyConsent,
   useSpotifyConsent,
 } from "@/shared/lib/consent/spotifyConsent";
 import { useExportData, useDeleteAccount } from "../api/settings.queries";
 import type { ApiErrorResponse } from "../types/settings.dto";
+import { SettingsSection } from "./SettingsSection";
+
+const ACT_ROW = "flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-10";
 
 export const PrivacyTab = () => {
   const { t } = useTranslation();
@@ -68,150 +67,75 @@ export const PrivacyTab = () => {
 
   return (
     <>
-      <GlassCard variant="light" isHoverable={false}>
-        <SectionHeader
-          title={t("settings.privacy.title", "Prywatność i dane")}
-          icon={<Fingerprint className="w-5 h-5" />}
-        />
-        <Text color="muted" className="mt-1 mb-8">
-          {t(
-            "settings.privacy.subtitle",
-            "Zarządzaj swoimi danymi osobowymi oraz uprawnieniami do konta.",
-          )}
-        </Text>
+      <SettingsSection
+        id="privacy"
+        lede={t("settings.privacy.subtitle", "Do czego służą Twoje dane i co możesz z nimi zrobić.")}
+      >
+        {/* What we process: the transparency note for the optional
+            form-of-address data (GDPR art. 13). Ordinary data, never
+            special-category. */}
+        <FormSection heading={t("settings.privacy.salutationTitle", "Forma zwrotu")}>
+          <Text color="muted" className="max-w-2xl">
+            {t(
+              "settings.privacy.salutationDesc",
+              "Przechowujemy opcjonalną formę zwrotu (kobieca, męska albo neutralna) wyłącznie po to, by poprawnie zwracać się do Ciebie w powitaniach w e-mailach i powiadomieniach. Nie udostępniamy jej nikomu, a zmienisz ją w każdej chwili w Profilu.",
+            )}
+          </Text>
+        </FormSection>
 
-        <div className="space-y-4">
-          {/* What we process — transparency note for the optional form-of-address
-              data (GDPR art. 13). Ordinary data, never special-category. */}
-          <GlassCard variant="outline" padding="md" isHoverable={false}>
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <MessageSquareQuote className="w-4 h-4 text-ethereal-graphite" />
-                <Eyebrow>
-                  {t("settings.privacy.salutationTitle", "Forma zwrotu")}
-                </Eyebrow>
-              </div>
-              <Text size="sm" color="muted" className="max-w-xl leading-relaxed">
-                {t(
-                  "settings.privacy.salutationDesc",
-                  "Przechowujemy opcjonalną formę zwrotu (kobieca / męska / neutralna) wyłącznie po to, by poprawnie zwracać się do Ciebie w powitaniach w e-mailach i powiadomieniach. Jest opcjonalna, nie udostępniamy jej nikomu, a Ty możesz ją w każdej chwili zmienić lub ustawić jako neutralną w zakładce „Ogólne”.",
-                )}
-              </Text>
-            </div>
-          </GlassCard>
+        <FormSection heading={t("settings.privacy.exportTitle", "Eksport danych")}>
+          <div className={ACT_ROW}>
+            <Text color="muted" className="max-w-2xl">
+              {t(
+                "settings.privacy.exportDesc",
+                "Pobierz kopię danych przypisanych do Twojego konta w maszynowo czytelnym formacie JSON. Eksport nie obejmuje rozliczeń (honorariów, umów i wypłat) — na Twoją prośbę przekaże je zarząd fundacji.",
+              )}
+            </Text>
+            <Button variant="outline" onClick={handleExport} isLoading={isExporting} className="shrink-0 self-start">
+              {t("settings.privacy.exportAction", "Pobierz dane")}
+            </Button>
+          </div>
+        </FormSection>
 
-          {/* Data Export */}
-          <GlassCard variant="outline" padding="md" isHoverable={false}>
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <FileJson className="w-4 h-4 text-ethereal-graphite" />
-                  <Eyebrow>
-                    {t("settings.privacy.exportTitle", "Eksport danych (RODO)")}
-                  </Eyebrow>
-                </div>
-                <Text
-                  size="sm"
-                  color="muted"
-                  className="max-w-md leading-relaxed"
-                >
-                  {t(
-                    "settings.privacy.exportDesc",
-                    "Pobierz kopię danych przypisanych do Twojego konta w maszynowo czytelnym formacie JSON. Eksport nie obejmuje rozliczeń (honorariów, umów i wypłat) — na Twoją prośbę przekaże je zarząd fundacji.",
+        <FormSection heading={t("settings.privacy.spotifyTitle", "Odtwarzacze Spotify")}>
+          <div className={ACT_ROW}>
+            <Text color="muted" className="max-w-2xl">
+              {spotifyConsent
+                ? t(
+                    "settings.privacy.spotifyDescOn",
+                    "Odtwarzacze Spotify ładują się automatycznie dzięki Twojej zgodzie (łączą się z serwerami Spotify, pliki cookie i dane). Możesz cofnąć zgodę w każdej chwili.",
+                  )
+                : t(
+                    "settings.privacy.spotifyDescOff",
+                    "Wbudowane odtwarzacze Spotify są wyłączone. Zapytamy o zgodę dopiero, gdy otworzysz odtwarzacz przy projekcie.",
                   )}
-                </Text>
-              </div>
-              <Button
-                variant="outline"
-                onClick={handleExport}
-                isLoading={isExporting}
-                leftIcon={<Download className="w-4 h-4" />}
-                className="shrink-0"
-              >
-                {t("common.actions.download", "Pobierz")}
-              </Button>
-            </div>
-          </GlassCard>
+            </Text>
+            <Button
+              variant="outline"
+              onClick={() => setSpotifyConsent(!spotifyConsent)}
+              className="shrink-0 self-start"
+            >
+              {spotifyConsent
+                ? t("settings.privacy.spotifyRevoke", "Cofnij zgodę")
+                : t("settings.privacy.spotifyGrant", "Zezwól")}
+            </Button>
+          </div>
+        </FormSection>
 
-          {/* Spotify embed consent — revocable as easily as granted (RODO art. 7 ust. 3) */}
-          <GlassCard variant="outline" padding="md" isHoverable={false}>
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <Music className="w-4 h-4 text-ethereal-graphite" />
-                  <Eyebrow>
-                    {t(
-                      "settings.privacy.spotifyTitle",
-                      "Wbudowane odtwarzacze (Spotify)",
-                    )}
-                  </Eyebrow>
-                </div>
-                <Text
-                  size="sm"
-                  color="muted"
-                  className="max-w-md leading-relaxed"
-                >
-                  {spotifyConsent
-                    ? t(
-                        "settings.privacy.spotifyDescOn",
-                        "Odtwarzacze Spotify ładują się automatycznie dzięki Twojej zgodzie (łączą się z serwerami Spotify, pliki cookie i dane). Możesz cofnąć zgodę w każdej chwili.",
-                      )
-                    : t(
-                        "settings.privacy.spotifyDescOff",
-                        "Wbudowane odtwarzacze Spotify są wyłączone. Zapytamy o zgodę dopiero, gdy otworzysz odtwarzacz przy projekcie.",
-                      )}
-                </Text>
-              </div>
-              <Button
-                variant="outline"
-                onClick={() => setSpotifyConsent(!spotifyConsent)}
-                leftIcon={<Music className="w-4 h-4" />}
-                className="shrink-0"
-              >
-                {spotifyConsent
-                  ? t("settings.privacy.spotifyRevoke", "Cofnij zgodę")
-                  : t("settings.privacy.spotifyGrant", "Zezwól")}
-              </Button>
-            </div>
-          </GlassCard>
-
-          {/* Account Deletion — the only true danger zone in settings */}
-          <GlassCard
-            variant="outline"
-            padding="md"
-            isHoverable={false}
-            className="border-ethereal-crimson/25 bg-ethereal-crimson/[0.03]"
-          >
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <Trash2 className="w-4 h-4 text-ethereal-crimson" />
-                  <Eyebrow color="crimson">
-                    {t("settings.privacy.deleteTitle", "Usuń konto")}
-                  </Eyebrow>
-                </div>
-                <Text
-                  size="sm"
-                  color="muted"
-                  className="max-w-md leading-relaxed"
-                >
-                  {t(
-                    "settings.privacy.deleteDesc",
-                    "Trwale zablokuj dostęp do aplikacji. Historyczne dane z prób i koncertów zostaną zanonimizowane na potrzeby statystyki chóru.",
-                  )}
-                </Text>
-              </div>
-              <Button
-                variant="destructive"
-                onClick={() => setIsDeleteModalOpen(true)}
-                className="shrink-0"
-              >
-                {t("common.actions.deleteAccount", "Usuń konto")}
-              </Button>
-            </div>
-          </GlassCard>
-        </div>
-      </GlassCard>
+        <FormSection heading={t("settings.privacy.deleteTitle", "Usunięcie konta")}>
+          <div className={ACT_ROW}>
+            <Text color="muted" className="max-w-2xl">
+              {t(
+                "settings.privacy.deleteDesc",
+                "Trwale zablokuj dostęp do aplikacji. Historyczne dane z prób i koncertów zostaną zanonimizowane na potrzeby statystyki chóru.",
+              )}
+            </Text>
+            <Button variant="destructive" onClick={() => setIsDeleteModalOpen(true)} className="shrink-0 self-start">
+              {t("common.actions.deleteAccount", "Usuń konto")}
+            </Button>
+          </div>
+        </FormSection>
+      </SettingsSection>
 
       <ConfirmModal
         isOpen={isDeleteModalOpen}

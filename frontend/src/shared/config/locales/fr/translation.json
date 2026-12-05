@@ -6483,11 +6483,6 @@
   },
   "settings": {
     "app": {
-      "benefits": {
-        "fast": "Une icône sur l'écran — comme une vraie application",
-        "fullscreen": "Plein écran, sans barre du navigateur",
-        "offline": "Partitions et présences, même hors ligne"
-      },
       "install_action": "Installer l'application",
       "install_ready": "Prêt à installer",
       "install_ready_desc": "Une seule touche ajoute VoctManager à cet appareil.",
@@ -6537,7 +6532,7 @@
         "subtitle": "Envoyez le lien aux choristes ou montrez le QR code en répétition — il suffit de le scanner avec un téléphone.",
         "title": "Partager l'application"
       },
-      "subtitle": "Installez VoctManager sur votre appareil — plein écran, accès instantané et répétition hors ligne. Sur téléphone, tablette et ordinateur.",
+      "subtitle": "Installez VoctManager sur cet appareil : plein écran, une icône parmi vos applications et la répétition sans internet. Sur téléphone, tablette et ordinateur.",
       "theme": {
         "active": "Actif",
         "dark": "Sombre",
@@ -6547,7 +6542,7 @@
         "system": "Comme le système",
         "title": "Apparence"
       },
-      "title": "Application"
+      "install_title": "Sur cet appareil"
     },
     "avatar": {
       "change_photo": "Changer la photo",
@@ -6572,7 +6567,7 @@
       "unknown_error": "Une erreur inattendue est survenue."
     },
     "general": {
-      "email_cta": "Modifiez l'adresse dans la section Sécurité",
+      "email_cta": "Modifiable dans Connexion",
       "email_label": "Adresse e-mail (identifiant)",
       "firstName": "Prénom",
       "language": "Langue de l'interface",
@@ -6586,29 +6581,28 @@
         "label": "Notation des hauteurs",
         "polish": "Polonaise et allemande (a¹)"
       },
-      "preferencesTitle": "Préférences",
-      "subtitle": "Gérez vos données et préférences d'application.",
+      "preferencesTitle": "Langue et notation",
+      "subtitle": "Votre nom, comment vous joindre et la langue dans laquelle le panneau vous parle.",
       "timezone": "Fuseau horaire",
-      "title": "Paramètres généraux"
+      "contact_title": "Coordonnées"
     },
     "integrations": {
       "calendar_url_label": "Votre adresse de calendrier privée",
       "copied": "Copié",
-      "copy_link": "Copier le lien",
+      "copy_link": "Copier l’adresse",
       "ios_desc": "Sur iPhone, utilisez cette adresse plutôt que le bouton ci-dessus : le bouton passe par une connexion non chiffrée, ce dont l'iPhone vous avertit. C'est le même abonnement en direct.",
       "ios_legacy": "iPhone plus ancien : Réglages → Calendrier → Comptes → Ajouter un compte → Autre → Ajouter un calendrier avec abonnement.",
       "ios_step_copy": "Copiez l'adresse ci-dessus.",
       "ios_step_path": "Calendrier → Calendriers → Ajouter un calendrier → Ajouter un calendrier d'abonnement.",
       "ios_step_paste": "Collez l'adresse et confirmez l'abonnement.",
       "ios_title": "iPhone et iPad",
-      "live_sync_desc": "Utilisez ce lien pour vous abonner au calendrier du chœur. Vos répétitions et concerts se mettront à jour automatiquement. Ajoutez-le comme un abonnement (URL), et non comme un fichier téléchargé une seule fois.",
-      "live_sync_title": "Synchronisation active (Apple, Google, Outlook)",
-      "quick_apple": "Apple / Outlook",
-      "quick_google": "Google Agenda",
-      "quick_title": "Abonnez-vous en un geste",
-      "reset_btn": "Générer un nouveau lien",
-      "reset_desc": "Si vous soupçonnez un accès non autorisé à votre lien de calendrier, générez-le à nouveau. L'adresse précédente cessera de fonctionner immédiatement.",
-      "reset_title": "Réinitialisez votre lien",
+      "live_sync_desc": "Abonnez-vous au calendrier du chœur : répétitions et concerts se mettent à jour d’eux-mêmes. C’est un abonnement en direct, pas un fichier ponctuel.",
+      "live_sync_title": "Abonnement",
+      "quick_apple": "Ajouter à Apple ou Outlook",
+      "quick_google": "Ajouter à Google Agenda",
+      "reset_btn": "Générer une nouvelle adresse",
+      "reset_desc": "Si vous pensez qu’une autre personne connaît l’adresse de votre calendrier, générez-en une nouvelle. L’ancienne cesse aussitôt de fonctionner.",
+      "reset_title": "Nouvelle adresse",
       "season": {
         "desc": "Un second abonnement, distinct : toutes les répétitions et tous les événements publiés de l'ensemble auxquels vous ne participez pas. Sur votre téléphone, il apparaît comme un calendrier à part, que vous pouvez masquer ou réafficher d'un geste.",
         "ios_note": "Sur iPhone, ajoutez-le comme le calendrier ci-dessus : copiez cette adresse et collez-la dans Calendrier en tant qu'abonnement.",
@@ -6619,34 +6613,23 @@
         "toggle_label": "Calendrier de toute la saison",
         "url_label": "Adresse du calendrier de la saison"
       },
-      "subtitle": "Synchronisez votre planning de répétitions avec votre calendrier téléphonique.",
-      "title": "Intégrations et calendriers"
+      "subtitle": "Répétitions et concerts dans le calendrier de votre téléphone, mis à jour d’eux-mêmes."
     },
     "logistics": {
       "clothing_size": "Taille de vêtement",
       "clothing_size_clear": "Je préfère ne pas dire",
       "height": "Taille (cm)",
       "height_placeholder": "ex. 175",
-      "sections": {
-        "measurements": "Mesures et tenues"
-      },
       "shoe_size": "Pointure (UE)",
       "shoe_size_placeholder": "ex. 42",
-      "subtitle": "Données utilisées par la direction pour commander les tenues.",
-      "title": "Logistique et déplacements"
+      "subtitle": "Les tailles d’après lesquelles l’ensemble commande les tenues de concert."
     },
     "membership": {
       "voice": "Votre voix"
     },
     "nav": {
-      "aria": "Menu des paramètres",
-      "groups": {
-        "account": "Compte",
-        "connections": "Connexions",
-        "data": "Données et confidentialité",
-        "preferences": "Préférences"
-      },
-      "logistics_pending": "Complétez vos mensurations de costume"
+      "aria": "Sommaire des réglages",
+      "logistics_pending": "à compléter"
     },
     "notifications": {
       "actions": {
@@ -6672,22 +6655,13 @@
         "unsupported_desc": "Utilisez la dernière version de Chrome, Edge, Firefox ou Safari. Les notifications dans l'application fonctionnent toujours normalement.",
         "unsupported_title": "Ce navigateur ne prend pas en charge les notifications push"
       },
-      "description": "Choisissez ce dont vous voulez être informé — et par quel canal.",
-      "hero_variant": {
-        "active": "Actives",
-        "blocked": "Bloquées",
-        "configuration": "Configuration",
-        "recommended": "Recommandé",
-        "unavailable": "Indisponible"
-      },
+      "description": "Choisissez ce dont vous voulez être informé et par quel canal.",
       "table": {
         "email": "E-mail",
-        "event_type": "Notifications",
         "in_app": "In-App",
         "push": "Push",
         "push_by_email": "par e-mail pour l’instant"
       },
-      "title": "Notifications",
       "tooltips": {
         "activate_first": "Activez les notifications push en haut pour gérer ces paramètres.",
         "denied": "Les notifications sont bloquées. Débloquez-les dans les paramètres de votre navigateur.",
@@ -6865,19 +6839,19 @@
           "not_activated": "Votre compte n’est pas encore actif",
           "never": "Dans l’application uniquement"
         }
-      }
+      },
+      "device_title": "Sur cet appareil",
+      "ledger_title": "Ce qui vous parvient, et par où"
     },
     "page": {
-      "highlight": "du compte",
-      "role": "PANNEAU UTILISATEUR",
       "title": "Paramètres"
     },
     "privacy": {
       "confirmPasswordLabel": "Confirmez avec votre mot de passe pour supprimer le compte",
       "deleteDesc": "Bloquez définitivement l'accès à l'application. Les données historiques des répétitions et concerts seront anonymisées pour les statistiques du chœur.",
-      "deleteTitle": "Supprimer le compte",
+      "deleteTitle": "Suppression du compte",
       "exportDesc": "Téléchargez une copie des données assignées à votre compte au format JSON lisible par machine. Les règlements (cachets, contrats et paiements) n'y figurent pas — le conseil de la fondation vous les transmet sur demande.",
-      "exportTitle": "Export de données",
+      "exportTitle": "Export des données",
       "modalDescLine1Highlight": "irréversible",
       "modalDescLine1Prefix": "Cette action est",
       "modalDescLine1Suffix": "Vous perdrez l'accès à tous les matériaux du chœur, partitions et plannings.",
@@ -6888,40 +6862,33 @@
       "spotifyDescOn": "Les lecteurs Spotify se chargent automatiquement grâce à votre consentement (ils se connectent aux serveurs de Spotify, avec cookies et données). Vous pouvez retirer votre consentement à tout moment.",
       "spotifyGrant": "Autoriser",
       "spotifyRevoke": "Retirer le consentement",
-      "spotifyTitle": "Lecteurs intégrés (Spotify)",
-      "subtitle": "Gérez vos données personnelles et les permissions du compte.",
-      "title": "Confidentialité et données (RGPD)",
+      "spotifyTitle": "Lecteurs Spotify",
+      "subtitle": "À quoi servent vos données et ce que vous pouvez en faire.",
       "salutationTitle": "Forme d’adresse",
-      "salutationDesc": "Nous conservons une forme d’adresse optionnelle (féminine / masculine / neutre) uniquement afin de nous adresser correctement à vous dans les salutations des e-mails et notifications. Elle est facultative, jamais partagée, et vous pouvez la modifier à tout moment ou la définir sur neutre dans l’onglet « Général »."
+      "salutationDesc": "Nous conservons une forme d’adresse facultative (féminine, masculine ou neutre) uniquement pour vous saluer correctement dans les e-mails et notifications. Elle n’est jamais partagée, et vous pouvez la modifier à tout moment dans Profil.",
+      "exportAction": "Télécharger les données"
     },
     "sections": {
       "app": {
-        "label": "Application",
-        "short": "Appli"
+        "label": "Application"
       },
       "calendar": {
-        "label": "Calendrier",
-        "short": "Calendrier"
+        "label": "Calendrier"
       },
       "logistics": {
-        "label": "Logistique scénique",
-        "short": "Tenues"
+        "label": "Tenues"
       },
       "notifications": {
-        "label": "Notifications",
-        "short": "Alertes"
+        "label": "Notifications"
       },
       "privacy": {
-        "label": "Confidentialité (RGPD)",
-        "short": "RGPD"
+        "label": "Confidentialité"
       },
       "profile": {
-        "label": "Profil",
-        "short": "Profil"
+        "label": "Profil"
       },
       "security": {
-        "label": "Sécurité et connexion",
-        "short": "Connexion"
+        "label": "Connexion"
       }
     },
     "security": {
@@ -6935,10 +6902,9 @@
       "newPassword": "Nouveau mot de passe",
       "oldPassword": "Mot de passe actuel",
       "password_mismatch": "Les mots de passe ne correspondent pas. Saisissez-les à nouveau.",
-      "password_section": "Changement de mot de passe",
-      "subtitle": "Gérez votre mot de passe et les paramètres de sécurité du compte.",
+      "password_section": "Mot de passe",
+      "subtitle": "Le mot de passe et l’adresse e-mail avec lesquels vous vous connectez.",
       "success": "Votre mot de passe a été changé avec succès.",
-      "title": "Sécurité",
       "update_email": "Changer d'adresse e-mail",
       "updatePassword": "Changer le mot de passe"
     },
@@ -6966,6 +6932,13 @@
       "security": {
         "label": "Sécurité",
         "short": "Mot de passe"
+      }
+    },
+    "identity": {
+      "roles": {
+        "MANAGER": "gestionnaire",
+        "ARTIST": "artiste",
+        "CREW": "équipe technique"
       }
     }
   },
@@ -7396,7 +7369,10 @@
     },
     "settings_row": {
       "title": "Ma tessiture",
-      "empty": "Pas encore indiquée"
+      "empty": "Pas encore indiquée",
+      "try": "Essayer",
+      "change": "Modifier",
+      "give": "Indiquer votre tessiture"
     }
   },
   "knowledge_base": {

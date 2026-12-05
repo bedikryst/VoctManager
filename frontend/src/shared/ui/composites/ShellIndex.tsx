@@ -271,11 +271,13 @@ interface ShellIndexPlaceProps {
   readonly to: string;
   readonly label: string;
   readonly count?: number;
+  /** A word in the count's place, for open work the place holds ("do uzupełnienia"). */
+  readonly note?: string;
   /** Current only at this exact address: a section whose siblings live under it. */
   readonly end?: boolean;
 }
 
-export const ShellIndexPlace = ({ to, label, count, end }: ShellIndexPlaceProps): React.JSX.Element => (
+export const ShellIndexPlace = ({ to, label, count, note, end }: ShellIndexPlaceProps): React.JSX.Element => (
   <ShellIndexEntry to={to} end={end}>
     {({ isActive }) => (
       <span
@@ -290,6 +292,11 @@ export const ShellIndexPlace = ({ to, label, count, end }: ShellIndexPlaceProps)
         {count !== undefined && (
           <Text as="span" size={null} color="muted" className="text-sm leading-[1.4] tabular-nums">
             {count}
+          </Text>
+        )}
+        {note !== undefined && count === undefined && (
+          <Text as="span" size={null} color="muted" className="text-sm leading-[1.4]">
+            {note}
           </Text>
         )}
       </span>

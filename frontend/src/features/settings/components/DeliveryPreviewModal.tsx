@@ -12,7 +12,7 @@
  */
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Smartphone } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 import { useDeliveryPreview } from "@/features/notifications/api/preferences";
 import type {
@@ -176,27 +176,11 @@ const PushTab: React.FC<TabProps> = ({ t, preview }) => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div
-        className={cn(
-          "flex items-start gap-2.5 rounded-nested border px-3.5 py-3",
-          preview.devices > 0
-            ? "border-ethereal-sage/30 bg-ethereal-sage/10"
-            : "border-hairline bg-ethereal-parchment/20",
-        )}
-      >
-        <Smartphone
-          className={cn(
-            "mt-0.5 h-4 w-4 shrink-0",
-            preview.devices > 0 ? "text-ethereal-sage" : "text-ethereal-graphite/70",
-          )}
-          aria-hidden="true"
-        />
-        <Text size="sm" className="leading-relaxed">
-          {preview.devices > 0
-            ? t("settings.notifications.preview.devices", { count: preview.devices })
-            : t("settings.notifications.preview.devices_none")}
-        </Text>
-      </div>
+      <Text size="sm" color={preview.devices > 0 ? "default" : "muted"}>
+        {preview.devices > 0
+          ? t("settings.notifications.preview.devices", { count: preview.devices })
+          : t("settings.notifications.preview.devices_none")}
+      </Text>
 
       <PreviewSection title={t("settings.notifications.preview.get")}>
         {delivered.length === 0 ? (
@@ -260,7 +244,7 @@ const EmailTab: React.FC<TabProps> = ({ t, preview }) => {
                   <Text size="xs" color="muted" className="mb-1 block">
                     {exampleLabel(t, example)}
                   </Text>
-                  <div className="rounded-nested border border-hairline bg-ethereal-marble px-3.5 py-3 shadow-glass-solid">
+                  <div className="rounded-nested border border-hairline bg-ethereal-marble px-3.5 py-3 shadow-folio">
                     <Text size="sm" weight="semibold" className="block leading-snug">
                       {example.email.subject}
                     </Text>
@@ -344,9 +328,9 @@ interface GroupBlockProps {
 
 const GroupBlock: React.FC<GroupBlockProps> = ({ t, id, dense = false, children }) => (
   <div>
-    <Eyebrow color="muted" className="mb-2 block">
+    <Text as="h4" size="sm" weight="semibold" className="mb-2">
       {t(`settings.notifications.groups.${id}`)}
-    </Eyebrow>
+    </Text>
     <ul className={cn("flex flex-col", dense ? "divide-y divide-hairline" : "gap-3")}>
       {children}
     </ul>
@@ -373,7 +357,7 @@ interface PhoneNotificationProps {
 /** A push as the lock screen draws it: the app's icon, its name, the moment, then
  *  the title and the line under it. */
 const PhoneNotification: React.FC<PhoneNotificationProps> = ({ t, title, body }) => (
-  <div className="flex gap-3 rounded-nested border border-hairline bg-ethereal-marble px-3.5 py-3 shadow-glass-solid">
+  <div className="flex gap-3 rounded-nested border border-hairline bg-ethereal-marble px-3.5 py-3 shadow-folio">
     <img src={APP_ICON} alt="" className="size-9 shrink-0 rounded-control" />
     <div className="min-w-0 flex-1">
       <div className="flex items-baseline justify-between gap-2">
