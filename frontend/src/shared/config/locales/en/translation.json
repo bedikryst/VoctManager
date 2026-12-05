@@ -3799,32 +3799,32 @@
     "invitation_toast": {
       "accept": "Accept",
       "decline": "Decline",
-      "invites": "{{name}} is inviting you",
       "status_error": "Error updating participation status",
       "status_updated": "Participation status updated",
       "title": "Invitation to take part in a concert",
       "title_MASS": "Invitation to take part in a Mass",
       "title_WEDDING": "Invitation to take part in a wedding Mass",
       "title_OTHER": "Invitation to take part in an event",
-      "call_time": "Call time: {{time}}",
-      "your_part": "Your part: {{parts}}",
-      "rehearsals": "Rehearsals ({{count}})",
+      "rehearsals": "Rehearsals",
       "optional": "optional",
-      "program": "Programme"
+      "program": "Programme",
+      "fact_inviter": "Invited by",
+      "fact_dates": "Dates",
+      "fact_location": "Venue",
+      "fact_call": "Call time",
+      "fact_part": "Your part"
     },
     "mark_all_read": "Mark all as read",
     "render_error": "This notification couldn't be displayed.",
     "primer": {
-      "description": "A browser dialog will appear asking for your consent. Once granted, you'll receive notifications directly on this device — even when the app is closed.",
+      "description": "Your browser will ask for permission next. After that, notifications arrive on this device, even when the app is closed.",
       "enable": "Enable notifications",
-      "highlight_control_desc": "You can enable or disable each event type separately.",
-      "highlight_control_label": "Full control",
-      "highlight_essential_desc": "Rehearsal changes, project invitations, urgent messages from the manager.",
-      "highlight_essential_label": "Only what matters",
-      "highlight_security_desc": "A secure, encrypted connection. We never share your data.",
-      "highlight_security_label": "Security",
       "not_now": "Not now",
-      "title": "Enable push notifications"
+      "title": "Notifications on this device",
+      "fact_what": "What arrives",
+      "what": "Rehearsal changes, project invitations and urgent messages from the managers.",
+      "fact_control": "Turning off",
+      "control": "Each kind separately, here in the settings."
     },
     "section_earlier": "Earlier",
     "section_new": "New",
@@ -4182,7 +4182,6 @@
       }
     },
     "delegation": {
-      "eyebrow": "Assistant conductor",
       "asked_by_lede": "{{name}} entrusts you with the role of assistant conductor for this concert.",
       "asked_by_lede_MASS": "{{name}} entrusts you with the role of assistant conductor for this Mass.",
       "asked_by_lede_WEDDING": "{{name}} entrusts you with the role of assistant conductor for this wedding Mass.",
@@ -4195,21 +4194,23 @@
       "scope_marks": "The conductor's markings",
       "scope_marks_body": "On this project's music you will see the cues the conductor wrote for whoever runs the rehearsal, and you can answer them in the same place by choosing “With conductor” beside the tools. Nobody else in the choir sees them.",
       "scope_roll_call": "Attendance",
-      "scope_roll_call_body": "You can take the roll call at this project's rehearsals — for other singers too.",
+      "scope_roll_call_body": "You can take the roll call at this project's rehearsals, for other singers too.",
       "scope_materials": "Materials",
       "scope_materials_body": "You can open the scores and the programme, even if you are not singing in it.",
       "scope_choir_marks": "Markings for the choir",
-      "scope_choir_marks_body": "What you write on the “Visible to the choir” layer, every singer in this project sees — just like the conductor's markings.",
+      "scope_choir_marks_body": "What you write on the “Visible to the choir” layer, every singer in this project sees, just like the conductor's markings.",
       "scope_planning": "Rehearsal plan",
       "scope_planning_body": "You'll plan the rehearsals you lead and send the plan to the singers. You'll see the project's programme while you do.",
-      "next": "Next rehearsal: {{when}}",
-      "until": "Until {{when}}",
-      "until_close": "Until the project closes",
-      "boundary": "You do not rule on excusal requests and you do not edit the cast — those stay with the managers.",
+      "until": "until {{when}}",
+      "until_close": "until the project closes",
+      "boundary": "You do not rule on excusal requests and you do not edit the cast. Those stay with the managers.",
       "open_lead_sheet": "Open the evening's card",
       "open_schedule": "View the schedule",
-      "acknowledge": "Understood"
-    }
+      "acknowledge": "Understood",
+      "fact_next": "Next rehearsal",
+      "fact_until": "The role lasts"
+    },
+    "queue_position": "1 of {{count}}"
   },
   "offline": {
     "badge": {

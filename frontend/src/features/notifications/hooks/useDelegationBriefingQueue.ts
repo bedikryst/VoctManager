@@ -31,9 +31,9 @@ export interface DelegationBriefingItem {
 export interface DelegationBriefingQueue {
   /** First unread, non-deferred briefing, or null. */
   readonly current: DelegationBriefingItem | null;
-  /** Total unread (incl. current) — for the "1 / N" chip. */
+  /** Total unread (incl. current): the queue's position beside the close button. */
   readonly pendingCount: number;
-  /** Read and done: the modal does not return for this one. */
+  /** Read and done: the dialog does not return for this one. */
   readonly acknowledge: () => void;
   /** Session-only skip; stays unread server-side and returns on the next load. */
   readonly defer: () => void;

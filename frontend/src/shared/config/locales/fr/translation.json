@@ -3817,32 +3817,32 @@
     "invitation_toast": {
       "accept": "Accepter",
       "decline": "Refuser",
-      "invites": "{{name}} vous invite",
       "status_error": "Erreur lors de la mise à jour du statut",
       "status_updated": "Statut de participation mis à jour",
       "title": "Invitation à participer au concert",
       "title_MASS": "Invitation à participer à la messe",
       "title_WEDDING": "Invitation à participer à la messe de mariage",
       "title_OTHER": "Invitation à participer à l’événement",
-      "call_time": "Convocation : {{time}}",
-      "your_part": "Ta partie : {{parts}}",
-      "rehearsals": "Répétitions ({{count}})",
+      "rehearsals": "Répétitions",
       "optional": "facultative",
-      "program": "Programme"
+      "program": "Programme",
+      "fact_inviter": "Invitation de",
+      "fact_dates": "Dates",
+      "fact_location": "Lieu",
+      "fact_call": "Rendez-vous",
+      "fact_part": "Votre partie"
     },
     "mark_all_read": "Marquer tout comme lu",
     "render_error": "Cette notification n'a pas pu s'afficher.",
     "primer": {
-      "description": "Une fenêtre du navigateur va s'ouvrir pour demander votre consentement. Une fois accordé, vous recevrez les notifications directement sur cet appareil — même lorsque l'application est fermée.",
+      "description": "Votre navigateur va vous demander votre accord. Ensuite, les notifications arrivent sur cet appareil, même lorsque l’application est fermée.",
       "enable": "Activer les notifications",
-      "highlight_control_desc": "Vous pouvez activer ou désactiver chaque type d'événement séparément.",
-      "highlight_control_label": "Contrôle total",
-      "highlight_essential_desc": "Changements de répétitions, invitations à des projets, messages urgents du manager.",
-      "highlight_essential_label": "Seulement l'essentiel",
-      "highlight_security_desc": "Une connexion sécurisée et chiffrée. Nous ne partageons jamais vos données.",
-      "highlight_security_label": "Sécurité",
       "not_now": "Pas maintenant",
-      "title": "Activer les notifications push"
+      "title": "Notifications sur cet appareil",
+      "fact_what": "Ce qui arrive",
+      "what": "Les changements de répétition, les invitations aux projets et les messages urgents des responsables.",
+      "fact_control": "Désactivation",
+      "control": "Chaque type séparément, ici dans les réglages."
     },
     "section_earlier": "Plus anciennes",
     "section_new": "Nouvelles",
@@ -4200,7 +4200,6 @@
       }
     },
     "delegation": {
-      "eyebrow": "Assistant du chef",
       "asked_by_lede": "{{name}} vous confie le rôle d’assistant du chef pour ce concert.",
       "asked_by_lede_MASS": "{{name}} vous confie le rôle d’assistant du chef pour cette messe.",
       "asked_by_lede_WEDDING": "{{name}} vous confie le rôle d’assistant du chef pour cette messe de mariage.",
@@ -4213,21 +4212,23 @@
       "scope_marks": "Les annotations du chef",
       "scope_marks_body": "Sur les partitions de ce projet, vous verrez les indications que le chef de chœur a écrites pour qui dirige la répétition, et vous pourrez y répondre au même endroit en choisissant « Avec le chef » près des outils. Personne d’autre dans le chœur ne les voit.",
       "scope_roll_call": "Présences",
-      "scope_roll_call_body": "Vous pourrez faire l’appel aux répétitions de ce projet — pour les autres chanteurs aussi.",
+      "scope_roll_call_body": "Vous pourrez faire l’appel aux répétitions de ce projet, pour les autres chanteurs aussi.",
       "scope_materials": "Matériel",
       "scope_materials_body": "Vous pourrez ouvrir les partitions et le programme, même si vous n’y chantez pas.",
       "scope_choir_marks": "Annotations pour le chœur",
-      "scope_choir_marks_body": "Ce que vous écrivez sur le calque « Visible par le chœur », chaque choriste du projet le verra — comme les annotations du chef.",
+      "scope_choir_marks_body": "Ce que vous écrivez sur le calque « Visible par le chœur », chaque choriste du projet le verra, comme les annotations du chef.",
       "scope_planning": "Plan de répétition",
       "scope_planning_body": "Vous établirez le plan des répétitions que vous dirigez et l'enverrez aux choristes. Vous verrez pour cela le programme du projet.",
-      "next": "Prochaine répétition : {{when}}",
-      "until": "Jusqu’au {{when}}",
-      "until_close": "Jusqu’à la clôture du projet",
-      "boundary": "Vous ne statuez pas sur les demandes d’absence et vous ne modifiez pas la distribution — cela reste aux responsables.",
+      "until": "jusqu’au {{when}}",
+      "until_close": "jusqu’à la clôture du projet",
+      "boundary": "Vous ne statuez pas sur les demandes d’absence et vous ne modifiez pas la distribution. Cela reste aux responsables.",
       "open_lead_sheet": "Ouvrir la fiche de la soirée",
       "open_schedule": "Voir le planning",
-      "acknowledge": "Compris"
-    }
+      "acknowledge": "Compris",
+      "fact_next": "Prochaine répétition",
+      "fact_until": "Le rôle dure"
+    },
+    "queue_position": "1 sur {{count}}"
   },
   "offline": {
     "badge": {

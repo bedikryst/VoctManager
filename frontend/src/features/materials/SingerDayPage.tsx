@@ -49,6 +49,7 @@ import { formatLocalizedDate } from "@/shared/lib/time/intl";
 import { cn } from "@/shared/lib/utils";
 import type { Project } from "@/shared/types";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/shared/ui/composites/DropdownMenu";
+import { FactList } from "@/shared/ui/composites/FactList";
 import { PdfViewerModal } from "@/shared/ui/composites/PdfViewerModal";
 import { SectionLabel } from "@/shared/ui/composites/SectionLabel";
 import { StatePanel } from "@/shared/ui/composites/StatePanel";
@@ -206,18 +207,7 @@ const SingerDay = ({ event }: { readonly event: TimelineEvent }): React.JSX.Elem
             {dress.length > 0 && (
               <section>
                 <SectionLabel>{t("materials.day.dress", "Strój")}</SectionLabel>
-                <dl className="flex flex-col gap-2.5">
-                  {dress.map((line) => (
-                    <div key={line.id} className="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
-                      <Text as="dt" size="sm" color="graphite" className="shrink-0 sm:w-36">
-                        {line.label}
-                      </Text>
-                      <Text as="dd" size="base" className="min-w-0 whitespace-pre-line">
-                        {line.value}
-                      </Text>
-                    </div>
-                  ))}
-                </dl>
+                <FactList facts={dress} />
               </section>
             )}
             {notes && (

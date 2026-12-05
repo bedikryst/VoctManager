@@ -188,6 +188,11 @@ export interface SheetOverlayProps {
   /** Where focus goes on close when the opener does not outlive the overlay
    *  (a popover's "add new" row). */
   readonly returnFocusId?: string;
+  /** Where focus lands on open: the first control (default), or the dialog
+   *  itself, for an overlay nobody opened (an invitation arriving on load),
+   *  where focus on the close button would show its ring to a reader who
+   *  never touched a key. Tab then enters the controls in order. */
+  readonly focusOnOpen?: "control" | "dialog";
   /** The surface: a motion element positioned in the layer, carrying
    *  `data-overlay-surface=""`, with a `Dialog.Title` inside. */
   readonly children: React.ReactNode;
@@ -201,6 +206,7 @@ export const SheetOverlay = ({
   veil,
   isDescribed = false,
   returnFocusId,
+  focusOnOpen = "control",
   children,
 }: SheetOverlayProps): React.JSX.Element => {
   const { t } = useTranslation();
@@ -260,13 +266,19 @@ export const SheetOverlay = ({
               ref={setLayerElement}
               data-sheet-overlay-layer=""
               {...(isDescribed ? {} : { "aria-describedby": undefined })}
-              onOpenAutoFocus={() => {
+              onOpenAutoFocus={(event) => {
                 // Focus has not moved yet: this is what opened the overlay.
                 const active =
                   document.activeElement instanceof HTMLElement ? document.activeElement : null;
                 const origin = active?.closest(LAYER_SELECTOR);
                 const from = origin ? LAYER_ORIGINS.get(origin) : undefined;
                 openerRef.current = from && !from.isOpen.current ? from.opener.current : active;
+                if (focusOnOpen === "dialog" && event.currentTarget instanceof HTMLElement) {
+                  // The layer is the `role="dialog"` element, focusable by
+                  // script: focus on it announces the title.
+                  event.preventDefault();
+                  event.currentTarget.focus({ preventScroll: true });
+                }
               }}
               onCloseAutoFocus={(event) => {
                 // Radix returns focus to a `Dialog.Trigger`, and a list row is

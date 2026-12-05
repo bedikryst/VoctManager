@@ -1,8 +1,8 @@
 /**
  * @file useProjectInvitationQueue.ts
  * @description Session queue of undecided PROJECT_INVITATION notifications, with
- * accept / decline / defer decisions. Extracted from ProjectInvitationToasts so
- * both the standalone modal AND the first-run Welcome Moment present the same
+ * accept / decline / defer decisions, shared by ProjectInvitationDialog and
+ * the first-run Welcome Moment so both present the same
  * invitation from a single source of truth. Accept/decline call
  * updateParticipationStatus + markAsRead and advance the queue; defer skips the
  * current one for this session only — it stays unread server-side and returns on
@@ -37,7 +37,7 @@ export interface ProjectInvitationQueueItem {
 export interface ProjectInvitationQueue {
   /** First undecided, non-deferred invitation, or null. */
   readonly current: ProjectInvitationQueueItem | null;
-  /** Total undecided (incl. current) — for the "1 / N" chip. */
+  /** Total undecided (incl. current): the queue's position beside the close button. */
   readonly pendingCount: number;
   readonly accept: () => void; // CON + markAsRead + advance
   readonly decline: () => void; // DEC + markAsRead + advance

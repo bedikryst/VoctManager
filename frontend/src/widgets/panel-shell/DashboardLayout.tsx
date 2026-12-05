@@ -29,8 +29,8 @@ import { usePushNudgeHost } from "@/features/notifications/hooks/usePushNudgeHos
 import { usePushLiveRefresh } from "@/features/notifications/hooks/usePushLiveRefresh";
 import { usePushOpened } from "@/features/notifications/hooks/usePushOpened";
 import { usePushTraySync } from "@/features/notifications/hooks/usePushTraySync";
-import { ProjectInvitationToasts } from "@/features/notifications/components/ProjectInvitationToasts";
-import { DelegationBriefingModal } from "@/features/notifications/components/DelegationBriefingModal";
+import { ProjectInvitationDialog } from "@/features/notifications/components/ProjectInvitationDialog";
+import { DelegationBriefingDialog } from "@/features/notifications/components/DelegationBriefingDialog";
 import { CustomAdminMessageToast } from "@/features/notifications/components/CustomAdminMessageToast";
 import { FeedbackDock } from "@/features/feedback/components/FeedbackDock";
 import { useFirstRunTakeover } from "@/features/dashboard/hooks/useFirstRunTakeover";
@@ -294,6 +294,12 @@ export const DashboardLayout = ({
           style={{ height: `calc(${dockBarReserve}px + var(--bottom-dock-gap) + 0.75rem)` }}
         />
       )}
+      {/* Inside the cover so they lie on the sheet like every dialog: their
+          layer portals into the cover's overlay slot, and only the page under
+          them goes inert. The briefing waits behind the invitation: a question
+          that needs an answer goes before an instruction that needs reading. */}
+      <ProjectInvitationDialog />
+      <DelegationBriefingDialog />
     </ShellCover>
       {/* Mounted here, not on the dashboard, because the prompt is due at any
           route the panel opens on; the welcome that precedes it hands over
@@ -304,10 +310,6 @@ export const DashboardLayout = ({
         entrance={promptEntrance}
         onClose={snoozeVocalRangePrompt}
       />
-      <ProjectInvitationToasts />
-      {/* Waits behind the invitation: a question that needs an answer goes
-          before an instruction that needs reading. */}
-      <DelegationBriefingModal />
       <CustomAdminMessageToast />
       {pushNudgeSheet}
       {/* The shell's ambient column — offline badge, update and install

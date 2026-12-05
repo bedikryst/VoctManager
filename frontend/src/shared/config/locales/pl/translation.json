@@ -3872,32 +3872,32 @@
     "invitation_toast": {
       "accept": "Akceptuj",
       "decline": "Odrzuć",
-      "invites": "Zaprasza Cię {{name}}",
       "status_error": "Wystąpił błąd podczas aktualizacji statusu",
       "status_updated": "Zaktualizowano status uczestnictwa",
       "title": "Zaproszenie do udziału w koncercie",
       "title_MASS": "Zaproszenie do udziału we mszy",
       "title_WEDDING": "Zaproszenie do udziału we mszy ślubnej",
       "title_OTHER": "Zaproszenie do udziału w wydarzeniu",
-      "call_time": "Zbiórka: {{time}}",
-      "your_part": "Twoja partia: {{parts}}",
-      "rehearsals": "Próby ({{count}})",
+      "rehearsals": "Próby",
       "optional": "nieobowiązkowa",
-      "program": "Program"
+      "program": "Program",
+      "fact_inviter": "Zaprasza",
+      "fact_dates": "Termin",
+      "fact_location": "Miejsce",
+      "fact_call": "Zbiórka",
+      "fact_part": "Twoja partia"
     },
     "mark_all_read": "Oznacz wszystkie jako przeczytane",
     "render_error": "Nie udało się wyświetlić tego powiadomienia.",
     "primer": {
-      "description": "Zaraz pojawi się okienko przeglądarki z prośbą o zgodę. Po jej udzieleniu będziesz otrzymywać powiadomienia bezpośrednio na tym urządzeniu — nawet gdy aplikacja jest zamknięta.",
+      "description": "Za chwilę przeglądarka zapyta o zgodę. Potem powiadomienia przychodzą na to urządzenie, także gdy aplikacja jest zamknięta.",
       "enable": "Włącz powiadomienia",
-      "highlight_control_desc": "Każdy typ zdarzenia możesz włączyć lub wyłączyć osobno.",
-      "highlight_control_label": "Pełna kontrola",
-      "highlight_essential_desc": "Zmiany w próbach, zaproszenia do projektów, pilne wiadomości od managera.",
-      "highlight_essential_label": "Tylko to, co istotne",
-      "highlight_security_desc": "Bezpieczne, szyfrowane połączenie. Nie udostępniamy Twoich danych nikomu.",
-      "highlight_security_label": "Bezpieczeństwo",
       "not_now": "Nie teraz",
-      "title": "Włącz powiadomienia push"
+      "title": "Powiadomienia na tym urządzeniu",
+      "fact_what": "Co przychodzi",
+      "what": "Zmiany prób, zaproszenia do projektów i pilne wiadomości od menedżerów.",
+      "fact_control": "Wyłączanie",
+      "control": "Każdy rodzaj osobno, tutaj w ustawieniach."
     },
     "section_earlier": "Wcześniejsze",
     "section_new": "Nowe",
@@ -4309,7 +4309,6 @@
       }
     },
     "delegation": {
-      "eyebrow": "Asystent dyrygenta",
       "asked_by_lede": "{{name}} powierza Ci rolę asystenta dyrygenta w tym koncercie.",
       "asked_by_lede_MASS": "{{name}} powierza Ci rolę asystenta dyrygenta w tej mszy.",
       "asked_by_lede_WEDDING": "{{name}} powierza Ci rolę asystenta dyrygenta w tej mszy ślubnej.",
@@ -4322,21 +4321,23 @@
       "scope_marks": "Oznaczenia dyrygenta",
       "scope_marks_body": "Na nutach tego projektu zobaczysz wskazówki, które dyrygent zapisał dla prowadzącego próbę, i odpowiesz na nie w tym samym miejscu, wybierając „Z dyrygentem” przy narzędziach. Nikt inny w chórze ich nie widzi.",
       "scope_roll_call": "Obecność",
-      "scope_roll_call_body": "Odhaczysz obecność na próbach tego projektu — także za innych śpiewaków.",
+      "scope_roll_call_body": "Odhaczysz obecność na próbach tego projektu, także za innych śpiewaków.",
       "scope_materials": "Materiały",
       "scope_materials_body": "Otworzysz nuty i program projektu, nawet jeśli sam w nim nie śpiewasz.",
       "scope_choir_marks": "Uwagi dla chóru",
-      "scope_choir_marks_body": "To, co napiszesz na warstwie „Widoczne dla chóru”, zobaczy każdy śpiewak tego projektu — tak jak uwagi dyrygenta.",
+      "scope_choir_marks_body": "To, co napiszesz na warstwie „Widoczne dla chóru”, zobaczy każdy śpiewak tego projektu, tak jak uwagi dyrygenta.",
       "scope_planning": "Plan prób",
       "scope_planning_body": "Ułożysz plan prób, które prowadzisz, i wyślesz go chórzystom. Zobaczysz przy tym program projektu.",
-      "next": "Najbliższa próba: {{when}}",
-      "until": "Do {{when}}",
-      "until_close": "Do zakończenia projektu",
-      "boundary": "Nie rozpatrujesz usprawiedliwień i nie edytujesz obsady — to zostaje u menedżerów.",
+      "until": "do {{when}}",
+      "until_close": "do zakończenia projektu",
+      "boundary": "Nie rozpatrujesz usprawiedliwień i nie edytujesz obsady. To zostaje u menedżerów.",
       "open_lead_sheet": "Otwórz kartę wieczoru",
       "open_schedule": "Zobacz harmonogram",
-      "acknowledge": "Rozumiem"
-    }
+      "acknowledge": "Rozumiem",
+      "fact_next": "Najbliższa próba",
+      "fact_until": "Rola trwa"
+    },
+    "queue_position": "1 z {{count}}"
   },
   "offline": {
     "badge": {

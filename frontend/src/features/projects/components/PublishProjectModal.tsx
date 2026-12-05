@@ -4,7 +4,7 @@
  * moment a silent draft speaks to its whole cast at once, and a message cannot be
  * recalled — so the conductor sees who will be written to and what is still
  * missing before committing. Follows the same centred, scrimmed decision surface
- * as the invitation modal on the artist's side; the gaps are stated as warnings,
+ * as the invitation dialog on the artist's side; the gaps are stated as warnings,
  * never as blocks, because an incomplete project can still be a deliberate
  * announcement.
  * @module features/projects/components/PublishProjectModal

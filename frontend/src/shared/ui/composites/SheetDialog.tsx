@@ -67,6 +67,8 @@ export interface SheetDialogProps {
   readonly anchor?: keyof typeof ANCHOR_CLASS;
   /** Where focus goes on close, when the opener does not outlive the dialog. */
   readonly returnFocusId?: string;
+  /** `dialog` for a dialog nobody opened (see `SheetOverlay`). */
+  readonly focusOnOpen?: "control" | "dialog";
   readonly className?: string;
   readonly children: React.ReactNode;
 }
@@ -84,6 +86,7 @@ export const SheetDialog = ({
   size = "md",
   anchor = "creation",
   returnFocusId,
+  focusOnOpen,
   className,
   children,
 }: SheetDialogProps): React.JSX.Element => {
@@ -98,6 +101,7 @@ export const SheetDialog = ({
       veil="dialog"
       isDescribed={description !== undefined}
       returnFocusId={returnFocusId}
+      focusOnOpen={focusOnOpen}
     >
       {/* Both side insets plus auto margins centre it under its cap and keep
           a 16 px gutter on a phone. */}
@@ -146,8 +150,11 @@ export const SheetDialog = ({
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-2 pt-4 md:px-6">{children}</div>
 
+        {/* On a phone the acts fill their row: two that fit share it, and
+            when a longer pair wraps, each takes a whole row instead of one
+            hanging at the right above the other. */}
         {footer && (
-          <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-hairline px-5 py-4 md:px-6">
+          <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-hairline px-5 py-4 max-sm:*:grow md:px-6">
             {footer}
           </footer>
         )}

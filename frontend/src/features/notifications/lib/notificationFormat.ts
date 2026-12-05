@@ -3,7 +3,7 @@
  * @description Shared rendering of the language-neutral values notifications
  * carry — event moments (on a line of their own or inside a sentence), spans,
  * plan starts, quoted text, voice-line codes and structured field diffs. Every
- * in-app surface that shows one (the bell row, the invitation modal, the
+ * in-app surface that shows one (the bell row, the invitation dialog, the
  * conductor's announcement review sheet) resolves them here, so the same stored
  * payload never reads two different ways depending on which component happens to
  * display it — including the sheet where the conductor decides whether to send it.

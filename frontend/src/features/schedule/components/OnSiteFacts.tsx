@@ -17,8 +17,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Project } from "@/shared/types";
-import { cn } from "@/shared/lib/utils";
-import { Text } from "@/shared/ui/primitives/typography";
+import { FactList, type Fact } from "@/shared/ui/composites/FactList";
 
 /** Only the day-of columns; the block never reads anything else off a project. */
 export type OnSiteProject = Pick<
@@ -65,20 +64,15 @@ export const OnSiteFacts = ({ project, className }: OnSiteFactsProps): React.JSX
       value: read(project.dressing_room_note),
     },
     { id: "contact", label: t("schedule.card.onsite.contact", "Kontakt na miejscu"), value: contactName },
-  ].filter((fact) => fact.value || (fact.id === "contact" && contactPhone));
-
-  return (
-    <dl className={cn("flex flex-col gap-2.5", className)}>
-      {facts.map((fact) => (
-        <div key={fact.id} className="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
-          <Text as="dt" size="sm" color="graphite" className="shrink-0 sm:w-36">
-            {fact.label}
-          </Text>
-          <Text as="dd" size="base" className="min-w-0 whitespace-pre-line">
-            {fact.value}
-            {fact.id === "contact" && contactPhone && (
+  ]
+    .filter((fact) => fact.value || (fact.id === "contact" && contactPhone))
+    .map((fact): Fact =>
+      fact.id === "contact" && contactPhone
+        ? {
+            ...fact,
+            value: (
               <>
-                {fact.value && ", "}
+                {fact.value && `${fact.value}, `}
                 <a
                   href={`tel:${contactPhone.replace(/\s+/g, "")}`}
                   className="rounded-chip whitespace-nowrap underline decoration-ethereal-graphite/40 underline-offset-4 hover:text-ethereal-ink focus-ring"
@@ -86,10 +80,10 @@ export const OnSiteFacts = ({ project, className }: OnSiteFactsProps): React.JSX
                   {contactPhone}
                 </a>
               </>
-            )}
-          </Text>
-        </div>
-      ))}
-    </dl>
-  );
+            ),
+          }
+        : fact,
+    );
+
+  return <FactList facts={facts} className={className} />;
 };
