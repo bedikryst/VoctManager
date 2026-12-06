@@ -17,7 +17,7 @@
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { BASE, OUT, cliArgs, launch, login, settle, stage, themedContext } from "./lib.mjs";
+import { BASE, OUT, bringTo, cliArgs, launch, login, settle, stage, themedContext } from "./lib.mjs";
 
 const DIR = join(OUT, "shots");
 const SITE = process.env.README_MEDIA_SITE ?? "http://localhost:4321";
@@ -43,12 +43,14 @@ const SHOTS = [
     },
   },
   {
+    // The panel opens on the nearest project's first page: its countdown, its
+    // programme and what still needs the conductor.
     name: "admin-dashboard",
     size: "desktop",
     langs: ["pl", "en"],
     go: async (page, ids, say) => {
       await page.goto(`${BASE}/panel`);
-      await page.getByText(say("Główny Pulpit Dyrygenta", "Conductor's Main Dashboard")).waitFor();
+      await page.getByText(say("Wymaga uwagi", "Needs attention")).first().waitFor();
     },
   },
   {
@@ -73,7 +75,7 @@ const SHOTS = [
     langs: ["pl", "en"],
     go: async (page, ids, say) => {
       await page.goto(`${BASE}/panel/finance/sources/${ids.grant}`);
-      await page.getByText(say("Źródło finansowania", "Funding source")).waitFor();
+      await page.getByRole("heading", { name: /^Kultura Mazowsza/ }).first().waitFor();
     },
   },
   {
@@ -164,7 +166,7 @@ const SHOTS = [
   },
   {
     // The newest edition waiting for review: the piece the recorded ingest
-    // take catalogued (`node gifs.mjs ingest`), else the seed's own.
+    // take catalogued (`node clips.mjs ingest`), else the seed's own.
     name: "score-compiler-review",
     size: "desktop",
     needs: "ingested_piece",
@@ -186,9 +188,7 @@ const SHOTS = [
       const legend = page.getByText("Legenda kategorii").first();
       await legend.waitFor();
       await settle(page);
-      await legend.evaluate((node) => {
-        window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY - 40, behavior: "instant" });
-      });
+      await bringTo(legend, 40);
       // Tiles stream in after the scroll; the network never quite idles on a map.
       await page.waitForTimeout(5000);
     },
@@ -203,20 +203,19 @@ const SHOTS = [
   },
   {
     // The line to the developer, open over the tenor's rehearsal page with a
-    // sample idea typed in. The only shot that keeps the button. The note is
+    // sample idea typed in; the phone's top bar holds its button. The note is
     // invented, so it asks for nothing the README tells as a real request.
     name: "feedback-sheet",
     size: "phone",
     as: "tenor",
     langs: ["pl", "en"],
-    showFeedback: true,
     go: async (page, ids, say) => {
       await page.goto(`${BASE}/panel/materials/${ids.showcase}/rehearsals/${ids.planned_rehearsal}`);
       await page.getByText(say("Twoja część", "Your part")).first().waitFor();
       await settle(page);
       await page.getByRole("button", { name: say("Zgłoś problem lub pomysł", "Report a problem or an idea") })
         .click();
-      await page.getByRole("tab", { name: say("Pomysł", "Idea") }).click();
+      await page.getByRole("radio", { name: say("Pomysł", "Idea") }).click();
       await page.getByLabel(say("Co się wydarzyło?", "What happened?")).fill(say(
         "Czy odtwarzacz mógłby pamiętać tempo dla każdego utworu? Mozarta zawsze ćwiczę na trzech czwartych i co wieczór ustawiam je od nowa.",
         "Could the player remember the speed for each piece? I always practise the Mozart at three-quarters and set it again every evening.",
@@ -244,9 +243,7 @@ const SHOTS = [
         .waitFor({ timeout: 30_000 });
       // The line at this height tucks the film's caption above it under the header.
       const line = page.getByText(say("Z tego głosu", "Out of that voice")).first();
-      await line.evaluate((node) => {
-        window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY - 260, behavior: "instant" });
-      });
+      await bringTo(line, 260);
       await settle(page);
       // The spellchecker underlines the French quote, and more besides. Fields
       // the sheet creates inherit the attribute from the root.
@@ -299,7 +296,7 @@ try {
     }
     for (const theme of shot.themes ?? ["light", "dark"]) {
       const context = await themedContext(browser, {
-        state: sessions[shot.as ?? "admin"], size: shot.size, theme, lang, showFeedback: shot.showFeedback, ids,
+        state: sessions[shot.as ?? "admin"], size: shot.size, theme, lang, ids,
       });
       const page = await context.newPage();
       await shot.go(page, ids, say);

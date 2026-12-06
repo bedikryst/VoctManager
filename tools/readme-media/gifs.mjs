@@ -18,7 +18,7 @@ import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  BASE, OUT, cliArgs, glide, glideTo, injectCursor, launch, login, settle, stage, themedContext, toGif,
+  BASE, OUT, bringTo, cliArgs, glide, glideTo, injectCursor, launch, login, settle, stage, themedContext, toGif,
 } from "./lib.mjs";
 
 const DIR = join(OUT, "gifs");
@@ -92,15 +92,12 @@ const TAKES = {
       await page.goto(`${BASE}/panel/projects/${ids.showcase}/rehearsals/${ids.planned_rehearsal}`);
       await page.getByText(say("Jeśli starczy czasu", "If time allows")).first().waitFor();
       await settle(page, 400);
-      const header = page.getByText(say("Plan próby", "Rehearsal plan"), { exact: true }).first();
-      await header.evaluate((node) => {
-        window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY - 16, behavior: "instant" });
-      });
+      // A sent plan opens read-only; the editor is one click away.
+      const edit = page.getByRole("button", { name: say("Edytuj plan", "Edit plan") });
+      await bringTo(edit, 24);
       await page.waitForTimeout(800);
       const start = now();
 
-      // A sent plan opens read-only; the editor is one click away.
-      const edit = page.getByRole("button", { name: say("Edytuj plan", "Edit plan") });
       await glide(page, edit);
       await edit.click();
       const drag = say("Przeciągnij", "Drag");

@@ -161,16 +161,9 @@ function panelStorage(theme, lang, extra) {
   };
 }
 
-// The feedback button floats over every panel screen and would sit in the
-// corner of every take, so it is hidden everywhere but in its own shot.
-const HIDE_CSS = [
-  '[aria-label="Zgłoś problem lub pomysł"]',
-  '[aria-label="Report a problem or an idea"]',
-].join(", ") + " { display: none !important; }";
-
 /** A context for one theme at one size, sharing the logged-in cookie jar. */
 export async function themedContext(browser, {
-  state, size, theme, lang = "pl", storage = {}, video, viewport, showFeedback = false, motion = false, scale, ids,
+  state, size, theme, lang = "pl", storage = {}, video, viewport, motion = false, scale, ids,
 }) {
   const frame = viewport ?? VIEWPORTS[size].viewport;
   const context = await browser.newContext({
@@ -185,20 +178,13 @@ export async function themedContext(browser, {
     reducedMotion: video || motion ? "no-preference" : "reduce",
     ...(video ? { recordVideo: { dir: video, size: frame } } : {}),
   });
-  await context.addInitScript(([entries, css]) => {
+  await context.addInitScript((entries) => {
     try {
       for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
     } catch {
       // Storage can be unavailable on about:blank; the app's own origin gets it.
     }
-    const style = () => {
-      const tag = document.createElement("style");
-      tag.textContent = css;
-      document.head.appendChild(tag);
-    };
-    if (document.head) style();
-    else document.addEventListener("DOMContentLoaded", style);
-  }, [panelStorage(theme, lang, storage), showFeedback ? "" : HIDE_CSS]);
+  }, panelStorage(theme, lang, storage));
   if (ids?.admin_avatar_dir) {
     await context.route(`**/media/${ids.admin_avatar_dir}/**`, (route) => route.fulfill({
       contentType: "image/svg+xml",
@@ -226,6 +212,26 @@ export async function settle(page, extra = 600) {
     .catch(() => {});
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(extra);
+}
+
+/**
+ * Scroll whatever holds the element so it sits `offset` px below the top of
+ * that scroller's visible box, before filming. The panel's pages scroll inside
+ * the shell's sheet, so the window does not move there; the public site and
+ * the Django admin scroll the document, which is the fallback.
+ */
+export async function bringTo(locator, offset) {
+  await locator.evaluate((node, top) => {
+    let box = node.parentElement;
+    while (box && box !== document.body) {
+      const { overflowY } = getComputedStyle(box);
+      if (/(auto|scroll|overlay)/.test(overflowY) && box.scrollHeight > box.clientHeight) break;
+      box = box.parentElement;
+    }
+    const scroller = box && box !== document.body ? box : document.scrollingElement;
+    const edge = scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top;
+    scroller.scrollTop += node.getBoundingClientRect().top - edge - top;
+  }, offset);
 }
 
 /**

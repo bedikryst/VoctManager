@@ -28,15 +28,17 @@
  * and run the same command without the override afterwards.
  */
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Film, filmable } from "./film.mjs";
 import {
-  BASE, OUT, cliArgs, django, injectCursor, launch, login, settle, settleReports, stage, themedContext,
+  BASE, OUT, bringTo, cliArgs, django, injectCursor, launch, login, settle, settleReports, stage, themedContext,
 } from "./lib.mjs";
 
 const DIR = join(OUT, "clips");
 const SITE = process.env.README_MEDIA_SITE ?? "http://localhost:4321";
+// Where `ingest` clicked "Review and approve", read by `ingest-review`.
+const REVIEW_CLICK = join(DIR, "ingest-review-click.json");
 // Giovanni Priuli, Ave dulcissima Maria (Mutopia Project, CC BY-SA 3.0): a
 // piece the seed does not hold, so the pipeline catalogues it from nothing.
 const INGEST_URL = "https://www.mutopiaproject.org/ftp/PriuliG/Ave_dulcissima_Maria/Ave_dulcissima_Maria-a4.pdf";
@@ -85,12 +87,26 @@ async function tool(page, name) {
   throw new Error(`no visible toolbar control named ${name}`);
 }
 
-/** Open the showcase piece's score on the stand. */
+/** The piece page's way onto the stand. */
+const openMusic = (page, say) => page.getByRole("button", { name: say("Otwórz nuty", "Open the music") }).first();
+
+/** Open the showcase piece's score on the stand, from the singer's piece page. */
 async function openScore(page, ids, say) {
   await page.goto(`${BASE}/panel/materials/${ids.showcase}/${ids.piece}`);
-  await page.getByRole("button", { name: say("Otwórz partyturę", "Open score") }).first().click();
+  await openMusic(page, say).click();
   await page.locator(".react-pdf__Page__canvas").first().waitFor({ timeout: 30_000 });
   await settle(page, 1500);
+}
+
+/**
+ * Open the stand's tools. A stand opened to write on, and a device that left
+ * them open, shows them already, and then there is nothing to tap.
+ */
+async function openTools(page, film, say) {
+  const trigger = page.getByRole("button", { name: say(/^Narzędzia adnotacji/, /^Annotation tools/) }).first();
+  if (!(await trigger.isVisible().catch(() => false))) return;
+  await film.tap(trigger);
+  await film.hold(0.8);
 }
 
 /**
@@ -181,28 +197,42 @@ async function scrollWithin(film, locator, top, seconds = 1.4) {
   }
 }
 
-/** Scroll the window so the element sits `offset` px from the top, before filming. */
-async function bringTo(locator, offset) {
-  await locator.evaluate((node, top) => {
-    window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY - top, behavior: "instant" });
-  }, offset);
+/** How far `scroller` must scroll for `locator` to sit `margin` px below its top. */
+async function scrollTopFor(scroller, locator, margin = 24) {
+  const [outer, inner] = await Promise.all([scroller.boundingBox(), locator.boundingBox()]);
+  const now = await scroller.evaluate((node) => node.scrollTop);
+  return Math.round(now + inner.y - outer.y - margin);
+}
+
+/**
+ * Wheel the page under the pointer until `locator` sits about `top` px down
+ * the window, so a target far down a list is reached the way a reader would.
+ */
+async function wheelTo(film, locator, top = 360, seconds = 1.4) {
+  const box = await locator.boundingBox();
+  await film.scroll(Math.round(box.y - top), seconds);
 }
 
 const TAKES = {
   // The conductor asks the app something only the data can answer; the
-  // agent's reply arrives in Messages a few minutes later (cut).
+  // agent's reply arrives in Messages a few minutes later (cut). At a
+  // laptop's width the line to the developer is in the account menu; the bar
+  // gives it a button of its own only from 1600 px.
   agent: {
     size: "desktop",
     scale: 2,
     theme: "light",
-    showFeedback: true,
     async run(page, film, ids, say) {
       await page.goto(`${BASE}/panel`);
       await settle(page, 1500);
       await film.begin();
       await film.hold(1.6);
-      await film.click(page.getByRole("button", { name: say("Zgłoś problem lub pomysł", "Report a problem or an idea") }));
-      const unclear = page.getByRole("tab", { name: say("Nie rozumiem", "Unclear") });
+      await film.click(page.getByRole("button", { name: say(/^Konto:/, /^Account:/) }));
+      const report = page.getByRole("menuitem", { name: say("Zgłoś problem lub pomysł", "Report a problem or an idea") });
+      await film.see(report);
+      await film.hold(0.7);
+      await film.click(report, { seconds: 0.45 });
+      const unclear = page.getByRole("radio", { name: say("Nie rozumiem", "Unclear") });
       await film.see(unclear);
       await film.hold(0.8);
       await film.click(unclear, { seconds: 0.45 });
@@ -241,7 +271,7 @@ const TAKES = {
       await film.begin();
       await film.hold(1.8);
       await film.click(grant);
-      await film.see(page.getByText(say("Źródło finansowania", "Funding source")).first());
+      await film.see(page.getByRole("heading", { name: /^Kultura Mazowsza/ }).first());
       await film.hold(2.8);
       await film.glideTo(760, 560, 0.5);
       await film.hold(0.4);
@@ -275,8 +305,7 @@ const TAKES = {
       await pinch(page, film, focal, 1.5);
       await film.hold(0.6);
       const at = await pageAt(page);
-      await film.tap(page.getByRole("button", { name: say(/^Narzędzia adnotacji/, /^Annotation tools/) }));
-      await film.hold(0.8);
+      await openTools(page, film, say);
       await film.tap(await tool(page, /^(Rysuj|Draw):/));
       await film.hold(0.7);
       await film.tap(page.getByRole("group", { name: say("Kolor", "Ink colour") }).getByRole("button").first());
@@ -318,9 +347,10 @@ const TAKES = {
     },
   },
 
-  // The stand, second half: opened from the concert's materials, where the
-  // conductor may tell the choir. Two fingers bring the music close; a caesura,
-  // a note, a jump back to the top, and the choir told about the new marks.
+  // The stand, second half: opened by the conductor from the concert's
+  // programme, through the piece's page, where he may tell the choir. Two
+  // fingers bring the music close; a caesura, a note, a jump back to the top,
+  // and the choir told about the new marks.
   "stand-insert": {
     size: "tablet",
     viewport: { width: 834, height: 1194 },
@@ -328,17 +358,17 @@ const TAKES = {
     theme: "light",
     touch: true,
     async run(page, film, ids, say) {
-      // The showcase is the first upcoming project, so its row comes first.
-      await page.goto(`${BASE}/panel/materials`);
+      await page.goto(`${BASE}/panel/projects/${ids.showcase}`);
       const piece = page.getByText("Ave verum corpus", { exact: true }).first();
       await piece.waitFor({ timeout: 20_000 });
-      const score = piece
-        .locator('xpath=ancestor::*[.//button[normalize-space()="Score"]][1]')
-        .getByRole("button", { name: "Score" });
       await settle(page, 1200);
       await film.begin();
       await film.hold(1.4);
-      await film.tap(score);
+      await film.tap(piece);
+      const music = openMusic(page, say);
+      await film.see(music, { every: 60 });
+      await film.hold(1.2);
+      await film.tap(music);
       const canvas = page.locator(".react-pdf__Page__canvas").first();
       await film.see(canvas, { every: 120 });
       await film.hold(1.2);
@@ -350,8 +380,7 @@ const TAKES = {
       await pinch(page, film, focal, 1.35);
       await film.hold(0.5);
       const at = await pageAt(page);
-      await film.tap(page.getByRole("button", { name: say(/^Narzędzia adnotacji/, /^Annotation tools/) }));
-      await film.hold(0.8);
+      await openTools(page, film, say);
       await film.tap(await tool(page, /^(Wstaw|Insert):/));
       await film.hold(0.6);
       await film.tap(await tool(page, "Symbol"));
@@ -421,8 +450,10 @@ const TAKES = {
       await film.hold(2);
       const review = drawer.getByRole("link", { name: say("Sprawdź i zatwierdź", "Review and approve") }).first();
       await film.click(review);
-      // The review is a route of the same page, so the clock stays stopped and
-      // the wait is filmed; the score's PDF loads in real time between frames.
+      // `ingest-review` starts with the pointer where this click left it.
+      writeFileSync(REVIEW_CLICK, JSON.stringify(film.pointer));
+      // The piece card is a route of the same page, so the clock stays stopped
+      // and the wait is filmed; the score's PDF loads in real time between frames.
       await film.see(page.getByText(say("Zatwierdź i opublikuj", "Approve & publish")).first());
       await film.see(page.locator(".react-pdf__Page__canvas").first(), { every: 150 });
       await film.hold(2.6);
@@ -437,11 +468,12 @@ const TAKES = {
   // The conductor's review of the piece `ingest` catalogued, alone, from the
   // frame it opens on: the portfolio cuts it onto that take's upload and
   // progress at the click on "Review and approve", so the pointer starts where
-  // that click left it. Down the form, what the model did beyond reading the
-  // page: the fields still to check, the sung text and its IPA, the composer
-  // matched in MusicBrainz and Wikidata, the edition and its licence, then the
-  // translation, a new one offered in another language, and the programme note
-  // it can write. Needs the piece in the database, so no reseed after `ingest`.
+  // that click left it. Down the piece card, what the model did beyond reading
+  // the page: the fields still to check counted at the top, the composer
+  // matched in MusicBrainz and Wikidata, the sung text and its IPA, the
+  // translation with another language to translate into, and the programme
+  // note it can write. Needs the piece in the database, so no reseed after
+  // `ingest`.
   "ingest-review": {
     size: "desktop",
     scale: 1.5,
@@ -452,31 +484,27 @@ const TAKES = {
       await page.getByText(say("Zatwierdź i opublikuj", "Approve & publish")).first().waitFor({ timeout: 30_000 });
       await page.locator(".react-pdf__Page__canvas").first().waitFor({ timeout: 30_000 });
       await settle(page, 1500);
-      const click = { x: 1241, y: 516 };
+      const click = existsSync(REVIEW_CLICK) ? JSON.parse(readFileSync(REVIEW_CLICK, "utf8")) : { x: 1241, y: 516 };
       await page.mouse.move(click.x, click.y);
       film.pointer = click;
       // The drawn pointer eases to the mouse; it must stand there by the first frame.
       await settle(page, 800);
-      const form = page.locator("div.min-h-0.flex-1.space-y-4.overflow-y-auto").first();
+      // The card's sections scroll in one column beside the score.
+      const card = page.locator("section.lg\\:overflow-y-auto").first();
+      const heading = (pl, en) => card.getByRole("heading", { name: say(pl, en), exact: true }).first();
       await film.begin();
       await film.hold(2.2);
       await film.glideTo(1070, 550, 0.5);
-      // The sung text and its IPA.
-      await scrollWithin(film, form, 640);
-      await film.hold(2.2);
-      // The composer, matched.
-      await scrollWithin(film, form, 1150, 1.2);
-      await film.hold(2.4);
-      // The edition and its licence.
-      await scrollWithin(film, form, 1950);
-      await film.hold(1.4);
-      // The translation, and another language to translate into.
-      await scrollWithin(film, form, await form.evaluate((node) => node.scrollHeight - node.clientHeight));
-      await film.hold(1.2);
-      await film.click(page.getByRole("button", { name: say("Notka programowa", "Programme note") }).first());
-      await film.see(page.getByRole("button", { name: say("Generuj notkę programową", "Generate programme note") }).first());
-      await scrollWithin(film, form, await form.evaluate((node) => node.scrollHeight - node.clientHeight), 0.8);
-      await film.hold(3.2);
+      for (const [pl, en, hold] of [
+        ["Dane", "Details", 2.4], // the composer, matched
+        ["Tekst", "Text", 2.4], // the sung text and its IPA
+        ["Tłumaczenia", "Translations", 2], // the translation, and another language
+        ["Notka programowa", "Programme note", 3.4], // the programme note it can write
+      ]) {
+        // Clear of the section index, which sticks to the card's top.
+        await scrollWithin(film, card, await scrollTopFor(card, heading(pl, en), 96));
+        await film.hold(hold);
+      }
     },
   },
 
@@ -491,11 +519,13 @@ const TAKES = {
       await page.goto(`${BASE}/panel/projects/${ids.showcase}/rehearsals/${ids.planned_rehearsal}`);
       await page.getByText(say("Jeśli starczy czasu", "If time allows")).first().waitFor();
       await settle(page, 600);
-      await bringTo(page.getByText(say("Plan próby", "Rehearsal plan"), { exact: true }).first(), 16);
+      // The plan's own header at the top of the sheet, so the editor has the screen.
+      const edit = page.getByRole("button", { name: say("Edytuj plan", "Edit plan") });
+      await bringTo(edit, 24);
       await settle(page, 600);
       await film.begin();
       await film.hold(1.8);
-      await film.click(page.getByRole("button", { name: say("Edytuj plan", "Edit plan") }));
+      await film.click(edit);
       const drag = say("Przeciągnij", "Drag");
       const handle = page.getByLabel(`${drag}: Ave verum corpus`);
       await film.see(handle);
@@ -525,9 +555,16 @@ const TAKES = {
       await film.hold(1.2);
       const note = row("Ave verum corpus", say("Notatka", "Note")).first();
       await film.click(note, { seconds: 0.45 });
+      // The seed gives the piece a note already; the new one replaces it.
+      await page.keyboard.press("Control+A");
+      await film.frame(10);
       await film.type(say("od t. 40, same soprany", "from bar 40, sopranos alone"), { cps: 16 });
       await film.hold(1.2);
-      await film.click(page.getByRole("button", { name: /^(Dodaj do planu|Add to the plan):/ }).first(), { seconds: 0.5 });
+      // The programme's pieces wait under the plan's reserve, below the fold.
+      const add = page.getByRole("button", { name: /^(Dodaj do planu|Add to the plan):/ }).first();
+      await wheelTo(film, add, 640, 1.2);
+      await film.hold(0.5);
+      await film.click(add, { seconds: 0.5 });
       await film.hold(1.2);
       await film.click(page.getByRole("button", { name: say("Przerwa", "Break"), exact: true }).first(), { seconds: 0.5 });
       await film.hold(1.4);
@@ -551,11 +588,15 @@ const TAKES = {
       await settle(page, 1000);
       await film.begin();
       await film.hold(2);
+      // The home page closes the contents, under the concerts.
+      await film.glideTo(900, 560, 0.5);
+      await wheelTo(film, home, 520, 1.6);
+      await film.hold(0.6);
       await film.click(home);
       const field = (lang) => page.getByLabel(`Hero · odpowiedź · ${lang}`);
       await film.see(field("PL"));
       await film.hold(1.4);
-      await film.click(page.getByText("+EN +FR", { exact: true }));
+      await film.click(page.getByRole("tab", { name: say("Trzy języki", "All three") }));
       await film.see(field("FR"));
       await film.hold(1);
       await film.glideTo(720, 600, 0.4);
@@ -581,11 +622,15 @@ const TAKES = {
         await film.hold(0.8);
       }
       await film.hold(0.6);
-      await film.click(page.getByRole("button", { name: say("Skończyłem", "I'm finished") }), { seconds: 0.6 });
+      // "I'm finished" stands in the page's header, back up the sheet.
+      const finish = page.getByRole("button", { name: say("Skończyłem", "I'm finished") });
+      await wheelTo(film, finish, 180, 1.4);
+      await film.hold(0.4);
+      await film.click(finish, { seconds: 0.6 });
       await film.hold(2.4);
       // The review queue is reached from the contents, as the publisher would.
       await film.click(page.getByRole("link", { name: say("Spis treści", "Contents") }).first(), { seconds: 0.6 });
-      const queue = page.getByRole("link", { name: say("Przegląd zmian", "Review queue") }).first();
+      const queue = page.getByRole("link", { name: say(/^Przegląd zmian/, /^Review queue/) }).first();
       await film.see(queue, { every: 120 });
       await film.hold(1.6);
       await film.click(queue, { seconds: 0.6 });
@@ -656,13 +701,12 @@ const TAKES = {
     },
   },
 
-  // A singer on the app's home screen opens the feedback bubble, picks Idea,
-  // writes one and sends it.
+  // A singer on the app's home screen opens the feedback bubble in the top
+  // bar, picks Idea, writes one and sends it.
   feedback: {
     size: "phone",
     as: "tenor",
     theme: "dark",
-    showFeedback: true,
     touch: true,
     async run(page, film, ids, say) {
       await page.goto(`${BASE}/panel`);
@@ -673,7 +717,7 @@ const TAKES = {
       await film.scroll(260, 1.2);
       await film.hold(1);
       await film.tap(page.getByRole("button", { name: say("Zgłoś problem lub pomysł", "Report a problem or an idea") }));
-      const idea = page.getByRole("tab", { name: say("Pomysł", "Idea") });
+      const idea = page.getByRole("radio", { name: say("Pomysł", "Idea") });
       await film.see(idea);
       await film.hold(1);
       await film.tap(idea);
@@ -717,7 +761,7 @@ try {
     if (take.desk) clearDesk();
     const context = await themedContext(browser, {
       state: sessions[take.as ?? "admin"], size: take.size, theme: take.theme ?? "light", lang, motion: true,
-      viewport: take.viewport, scale: take.scale, showFeedback: take.showFeedback, ids,
+      viewport: take.viewport, scale: take.scale, ids,
     });
     await filmable(context);
     if (!take.touch) await injectCursor(context);
