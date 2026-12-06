@@ -130,6 +130,8 @@ const ICON = {
 const pack = readPressPack();
 const href = (file: PressFile) => (pack ? pack.href(file) : "");
 const requestHref = mailto(FOUNDATION.mail.press, t.mailSubjectPack);
+/* The head CTA's mono line, kept in one place because BaseLayout's `fold` preloads by it. */
+const headCtaMeta = pack ? `ZIP · ${size(pack.index.archives.komplet)}` : FOUNDATION.mail.press;
 
 /* The head's two facts about komplet, both read off the index it was cut with: what it holds
    (a kind is named only when the archive carries it) and the day it was cut, because an editor
@@ -486,6 +488,7 @@ const jsonLd = {
   nativeScroll
   lang={lang}
   alternates={alternates}
+  fold={{ italic: copy.head.titleEm, mono: headCtaMeta }}
 >
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
@@ -508,13 +511,13 @@ const jsonLd = {
           pack ? (
             <a class="press-cta" href={href(pack.index.archives.komplet)} download>
               <span class="press-cta-label">{copy.head.downloadLabel}</span>
-              <span class="press-cta-meta">ZIP · {size(pack.index.archives.komplet)}</span>
+              <span class="press-cta-meta">{headCtaMeta}</span>
               <span class="press-cta-arrow" aria-hidden="true">↓</span>
             </a>
           ) : (
             <a class="press-cta press-cta--line" href={requestHref}>
               <span class="press-cta-label">{copy.head.requestLabel}</span>
-              <span class="press-cta-meta">{FOUNDATION.mail.press}</span>
+              <span class="press-cta-meta">{headCtaMeta}</span>
               <span class="press-cta-arrow" aria-hidden="true">→</span>
             </a>
           )

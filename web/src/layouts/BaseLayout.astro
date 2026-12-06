@@ -1,7 +1,8 @@
 ---
 /**
  * @file BaseLayout.astro
- * @description Document shell for every public page. Owns <head> (per-page SEO/OG/canonical),
+ * @description Document shell for every public page. Owns <head> (per-page SEO/OG/canonical,
+ *  the font preloads, with the per-page ones derived from `fold`),
  *  global styles, native cross-document transitions (<ClientRouter />), and the Lenis
  *  smooth-scroll lifecycle (fine-pointer + motion-allowed only, off on a page that asks for
  *  native scroll, re-anchored on navigation).
@@ -98,6 +99,15 @@ interface Props {
    * points at a different URL than the canonical it sits beside.
    */
   breadcrumb?: Crumb[];
+  /**
+   * The text this page sets ABOVE THE FOLD in the two faces the layout does not preload on every
+   * page: Cormorant italic and the light (300) IBM Plex Mono. A face named here is preloaded, and
+   * its latin-ext subset with it when the text holds a character from that subset — a Polish
+   * letter, in practice. Pass the text, not a flag: the copy desk rewrites headlines, and the
+   * preload has to follow what the page shows. Markup in the string does no harm. A face seen
+   * only further down stays out: preloading is per document, and it would compete with the hero.
+   */
+  fold?: { italic?: string; mono?: string };
 }
 
 const {
@@ -115,7 +125,22 @@ const {
   lang = "pl",
   alternates = [],
   breadcrumb,
+  fold,
 } = Astro.props;
+
+// The latin-ext subsets' `unicode-range` (base.css) as a test, so a latin-ext file is preloaded
+// exactly when the browser would fetch it for this text. The range overlaps the latin subset's
+// on ı, Œ, œ and †: latin-ext is declared second, so the browser checks it first for those.
+const LATIN_EXT =
+  /[Ā-ʺʽ-˅ˇ-ˌˎ-˗˝-˿̩̄̈ᴀ-ᶿḀ-ẟỲ-ỿ†₠-₫₭-⃀ℓⱠ-Ɀ꜠-ꟿ]/;
+const foldFace = (file: string, text: string | undefined): string[] => {
+  if (!text?.trim()) return [];
+  return LATIN_EXT.test(text) ? [`${file}.latin-ext`, `${file}.latin`] : [`${file}.latin`];
+};
+const foldFonts = [
+  ...foldFace("CormorantGaramond-Italic-Variable", fold?.italic),
+  ...foldFace("IBMPlexMono-300", fold?.mono),
+];
 
 const canonical = new URL(path, SITE).href;
 const share = await shareImage(image);
@@ -221,6 +246,15 @@ const breadcrumbLd = breadcrumb ? breadcrumbList(breadcrumb, lang) : undefined;
       href="/fonts/IBMPlexSans-Variable.latin.woff2"
       crossorigin
     />
+    {/* The faces above the fold on some pages only, named by the page in `fold`. A face left
+        unpreloaded is found only once the page is laid out, so on an entry without the preloader
+        rite (every subpage, the landing once the rite has run) its lines paint in the fallback
+        and re-set when the file lands. */}
+    {
+      foldFonts.map((file) => (
+        <link rel="preload" as="font" type="font/woff2" href={`/fonts/${file}.woff2`} crossorigin />
+      ))
+    }
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />

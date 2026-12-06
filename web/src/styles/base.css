@@ -66,6 +66,33 @@
   src: url("/fonts/CormorantGaramond-Italic-Variable.cyrillic.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
+/* Georgia cut to Cormorant's measure, the next family of `--serif`, for a first paint that beats
+   the Cormorant file (`font-display: swap`). Plain Georgia sets this site's copy 13% wider than
+   the roman and 28% wider than the italic, so a balanced headline breaks differently and the page
+   under it moves when the swap lands. `size-adjust` is the ratio of average advances over the
+   Polish copy in src/content/pages at weight 300; the overrides give the scaled Georgia
+   Cormorant's ascent and descent (924 / 287 per 1000), so the baseline holds too. Measured from
+   these woff2 files and Windows' georgia.ttf / georgiai.ttf: remeasure when a Cormorant file is
+   replaced. Android has no Georgia, so there both faces fail to resolve and the stack falls
+   through to `serif`, unadjusted. */
+@font-face {
+  font-family: "Cormorant Garamond Fallback";
+  font-style: normal;
+  src: local("Georgia");
+  size-adjust: 88.57%;
+  ascent-override: 104.32%;
+  descent-override: 32.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Cormorant Garamond Fallback";
+  font-style: italic;
+  src: local("Georgia Italic"), local("Georgia-Italic");
+  size-adjust: 78.05%;
+  ascent-override: 118.38%;
+  descent-override: 36.77%;
+  line-gap-override: 0%;
+}
 /* Cinzel carries the LATIN VOICE — rubrics, Roman numerals, inscriptions (INSCRIPTIO FINALIS,
    MMXXVI · OMNIA IURA RESERVATA, CONCERTS SPIRITUELS). Trajan lineage: the letterform actually
    cut for inscriptions, which is what this layer's content is. It replaces IBM Plex Mono there,

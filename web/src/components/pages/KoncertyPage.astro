@@ -405,6 +405,7 @@ const ogImage = shareImg ?? hero.desktop;
   lang={lang}
   alternates={alternates}
   breadcrumb={[{ name: concertUi.meta.breadcrumb, path }]}
+  fold={{ italic: `${copy.intro.title2Html} ${copy.intro.lede}` }}
 >
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

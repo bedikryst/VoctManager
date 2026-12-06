@@ -141,6 +141,7 @@ const ogImage = hero.desktop;
   lang={lang}
   alternates={alternates}
   breadcrumb={[{ name: UI[lang].footer.about, path }]}
+  fold={{ italic: `${c.hero.title2Html} ${c.hero.lede}` }}
 >
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
