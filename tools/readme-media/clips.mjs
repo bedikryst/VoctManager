@@ -249,36 +249,59 @@ const TAKES = {
       await thread.waitFor({ timeout: 20_000 });
       await settle(page, 800);
       await film.begin();
-      await film.hold(1.4);
-      await film.click(thread);
+      // Only as long as it takes to find the new thread: the pane beside the
+      // list is empty until it is opened.
+      await film.hold(0.5);
+      await film.click(thread, { seconds: 0.5 });
       await film.see(page.getByText("I can't see the ensemble's data", { exact: false }).last());
       await film.hold(6);
     },
   },
 
-  // The funding sources, then the grant still being drawn on: awarded,
-  // received and remaining, the rules it sets, and what each project has
-  // charged to it.
+  // The grant pays the singers, cost by cost: from the concert's funding, the
+  // grant's menu charges five fees to it, the sheet saying what the grant
+  // then carries against what the concert expects of it, and the grant's own
+  // page takes the fees among its costs, its sums moved. Five rather than the
+  // whole line: the line in full would pass what the concert counts on, and
+  // the sheet would warn instead of showing the act.
   finance: {
     size: "desktop",
     scale: 2,
     theme: "dark",
     async run(page, film, ids, say) {
-      await page.goto(`${BASE}/panel/finance/sources`);
-      const grant = page.getByText("Kultura Mazowsza").first();
-      await grant.waitFor({ timeout: 20_000 });
+      await page.goto(`${BASE}/panel/projects/${ids.showcase}/budget/funding`);
+      const menu = page.getByRole("button", { name: say(/^Działania — Kultura Mazowsza/, /^Actions — Kultura Mazowsza/) });
+      await menu.waitFor({ timeout: 20_000 });
       await settle(page, 1000);
       await film.begin();
       await film.hold(1.8);
-      await film.click(grant);
+      await film.click(menu);
+      const charge = page.getByRole("menuitem", { name: say(/^Obciąż kosztami/, /^Charge costs/) });
+      await film.see(charge);
+      await film.hold(0.8);
+      await film.click(charge, { seconds: 0.45 });
+      const sheet = page.getByRole("dialog");
+      const boxes = sheet.getByRole("checkbox");
+      await film.see(boxes.first());
+      await film.hold(1.4);
+      // The first box ticks the whole line; the fees under it one by one.
+      for (let fee = 1; fee <= 5; fee += 1) {
+        await film.click(boxes.nth(fee), { seconds: 0.3 });
+        await film.hold(0.35);
+      }
+      await film.hold(1.6);
+      await film.click(sheet.getByRole("button", { name: say(/^Obciąż \(/, /^Charge \(/) }), { seconds: 0.5 });
+      await film.hold(1.6);
+      await film.click(menu);
+      const source = page.getByRole("menuitem", { name: say(/^Strona źródła/, /^Source page/) });
+      await film.see(source);
+      await film.hold(0.6);
+      await film.click(source, { seconds: 0.45 });
       await film.see(page.getByRole("heading", { name: /^Kultura Mazowsza/ }).first());
-      await film.hold(2.8);
+      await film.hold(2.6);
       await film.glideTo(760, 560, 0.5);
-      await film.hold(0.4);
-      await film.scroll(420, 1.6);
-      await film.hold(2.2);
-      await film.scroll(480, 1.6);
-      await film.hold(3.4);
+      await film.scroll(300, 1.4);
+      await film.hold(3.6);
     },
   },
 
@@ -406,17 +429,19 @@ const TAKES = {
       await film.hold(1.4);
       await tapAt(page, film, at(0.5, 0.115));
       await film.hold(1.4);
+      // Browse before the choir is told: the jump tool stays armed for the
+      // next jump, and its hint would stand on the page through the send.
+      await film.tap(await tool(page, say("Przeglądaj", "Browse")));
+      await film.hold(0.6);
       const notify = page.getByRole("button", { name: say(/^Powiadom chór/, /^Notify the choir/) }).first();
       await film.see(notify);
-      await film.hold(1);
+      await film.hold(0.8);
       await film.tap(notify);
       await film.hold(1.2);
       const send = page.getByRole("button", { name: say(/^Wyślij do/, /^Send to/) }).first();
       await film.see(send);
       await film.tap(send);
       await film.hold(2.4);
-      await film.tap(await tool(page, say("Przeglądaj", "Browse")));
-      await film.hold(0.4);
       await film.tap(page.getByRole("button", { name: say("Gotowe", "Done"), exact: true }));
       await film.hold(0.8);
       await pinch(page, film, focal, 1 / 1.35);
@@ -728,6 +753,10 @@ const TAKES = {
         "Could the player remember the speed for each piece? I practise the Mozart at three-quarters.",
       ), { cps: 18 });
       await film.hold(1.2);
+      // What the report carries besides the words: the page, the device and
+      // the last error, which is what made the reports worth fixing from.
+      await film.tap(page.getByText(say("Co wysyłam razem ze zgłoszeniem", "What gets sent with this")));
+      await film.hold(3.2);
       await film.tap(page.getByRole("button", { name: say("Wyślij", "Send") }).last());
       await film.hold(3.5);
     },
