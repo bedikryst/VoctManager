@@ -343,6 +343,34 @@ LOCATIONS: dict[str, LocationSpec] = {
     ),
 }
 
+
+class VenueHire(NamedTuple):
+    """Who invoices a concert's venue, the plan line it is charged to and the
+    sum. A grant funds every concert's venue, so its page lists one hire per
+    concert: each payee and sum follows the place, the way real invoices do."""
+
+    vendor: str
+    line: str
+    description: str
+    amount: int
+
+
+# Keyed by a project's location handle (`ProjectSpec.location`).
+VENUE_HIRE: dict[str, VenueHire] = {
+    "church": VenueHire(
+        "Parafia Świętego Krzyża", "Wynajem kościoła", "Wynajem bazyliki na koncert", 1500,
+    ),
+    "philharmonic": VenueHire(
+        "Filharmonia Narodowa", "Wynajem sali", "Sala Kameralna z obsługą techniczną", 2400,
+    ),
+    "studio": VenueHire(
+        "Polskie Radio S.A.", "Wynajem studia", "Studio S1, dwa dni nagrań z realizatorem", 3200,
+    ),
+    "krakow": VenueHire(
+        "Filharmonia im. K. Szymanowskiego", "Wynajem sali", "Sala koncertowa, próba i koncert", 1800,
+    ),
+}
+
 # Polish first names paired with their vocative form (used in personalised
 # greetings) and the grammatical salutation the greeting engine renders.
 FEMALE_NAMES = [
@@ -1954,10 +1982,11 @@ class Command(BaseCommand):
         printing overruns its line by a little, so the plan warning has
         something to show."""
         billable = [seat for seat in participations if seat.status != Participation.Status.DECLINED]
+        venue = VENUE_HIRE[spec.location]
         plan = [
             ("PERSONNEL_ARTISTIC", "Honoraria obsady", "PERSON", len(billable), 300),
             ("PERSONNEL_TECHNICAL", "Obsługa techniczna", "PERSON", len(crew), 1000),
-            ("VENUE", "Wynajem kościoła", "SERVICE", 1, 1500),
+            ("VENUE", venue.line, "SERVICE", 1, venue.amount),
             ("PROMOTION", "Druk programów", "PIECE", 200, 3),
         ]
         lines = {
@@ -1970,16 +1999,17 @@ class Command(BaseCommand):
             for category, name, unit, quantity, unit_cost in plan
             if quantity > 0
         }
-        # The parish is paid before the concert, the printer ten days before it
+        # The venue is paid before the concert, the printer ten days before it
         # (the programmes are invoiced on delivery). Dated against the concert,
         # the next draft's printer invoice lands just past due and the one after
         # it inside the fortnight, so the finance overview has both to show.
         expenses = [
             ExpenseService.create(
                 project,
-                ExpenseDTO(category="VENUE", vendor_name="Parafia pw. św. Anny", document_type="INVOICE",
-                           document_number=f"FV/{when:%m}/{random.randint(10, 99)}", cost_amount=Decimal(1500),
-                           description="Wynajem kościoła na koncert", budget_line=lines["VENUE"].pk,
+                ExpenseDTO(category="VENUE", vendor_name=venue.vendor, document_type="INVOICE",
+                           document_number=f"FV/{when:%m}/{random.randint(10, 99)}",
+                           cost_amount=Decimal(venue.amount),
+                           description=venue.description, budget_line=lines["VENUE"].pk,
                            due_on=(when - timedelta(days=3)).date()),
                 actor=None,
             ),
