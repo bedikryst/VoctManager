@@ -7,6 +7,10 @@
  *  - Form-bound: pass `formId` to make the confirm button submit a foreign form.
  * A surface whose save can be carried one step further ("Zapisz i wyślij")
  * adds it as `secondaryAction`, an outline button before the primary one.
+ * The bar is a slip of paper on the desk, as a toast is: alabaster, square,
+ * the paper's cast, ink type, the gold on the primary button alone. It is as
+ * wide as its words and buttons, up to the window, so three buttons never
+ * squeeze the label onto two lines or cut the summary short.
  * @module shared/ui/composites/EditorActionBar
  */
 
@@ -18,7 +22,6 @@ import { Save } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { Portal } from "@/shared/lib/dom/Portal";
 import { useBottomBarSlot } from "@/shared/lib/dom/useBottomBarSlot";
-import { GlassCard } from "@/shared/ui/composites/GlassCard";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
 
@@ -106,24 +109,16 @@ export const EditorActionBar = ({
           exit={{ y: 100, opacity: 0, x: "-50%" }}
           transition={SPRING}
           className={cn(
-            "fixed bottom-dock left-1/2 z-dock-bar w-[min(92vw,32rem)]",
+            "fixed bottom-dock left-1/2 z-dock-bar w-max max-w-[calc(100vw-2rem)]",
             className,
           )}
         >
-          <GlassCard
-            variant="solid"
-            padding="sm"
-            isHoverable={false}
-            className="rounded-nested border-ethereal-gold/30"
-            contentClassName="gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-          >
-            <div className="flex min-w-0 flex-1 flex-col gap-1 pl-1 sm:pl-2">
+          <div className="flex flex-col gap-3 bg-ethereal-alabaster px-4 py-3 text-ethereal-ink shadow-paper sm:flex-row sm:items-center sm:gap-6">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex items-center gap-2">
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-ethereal-gold shadow-[0_0_0_4px_rgba(194,168,120,0.18)]"
-                  aria-hidden="true"
-                />
-                <Eyebrow color="default">{resolvedEyebrow}</Eyebrow>
+                <Eyebrow color="default" className="whitespace-nowrap">
+                  {resolvedEyebrow}
+                </Eyebrow>
                 {metrics && (
                   <span className="ml-1 flex shrink-0 items-center gap-1.5">
                     {metrics}
@@ -177,7 +172,7 @@ export const EditorActionBar = ({
                 {resolvedConfirm}
               </Button>
             </div>
-          </GlassCard>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
