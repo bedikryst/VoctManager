@@ -1,13 +1,16 @@
 """The README's hero: a tenor's rehearsal page on a phone, in front of the
 screen where the conductor reviews what the model read from a score.
 
-Composed from two stills already in docs/assets/, both themes and both
-languages: `score-compiler-review[-en]-<theme>.png` (shots.mjs, 2880x1800)
-and `rehearsal-singer[-en]-<theme>.png` (780x1688). Copy fresh takes there
-first, then run from anywhere: `python hero.py`. Writes
-`hero[-en]-<theme>.png`, 1720x860, beside them.
+Composed from two stills, both themes and both languages:
+`score-compiler-review[-en]-<theme>.png` (shots.mjs, 2880x1800) and
+`rehearsal-singer[-en]-<theme>.png` (780x1688). With no arguments it reads
+them from docs/assets/ (copy fresh takes there first) and writes
+`hero[-en]-<theme>.png`, 1720x860, beside them: `python hero.py`. One
+composite from any two stills: `python hero.py <review> <phone> <out> light`
+(or `dark`); the portfolio's study cover is made so.
 """
 
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -17,12 +20,17 @@ W, H = 1720, 860
 PHONE_HEIGHT = 770
 PHONE_LEFT = 172
 RADIUS = 36
+# The review in the still's pixels: below the app's top bar and the score's
+# toolbar, inside the shell's margin and the card's scroll gutter. Scaled to
+# the hero's width, the hero's height ends it between the sung language and
+# the epoch, and its top falls above the card's header.
+SHEET = (144, 232, 2784, 1744)
 
 
 def hero(review: Path, phone_src: Path, out: Path, light: bool) -> None:
-    # The review without the app's side rail, scaled to the hero's width and
-    # cut at its height, so the form's first fields stay in view.
-    bg = Image.open(review).convert("RGB").crop((240, 0, 2880, 1800))
+    # The review, scaled to the hero's width and cut at its height, so the
+    # form's first fields stay in view.
+    bg = Image.open(review).convert("RGB").crop(SHEET)
     bg = bg.resize((W, int(bg.height * W / bg.width)), Image.LANCZOS).crop((0, 0, W, H))
 
     # The left part fades into the page colour, so the phone reads first and
@@ -65,6 +73,10 @@ def hero(review: Path, phone_src: Path, out: Path, light: bool) -> None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 5:
+        review_src, phone_src, out, theme = sys.argv[1:]
+        hero(Path(review_src), Path(phone_src), Path(out), light=theme == "light")
+        sys.exit()
     for suffix in ("-en", ""):
         for theme in ("light", "dark"):
             out = ASSETS / f"hero{suffix}-{theme}.png"
