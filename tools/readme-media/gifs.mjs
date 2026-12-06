@@ -52,7 +52,7 @@ const CUTS = {
       [12.55, 13.5], // a crescendo into the printed mf
       [13.5, 14.6, 2], // the cover
       [14.6, 16.3], // the German underlay covered
-      [16.3, 17.5, 2], // browse, done
+      [16.3, 17.8, 2], // browse, done
       [18.6, 21.8], // the fingers close on the whole page and its marks
     ],
   },
@@ -66,18 +66,18 @@ const CUTS = {
     width: 960,
     segments: [
       [1.0, 1.6], // the archive
-      [1.6, 2.75, 2], // Upload PDF, the drawer opens
-      [3.35, 5.2], // the score dropped, the pipeline's progress, done
-      [6.3, 6.83, 2], // to Review and approve
-      [6.83, 7.9], // the review: the fields still to check
-      [8.95, 10.85, 2],
-      [10.85, 12.05], // the sung text and its IPA
-      [13.1, 14.25, 2],
-      [14.25, 15.45], // the composer, matched
-      [16.75, 18.5, 2], // past the edition and its licence
-      [19.55, 20.9, 2],
-      [20.9, 21.8], // the translation
-      [22.2, 25.0], // the programme note it can write
+      [1.6, 2.8, 2], // Upload PDF, the drawer opens
+      [3.4, 6.0], // the score dropped, the pipeline's progress, done
+      [7.0, 7.82, 2], // to Review and approve
+      [7.82, 9.0], // the review: the fields still to check
+      [9.95, 11.9, 2], // the pointer onto the card, the scroll
+      [11.9, 13.1], // the composer, matched
+      [14.35, 15.7, 2],
+      [15.7, 17.0], // the sung text and its IPA
+      [18.05, 19.5, 2],
+      [19.5, 20.6], // the translation
+      [21.45, 22.9, 2],
+      [22.9, 25.4], // the programme note it can write
     ],
   },
 };

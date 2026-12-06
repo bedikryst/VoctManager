@@ -92,7 +92,7 @@ const SHOTS = [
   },
   {
     // The tenor's practice console for the showcase piece: his own line
-    // soloed, the other voices' faders, speed and the A/B loop below.
+    // soloed, speed and the A/B loop below.
     name: "materials-singer",
     size: "phone",
     as: "tenor",
@@ -104,10 +104,13 @@ const SHOTS = [
       await mine.waitFor();
       await settle(page);
       await mine.click();
-      // A playhead part-way through reads as a take in use. The length is only
-      // known once playback has loaded the takes, so play first, then seek.
-      await page.getByRole("button", { name: say("Odtwarzaj", "Play") }).first().click();
-      const playhead = page.getByRole("slider", { name: say("Przewiń", "Seek") }).first();
+      // Picking a mode starts the console playing. A playhead part-way through
+      // reads as a take in use; the length is only known once the takes have
+      // loaded. The Tempo giusto player below has a seek bar and a Play button
+      // of its own, and starting it stops the console, so everything is looked
+      // up inside the console's section.
+      const playhead = mine.locator("xpath=ancestor::section[1]")
+        .getByRole("slider", { name: say("Przewiń", "Seek") });
       await page.waitForFunction(
         (node) => Number(node.max) > 60, await playhead.elementHandle(), { timeout: 15_000 },
       );

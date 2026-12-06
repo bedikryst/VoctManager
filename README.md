@@ -85,7 +85,7 @@ Retries depend on whether the failed call was billed ([`ai_client.py`](backend/a
 
 An ingest costs $0.04–0.20. A score sung entirely in Polish is at the low end, since it needs no IPA or translation. There are three spend caps: per run, per edition over its lifetime, and a daily budget for the whole organisation that trips a circuit breaker. A PDF that has already been processed is recognised by its SHA-256 and never reaches the model. The system prompt is cached; the PDF deliberately isn't. Each PDF is read once, so a cache write would add 25% to the largest input cost and almost never be read back.
 
-<img src="docs/assets/score-ingestion-en.gif" width="720" alt="A PDF is uploaded, the pipeline reports its progress live, and the review screen opens on the catalogued piece: the fields to check, the sung text with its IPA, the composer matched, the translation and the programme note">
+<img src="docs/assets/score-ingestion-en.gif" width="720" alt="A PDF is uploaded, the pipeline reports its progress live, and the review screen opens on the catalogued piece: the fields to check, the composer matched, the sung text with its IPA, the translation and the programme note">
 
 <sub>Recorded from a real run; the wait for the pipeline and the scrolling are sped up. Score: Giovanni Priuli, <i>Ave dulcissima Maria</i>, engraved by the <a href="https://www.mutopiaproject.org/">Mutopia Project</a> (CC BY-SA 3.0). The music stand above shows Mozart's <i>Ave verum corpus</i> in Carl Reinecke's arrangement, also from Mutopia (CC BY 4.0).</sub>
 
@@ -125,7 +125,7 @@ Budgets, fees, expenses and grants for each project, in one ledger approved by t
 - Grant money is allocated to budget lines and individual costs. Own-contribution and administration limits are checked per grant agreement, and the plan exports as a cost sheet for grant applications.
 - Singers see no amounts in the app, including their own.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/funding-grant-en-dark.png"><img src="docs/assets/funding-grant-en-light.png" width="720" alt="A grant's page: the amount awarded, charged, received and left, the costs charged to it across projects, and the terms of the agreement"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/funding-grant-en-dark.png"><img src="docs/assets/funding-grant-en-light.png" width="720" alt="A grant's page: the amount charged, awarded, received and left, and the costs charged to it across projects"></picture>
 
 ## Some decisions
 
