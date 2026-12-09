@@ -27,10 +27,12 @@ meta:
     Nagranie, cały cykl koncertów, formy wsparcia, zarząd, dane i dokumenty fundacji.
 
 hero:
-  title: "Fundacja VoctFoundation organizuje i finansuje Koncerty Duchowe VoctEnsemble."
+  # Set over the church full of listeners: what the photograph proves, not what the registry says.
+  title: "Za wstęp na Koncerty Duchowe płacą darczyńcy."
   # The build fails if any of the foundation's concerts is not recorded as free (lib/foundationRecord).
   lead: >-
-    Na koncerty fundacji wstęp jest wolny. Ich koszt pokrywają mecenasi, darczyńcy i sama fundacja.
+    Koncerty Duchowe zespołu VoctEnsemble organizuje i finansuje Fundacja VoctFoundation. Wstęp jest
+    wolny, a koszt pokrywają mecenasi, darczyńcy i sama fundacja.
   supportLink: "Jak wesprzeć koncerty"
   registryLink: "Dane i dokumenty"
 
@@ -54,10 +56,9 @@ cycle:
     sprzed ustanowienia fundacji zespół organizował sam, od <em>Pochwały Stworzenia</em> organizuje
     je fundacja.
   # Counted from the corpus. The build fails if a number ever needs another Polish form than the
-  # one the sentence is written in.
-  counts: >-
-    Zespół przygotował dotąd {programmes} programów i zaśpiewał je {concerts} razy. Na {free} z tych
-    koncertów wstęp był wolny.
+  # one the sentence is written in. The register follows it directly.
+  counts: "Zespół przygotował dotąd {programmes} programów i zaśpiewał je {concerts} razy."
+  # The register's name for a screen reader; the page does not print it.
   registerLabel: "Wszystkie koncerty cyklu"
   # The register's row for the foundation's act, dated from the registry.
   actRow: "Ustanowienie Fundacji VoctFoundation"
@@ -71,9 +72,12 @@ support:
   cost: "Największą częścią kosztu każdego koncertu są honoraria muzyków."
   donation:
     h3: "Darowizna"
+    # Stands above the transfer details, which a standing order is set up from.
     body: >-
       Najbardziej pomaga darowizna co miesiąc, w dowolnej kwocie. Zlecenie stałe ustawiasz w swoim
-      banku i tam je zmieniasz albo odwołujesz. Jednorazowo możesz wpłacić przelewem albo online.
+      banku i tam je zmieniasz albo odwołujesz.
+    # Under the transfer details, beside the online payment.
+    oneOff: "Jednorazowo możesz wpłacić przelewem na to samo konto albo online."
     vaultAction: "Wpłać online"
   mecenat:
     h3: "Mecenat"
@@ -88,8 +92,7 @@ support:
     body: >-
       Festiwal, parafia albo instytucja kultury może zaprosić zespół z koncertem, tak jak Fundacja
       Grand Prix Polskiej Chóralistyki zaprosiła go do Poznania. Firma może przekazać darowiznę albo
-      wesprzeć koncert tym, czego potrzebuje: salą na próby, transportem, drukiem, realizacją dźwięku
-      albo nagraniem.
+      wesprzeć koncert tym, czym się zajmuje.
     bookingLink: "Zaproś zespół"
     # Prefilled into the reader's mail client — copy, so a French reader's message arrives with a
     # French subject.

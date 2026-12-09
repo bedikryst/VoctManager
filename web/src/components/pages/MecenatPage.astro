@@ -25,7 +25,6 @@ import { Picture } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteChrome from "../SiteChrome.astro";
 import SiteFooter from "../SiteFooter.astro";
-import ActArrow from "../foundation/ActArrow.astro";
 import { bleedPair, photoOptional } from "../../lib/photos";
 import { frameCredit } from "../../lib/photoCredit";
 import { pageCopy } from "../../lib/pageCopy";
@@ -154,11 +153,11 @@ const ogImage = bleedPair("chor-nawa").desktop;
         <p class="mc-transfer"><a href={hrefTransfer}>{copy.contact.transferLink}</a></p>
       </section>
 
-      <p class="mc-proof"><a href={hrefFoundation}>{copy.proof}<ActArrow /></a></p>
+      <p class="mc-proof"><a href={hrefFoundation}>{copy.proof}</a></p>
     </div>
   </main>
 
-  <SiteFooter lang={lang} />
+  <SiteFooter lang={lang} patronage={false} />
 
   <script>
     import "../../scripts/copy-fields.ts";
@@ -209,8 +208,6 @@ const ogImage = bleedPair("chor-nawa").desktop;
   .mc-transfer a:hover { color: var(--ink); text-decoration-color: currentColor; }
 
   .mc-proof { margin: clamp(48px, 6vw, 72px) 0 0; }
-  .mc-proof a { display: inline-flex; align-items: center; font-family: var(--sans); font-weight: 500; font-size: 16px; color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
+  .mc-proof a { font-family: var(--sans); font-weight: 500; font-size: 16px; color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .mc-proof a:hover { text-decoration-color: currentColor; }
-  .mc-proof :global(svg) { transition: transform .25s var(--ease); }
-  .mc-proof a:hover :global(svg), .mc-proof a:focus-visible :global(svg) { transform: translateX(3px); }
 </style>

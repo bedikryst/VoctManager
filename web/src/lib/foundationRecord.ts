@@ -1,8 +1,8 @@
 /**
  * @file foundationRecord.ts
  * @description What /fundacja says about the cycle, computed from the concert corpus at build: every
- *  performance sung so far in the order it was sung (the register and the poster row), and the
- *  counts the page sets in prose. Nothing here holds a figure or a name typed by hand.
+ *  performance sung so far in the order it was sung, with the sheet that announced it (the
+ *  register and its posters), and the counts the page sets in prose. Nothing here holds a figure or a name typed by hand.
  *
  *  A PERFORMANCE IS ONE EVENING IN ONE PLACE. A programme sung in three towns is three rows; a row
  *  with `dates` is read from them (its own `date` is `dates[0]` by the schema's rule), a row
@@ -42,7 +42,6 @@ export interface Performance {
   readonly foundation: boolean;
   /** The evening's own sheet: the programme's poster on its first evening, a repeat's own one. */
   readonly poster?: string;
-  readonly posterAlt?: string;
   /** The concert's page in this locale, where it has one. */
   readonly href?: string;
 }
@@ -54,8 +53,6 @@ export interface FoundationRecord {
   readonly programmes: number;
   /** Cycle evenings sung. */
   readonly concerts: number;
-  /** Cycle evenings recorded as free to enter. */
-  readonly free: number;
   /** Towns the cycle has been sung in, in the order it first reached them. */
   readonly towns: readonly string[];
   /** Year of the first evening. */
@@ -71,9 +68,9 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
   const evenings = rows.flatMap((entry) => {
     const c = entry.data;
     const own = c.dates.length > 0
-      ? c.dates.map((d) => ({ date: d.date, time: d.time, endTime: d.endTime, venue: d.venue, admission: d.admission ?? c.admission, poster: d.poster, posterAlt: d.posterAlt }))
+      ? c.dates.map((d) => ({ date: d.date, time: d.time, endTime: d.endTime, venue: d.venue, admission: d.admission ?? c.admission, poster: d.poster }))
       : c.date
-        ? [{ date: c.date, time: c.time, endTime: c.endTime, venue: c.venue, admission: c.admission, poster: undefined, posterAlt: undefined }]
+        ? [{ date: c.date, time: c.time, endTime: c.endTime, venue: c.venue, admission: c.admission, poster: undefined }]
         : [];
     return own
       .filter((evening) => !isEveningAhead(evening, now))
@@ -85,7 +82,6 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
   const performances: Performance[] = evenings.map(({ entry, evening, first }) => {
     const c = entry.data;
     const poster = first ? (evening.poster ?? c.poster) : evening.poster;
-    const posterAlt = first ? (evening.posterAlt ?? c.posterAlt) : evening.posterAlt;
     return {
       concertId: entry.id,
       date: evening.date,
@@ -95,7 +91,6 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
       liturgy: !c.cycle,
       foundation: evening.date >= FOUNDATION.foundedOn,
       ...(poster ? { poster } : {}),
-      ...(posterAlt ? { posterAlt } : {}),
       ...(c.hasPage ? { href: `${hrefConcerts}/${entry.id}` } : {}),
     };
   });
@@ -114,7 +109,6 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
     performances,
     programmes: new Set(cycleEvenings.map(({ entry }) => entry.id)).size,
     concerts: cycleEvenings.length,
-    free: cycleEvenings.filter(({ evening }) => evening.admission === "free").length,
     towns: [...new Set(cycleEvenings.map(({ evening }) => townOf(evening.venue)).filter(Boolean))],
     since,
   };

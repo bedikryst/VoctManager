@@ -69,7 +69,7 @@ const MECENAT_CONTRACT: readonly CopyEntry[] = [
     label: "Kontakt · dane do przelewu",
     note: "A quiet link under the foundation's letterhead, to the transfer details on /fundacja.",
   },
-  { kind: "field", path: "proof", label: "Odnośnik do strony fundacji", note: "The page draws an arrow after this link; the text carries none." },
+  { kind: "field", path: "proof", label: "Odnośnik do strony fundacji" },
 ];
 
 const MECENAT_NOT_COPY: Readonly<Record<string, string>> = {};
