@@ -87,25 +87,22 @@ const langOptions = languageOptions(current, lang, availableLocales);
   .vf-foot[data-ground="night"] {
     --foot-ink: var(--paper);
     --foot-muted: color-mix(in oklab, var(--paper) 64%, var(--night));
+    --foot-rule: color-mix(in oklab, var(--paper) 18%, transparent);
     background: var(--night);
   }
 
-  /* The pages' measure. On paper a hairline opens the line inside it; on night the band above has
-     already drawn its own. */
+  /* The pages' measure, held by the margins rather than padding, so the hairline that opens the
+     line runs across the measure only, on either ground. */
   .vf-foot-in {
-    box-sizing: content-box;
-    max-width: 1240px;
-    margin-inline: auto;
-    padding: clamp(28px, 3vw, 40px) var(--gutter) calc(env(safe-area-inset-bottom, 0px) + clamp(36px, 4vw, 56px));
+    margin-inline: max(var(--gutter), calc((100% - 1240px) / 2));
+    padding: clamp(28px, 3vw, 40px) 0 calc(env(safe-area-inset-bottom, 0px) + clamp(36px, 4vw, 56px));
+    border-top: 1px solid var(--foot-rule);
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 12px clamp(24px, 3vw, 40px);
     font-size: 15px;
     line-height: 1.5;
-  }
-  .vf-foot[data-ground="paper"] .vf-foot-in {
-    border-top: 1px solid var(--foot-rule);
   }
 
   .vf-foot-owner {

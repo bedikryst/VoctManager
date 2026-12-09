@@ -101,7 +101,8 @@ const langOptions = languageOptions(current, lang, availableLocales);
     border-bottom-color: rgba(244, 241, 233, 0.12);
   }
 
-  /* The pages' measure (`.vf-wrap`, `.mc-wrap`): the wordmark stands on the text column's edge.
+  /* The pages' measure (`.fp-measure`, styles/foundation-page.css): the wordmark stands on the
+     margin's edge, where the headline and every margin label start.
      The top takes the safe-area inset alone; the sides take the landscape insets. */
   .vf-bar-in {
     box-sizing: content-box;
@@ -131,8 +132,8 @@ const langOptions = languageOptions(current, lang, availableLocales);
     gap: clamp(18px, 2.2vw, 30px);
   }
 
-  /* The act: the pages' quiet outline (`.vf-act-quiet`), one step smaller. It fills on hover in the
-     bar's own ink, which over the night band is the paper. */
+  /* The act: an outline in the bar's ink, a step smaller than the page's filled act. It fills on
+     hover in the bar's own ink, which over the night band is the paper. */
   .vf-bar-act {
     display: inline-flex;
     align-items: center;

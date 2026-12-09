@@ -1,25 +1,29 @@
 ---
 /**
  * @file FoundationPage.astro
- * @description Locale-agnostic body of /fundacja, the foundation's page, in five screens: the church
- *  full of listeners filling the first screen under the sentence it proves; the sound of one
- *  concert over its own photograph; the whole cycle as one register, a grid of programmes, each
- *  poster over the evenings it was sung; the ways to support it, the standing order and its
- *  transfer details first; who answers for the foundation, then its registry on a night band. The
- *  three route files differ only in `lang`.
- *  Spec: docs/specs/web-foundation-build-2026-12.md.
+ * @description Locale-agnostic body of /fundacja, the foundation's page, set as the programme of the
+ *  cycle it pays for. The church full of listeners fills the first screen under the sentence it
+ *  proves; then the sound of one concert over its own photograph; the whole cycle as one register,
+ *  a grid of programmes, one entry a year; the ways to support it, each an entry of its own, the
+ *  standing order and its transfer details first; who answers for the foundation; its registry on
+ *  a night band. The three route files differ only in `lang`.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 11 the idea, § 12 the stages).
  *
- *  THE MATERIAL CARRIES THE PAGE. Photographs and posters are shown large and in their own colour
- *  (concert frames in colour, posters as designed); the page itself adds none: paper, ink and one
- *  face, Brygada 1918 (styles/foundation-type.css). Nothing to decode, no numbered index, no section
- *  labels, and none of the generated-editorial devices (spec § 6): no arrows after links, no
- *  middle-dot strings, no single word at display size.
+ *  ONE GRID, THE REGISTER'S. Every section is an entry of the programme in the grammar the register
+ *  already had: a hairline, the label in the margin column (the year, the way of giving, the
+ *  board, the registry) and the content on the columns beside it. The grid, the entry, the type
+ *  scale and the two inks are shared with /mecenat (styles/foundation-page.css); this file keeps
+ *  only what is particular to a section.
  *
- *  THE FOUNDATION'S OWN FRAME (spec § 10). The page wears none of the ensemble's furniture: its bar
- *  and foot are the foundation's (components/foundation/), the pointer is the system's
- *  (`nativeCursor`), and so are the scroll (`nativeScroll`) and the scrollbar (`nativeScrollbar`).
- *  The bar names the foundation, so the headline needs no owner line above it. The excerpts
- *  player is drawn in paper, not in the concert's re-toned gold: the page adds no colour.
+ *  THE MATERIAL IN ITS OWN COLOUR. Photographs and posters are shown in their own colour (concert
+ *  frames in colour, posters as designed) on paper, ink and one face, Brygada 1918
+ *  (styles/foundation-type.css).
+ *
+ *  THE FOUNDATION'S OWN FRAME (spec § 10). Its bar and foot are the foundation's
+ *  (components/foundation/); the pointer, the scroll and the scrollbar are the system's
+ *  (`nativeCursor`, `nativeScroll`, `nativeScrollbar`). The bar names the foundation, so the
+ *  headline needs no owner line above it. The excerpts player is drawn in paper, the colour its
+ *  words already are on the photograph.
  *
  *  NO AMOUNT, NO PERFORMER'S NAME. The board decided that no cost, rate, total or proportion is
  *  published; the one cost sentence says the musicians' fees are the largest part. Counts come
@@ -27,8 +31,7 @@
  *  the foundation's president; the page's own words name nobody else who sings or plays. A poster
  *  is shown as designed, its own credits included, as it is on its concert page.
  *
- *  STILL. No entrance motion and no parallax: the only thing on the page that moves is the sound,
- *  when the reader starts it. Every section reads complete with scripts off.
+ *  No entrance motion and no parallax. Every section reads complete with scripts off.
  *
  *  WHAT IS A FACT AND WHERE IT COMES FROM. Registry, board functions, accounts and addresses are
  *  `data/foundation.ts`; the patronage contact and the page's public switch
@@ -72,6 +75,7 @@ import { UI } from "../../i18n/ui";
 import { localizePath, pageI18n, SITE, type Locale } from "../../i18n/config";
 import { GOALS, goalClass } from "../../lib/plausible";
 import "../../styles/foundation-type.css";
+import "../../styles/foundation-page.css";
 import "../../styles/excerpts.css";
 
 interface Props {
@@ -137,8 +141,7 @@ const excerpts = await concertExcerpts(listenEntry, lang, scenePair.desktop);
 // The glyph names the concert it plays; its source line stays the concert chrome's.
 const excerptLabels = { ...CONCERT[lang].excerpts, ...t.excerpts, title: listenTitle };
 // The player's bar (portalled to <body>) takes the site's paper for its playhead and hover, the
-// colour its words already are; `.vf-scene-glyph` does the same for the glyph's ring. The
-// concert's re-toned gold would be colour the page adds (spec § 6).
+// colour its words already are; `.vf-scene-glyph` does the same for the glyph's ring.
 const candle = "var(--paper)";
 
 // ── 3 · The cycle: one register, each sheet beside the evening it announced ───────────────────
@@ -372,19 +375,19 @@ const jsonLd = {
   <a class="skip-link" href="#tresc">{UI[lang].skipToContent}</a>
   <FoundationChrome current="/fundacja" lang={lang} availableLocales={available} />
 
-  <main id="tresc" class="vf">
-    {/* ── 1 · Opening ───────────────────────────────────────────────────────────────────── */}
+  <main id="tresc" class="fp vf">
+    {/* ── Opening ───────────────────────────────────────────────────────────────────────── */}
     {/* The headline and the photograph it is about share the first screen: the photograph takes
-        whatever the headline leaves of it, down to the fold. The lead and the acts follow the
-        caption, under the photograph. */}
+        whatever the headline leaves of it, down to the fold. Under it the caption hangs in the
+        margin, and the lead and the acts stand on the content's edge. */}
     <header class="vf-opening">
       <div class="vf-opening-first">
-        <div class="vf-wrap">
-          <h1 class="vf-title">{copy.hero.title}</h1>
+        <div class="fp-measure">
+          <h1 class="fp-display">{copy.hero.title}</h1>
         </div>
         {opening && (
           <div class="vf-opening-photo">
-            {/* The caption under it says what the frame shows, so the image's alt is empty rather
+            {/* The caption beside it says what the frame shows, so the image's alt is empty rather
                 than the same sentence twice. */}
             <picture>
               <source media="(min-aspect-ratio: 1/1)" srcset={opening.wide.srcset} sizes="100vw" width={opening.wide.width} height={opening.wide.height} />
@@ -393,56 +396,73 @@ const jsonLd = {
           </div>
         )}
       </div>
-      <div class="vf-wrap">
-        {opening && <p class="vf-caption">{openingCaption}<span class="vf-credit">{openingCredit}</span></p>}
-        <p class="vf-lead">{copy.hero.lead}</p>
-        <p class="vf-acts">
-          <a class="vf-act vf-act-primary" href="#wsparcie">{copy.hero.supportLink}</a>
-          <a class="vf-link" href="#fundacja-i-dokumenty">{copy.hero.registryLink}</a>
-        </p>
+      <div class="fp-measure">
+        <div class="fp-row vf-opening-after">
+          {opening && <p class="fp-margin fp-caption vf-opening-caption">{openingCaption}<span class="fp-credit">{openingCredit}</span></p>}
+          <div class="fp-body">
+            <p class="fp-lead">{copy.hero.lead}</p>
+            <p class="vf-acts">
+              <a class="vf-act" href="#wsparcie">{copy.hero.supportLink}</a>
+              <a class="fp-link" href="#fundacja-i-dokumenty">{copy.hero.registryLink}</a>
+            </p>
+          </div>
+        </div>
       </div>
     </header>
 
-    {/* ── 2 · The sound ─────────────────────────────────────────────────────────────────── */}
-    <section class="vf-screen vf-listen" aria-label={t.listenAria}>
-      <div class="vf-wrap">
-        <h2 class="vf-h2"><em>{listenTitle}</em></h2>
-        <p class="vf-body" set:html={listenBody} />
-        {listenHref && <p class="vf-more"><a class="vf-link" href={listenHref}>{copy.listen.concertLink}</a></p>}
+    {/* ── The sound ─────────────────────────────────────────────────────────────────────── */}
+    <section class="vf-listen" aria-label={t.listenAria}>
+      <div class="fp-measure">
+        <div class="fp-entry">
+          <h2 class="fp-margin fp-label"><em>{listenTitle}</em></h2>
+          <div class="fp-body">
+            <p class="fp-text" set:html={listenBody} />
+            {listenHref && <p class="fp-more"><a class="fp-link" href={listenHref}>{copy.listen.concertLink}</a></p>}
+          </div>
+        </div>
       </div>
-      <div class="vf-bleed vf-scene">
+      <div class="vf-scene">
         <picture>
           <source media="(min-width: 720px)" srcset={scene.wide.srcset} sizes="100vw" width={scene.wide.width} height={scene.wide.height} />
           <img src={scene.tall.src} srcset={scene.tall.srcset} sizes="100vw" width={scene.tall.width} height={scene.tall.height} alt="" loading="lazy" decoding="async" />
         </picture>
         {excerpts && (
           <div class="vf-scene-glyph">
-            <div class="vf-wrap">
-              <ExcerptsGlyph excerpts={excerpts} labels={excerptLabels} lang={lang} candle={candle} title={listenTitle} />
+            <div class="fp-measure">
+              <div class="fp-row">
+                <div class="fp-body">
+                  <ExcerptsGlyph excerpts={excerpts} labels={excerptLabels} lang={lang} candle={candle} title={listenTitle} />
+                </div>
+              </div>
             </div>
           </div>
         )}
       </div>
     </section>
 
-    {/* ── 3 · The cycle ─────────────────────────────────────────────────────────────────── */}
-    <section class="vf-screen vf-cycle" aria-label={t.cycleAria}>
-      <div class="vf-wrap">
-        <h2 class="vf-h2">{cycleTitle}</h2>
-        <p class="vf-body" set:html={copy.cycle.bodyHtml} />
-        <p class="vf-body">{counts}</p>
+    {/* ── The cycle ─────────────────────────────────────────────────────────────────────── */}
+    <section class="vf-cycle" aria-label={t.cycleAria}>
+      <div class="fp-measure">
+        <div class="fp-entry">
+          <h2 class="fp-margin fp-label">{cycleTitle}</h2>
+          <div class="fp-body">
+            <p class="fp-text" set:html={copy.cycle.bodyHtml} />
+            <p class="fp-text">{counts}</p>
+          </div>
+        </div>
 
-        {/* One object: the register, a grid of programmes. Each sheet stands over its programme's
-            title and the evenings it was sung. The sheet is a second road to the same concert page
-            as its title, so it stays out of the tab order and the accessibility tree; the title
-            is the link a keyboard and a screen reader meet. */}
+        {/* One object: the register, a grid of programmes, one entry a year. Each sheet hangs from
+            its year's line with its programme's title directly under it and the evenings it was
+            sung under that. The sheet is a second road to the same concert page as its title, so
+            it stays out of the tab order and the accessibility tree; the title is the link a
+            keyboard and a screen reader meet. */}
         <div class="vf-register" role="group" aria-label={copy.cycle.registerLabel}>
-          {registerYears.map((group) => (
-            <section class="vf-register-year" aria-label={group.year}>
-              <p class="vf-register-yearnum" aria-hidden="true">{group.year}</p>
-              <div class="vf-register-blocks">
+          {registerYears.map((group, index) => (
+            <section class="fp-entry vf-register-year" aria-label={group.year}>
+              <p class="fp-margin fp-label vf-register-yearnum" aria-hidden="true">{group.year}</p>
+              <div class="fp-body vf-register-blocks">
                 {group.blocks.map((block) => (
-                  <div class:list={["vf-register-block", block.sheet ? "has-sheet" : "no-sheet"]}>
+                  <div class="vf-register-block">
                     {block.sheet && (
                       <a class="vf-register-sheet" href={block.href} tabindex="-1" aria-hidden="true">
                         <Picture
@@ -450,7 +470,7 @@ const jsonLd = {
                           formats={["avif", "webp"]}
                           widths={[240, 360, 480, 720]}
                           width={Math.min(block.sheet.width, 720)}
-                          sizes="(min-width: 1440px) 352px, (min-width: 1024px) 25vw, (min-width: 720px) 37vw, 45vw"
+                          sizes="(min-width: 1440px) 316px, (min-width: 1024px) 22vw, (min-width: 720px) 31vw, 45vw"
                           alt=""
                           loading="lazy"
                           decoding="async"
@@ -490,37 +510,44 @@ const jsonLd = {
                     ))}
                   </div>
                 ))}
+                {index === registerYears.length - 1 && (
+                  <p class="fp-more vf-register-all"><a class="fp-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
+                )}
               </div>
             </section>
           ))}
         </div>
-        <p class="vf-more"><a class="vf-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
       </div>
     </section>
 
-    {/* ── 4 · Support ───────────────────────────────────────────────────────────────────── */}
-    <section class="vf-screen vf-support" id="wsparcie" aria-label={t.supportAria}>
-      <div class="vf-wrap">
-        <h2 class="vf-h2">{copy.support.h2}</h2>
-        <p class="vf-lead vf-cost">{copy.support.cost}</p>
+    {/* ── Support ───────────────────────────────────────────────────────────────────────── */}
+    {/* The ask, then each way of giving as an entry of its own, its name in the margin. */}
+    <section class="vf-support" id="wsparcie" aria-label={t.supportAria}>
+      <div class="fp-measure">
+        <div class="fp-entry">
+          <h2 class="fp-margin fp-label">{copy.support.h2}</h2>
+          <div class="fp-body">
+            <p class="fp-lead">{copy.support.cost}</p>
+          </div>
+        </div>
 
-        <div class="vf-ways">
-          <article class="vf-way vf-way-main" id="darowizna">
-            <h3 class="vf-h3">{copy.support.donation.h3}</h3>
+        <article class="fp-entry vf-way" id="darowizna">
+          <h3 class="fp-margin fp-label">{copy.support.donation.h3}</h3>
+          <div class="fp-body vf-donation">
             {/* The monthly card road is the foundation's Zrzutka.pl page: the online form below
                 takes one-off gifts only. */}
-            <p class="vf-body">
+            <p class="fp-text">
               {donationBody.before}<a class={`vf-inline-link ${goalClass(GOALS.zrzutkaOpened)}`} href={VAULT_CONFIG.zrzutka.url} target="_blank" rel="noopener">Zrzutka.pl</a>{donationBody.after}
             </p>
 
             {/* The transfer details stand directly under the standing order they are set up
-                from, the account number the heaviest thing in the column. Every copy affordance
+                from, the account number the heaviest thing in the block. Every copy affordance
                 stands in one column at the row's end, quieter than the values it copies. One panel
                 serves every way of giving, statically: selectable numbers on the same phone the
                 reader banks on. The account number keeps one line and scrolls inside its own box
                 rather than wrap. */}
             <div class="vf-transfer" id="przelew" aria-label={t.transferAria}>
-              <h4 class="vf-transfer-h">{copy.transfer.h3}</h4>
+              <h4 class="fp-label vf-transfer-h">{copy.transfer.h3}</h4>
               <dl class="vf-transfer-rows">
                 <div class="vf-transfer-row">
                   <dt>{copy.transfer.accountLabel}</dt>
@@ -581,79 +608,92 @@ const jsonLd = {
                 block (`#wplata`) with the result. Without scripts the form cannot post, so it is
                 hidden and the transfer details above are the road. */}
             <div class="vf-oneoff" id="wplata">
-              <p class="vf-body">{copy.support.donation.oneOff}</p>
+              <p class="fp-text">{copy.support.donation.oneOff}</p>
               <div class="vf-give">
                 <FoundationGift client:visible lang={lang} copy={giftCopy} />
               </div>
             </div>
-            <p class="vf-note">{copy.transfer.scope} {copy.transfer.namesRule}</p>
-            <p class="vf-note">{copy.transfer.tax}</p>
+
+            {/* What every gift is for, the names rule and the tax line: beside the transfer block
+                in the third column, under the one-off gift where there is none. */}
+            <div class="fp-c3 vf-donation-notes">
+              <p class="fp-small">{copy.transfer.scope} {copy.transfer.namesRule}</p>
+              <p class="fp-small">{copy.transfer.tax}</p>
+            </div>
 
             {/* Optional, and collapsed: most givers never need it. The island hydrates when the
                 reader opens it (`client:visible` inside a closed <details> is never visible). */}
             <details class="vf-join" id="zglos">
               <summary>{copy.join.summary}</summary>
               <div class="vf-join-body">
-                <p class="vf-note">{copy.join.note}</p>
+                <p class="fp-small">{copy.join.note}</p>
                 <PatronInterestForm client:visible {...formProps} />
                 <noscript>
-                  <p class="vf-note">{t.form.noscript} <a href={`mailto:${foundationMail}`}>{foundationMail}</a></p>
+                  <p class="fp-small">{t.form.noscript} <a href={`mailto:${foundationMail}`}>{foundationMail}</a></p>
                 </noscript>
               </div>
             </details>
-          </article>
-
-          <div class="vf-ways-side">
-            <article class="vf-way" id="mecenat">
-              <h3 class="vf-h3">{copy.support.mecenat.h3}</h3>
-              <p class="vf-body">{copy.support.mecenat.body}</p>
-              <p class="vf-mail"><a class={goalClass(GOALS.mailPatronage)} href={patronageHref}>{patronageMail}</a></p>
-              <p class="vf-more"><a class="vf-link" href={hrefMecenat}>{copy.support.mecenat.link}</a></p>
-            </article>
-            <article class="vf-way" id="partnerstwo">
-              <h3 class="vf-h3">{copy.support.partnership.h3}</h3>
-              <p class="vf-body">{copy.support.partnership.body}</p>
-              <ul class="vf-way-links">
-                <li><a class={`vf-link ${goalClass(GOALS.mailBooking)}`} href={bookingHref}>{copy.support.partnership.bookingLink}</a></li>
-                <li><a class="vf-link" href={partnershipHref}>{copy.support.partnership.mailLink}</a></li>
-              </ul>
-            </article>
           </div>
-        </div>
+        </article>
+
+        <article class="fp-entry vf-way" id="mecenat">
+          <h3 class="fp-margin fp-label">{copy.support.mecenat.h3}</h3>
+          <div class="fp-body">
+            <p class="fp-text">{copy.support.mecenat.body}</p>
+            <p class="vf-mail"><a class={goalClass(GOALS.mailPatronage)} href={patronageHref}>{patronageMail}</a></p>
+            <p class="fp-more"><a class="fp-link" href={hrefMecenat}>{copy.support.mecenat.link}</a></p>
+          </div>
+        </article>
+
+        <article class="fp-entry vf-way" id="partnerstwo">
+          <h3 class="fp-margin fp-label">{copy.support.partnership.h3}</h3>
+          <div class="fp-body">
+            <p class="fp-text">{copy.support.partnership.body}</p>
+            <ul class="vf-way-links">
+              <li><a class={`fp-link ${goalClass(GOALS.mailBooking)}`} href={bookingHref}>{copy.support.partnership.bookingLink}</a></li>
+              <li><a class="fp-link" href={partnershipHref}>{copy.support.partnership.mailLink}</a></li>
+            </ul>
+          </div>
+        </article>
       </div>
     </section>
 
-    {/* ── 5 · Who answers ───────────────────────────────────────────────────────────────── */}
-    <section class="vf-screen vf-board" aria-label={t.boardAria}>
-      <div class="vf-wrap">
-        <h2 class="vf-h2">{copy.board.h2}</h2>
-        <ul class="vf-board-list">
-          {board.map((member) => (
-            <li class="vf-member">
-              {boardPortraits && member.portrait && (
-                <figure class="vf-portrait">
-                  {/* A face beside the name it belongs to: decorative, empty alt. */}
-                  <Picture
-                    src={member.portrait}
-                    formats={["avif", "webp"]}
-                    widths={[320, 480, 720]}
-                    width={Math.min(member.portrait.width, 720)}
-                    sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 70vw"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </figure>
-              )}
-              <p class="vf-member-name">{member.name}</p>
-              <p class="vf-member-function">{member.functionLabel}</p>
-              <p class="vf-member-domain">{member.domain}</p>
-            </li>
-          ))}
-        </ul>
-        <p class="vf-body">{copy.board.representation}</p>
-        <p class="vf-body">{copy.board.relation}</p>
-        <p class="vf-more"><a class="vf-link" href={hrefAbout}>{copy.board.aboutLink}</a></p>
+    {/* ── Who answers ───────────────────────────────────────────────────────────────────── */}
+    {/* The three members stand on the register's three columns, without rules of their own. */}
+    <section class="vf-board" aria-label={t.boardAria}>
+      <div class="fp-measure">
+        <div class="fp-entry">
+          <h2 class="fp-margin fp-label">{copy.board.h2}</h2>
+          <div class="fp-body">
+            <ul class="fp-c123 vf-board-list">
+              {board.map((member) => (
+                <li class="vf-member">
+                  {boardPortraits && member.portrait && (
+                    <figure class="vf-portrait">
+                      {/* A face beside the name it belongs to: decorative, empty alt. */}
+                      <Picture
+                        src={member.portrait}
+                        formats={["avif", "webp"]}
+                        widths={[320, 480, 720]}
+                        width={Math.min(member.portrait.width, 720)}
+                        sizes="(min-width: 1440px) 316px, (min-width: 1024px) 22vw, (min-width: 720px) 31vw, 92vw"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </figure>
+                  )}
+                  <p class="vf-member-name">{member.name}</p>
+                  <p class="vf-member-function">{member.functionLabel}</p>
+                  <p class="vf-member-domain">{member.domain}</p>
+                </li>
+              ))}
+            </ul>
+            <p class="fp-text">{copy.board.representation}</p>
+            <p class="fp-text">{copy.board.relation}</p>
+            <p class="fp-more"><a class="fp-link" href={hrefAbout}>{copy.board.aboutLink}</a></p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -661,53 +701,56 @@ const jsonLd = {
     {/* `data-chrome-night`: while the band is under the bar, the bar turns to night glass
         (scripts/chrome-night). The foot continues the band on the same ground. */}
     <section class="vf-registry" id="fundacja-i-dokumenty" aria-label={t.registryAria} data-chrome-night>
-      <div class="vf-wrap">
-        <h2 class="vf-registry-h2">{copy.registry.h2}</h2>
-        {/* Two columns of one weight: what a checker copies (the registry and the address) on the
-            left, what a checker reads (purposes, documents, reports) on the right. */}
-        <div class="vf-registry-cols">
-          <div class="vf-registry-col">
-            <dl class="vf-registry-rows">
-              {registryRows.map((row) => (
-                <div class="vf-registry-row">
-                  <dt>{row.term}</dt>
-                  <dd>{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-            <p class="vf-registry-contact">
-              <span class="vf-registry-label">{copy.registry.contactLead}</span>
-              <a class="vf-registry-mail" href={`mailto:${foundationMail}`}>{foundationMail}</a>
-              <button type="button" class="copy-btn" data-copy={foundationMail} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", foundationMail)}>
-                <span class="copy-label">{t.copy}</span>
-              </button>
-            </p>
-          </div>
-
-          <div class="vf-registry-col">
-            <h3 class="vf-registry-label">{copy.registry.goalsLabel}</h3>
-            <ol class="vf-goals">
-              {copy.registry.goals.map((goal) => <li>{goal.text}</li>)}
-            </ol>
-            <p class="vf-registry-text vf-registry-muted">{copy.registry.legalNote}</p>
-
-            <h3 class="vf-registry-label">{copy.registry.documentsLabel}</h3>
-            <ul class="vf-documents">
-              <li><a href={STATUTE_PATH}>{copy.registry.statuteLink}</a></li>
-              <li><a href={hrefPrivacy}>{copy.registry.privacyLink}</a></li>
-              <li><a href={hrefTerms}>{copy.registry.termsLink}</a></li>
-              <li><a href={hrefPress}>{copy.registry.pressLink}</a></li>
-            </ul>
-            <p class="vf-registry-text vf-registry-muted">{reportsLine}</p>
-
-            {FOUNDATION.socials.length > 0 && (
-              <p class="vf-registry-text">
-                {copy.registry.socialLead}
-                {FOUNDATION.socials.map((profile) => (
-                  <>{" "}<a class="vf-social" href={profile.url} rel="me noopener">{SOCIAL_NETWORK_NAMES[profile.network]}</a></>
+      <div class="fp-measure">
+        <div class="fp-row">
+          <h2 class="fp-margin fp-label">{copy.registry.h2}</h2>
+          {/* What a checker copies (the registry and the address) on the first column, in the
+              transfer block's pattern; what a checker reads (purposes, documents, reports) on the
+              two beside it. */}
+          <div class="fp-body">
+            <div class="fp-c1 vf-registry-facts">
+              <dl class="vf-registry-rows">
+                {registryRows.map((row) => (
+                  <div class="vf-registry-row">
+                    <dt>{row.term}</dt>
+                    <dd>{row.value}</dd>
+                  </div>
                 ))}
+              </dl>
+              <p class="vf-registry-contact">
+                <span class="fp-label vf-registry-label">{copy.registry.contactLead}</span>
+                <a class="vf-registry-mail" href={`mailto:${foundationMail}`}>{foundationMail}</a>
+                <button type="button" class="copy-btn" data-copy={foundationMail} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", foundationMail)}>
+                  <span class="copy-label">{t.copy}</span>
+                </button>
               </p>
-            )}
+            </div>
+
+            <div class="fp-c23 vf-registry-read">
+              <h3 class="fp-label vf-registry-label">{copy.registry.goalsLabel}</h3>
+              <ol class="vf-goals">
+                {copy.registry.goals.map((goal) => <li>{goal.text}</li>)}
+              </ol>
+              <p class="vf-registry-text vf-registry-muted">{copy.registry.legalNote}</p>
+
+              <h3 class="fp-label vf-registry-label">{copy.registry.documentsLabel}</h3>
+              <ul class="vf-documents">
+                <li><a href={STATUTE_PATH}>{copy.registry.statuteLink}</a></li>
+                <li><a href={hrefPrivacy}>{copy.registry.privacyLink}</a></li>
+                <li><a href={hrefTerms}>{copy.registry.termsLink}</a></li>
+                <li><a href={hrefPress}>{copy.registry.pressLink}</a></li>
+              </ul>
+              <p class="vf-registry-text vf-registry-muted">{reportsLine}</p>
+
+              {FOUNDATION.socials.length > 0 && (
+                <p class="vf-registry-text">
+                  {copy.registry.socialLead}
+                  {FOUNDATION.socials.map((profile) => (
+                    <>{" "}<a class="vf-social" href={profile.url} rel="me noopener">{SOCIAL_NETWORK_NAMES[profile.network]}</a></>
+                  ))}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -722,193 +765,151 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
-  /* ── The page's ground ──────────────────────────────────────────────────────────────────────
-     Paper and ink are the foundation's own, set on the body so the chrome's paper glass (mixed
-     from `--paper`) and the canvas under it are the same sheet as the page. */
-  :global(body.page-fundacja) { --paper: #faf9f6; --ink: #151413; }
-  .vf {
-    --vf-face: "Brygada 1918", Georgia, serif;
-    --vf-soft: color-mix(in oklab, var(--ink) 80%, var(--paper));
-    --vf-muted: color-mix(in oklab, var(--ink) 60%, var(--paper));
-    --vf-rule: color-mix(in oklab, var(--ink) 14%, transparent);
-    --vf-screen-gap: clamp(112px, 13vw, 200px);
-    font-family: var(--vf-face);
-    font-variant-numeric: oldstyle-nums proportional-nums;
-    color: var(--ink);
-  }
-  /* The site's global `em` is Cormorant; inside the page an italic is Brygada's own. */
-  .vf :global(em) { font-family: inherit; font-style: italic; }
-  .vf a:focus-visible, .vf summary:focus-visible, .vf :global(button:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
-  .vf-wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); box-sizing: content-box; }
-  .vf-screen { margin-top: var(--vf-screen-gap); }
+  /* The grid, the entry, the scale and the two inks are the pages' shared system
+     (styles/foundation-page.css). What follows is particular to a section. */
 
-  /* ── Type ──────────────────────────────────────────────────────────────────────────────────── */
-  .vf-title { margin: 0; max-width: 15em; font-family: inherit; font-weight: 500; font-style: normal; font-variation-settings: normal; font-size: clamp(36px, 5vw, 76px); line-height: 1.06; letter-spacing: -.012em; color: var(--ink); text-wrap: balance; }
-  .vf-lead { margin: clamp(22px, 2.6vw, 34px) 0 0; max-width: 34em; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.5; color: var(--vf-soft); text-wrap: pretty; }
-  .vf-h2 { margin: 0; max-width: 24ch; font-family: inherit; font-weight: 500; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.1; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
-  .vf-h3 { margin: 0; font-family: inherit; font-weight: 600; font-size: clamp(21px, 1.7vw, 25px); line-height: 1.25; color: var(--ink); }
-  .vf-body { margin: 20px 0 0; max-width: 36em; font-size: clamp(18px, 1.35vw, 20px); line-height: 1.6; color: var(--vf-soft); text-wrap: pretty; }
-  .vf-note { margin: 14px 0 0; max-width: 38em; font-size: 16px; line-height: 1.55; color: var(--vf-muted); }
-  .vf-more { margin: 24px 0 0; }
-  .vf-caption { display: block; margin: 12px 0 0; font-size: 15px; font-style: italic; line-height: 1.5; color: var(--vf-muted); }
-  .vf-credit { display: block; font-style: normal; }
-
-  /* Acts: the primary is a filled ink block, a second act an ink outline that fills under the hand;
-     every other road is an underlined word. */
-  .vf-acts { margin: 30px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; }
-  .vf-act { display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 2px; background: var(--ink); color: var(--paper); font-weight: 500; font-size: 18px; line-height: 1.2; text-decoration: none; transition: background-color .25s var(--ease), color .25s var(--ease); }
-  .vf-act:hover, .vf-act:focus-visible { background: color-mix(in oklab, var(--ink) 82%, var(--paper)); }
-  .vf-act-quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-  .vf-act-quiet:hover, .vf-act-quiet:focus-visible { background: var(--ink); color: var(--paper); }
-  .vf-link { font-weight: 500; font-size: 18px; color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
-  .vf-link:hover, .vf-link:focus-visible { text-decoration-color: currentColor; }
-
-  /* ── Photographs across the page ───────────────────────────────────────────────────────────── */
-  .vf-bleed { margin: 0; }
-  .vf-bleed img { display: block; width: 100%; height: auto; }
-
-  /* ── 1 · Opening ─────────────────────────────────────────────────────────────────────────────
+  /* ── Opening ─────────────────────────────────────────────────────────────────────────────────
      The headline and the photograph fill the first screen together: a grid at least the viewport
      tall, the headline at its natural height and the photograph in the rest. The image is laid
      absolutely inside its row, so its own proportion never props the row open, and crops by
      `object-fit` toward the top. The padding clears the fixed chrome (70px) before the air. */
   .vf-opening-first { display: grid; grid-template-rows: auto minmax(18rem, 1fr); row-gap: clamp(24px, 3vw, 40px); min-height: 100svh; padding-top: calc(70px + clamp(24px, 3.4vw, 48px)); }
   /* A grid item with auto inline margins shrinks to its content; the measure is stated instead. */
-  .vf-opening-first > .vf-wrap { box-sizing: border-box; width: 100%; max-width: calc(1240px + 2 * var(--gutter)); }
+  .vf-opening-first > .fp-measure { box-sizing: border-box; width: 100%; max-width: calc(1240px + 2 * var(--gutter)); }
   .vf-opening-photo { position: relative; overflow: hidden; background: color-mix(in oklab, var(--ink) 8%, var(--paper)); }
   .vf-opening-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-  .vf-opening .vf-lead { margin-top: clamp(36px, 4vw, 56px); }
+  .vf-opening-after { padding-block: var(--fp-joint-top) var(--fp-joint-end); }
+  /* On a phone the caption stands between the photograph and the lead. */
+  .vf-opening-caption { margin-bottom: 28px; }
+  @media (min-width: 720px) { .vf-opening-caption { margin-bottom: 0; } }
 
-  /* ── 2 · The sound ─────────────────────────────────────────────────────────────────────────── */
-  .vf-listen .vf-h2 { font-weight: 500; }
-  .vf-listen :global(.vf-body em) { font-style: italic; }
-  .vf-scene { position: relative; margin-top: clamp(40px, 5vw, 64px); }
+  /* Acts: the primary is a filled ink block; every other road is an underlined word. */
+  .vf-acts { margin: 30px 0 0; font-size: var(--fp-reading); display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; }
+  .vf-act { display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 2px; background: var(--ink); color: var(--paper); font-weight: 500; font-size: var(--fp-reading); line-height: 1.2; text-decoration: none; transition: background-color .25s var(--ease); }
+  .vf-act:hover, .vf-act:focus-visible { background: color-mix(in oklab, var(--ink) 82%, var(--paper)); }
+
+  /* ── The sound ───────────────────────────────────────────────────────────────────────────────
+     The concert's photograph across the page, closing the listen entry; the next entry's hairline
+     stands one joint under it. */
+  .vf-scene { position: relative; margin-bottom: var(--fp-joint-end); }
+  .vf-scene img { display: block; width: 100%; height: auto; }
   /* The disc and its words stand on the photograph's dark foot, as on the concert's own hero; the
      shade under them is the photograph's, deepened so the paper-white words hold on any frame. */
   .vf-scene::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(to top, rgb(10 10 9 / .62), transparent); pointer-events: none; }
-  .vf-scene-glyph { --candle: var(--paper); position: absolute; inset: auto 0 clamp(24px, 4vw, 56px); z-index: 1; }
-  /* The glyph's words in the page's one face. Its bar, portalled to the body, keeps the site's. */
-  .vf-scene-glyph :global(:is(.excerpts-title, .excerpts-total, .excerpts-source)) { font-family: var(--vf-face); }
-  .vf-scene-glyph :global(.excerpts-title) { font-size: clamp(20px, 1.6vw, 24px); font-style: italic; }
-  .vf-scene-glyph :global(.excerpts-total) { font-size: 16px; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; }
-  .vf-scene-glyph :global(.excerpts-source) { font-size: 15px; font-style: normal; text-transform: none; letter-spacing: 0; }
+  .vf-scene-glyph { --candle: var(--paper); position: absolute; inset: auto 0 clamp(24px, 4vw, 56px); z-index: 1; font-size: var(--fp-label); }
+  /* The glyph's words in the page's face and scale. Its bar, portalled to the body, keeps the site's. */
+  .vf-scene-glyph :global(:is(.excerpts-title, .excerpts-total, .excerpts-source)) { font-family: var(--fp-face); }
+  .vf-scene-glyph :global(.excerpts-title) { font-size: var(--fp-lead); font-style: italic; }
+  .vf-scene-glyph :global(.excerpts-total) { font-size: var(--fp-label); font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; }
+  .vf-scene-glyph :global(.excerpts-source) { font-size: var(--fp-small); font-style: normal; text-transform: none; letter-spacing: 0; }
 
-  /* ── 3 · The cycle ─────────────────────────────────────────────────────────────────────────────
-     One register, a grid of programmes. A year hangs in its own column (above its grid on a
-     phone); beside it, the year's cells, two a row and three from 1024px. A cell is a sheet over
-     its programme's title and the evenings it was sung: date, town, the building. A sheet is shown
-     as designed (spec § 6): no shadow, no frame beyond a hairline that keeps a pale sheet's edge on
-     the paper. Each cell with a sheet is a subgrid of three rows, so across a row of the grid the
-     sheets stand on one line whatever their proportions and the titles start on one line. A cell
-     without a sheet (the foundation's act, a liturgy) starts at the top of its row. */
-  .vf-register { margin-top: clamp(48px, 6vw, 80px); }
-  .vf-register-year { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: clamp(20px, 2.4vw, 30px); border-top: 1px solid var(--vf-rule); }
-  .vf-register-yearnum { margin: 0 0 16px; font-size: 18px; font-weight: 600; line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
-  .vf-register-blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
-  .vf-register-block { grid-row: span 3; }
-  .vf-register-block.has-sheet { display: grid; grid-template-rows: subgrid; }
-  .vf-register-block.has-sheet .vf-register-entry { display: contents; }
-  .vf-register-block.no-sheet { display: grid; align-content: start; row-gap: 20px; padding-bottom: clamp(36px, 4.4vw, 64px); }
-  .vf-register-sheet { grid-row: 1; align-self: end; display: block; margin-bottom: 14px; }
-  .vf-register-sheet :global(img) { display: block; width: 100%; height: auto; background: color-mix(in oklab, var(--ink) 6%, var(--paper)); outline: 1px solid var(--vf-rule); outline-offset: -1px; }
-  .vf-register-title { grid-row: 2; margin: 0; font-size: 17px; line-height: 1.35; color: var(--ink); text-wrap: balance; }
-  .vf-register-title em { font-style: italic; }
+  /* ── The register ────────────────────────────────────────────────────────────────────────────
+     One entry a year, the year in the margin. Its cells take the content columns (two a row on a
+     phone, where the year stands above them). A cell is a sheet hanging from the year's line, its
+     programme's title directly under it, then the evenings it was sung: date, town, the building.
+     Sheets of different proportions keep one top edge and end where they end. A sheet is shown as
+     designed: no shadow, no frame beyond a hairline that keeps a pale sheet's edge on the paper. A
+     cell without a sheet (the foundation's act, a liturgy) starts on the same line. The cells
+     carry the joint's lower padding, so a year's entry adds none of its own. */
+  .vf-register-year { padding-bottom: 0; }
+  .vf-register-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-items: start; }
+  .vf-register-block { grid-column: auto; padding-bottom: var(--fp-joint-end); }
+  .vf-register-sheet { display: block; margin-bottom: 14px; }
+  .vf-register-sheet :global(img) { display: block; width: 100%; height: auto; background: color-mix(in oklab, var(--ink) 6%, var(--paper)); outline: 1px solid var(--fp-rule); outline-offset: -1px; }
+  .vf-register-entry + .vf-register-entry { margin-top: 20px; }
+  .vf-register-title { margin: 0; font-size: var(--fp-reading); line-height: 1.35; color: var(--ink); text-wrap: balance; }
   .vf-register-title a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 22%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .vf-register-title a:hover, .vf-register-title a:focus-visible { text-decoration-color: currentColor; }
-  .vf-register-mark { margin-left: .5em; font-size: .85em; font-style: italic; color: var(--vf-muted); }
-  .vf-register-act .vf-register-title { font-style: italic; color: var(--vf-muted); }
-  .vf-register-evenings { grid-row: 3; list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; align-content: start; }
-  .vf-register-block.has-sheet .vf-register-evenings { padding-bottom: clamp(36px, 4.4vw, 64px); }
-  .vf-register-evening { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); column-gap: 10px; align-items: baseline; font-size: 16px; line-height: 1.4; }
-  .vf-register-date { font-variant-numeric: lining-nums tabular-nums; color: var(--vf-muted); }
-  .vf-register-town { font-variant-caps: all-small-caps; letter-spacing: .04em; color: var(--vf-soft); }
+  .vf-register-mark { margin-left: .5em; font-size: var(--fp-small); font-style: italic; color: var(--fp-muted); }
+  .vf-register-act .vf-register-title { font-style: italic; color: var(--fp-muted); }
+  .vf-register-evenings { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+  .vf-register-evening { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); column-gap: 10px; align-items: baseline; font-size: var(--fp-label); line-height: 1.4; }
+  .vf-register-date { font-variant-numeric: lining-nums tabular-nums; color: var(--fp-muted); }
+  .vf-register-town { font-variant-caps: all-small-caps; letter-spacing: .04em; color: var(--ink); }
   /* On a phone the building's name runs the cell's full width; from 720px it stands under the town. */
-  .vf-register-place { grid-column: 1 / -1; font-size: 14px; line-height: 1.4; color: var(--vf-muted); }
+  .vf-register-place { grid-column: 1 / -1; font-size: var(--fp-small); line-height: 1.4; color: var(--fp-muted); }
   /* Coverage by others, under the building it took place in: a quiet line whose outlets are links. */
-  .vf-register-press { grid-column: 1 / -1; margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--vf-muted); }
-  .vf-register-press a { color: var(--vf-soft); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
-  .vf-register-press a:hover, .vf-register-press a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+  .vf-register-press { grid-column: 1 / -1; margin-top: 2px; font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
+  .vf-register-press a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
+  .vf-register-press a:hover, .vf-register-press a:focus-visible { text-decoration-color: currentColor; }
+  .vf-register-all { grid-column: 1 / -1; margin: 0; padding-bottom: var(--fp-joint-end); }
   @media (min-width: 720px) {
-    .vf-register-year { grid-template-columns: 6rem minmax(0, 1fr); }
-    .vf-register-yearnum { margin: 0; }
-    .vf-register-blocks { column-gap: clamp(24px, 3vw, 44px); }
-    .vf-register-title { font-size: clamp(18px, 1.4vw, 20px); }
-    .vf-register-evening { grid-template-columns: 4.2em minmax(0, 1fr); column-gap: 14px; font-size: 17px; }
-    .vf-register-place { grid-column: 2; font-size: 15px; }
-    .vf-register-press { grid-column: 2; font-size: 15px; }
-  }
-  @media (min-width: 1024px) {
-    .vf-register-blocks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vf-register-blocks { grid-template-columns: subgrid; column-gap: var(--fp-gap); }
+    .vf-register-evening { grid-template-columns: 4.2em minmax(0, 1fr); column-gap: 14px; }
+    .vf-register-place, .vf-register-press { grid-column: 2; }
   }
 
-  /* ── 4 · Support ───────────────────────────────────────────────────────────────────────────── */
-  .vf-cost { color: var(--ink); }
-  .vf-ways { margin-top: clamp(48px, 6vw, 80px); display: grid; gap: clamp(56px, 6vw, 80px); grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 1024px) {
-    .vf-ways { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(48px, 6vw, 96px); align-items: start; }
-  }
-  .vf-way-main .vf-h3 { font-size: clamp(26px, 2.2vw, 32px); }
-  .vf-ways-side { display: grid; gap: clamp(48px, 5vw, 64px); }
+  /* ── Support ─────────────────────────────────────────────────────────────────────────────────
+     The donation's body, transfer block, one-off gift and the join run on c1–c2; its notes stand in
+     c3 from the transfer block's line down, so the third column ends with the donation, not above
+     it. With two content columns the notes fall under the one-off gift. */
   .vf-way { scroll-margin-top: 96px; }
-  .vf-mail { margin: 16px 0 0; font-size: clamp(19px, 1.5vw, 22px); }
+  .vf-donation { --vf-block-gap: clamp(28px, 3vw, 40px); }
+  .vf-donation-notes { margin-top: var(--vf-block-gap); }
+  .vf-donation-notes > :first-child { margin-top: 0; }
+  @media (min-width: 1024px) {
+    .vf-donation-notes { grid-row: 2 / span 3; }
+  }
+  .vf-mail { margin: 16px 0 0; font-size: var(--fp-reading); }
   .vf-mail a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
   .vf-mail a:hover, .vf-mail a:focus-visible { text-decoration-color: currentColor; }
   .vf-way-links { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 12px; }
+  .vf-inline-link { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
+  .vf-inline-link:hover { text-decoration-color: currentColor; }
 
   /* The transfer details: a small label over each value, the value on its own line at full measure,
      and the copy word at the end of the label's line, so every copy affordance stands in one column
      whatever the value's length. The account number a standing order is set up from is the
-     heaviest thing in the column. */
-  .vf-transfer { margin-top: clamp(28px, 3vw, 40px); scroll-margin-top: 96px; }
-  .vf-transfer-h { margin: 0 0 10px; font-family: inherit; font-weight: 600; font-size: 19px; color: var(--ink); }
-  .vf-transfer-rows { margin: 0; display: grid; border-top: 1px solid var(--vf-rule); }
-  .vf-transfer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label copy" "value value"; column-gap: 16px; row-gap: 2px; align-items: baseline; padding: 12px 0 14px; border-bottom: 1px solid var(--vf-rule); }
-  .vf-transfer-row dt { grid-area: label; font-size: 16px; line-height: 1.4; color: var(--vf-muted); }
+     heaviest thing in the block. */
+  .vf-transfer { margin-top: var(--vf-block-gap); scroll-margin-top: 96px; }
+  .vf-transfer-h { margin: 0 0 10px; }
+  .vf-transfer-rows { margin: 0; display: grid; border-top: 1px solid var(--fp-rule); }
+  .vf-transfer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label copy" "value value"; column-gap: 16px; row-gap: 2px; align-items: baseline; padding: 12px 0 14px; border-bottom: 1px solid var(--fp-rule); }
+  .vf-transfer-row dt { grid-area: label; font-size: var(--fp-small); line-height: 1.4; color: var(--fp-muted); }
   .vf-transfer-value { grid-area: value; margin: 0; min-width: 0; }
   .vf-transfer-copy { grid-area: copy; margin: 0; }
-  .vf-value { display: block; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.45; color: var(--ink); user-select: all; }
+  /* At a row's end the word sits on the column's right edge, whichever of the two words is wider. */
+  .vf-transfer-copy :global(.copy-btn) { place-items: center end; }
+  .vf-value { display: block; font-size: var(--fp-reading); line-height: 1.45; color: var(--ink); user-select: all; }
   /* An account number is copied into a bank form: lining, tabular, on one line. Where a phone is
      narrower than the number, the number scrolls inside its own box. */
   .vf-number { font-variant-numeric: lining-nums tabular-nums; letter-spacing: .02em; white-space: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .vf-number::-webkit-scrollbar { display: none; }
-  .vf-number-main { font-size: clamp(17px, 1.9vw, 27px); }
-  .vf-oneoff { margin-top: clamp(32px, 3.4vw, 44px); scroll-margin-top: 96px; }
-  .vf-oneoff .vf-body { margin-top: 0; }
-  .vf-oneoff + .vf-note { margin-top: clamp(28px, 3vw, 36px); }
-  .vf-inline-link { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
-  .vf-inline-link:hover { text-decoration-color: currentColor; }
+  .vf-number-main { font-size: var(--fp-lead); }
+  .vf-oneoff { margin-top: var(--vf-block-gap); scroll-margin-top: 96px; }
+  .vf-oneoff .fp-text { margin-top: 0; }
 
   /* The online gift (islands/landing/FoundationGift) in this page's idiom: Brygada, ink on paper,
      hairlines, the patron form's fields. The vault's sliding currency thumb and the arrow after
-     the act are not drawn: nothing here moves, and no link carries an arrow (spec § 6). */
+     the act are not drawn: nothing here moves, and no link carries an arrow. */
   .vf-give { margin-top: 22px; }
   .vf-give :global(.give-form) { display: grid; gap: 24px; max-width: 640px; }
   .vf-give :global(.give-field) { display: grid; gap: 10px; }
-  .vf-give :global(.give-label) { font-size: 15px; color: var(--vf-muted); }
+  .vf-give :global(.give-label) { font-size: var(--fp-small); color: var(--fp-muted); }
   .vf-give :global(.give-label-row) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   /* The chosen amount already stands on the active tier and on the act; the line stays as the
      form's live announcement for a screen reader only. */
   .vf-give :global(.give-amount-current) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .vf-give :global(.give-currency) { display: inline-grid; grid-template-columns: 1fr 1fr; width: max-content; box-shadow: inset 0 0 0 1px var(--line-strong); border-radius: 2px; }
   .vf-give :global(.give-currency-thumb) { display: none; }
-  .vf-give :global(.give-currency-opt) { min-height: 44px; padding: 0 22px; border: 0; border-radius: 2px; background: transparent; color: var(--vf-soft); cursor: pointer; font-family: var(--vf-face); font-size: 16px; }
+  .vf-give :global(.give-currency-opt) { min-height: 44px; padding: 0 22px; border: 0; border-radius: 2px; background: transparent; color: var(--fp-muted); cursor: pointer; font-family: var(--fp-face); font-size: var(--fp-small); }
   .vf-give :global(.give-currency-opt.is-active) { background: var(--ink); color: var(--paper); }
   .vf-give :global(.give-tiers) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   @media (max-width: 560px) { .vf-give :global(.give-tiers) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .vf-give :global(.give-tier) { min-height: 52px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 2px; background: transparent; color: var(--ink); cursor: pointer; font-family: var(--vf-face); font-size: 18px; font-variant-numeric: lining-nums; transition: border-color .25s var(--ease), background-color .25s var(--ease), color .25s var(--ease); }
+  .vf-give :global(.give-tier) { min-height: 52px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 2px; background: transparent; color: var(--ink); cursor: pointer; font-family: var(--fp-face); font-size: var(--fp-reading); font-variant-numeric: lining-nums; transition: border-color .25s var(--ease), background-color .25s var(--ease), color .25s var(--ease); }
   .vf-give :global(.give-tier:hover) { border-color: var(--ink); }
   .vf-give :global(.give-tier.is-active) { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-  .vf-give :global(.give-tier--custom) { font-size: 16px; }
+  .vf-give :global(.give-tier--custom) { font-size: var(--fp-small); }
   .vf-give :global(.give-custom-field) { display: flex; align-items: baseline; border-bottom: 1px solid var(--line-strong); transition: border-color .25s var(--ease); }
   .vf-give :global(.give-custom-field:focus-within) { border-bottom-color: var(--ink); }
-  .vf-give :global(.give-custom-field input) { flex: 1; width: 100%; min-width: 0; padding: 6px 0; border: 0; background: none; color: var(--ink); caret-color: var(--ink); font-family: var(--vf-face); font-size: 22px; font-variant-numeric: lining-nums; appearance: textfield; }
+  .vf-give :global(.give-custom-field input) { flex: 1; width: 100%; min-width: 0; padding: 6px 0; border: 0; background: none; color: var(--ink); caret-color: var(--ink); font-family: var(--fp-face); font-size: var(--fp-lead); font-variant-numeric: lining-nums; appearance: textfield; }
   .vf-give :global(.give-custom-field input::-webkit-outer-spin-button), .vf-give :global(.give-custom-field input::-webkit-inner-spin-button) { -webkit-appearance: none; margin: 0; }
   .vf-give :global(.give-custom-field input:focus) { outline: none; }
-  .vf-give :global(.give-custom-suffix) { flex: none; margin-left: 10px; font-size: 18px; color: var(--vf-muted); }
-  .vf-give :global(.give-email) { display: block; width: 100%; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: none; color: var(--ink); caret-color: var(--ink); font-family: var(--vf-face); font-size: 18px; line-height: 1.4; transition: border-color .25s var(--ease); }
+  .vf-give :global(.give-custom-suffix) { flex: none; margin-left: 10px; font-size: var(--fp-reading); color: var(--fp-muted); }
+  .vf-give :global(.give-email) { display: block; width: 100%; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: none; color: var(--ink); caret-color: var(--ink); font-family: var(--fp-face); font-size: var(--fp-reading); line-height: 1.4; transition: border-color .25s var(--ease); }
   .vf-give :global(.give-email:focus) { outline: none; border-bottom-color: var(--ink); }
   .vf-give :global(.give-email[aria-invalid="true"]) { border-bottom-color: #9b4f38; }
-  .vf-give :global(.give-error) { margin: -6px 0 0; color: #9b4f38; font-size: 15px; line-height: 1.5; }
+  .vf-give :global(.give-error) { margin: -6px 0 0; color: #9b4f38; font-size: var(--fp-small); line-height: 1.5; }
   .vf-give :global(.give-consent) { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: start; cursor: pointer; }
   .vf-give :global(.give-consent-input) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .vf-give :global(.give-consent-box) { display: grid; place-items: center; width: 18px; height: 18px; margin-top: 3px; border: 1px solid var(--line-strong); color: var(--paper); transition: background-color .25s var(--ease), border-color .25s var(--ease); }
@@ -917,48 +918,38 @@ const jsonLd = {
   .vf-give :global(.give-consent-input:checked + .give-consent-box .give-consent-check) { opacity: 1; }
   .vf-give :global(.give-consent-input:focus-visible + .give-consent-box) { outline: 2px solid var(--ink); outline-offset: 3px; }
   .vf-give :global(.give-consent-input[aria-invalid="true"] + .give-consent-box) { border-color: #9b4f38; }
-  .vf-give :global(.give-consent-text) { font-size: 15px; line-height: 1.6; color: var(--vf-soft); text-wrap: pretty; }
+  .vf-give :global(.give-consent-text) { font-size: var(--fp-small); line-height: 1.6; color: var(--ink); text-wrap: pretty; }
   .vf-give :global(.give-consent-link) { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
-  .vf-give :global(.give-submit) { justify-self: start; display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border: 0; border-radius: 2px; background: var(--ink); color: var(--paper); cursor: pointer; font-family: var(--vf-face); font-weight: 500; font-size: 18px; line-height: 1.2; font-variant-numeric: lining-nums; transition: background-color .25s var(--ease), opacity .25s var(--ease); }
+  .vf-give :global(.give-submit) { justify-self: start; display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border: 0; border-radius: 2px; background: var(--ink); color: var(--paper); cursor: pointer; font-family: var(--fp-face); font-weight: 500; font-size: var(--fp-reading); line-height: 1.2; font-variant-numeric: lining-nums; transition: background-color .25s var(--ease), opacity .25s var(--ease); }
   .vf-give :global(.give-submit:hover:not(:disabled)), .vf-give :global(.give-submit:focus-visible) { background: color-mix(in oklab, var(--ink) 82%, var(--paper)); }
   .vf-give :global(.give-submit:disabled) { cursor: progress; opacity: .55; }
   .vf-give :global(.method-cta-arrow) { display: none; }
   .vf-give :global(.give-fineprint) { display: grid; gap: 4px; }
-  .vf-give :global(:is(.give-methods-note, .give-descriptor)) { margin: 0; max-width: 40em; font-size: 15px; line-height: 1.55; color: var(--vf-muted); }
-  .vf-give :global(.give-descriptor strong) { font-weight: 500; color: var(--vf-soft); }
+  .vf-give :global(:is(.give-methods-note, .give-descriptor)) { margin: 0; max-width: 40em; font-size: var(--fp-small); line-height: 1.55; color: var(--fp-muted); }
+  .vf-give :global(.give-descriptor strong) { font-weight: 500; color: var(--ink); }
   .vf-give :global(.give-outcome) { max-width: 56ch; }
   .vf-give :global(.give-outcome.is-failure) { margin-bottom: 28px; }
-  .vf-give :global(.give-outcome-title) { margin: 0; font-weight: 600; font-size: 21px; line-height: 1.3; color: var(--ink); }
-  .vf-give :global(.give-outcome-body) { margin: 8px 0 0; font-size: 17px; line-height: 1.6; color: var(--vf-soft); }
+  .vf-give :global(.give-outcome-title) { margin: 0; font-weight: 600; font-size: var(--fp-reading); line-height: 1.3; color: var(--ink); }
+  .vf-give :global(.give-outcome-body) { margin: 8px 0 0; font-size: var(--fp-reading); line-height: 1.6; color: var(--ink); }
   /* Without scripts the form cannot post; the transfer details above are the road. */
   @media (scripting: none) { .vf-give { display: none; } }
 
-  /* The copy affordance — a quiet underlined word in this page's face, never louder than the value
-     it copies. The confirmation word sits invisibly in the same grid cell as the label, so the
-     button is always as wide as the longer of the two and a copy never re-wraps the row. */
-  .vf :global(.copy-btn) { display: inline-grid; place-items: center; min-height: 32px; padding: 0 4px; margin-inline-end: -4px; font-family: var(--vf-face); font-size: 15px; color: var(--vf-muted); background: transparent; border: 0; text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; cursor: pointer; transition: color .25s var(--ease), text-decoration-color .25s var(--ease); }
-  .vf :global(.copy-btn:hover), .vf :global(.copy-btn.is-copied) { color: var(--ink); text-decoration-color: currentColor; }
-  .vf :global(.copy-btn::after) { content: attr(data-copied); visibility: hidden; }
-  .vf :global(.copy-label), .vf :global(.copy-btn::after) { grid-area: 1 / 1; }
-  /* At a row's end the word sits on the column's right edge, whichever of the two words is wider. */
-  .vf-transfer-copy :global(.copy-btn) { place-items: center end; }
-
   /* The optional form, collapsed behind a line. The island's markup is React's and carries no
      scope attribute, so every inner selector is `:global()`. */
-  .vf-join { margin-top: 32px; border-top: 1px solid var(--vf-rule); border-bottom: 1px solid var(--vf-rule); }
-  .vf-join summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; cursor: pointer; list-style: none; font-size: 18px; color: var(--ink); }
+  .vf-join { margin-top: 32px; border-top: 1px solid var(--fp-rule); border-bottom: 1px solid var(--fp-rule); }
+  .vf-join summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; cursor: pointer; list-style: none; font-size: var(--fp-reading); color: var(--ink); }
   .vf-join summary::-webkit-details-marker { display: none; }
-  .vf-join summary::after { content: "+"; font-size: 22px; color: var(--vf-muted); }
+  .vf-join summary::after { content: "+"; font-size: var(--fp-lead); color: var(--fp-muted); }
   .vf-join[open] summary::after { content: "−"; }
   .vf-join-body { padding: 0 0 28px; }
-  .vf-join-body > .vf-note { margin: 0 0 22px; }
+  .vf-join-body > .fp-small:first-child { margin: 0 0 22px; }
   .vf-join :global(.patron-form) { display: grid; gap: 22px; max-width: 640px; }
   .vf-join :global(.patron-fields) { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
   @media (max-width: 560px) { .vf-join :global(.patron-fields) { grid-template-columns: 1fr; } }
   .vf-join :global(.patron-field) { display: grid; gap: 6px; min-width: 0; }
   .vf-join :global(.patron-field-wide) { grid-column: 1 / -1; }
-  .vf-join :global(.patron-label) { font-size: 15px; color: var(--vf-muted); }
-  .vf-join :global(.patron-input) { display: block; width: 100%; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line-strong); background: none; color: var(--ink); caret-color: var(--ink); font-family: var(--vf-face); font-size: 18px; line-height: 1.4; border-radius: 0; transition: border-color .25s var(--ease); }
+  .vf-join :global(.patron-label) { font-size: var(--fp-small); color: var(--fp-muted); }
+  .vf-join :global(.patron-input) { display: block; width: 100%; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line-strong); background: none; color: var(--ink); caret-color: var(--ink); font-family: var(--fp-face); font-size: var(--fp-reading); line-height: 1.4; border-radius: 0; transition: border-color .25s var(--ease); }
   .vf-join :global(.patron-input:focus) { outline: none; border-bottom-color: var(--ink); }
   .vf-join :global(.patron-input[aria-invalid="true"]) { border-bottom-color: #9b4f38; }
   .vf-join :global(.patron-input:disabled) { opacity: .6; }
@@ -968,67 +959,66 @@ const jsonLd = {
   .vf-join :global(.patron-consent-input:checked + .patron-consent-box) { background: var(--ink); border-color: var(--ink); }
   .vf-join :global(.patron-consent-input:focus-visible + .patron-consent-box) { outline: 2px solid var(--ink); outline-offset: 3px; }
   .vf-join :global(.patron-consent-input[aria-invalid="true"] + .patron-consent-box) { border-color: #9b4f38; }
-  .vf-join :global(.patron-consent-text) { font-size: 15px; line-height: 1.6; color: var(--vf-soft); text-wrap: pretty; }
+  .vf-join :global(.patron-consent-text) { font-size: var(--fp-small); line-height: 1.6; color: var(--ink); text-wrap: pretty; }
   .vf-join :global(.patron-consent-text a) { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
-  .vf-join :global(.patron-error) { margin: -6px 0 0; color: #9b4f38; font-size: 15px; line-height: 1.5; }
+  .vf-join :global(.patron-error) { margin: -6px 0 0; color: #9b4f38; font-size: var(--fp-small); line-height: 1.5; }
   .vf-join :global(.patron-error a) { color: inherit; text-decoration: underline; }
-  .vf-join :global(.patron-submit) { justify-self: start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid var(--ink); border-radius: 2px; background: transparent; color: var(--ink); cursor: pointer; font-family: var(--vf-face); font-weight: 500; font-size: 17px; transition: color .25s var(--ease), background-color .25s var(--ease), opacity .25s var(--ease); }
+  .vf-join :global(.patron-submit) { justify-self: start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid var(--ink); border-radius: 2px; background: transparent; color: var(--ink); cursor: pointer; font-family: var(--fp-face); font-weight: 500; font-size: var(--fp-reading); transition: color .25s var(--ease), background-color .25s var(--ease), opacity .25s var(--ease); }
   .vf-join :global(.patron-submit:hover:not(:disabled)), .vf-join :global(.patron-submit:focus-visible) { background: var(--ink); color: var(--paper); }
   .vf-join :global(.patron-submit:disabled) { cursor: progress; opacity: .55; }
   .vf-join :global(.patron-done) { max-width: 56ch; }
-  .vf-join :global(.patron-done-title) { margin: 0; font-weight: 600; font-size: 21px; line-height: 1.3; color: var(--ink); }
-  .vf-join :global(.patron-done-body) { margin: 8px 0 0; font-size: 17px; line-height: 1.6; color: var(--vf-soft); }
+  .vf-join :global(.patron-done-title) { margin: 0; font-weight: 600; font-size: var(--fp-reading); line-height: 1.3; color: var(--ink); }
+  .vf-join :global(.patron-done-body) { margin: 8px 0 0; font-size: var(--fp-reading); line-height: 1.6; color: var(--ink); }
 
-  /* ── 5 · Who answers ───────────────────────────────────────────────────────────────────────── */
-  .vf-board { padding-bottom: var(--vf-screen-gap); }
-  .vf-board-list { list-style: none; margin: clamp(36px, 4vw, 56px) 0 clamp(28px, 3vw, 40px); padding: 0; display: grid; gap: 32px clamp(24px, 3vw, 48px); grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 720px) { .vf-board-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .vf-member { padding-top: 16px; border-top: 1px solid var(--vf-rule); }
-  .vf-portrait { margin: 0 0 16px; aspect-ratio: 4 / 5; max-width: 320px; overflow: hidden; }
+  /* ── Who answers ─────────────────────────────────────────────────────────────────────────────
+     The three members on the register's three columns (stacked on a phone), set as entries: the
+     name at the reading size, the function under it, the remit as running text. */
+  .vf-board-list { list-style: none; margin: 0 0 clamp(28px, 3vw, 40px); padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+  @media (min-width: 720px) { .vf-board-list { grid-template-columns: subgrid; } }
+  .vf-portrait { margin: 0 0 16px; aspect-ratio: 4 / 5; overflow: hidden; }
   .vf-portrait :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .vf-member-name { margin: 0; font-weight: 500; font-size: clamp(24px, 2vw, 30px); line-height: 1.2; color: var(--ink); }
-  .vf-member-function { margin: 6px 0 0; font-size: 17px; font-style: italic; color: var(--vf-muted); }
-  .vf-member-domain { margin: 12px 0 0; font-size: 17px; line-height: 1.55; color: var(--vf-soft); }
+  .vf-member-name { margin: 0; font-weight: 500; font-size: var(--fp-reading); line-height: 1.3; color: var(--ink); }
+  .vf-member-function { margin: 4px 0 0; font-size: var(--fp-small); font-style: italic; color: var(--fp-muted); }
+  .vf-member-domain { margin: 10px 0 0; font-size: var(--fp-reading); line-height: 1.55; color: var(--ink); text-wrap: pretty; }
 
-  /* ── The registry — night band ───────────────────────────────────────────────────────────────
-     The page's paper inverted, on the site footer's own ground. A hairline closes the band inside
-     the measure, so the page's last word in Brygada and the footer's own faces read as two pieces.
-     Muted text is paper mixed toward that ground, not an opacity, so the ratios hold. */
+  /* ── The registry: night band ────────────────────────────────────────────────────────────────
+     The page's paper inverted, on the site footer's own ground, after the page's one larger break.
+     Its rows follow the transfer block's pattern (label over value). Muted text is paper mixed
+     toward the ground, not an opacity, so the ratios hold. The foot continues the band and draws
+     the hairline that closes it. */
   .vf-registry {
     --reg-ink: var(--paper);
     --reg-muted: color-mix(in oklab, var(--paper) 64%, var(--night));
     --reg-rule: color-mix(in oklab, var(--paper) 18%, transparent);
+    margin-top: clamp(32px, 4vw, 64px);
+    padding: clamp(64px, 7vw, 104px) 0 clamp(56px, 6vw, 88px);
     background: var(--night);
     color: var(--reg-ink);
-    padding: clamp(80px, 9vw, 128px) 0 0;
     scroll-margin-top: 0;
   }
+  .vf-registry .fp-label { color: var(--reg-ink); }
   .vf-registry a { color: var(--reg-ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--paper) 35%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .vf-registry a:hover, .vf-registry a:focus-visible { text-decoration-color: currentColor; }
   .vf-registry a:focus-visible, .vf-registry :global(.copy-btn:focus-visible) { outline-color: var(--paper); }
-  .vf-registry-h2 { margin: 0 0 clamp(32px, 4vw, 48px); font-family: inherit; font-weight: 500; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.1; letter-spacing: -.01em; color: var(--reg-ink); }
-  .vf-registry-cols { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(48px, 6vw, 72px); padding-bottom: clamp(72px, 8vw, 112px); border-bottom: 1px solid var(--reg-rule); }
-  @media (min-width: 1024px) {
-    .vf-registry-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(48px, 6vw, 96px); align-items: start; }
-  }
-  .vf-registry-col > :first-child { margin-top: 0; }
   .vf-registry-rows { margin: 0; border-top: 1px solid var(--reg-rule); }
-  .vf-registry-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 11px 0; border-bottom: 1px solid var(--reg-rule); }
-  @media (min-width: 720px) { .vf-registry-row { grid-template-columns: minmax(8rem, 10rem) minmax(0, 1fr); gap: 24px; align-items: baseline; } }
-  .vf-registry-row dt { font-size: 16px; color: var(--reg-muted); }
-  .vf-registry-row dd { margin: 0; font-size: 17px; line-height: 1.5; color: var(--reg-ink); font-variant-numeric: lining-nums tabular-nums; }
-  .vf-registry-text { margin: 20px 0 0; max-width: 40em; font-size: 17px; line-height: 1.6; color: var(--reg-ink); }
-  .vf-registry-muted { color: var(--reg-muted); font-size: 16px; }
-  .vf-registry-label { display: block; margin: clamp(36px, 4vw, 48px) 0 12px; font-family: inherit; font-weight: 600; font-size: 18px; color: var(--reg-ink); }
-  .vf-goals { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 8px; max-width: 40em; font-size: 17px; line-height: 1.55; color: var(--reg-ink); }
-  .vf-goals li::marker { color: var(--reg-muted); font-variant-numeric: lining-nums; }
-  .vf-documents { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 17px; }
-  .vf-social { margin-left: .5em; }
-  .vf-registry-contact { margin: clamp(36px, 4vw, 48px) 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; }
+  .vf-registry-row { display: grid; gap: 2px; padding: 12px 0 14px; border-bottom: 1px solid var(--reg-rule); }
+  .vf-registry-row dt { font-size: var(--fp-small); line-height: 1.4; color: var(--reg-muted); }
+  .vf-registry-row dd { margin: 0; font-size: var(--fp-reading); line-height: 1.45; color: var(--reg-ink); font-variant-numeric: lining-nums tabular-nums; }
+  .vf-registry-contact { margin: clamp(32px, 3.4vw, 44px) 0 0; font-size: var(--fp-reading); display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
   .vf-registry-contact .vf-registry-label { flex-basis: 100%; margin: 0; }
-  .vf-registry-mail { font-weight: 500; font-size: clamp(21px, 2vw, 27px); overflow-wrap: anywhere; }
-  /* No inline padding here: when the address fills a phone's line, the copy word wraps under it and
-     must start on the column's edge. */
-  .vf-registry :global(.copy-btn) { place-items: center start; padding-inline: 0; margin-inline-end: 0; color: var(--reg-muted); }
+  .vf-registry-mail { font-weight: 500; font-size: var(--fp-reading); overflow-wrap: anywhere; }
+  /* On a phone the reading column follows the facts; beside them it starts on their line. */
+  .vf-registry-read { margin-top: 56px; }
+  @media (min-width: 720px) { .vf-registry-read { margin-top: 0; } }
+  .vf-registry-label { display: block; margin: clamp(32px, 3.4vw, 44px) 0 12px; }
+  .vf-registry-read > :first-child { margin-top: 0; }
+  .vf-registry-text { margin: 20px 0 0; max-width: 40em; font-size: var(--fp-reading); line-height: 1.6; color: var(--reg-ink); }
+  .vf-registry-muted { font-size: var(--fp-small); color: var(--reg-muted); }
+  .vf-goals { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 8px; max-width: 40em; font-size: var(--fp-reading); line-height: 1.55; color: var(--reg-ink); }
+  .vf-goals li::marker { color: var(--reg-muted); font-variant-numeric: lining-nums; }
+  .vf-documents { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: var(--fp-reading); }
+  /* Air between the networks only, so a wrapped line never starts indented. */
+  .vf-social + .vf-social { margin-left: .5em; }
+  .vf-registry :global(.copy-btn) { color: var(--reg-muted); }
   .vf-registry :global(.copy-btn:hover), .vf-registry :global(.copy-btn.is-copied) { color: var(--reg-ink); }
 </style>

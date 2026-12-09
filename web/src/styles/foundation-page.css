@@ -1,0 +1,259 @@
+/**
+ * @file foundation-page.css
+ * @description The grid and the type scale of /fundacja and /mecenat, imported by both pages beside
+ *  foundation-type.css. The pages read as the programme of the cycle, and the register's grammar is
+ *  the whole page's: one margin column that carries the order (the years, the ways of giving, the
+ *  board, the registry), and one content grid beside it, the same for every section on both pages.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 12, P1.
+ *
+ *  THE GRID. One measure, 1240, on the bar's edge. From 1024px: `[margin] [c1] [c2] [c3]`; from
+ *  720px: `[margin] [c1] [c2]`; below 720 one column, where a margin label stands over its content.
+ *  The margin column is 9.5 of its own label's size: the longest label (FR "Festivals, paroisses,
+ *  institutions et entreprises") takes three lines at every label size, measured in PL, EN and FR.
+ *  Two left edges and no third: the margin's edge carries the H1, the labels and the captions; the
+ *  content's edge carries the running text, the sheets and the fact rows.
+ *
+ *  THE ENTRY. A row of the programme (`.fp-entry`): a hairline across the measure, the label in the
+ *  margin, the content beside it, and one joint to the next entry (the register's own: its year's
+ *  padding above, its cell's padding below). `.fp-row` is the same grid without the joint, for a row
+ *  that follows a photograph. `.fp-body` is the content, a subgrid of the content columns; its
+ *  children run on c1–c2 unless a column class places them elsewhere.
+ *
+ *  THE SCALE. Five sizes and two inks for both pages. Display is the H1 alone; lead is the lead, the
+ *  ask and the letter's opening and closing; reading is running text and every entry (a title in
+ *  italic, a name at 500); label is the margin's voice and the register's evenings; small is notes,
+ *  captions, places, press and the fact labels. Ink, and muted for what is secondary. Weights stay
+ *  inside the face's 400–700.
+ * @module styles/foundation-page
+ */
+
+/* The ground: the foundation's paper and ink, set on the body so the bar's paper glass (mixed from
+   `--paper`) and the canvas under it are the same sheet as the page. */
+body:is(.page-fundacja, .page-mecenat) {
+  --paper: #faf9f6;
+  --ink: #151413;
+}
+
+.fp {
+  --fp-face: "Brygada 1918", Georgia, serif;
+  --fp-muted: color-mix(in oklab, var(--ink) 60%, var(--paper));
+  --fp-rule: color-mix(in oklab, var(--ink) 14%, transparent);
+
+  --fp-display: clamp(36px, 5vw, 76px);
+  --fp-lead: clamp(19px, 1.6vw, 23px);
+  --fp-reading: clamp(18px, 1.35vw, 20px);
+  --fp-label: clamp(16px, 1.2vw, 17px);
+  --fp-small: 15px;
+
+  --fp-gap: clamp(24px, 3vw, 44px);
+  --fp-margin: calc(var(--fp-label) * 9.5);
+  --fp-joint-top: clamp(20px, 2.4vw, 30px);
+  --fp-joint-end: clamp(36px, 4.4vw, 64px);
+
+  font-family: var(--fp-face);
+  font-weight: 400;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  color: var(--ink);
+}
+/* The site's global `em` is Cormorant; inside these pages an italic is Brygada's own. */
+.fp em {
+  font-family: inherit;
+  font-style: italic;
+}
+.fp a:focus-visible,
+.fp summary:focus-visible,
+.fp button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ── The measure and the grid ─────────────────────────────────────────────────────────────────── */
+.fp-measure {
+  box-sizing: content-box;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.fp-row,
+.fp-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.fp-entry {
+  border-top: 1px solid var(--fp-rule);
+  padding-block: var(--fp-joint-top) var(--fp-joint-end);
+}
+.fp-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+/* The content's first line stands on the label's line, whatever margin its own class gives it. */
+.fp .fp-body > :first-child {
+  margin-top: 0;
+}
+.fp-margin {
+  margin: 0 0 14px;
+}
+
+@media (min-width: 720px) {
+  .fp-row,
+  .fp-entry {
+    grid-template-columns: var(--fp-margin) repeat(2, minmax(0, 1fr));
+    column-gap: var(--fp-gap);
+  }
+  .fp-margin {
+    grid-column: 1;
+    margin: 0;
+  }
+  .fp-body {
+    grid-column: 2 / -1;
+    grid-template-columns: subgrid;
+  }
+  /* Running text on c1–c2 unless placed. With two content columns, c3 has no track of its own and
+     falls under the content, across both. */
+  :where(.fp-body) > * {
+    grid-column: 1 / span 2;
+  }
+  .fp-body > .fp-c1 {
+    grid-column: 1;
+  }
+  .fp-body > :is(.fp-c3, .fp-c123) {
+    grid-column: 1 / -1;
+  }
+  .fp-body > .fp-c23 {
+    grid-column: 2 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .fp-row,
+  .fp-entry {
+    grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr));
+  }
+  .fp-body > .fp-c3 {
+    grid-column: 3;
+  }
+}
+
+/* ── The scale ────────────────────────────────────────────────────────────────────────────────── */
+.fp-display {
+  margin: 0;
+  max-width: 15em;
+  font-family: inherit;
+  font-weight: 500;
+  font-style: normal;
+  font-variation-settings: normal;
+  font-size: var(--fp-display);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.fp-lead {
+  margin: 0;
+  max-width: 34em;
+  font-size: var(--fp-lead);
+  line-height: 1.5;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.fp-text {
+  margin: 20px 0 0;
+  max-width: 36em;
+  font-size: var(--fp-reading);
+  line-height: 1.6;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+/* The margin's voice: the year's size and weight, for every label the margin carries. */
+.fp-label {
+  font-family: inherit;
+  font-size: var(--fp-label);
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.35;
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.fp-small {
+  margin: 14px 0 0;
+  max-width: 38em;
+  font-size: var(--fp-small);
+  line-height: 1.55;
+  color: var(--fp-muted);
+}
+.fp-text + .fp-small {
+  margin-top: 24px;
+}
+/* A caption: what the frame shows in italic, the photographer under it in roman. */
+.fp-caption {
+  display: block;
+  font-size: var(--fp-small);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--fp-muted);
+  text-wrap: pretty;
+}
+.fp-credit {
+  display: block;
+  font-style: normal;
+}
+
+/* A road onward: an underlined word in ink, at the reading size. */
+.fp-more {
+  margin: 24px 0 0;
+  font-size: var(--fp-reading);
+}
+.fp-link {
+  font-weight: 500;
+  font-size: var(--fp-reading);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.25s var(--ease);
+}
+.fp-link:hover,
+.fp-link:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+/* The copy affordance: a quiet underlined word, never louder than the value it copies. The
+   confirmation word sits invisibly in the same grid cell as the label, so the button is always as
+   wide as the longer of the two and a copy never re-wraps the line. No inline padding: when it
+   wraps under an address it starts on the column's edge. */
+.fp .copy-btn {
+  display: inline-grid;
+  place-items: center start;
+  min-height: 32px;
+  padding: 0;
+  font-family: var(--fp-face);
+  font-size: var(--fp-small);
+  color: var(--fp-muted);
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+  transition: color 0.25s var(--ease), text-decoration-color 0.25s var(--ease);
+}
+.fp .copy-btn:hover,
+.fp .copy-btn.is-copied {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+.fp .copy-btn::after {
+  content: attr(data-copied);
+  visibility: hidden;
+}
+.fp .copy-label,
+.fp .copy-btn::after {
+  grid-area: 1 / 1;
+}

@@ -1,28 +1,31 @@
 ---
 /**
  * @file MecenatPage.astro
- * @description Locale-agnostic body of /mecenat, the foundation's letter to a patron, set in the
- *  foundation's system (/fundacja's paper, ink and one face, Brygada 1918), in the foundation's own
- *  frame: its bar names this page as the second door beside the act, its foot closes the letter, and
- *  the pointer, the scroll and the scrollbar are the system's (spec § 10). The bar names the
- *  foundation, so the headline has no owner line above it. It reads in one column: the idea,
- *  what a patron takes on (the musicians' fees of one concert, whole or in part) and what follows
- *  from it, how close a patron may stand to the work, one person to talk to, and the foundation's
- *  page as the proof. Spec: docs/specs/web-foundation-build-2026-12.md.
+ * @description Locale-agnostic body of /mecenat, the foundation's letter to a patron, set as a page
+ *  of /fundacja's programme: the same paper, ink and face (Brygada 1918), the same grid, entry and
+ *  scale (styles/foundation-page.css), in the foundation's own frame: its bar names this page as the
+ *  second door beside the act, its foot closes the letter, and the pointer, the scroll and the
+ *  scrollbar are the system's (spec § 10). The bar names the foundation, so the headline has no
+ *  owner line above it. The letter opens and closes at the lead's size: the idea under the
+ *  headline, Anna Marcisz's closing sentence before the contact. Between them, what a patron takes
+ *  on (the musicians' fees of one concert, whole or in part) and what follows from it, and how
+ *  close a patron may stand to the work, each an entry with its label in the margin; then one
+ *  person to talk to, named in the margin, and the foundation's page as the proof.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 12, P1).
  *
  *  ONE PERSON, NO NUMBER. No amount (spec § 2), no vault, no form: the conversation is the whole
- *  mechanism. The bar's act leads to /fundacja's support screen; the vault never opens here, since
- *  its amount chips and campaign line would size a patron's gift as a listener's. The contact is named (`MECENAT_CONTACT`) and written to at the foundation's
- *  patronage address, never a personal one. The letter closes on the foundation's registry line
- *  (name, seat, KRS, NIP) and a quiet way to the transfer details, which is what a patron's office
- *  asks for next.
+ *  mechanism. The bar's act leads to /fundacja's support entries; the vault never opens here, since
+ *  its amount chips and campaign line would size a patron's gift as a listener's. The contact is
+ *  named (`MECENAT_CONTACT`) and written to at the foundation's patronage address, never a personal
+ *  one. The letter closes on the foundation's registry line (name, seat, KRS, NIP) and a quiet way
+ *  to the transfer details, which is what a patron's office asks for next.
  *
  *  WHAT IS A FACT AND WHERE IT COMES FROM. The contact's name and function, the address and the
  *  registry are `data/foundation.ts`; the board functions' words, the tax sentence and the names
  *  rule are /fundacja's copy, read from there so the two pages cannot say two things. This page's
  *  own words come from `content/pages/mecenat.yaml`; its chrome from `i18n/content/mecenat.ts`.
  *
- *  STILL AND STATIC. No entrance motion; complete with scripts off.
+ *  No entrance motion; complete with scripts off.
  * @module components/pages/MecenatPage
  */
 import { Picture } from "astro:assets";
@@ -40,6 +43,7 @@ import { UI } from "../../i18n/ui";
 import { localizePath, pageI18n, type Locale } from "../../i18n/config";
 import { GOALS, goalClass } from "../../lib/plausible";
 import "../../styles/foundation-type.css";
+import "../../styles/foundation-page.css";
 
 interface Props {
   /** Which language this render is. Drives the copy, the chrome, the URL and the hreflang graph. */
@@ -110,68 +114,80 @@ const ogImage = rehearsalPhoto ?? bleedPair("chor-nawa").desktop;
   <a class="skip-link" href="#tresc">{UI[lang].skipToContent}</a>
   <FoundationChrome current="/mecenat" lang={lang} availableLocales={available} />
 
-  <main id="tresc" class="mc">
-    <div class="mc-wrap">
+  <main id="tresc" class="fp mc">
+    <div class="fp-measure">
       <header class="mc-head">
-        <h1 class="mc-title">{copy.h1}</h1>
-        <p class="mc-lead">{copy.idea}</p>
+        <h1 class="fp-display">{copy.h1}</h1>
+        <div class="fp-row mc-idea">
+          <div class="fp-body">
+            <p class="fp-lead">{copy.idea}</p>
+          </div>
+        </div>
       </header>
 
-      <section class="mc-block" aria-labelledby="mc-zakres">
-        <h2 class="mc-h2" id="mc-zakres">{copy.about.h2}</h2>
-        <p class="mc-body">{copy.about.body}</p>
-        {/* What follows from the gift, in /fundacja's words: the deduction and its condition, and
-            that no name is published. */}
-        <p class="mc-note">{foundationCopy.transfer.tax}</p>
-        <p class="mc-note">{copy.about.names}</p>
-      </section>
-
-      <section class="mc-block" aria-labelledby="mc-obecnosc">
-        <h2 class="mc-h2" id="mc-obecnosc">{copy.presence.h2}</h2>
-        <p class="mc-body">{copy.presence.body}</p>
-      </section>
-    </div>
-
-    {rehearsalPhoto && (
-      <figure class="mc-photo">
-        <div class="mc-wrap">
-          {/* The caption says what the frame shows; the alt stays empty rather than repeat it. */}
-          <Picture
-            src={rehearsalPhoto}
-            formats={["avif", "webp"]}
-            widths={[640, 960, 1280, 1920, 2480]}
-            width={Math.min(rehearsalPhoto.width, 2480)}
-            sizes="(min-width: 1320px) 1240px, 92vw"
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption class="mc-caption">{copy.presence.photoCaption}<span class="mc-credit">{rehearsalCredit}</span></figcaption>
+      <section class="fp-entry" aria-labelledby="mc-zakres">
+        <h2 class="fp-margin fp-label" id="mc-zakres">{copy.about.h2}</h2>
+        <div class="fp-body">
+          <p class="fp-text">{copy.about.body}</p>
+          {/* What follows from the gift, in /fundacja's words: the deduction and its condition, and
+              that no name is published. */}
+          <p class="fp-small">{foundationCopy.transfer.tax}</p>
+          <p class="fp-small">{copy.about.names}</p>
         </div>
-      </figure>
-    )}
-
-    <div class="mc-wrap">
-      {/* Anna Marcisz's closing sentence: a person's words, so the page's one italic at size. */}
-      <p class="mc-coda">{copy.coda}</p>
-
-      <section class="mc-contact" aria-label={t.contactAria}>
-        <p class="mc-body mc-contact-lead">{copy.contact.lead}</p>
-        <p class="mc-person">{person.name}</p>
-        <p class="mc-role">{personRole}</p>
-        <p class="mc-mail-line">
-          <a class={`mc-mail ${goalClass(GOALS.mailPatronage)}`} href={mailHref}>{mail}</a>
-          <button type="button" class="copy-btn" data-copy={mail} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", mail)}>
-            <span class="copy-label">{t.copy}</span>
-          </button>
-        </p>
-        <p class="mc-registry">
-          {registryLine.map((part, i) => <>{i > 0 && ", "}<span class="mc-nowrap">{part}</span></>)}
-        </p>
-        <p class="mc-quiet"><a href={hrefTransfer}>{copy.contact.transferLink}</a></p>
       </section>
 
-      <p class="mc-proof"><a class="mc-link" href={hrefFoundation}>{copy.proof}</a></p>
+      <section class="fp-entry" aria-labelledby="mc-obecnosc">
+        <h2 class="fp-margin fp-label" id="mc-obecnosc">{copy.presence.h2}</h2>
+        <div class="fp-body">
+          <p class="fp-text">{copy.presence.body}</p>
+        </div>
+        {rehearsalPhoto && (
+          <figure class="mc-photo">
+            {/* The caption says what the frame shows; the alt stays empty rather than repeat it. */}
+            <div class="mc-photo-frame">
+              <Picture
+                src={rehearsalPhoto}
+                formats={["avif", "webp"]}
+                widths={[640, 960, 1280, 1920, 2480]}
+                width={Math.min(rehearsalPhoto.width, 2480)}
+                sizes="(min-width: 1440px) 1036px, (min-width: 720px) 72vw, 92vw"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption class="fp-caption mc-caption">{copy.presence.photoCaption}<span class="fp-credit">{rehearsalCredit}</span></figcaption>
+          </figure>
+        )}
+      </section>
+
+      {/* Anna Marcisz's closing sentence, at the size the letter opened with. */}
+      <div class="fp-entry">
+        <div class="fp-body">
+          <p class="fp-lead mc-coda">{copy.coda}</p>
+        </div>
+      </div>
+
+      <section class="fp-entry" aria-label={t.contactAria}>
+        <div class="fp-margin">
+          <p class="fp-label mc-person">{person.name}</p>
+          <p class="mc-role">{personRole}</p>
+        </div>
+        <div class="fp-body">
+          <p class="fp-text">{copy.contact.lead}</p>
+          <p class="mc-mail-line">
+            <a class={`mc-mail ${goalClass(GOALS.mailPatronage)}`} href={mailHref}>{mail}</a>
+            <button type="button" class="copy-btn" data-copy={mail} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", mail)}>
+              <span class="copy-label">{t.copy}</span>
+            </button>
+          </p>
+          <p class="fp-small mc-registry">
+            {registryLine.map((part, i) => <>{i > 0 && ", "}<span class="mc-nowrap">{part}</span></>)}
+          </p>
+          <p class="mc-quiet"><a href={hrefTransfer}>{copy.contact.transferLink}</a></p>
+          <p class="fp-more mc-proof"><a class="fp-link" href={hrefFoundation}>{copy.proof}</a></p>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -183,66 +199,39 @@ const ogImage = rehearsalPhoto ?? bleedPair("chor-nawa").desktop;
 </BaseLayout>
 
 <style>
-  /* ── The ground and the type: /fundacja's (spec § 4) ────────────────────────────────────────
-     Paper and ink are the foundation's own, set on the body so the chrome's paper glass (mixed
-     from `--paper`) is the same sheet as the page. One measure, 1240, with the text in a column
-     of about 38em from its left edge. */
+  /* The grid, the entry, the scale and the two inks are the pages' shared system
+     (styles/foundation-page.css). What follows is particular to the letter. */
+
   /* The letter ends on its own paper, so iOS's band under the page takes the paper too. */
-  :global(body.page-mecenat) { --paper: #faf9f6; --ink: #151413; --edge-foot: var(--paper); }
-  .mc {
-    --mc-face: "Brygada 1918", Georgia, serif;
-    --mc-soft: color-mix(in oklab, var(--ink) 80%, var(--paper));
-    --mc-muted: color-mix(in oklab, var(--ink) 60%, var(--paper));
-    --mc-rule: color-mix(in oklab, var(--ink) 14%, transparent);
-    font-family: var(--mc-face);
-    font-variant-numeric: oldstyle-nums proportional-nums;
-    color: var(--ink);
-    padding-bottom: clamp(72px, 8vw, 120px);
+  :global(body.page-mecenat) { --edge-foot: var(--paper); }
+
+  .mc-head { padding: calc(70px + clamp(40px, 6vw, 96px)) 0 var(--fp-joint-end); }
+  .mc-idea { margin-top: clamp(28px, 3vw, 44px); }
+
+  /* The rehearsal frame on the content's columns, as the photographer delivered it, its caption
+     hanging in the margin at the frame's foot. On a phone the caption follows the frame. */
+  .mc-photo { margin: clamp(40px, 5vw, 64px) 0 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .mc-photo-frame :global(img) { display: block; width: 100%; height: auto; background: color-mix(in oklab, var(--ink) 8%, var(--paper)); }
+  .mc-caption { margin-top: 12px; }
+  @media (min-width: 720px) {
+    .mc-photo { grid-column: 1 / -1; grid-template-columns: subgrid; }
+    .mc-photo-frame { grid-column: 2 / -1; grid-row: 1; }
+    .mc-caption { grid-column: 1; grid-row: 1; align-self: end; margin-top: 0; }
   }
-  .mc a:focus-visible, .mc :global(button:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
-  .mc-wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); box-sizing: content-box; }
 
-  .mc-head { padding-top: calc(70px + clamp(40px, 6vw, 96px)); }
-  .mc-title { margin: 0; max-width: 16em; font-family: inherit; font-weight: 500; font-style: normal; font-variation-settings: normal; font-size: clamp(34px, 4.4vw, 64px); line-height: 1.08; letter-spacing: -.012em; color: var(--ink); text-wrap: balance; }
-  .mc-lead { margin: clamp(24px, 2.8vw, 36px) 0 0; max-width: 34em; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.5; color: var(--mc-soft); text-wrap: pretty; }
+  .mc-coda { font-style: italic; }
 
-  .mc-block { margin-top: clamp(72px, 8vw, 120px); }
-  .mc-h2 { margin: 0; max-width: 24ch; font-family: inherit; font-weight: 500; font-size: clamp(26px, 2.6vw, 38px); line-height: 1.15; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
-  .mc-body { margin: 20px 0 0; max-width: 36em; font-size: clamp(18px, 1.35vw, 20px); line-height: 1.6; color: var(--mc-soft); text-wrap: pretty; }
-  .mc-note { margin: 14px 0 0; max-width: 38em; font-size: 16px; line-height: 1.55; color: var(--mc-muted); }
-  .mc-body + .mc-note { margin-top: 24px; }
-
-  /* The rehearsal frame across the measure, as the photographer delivered it. */
-  .mc-photo { margin: clamp(56px, 6vw, 88px) 0 0; }
-  .mc-photo :global(img) { display: block; width: 100%; height: auto; background: color-mix(in oklab, var(--ink) 8%, var(--paper)); }
-  .mc-caption { display: block; margin: 12px 0 0; font-size: 15px; font-style: italic; line-height: 1.5; color: var(--mc-muted); }
-  .mc-credit { display: block; font-style: normal; }
-
-  .mc-coda { margin: clamp(80px, 9vw, 136px) 0 0; max-width: 24em; font-style: italic; font-weight: 400; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.25; color: var(--ink); text-wrap: balance; }
-
-  /* The contact: one person, the patronage address, the registry line an office copies. */
-  .mc-contact { margin-top: clamp(72px, 8vw, 120px); padding-top: clamp(24px, 2.6vw, 32px); border-top: 1px solid var(--mc-rule); }
-  .mc-contact-lead { margin-top: 0; }
-  .mc-person { margin: clamp(28px, 3vw, 40px) 0 0; font-weight: 500; font-size: clamp(24px, 2vw, 30px); line-height: 1.2; color: var(--ink); }
-  .mc-role { margin: 6px 0 0; font-size: 17px; font-style: italic; color: var(--mc-muted); }
-  .mc-mail-line { margin: 20px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
-  .mc-mail { font-weight: 500; font-size: clamp(21px, 2.2vw, 30px); color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; overflow-wrap: anywhere; transition: text-decoration-color .25s var(--ease); }
+  /* The contact: one person named in the margin, the patronage address, the registry line an
+     office copies. */
+  .mc-person { margin: 0; }
+  .mc-role { margin: 4px 0 0; font-size: var(--fp-small); font-style: italic; line-height: 1.45; color: var(--fp-muted); }
+  .mc-mail-line { margin: 24px 0 0; font-size: var(--fp-reading); display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+  .mc-mail { font-weight: 500; font-size: var(--fp-lead); color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; overflow-wrap: anywhere; transition: text-decoration-color .25s var(--ease); }
   .mc-mail:hover, .mc-mail:focus-visible { text-decoration-color: currentColor; }
-  .mc-registry { margin: clamp(28px, 3vw, 36px) 0 0; max-width: 40em; font-size: 16px; line-height: 1.6; color: var(--mc-muted); font-variant-numeric: lining-nums tabular-nums; }
+  .mc-registry { margin-top: clamp(24px, 2.6vw, 32px); font-variant-numeric: lining-nums tabular-nums; }
   .mc-nowrap { white-space: nowrap; }
-  .mc-quiet { margin: 8px 0 0; font-size: 16px; }
-  .mc-quiet a { color: var(--mc-soft); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease), color .25s var(--ease); }
-  .mc-quiet a:hover, .mc-quiet a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
-
-  .mc-proof { margin: clamp(48px, 5vw, 64px) 0 0; }
-  .mc-link { font-weight: 500; font-size: 18px; color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
-  .mc-link:hover, .mc-link:focus-visible { text-decoration-color: currentColor; }
-
-  /* The copy affordance: /fundacja's quiet underlined word, never louder than the address. The
-     confirmation word sits invisibly in the same cell, so a copy never re-wraps the line; no
-     inline padding, so when it wraps under the address it starts on the column's edge. */
-  .mc :global(.copy-btn) { display: inline-grid; place-items: center start; min-height: 32px; padding: 0; font-family: var(--mc-face); font-size: 15px; color: var(--mc-muted); background: transparent; border: 0; text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; cursor: pointer; transition: color .25s var(--ease), text-decoration-color .25s var(--ease); }
-  .mc :global(.copy-btn:hover), .mc :global(.copy-btn.is-copied) { color: var(--ink); text-decoration-color: currentColor; }
-  .mc :global(.copy-btn::after) { content: attr(data-copied); visibility: hidden; }
-  .mc :global(.copy-label), .mc :global(.copy-btn::after) { grid-area: 1 / 1; }
+  .mc-quiet { margin: 8px 0 0; font-size: var(--fp-small); }
+  .mc-quiet a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
+  .mc-quiet a:hover, .mc-quiet a:focus-visible { text-decoration-color: currentColor; }
+  .mc-proof { margin-top: clamp(36px, 4vw, 48px); }
 </style>
