@@ -123,15 +123,16 @@ export function ImageLightbox(): React.JSX.Element | null {
   useFocusTrap(panelRef, isOpen, { onEscape: dismiss });
 
   useEffect(() => {
-    (window as Window & { __voctImageReady?: boolean }).__voctImageReady = true;
-    window.dispatchEvent(new Event(IMAGE_READY_EVENT));
     const onOpen = (event: Event): void => {
       const detail = (event as CustomEvent<ImageFrameSet>).detail;
       if (!detail?.items?.length) return;
       setSet(detail);
       setIndex(Math.min(Math.max(detail.index, 0), detail.items.length - 1));
     };
+    // The trigger flushes a queued click synchronously when the lightbox announces readiness.
     window.addEventListener(OPEN_IMAGE_EVENT, onOpen);
+    (window as Window & { __voctImageReady?: boolean }).__voctImageReady = true;
+    window.dispatchEvent(new Event(IMAGE_READY_EVENT));
     return () => {
       (window as Window & { __voctImageReady?: boolean }).__voctImageReady = false;
       window.removeEventListener(OPEN_IMAGE_EVENT, onOpen);

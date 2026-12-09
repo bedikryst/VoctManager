@@ -25,7 +25,8 @@
  *  it is a sequence of RUNS: the rehearsal, then the night, and for the one touring programme one
  *  run per city (lib/galleryRuns). The run is the unit of both the layout and the text.
  *
- *  EVERY RUN IS A PLATE AND A SHEET. The run opens with one photograph large — up to 904px, its
+ *  EVERY RUN HAS A PLATE AND A SHEET. The first plate hangs by the page title. Further runs
+ *  open with one photograph large — up to 904px, its
  *  own aspect, with the place and date printed once in the margin beside it — and the rest of the
  *  run hangs under it at the packing the concert pages use, capped at half the plate's height.
  *  That alternation is the whole design brief, and the cap is what makes it a rule rather than an
@@ -62,14 +63,14 @@
  */
 import type { ImageMetadata } from "astro";
 import { getCollection } from "astro:content";
-import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import ObrazyShot from "./ObrazyShot.astro";
 import SiteChrome from "../SiteChrome.astro";
 import SiteFooter from "../SiteFooter.astro";
 import { bleedPair, photoOptional } from "../../lib/photos";
 import { layoutShots } from "../../lib/galleryLayout";
 import { galleryRuns } from "../../lib/galleryRuns";
-import { creditList, creditSentence, frameCredit } from "../../lib/photoCredit";
+import { creditList, creditSentence } from "../../lib/photoCredit";
 import { framedShot } from "../../lib/galleryFrame";
 import { candleFrom } from "../../lib/candle";
 import { viaMoment } from "../../lib/dates";
@@ -191,7 +192,7 @@ const evenings = await Promise.all(
       latin: c.latin,
       title: say(entry.id, "title", c.title),
       viaDate: viaMoment(c, lang),
-      hasPage: c.hasPage,
+      href: c.hasPage ? localizePath(`/koncerty/${entry.id}`, lang) : undefined,
       candle: candleFrom(c.accent),
       // The rail's fill, as on /koncerty: how far down the Via this evening stands.
       viaStep: `${Math.round(((index + 1) / withGallery.length) * 100)}%`,
@@ -203,6 +204,9 @@ const evenings = await Promise.all(
 );
 
 const allShots = evenings.flatMap((e) => e.shots);
+const firstEvening = evenings.find((e) => e.runs.length > 0);
+const firstRun = firstEvening?.runs[0];
+const opening = firstEvening && firstRun ? { evening: firstEvening, run: firstRun } : undefined;
 
 // One colophon for the whole archive: each hand named once, in the order the evenings run, and the
 // outlets after them under their own label. The rest is STATED rather than passed over — a list of
@@ -248,7 +252,7 @@ const figure = (n: number): string => counted(n, t.figure, lang);
 // The share image is a frame from the archive itself, not a hero from elsewhere: the page is the
 // photographs, so anything else would misrepresent it in a preview card. The landing's hero
 // stands in only while the archive holds no photograph at all.
-const ogImage = evenings[0]?.runs[0]?.plate.img ?? bleedPair("hero-landing").desktop;
+const ogImage = opening?.run.plate.img ?? bleedPair("hero-landing").desktop;
 
 // JSON-LD: one ImageGallery for the page. Deliberately WITHOUT a per-frame ImageObject list —
 // one node per photograph with `creditText` would quadruple the graph to restate what the visible
@@ -287,14 +291,8 @@ const jsonLd = {
   </Fragment>
 
   <a class="skip-link" href="#tresc">{UI[lang].skipToContent}</a>
-  {/* The head's index, given back to the reader who has scrolled past it. §20 measured that
-      `.im-index` cannot clear the fold at any desktop size — 669→1146 against 900 — so the one
-      steering device this page has is legible for about a single scroll gesture of a 15 500px
-      document, and the rail that replaces it below the fold is a readout with `pointer-events:
-      none`. The tabula is the same five entries in the same order, summoned by a run back up the
-      page (styles/tabula.css). Deliberately NOT a second authoring of them: same ids, same
-      numerals, same counts, one line each — if `.im-index` ever states a different fact from
-      this, the two have been given different sources and that is the bug. */}
+  {/* The tabula gives readers the printed index again when they scroll back up from the
+      photographs. Both surfaces use the same evening ids, numerals and counts. */}
   <SiteChrome
     current="/obrazy"
     tone="dark"
@@ -327,13 +325,36 @@ const jsonLd = {
   <main id="tresc">
     <header class="im-head">
       <div class="im-wrap">
-        <span class="im-label micro reveal">
-          <span class="lat">Imagines</span>
-          <span class="im-dot" aria-hidden="true">·</span>
-          <span>{copy.head.eyebrow}</span>
-        </span>
-        <h1 class="im-title reveal ink-press" data-d="1">{copy.head.title}</h1>
-        <p class="im-lede reveal" data-d="2">{copy.head.lede}</p>
+        <div class:list={["im-masthead", { "im-masthead--with-photo": opening }]}>
+          <div class="im-heading">
+            <span class="im-label micro reveal">
+              <span class="lat">Imagines</span>
+              <span class="im-dot" aria-hidden="true">·</span>
+              <span>{copy.head.eyebrow}</span>
+            </span>
+            <h1 class="im-title reveal ink-press" data-d="1">{copy.head.title}</h1>
+          </div>
+          {
+            opening && (
+              <figure class="im-shot im-shot--opening">
+                <ObrazyShot
+                  shot={opening.run.plate}
+                  {lang}
+                  caption={[opening.run.title, opening.run.date].filter(Boolean).join(" · ")}
+                  href={opening.evening.href}
+                  title={opening.evening.title}
+                  widths={[560, 904, 1920]}
+                  sizes="(max-width: 860px) calc(100vw - max(56px, 10vw)), (max-width: 1312px) 52vw, 680px"
+                  eager
+                />
+                <figcaption class="im-opening-caption micro">
+                  {opening.evening.title}<span class="im-dot" aria-hidden="true">·</span>{opening.run.title}
+                </figcaption>
+              </figure>
+            )
+          }
+          <p class="im-lede reveal" data-d="2">{copy.head.lede}</p>
+        </div>
         {/* Counted at build, never typed: the numbers are the archive's only self-description
             and a page that states them wrongly is worse than one that states nothing. */}
         <p class="im-scale reveal reveal-rule">
@@ -411,8 +432,8 @@ const jsonLd = {
                     page says an evening's name is a door, and two of the five evenings are not
                     (hasPage) — so a reader who never hovers has no way to tell the linked heads
                     from the plain ones. It is aria-hidden furniture; the anchor is the link. */}
-                {e.hasPage ? (
-                  <a href={localizePath(`/koncerty/${e.id}`, lang)}>
+                {e.href ? (
+                  <a href={e.href}>
                     {e.title}<span class="im-go" aria-hidden="true" />
                   </a>
                 ) : (
@@ -436,47 +457,23 @@ const jsonLd = {
                     this run's place and date are printed. `--plate-w` is computed rather than
                     left to `object-fit`, so a portrait plate ends where the photograph ends and
                     the inscription stays against it instead of drifting into empty measure. */}
-                <div class="im-plate" style={`--plate-w: ${run.plateW}px`}>
-                  <figure class="im-shot im-shot--plate">
-                    <button
-                      type="button"
-                      class="im-shot-media shot-open"
-                      data-image-open
-                      data-image-group="obrazy"
-                      data-image-src={run.plate.frame.src}
-                      data-image-srcset={run.plate.frame.srcset}
-                      data-image-sizes={run.plate.frame.sizes}
-                      data-image-alt={run.plate.alt}
-                      data-image-caption={[run.title, run.date].filter(Boolean).join(" · ")}
-                      data-image-credit={frameCredit(run.plate, lang)}
-                      data-image-w={String(run.plate.frame.width)}
-                      data-image-h={String(run.plate.frame.height)}
-                      data-image-href={e.hasPage ? localizePath(`/koncerty/${e.id}`, lang) : undefined}
-                      data-image-href-label={e.hasPage ? e.title : undefined}
-                    >
-                      {/* The top candidate is 1920 rather than a step fitted to the plate,
-                          because 1920 is the exact transform `framedShot` already asks for — so
-                          the plate's 2× rendition and the lightbox's largest are ONE emitted
-                          file. Same dedupe argument galleryFrame.ts makes about its 1200.
-                          `width` names that same transform a third time, which is what keeps the
-                          fallback inside the dedupe instead of at source resolution — a 6000px
-                          archive frame. It reads `frame.width` rather than a literal 1920 because
-                          the archive holds squares and small scans too: sharp would clamp a 1920
-                          request down to the source, but the TRANSFORM would still be recorded as
-                          1920 and emit a twin of the 1485 the ladder already carries. Asking for
-                          the number `framedShot` settled on is asking for the same file. */}
-                      <Image
-                        src={run.plate.img}
+                <div
+                  class:list={["im-plate", { "im-plate--inscription": run === opening?.run }]}
+                  style={`--plate-w: ${run.plateW}px`}
+                >
+                  {run !== opening?.run && (
+                    <figure class="im-shot im-shot--plate">
+                      <ObrazyShot
+                        shot={run.plate}
+                        {lang}
+                        caption={[run.title, run.date].filter(Boolean).join(" · ")}
+                        href={e.href}
+                        title={e.title}
                         widths={[560, 904, 1920]}
-                        width={run.plate.frame.width}
                         sizes={`(max-width: 720px) 100vw, (max-width: 860px) 92vw, ${run.plateW}px`}
-                        alt={run.plate.alt}
-                        loading="lazy"
-                        decoding="async"
                       />
-                      <span class="reveal-light" aria-hidden="true" />
-                    </button>
-                  </figure>
+                    </figure>
+                  )}
 
                   {/* Read once for the whole run. The place is set in the serif because it is a
                       place — the same argument the colophon makes for setting names in it — and
@@ -514,43 +511,15 @@ const jsonLd = {
                         data-d={String((i % 3) + 1)}
                         style={`--share: ${g.share}`}
                       >
-                        {/* One group for the WHOLE document, not one per run or per evening: the
-                            archive is a single sequence in Via order, and the reader who opens
-                            the first frame of Wcielenie and keeps pressing → should arrive at
-                            Aeternam the way they would by scrolling. The exit under the frame is
-                            what keeps the evenings named. */}
-                        <button
-                          type="button"
-                          class="im-shot-media shot-open"
-                          data-image-open
-                          data-image-group="obrazy"
-                          data-image-src={g.frame.src}
-                          data-image-srcset={g.frame.srcset}
-                          data-image-sizes={g.frame.sizes}
-                          data-image-alt={g.alt}
-                          data-image-caption={[run.title, run.date].filter(Boolean).join(" · ")}
-                          data-image-credit={frameCredit(g, lang)}
-                          data-image-w={String(g.frame.width)}
-                          data-image-h={String(g.frame.height)}
-                          data-image-href={e.hasPage ? localizePath(`/koncerty/${e.id}`, lang) : undefined}
-                          data-image-href-label={e.hasPage ? e.title : undefined}
-                        >
-                          {/* `width` = top of the ladder, which is also `framedShot`'s 1200
-                              candidate; it keeps the fallback inside that dedupe rather than at
-                              source resolution. Clamped to the source for the same reason the
-                              plate above clamps: a 1200 request against a narrower scan is
-                              recorded as 1200 and emits a twin of what the ladder already has. */}
-                          <Image
-                            src={g.img}
-                            widths={[560, 840, 1200]}
-                            width={Math.min(g.img.width, 1200)}
-                            sizes={`(max-width: 720px) 92vw, ${g.w}px`}
-                            alt={g.alt}
-                            loading="lazy"
-                            decoding="async"
-                          />
-                          <span class="reveal-light" aria-hidden="true" />
-                        </button>
+                        <ObrazyShot
+                          shot={g}
+                          {lang}
+                          caption={[run.title, run.date].filter(Boolean).join(" · ")}
+                          href={e.href}
+                          title={e.title}
+                          widths={[560, 840, 1200]}
+                          sizes={`(max-width: 720px) 92vw, ${g.w}px`}
+                        />
                       </figure>
                     ))}
                   </div>
@@ -665,14 +634,24 @@ const jsonLd = {
   .im-dot { margin: 0 8px; color: rgba(244, 241, 233, .42); }
   .im-label { display: inline-flex; align-items: center; gap: 8px; font-family: var(--capitalis); font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase; color: var(--candle); margin: 0 0 22px; }
 
-  /* ── Head ──────────────────────────────────────────────────────────────────
-     No hero photograph. The page is dozens of photographs long; opening it with one
-     more, larger and decorative, would be the one frame here that documents nothing —
-     and the first plate arrives one screen down at 904px, which is the opening a hero
-     would have been asked to fake. */
-  .im-head { padding: clamp(120px, 16vw, 200px) max(28px, 5vw) clamp(64px, 8vw, 104px); }
+  /* The first plate stays in the archive's sequence and shares the opening with the title. */
+  .im-head { padding: clamp(104px, 12vw, 168px) max(28px, 5vw) clamp(64px, 8vw, 104px); }
+  .im-masthead { display: grid; grid-template-areas: "title" "lede"; gap: clamp(22px, 3vw, 36px); }
+  .im-heading { grid-area: title; align-self: end; }
+  .im-masthead--with-photo { grid-template-areas: "title" "photo" "lede"; }
   .im-title { font-family: var(--serif); font-weight: 300; line-height: .98; font-size: clamp(52px, 10vw, 132px); letter-spacing: -.01em; margin: 0; color: var(--paper); }
-  .im-lede { margin: clamp(26px, 3.5vw, 40px) 0 0; max-width: 46ch; font-family: var(--serif); font-weight: 300; font-size: clamp(18px, 1.8vw, 24px); line-height: 1.56; color: rgba(244, 241, 233, .74); }
+  .im-lede { grid-area: lede; align-self: start; margin: 0; max-width: 46ch; font-family: var(--serif); font-weight: 300; font-size: clamp(18px, 1.8vw, 24px); line-height: 1.56; color: rgba(244, 241, 233, .74); }
+  .im-opening-caption { margin-top: 12px; color: rgba(244, 241, 233, .68); }
+
+  @media (min-width: 861px) {
+    .im-masthead--with-photo {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-rows: 1fr 1fr;
+      grid-template-areas: "title photo" "lede photo";
+      column-gap: clamp(36px, 5vw, 72px);
+    }
+    .im-masthead--with-photo .im-title { font-size: clamp(64px, 7.5vw, 112px); }
+  }
   /* Ruled, because this line is the archive's own colophon of itself and a rule that precedes
      its text is the one entrance this site can make that is literally true of the object it
      imitates. Border blanked only under the motion gate, per the LEAD contract. */
@@ -690,19 +669,8 @@ const jsonLd = {
      opens the index. Inventing a second one to have something to draw is the move the lead
      register exists to make unnecessary (guardrails §5). */
   .im-index { margin: clamp(34px, 4.5vw, 52px) 0 0; }
-  /* The cadence is inline `--i` rather than `data-d`, which only reaches 4 — five rows would need
-     a fifth step in a vocabulary shared by every page on the site, to serve one. Step 0.09s, the
-     interval `data-d` itself counts in and exactly over reveal.ts's 70ms floor, under which two
-     onsets fuse into one event. Same construction registrum.css and the nave card use.
-
-     THE BASE IS THE LEDE'S OWN `data-d="2"`, NOT A THIRD BEAT AFTER IT, and that is a measured
-     decision rather than a tidy one. The index is ~477px tall and opens ~50px under the fold, so
-     only the first two rows are inside the trigger line at load (1440×900) and the last three each
-     cross it ALONE, later, on the reader's own scroll. A stagger authored for five rows arriving
-     together therefore spends its whole range on rows that have no one to be staggered against —
-     it stops being a cadence and becomes latency on a row you just scrolled to. Starting where the
-     lede starts keeps the worst lone arrival at 0.54s, inside the ~2.0s a choreography has before
-     it leaves the top of the screen (guardrails §5). */
+  /* The shared `data-d` steps stop at four. Here the index is longer and some rows enter the
+     viewport alone, so keep the initial delay short. */
   .im-entry { --reveal-delay: calc(0.18s + var(--i) * 0.09s); display: grid; grid-template-columns: clamp(28px, 2.6vw, 36px) minmax(0, max-content) minmax(18px, 1fr) max-content; align-items: baseline; column-gap: clamp(14px, 1.7vw, 24px); row-gap: 5px; padding: clamp(10px, 1.1vw, 14px) 0; }
   .im-entry:focus-visible { outline: 1px solid var(--candle); outline-offset: 5px; }
   /* Row 1 only, NOT spanning both: a grid item spanning two rows drops out of its row's baseline
@@ -792,6 +760,7 @@ const jsonLd = {
      before the media query takes over. */
   .im-run { margin: 0 0 clamp(64px, 8vw, 112px); }
   .im-plate { display: grid; grid-template-columns: minmax(0, var(--plate-w)) minmax(0, clamp(168px, 17vw, 232px)); gap: clamp(22px, 3vw, 44px); align-items: end; margin: 0 0 clamp(22px, 3vw, 40px); }
+  .im-plate--inscription { display: block; max-width: fit-content; }
   /* The plate is a grid child, so it must NOT inherit the sheet's flex contract — `--share` is
      unset here and `calc()` on an unset custom property is invalid rather than absent, which
      would leave the box at `auto`. Stated instead of left to that, because the sheet's phone rule
@@ -817,10 +786,8 @@ const jsonLd = {
      page's own tone. */
   .im-sheet { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(20px, 3vw, 40px); }
   .im-shot { margin: 0; min-width: 0; flex: 0 1 calc(var(--share) * 100%); max-width: calc(var(--share) * 100%); }
-  /* Bounds the veil to the image rather than to the figure, which is also what keeps the plate's
-     inscription out of it — a place and a date are copy, and copy keeps the ink. */
-  .im-shot-media { position: relative; display: block; }
   .im-shot :global(img) { width: 100%; height: auto; display: block; border: 1px solid rgba(244, 241, 233, .12); box-shadow: 0 40px 90px -46px rgba(0, 0, 0, .9); }
+  .im-shot--opening { grid-area: photo; align-self: center; max-width: 100%; }
 
   /* ── Colophon ──────────────────────────────────────────────────────────────
      Who held the camera, on its own plate at the foot. Names are set in the serif because they
