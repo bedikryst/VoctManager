@@ -4,7 +4,10 @@
  *  foundation-type.css. The pages read as the programme of the cycle, and the register's grammar is
  *  the whole page's: one margin column that carries the order (the years, the ways of giving, the
  *  board, the registry), and one content grid beside it, the same for every section on both pages.
- *  Spec: docs/specs/web-foundation-build-2026-12.md § 12, P1.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 12 (P1 as built; stage 1 for the night).
+ *
+ *  THE NIGHT. `.fp-night` is the ground of /fundacja's evenings: paper and ink swap inside it, so
+ *  every rule written in ink and muted reads on it unchanged.
  *
  *  THE GRID. One measure, 1240, on the bar's edge. From 1024px: `[margin] [c1] [c2] [c3]`; from
  *  720px: `[margin] [c1] [c2]`; below 720 one column, where a margin label stands over its content.
@@ -30,8 +33,22 @@
 /* The ground: the foundation's paper and ink, set on the body so the bar's paper glass (mixed from
    `--paper`) and the canvas under it are the same sheet as the page. */
 body:is(.page-fundacja, .page-mecenat) {
-  --paper: #faf9f6;
+  --fp-paper: #faf9f6;
+  --paper: var(--fp-paper);
   --ink: #151413;
+}
+
+/* The night: the ground the evenings' photographs were taken in (their darkest tones average a
+   step under the site's `--night`). Paper and ink swap inside it, so everything set in ink and
+   muted reads on it unchanged; the muted ink and the rule are mixed again from the swapped pair,
+   at the ratios the registry band uses. */
+.fp-night {
+  --paper: var(--night);
+  --ink: var(--fp-paper);
+  --fp-muted: color-mix(in oklab, var(--ink) 64%, var(--paper));
+  --fp-rule: color-mix(in oklab, var(--ink) 18%, transparent);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .fp {

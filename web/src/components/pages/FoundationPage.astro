@@ -1,28 +1,30 @@
 ---
 /**
  * @file FoundationPage.astro
- * @description Locale-agnostic body of /fundacja, the foundation's page, set as the programme of the
- *  cycle it pays for. The church full of listeners fills the first screen under the sentence it
- *  proves; then the whole cycle as one register, a grid of programmes, one entry a year, where the
- *  evening that was recorded carries its own excerpts; right after the last concert, the ask and
- *  the ways to support the next one, each an entry of its own, the standing order and its transfer
+ * @description Locale-agnostic body of /fundacja, the foundation's page. Its first half is the
+ *  evenings it pays for, set at night: the headline over the photograph of the listeners, the cycle,
+ *  then every evening as a card with that evening's own photograph, the act of 15 IV 2026 crossing
+ *  the list as a band of the rehearsal the foundation first paid for, and the recorded evening
+ *  carrying its excerpts. Right after the last concert the page turns to paper for the day's
+ *  business: the ask and the ways to support the next one, the standing order and its transfer
  *  details first; who answers for the foundation; its registry on a night band. The three route
  *  files differ only in `lang`.
- *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 11 the idea, § 12 the stages).
+ *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 12, the stages; stage 1 is the night half).
  *
- *  ONE GRID, THE REGISTER'S. Every section is an entry of the programme in the grammar the register
- *  already had: a hairline, the label in the margin column (the year, the way of giving, the
- *  board, the registry) and the content on the columns beside it. The grid, the entry, the type
- *  scale and the two inks are shared with /mecenat (styles/foundation-page.css); this file keeps
- *  only what is particular to a section.
- *
+ *  COMPOSITIONS FROM NAMED FRAMES, MATERIAL OF OUR OWN. Each section of the night half takes its
+ *  composition from a named reference frame (spec § 12, stage 1) and fills it with the archive's
+ *  photographs: the night is the ground those photographs were taken in (`.fp-night`, which swaps
+ *  paper and ink). The sections on paper still share the grid, the entry, the type scale and the
+ *  two inks with /mecenat (styles/foundation-page.css); this file keeps only what is particular to
+ *  a section.
+
  *  EACH FACT ONCE, WHERE THE READER DECIDES. The fees sentence stands at the ask; the tax sentence,
  *  the names rule and what a gift is for beside the transfer details. /mecenat links here for them
  *  instead of repeating them, and keeps the full account of what a patron covers, which the Mecenat
  *  entry here states in one sentence beside the conversation that starts it.
  *
- *  THE MATERIAL IN ITS OWN COLOUR. Photographs and posters are shown in their own colour (concert
- *  frames in colour, posters as designed) on paper, ink and one face, Brygada 1918
+ *  THE MATERIAL IN ITS OWN COLOUR. Photographs are shown as photographed, cut 3:2, and a poster
+ *  as designed where an evening has no photograph; one face, Brygada 1918
  *  (styles/foundation-type.css).
  *
  *  THE FOUNDATION'S OWN FRAME (spec § 10). Its bar and foot are the foundation's
@@ -54,7 +56,6 @@
  */
 import { getCollection } from "astro:content";
 import { Picture } from "astro:assets";
-import type { ImageMetadata } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ExcerptsGlyph from "../ExcerptsGlyph.astro";
 import FoundationChrome from "../foundation/FoundationChrome.astro";
@@ -63,8 +64,8 @@ import { FoundationGift } from "../../islands/landing/FoundationGift";
 import { PatronInterestForm } from "../../islands/landing/PatronInterestForm";
 import { vaultCopy } from "../../lib/vaultCopy";
 import { bleedPair, photoOptional } from "../../lib/photos";
-import { croppedShot } from "../../lib/croppedShot";
-import { frameCredit } from "../../lib/photoCredit";
+import { croppedShot, type CroppedShot } from "../../lib/croppedShot";
+import { creditSentence, frameCredit } from "../../lib/photoCredit";
 import { pageCopy } from "../../lib/pageCopy";
 import { chromeHtmlForIsland } from "../../lib/islandCopy";
 import { longDate } from "../../lib/dates";
@@ -107,34 +108,26 @@ const fill = (template: string, slots: Record<string, string>): string =>
 const concerts = await getCollection("concerts");
 
 // ── 1 · Opening: the church full of listeners ────────────────────────────────────────────────
-// The gallery's landscape frame for a landscape screen, and the tall cut of the same evening for a
-// portrait one (the cut /podziekowanie hangs). Both are the evening whose excerpts the register
-// plays (`listen.concert`), so its gallery describes them; the alt is that description, read once,
-// in the caption. The photograph fills what the headline leaves of the first screen and crops by
-// `object-fit`, so the build cut is a middle proportion a short laptop and a tall monitor both
-// crop from.
+// The gallery's frame of the listeners, cut nearly square from the top (the entrance and the vault
+// say "church", the nearest faces go first): beside the headline from 1024px, above it on a phone,
+// short enough there to leave the headline on the first screen. It is the evening whose excerpts
+// the register plays (`listen.concert`), so its gallery describes it; the alt is that description,
+// read once, in the caption.
 const listenEntry = concerts.find((entry) => entry.id === copy.listen.concert);
 if (!listenEntry) throw new Error(`[fundacja] listen.concert "${copy.listen.concert}" is not in the corpus.`);
 const listen = listenEntry.data;
 if (!listen.date) throw new Error(`[fundacja] "${listenEntry.id}" needs the date it was sung on.`);
 
-const OPENING_WIDE = "kd-stworzenie-11";
-const OPENING_TALL = "kd-stworzenie-listeners";
-const openingFrame = listen.gallery.find((shot) => shot.img === OPENING_WIDE);
-if (!openingFrame) throw new Error(`[fundacja] "${OPENING_WIDE}" is not in the gallery of "${listenEntry.id}".`);
+const OPENING_FRAME = "kd-stworzenie-11";
+const openingFrame = listen.gallery.find((shot) => shot.img === OPENING_FRAME);
+if (!openingFrame) throw new Error(`[fundacja] "${OPENING_FRAME}" is not in the gallery of "${listenEntry.id}".`);
 const openingCaption =
-  overlayValue(concertKey(listenEntry.id, `gallery.${OPENING_WIDE}.alt`), lang) ?? openingFrame.alt;
+  overlayValue(concertKey(listenEntry.id, `gallery.${OPENING_FRAME}.alt`), lang) ?? openingFrame.alt;
 const openingCredit = frameCredit(openingFrame, lang);
-const openingWideImg = photoOptional(OPENING_WIDE);
-const openingTallImg = photoOptional(OPENING_TALL);
-const opening =
-  openingWideImg && openingTallImg
-    ? {
-        // Cut from the top: the entrance and the vault say "church", and the nearest faces go first.
-        wide: await croppedShot(openingWideImg, { aspect: 1.8, widths: [960, 1440, 1920, 2560], position: "top" }),
-        tall: await croppedShot(openingTallImg, { aspect: 4 / 5, widths: [480, 780, 1170, 1560] }),
-      }
-    : undefined;
+const openingImg = photoOptional(OPENING_FRAME);
+const opening = openingImg
+  ? await croppedShot(openingImg, { aspect: 1.15, widths: [480, 720, 1080, 1440], position: "top" })
+  : undefined;
 
 // ── 2 · The sound, on the evening it was recorded ────────────────────────────────────────────
 // The excerpts stand in the register as one line of their evening (`listenDate` in `listenEntry`'s
@@ -153,7 +146,7 @@ const excerptLine = {
 // The bar (portalled to <body>, on the night ground) takes paper for its playhead and hover.
 const candle = "var(--paper)";
 
-// ── 3 · The cycle: one register, each sheet beside the evening it announced ───────────────────
+// ── 3 · The cycle: every evening, with its own photograph ────────────────────────────────────
 const record = foundationRecord(concerts, lang);
 assertPolishForm(record.programmes, "many", "cycle.counts {programmes}");
 // "razy" serves every count but one ("raz").
@@ -166,116 +159,121 @@ const counts = fill(copy.cycle.counts, {
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 const dayMonth = (iso: string): string => `${Number(iso.slice(8, 10))} ${ROMAN[Number(iso.slice(5, 7)) - 1]}`;
-type RegisterRow =
-  | {
-      kind: "performance";
-      concertId: string;
-      date: string;
-      title: string;
-      repeat: boolean;
-      town: string;
-      place?: string;
-      liturgy: boolean;
-      href?: string;
-      sheet?: ImageMetadata;
-      press: readonly PressLink[];
-    }
-  | { kind: "act"; date: string };
-interface RegisterEvening {
+
+// The curator's frame for each evening, by its date: a photograph from that concert's gallery,
+// taken at the concert (a frame dated in the gallery must carry this evening's date), or the
+// concert's own image where its gallery holds none of the evening. An evening left out shows its
+// own poster if it has one, and otherwise no image. A key that names no evening of the register,
+// or a frame the concert does not hold, stops the build.
+const EVENING_FRAMES: Readonly<Record<string, string>> = {
+  "2024-01-20": "kd-wcielenie-5",
+  "2024-06-01": "kd-wolanie-5",
+  "2024-09-08": "kd-9-kart-7",
+  "2024-09-17": "kd-9-kart-9",
+  "2024-11-16": "kd-9-kart-4",
+  "2025-02-22": "kd-hymn-2",
+  "2025-09-14": "kd-aeternam-0",
+  "2025-10-18": "kd-aeternam-3",
+  "2026-05-16": "o-nas-bobola",
+  "2026-10-11": "kd-stworzenie-4",
+};
+// The act crosses the register as a band of the work the foundation first paid for: the
+// rehearsal of the first programme it organised, from that programme's gallery.
+const FOUNDING_FRAME = "kd-stworzenie-35";
+
+interface FrameSource {
+  readonly credit?: string | undefined;
+  readonly source?: string | undefined;
+}
+const shownFrames: FrameSource[] = [];
+const concertById = new Map(concerts.map((entry) => [entry.id, entry]));
+for (const date of Object.keys(EVENING_FRAMES)) {
+  if (!record.performances.some((p) => p.date === date)) {
+    throw new Error(`[fundacja] EVENING_FRAMES names ${date}, which is no evening of the register.`);
+  }
+}
+
+interface EveningCard {
+  readonly concertId: string;
   readonly date: string;
-  readonly town?: string;
-  readonly place?: string;
-  readonly press: readonly PressLink[];
-}
-/** A title printed once, with every evening it covers under it. */
-interface RegisterEntry {
-  readonly kind: "programme" | "act";
-  readonly concertId?: string;
   readonly title: string;
-  readonly href?: string;
+  readonly town: string;
+  readonly place?: string;
   readonly liturgy: boolean;
-  readonly evenings: RegisterEvening[];
-}
-/** One cell of the register: a sheet over its programme's entry, or entries without a sheet. */
-interface RegisterBlock {
-  readonly sheet?: ImageMetadata;
   readonly href?: string;
-  readonly entries: RegisterEntry[];
+  readonly press: readonly PressLink[];
+  /** The evening's photograph, cut 3:2, or its poster as designed. */
+  readonly image?: { readonly kind: "frame" | "poster"; readonly shot: CroppedShot };
 }
-const registerRows: RegisterRow[] = [
-  ...record.performances.map((p): RegisterRow => {
-    const sheet = p.poster ? photoOptional(p.poster) : undefined;
-    return {
-      kind: "performance",
-      concertId: p.concertId,
-      date: p.date,
-      title: p.title,
-      repeat: p.repeat,
-      town: p.town,
-      ...(p.place ? { place: p.place } : {}),
-      liturgy: p.liturgy,
-      ...(p.href ? { href: p.href } : {}),
-      ...(sheet ? { sheet } : {}),
-      press: p.press,
-    };
-  }),
-  { kind: "act" as const, date: FOUNDATION.foundedOn },
-].sort((a, b) => a.date.localeCompare(b.date));
-const eveningOf = (row: RegisterRow): RegisterEvening =>
-  row.kind === "act"
-    ? { date: row.date, press: [] }
-    : { date: row.date, town: row.town, ...(row.place ? { place: row.place } : {}), press: row.press };
-const entryOf = (row: RegisterRow): RegisterEntry =>
-  row.kind === "act"
-    ? { kind: "act", title: copy.cycle.actRow, liturgy: false, evenings: [eveningOf(row)] }
-    : {
-        kind: "programme",
-        concertId: row.concertId,
-        title: row.title,
-        liturgy: row.liturgy,
-        ...(row.href ? { href: row.href } : {}),
-        evenings: [eveningOf(row)],
-      };
-// A sheet opens a cell, and every cell prints its programme's title, a repeat's own sheet included.
-// An evening sung again without a sheet of its own joins the entry it repeats when that entry is the
-// last one in the year; any other row without a sheet never borrows a neighbour's and opens (or
-// joins) a cell with none, with its own title.
-const toBlocks = (rows: readonly RegisterRow[]): RegisterBlock[] =>
-  rows.reduce<RegisterBlock[]>((blocks, row) => {
-    const current = blocks.at(-1);
-    const sheet = row.kind === "performance" ? row.sheet : undefined;
-    if (!sheet && current) {
-      const last = current.entries.at(-1);
-      if (row.kind === "performance" && row.repeat && last?.concertId === row.concertId) {
-        last.evenings.push(eveningOf(row));
-        return blocks;
-      }
-      if (!current.sheet) {
-        current.entries.push(entryOf(row));
-        return blocks;
-      }
+const cardOf = async (p: (typeof record.performances)[number]): Promise<EveningCard> => {
+  const entry = concertById.get(p.concertId);
+  if (!entry) throw new Error(`[fundacja] the register's "${p.concertId}" is not in the corpus.`);
+  const frameName = EVENING_FRAMES[p.date];
+  let image: EveningCard["image"];
+  if (frameName) {
+    const frame = entry.data.gallery.find((shot) => shot.img === frameName);
+    const ownImage = entry.data.about?.img === frameName;
+    if (!frame && !ownImage) throw new Error(`[fundacja] "${frameName}" is neither in the gallery nor the image of "${p.concertId}".`);
+    if (frame && (frame.moment === "rehearsal" || (frame.date && frame.date !== p.date))) {
+      throw new Error(`[fundacja] "${frameName}" is not a frame of the evening of ${p.date}.`);
     }
-    return [
-      ...blocks,
-      {
-        ...(sheet ? { sheet } : {}),
-        ...(row.kind === "performance" && row.href ? { href: row.href } : {}),
-        entries: [entryOf(row)],
-      },
-    ];
-  }, []);
-const registerYears = [...new Set(registerRows.map((row) => row.date.slice(0, 4)))].map((year) => ({
-  year,
-  blocks: toBlocks(registerRows.filter((row) => row.date.startsWith(year))),
-}));
+    const img = photoOptional(frameName);
+    if (img) {
+      shownFrames.push(frame ?? {});
+      image = { kind: "frame", shot: await croppedShot(img, { aspect: 3 / 2, widths: [320, 480, 720, 960] }) };
+    }
+  } else if (p.poster) {
+    const sheet = photoOptional(p.poster);
+    if (sheet) {
+      image = {
+        kind: "poster",
+        shot: await croppedShot(sheet, { aspect: sheet.width / sheet.height, widths: [160, 240, 320, 480] }),
+      };
+    }
+  }
+  return {
+    concertId: p.concertId,
+    date: p.date,
+    title: p.title,
+    town: p.town,
+    ...(p.place ? { place: p.place } : {}),
+    liturgy: p.liturgy,
+    ...(p.href ? { href: p.href } : {}),
+    press: p.press,
+    ...(image ? { image } : {}),
+  };
+};
+const evenings = await Promise.all(
+  [...record.performances].sort((a, b) => a.date.localeCompare(b.date)).map(cardOf),
+);
+// The act divides the register: the evenings the ensemble organised itself, the band, then the
+// evenings the foundation organised.
+const foundedOn = FOUNDATION.foundedOn;
+const eveningsBefore = evenings.filter((e) => e.date < foundedOn);
+const eveningsAfter = evenings.filter((e) => e.date >= foundedOn);
+
+const firstOrganised = eveningsAfter.find((e) => !e.liturgy);
+const foundingFrame = firstOrganised && concertById.get(firstOrganised.concertId)?.data.gallery.find((shot) => shot.img === FOUNDING_FRAME);
+const foundingImg = photoOptional(FOUNDING_FRAME);
+if (!foundingFrame || foundingFrame.moment !== "rehearsal" || !foundingImg) {
+  throw new Error(`[fundacja] "${FOUNDING_FRAME}" is no rehearsal frame of the first programme the foundation organised.`);
+}
+shownFrames.push(foundingFrame);
+const foundingShot = await croppedShot(foundingImg, { aspect: 2.4, widths: [720, 1080, 1440, 1920, 2560] });
+
+// Who took the photographs of the evenings and the band, once, at the register's end.
+const registerCredit = creditSentence(
+  [...new Set(shownFrames.flatMap((f) => (f.credit ? [f.credit] : [])))],
+  [...new Set(shownFrames.flatMap((f) => (!f.credit && f.source ? [f.source] : [])))],
+  shownFrames.some((f) => !f.credit && !f.source),
+  lang,
+  "head",
+);
+
 // The evening the excerpts were recorded at, which prints the player. A corpus edit that drops it
 // from the register, or dates the recording to an evening that is not there, stops the build.
-const isRecorded = (entry: RegisterEntry, evening: RegisterEvening): boolean =>
-  entry.concertId === listenEntry.id && evening.date === listenDate;
-const recordedEvenings = registerYears.flatMap((group) =>
-  group.blocks.flatMap((block) => block.entries.flatMap((entry) => entry.evenings.filter((evening) => isRecorded(entry, evening)))),
-);
-if (excerpts && recordedEvenings.length !== 1) {
+const isRecorded = (card: EveningCard): boolean => card.concertId === listenEntry.id && card.date === listenDate;
+if (excerpts && evenings.filter(isRecorded).length !== 1) {
   throw new Error(`[fundacja] the excerpts of "${listenEntry.id}" need exactly one evening on ${listenDate} in the register.`);
 }
 
@@ -344,8 +342,8 @@ const registryRows = [
 // The social card is the opening's church full of listeners, the frame the headline is about, cut
 // to the card from the top as the opening cuts it. The nave plate stands in on a checkout without
 // the photograph (photos are uploaded to the host by hand).
-const ogImage = openingWideImg ?? bleedPair("chor-nawa").desktop;
-const ogImageCut = openingWideImg ? "top" : undefined;
+const ogImage = openingImg ?? bleedPair("chor-nawa").desktop;
+const ogImageCut = openingImg ? "top" : undefined;
 
 // The page is about the foundation, and the foundation node is the site's one description of it
 // (lib/foundationSchema) — the same `@id` /o-nas and every concert's organiser point at. Only the
@@ -395,30 +393,29 @@ const jsonLd = {
   <FoundationChrome current="/fundacja" lang={lang} availableLocales={available} />
 
   <main id="tresc" class="fp vf">
-    {/* ── Opening ───────────────────────────────────────────────────────────────────────── */}
-    {/* The headline and the photograph it is about share the first screen: the photograph takes
-        whatever the headline leaves of it, down to the fold. Under it the caption hangs in the
-        margin, and the lead and the acts stand on the content's edge. */}
-    <header class="vf-opening">
-      <div class="vf-opening-first">
-        <div class="fp-measure">
-          <h1 class="fp-display">{copy.hero.title}</h1>
-        </div>
-        {opening && (
-          <div class="vf-opening-photo">
-            {/* The caption beside it says what the frame shows, so the image's alt is empty rather
-                than the same sentence twice. */}
-            <picture>
-              <source media="(min-aspect-ratio: 1/1)" srcset={opening.wide.srcset} sizes="100vw" width={opening.wide.width} height={opening.wide.height} />
-              <img src={opening.tall.src} srcset={opening.tall.srcset} sizes="100vw" width={opening.tall.width} height={opening.tall.height} alt="" decoding="async" fetchpriority="high" />
-            </picture>
-          </div>
-        )}
-      </div>
-      <div class="fp-measure">
-        <div class="fp-row vf-opening-after">
-          {opening && <p class="fp-margin fp-caption vf-opening-caption">{openingCaption}<span class="fp-credit">{openingCredit}</span></p>}
-          <div class="fp-body">
+    {/* ── The evenings, at night ────────────────────────────────────────────────────────────── */}
+    {/* The opening, the cycle and the register stand on the night the photographs were taken in;
+        the page turns to paper at the ask, after the last concert. The bar takes night glass over
+        the whole of it. Compositions: spec § 12, stage 1. */}
+    <div class="fp-night vf-night" data-chrome-night>
+      {/* ── Opening (nospr-1440-01, nospr-390-01) ─────────────────────────────────────────── */}
+      {/* The headline from the margin's edge, its last line running onto the photograph of the
+          listeners, which stands on c2–c3 and crosses the fold; the lead and the act on the left,
+          beside it. On a phone the photograph comes first and the headline under it. */}
+      <header class="vf-opening">
+        <div class="fp-measure vf-opening-stage">
+          <h1 class="vf-opening-title">{copy.hero.title}</h1>
+          {opening && (
+            <>
+              {/* The caption says what the frame shows, so the image's alt is empty rather than
+                  the same sentence twice. */}
+              <div class="vf-opening-photo">
+                <img src={opening.src} srcset={opening.srcset} sizes="(min-width: 1440px) 676px, (min-width: 1024px) 47vw, 100vw" width={opening.width} height={opening.height} alt="" decoding="async" fetchpriority="high" />
+              </div>
+              <p class="fp-caption vf-opening-caption">{openingCaption}<span class="fp-credit">{openingCredit}</span></p>
+            </>
+          )}
+          <div class="vf-opening-text">
             <p class="fp-lead">{copy.hero.lead}</p>
             <p class="vf-acts">
               <a class="vf-act" href="#wsparcie">{copy.hero.supportLink}</a>
@@ -426,91 +423,96 @@ const jsonLd = {
             </p>
           </div>
         </div>
-      </div>
-    </header>
+      </header>
 
-    {/* ── The cycle ─────────────────────────────────────────────────────────────────────── */}
-    {/* The road to every concert on the ensemble's site stands under the counts, so the last
-        programme of the register is followed directly by the ask. */}
-    <section class="vf-cycle" aria-label={t.cycleAria}>
-      <div class="fp-measure">
-        <div class="fp-entry">
-          <h2 class="fp-margin fp-label">{cycleTitle}</h2>
-          <div class="fp-body">
+      {/* ── The cycle (hfa-1440-04, hfa-390-05) ───────────────────────────────────────────── */}
+      {/* The heading large on the right, the paragraph on the left a little lower, the counts and the
+          road to every concert as the heading's note. */}
+      <section class="vf-cycle" aria-label={t.cycleAria}>
+        <div class="fp-measure vf-cycle-stage">
+          <div class="vf-cycle-head">
+            <h2 class="vf-cycle-title">{cycleTitle}</h2>
+            <p class="vf-cycle-note">
+              <span>{counts}</span>
+              <a class="fp-link" href={hrefConcerts}>{copy.cycle.allLink}</a>
+            </p>
+          </div>
+          <div class="vf-cycle-text">
             <p class="fp-text" set:html={copy.cycle.bodyHtml} />
-            <p class="fp-text">{counts}</p>
-            <p class="fp-more"><a class="fp-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
           </div>
         </div>
 
-        {/* One object: the register, a grid of programmes, one entry a year. Each sheet hangs from
-            its year's line with its programme's title directly under it and the evenings it was
-            sung under that. The sheet is a second road to the same concert page as its title, so
-            it stays out of the tab order and the accessibility tree; the title is the link a
-            keyboard and a screen reader meet. */}
+        {/* ── The register (nospr-1440-03/-04, nospr-390-03/-04; the band nospr-1440-02) ───── */}
+        {/* One card for each evening, in the order sung: the town over the photograph, the date
+            hanging beside it, the programme's title under it, then the building, the press and, on
+            the recorded evening, the excerpts. From 1024px two columns, the second half a card
+            lower, so the dates read as a zigzag. The photograph is a second road to the concert
+            page beside its title, so it stays out of the tab order and the accessibility tree; the
+            title is the link a keyboard and a screen reader meet. The act of 15 IV 2026 crosses
+            the list as a band. */}
         <div class="vf-register" role="group" aria-label={copy.cycle.registerLabel}>
-          {registerYears.map((group) => (
-            <section class="fp-entry vf-register-year" aria-label={group.year}>
-              <p class="fp-margin fp-label vf-register-yearnum" aria-hidden="true">{group.year}</p>
-              <div class="fp-body vf-register-blocks">
-                {group.blocks.map((block) => (
-                  <div class="vf-register-block">
-                    {block.sheet && (
-                      <a class="vf-register-sheet" href={block.href} tabindex="-1" aria-hidden="true">
-                        <Picture
-                          src={block.sheet}
-                          formats={["avif", "webp"]}
-                          widths={[240, 360, 480, 720]}
-                          width={Math.min(block.sheet.width, 720)}
-                          sizes="(min-width: 1440px) 316px, (min-width: 1024px) 22vw, (min-width: 720px) 31vw, 45vw"
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </a>
-                    )}
-                    {block.entries.map((entry) => (
-                      <div class:list={["vf-register-entry", entry.kind === "act" && "vf-register-act"]}>
-                        <p class="vf-register-title">
-                          {entry.kind === "act" ? (
-                            entry.title
-                          ) : entry.href ? (
-                            <a href={entry.href}><em>{entry.title}</em></a>
-                          ) : (
-                            <em>{entry.title}</em>
-                          )}
-                          {entry.liturgy && <span class="vf-register-mark">{copy.cycle.liturgy}</span>}
-                        </p>
-                        <ol class="vf-register-evenings">
-                          {entry.evenings.map((evening) => (
-                            <li class="vf-register-evening">
-                              <span class="vf-register-date">{dayMonth(evening.date)}</span>
-                              {evening.town && <span class="vf-register-town">{evening.town}</span>}
-                              {evening.place && <span class="vf-register-place">{evening.place}</span>}
-                              {evening.press.length > 0 && (
-                                <span class="vf-register-press">
-                                  {copy.cycle.press}
-                                  {evening.press.map((item, i) => (
-                                    <>{i > 0 ? ", " : " "}<a href={item.href} rel="noopener">{item.outlet}</a></>
-                                  ))}
-                                </span>
-                              )}
-                              {excerpts && isRecorded(entry, evening) && (
-                                <ExcerptsGlyph excerpts={excerpts} labels={excerptLabels} lang={lang} candle={candle} title={listenTitle} line={excerptLine} />
-                              )}
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    ))}
+          {[eveningsBefore, eveningsAfter].map((list, part) => (
+            <>
+              {part === 1 && (
+                <div class="vf-founding">
+                  <img class="vf-founding-img" src={foundingShot.src} srcset={foundingShot.srcset} sizes="100vw" width={foundingShot.width} height={foundingShot.height} alt="" loading="lazy" decoding="async" />
+                  <div class="fp-measure vf-founding-text">
+                    <p class="vf-founding-date"><em>{dayMonth(foundedOn)} {foundedOn.slice(0, 4)}</em></p>
+                    <h3 class="vf-founding-title">{copy.cycle.actRow}</h3>
                   </div>
-                ))}
+                </div>
+              )}
+              <div class="fp-measure">
+                <ol class="vf-evenings">
+                  {list.map((card, i) => (
+                    <li class="vf-card" style={`--col: ${(i % 2) + 1}; --row: ${i + 1}`}>
+                      <p class="vf-card-town">
+                        {card.town}
+                        {card.liturgy && <> / <em>{copy.cycle.liturgy}</em></>}
+                      </p>
+                      <p class="vf-card-date">
+                        <span class="vf-card-day">{dayMonth(card.date)}</span>
+                        <span class="vf-card-year">{card.date.slice(0, 4)}</span>
+                      </p>
+                      {card.image && (
+                        <a class:list={["vf-card-image", card.image.kind === "poster" && "is-poster"]} href={card.href} tabindex="-1" aria-hidden="true">
+                          <img
+                            src={card.image.shot.src}
+                            srcset={card.image.shot.srcset}
+                            sizes={card.image.kind === "poster" ? "(min-width: 1024px) 230px, 45vw" : "(min-width: 1440px) 474px, (min-width: 1024px) 33vw, 80vw"}
+                            width={card.image.shot.width}
+                            height={card.image.shot.height}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </a>
+                      )}
+                      <h3 class="vf-card-title">
+                        {card.href ? <a href={card.href}><em>{card.title}</em></a> : <em>{card.title}</em>}
+                      </h3>
+                      {card.place && <p class="vf-card-place">{card.place}</p>}
+                      {card.press.length > 0 && (
+                        <p class="vf-card-press">
+                          {copy.cycle.press}
+                          {card.press.map((item, k) => (
+                            <>{k > 0 ? ", " : " "}<a href={item.href} rel="noopener">{item.outlet}</a></>
+                          ))}
+                        </p>
+                      )}
+                      {excerpts && isRecorded(card) && (
+                        <ExcerptsGlyph excerpts={excerpts} labels={excerptLabels} lang={lang} candle={candle} title={listenTitle} line={excerptLine} />
+                      )}
+                    </li>
+                  ))}
+                </ol>
+                {part === 1 && registerCredit && <p class="fp-caption vf-register-credit">{registerCredit}</p>}
               </div>
-            </section>
+            </>
           ))}
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     {/* ── Support ───────────────────────────────────────────────────────────────────────── */}
     {/* The ask follows the last programme of the register at the register's own joint, as the
@@ -762,69 +764,120 @@ const jsonLd = {
   /* The grid, the entry, the scale and the two inks are the pages' shared system
      (styles/foundation-page.css). What follows is particular to a section. */
 
-  /* ── Opening ─────────────────────────────────────────────────────────────────────────────────
-     The headline and the photograph fill the first screen together: a grid at least the viewport
-     tall, the headline at its natural height and the photograph in the rest. The image is laid
-     absolutely inside its row, so its own proportion never props the row open, and crops by
-     `object-fit` toward the top. The padding clears the fixed chrome (70px) before the air. */
-  .vf-opening-first { display: grid; grid-template-rows: auto minmax(18rem, 1fr); row-gap: clamp(24px, 3vw, 40px); min-height: 100svh; padding-top: calc(70px + clamp(24px, 3.4vw, 48px)); }
-  /* A grid item with auto inline margins shrinks to its content; the measure is stated instead. */
-  .vf-opening-first > .fp-measure { box-sizing: border-box; width: 100%; max-width: calc(1240px + 2 * var(--gutter)); }
-  .vf-opening-photo { position: relative; overflow: hidden; background: color-mix(in oklab, var(--ink) 8%, var(--paper)); }
-  .vf-opening-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-  .vf-opening-after { padding-block: var(--fp-joint-top) var(--fp-joint-end); }
-  /* On a phone the caption stands between the photograph and the lead. */
-  .vf-opening-caption { margin-bottom: 28px; }
-  @media (min-width: 720px) { .vf-opening-caption { margin-bottom: 0; } }
+  /* ── The evenings, at night ──────────────────────────────────────────────────────────────────
+     Sizes are the reference frames' (spec § 12, stage 1), each section its own: the headline as
+     NOSPR's (≈ 88px at 1440), the cycle's heading as HFA's (≈ 65px), the evening's title as
+     NOSPR's (36px), the band's two lines as NOSPR's (45 / 70px). */
+  .vf-night {
+    --vf-h1: clamp(40px, 6.1vw, 92px);
+    --vf-h2: clamp(32px, 4.5vw, 68px);
+    --vf-title: clamp(22px, 2.5vw, 37px);
+    --vf-day: clamp(20px, 2.2vw, 32px);
+    --vf-datecol: clamp(64px, 7.5vw, 108px);
+  }
 
-  /* Acts: the primary is a filled ink block; every other road is an underlined word. */
+  /* ── Opening ─────────────────────────────────────────────────────────────────────────────────
+     On a phone: the listeners under the bar, the headline under them, the lead and the act, and
+     the caption last, so the headline stays on the first screen. From 1024px the margin-and-three-columns grid:
+     the headline over the margin, c1 and c2; the photograph on c2–c3 from the headline's last
+     line down, over the fold; the lead and the act on the margin and c1 beside the photograph.
+     The headline is laid over the photograph's top, so a shade at the photograph's head keeps
+     its last line legible on the frame. */
+  .vf-opening { padding-top: calc(70px + clamp(16px, 2vw, 28px)); }
+  .vf-opening-stage { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vf-opening-title { order: 2; margin: clamp(28px, 6vw, 40px) 0 0; max-width: 9.2em; font-size: var(--vf-h1); font-style: italic; font-weight: 400; line-height: 1.02; letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
+  .vf-opening-photo { order: 1; position: relative; margin: 0; }
+  .vf-opening-photo img { display: block; width: 100%; height: auto; }
+  .vf-opening-text { order: 3; margin-top: 24px; }
+  .vf-opening-caption { order: 4; margin: 40px 0 0; }
+  @media (min-width: 1024px) {
+    .vf-opening { padding-top: calc(70px + clamp(56px, 6.5vw, 112px)); }
+    .vf-opening-stage { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); }
+    .vf-opening-title { order: 0; grid-column: 1 / 4; grid-row: 1; position: relative; z-index: 1; margin: 0; max-width: 8.4em; }
+    /* The photograph starts in the row under the headline and is pulled up by one line of it, so
+       the headline's last line lies on the frame whatever the number of lines in a locale. */
+    .vf-opening-photo { order: 0; grid-column: 3 / -1; grid-row: 2 / span 2; margin-top: calc(var(--vf-h1) * -1.12); }
+    .vf-opening-photo::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--vf-h1) * 1.4); background: linear-gradient(to bottom, color-mix(in oklab, var(--night) 55%, transparent), transparent); pointer-events: none; }
+    .vf-opening-text { order: 0; grid-column: 1 / 3; grid-row: 2; margin: 0; padding: clamp(32px, 4vw, 56px) clamp(8px, 2vw, 32px) 0 0; }
+    .vf-opening-caption { order: 0; grid-column: 3 / -1; grid-row: 4; margin: 14px 0 0; }
+  }
+
+  /* Acts: the primary is a filled block in the ground's ink; every other road is an underlined word. */
   .vf-acts { margin: 30px 0 0; font-size: var(--fp-reading); display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; }
   .vf-act { display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 2px; background: var(--ink); color: var(--paper); font-weight: 500; font-size: var(--fp-reading); line-height: 1.2; text-decoration: none; transition: background-color .25s var(--ease); }
   .vf-act:hover, .vf-act:focus-visible { background: color-mix(in oklab, var(--ink) 82%, var(--paper)); }
 
-  /* ── The register ────────────────────────────────────────────────────────────────────────────
-     One entry a year, the year in the margin. Its cells take the content columns (two a row on a
-     phone, where the year stands above them). A cell is a sheet hanging from the year's line, its
-     programme's title directly under it, then the evenings it was sung: date, town, the building.
-     Sheets of different proportions keep one top edge and end where they end. A sheet is shown as
-     designed: no shadow, no frame beyond a hairline that keeps a pale sheet's edge on the paper. A
-     cell without a sheet (the foundation's act, a liturgy) starts on the same line. The cells
-     carry the joint's lower padding, so a year's entry adds none of its own. */
-  .vf-register-year { padding-bottom: 0; }
-  .vf-register-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-items: start; }
-  .vf-register-block { grid-column: auto; padding-bottom: var(--fp-joint-end); }
-  .vf-register-sheet { display: block; margin-bottom: 14px; }
-  .vf-register-sheet :global(img) { display: block; width: 100%; height: auto; background: color-mix(in oklab, var(--ink) 6%, var(--paper)); outline: 1px solid var(--fp-rule); outline-offset: -1px; }
-  .vf-register-entry + .vf-register-entry { margin-top: 20px; }
-  .vf-register-title { margin: 0; font-size: var(--fp-reading); line-height: 1.35; color: var(--ink); text-wrap: balance; }
-  .vf-register-title a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 22%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
-  .vf-register-title a:hover, .vf-register-title a:focus-visible { text-decoration-color: currentColor; }
-  .vf-register-mark { margin-left: .5em; font-size: var(--fp-small); font-style: italic; color: var(--fp-muted); }
-  .vf-register-act .vf-register-title { font-style: italic; color: var(--fp-muted); }
-  .vf-register-evenings { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
-  .vf-register-evening { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); column-gap: 10px; align-items: baseline; font-size: var(--fp-label); line-height: 1.4; }
-  .vf-register-date { font-variant-numeric: lining-nums tabular-nums; color: var(--fp-muted); }
-  .vf-register-town { font-variant-caps: all-small-caps; letter-spacing: .04em; color: var(--ink); }
-  /* On a phone the building's name runs the cell's full width; from 720px it stands under the town. */
-  .vf-register-place { grid-column: 1 / -1; font-size: var(--fp-small); line-height: 1.4; color: var(--fp-muted); }
-  /* Coverage by others, under the building it took place in: a quiet line whose outlets are links. */
-  .vf-register-press { grid-column: 1 / -1; margin-top: 2px; font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
-  .vf-register-press a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
-  .vf-register-press a:hover, .vf-register-press a:focus-visible { text-decoration-color: currentColor; }
-  /* The recorded evening's excerpts (ExcerptsPlayer's `line`): one more line of the evening, under
-     its building, at the evening's size and in ink, the play mark drawn before the words because a
-     pause has no glyph in this face. In a phone's two-up cell the words wrap, so the mark stands
-     on the first line, not between the two. The island's button carries no scope attribute. */
-  .vf-register-evening :global(.vf-register-listen) { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: flex-start; gap: 8px; min-height: 32px; margin: 2px 0 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; font-family: var(--fp-face); font-size: var(--fp-label); line-height: 1.4; text-align: left; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
-  .vf-register-evening :global(.vf-register-listen:not(:disabled):hover) { text-decoration-color: currentColor; }
-  .vf-register-evening :global(.vf-register-listen:disabled) { cursor: default; color: var(--fp-muted); }
-  .vf-register-evening :global(.vf-register-listen-mark) { flex: none; margin-top: calc((1.4em - 15px) / 2); }
-  .vf-register-evening :global(.vf-register-listen-mark svg) { display: block; width: 15px; height: 15px; margin-left: -3px; }
-  @media (min-width: 720px) {
-    .vf-register-blocks { grid-template-columns: subgrid; column-gap: var(--fp-gap); }
-    .vf-register-evening { grid-template-columns: 4.2em minmax(0, 1fr); column-gap: 14px; }
-    .vf-register-place, .vf-register-press, .vf-register-evening :global(.vf-register-listen) { grid-column: 2; }
+  /* ── The cycle ───────────────────────────────────────────────────────────────────────────────
+     hfa-1440-04: the heading on c2–c3, its note under it set flush right; the paragraph on the
+     margin and c1, starting lower than the heading by about its own line and a third. A phone
+     reads heading, note, paragraph. */
+  .vf-cycle-stage { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: clamp(96px, 11vw, 168px) clamp(72px, 8vw, 128px); }
+  .vf-cycle-title { margin: 0; max-width: 12em; font-size: var(--vf-h2); font-weight: 500; line-height: 1.02; letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
+  .vf-cycle-note { display: grid; gap: 6px; justify-items: start; margin: 22px 0 0; font-size: var(--fp-label); line-height: 1.45; color: var(--fp-muted); }
+  .vf-cycle-text { margin-top: 32px; }
+  .vf-cycle-text .fp-text { max-width: 30em; }
+  @media (min-width: 1024px) {
+    .vf-cycle-stage { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); }
+    .vf-cycle-head { grid-column: 3 / -1; grid-row: 1; }
+    .vf-cycle-note { justify-items: end; margin-top: 34px; text-align: right; }
+    .vf-cycle-text { grid-column: 1 / 3; grid-row: 1; margin-top: calc(var(--vf-h2) * 1.35); }
   }
+
+  /* ── The register ────────────────────────────────────────────────────────────────────────────
+     A card: a hairline across it, the town over the image, the date in a column hanging left of
+     the image's top, then title, building, press and the excerpts on the image's edge. From
+     1024px two columns: card n takes rows n to n+1 in column 1 or 2 by turn, so each card starts
+     half a card below its neighbour across and the order sung reads left, right, left. */
+  .vf-evenings { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(48px, 10vw, 64px); }
+  .vf-card { display: grid; grid-template-columns: var(--vf-datecol) minmax(0, 1fr); align-content: start; padding-top: 12px; border-top: 1px solid var(--fp-rule); }
+  .vf-card > * { grid-column: 2; }
+  .vf-card-town { grid-row: 1; margin: 0 0 14px; font-size: var(--fp-label); line-height: 1.3; font-variant-caps: all-small-caps; letter-spacing: .05em; color: var(--ink); }
+  .vf-card-town em { font-variant-caps: normal; letter-spacing: 0; color: var(--fp-muted); }
+  /* Scoped, `.vf-card > *` outweighs a single class, so the date's column is stated from the card. */
+  .vf-card .vf-card-date { grid-column: 1; grid-row: 2; display: grid; gap: 6px; align-content: start; margin: 0; line-height: 1; }
+  .vf-card-day { font-size: var(--vf-day); font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+  .vf-card-year { font-size: var(--fp-small); font-variant-numeric: lining-nums; color: var(--fp-muted); }
+  .vf-card-image { grid-row: 2; display: block; }
+  .vf-card-image img { display: block; width: 100%; height: auto; }
+  /* A poster stands at a photograph's height, as designed, so a sheet reads as the evening's
+     paper rather than its picture. */
+  .vf-card-image.is-poster img { width: auto; height: auto; max-width: 62%; outline: 1px solid var(--fp-rule); outline-offset: -1px; }
+  .vf-card-title { margin: clamp(16px, 1.8vw, 26px) 0 0; font-size: var(--vf-title); font-weight: 400; line-height: 1.1; letter-spacing: -0.006em; color: var(--ink); text-wrap: balance; }
+  .vf-card-title a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 22%, transparent); text-underline-offset: .16em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
+  .vf-card-title a:hover, .vf-card-title a:focus-visible { text-decoration-color: currentColor; }
+  .vf-card-place { margin: 12px 0 0; font-size: var(--fp-label); line-height: 1.4; color: var(--fp-muted); }
+  .vf-card-press { margin: 6px 0 0; font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
+  .vf-card-press a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
+  .vf-card-press a:hover, .vf-card-press a:focus-visible { text-decoration-color: currentColor; }
+  /* The recorded evening's excerpts (ExcerptsPlayer's `line`): one more line of the evening, under
+     its building, in ink, the play mark drawn before the words because a pause has no glyph in
+     this face. When the words wrap, the mark stays on the first line. The island's button carries
+     no scope attribute. */
+  .vf-card :global(.vf-register-listen) { grid-column: 2; justify-self: start; display: inline-flex; align-items: flex-start; gap: 8px; min-height: 32px; margin: 10px 0 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; font-family: var(--fp-face); font-size: var(--fp-label); line-height: 1.4; text-align: left; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
+  .vf-card :global(.vf-register-listen:not(:disabled):hover) { text-decoration-color: currentColor; }
+  .vf-card :global(.vf-register-listen:disabled) { cursor: default; color: var(--fp-muted); }
+  .vf-card :global(.vf-register-listen-mark) { flex: none; margin-top: calc((1.4em - 15px) / 2); }
+  .vf-card :global(.vf-register-listen-mark svg) { display: block; width: 15px; height: 15px; margin-left: -3px; }
+  .vf-register-credit { margin: clamp(40px, 5vw, 72px) 0 0; padding-bottom: clamp(72px, 8vw, 128px); }
+  @media (min-width: 1024px) {
+    .vf-evenings { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(48px, 7vw, 120px); row-gap: 0; }
+    .vf-card { grid-column: var(--col); grid-row: var(--row) / span 2; margin-bottom: clamp(56px, 6vw, 96px); }
+  }
+
+  /* ── The founding (nospr-1440-02) ────────────────────────────────────────────────────────────
+     A full-bleed band of the rehearsal across the list, darker toward the words, the date in
+     italic over the act. */
+  .vf-founding { position: relative; display: grid; align-items: start; min-height: clamp(320px, 30vw, 460px); margin: clamp(8px, 2vw, 24px) 0 clamp(56px, 7vw, 112px); overflow: hidden; }
+  .vf-founding-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .vf-founding::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, color-mix(in oklab, var(--night) 78%, transparent), color-mix(in oklab, var(--night) 30%, transparent) 75%); pointer-events: none; }
+  .vf-founding-text { position: relative; z-index: 1; width: 100%; padding-block: clamp(40px, 5vw, 72px); }
+  .vf-founding-date { margin: 0; font-size: clamp(24px, 3.1vw, 46px); line-height: 1; color: var(--ink); }
+  .vf-founding-title { margin: clamp(10px, 1.2vw, 16px) 0 0; max-width: 13em; font-size: clamp(34px, 4.9vw, 72px); font-weight: 500; line-height: 1.02; letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
+
+  /* The ask is the first thing on paper, after the night: the change of ground is its joint, so
+     its first entry draws no hairline of its own. */
+  .vf-support { padding-top: clamp(56px, 7vw, 112px); }
+  .vf-support > .fp-measure > .fp-entry:first-child { border-top: 0; }
 
   /* ── Support ─────────────────────────────────────────────────────────────────────────────────
      The donation's body, transfer block, one-off gift and the join run on c1–c2; its notes stand in
