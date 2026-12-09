@@ -54,7 +54,7 @@ import { longDate } from "../../lib/dates";
 import { candleFrom } from "../../lib/candle";
 import { concertExcerpts } from "../../lib/excerpts";
 import { concertKey, overlayValue } from "../../lib/copyOverlay";
-import { assertPolishForm, foundationRecord } from "../../lib/foundationRecord";
+import { assertPolishForm, foundationRecord, type PressLink } from "../../lib/foundationRecord";
 import { FOUNDATION_ID, foundationNode } from "../../lib/foundationSchema";
 import { FOUNDATION, SOCIAL_NETWORK_NAMES } from "../../data/foundation";
 import { FOUNDATION_PAGE_LINKED, MECENAT_CONTACT, STATUTE_PATH } from "../../data/foundationSupport";
@@ -161,12 +161,14 @@ type RegisterRow =
       liturgy: boolean;
       href?: string;
       sheet?: ImageMetadata;
+      press: readonly PressLink[];
     }
   | { kind: "act"; date: string };
 interface RegisterEvening {
   readonly date: string;
   readonly town?: string;
   readonly place?: string;
+  readonly press: readonly PressLink[];
 }
 /** A title printed once, with every evening it covers under it. */
 interface RegisterEntry {
@@ -197,12 +199,15 @@ const registerRows: RegisterRow[] = [
       liturgy: p.liturgy,
       ...(p.href ? { href: p.href } : {}),
       ...(sheet ? { sheet } : {}),
+      press: p.press,
     };
   }),
   { kind: "act" as const, date: FOUNDATION.foundedOn },
 ].sort((a, b) => a.date.localeCompare(b.date));
 const eveningOf = (row: RegisterRow): RegisterEvening =>
-  row.kind === "act" ? { date: row.date } : { date: row.date, town: row.town, ...(row.place ? { place: row.place } : {}) };
+  row.kind === "act"
+    ? { date: row.date, press: [] }
+    : { date: row.date, town: row.town, ...(row.place ? { place: row.place } : {}), press: row.press };
 const entryOf = (row: RegisterRow): RegisterEntry =>
   row.kind === "act"
     ? { kind: "act", title: copy.cycle.actRow, liturgy: false, evenings: [eveningOf(row)] }
@@ -454,6 +459,14 @@ const jsonLd = {
                               <span class="vf-register-date">{dayMonth(evening.date)}</span>
                               {evening.town && <span class="vf-register-town">{evening.town}</span>}
                               {evening.place && <span class="vf-register-place">{evening.place}</span>}
+                              {evening.press.length > 0 && (
+                                <span class="vf-register-press">
+                                  {copy.cycle.press}
+                                  {evening.press.map((item, i) => (
+                                    <>{i > 0 ? ", " : " "}<a href={item.href} rel="noopener">{item.outlet}</a></>
+                                  ))}
+                                </span>
+                              )}
                             </li>
                           ))}
                         </ol>
@@ -621,9 +634,10 @@ const jsonLd = {
       </div>
     </section>
 
-    {/* ── The registry: the closing night band, then the wordmark ─────────────────────── */}
     {/* ── The registry: the closing night band ──────────────────────────────────────────── */}
-    <section class="vf-registry" id="fundacja-i-dokumenty" aria-label={t.registryAria}>
+    {/* `data-chrome-night`: while the band is under the bar, the bar mirrors to night glass
+        (SiteChrome). */}
+    <section class="vf-registry" id="fundacja-i-dokumenty" aria-label={t.registryAria} data-chrome-night>
       <div class="vf-wrap">
         <h2 class="vf-registry-h2">{copy.registry.h2}</h2>
         {/* Two columns of one weight: what a checker copies (the registry and the address) on the
@@ -691,12 +705,9 @@ const jsonLd = {
 
 <style>
   /* ── The page's ground ──────────────────────────────────────────────────────────────────────
-     Paper and ink are the foundation's own, set on the body so the chrome's paper state and the
-     canvas under it are the same sheet as the page. */
+     Paper and ink are the foundation's own, set on the body so the chrome's paper glass (mixed
+     from `--paper`) and the canvas under it are the same sheet as the page. */
   :global(body.page-fundacja) { --paper: #faf9f6; --ink: #151413; }
-  /* The chrome's solid glass states the site's paper as a literal; over this sheet it takes this
-     sheet's, or the bar stands as a creamier strip across the top. */
-  :global(body.page-fundacja .chrome.is-solid::after) { background-color: rgb(250 249 246 / .82); }
   .vf {
     --vf-face: "Brygada 1918", Georgia, serif;
     --vf-soft: color-mix(in oklab, var(--ink) 80%, var(--paper));
@@ -796,6 +807,10 @@ const jsonLd = {
   .vf-register-town { font-variant-caps: all-small-caps; letter-spacing: .04em; color: var(--vf-soft); }
   /* On a phone the building's name runs the cell's full width; from 720px it stands under the town. */
   .vf-register-place { grid-column: 1 / -1; font-size: 14px; line-height: 1.4; color: var(--vf-muted); }
+  /* Coverage by others, under the building it took place in: a quiet line whose outlets are links. */
+  .vf-register-press { grid-column: 1 / -1; margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--vf-muted); }
+  .vf-register-press a { color: var(--vf-soft); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
+  .vf-register-press a:hover, .vf-register-press a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
   @media (min-width: 720px) {
     .vf-register-year { grid-template-columns: 6rem minmax(0, 1fr); }
     .vf-register-yearnum { margin: 0; }
@@ -803,6 +818,7 @@ const jsonLd = {
     .vf-register-title { font-size: clamp(18px, 1.4vw, 20px); }
     .vf-register-evening { grid-template-columns: 4.2em minmax(0, 1fr); column-gap: 14px; font-size: 17px; }
     .vf-register-place { grid-column: 2; font-size: 15px; }
+    .vf-register-press { grid-column: 2; font-size: 15px; }
   }
   @media (min-width: 1024px) {
     .vf-register-blocks { grid-template-columns: repeat(3, minmax(0, 1fr)); }

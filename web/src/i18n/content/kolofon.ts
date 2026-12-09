@@ -5,7 +5,7 @@
  *  chrome in all three locales.
  *
  *  A COLOPHON IS MOSTLY OTHER PEOPLE'S NAMES, which is what makes the accounting here unusual: the
- *  page prints four typefaces, six collaborators, six photographers, a board of three and a
+ *  page prints five typefaces, six collaborators, six photographers, a board of three and a
  *  registry of numbers, and NONE of them is copy. What a language renders is the role beside a
  *  name, the material beside a label, and the four sentences the page is set by. Everything else is
  *  a name, a number, or Latin — `src/content/pages/kolofon.yaml` states the same division from the

@@ -138,8 +138,15 @@ typi:
       meta: "Mike Abbink i Bold Monday dla IBM · sans-serif do czytania"
     - id: "plex"
       meta: "Mike Abbink i Bold Monday dla IBM · monospace na meta i daty"
+    # The revival's four authors as the project credits them; the National Type Foundry's face,
+    # revived for the centenary of independence (2018).
+    - id: "brygada"
+      meta: >-
+        Mateusz Machalski, Borys Kosmynka, Ania Wieluńska i Przemysław Hoffer · antykwa Państwowej
+        Odlewni Czcionek odtworzona na stulecie niepodległości, na stronach fundacji
+  # No count: the list grows, and a number in the sentence would go stale with it.
   license: >-
-    Wszystkie cztery na licencji SIL Open Font License · hostowane z naszej domeny jako woff2
+    Wszystkie na licencji SIL Open Font License · hostowane z naszej domeny jako woff2
 
 imagines:
   # Gloss of `Imagines`. /obrazy's colophon glosses the same Latin as "Fotografie" — one rubric,

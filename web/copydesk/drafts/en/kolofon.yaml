@@ -73,7 +73,8 @@ page.kolofon.typi.items.cormorant.meta: "Christian Thalmann · a garalde roman f
 page.kolofon.typi.items.cinzel.meta: "Natanael Gama · an inscriptional capital for rubrics and roman numerals"
 page.kolofon.typi.items.sans.meta: "Mike Abbink and Bold Monday for IBM · a sans-serif for reading"
 page.kolofon.typi.items.plex.meta: "Mike Abbink and Bold Monday for IBM · a monospace for metadata and dates"
-page.kolofon.typi.license: "All four under the SIL Open Font License · served from our own domain as woff2"
+page.kolofon.typi.items.brygada.meta: "Mateusz Machalski, Borys Kosmynka, Ania Wieluńska and Przemysław Hoffer · a roman of the National Type Foundry, revived for the centenary of Polish independence, on the foundation's pages"
+page.kolofon.typi.license: "All under the SIL Open Font License · served from our own domain as woff2"
 
 page.kolofon.imagines.eyebrow: "Photographs"
 page.kolofon.imagines.lead: "Photographs from the Spiritual Concerts. Photographs with no credit — here and across the site — come from the ensemble's own archive and belong to the foundation."

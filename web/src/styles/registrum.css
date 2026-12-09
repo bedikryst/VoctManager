@@ -174,7 +174,8 @@
   --silk-quiet: var(--ink);
   --halo: none;
 }
-.chrome[data-tone="dark"].is-solid:not(.is-light) {
+.chrome[data-tone="dark"].is-solid:not(.is-light),
+.chrome.is-solid.is-night {
   --rubric: color-mix(in srgb, var(--crimson), var(--paper) 30%);
   --silk-quiet: var(--paper);
   --halo: 0 1px 2px rgba(8, 8, 7, 0.5), 0 2px 18px rgba(8, 8, 7, 0.45);
@@ -214,7 +215,8 @@
 .chrome.is-active:not(.is-on-dark) .registrum-hush {
   --hush-c: 244 241 233 / 0.2;
 }
-.chrome[data-tone="dark"].is-solid:not(.is-light) .registrum-hush {
+.chrome[data-tone="dark"].is-solid:not(.is-light) .registrum-hush,
+.chrome.is-solid.is-night .registrum-hush {
   --hush-c: 8 8 7 / 0.64;
 }
 .registrum:hover .registrum-hush,

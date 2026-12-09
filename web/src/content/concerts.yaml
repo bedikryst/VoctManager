@@ -2149,8 +2149,8 @@
   posterCredit: "Anna Marcisz · VoctEnsemble"
   # spotify (private — uncomment when playlist becomes public): https://open.spotify.com/playlist/2ncz4uimkLsFEvLhc3HqlM?si=417e9288f94a4201&pt=99e96a55d7b2cb60c5ac46b8a007f36e
   links:
-    - { label: Relacja prasowa ↗, href: "https://krakow.gosc.pl/doc/9466268.Niedzica-Koncert-dedykowany-Strefie-Gazy" }
-    - { label: Onet / KAI ↗, href: "https://www.onet.pl/informacje/kai/muzyczna-modlitwa-w-niedzicy-koncert-dla-strefy-gazy/l3pn8kc,30bc1058" }
+    - { label: Relacja prasowa ↗, href: "https://krakow.gosc.pl/doc/9466268.Niedzica-Koncert-dedykowany-Strefie-Gazy", outlet: Gość Niedzielny, on: "2025-10-18" }
+    - { label: Onet / KAI ↗, href: "https://www.onet.pl/informacje/kai/muzyczna-modlitwa-w-niedzicy-koncert-dla-strefy-gazy/l3pn8kc,30bc1058", outlet: Onet / KAI, on: "2025-10-18" }
   hasPage: true
   # Both evenings free entry, confirmed by the owner (2026-09-24).
   dates:
@@ -2576,8 +2576,10 @@
     - 100-lecie prowincji jezuickich
   bg: st-liturgia-bg
   links:
-    - { label: Transmisja Mszy ↗, href: "https://www.youtube.com/live/Bpxl8ozPa3s" }
-    - { label: Fotorelacja (Episkopat) ↗, href: "https://flic.kr/s/aHBqjCU2Dw" }
+    # The outlets as they sign: the broadcast is the Rakowiecka Jesuits' YouTube channel, the
+    # album the Polish Bishops' Conference's own (published as EpiskopatNews).
+    - { label: Transmisja Mszy ↗, href: "https://www.youtube.com/live/Bpxl8ozPa3s", outlet: Jezuici Rakowiecka }
+    - { label: Fotorelacja (Episkopat) ↗, href: "https://flic.kr/s/aHBqjCU2Dw", outlet: Konferencja Episkopatu Polski }
 
 - id: pochwala-stworzenia
   order: 7

@@ -80,7 +80,8 @@ page.kolofon.typi.items.cormorant.meta: "Christian Thalmann · une garalde pour 
 page.kolofon.typi.items.cinzel.meta: "Natanael Gama · une capitale inscriptionnelle pour les rubriques et les chiffres romains"
 page.kolofon.typi.items.sans.meta: "Mike Abbink et Bold Monday pour IBM · un sans-serif pour la lecture"
 page.kolofon.typi.items.plex.meta: "Mike Abbink et Bold Monday pour IBM · un monospace pour les métadonnées et les dates"
-page.kolofon.typi.license: "Tous les quatre sous licence SIL Open Font License · servis depuis notre domaine en woff2"
+page.kolofon.typi.items.brygada.meta: "Mateusz Machalski, Borys Kosmynka, Ania Wieluńska et Przemysław Hoffer · un romain de la Fonderie nationale de caractères de Pologne, recréé pour le centenaire de l'indépendance, sur les pages de la fondation"
+page.kolofon.typi.license: "Tous sous licence SIL Open Font License · servis depuis notre domaine en woff2"
 
 page.kolofon.imagines.eyebrow: "Photographies"
 page.kolofon.imagines.lead: "Photographies des Concerts Spirituels. Les photographies sans mention — ici comme dans tout le site — proviennent des archives de l'ensemble et appartiennent à la fondation."

@@ -64,6 +64,8 @@ cycle:
   actRow: "Ustanowienie Fundacji VoctFoundation"
   # Marks a sung Mass in the register; it is never counted.
   liturgy: "liturgia"
+  # Leads the outlets that covered an evening (from the corpus's `links[].outlet`), under it.
+  press: "Relacje:"
   allLink: "Koncerty na stronie zespołu"
 
 support:

@@ -1,13 +1,15 @@
 # The editorial text of /mecenat — Polish, and Polish only.
 #
-# A letter page for a patron who arrives by a personal link: one idea, what a patron takes on, one
-# person to talk to, and the foundation's page as the proof. Off the menu, indexable once the
-# foundation's pages are announced. Built from Anna Marcisz's own text; "Państwo" is used here and
-# nowhere else on the site. Spec: docs/specs/web-foundation-build-2026-12.md (its redesign is K2).
+# A letter page for a patron who arrives by a personal link: one idea, what a patron takes on and
+# what follows from it, one person to talk to, and the foundation's page as the proof. Off the
+# menu, indexable once the foundation's pages are announced. Built from Anna Marcisz's own text;
+# "Państwo" is used here and nowhere else on the site.
+# Spec: docs/specs/web-foundation-build-2026-12.md.
 #
-# WHAT IS NOT HERE. No amount: the board decided that no cost, rate or total is published. The
-# contact's name and function and the letterhead come from `data/foundation.ts`, the address from
-# `FOUNDATION.mail.patronage`.
+# WHAT IS NOT HERE. No amount: no cost, rate or total is published (spec § 2). The foundation's
+# name above the headline, the contact's name and function and the registry line come from
+# `data/foundation.ts`, the address from `FOUNDATION.mail.patronage`; the tax sentence is
+# /fundacja's (`transfer.tax`), printed under `about.body`.
 #
 # TRANSLATIONS ARE NOT HERE. They live in `src/content/pages.{en,fr}.yaml` under `page.mecenat.` +
 # the dotted path below, written by the copy desk.
@@ -20,7 +22,6 @@ meta:
     Mecenat VoctFoundation: udział w powstawaniu koncertów, zanim spotkają się z publicznością.
     Co obejmuje i z kim o nim rozmawiać.
 
-eyebrow: "Mecenat · VoctFoundation"
 h1: "Mecenat zaczyna się, zanim dzieło spotka się z publicznością."
 idea: >-
   To jedna z najstarszych form obecności przy sztuce: decyzja, że pewnej idei warto umożliwić
@@ -31,13 +32,15 @@ about:
   body: >-
     Mecenas pokrywa honoraria muzyków jednego koncertu, w całości albo w części. Honoraria są
     największą częścią kosztu każdego koncertu.
+  # Under /fundacja's tax sentence. The same rule /fundacja states for every donor (spec § 9,
+  # item 6, decided by the rule of § 1: the page promises no naming).
+  names: "Nazwisk mecenasów, tak jak darczyńców, nie publikujemy."
 
 presence:
   h2: "Obecność przy projekcie"
   body: >-
     Jedni chcą być blisko: poznać ideę i sposób powstawania projektu, przyjść na próbę generalną.
-    Inni wolą spotkać się dopiero z gotową formą. Mecenat może pozostać prywatny albo stać się
-    częścią publicznej historii projektu.
+    Inni wolą spotkać się dopiero z gotową formą.
   # A rehearsal: the context, nothing more (the press pack's caption rule).
   photoCaption: "Próba VoctEnsemble"
 
@@ -52,7 +55,7 @@ contact:
   role: "{function} VoctFoundation"
   # Prefilled into the reader's mail client.
   mailSubject: "Mecenat VoctFoundation"
-  # Under the foundation's letterhead (name, seat, KRS, NIP — data); leads to /fundacja#przelew.
+  # Under the foundation's registry line (name, seat, KRS, NIP: data); leads to /fundacja#przelew.
   transferLink: "Dane do przelewu"
 
 proof: "O fundacji: koncerty, ludzie, dokumenty"

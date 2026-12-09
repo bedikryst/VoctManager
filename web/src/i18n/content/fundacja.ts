@@ -46,6 +46,7 @@ const foundationCopySchema = z
         registerLabel: z.string(),
         actRow: z.string(),
         liturgy: z.string(),
+        press: z.string(),
         allLink: z.string(),
       })
       .strict(),
@@ -187,6 +188,12 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
   },
   { kind: "field", path: "cycle.actRow", label: "Cykl · rejestr, ustanowienie fundacji" },
   { kind: "field", path: "cycle.liturgy", label: "Cykl · rejestr, liturgia", note: "A mark beside a sung Mass, lower case." },
+  {
+    kind: "field",
+    path: "cycle.press",
+    label: "Cykl · rejestr, relacje",
+    note: "Leads the line of outlets under an evening (articles, a broadcast, a photo report), with its colon. The outlets' names follow untranslated.",
+  },
   { kind: "field", path: "cycle.allLink", label: "Cykl · odnośnik do koncertów" },
 
   // ── Wsparcie ──────────────────────────────────────────────────────────────────────────────

@@ -513,6 +513,8 @@ export const NOT_COPY = {
   "dates[].roster.groups[].names[]": "the performers' names — consent scope is this page only (§ schema)",
   "dates[].roster.groups[].instrument": "layout flag — the group prints on the instrumentalists' line",
   "links[].href": "URL",
+  "links[].outlet": "the masthead or channel a piece of coverage comes from — a name, not prose",
+  "links[].on": "ISO date of the evening the coverage is about",
   "gallery[].img": "asset name",
   "gallery[].credit": "the photographer's name",
   "gallery[].source": "the outlet a frame comes from — a masthead, not prose",

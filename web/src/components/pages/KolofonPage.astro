@@ -67,6 +67,7 @@ import { UI } from "../../i18n/ui";
 import { localizePath, pageI18n, SITE, type Locale } from "../../i18n/config";
 import "../../styles/vault.css";
 import "../../styles/image-lightbox.css";
+import "../../styles/foundation-type.css";
 
 interface Props {
   /** Which language this render is. Drives the copy, the chrome, the URL and the hreflang graph. */
@@ -258,12 +259,14 @@ const noted = <T extends { readonly id: string }>(
   return found;
 };
 
-/** The four faces in the order the page sets them; `id` is also the row's CSS modifier. */
+/** The faces in the order the page sets them; `id` is also the row's CSS modifier. Brygada 1918
+    is the foundation's pages' face, and its row loads that face (styles/foundation-type.css). */
 const faces = [
   { id: "cormorant", name: "Cormorant Garamond" },
   { id: "cinzel", name: "Cinzel" },
   { id: "sans", name: "IBM Plex Sans" },
   { id: "plex", name: "IBM Plex Mono" },
+  { id: "brygada", name: "Brygada 1918" },
 ].map((face) => ({ ...face, meta: noted(copy.typi.items, face.id, "typeface").meta }));
 
 /** People, studios and institutions, in the order the evenings ran. */
@@ -764,7 +767,7 @@ const thanks = [
 
   /* `font-weight` and `font-variation-settings` are both set from one value: the axis wins
      wherever there is one, and on Plex Mono — which has none — `font-weight` is what picks
-     between the two shipped faces. One declaration block covers all four. */
+     between the two shipped faces. One declaration block covers every face. */
   .kol-font-sample {
     display: inline-block;
     font-size: clamp(28px, 3.4vw, 44px);
@@ -823,6 +826,16 @@ const thanks = [
     --spec-wght-peak: 400;
     --spec-track: 0;
     --spec-track-peak: 0.05em;
+  }
+
+  /* Brygada 1918 — the foundation's face, variable 400–700; set roman, as its pages set their
+     headlines, and travelled toward its bold */
+  .kol-font--brygada .kol-font-sample {
+    font-family: 'Brygada 1918', Georgia, serif;
+    --spec-wght: 420;
+    --spec-wght-peak: 660;
+    --spec-track: -0.01em;
+    --spec-track-peak: 0.005em;
   }
 
   /* ── The specimens on arrival ─────────────────────────────────────────────

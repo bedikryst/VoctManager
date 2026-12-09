@@ -311,7 +311,21 @@ const concerts = defineCollection({
     posterCredit: z.string().optional(),
     realizacja: z.string().optional(),
     spotify: z.string().url().optional(),
-    links: z.array(z.object({ label: z.string(), href: z.string().url() })).default([]),
+    /** The concert's outward links, labelled for /koncerty. A link that is coverage by somebody
+        else (an article, a broadcast, a photo report) names its `outlet`, the masthead or channel
+        as it names itself, never translated; /fundacja's register then prints it under the evening
+        it covers. `on` is that evening's date, required where the concert has more than one
+        (lib/foundationRecord fails the build on a missing or unmatched one). */
+    links: z
+      .array(
+        z.object({
+          label: z.string(),
+          href: z.string().url(),
+          outlet: z.string().optional(),
+          on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        }),
+      )
+      .default([]),
     /** When true, /koncerty/[id] generates a dedicated page for this entry. */
     hasPage: z.boolean().default(false),
     /** The founder's own name for the programme, shown on the detail page instead of a

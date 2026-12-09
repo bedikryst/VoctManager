@@ -15,6 +15,11 @@
  *  marked, and stays out of every count, as on the landing. Other rows outside the cycle (a private
  *  office) are not the foundation's to print and are skipped.
  *
+ *  COVERAGE BELONGS TO ONE EVENING. A concert link that names an `outlet` is somebody else's
+ *  account of an evening (an article, a broadcast, a photo report) and is printed under that
+ *  evening; on a concert sung more than once its `on` date says which, and a missing or unmatched
+ *  date fails the build rather than file the article under the wrong town.
+ *
  *  THE LEAD SAYS FREE. /fundacja states that the foundation's concerts are free to enter, so a
  *  cycle performance from the foundation's act on that is not recorded as free fails the build:
  *  the sentence must be rewritten before the page can say something false.
@@ -48,6 +53,14 @@ export interface Performance {
   readonly poster?: string;
   /** The concert's page in this locale, where it has one. */
   readonly href?: string;
+  /** Somebody else's coverage of this evening, in the corpus's order. */
+  readonly press: readonly PressLink[];
+}
+
+export interface PressLink {
+  /** The masthead or channel, as it names itself; the same in every locale. */
+  readonly outlet: string;
+  readonly href: string;
 }
 
 export interface FoundationRecord {
@@ -87,6 +100,25 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
   });
   evenings.sort((a, b) => a.evening.date.localeCompare(b.evening.date));
 
+  // Every piece of coverage is resolved to the evening it is about before anything is printed:
+  // against all of the concert's evenings, so a link dated to one still ahead is not an error.
+  for (const entry of rows) {
+    const c = entry.data;
+    const dates = c.dates.length > 0 ? c.dates.map((d) => d.date) : c.date ? [c.date] : [];
+    for (const link of c.links.filter((l) => l.outlet)) {
+      if (!link.on && dates.length > 1) {
+        throw new Error(`[foundationRecord] ${entry.id}: the "${link.outlet}" link needs \`on\`, the date of the evening it covers.`);
+      }
+      if (link.on && !dates.includes(link.on)) {
+        throw new Error(`[foundationRecord] ${entry.id}: the "${link.outlet}" link is dated ${link.on}, which is none of the concert's evenings.`);
+      }
+    }
+  }
+  const pressOn = (entry: Concert, date: string): PressLink[] =>
+    entry.data.links.flatMap((link) =>
+      link.outlet && (link.on ?? date) === date ? [{ outlet: link.outlet, href: link.href }] : [],
+    );
+
   const performances: Performance[] = evenings.map(({ entry, evening, first }) => {
     const c = entry.data;
     const poster = first ? (evening.poster ?? c.poster) : evening.poster;
@@ -102,6 +134,7 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
       foundation: evening.date >= FOUNDATION.foundedOn,
       ...(poster ? { poster } : {}),
       ...(c.hasPage ? { href: `${hrefConcerts}/${entry.id}` } : {}),
+      press: pressOn(entry, evening.date),
     };
   });
 
