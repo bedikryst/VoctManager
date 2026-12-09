@@ -698,11 +698,13 @@ AXEPTA_SERVICE_ID = env('AXEPTA_SERVICE_ID')
 AXEPTA_TOKEN = env('AXEPTA_TOKEN')
 AXEPTA_MAC_KEY = env('AXEPTA_MAC_KEY')
 AXEPTA_API_URL = env('AXEPTA_API_URL')
-# Frontend page the donor lands on after a successful hosted payment; the
-# donation UUID is merged into the query string by _build_return_url.
-AXEPTA_RETURN_URL = env('AXEPTA_RETURN_URL', default='https://voctensemble.com/donation/status')
-# Where the donor is sent on a declined / cancelled / abandoned payment. The
-# landing page reveals the retry overlay off the `?donated=failure` param.
+# Where the donor returns after a successful hosted payment. Only the origin and
+# the query are read: the path is the page the donor gave from (the landing or
+# /fundacja, `DONATION_RETURN_PATHS`), and _build_return_url merges the
+# donation UUID into the query. The page shows its thanks off `?donated=success`.
+AXEPTA_RETURN_URL = env('AXEPTA_RETURN_URL', default='https://voctensemble.com/?donated=success')
+# The same for a declined / cancelled / abandoned payment: the page offers the
+# retry off `?donated=failure`.
 AXEPTA_FAILURE_RETURN_URL = env('AXEPTA_FAILURE_RETURN_URL', default='https://voctensemble.com/?donated=failure')
 # Optional defence-in-depth: when non-empty, the Axepta webhook endpoint rejects
 # any source IP not in this list. Leave empty to rely on signature verification

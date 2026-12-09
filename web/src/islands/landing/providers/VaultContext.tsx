@@ -112,3 +112,11 @@ export function useVault(): VaultContextValue {
   if (!ctx) throw new Error("useVault must be used within a VaultProvider");
   return ctx;
 }
+
+/**
+ * The vault, when the caller stands inside one; `null` for the give form set in a page of its own
+ * (/fundacja), which has no sheet to preselect and no terms overlay to open.
+ */
+export function useVaultIfMounted(): VaultContextValue | null {
+  return useContext(VaultContext);
+}

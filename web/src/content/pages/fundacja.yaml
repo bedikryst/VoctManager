@@ -75,14 +75,14 @@ support:
   donation:
     h3: "Darowizna"
     # Stands above the transfer details, which a standing order is set up from.
-    # Both monthly roads: a standing order from the details below, or a card through "Wpłać online"
-    # (the vault's Zrzutka road, "także co miesiąc").
+    # Both monthly roads: a standing order from the details below, or a card on the foundation's
+    # Zrzutka.pl page, whose link the page sets at {zrzutka} (the online form takes one-off gifts).
     body: >-
       Najbardziej pomaga darowizna co miesiąc, w dowolnej kwocie, bo pozwala fundacji planować
-      kolejne koncerty. Ustawisz ją jako zlecenie stałe w swoim banku albo online, kartą.
-    # Under the transfer details, beside the online payment.
+      kolejne koncerty. Ustawisz ją jako zlecenie stałe w swoim banku albo kartą w serwisie
+      {zrzutka}.
+    # Under the transfer details; the online form follows it.
     oneOff: "Jednorazowo możesz wpłacić przelewem na to samo konto albo online."
-    vaultAction: "Wpłać online"
   mecenat:
     h3: "Mecenat"
     # Names the patronage contact (MECENAT_CONTACT in data/foundationSupport.ts) in the instrumental

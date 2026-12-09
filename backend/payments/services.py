@@ -98,19 +98,21 @@ class AxeptaPaymentService:
     """
 
     @staticmethod
-    def _build_return_url(donation_id, base_url: str | None = None) -> str:
+    def _build_return_url(donation_id, base_url: str, return_to: str) -> str:
         """
-        Appends the donation id to a return URL without assuming the configured
-        value is query-string-free — merges into any existing query rather than
-        blindly concatenating "?donation=...". `base_url` defaults to the success
-        surface (`AXEPTA_RETURN_URL`); callers pass `AXEPTA_FAILURE_RETURN_URL`
-        for the declined / cancelled / abandoned path.
+        The URL the gateway sends the donor back to. The configured URL
+        (`AXEPTA_RETURN_URL` or `AXEPTA_FAILURE_RETURN_URL`) gives the origin and
+        the query that names the outcome (`?donated=success|failure`); the page
+        the donor gave from (`return_to`, one of `DONATION_RETURN_PATHS`) gives
+        the path and its anchor; the donation id is merged into the query rather
+        than concatenated, so a configured query survives.
         """
-        parts = urlsplit(base_url or settings.AXEPTA_RETURN_URL)
-        query = dict(parse_qsl(parts.query))
+        base = urlsplit(base_url)
+        page = urlsplit(return_to)
+        query = dict(parse_qsl(base.query))
         query['donation'] = str(donation_id)
         return urlunsplit(
-            (parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)
+            (base.scheme, base.netloc, page.path, urlencode(query), page.fragment)
         )
 
     @staticmethod
@@ -146,10 +148,13 @@ class AxeptaPaymentService:
         )
 
     @staticmethod
-    def create_payment_link(donation: Donation, locale: str = 'pl') -> str:
+    def create_payment_link(
+        donation: Donation, locale: str = 'pl', return_to: str = '/'
+    ) -> str:
         """
         Registers `donation` with Axepta and returns the hosted payment-page URL,
-        pointed at `locale`'s language where the gateway has one.
+        pointed at `locale`'s language where the gateway has one. Both return
+        URLs lead back to `return_to`, the page the donor gave from.
 
         Currency and amount are taken straight from the `donation` row — the
         amount is converted to the gateway's integer minor-unit convention via
@@ -162,9 +167,11 @@ class AxeptaPaymentService:
             f"/merchant/{settings.AXEPTA_MERCHANT_ID}/payment-link"
         )
         headers = {'Authorization': f'Bearer {settings.AXEPTA_TOKEN}'}
-        success_url = AxeptaPaymentService._build_return_url(donation.id)
+        success_url = AxeptaPaymentService._build_return_url(
+            donation.id, settings.AXEPTA_RETURN_URL, return_to
+        )
         failure_url = AxeptaPaymentService._build_return_url(
-            donation.id, settings.AXEPTA_FAILURE_RETURN_URL
+            donation.id, settings.AXEPTA_FAILURE_RETURN_URL, return_to
         )
         # The donor form only collects an email; its local-part is forwarded as
         # `firstName` purely so transactions are distinguishable in Axepta's

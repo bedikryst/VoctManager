@@ -54,7 +54,7 @@ const foundationCopySchema = z
       .object({
         h2: z.string(),
         cost: z.string(),
-        donation: z.object({ h3: z.string(), body: z.string(), oneOff: z.string(), vaultAction: z.string() }).strict(),
+        donation: z.object({ h3: z.string(), body: z.string(), oneOff: z.string() }).strict(),
         mecenat: z.object({ h3: z.string(), body: z.string(), link: z.string() }).strict(),
         partnership: z
           .object({
@@ -204,15 +204,16 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "support.donation.body",
     label: "Darowizna · akapit",
-    note: "The standing order first: the transfer details it is set up from stand directly under it.",
+    note:
+      "The standing order first: the transfer details it is set up from stand directly under it. " +
+      "Keep {zrzutka} once: the page sets the link to the monthly card road (Zrzutka.pl) there.",
   },
   {
     kind: "field",
     path: "support.donation.oneOff",
     label: "Darowizna · jednorazowo",
-    note: "Under the transfer details, beside the online payment.",
+    note: "Under the transfer details; the online form follows it.",
   },
-  { kind: "field", path: "support.donation.vaultAction", label: "Darowizna · wpłata online" },
   { kind: "field", path: "support.mecenat.h3", label: "Mecenat · nazwa" },
   {
     kind: "field",

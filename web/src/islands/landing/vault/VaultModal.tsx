@@ -149,7 +149,7 @@ export function VaultModal(): React.JSX.Element {
                 </div>
                 <h3 className="method-title">{vault.online.title}</h3>
                 <p className="method-note">{vault.online.note}</p>
-                <GiveForm />
+                <GiveForm returnPage="landing" />
               </article>
 
               <div className="methods-alt">

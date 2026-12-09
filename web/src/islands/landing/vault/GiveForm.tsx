@@ -9,12 +9,18 @@
  *  (`paywall.axepta.pl/<lang>/pay/…`), so the backend rewrites that segment from what is posted
  *  here — otherwise a reader of any language meets whichever page the gateway defaults to, which
  *  is not the one they were reading a second earlier.
+ *
+ *  INSIDE THE VAULT OR IN A PAGE. In the vault the form publishes `preselect()` and a consent
+ *  acceptor, and its terms open in the vault's overlay. Set in a page of its own (/fundacja,
+ *  islands/foundation/FoundationGift) there is no vault: the terms are a link to their page, opened
+ *  in a new tab so the form keeps what was typed. The page dresses the form; this file sets no
+ *  look of its own beyond the class names.
  * @module islands/landing/vault/GiveForm
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { initiateDonation, DonationInitiateError } from "../api/donations";
+import { initiateDonation, DonationInitiateError, type DonationReturnPage } from "../api/donations";
 import {
   CURRENCY_MARK,
   GIVE_DEFAULT_TIER,
@@ -25,7 +31,7 @@ import {
 } from "../constants/giveTiers";
 import { formatMoney } from "../lib/formatMoney";
 import { VAULT_CONFIG } from "../constants/vaultConfig";
-import { useVault } from "../providers/VaultContext";
+import { useVaultIfMounted } from "../providers/VaultContext";
 import { useVaultCopy } from "./copyContext";
 import { Typo } from "../lib/Typo";
 
@@ -59,9 +65,16 @@ function isValidAmount(amount: number): boolean {
   return Number.isFinite(amount) && amount >= GIVE_MIN && amount <= GIVE_MAX;
 }
 
-export function GiveForm(): React.JSX.Element {
-  const { registerGiveApi, registerConsentAcceptor, openRegulamin } = useVault();
-  const { lang, vault, terms, t } = useVaultCopy();
+interface GiveFormProps {
+  /** The page the form stands on: the gateway returns the donor there (api/donations). */
+  readonly returnPage: DonationReturnPage;
+}
+
+export function GiveForm({ returnPage }: GiveFormProps): React.JSX.Element {
+  const vaultCtx = useVaultIfMounted();
+  const registerGiveApi = vaultCtx?.registerGiveApi;
+  const registerConsentAcceptor = vaultCtx?.registerConsentAcceptor;
+  const { lang, vault, terms, termsHref, t } = useVaultCopy();
   const [state, setState] = useState<GiveFormState>(INITIAL_STATE);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,6 +99,7 @@ export function GiveForm(): React.JSX.Element {
 
   // Expose preselect() to the VaultContext so external openers can pre-populate the amount.
   useEffect(() => {
+    if (!registerGiveApi) return;
     const preselect = (presetAmount: number) => {
       const value = Math.round(Number(presetAmount) || 0);
       setError(null);
@@ -107,6 +121,7 @@ export function GiveForm(): React.JSX.Element {
 
   // Expose a consent acceptor so the Regulamin's "Akceptuję" button can flip the checkbox.
   useEffect(() => {
+    if (!registerConsentAcceptor) return;
     const acceptor = () => {
       setState((prev) => ({ ...prev, consent: true }));
       setConsentInvalid(false);
@@ -168,6 +183,7 @@ export function GiveForm(): React.JSX.Element {
           amount: resolved,
           currency: state.currency,
           locale: lang,
+          returnPage,
         });
         window.location.href = redirectUrl;
       } catch (err) {
@@ -180,7 +196,7 @@ export function GiveForm(): React.JSX.Element {
         setError(t.errorNetwork);
       }
     },
-    [loading, state, lang, t],
+    [loading, state, lang, t, returnPage],
   );
 
   return (
@@ -341,24 +357,30 @@ export function GiveForm(): React.JSX.Element {
               <path d="M3 8.4 L6.4 11.8 L13 4.6" />
             </svg>
           </span>
-          {/* One sentence broken at the link, because the link is a BUTTON that opens the terms
-              overlay — and the desk's inline vocabulary has no `<button>`. The title comes from
-              the terms document itself, so the checkbox and the overlay's own heading can never
-              drift into two names for one thing. */}
+          {/* One sentence broken at the link, because in the vault the link is a BUTTON that
+              opens the terms overlay — and the desk's inline vocabulary has no `<button>`. The
+              title comes from the terms document itself, so the checkbox and the terms' own
+              heading can never drift into two names for one thing. */}
           <span className="give-consent-text">
             {`${vault.online.consentLead} `}
-            <button
-              type="button"
-              className="give-consent-link"
-              aria-haspopup="dialog"
-              aria-controls="regulamin"
-              onClick={(event) => {
-                event.stopPropagation();
-                openRegulamin();
-              }}
-            >
-              {terms.head.title}
-            </button>
+            {vaultCtx ? (
+              <button
+                type="button"
+                className="give-consent-link"
+                aria-haspopup="dialog"
+                aria-controls="regulamin"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  vaultCtx.openRegulamin();
+                }}
+              >
+                {terms.head.title}
+              </button>
+            ) : (
+              <a className="give-consent-link" href={termsHref} target="_blank" rel="noopener">
+                {terms.head.title}
+              </a>
+            )}
             .
           </span>
         </label>

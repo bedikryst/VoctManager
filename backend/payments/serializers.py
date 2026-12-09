@@ -23,6 +23,19 @@ from .models import (
 _MAX_TALLY_AMOUNT = 10_000_000
 _MAX_TALLY_DONORS = 100_000
 
+# The pages the gateway may send a donor back to, so the result is shown where the gift was
+# given and in the donor's language: each locale's landing (the vault) and /fundacja (the gift in
+# place, its anchor the form's own block). A closed list because the value ends up in a URL the
+# gateway redirects to. The public site mirrors it in web/src/islands/landing/api/donations.ts.
+DONATION_RETURN_PATHS = (
+    '/',
+    '/en',
+    '/fr',
+    '/fundacja#wplata',
+    '/en/fundacja#wplata',
+    '/fr/fundacja#wplata',
+)
+
 
 class InitiateDonationSerializer(serializers.Serializer):
     """
@@ -46,6 +59,9 @@ class InitiateDonationSerializer(serializers.Serializer):
     # came from — and exists only to point the hosted payment page at the right
     # one. Constrained rather than free text: the value ends up inside a URL.
     locale = serializers.ChoiceField(choices=['pl', 'en', 'fr'], default='pl')
+    # The page the donor gave from, which the gateway returns them to. Not persisted either.
+    # A request without one (a stale cached bundle) returns to the Polish landing.
+    return_to = serializers.ChoiceField(choices=DONATION_RETURN_PATHS, default='/')
 
 
 class DonationStatusSerializer(serializers.ModelSerializer):

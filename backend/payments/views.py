@@ -87,7 +87,9 @@ class InitiateDonationView(APIView):
 
         try:
             redirect_url = AxeptaPaymentService.create_payment_link(
-                donation, serializer.validated_data['locale']
+                donation,
+                serializer.validated_data['locale'],
+                serializer.validated_data['return_to'],
             )
         except PaymentGatewayError as exc:
             logger.error("Donation %s could not be initiated: %s", donation.id, exc)

@@ -596,6 +596,61 @@ class GatewayLanguageTests(APITestCase):
         link_mock.assert_not_called()
 
 
+class ReturnPageTests(APITestCase):
+    """
+    The gateway returns a donor to the page they gave from, so the result is
+    shown there and in their language. The page comes from a closed list: the
+    value ends up in a URL the gateway redirects to.
+    """
+
+    url = reverse('payments:donation-initiate')
+    donation_id = '6f1c2a7e-0d4b-4b8e-9a51-3c2f7e1d9b40'
+
+    def test_the_page_gives_the_path_and_the_setting_the_origin_and_outcome(self):
+        build = AxeptaPaymentService._build_return_url
+        self.assertEqual(
+            build(self.donation_id, 'https://voctensemble.com/?donated=success', '/en/fundacja#wplata'),
+            f'https://voctensemble.com/en/fundacja?donated=success&donation={self.donation_id}#wplata',
+        )
+        self.assertEqual(
+            build(self.donation_id, 'https://voctensemble.com/?donated=failure', '/fr'),
+            f'https://voctensemble.com/fr?donated=failure&donation={self.donation_id}',
+        )
+
+    @patch('payments.views.AxeptaPaymentService.create_payment_link', return_value='https://pay.example/x')
+    def test_the_page_reaches_the_gateway_client(self, link_mock):
+        resp = self.client.post(
+            self.url,
+            {'email': 'donor@example.com', 'amount': '50.00', 'currency': 'PLN',
+             'locale': 'en', 'return_to': '/en/fundacja#wplata'},
+            format='json',
+        )
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(link_mock.call_args.args[2], '/en/fundacja#wplata')
+
+    @patch('payments.views.AxeptaPaymentService.create_payment_link', return_value='https://pay.example/x')
+    def test_a_request_without_a_page_returns_to_the_polish_landing(self, link_mock):
+        """A stale cached bundle sends none."""
+        self.client.post(
+            self.url, {'email': 'donor@example.com', 'amount': '50.00', 'currency': 'PLN'},
+            format='json',
+        )
+        self.assertEqual(link_mock.call_args.args[2], '/')
+
+    @patch('payments.views.AxeptaPaymentService.create_payment_link')
+    def test_a_page_off_the_list_is_rejected_before_the_gateway(self, link_mock):
+        for return_to in ('https://elsewhere.example/', '//elsewhere.example/', '/o-nas'):
+            resp = self.client.post(
+                self.url,
+                {'email': 'donor@example.com', 'amount': '50.00', 'currency': 'PLN',
+                 'return_to': return_to},
+                format='json',
+            )
+            self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        link_mock.assert_not_called()
+        self.assertEqual(Donation.objects.count(), 0)
+
+
 class RetentionSweepTests(TestCase):
     """
     The two purges that make § 7's published periods true. Both delete HARD — a row that

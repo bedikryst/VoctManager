@@ -36,9 +36,10 @@
  *  domains /o-nas's copy. This page's own words come from `content/pages/fundacja.yaml`, its
  *  chrome from `i18n/content/fundacja.ts`.
  *
- *  ONE-OFF GIVING IS THE VAULT'S. "Wpłać online" opens the existing donation vault in place
- *  (`data-vault-open`, with this locale's `/?donate` as the no-JS road); this page builds no
- *  checkout.
+ *  THE GIFT IS GIVEN ON THE PAGE. The one-off online gift is the vault's form set in the support
+ *  screen (islands/landing/FoundationGift), and the gateway returns the donor to it with the
+ *  result; the vault itself is not mounted here. The monthly card gift is the foundation's
+ *  Zrzutka.pl page, linked from the donation's first sentence.
  * @module components/pages/FoundationPage
  */
 import { getCollection } from "astro:content";
@@ -48,8 +49,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ExcerptsGlyph from "../ExcerptsGlyph.astro";
 import FoundationChrome from "../foundation/FoundationChrome.astro";
 import FoundationFoot from "../foundation/FoundationFoot.astro";
-import VaultMount from "../VaultMount.astro";
+import { FoundationGift } from "../../islands/landing/FoundationGift";
 import { PatronInterestForm } from "../../islands/landing/PatronInterestForm";
+import { vaultCopy } from "../../lib/vaultCopy";
 import { bleedPair, photoOptional } from "../../lib/photos";
 import { croppedShot } from "../../lib/croppedShot";
 import { frameCredit } from "../../lib/photoCredit";
@@ -71,7 +73,6 @@ import { localizePath, pageI18n, SITE, type Locale } from "../../i18n/config";
 import { GOALS, goalClass } from "../../lib/plausible";
 import "../../styles/foundation-type.css";
 import "../../styles/excerpts.css";
-import "../../styles/vault.css";
 
 interface Props {
   /** Which language this render is. Drives the copy, the chrome, the URL and the hreflang graph. */
@@ -82,9 +83,6 @@ const { lang } = Astro.props;
 const copy = pageCopy(FUNDACJA_PAGE, lang);
 const t = FOUNDATION_CHROME[lang];
 const { path, alternates, available } = pageI18n("/fundacja", lang);
-// The vault opens in place; the href is the no-JS road to the landing that auto-opens it, and has
-// to be THIS locale's landing or a reader with scripts off lands in Polish.
-const hrefDonate = `${localizePath("/", lang)}?donate`;
 const hrefConcerts = localizePath("/koncerty", lang);
 const hrefMecenat = localizePath("/mecenat", lang);
 const hrefAbout = localizePath("/o-nas", lang);
@@ -261,6 +259,15 @@ const registerYears = [...new Set(registerRows.map((row) => row.date.slice(0, 4)
 
 // ── 4 · Support ──────────────────────────────────────────────────────────────────────────────
 const transferTitle = VAULT_CONFIG.recipient.title;
+// The donation's first sentence names the monthly card road, and `{zrzutka}` is where the link to
+// it stands. A translation that drops the slot would drop the road, so the build stops instead.
+const [donationBefore, donationAfter, ...donationExtra] = copy.support.donation.body.split("{zrzutka}");
+if (donationAfter === undefined || donationExtra.length > 0) {
+  throw new Error(`[fundacja] support.donation.body (${lang}) must carry {zrzutka} exactly once.`);
+}
+const donationBody = { before: donationBefore, after: donationAfter };
+// The vault's prose, for the form set in the page and its result (islands/landing/FoundationGift).
+const giftCopy = vaultCopy(lang);
 const foundationMail = FOUNDATION.mail.foundation;
 const patronageMail = FOUNDATION.mail.patronage;
 const patronageHref = `mailto:${patronageMail}`;
@@ -500,7 +507,11 @@ const jsonLd = {
         <div class="vf-ways">
           <article class="vf-way vf-way-main" id="darowizna">
             <h3 class="vf-h3">{copy.support.donation.h3}</h3>
-            <p class="vf-body">{copy.support.donation.body}</p>
+            {/* The monthly card road is the foundation's Zrzutka.pl page: the online form below
+                takes one-off gifts only. */}
+            <p class="vf-body">
+              {donationBody.before}<a class={`vf-inline-link ${goalClass(GOALS.zrzutkaOpened)}`} href={VAULT_CONFIG.zrzutka.url} target="_blank" rel="noopener">Zrzutka.pl</a>{donationBody.after}
+            </p>
 
             {/* The transfer details stand directly under the standing order they are set up
                 from, the account number the heaviest thing in the column. Every copy affordance
@@ -565,12 +576,15 @@ const jsonLd = {
               </dl>
             </div>
 
-            {/* The one-off gift comes second, as the copy ranks it. */}
-            <div class="vf-oneoff">
+            {/* The one-off gift comes second, as the copy ranks it, and is given here: the form
+                is the vault's, dressed by this page, and the gateway returns the donor to this
+                block (`#wplata`) with the result. Without scripts the form cannot post, so it is
+                hidden and the transfer details above are the road. */}
+            <div class="vf-oneoff" id="wplata">
               <p class="vf-body">{copy.support.donation.oneOff}</p>
-              <p class="vf-acts">
-                <a class="vf-act vf-act-quiet" href={hrefDonate} data-vault-open="100">{copy.support.donation.vaultAction}</a>
-              </p>
+              <div class="vf-give">
+                <FoundationGift client:visible lang={lang} copy={giftCopy} />
+              </div>
             </div>
             <p class="vf-note">{copy.transfer.scope} {copy.transfer.namesRule}</p>
             <p class="vf-note">{copy.transfer.tax}</p>
@@ -702,9 +716,7 @@ const jsonLd = {
 
   <FoundationFoot current="/fundacja" lang={lang} availableLocales={available} ground="night" />
 
-  <VaultMount lang={lang} />
   <script>
-    import "../../scripts/vault-triggers.ts";
     import "../../scripts/copy-fields.ts";
   </script>
 </BaseLayout>
@@ -860,10 +872,66 @@ const jsonLd = {
   .vf-number { font-variant-numeric: lining-nums tabular-nums; letter-spacing: .02em; white-space: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .vf-number::-webkit-scrollbar { display: none; }
   .vf-number-main { font-size: clamp(17px, 1.9vw, 27px); }
-  .vf-oneoff { margin-top: clamp(32px, 3.4vw, 44px); }
+  .vf-oneoff { margin-top: clamp(32px, 3.4vw, 44px); scroll-margin-top: 96px; }
   .vf-oneoff .vf-body { margin-top: 0; }
-  .vf-oneoff .vf-acts { margin-top: 18px; }
   .vf-oneoff + .vf-note { margin-top: clamp(28px, 3vw, 36px); }
+  .vf-inline-link { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
+  .vf-inline-link:hover { text-decoration-color: currentColor; }
+
+  /* The online gift (islands/landing/FoundationGift) in this page's idiom: Brygada, ink on paper,
+     hairlines, the patron form's fields. The vault's sliding currency thumb and the arrow after
+     the act are not drawn: nothing here moves, and no link carries an arrow (spec § 6). */
+  .vf-give { margin-top: 22px; }
+  .vf-give :global(.give-form) { display: grid; gap: 24px; max-width: 640px; }
+  .vf-give :global(.give-field) { display: grid; gap: 10px; }
+  .vf-give :global(.give-label) { font-size: 15px; color: var(--vf-muted); }
+  .vf-give :global(.give-label-row) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  /* The chosen amount already stands on the active tier and on the act; the line stays as the
+     form's live announcement for a screen reader only. */
+  .vf-give :global(.give-amount-current) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .vf-give :global(.give-currency) { display: inline-grid; grid-template-columns: 1fr 1fr; width: max-content; box-shadow: inset 0 0 0 1px var(--line-strong); border-radius: 2px; }
+  .vf-give :global(.give-currency-thumb) { display: none; }
+  .vf-give :global(.give-currency-opt) { min-height: 44px; padding: 0 22px; border: 0; border-radius: 2px; background: transparent; color: var(--vf-soft); cursor: pointer; font-family: var(--vf-face); font-size: 16px; }
+  .vf-give :global(.give-currency-opt.is-active) { background: var(--ink); color: var(--paper); }
+  .vf-give :global(.give-tiers) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 560px) { .vf-give :global(.give-tiers) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .vf-give :global(.give-tier) { min-height: 52px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 2px; background: transparent; color: var(--ink); cursor: pointer; font-family: var(--vf-face); font-size: 18px; font-variant-numeric: lining-nums; transition: border-color .25s var(--ease), background-color .25s var(--ease), color .25s var(--ease); }
+  .vf-give :global(.give-tier:hover) { border-color: var(--ink); }
+  .vf-give :global(.give-tier.is-active) { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .vf-give :global(.give-tier--custom) { font-size: 16px; }
+  .vf-give :global(.give-custom-field) { display: flex; align-items: baseline; border-bottom: 1px solid var(--line-strong); transition: border-color .25s var(--ease); }
+  .vf-give :global(.give-custom-field:focus-within) { border-bottom-color: var(--ink); }
+  .vf-give :global(.give-custom-field input) { flex: 1; width: 100%; min-width: 0; padding: 6px 0; border: 0; background: none; color: var(--ink); caret-color: var(--ink); font-family: var(--vf-face); font-size: 22px; font-variant-numeric: lining-nums; appearance: textfield; }
+  .vf-give :global(.give-custom-field input::-webkit-outer-spin-button), .vf-give :global(.give-custom-field input::-webkit-inner-spin-button) { -webkit-appearance: none; margin: 0; }
+  .vf-give :global(.give-custom-field input:focus) { outline: none; }
+  .vf-give :global(.give-custom-suffix) { flex: none; margin-left: 10px; font-size: 18px; color: var(--vf-muted); }
+  .vf-give :global(.give-email) { display: block; width: 100%; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: none; color: var(--ink); caret-color: var(--ink); font-family: var(--vf-face); font-size: 18px; line-height: 1.4; transition: border-color .25s var(--ease); }
+  .vf-give :global(.give-email:focus) { outline: none; border-bottom-color: var(--ink); }
+  .vf-give :global(.give-email[aria-invalid="true"]) { border-bottom-color: #9b4f38; }
+  .vf-give :global(.give-error) { margin: -6px 0 0; color: #9b4f38; font-size: 15px; line-height: 1.5; }
+  .vf-give :global(.give-consent) { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: start; cursor: pointer; }
+  .vf-give :global(.give-consent-input) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .vf-give :global(.give-consent-box) { display: grid; place-items: center; width: 18px; height: 18px; margin-top: 3px; border: 1px solid var(--line-strong); color: var(--paper); transition: background-color .25s var(--ease), border-color .25s var(--ease); }
+  .vf-give :global(.give-consent-check) { width: 12px; height: 12px; opacity: 0; }
+  .vf-give :global(.give-consent-input:checked + .give-consent-box) { background: var(--ink); border-color: var(--ink); }
+  .vf-give :global(.give-consent-input:checked + .give-consent-box .give-consent-check) { opacity: 1; }
+  .vf-give :global(.give-consent-input:focus-visible + .give-consent-box) { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .vf-give :global(.give-consent-input[aria-invalid="true"] + .give-consent-box) { border-color: #9b4f38; }
+  .vf-give :global(.give-consent-text) { font-size: 15px; line-height: 1.6; color: var(--vf-soft); text-wrap: pretty; }
+  .vf-give :global(.give-consent-link) { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+  .vf-give :global(.give-submit) { justify-self: start; display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border: 0; border-radius: 2px; background: var(--ink); color: var(--paper); cursor: pointer; font-family: var(--vf-face); font-weight: 500; font-size: 18px; line-height: 1.2; font-variant-numeric: lining-nums; transition: background-color .25s var(--ease), opacity .25s var(--ease); }
+  .vf-give :global(.give-submit:hover:not(:disabled)), .vf-give :global(.give-submit:focus-visible) { background: color-mix(in oklab, var(--ink) 82%, var(--paper)); }
+  .vf-give :global(.give-submit:disabled) { cursor: progress; opacity: .55; }
+  .vf-give :global(.method-cta-arrow) { display: none; }
+  .vf-give :global(.give-fineprint) { display: grid; gap: 4px; }
+  .vf-give :global(:is(.give-methods-note, .give-descriptor)) { margin: 0; max-width: 40em; font-size: 15px; line-height: 1.55; color: var(--vf-muted); }
+  .vf-give :global(.give-descriptor strong) { font-weight: 500; color: var(--vf-soft); }
+  .vf-give :global(.give-outcome) { max-width: 56ch; }
+  .vf-give :global(.give-outcome.is-failure) { margin-bottom: 28px; }
+  .vf-give :global(.give-outcome-title) { margin: 0; font-weight: 600; font-size: 21px; line-height: 1.3; color: var(--ink); }
+  .vf-give :global(.give-outcome-body) { margin: 8px 0 0; font-size: 17px; line-height: 1.6; color: var(--vf-soft); }
+  /* Without scripts the form cannot post; the transfer details above are the road. */
+  @media (scripting: none) { .vf-give { display: none; } }
 
   /* The copy affordance — a quiet underlined word in this page's face, never louder than the value
      it copies. The confirmation word sits invisibly in the same grid cell as the label, so the
