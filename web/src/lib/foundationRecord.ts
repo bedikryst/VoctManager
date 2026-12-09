@@ -1,0 +1,135 @@
+/**
+ * @file foundationRecord.ts
+ * @description What /fundacja says about the cycle, computed from the concert corpus at build: every
+ *  performance sung so far in the order it was sung (the register and the poster row), and the
+ *  counts the page sets in prose. Nothing here holds a figure or a name typed by hand.
+ *
+ *  A PERFORMANCE IS ONE EVENING IN ONE PLACE. A programme sung in three towns is three rows; a row
+ *  with `dates` is read from them (its own `date` is `dates[0]` by the schema's rule), a row
+ *  without from its own `date` and `venue`. The town is the venue's tail, the rule the schema
+ *  enforces and the landing reads. An evening still ahead at the build is not on the record yet.
+ *
+ *  THE LITURGY IS SHOWN, NEVER COUNTED. A sung Mass (`variant: liturgy`) stands in the register,
+ *  marked, and stays out of every count, as on the landing. Other rows outside the cycle (a private
+ *  office) are not the foundation's to print and are skipped.
+ *
+ *  THE LEAD SAYS FREE. /fundacja states that the foundation's concerts are free to enter, so a
+ *  cycle performance from the foundation's act on that is not recorded as free fails the build:
+ *  the sentence must be rewritten before the page can say something false.
+ * @module lib/foundationRecord
+ */
+import type { CollectionEntry } from "astro:content";
+
+import { FOUNDATION } from "../data/foundation";
+import { localizePath, type Locale } from "../i18n/config";
+import { isEveningAhead } from "./calendar";
+import { concertKey, overlayValue } from "./copyOverlay";
+
+type Concert = CollectionEntry<"concerts">;
+
+export interface Performance {
+  readonly concertId: string;
+  /** ISO date of the evening. */
+  readonly date: string;
+  /** The programme's title in this locale. */
+  readonly title: string;
+  /** The programme was sung before this evening: the register leaves its title cell empty. */
+  readonly repeat: boolean;
+  readonly town: string;
+  /** A sung liturgy, shown in the register and kept out of every count. */
+  readonly liturgy: boolean;
+  /** Sung after the foundation's act, so organised by the foundation. */
+  readonly foundation: boolean;
+  /** The evening's own sheet: the programme's poster on its first evening, a repeat's own one. */
+  readonly poster?: string;
+  readonly posterAlt?: string;
+  /** The concert's page in this locale, where it has one. */
+  readonly href?: string;
+}
+
+export interface FoundationRecord {
+  /** Every performance on the record, oldest first. */
+  readonly performances: readonly Performance[];
+  /** Cycle programmes with at least one evening sung. */
+  readonly programmes: number;
+  /** Cycle evenings sung. */
+  readonly concerts: number;
+  /** Cycle evenings recorded as free to enter. */
+  readonly free: number;
+  /** Towns the cycle has been sung in, in the order it first reached them. */
+  readonly towns: readonly string[];
+  /** Year of the first evening. */
+  readonly since: string;
+}
+
+const townOf = (venue: string | undefined): string => venue?.split(",").at(-1)?.trim() ?? "";
+
+export function foundationRecord(concerts: readonly Concert[], lang: Locale, now: Date = new Date()): FoundationRecord {
+  const hrefConcerts = localizePath("/koncerty", lang);
+  const rows = concerts.filter((entry) => entry.data.cycle || entry.data.variant === "liturgy");
+
+  const evenings = rows.flatMap((entry) => {
+    const c = entry.data;
+    const own = c.dates.length > 0
+      ? c.dates.map((d) => ({ date: d.date, time: d.time, endTime: d.endTime, venue: d.venue, admission: d.admission ?? c.admission, poster: d.poster, posterAlt: d.posterAlt }))
+      : c.date
+        ? [{ date: c.date, time: c.time, endTime: c.endTime, venue: c.venue, admission: c.admission, poster: undefined, posterAlt: undefined }]
+        : [];
+    return own
+      .filter((evening) => !isEveningAhead(evening, now))
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((evening, i) => ({ entry, evening, first: i === 0 }));
+  });
+  evenings.sort((a, b) => a.evening.date.localeCompare(b.evening.date));
+
+  const performances: Performance[] = evenings.map(({ entry, evening, first }) => {
+    const c = entry.data;
+    const poster = first ? (evening.poster ?? c.poster) : evening.poster;
+    const posterAlt = first ? (evening.posterAlt ?? c.posterAlt) : evening.posterAlt;
+    return {
+      concertId: entry.id,
+      date: evening.date,
+      title: overlayValue(concertKey(entry.id, "title"), lang) ?? c.title,
+      repeat: !first,
+      town: townOf(evening.venue),
+      liturgy: !c.cycle,
+      foundation: evening.date >= FOUNDATION.foundedOn,
+      ...(poster ? { poster } : {}),
+      ...(posterAlt ? { posterAlt } : {}),
+      ...(c.hasPage ? { href: `${hrefConcerts}/${entry.id}` } : {}),
+    };
+  });
+
+  const cycleEvenings = evenings.filter(({ entry }) => entry.data.cycle);
+  const unfree = cycleEvenings.find(({ evening }) => evening.date >= FOUNDATION.foundedOn && evening.admission !== "free");
+  if (unfree) {
+    throw new Error(
+      `[foundationRecord] ${unfree.entry.id} on ${unfree.evening.date} is the foundation's and is not recorded as free; /fundacja's lead says it is. Rewrite the lead or the record.`,
+    );
+  }
+  const since = cycleEvenings[0]?.evening.date.slice(0, 4);
+  if (!since) throw new Error("[foundationRecord] the corpus holds no sung cycle evening.");
+
+  return {
+    performances,
+    programmes: new Set(cycleEvenings.map(({ entry }) => entry.id)).size,
+    concerts: cycleEvenings.length,
+    free: cycleEvenings.filter(({ evening }) => evening.admission === "free").length,
+    towns: [...new Set(cycleEvenings.map(({ evening }) => townOf(evening.venue)).filter(Boolean))],
+    since,
+  };
+}
+
+/**
+ * Fails the build when a count would need a different Polish form than the sentence around it was
+ * written in ("dwa programy" but "pięć programów"). Polish is the source; the other locales' copy
+ * is written against the same number by the desk.
+ */
+export function assertPolishForm(count: number, form: "one" | "few" | "many", where: string): void {
+  const actual = new Intl.PluralRules("pl-PL").select(count);
+  if (actual !== form) {
+    throw new Error(
+      `[foundationRecord] ${where}: ${count} takes the Polish "${actual}" form, but the copy is written in the "${form}" form. Rewrite the sentence for this number.`,
+    );
+  }
+}

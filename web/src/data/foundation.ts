@@ -104,8 +104,8 @@ export interface Foundation {
   readonly mail: {
     readonly booking: string;
     readonly general: string;
-    /** The patronage group's primary address; `mecenat@` and the ensemble-domain `patronat@` are
-        its aliases and reach the same inbox. */
+    /** The address printed for patronage: an alias of the patronage group (primary `patronat@`,
+        with the ensemble-domain aliases), so every form of it reaches the same inbox. */
     readonly patronage: string;
     /** Everything /fundacja asks a reader to write about — the foundation's own domain. */
     readonly foundation: string;
@@ -168,7 +168,7 @@ export const FOUNDATION: Foundation = {
   mail: {
     booking: "booking@voctensemble.com",
     general: "kontakt@voctensemble.com",
-    patronage: "patronat@voctfoundation.com",
+    patronage: "mecenat@voctfoundation.com",
     foundation: "fundacja@voctfoundation.com",
     press: "press@voctfoundation.com",
     director: "florent.de.bazelaire@voctensemble.com",

@@ -1,13 +1,13 @@
 # The editorial text of /mecenat — Polish, and Polish only.
 #
-# A letter page for a patron who arrives by a personal link: one idea, one project, one number, one
+# A letter page for a patron who arrives by a personal link: one idea, what a patron takes on, one
 # person to talk to, and the foundation's page as the proof. Off the menu, indexable once the
 # foundation's pages are announced. Built from Anna Marcisz's own text; "Państwo" is used here and
-# nowhere else on the site. Spec: docs/specs/web-foundation-rebuild-2026-09.md §4.
+# nowhere else on the site. Spec: docs/specs/web-foundation-build-2026-12.md (its redesign is K2).
 #
-# WHAT IS NOT HERE. The realisation's facts and the sheet's labels are /fundacja's (the module is
-# shared, and so are its words); the budget comes from `data/foundationSupport.ts` through the
-# sheet; the contact's name and address and the letterhead from `data/foundation.ts`.
+# WHAT IS NOT HERE. No amount: the board decided that no cost, rate or total is published. The
+# contact's name and function and the letterhead come from `data/foundation.ts`, the address from
+# `FOUNDATION.mail.patronage`.
 #
 # TRANSLATIONS ARE NOT HERE. They live in `src/content/pages.{en,fr}.yaml` under `page.mecenat.` +
 # the dotted path below, written by the copy desk.
@@ -18,7 +18,7 @@ meta:
   title: "Mecenat | Fundacja VoctFoundation"
   description: >-
     Mecenat VoctFoundation: udział w powstawaniu koncertów, zanim spotkają się z publicznością.
-    Bieżący projekt, jego budżet i osoba do rozmowy.
+    Co obejmuje i z kim o nim rozmawiać.
 
 eyebrow: "Mecenat · VoctFoundation"
 h1: "Mecenat zaczyna się, zanim dzieło spotka się z publicznością."
@@ -26,41 +26,18 @@ idea: >-
   To jedna z najstarszych form obecności przy sztuce: decyzja, że pewnej idei warto umożliwić
   powstanie, a jej kształt artystyczny zostawić twórcom.
 
-realisation:
-  # Printed above the module: the first while the concert is ahead, the second after it.
-  rubricAhead: "W realizacji"
-  rubricPast: "Ostatnia realizacja"
-  # The page presents the featured realisation only, and this copy is written for it — the build
-  # fails when FEATURED_REALISATION names a different one, so the lead and the areas cannot
-  # silently describe the wrong concert.
-  id: "pochwala-stworzenia"
-  # A work's title goes in `<em>`.
-  leadHtml: "Koncert Duchowy inspirowany <em>Laudes creaturarum</em> św. Franciszka z Asyżu."
-  # Each area's amount, once confirmed, is data (`budget.areasPln` in data/foundationSupport.ts,
-  # keyed by these ids) and prints beside the area; until then the area prints alone.
-  areas:
-    - id: "honoraria"
-      text: "honoraria wykonawców"
-    - id: "rejestracja"
-      text: "rejestracja koncertu"
-    - id: "transport"
-      text: "transport i pobyt"
-
 about:
-  h2: "O realizacji"
-  # The amount and its date are printed once, in the sheet directly above; this refers to them.
-  # The areas follow the last sentence as a list.
+  h2: "Co obejmuje mecenat"
   body: >-
-    Budżet podany wyżej to skala środków potrzebnych do realizacji koncertu w przyjętym kształcie.
-    Część pracy koncepcyjnej i organizacyjnej stanowi wkład własny VoctFoundation. Mecenat może
-    objąć cały projekt albo wybrany obszar:
+    Mecenas pokrywa honoraria muzyków jednego koncertu, w całości albo w części. Honoraria są
+    największą częścią kosztu każdego koncertu.
 
 presence:
   h2: "Obecność przy projekcie"
   body: >-
     Jedni chcą być blisko: poznać ideę i sposób powstawania projektu, przyjść na próbę generalną.
     Inni wolą spotkać się dopiero z gotową formą. Mecenat może pozostać prywatny albo stać się
-    częścią publicznej historii projektu. Po koncercie przekazujemy mecenasom jego rozliczenie.
+    częścią publicznej historii projektu.
   # A rehearsal: the context, nothing more (the press pack's caption rule).
   photoCaption: "Próba VoctEnsemble"
 
@@ -78,4 +55,4 @@ contact:
   # Under the foundation's letterhead (name, seat, KRS, NIP — data); leads to /fundacja#przelew.
   transferLink: "Dane do przelewu"
 
-proof: "O fundacji: ludzie, dokumenty, realizacje"
+proof: "O fundacji: koncerty, ludzie, dokumenty"

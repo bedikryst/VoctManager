@@ -1,98 +1,26 @@
 /**
  * @file foundationSupport.ts
- * @description The editorial selections /fundacja and /mecenat make over facts that live
- *  elsewhere: which concerts are the foundation's realisations and which of them leads, what each
- *  cost and — once it is known — who paid for it, the documents the foundation actually has, and
- *  the switches that wait on a person (the page's announcement, the tax line).
- *  Every fact about a concert is read from the corpus by id; every fact about the foundation from
- *  `data/foundation.ts`. Spec: docs/specs/web-foundation-rebuild-2026-09.md.
- *
- *  A REALISATION IS CHOSEN, NEVER PICKED. `lib/cycle.upcomingStation` would hand the page the next
- *  evening automatically, and the page must not take it: a concert becomes the foundation's
- *  realisation by a decision, because the words around it are a claim about the foundation's own
- *  effort. Once the evening has passed the module keeps the same concert and turns to the past
- *  tense at the next build (build-time, the standing obligation `lib/cycle` documents).
- *
- *  THE BUDGET IS PUBLISHED, THE GATEWAY IS NOT. A realisation carries the cost the board confirmed
- *  and the date it was confirmed on — never an amount raised, a shortfall or a progress figure.
- *  The account (who paid, by source) is entered once the numbers exist, and is the one recurring
- *  duty these pages create: a few lines per concert.
- *
- *  THE RECORD IS NOT HERE. The ensemble's evenings before the foundation are computed from the
- *  corpus against `FOUNDATION.foundedOn` (lib/realisations), so no list of ids can go stale.
+ * @description The few decisions /fundacja and /mecenat make that are not facts held elsewhere:
+ *  who answers about patronage, where the statute is served from, and whether the two pages are
+ *  public yet. Every fact about a concert is read from the corpus (lib/foundationRecord); every
+ *  fact about the foundation from `data/foundation.ts`. No amount lives here or anywhere these
+ *  pages read: the board's decision is that no cost, rate, total or proportion is published.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md.
  * @module data/foundationSupport
  */
 
 import type { BoardMember } from "./foundation";
 
-/** What a realisation was budgeted at, as the board confirmed it. */
-export interface RealisationBudget {
-  /** Whole złoty, gross. Printed rounded as "ok. …" — it is a production budget, not an invoice. */
-  readonly amountPln: number;
-  /** ISO date the amount was confirmed on — printed beside it, so a later change is visible. */
-  readonly asOf: string;
-  /**
-   * What each area a patron may take on costs, keyed by the area's id in `mecenat.yaml`
-   * (`realisation.areas[].id`). Entered only once the line breakdown is confirmed; an area with
-   * no amount prints its name alone, so a partial breakdown is honest as far as it goes.
-   */
-  readonly areasPln?: Readonly<Record<string, number>>;
-}
-
-/** Who paid for a realisation, in whole złoty, gross. Every source is printed, zeros included. */
-export interface RealisationAccount {
-  readonly asOf: string;
-  readonly totalPln: number;
-  readonly patronsPln: number;
-  readonly donorsPln: number;
-  readonly partnersPln: number;
-  readonly grantsPln: number;
-  readonly ownContributionPln: number;
-}
-
-export interface Realisation {
-  /** The copy key this realisation's lead is written under, in both pages' YAML. */
-  readonly id: string;
-  /** The concert, by corpus id. */
-  readonly concertId: string;
-  readonly budget: RealisationBudget;
-  /** Entered after the concert, once the costs and their sources are known. */
-  readonly account?: RealisationAccount;
-}
-
-/** The foundation's realisations, oldest first — their position is the number the page prints. */
-export const REALISATIONS: readonly Realisation[] = [
-  {
-    id: "pochwala-stworzenia",
-    concertId: "pochwala-stworzenia",
-    budget: { amountPln: 28000, asOf: "2026-09-24" },
-  },
-];
-
-/** The realisation /fundacja leads with and /mecenat presents. */
-export const FEATURED_REALISATION: Realisation["id"] = "pochwala-stworzenia";
-
 /**
- * The monthly amount the donation module scales a budget against ("…tyle, ile w ciągu roku
- * przekazują N osoby, wpłacając po 100 zł miesięcznie"). An example, not a tier or a minimum.
+ * The board member who answers about patronage, by id: named on /fundacja and /mecenat. Written to
+ * at the foundation's patronage address (`FOUNDATION.mail.patronage`), never at a personal one.
+ * The /fundacja sentence that names this person is declined Polish copy, so changing the id means
+ * rewriting that sentence too.
  */
-export const SCALE_MONTHLY_PLN = 100;
-
-/**
- * The board member who answers about patronage, by id — named on /fundacja and /mecenat, and
- * addressed on /mecenat at their own `mail`. The /fundacja sentence that names them is declined
- * Polish copy (`support.mecenat.body`), so changing this id means rewriting that sentence too.
- */
-export const MECENAT_CONTACT: BoardMember["id"] = "ania";
+export const MECENAT_CONTACT: BoardMember["id"] = "florent";
 
 /** The statute, as a public path under `web/public`. */
 export const STATUTE_PATH = "/docs/Statut-VoctFoundation.pdf";
-
-/**
- * Whether the accountant has confirmed in writing that the page may say donations are deductible
- * (spec D8). The sentence is written and waits in the copy; a wrong tax claim harms the donor.
- */
-export const TAX_LINE_CONFIRMED = false;
 
 /**
  * Whether /fundacja and /mecenat are public. While `false` they exist for the local build only:

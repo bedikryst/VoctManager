@@ -3,38 +3,34 @@
  * @file MecenatPage.astro
  * @description Locale-agnostic body of /mecenat — the foundation's letter to a patron. It is reached
  *  by a personal link and from /fundacja, never from the menu, and it reads in one column: the
- *  idea, the current realisation (the same module /fundacja prints), its budget and the areas a
- *  patron may take on, how close a patron may stand to the work, one person to talk to, and the
- *  foundation's page as the proof. Spec: docs/specs/web-foundation-rebuild-2026-09.md §3–§5.
+ *  idea, what a patron takes on (the musicians' fees of one concert, whole or in part), how close a
+ *  patron may stand to the work, one person to talk to, and the foundation's page as the proof.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md (its redesign in the foundation's type is K2).
  *
- *  ONE PROJECT, ONE NUMBER, ONE PERSON. No giving amounts, no vault, no form: a patron does not
- *  read beside 50 zł examples, and the conversation is the whole mechanism. The contact is named
- *  and written to at the contact's own address; the budget is the one the board confirmed, with its date,
- *  printed once in the sheet. An area's own amount prints beside it only once it is entered.
- *  The letter closes on the foundation's letterhead — name, seat, KRS, NIP — and a quiet way to
- *  the transfer details, which is what a patron's office asks for next.
+ *  ONE PERSON, NO NUMBER. No amount (the board's decision), no vault, no form: the conversation is
+ *  the whole mechanism. The contact is named (`MECENAT_CONTACT`) and written to at the
+ *  foundation's patronage address, never a personal one. The letter closes on the foundation's
+ *  letterhead — name, seat, KRS, NIP — and a quiet way to the transfer details, which is what a
+ *  patron's office asks for next.
  *
- *  WHAT IS A FACT AND WHERE IT COMES FROM. The realisation is `lib/realisations` over the corpus
- *  and `data/foundationSupport.ts`; the sheet's labels are /fundacja's copy; the contact's name,
- *  function and address and the letterhead are `data/foundation.ts`. This page's own words come
- *  from `content/pages/mecenat.yaml`; its chrome from `i18n/content/mecenat.ts`.
+ *  WHAT IS A FACT AND WHERE IT COMES FROM. The contact's name and function, the address and the
+ *  letterhead are `data/foundation.ts`; the board functions' words are /fundacja's copy. This
+ *  page's own words come from `content/pages/mecenat.yaml`; its chrome from
+ *  `i18n/content/mecenat.ts`.
  *
  *  STATIC FIRST. Complete with scripts and motion off.
  * @module components/pages/MecenatPage
  */
-import { getCollection } from "astro:content";
 import { Picture } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteChrome from "../SiteChrome.astro";
 import SiteFooter from "../SiteFooter.astro";
 import ActArrow from "../foundation/ActArrow.astro";
-import RealisationModule from "../foundation/RealisationModule.astro";
 import { bleedPair, photoOptional } from "../../lib/photos";
 import { frameCredit } from "../../lib/photoCredit";
 import { pageCopy } from "../../lib/pageCopy";
-import { featuredRealisationView } from "../../lib/realisations";
 import { FOUNDATION } from "../../data/foundation";
-import { FEATURED_REALISATION, FOUNDATION_PAGE_LINKED, MECENAT_CONTACT } from "../../data/foundationSupport";
+import { FOUNDATION_PAGE_LINKED, MECENAT_CONTACT } from "../../data/foundationSupport";
 import { FUNDACJA_PAGE } from "../../i18n/content/fundacja";
 import { MECENAT_CHROME, MECENAT_PAGE } from "../../i18n/content/mecenat";
 import { UI } from "../../i18n/ui";
@@ -57,36 +53,12 @@ const hrefFoundation = localizePath("/fundacja", lang);
 const fill = (template: string, slots: Record<string, string>): string =>
   template.replace(/\{(\w+)\}/g, (match, name: string) => slots[name] ?? match);
 
-// The lead and the areas are written for one concert; a featured realisation this copy was not
-// written for would print the wrong project's areas under the right project's title.
-if (copy.realisation.id !== FEATURED_REALISATION) {
-  throw new Error(
-    `[mecenat] mecenat.yaml is written for realisation "${copy.realisation.id}", but FEATURED_REALISATION is "${FEATURED_REALISATION}". Rewrite the lead and the areas.`,
-  );
-}
-const concerts = await getCollection("concerts");
-const eras = await getCollection("repertoire");
-const view = featuredRealisationView(concerts, eras, lang);
-
-// An area's amount prints only once entered (`budget.areasPln`); an amount keyed to an area this
-// copy does not list would be a number printed under nobody's name, so it fails the build.
-const areaIds = new Set(copy.realisation.areas.map((area) => area.id));
-const strayArea = Object.keys(view.budget.areas).find((id) => !areaIds.has(id));
-if (strayArea) {
-  throw new Error(`[mecenat] budget.areasPln has "${strayArea}", which mecenat.yaml (realisation.areas) does not list.`);
-}
-const areas = copy.realisation.areas.map((area) => {
-  const amount = view.budget.areas[area.id];
-  return { text: area.text, amount: amount ? fill(foundationCopy.realisation.budgetAmount, { amount }) : undefined };
-});
-
 const person = FOUNDATION.board.find((b) => b.id === MECENAT_CONTACT);
 if (!person) throw new Error(`[mecenat] MECENAT_CONTACT "${MECENAT_CONTACT}" is not on the board.`);
-if (!person.mail) throw new Error(`[mecenat] MECENAT_CONTACT "${MECENAT_CONTACT}" has no \`mail\` in data/foundation.ts.`);
 const personRole = fill(copy.contact.role, {
-  function: person.function === "president" ? foundationCopy.mission.president : foundationCopy.mission.vicePresident,
+  function: person.function === "president" ? foundationCopy.board.president : foundationCopy.board.vicePresident,
 });
-const mail = person.mail;
+const mail = FOUNDATION.mail.patronage;
 const mailHref = `mailto:${mail}?subject=${encodeURIComponent(copy.contact.mailSubject)}`;
 // The office's own one-line letterhead. The register acronyms are the Polish registers' own and
 // are the same in every locale.
@@ -101,9 +73,8 @@ const hrefTransfer = `${hrefFoundation}#przelew`;
 const rehearsalPhoto = photoOptional("mecenat-proba-partytury");
 const rehearsalCredit = frameCredit({}, lang);
 
-// A shared link previews with the project it is about: the realisation's own key visual, or the
-// nave plate /fundacja shares when a realisation has none.
-const ogImage = view.visual?.desktop ?? bleedPair("chor-nawa").desktop;
+// A shared link previews with the nave plate /fundacja shares.
+const ogImage = bleedPair("chor-nawa").desktop;
 ---
 
 <BaseLayout
@@ -137,28 +108,9 @@ const ogImage = view.visual?.desktop ?? bleedPair("chor-nawa").desktop;
         <p class="mc-idea">{copy.idea}</p>
       </header>
 
-      <section class="mc-realisation" aria-label={t.realisationAria}>
-        <RealisationModule
-          view={view}
-          rubric={view.ahead ? copy.realisation.rubricAhead : copy.realisation.rubricPast}
-          leadHtml={copy.realisation.leadHtml}
-          labels={foundationCopy.realisation}
-          withNotes={false}
-          donateHref={`${localizePath("/", lang)}?donate`}
-        />
-      </section>
-
       <section class="mc-block">
         <h2 class="mc-h2">{copy.about.h2}</h2>
         <p class="mc-body">{copy.about.body}</p>
-        <ul class="mc-areas">
-          {areas.map((area) => (
-            <li>
-              <span>{area.text}</span>
-              {area.amount && <span class="mc-area-amount">{area.amount}</span>}
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section class={rehearsalPhoto ? "mc-block mc-presence mc-presence-with-photo" : "mc-block mc-presence"}>
@@ -214,9 +166,8 @@ const ogImage = view.visual?.desktop ?? bleedPair("chor-nawa").desktop;
 </BaseLayout>
 
 <style>
-  /* One column in an 880 measure, on the site's paper. The realisation's visual crosses to the
-     viewport's right edge — `--vf-bleed` is the distance from this measure's edge to it. */
-  .mc { --vf-bleed: max(var(--gutter), calc((100vw - 880px) / 2)); --mc-rule: color-mix(in oklab, var(--ink) 16%, transparent); }
+  /* One column in an 880 measure, on the site's paper. */
+  .mc { --mc-rule: color-mix(in oklab, var(--ink) 16%, transparent); }
   .mc a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .mc-wrap { max-width: 880px; margin: 0 auto; padding: clamp(96px, 9vw, 132px) var(--gutter) clamp(72px, 10vw, 136px); box-sizing: content-box; }
 
@@ -226,14 +177,9 @@ const ogImage = view.visual?.desktop ?? bleedPair("chor-nawa").desktop;
   .mc-title { margin: 18px 0 0; max-width: 22ch; font-family: var(--sans); font-weight: 600; font-variation-settings: normal; font-size: clamp(28px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
   .mc-idea { margin: clamp(22px, 3vw, 32px) 0 0; max-width: 56ch; font-family: var(--sans); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55; color: var(--ink-soft); }
 
-  .mc-realisation { margin: clamp(56px, 8vw, 96px) 0 0; }
-
   .mc-block { margin: clamp(48px, 6vw, 72px) 0 0; padding-top: 18px; border-top: 1px solid var(--ink); }
   .mc-h2 { margin: 0; font-family: var(--sans); font-weight: 600; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.15; letter-spacing: -.02em; color: var(--ink); }
   .mc-body { margin: 14px 0 0; max-width: 64ch; font-family: var(--sans); font-size: clamp(16px, 1.2vw, 17px); line-height: 1.65; color: var(--ink-soft); }
-  .mc-areas { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--mc-rule); max-width: 34rem; }
-  .mc-areas li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--mc-rule); font-family: var(--sans); font-size: 16px; line-height: 1.45; color: var(--ink); }
-  .mc-area-amount { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
 
   .mc-presence-with-photo { display: grid; gap: clamp(24px, 3vw, 40px); }
   @media (min-width: 960px) { .mc-presence-with-photo { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; } }

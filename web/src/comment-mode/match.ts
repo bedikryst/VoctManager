@@ -12,7 +12,7 @@
  *  lowercased before they are compared. `lib/typo.ts` only ever swaps a breakable space for a hard
  *  one and adds word joiners to year ranges, templates leave indentation inside text nodes, an
  *  `HTML` field's tags and entities are not what the page's text holds, and templates lowercase
- *  credit roles ("Florent de Bazelaire, conductor", `lib/realisations.ts`) — deleting all of it,
+ *  a field they set inside a sentence ("Florent de Bazelaire, conductor") — deleting all of it,
  *  rather than collapsing it, is what makes the build's output and the corpus agree.
  *
  *  A SPAN STARTS AND ENDS ON A WORD BOUNDARY of the original text, so "Pieniny" is found in "za

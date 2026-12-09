@@ -177,7 +177,7 @@ test("'Dyrygent' is the page's own concert on its page, and elsewhere a word a t
   ]);
   // Six fields hold the word and none is the landing's own: no guess is offered.
   assert.deepEqual(match(credits, rows, "page.landing").found, [{ text: "Dyrygent", keys: [] }]);
-  // Lowercased by the template (`lib/realisations.ts`), it is still found, and still only explained.
+  // Lowercased by a template that sets it inside a sentence, it is still found, and still only explained.
   assert.deepEqual(match(`<li>${pl("Florent de Bazelaire, dyrygent")}</li>`, rows, "page.fundacja").found, [
     { text: "dyrygent", keys: [] },
   ]);

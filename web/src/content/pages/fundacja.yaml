@@ -1,21 +1,18 @@
 # The editorial text of /fundacja — Polish, and Polish only.
 #
-# The foundation's institutional page: what VoctFoundation is, what it has made, who answers for
-# it, and how to support it. Written for someone checking the foundation first — a patron after a
-# conversation, a festival, a grant body, a journalist — and for someone who came to give, whom the
-# hero sends straight to `#wsparcie`. Spec: docs/specs/web-foundation-rebuild-2026-09.md §4.
+# The foundation's page in five screens: the church full of listeners, the sound of a concert, the
+# whole cycle, the ways to support it, and who answers for the foundation with its registry.
+# Written for someone who came to give and for someone checking the foundation first (a patron, a
+# festival, a parish, a firm, a journalist). Spec: docs/specs/web-foundation-build-2026-12.md.
 #
-# Tone: restraint and precision, names and numbers, nothing that sounds like an offer. Impersonal
-# or "my"; plain imperative for instructions.
+# Tone: plain and exact. Impersonal or "my"; "Ty" where an instruction speaks to a giver. No amount,
+# rate, total or proportion anywhere (the board's decision); the one cost sentence says only that
+# the musicians' fees are the largest part. No performer's name: Florent de Bazelaire is named as
+# the foundation's president and the cycle's conductor, nobody else who sings or plays.
 #
-# WHAT IS NOT HERE. Every number is data: budgets and accounts from `data/foundationSupport.ts`,
-# the record's counts from the concert corpus, registry facts and board functions from
-# `data/foundation.ts`. A `{slot}` in a sentence is where the page puts one. The realisation's
-# title, date, place, performers and composers come from `concerts.yaml`; the board's domains and
-# the statutory goals from /o-nas's copy, their one home.
-#
-# THE REALISATION SHEET IS SHARED. `realisation.*` labels the module /mecenat prints too; /mecenat
-# reads them from here rather than keeping a second copy.
+# WHAT IS NOT HERE. Counts, dates, titles, towns and posters come from the concert corpus
+# (lib/foundationRecord); registry facts, accounts, addresses and board functions from
+# `data/foundation.ts`; the board's domains from /o-nas's copy. A `{slot}` is where the page puts one.
 #
 # TRANSLATIONS ARE NOT HERE. They live in `src/content/pages.{en,fr}.yaml` under `page.fundacja.` +
 # the dotted path below, written by the copy desk. Drafts sit in `copydesk/drafts/{en,fr}/fundacja.yaml`.
@@ -26,189 +23,93 @@
 meta:
   title: "Fundacja VoctFoundation | VoctEnsemble"
   description: >-
-    VoctFoundation to krakowska fundacja kultury, zaplecze projektów artystycznych zespołu
-    VoctEnsemble. Realizacje, ludzie, dokumenty i formy wsparcia: darowizna, mecenat, partnerstwo.
+    Fundacja VoctFoundation organizuje i finansuje Koncerty Duchowe VoctEnsemble z wolnym wstępem.
+    Nagranie, cały cykl koncertów, formy wsparcia, zarząd, dane i dokumenty fundacji.
 
 hero:
-  eyebrow: "Fundacja VoctFoundation"
-  # Two lines; the break is compositional. A translation decides its own split. Anna Marcisz's core
-  # sentence ("środki dobiera się do idei, a nie ideę do dostępnych środków") in positive form; the
-  # `<em>` is set light against the bold first line.
-  title1: "Środki dobieramy"
-  title2Html: "<em>do idei.</em>"
-  # The paragraph a search result and an assistant quote: what, where, since when, with whom. The
-  # third sentence names its subject: after "…jest VoctEnsemble." a bare "Łączy" reads as the
-  # ensemble's verb.
+  title: "Fundacja VoctFoundation organizuje i finansuje Koncerty Duchowe VoctEnsemble."
+  # The build fails if any of the foundation's concerts is not recorded as free (lib/foundationRecord).
   lead: >-
-    VoctFoundation to krakowska fundacja kultury, ustanowiona w 2026 roku. Jej zespołem-rezydentem
-    jest VoctEnsemble. Fundacja łączy twórców, kompetencje i finansowanie wokół konkretnej idei
-    artystycznej, a idea wyznacza formę projektu, jego skład i sposób realizacji.
-  supportLink: "Wsparcie"
+    Na koncerty fundacji wstęp jest wolny. Ich koszt pokrywają mecenasi, darczyńcy i sama fundacja.
+  supportLink: "Jak wesprzeć koncerty"
   registryLink: "Dane i dokumenty"
 
-# The page's index — the rail on desktop, the hero's contents on a phone, and each section's own
-# label. The anchors are structural and shared by every locale and by other pages' links; only the
-# labels are copy.
-index:
-  label: "Na tej stronie"
-  items:
-    - id: "realizacje"
-      anchor: "realizacja"
-      label: "Realizacje"
-    - id: "dorobek"
-      anchor: "dorobek"
-      label: "Dorobek VoctEnsemble"
-    - id: "misja"
-      anchor: "misja"
-      label: "Misja i ludzie"
-    - id: "wsparcie"
-      anchor: "wsparcie"
-      label: "Wsparcie"
-    - id: "dokumenty"
-      anchor: "fundacja-i-dokumenty"
-      label: "Dane i dokumenty"
-  # The realisations entry's name while the foundation has exactly one realisation; from the
-  # second one on, the entry's own label above ("Realizacje") prints.
-  firstRealisation: "Pierwsza realizacja"
-
-# The realisation module, as both /fundacja and /mecenat print it.
-realisation:
-  # One lead per realisation, keyed by its id in data/foundationSupport.ts. The page fails the
-  # build when a realisation has no lead here. A work's title goes in `<em>`.
-  leads:
-    - id: "pochwala-stworzenia"
-      textHtml: >-
-        Koncert inspirowany <em>Laudes creaturarum</em> św. Franciszka z Asyżu. Muzyka prowadzi od
-        zachwytu nad stworzeniem ku doświadczeniu człowieka: jego kruchości, przemijaniu i nadziei.
-  # The form the rubric above the title names before the year, for a concert of the numbered cycle.
-  formCycle: "Koncert Duchowy"
-  sheet:
-    when: "Kiedy"
-    where: "Gdzie"
-    performers: "Wykonawcy"
-    programme: "Program"
-    within: "W ramach"
-    admission: "Wstęp"
-    budget: "Budżet"
-  # `{name}` is the festival's name as the corpus writes it. The second line replaces the first
-  # when the corpus confirms the concert closes the festival (`festival.role: finale`).
-  festival: "festiwal {name}"
-  festivalFinale: "koncert zamykający festiwal {name}"
-  admissionFree: "wolny"
-  admissionPaid: "biletowany"
-  # The budget cell: the amount as a figure beside "wolny", the date under it. `{amount}` is the
-  # budget in the locale's grouping, `{date}` the day the board confirmed it.
-  budgetAmount: "ok. {amount} zł"
-  budgetAsOf: "stan na {date}"
-  budgetNote: >-
-    Tyle kosztuje koncert w przyjętym kształcie: honoraria wykonawców, rejestracja, transport
-    i pobyt. Część pracy koncepcyjnej i organizacyjnej to wkład własny fundacji.
-  # Printed while the concert is ahead, then — until its account is entered — the past form.
-  whoPaysAhead: "Koszt pokrywają mecenasi, darczyńcy i fundacja. Dzięki temu wstęp jest wolny."
-  whoPaysPast: >-
-    Koncert odbył się dzięki mecenasom, darczyńcom i fundacji. Jego rozliczenie opublikujemy tutaj.
-  account:
-    heading: "Rozliczenie"
-    total: "Koszt koncertu"
-    patrons: "Mecenasi"
-    donors: "Darczyńcy"
-    partners: "Partnerzy"
-    grants: "Granty"
-    own: "Wkład własny fundacji"
-    note: "Kwoty brutto, stan na {date}."
-  concertLink: "Strona koncertu"
-  # Opens the vault; printed only while the concert is ahead.
-  supportLink: "Wesprzyj ten koncert"
-
-record:
-  h2: "VoctFoundation wyrasta z doświadczeń VoctEnsemble."
+# The second screen: one concert's sound over its own photograph. `concert` names it, and the
+# sentence below is written for that concert alone.
+listen:
+  concert: "pochwala-stworzenia"
+  # `{date}` is the concert's date as the corpus states it. The venue is written out, because Polish
+  # declines it.
   bodyHtml: >-
-    Od stycznia 2024 roku VoctEnsemble przygotowuje autorskie Koncerty Duchowe, nawiązujące do
-    francuskiej tradycji <em>Concerts Spirituels</em>. Każdy program powstaje od początku, dla konkretnego
-    miejsca, we współpracy z artystami, realizatorami i instytucjami. Fundacja, ustanowiona
-    w kwietniu 2026 roku, daje tej pracy stałe zaplecze: pozwala zapraszać kolejnych twórców
-    i budować bardziej złożone produkcje.
-  # The three figures are counted from the corpus: the cycle's evenings before the foundation.
-  # Each label follows its number; the build fails if a number ever needs another Polish form.
-  statProgrammes: "programów"
-  statConcerts: "koncertów"
-  statFree: "z wolnym wstępem"
-  # A rehearsal: who · the context, nothing more (the press pack's caption rule).
-  photoCaption: "Florent de Bazelaire · próba VoctEnsemble"
-  allLink: "Wszystkie koncerty"
+    Fragmenty nagrania z koncertu {date} w kościele Wszystkich Świętych w Warszawie. Muzyka prowadzi
+    od zachwytu nad stworzeniem ku doświadczeniu człowieka: jego kruchości, przemijaniu i nadziei.
+  concertLink: "Strona koncertu"
 
-mission:
-  # Anna Marcisz's motto, one sentence per line, set roman; only "Człowiek" is italic, as she set it.
-  motto1: "Muzyka jest naszym językiem."
-  motto2Html: "<em>Człowiek</em> — właściwym tematem."
-  body: >-
-    Wspieramy twórczość, która wyrasta z doświadczeń istotnych dla człowieka, i tworzymy warunki,
-    żeby mogła stać się doświadczeniem wspólnym.
-  boardLabel: "Zarząd"
-  # The KRS functions, in the register's words; who holds which is data/foundation.ts.
-  president: "prezes zarządu"
-  vicePresident: "wiceprezes zarządu"
-  aboutLink: "O VoctEnsemble"
+cycle:
+  # `{since}` is the year of the cycle's first concert.
+  h2: "Koncerty Duchowe od {since} roku"
+  bodyHtml: >-
+    Cykl nawiązuje do francuskiej tradycji <em>Concerts Spirituels</em>. Każdy program powstaje od
+    początku, dla konkretnego miejsca; programy układa i prowadzi Florent de Bazelaire. Koncerty
+    sprzed ustanowienia fundacji zespół organizował sam, od <em>Pochwały Stworzenia</em> organizuje
+    je fundacja.
+  # Counted from the corpus. The build fails if a number ever needs another Polish form than the
+  # one the sentence is written in.
+  counts: >-
+    Zespół przygotował dotąd {programmes} programów i zaśpiewał je {concerts} razy. Na {free} z tych
+    koncertów wstęp był wolny.
+  registerLabel: "Wszystkie koncerty cyklu"
+  # The register's row for the foundation's act, dated from the registry.
+  actRow: "Ustanowienie Fundacji VoctFoundation"
+  # Marks a sung Mass in the register; it is never counted.
+  liturgy: "liturgia"
+  allLink: "Koncerty na stronie zespołu"
 
 support:
-  # Names the three columns below, in their order.
-  h2: "Nasze projekty powstają dzięki darczyńcom, mecenasom i partnerom."
-  # Each `quote` is a reason to give, in a supporter's voice, set in italic. Not a testimonial —
-  # nobody is being quoted, so there are no quotation marks.
+  h2: "Jak wesprzeć koncerty"
+  # The one cost sentence the page carries: no amount, no proportion.
+  cost: "Największą częścią kosztu każdego koncertu są honoraria muzyków."
   donation:
-    label: "Darowizna"
-    quote: "Chcę, żebyście mogli robić dalej to, co robicie."
+    h3: "Darowizna"
     body: >-
-      Jednorazowo albo co miesiąc, w dowolnej kwocie. Zlecenie stałe ustawiasz w swoim banku i tam
-      też je zmieniasz albo odwołujesz.
-    # Printed only while the featured realisation is ahead. `{people}` is its budget divided by a
-    # year of `{monthly}` a month, rounded up; the build fails if the count needs another form.
-    scale: >-
-      Budżet jednego koncertu to tyle, ile przez rok wpłaciłyby {people} osoby, przekazując po
-      {monthly} zł miesięcznie.
-    promise: "Po każdym koncercie publikujemy, ile kosztował i z jakich źródeł go sfinansowano."
+      Najbardziej pomaga darowizna co miesiąc, w dowolnej kwocie. Zlecenie stałe ustawiasz w swoim
+      banku i tam je zmieniasz albo odwołujesz. Jednorazowo możesz wpłacić przelewem albo online.
     vaultAction: "Wpłać online"
-    transferLink: "Dane do przelewu"
   mecenat:
-    label: "Mecenat"
-    quote: "Chcę być przy powstawaniu określonych rzeczy."
+    h3: "Mecenat"
     # Names the patronage contact (MECENAT_CONTACT in data/foundationSupport.ts) in the instrumental
     # case. The name is written here, not filled in; a different contact means a new sentence.
     body: >-
-      Mecenas wspiera konkretny projekt od początku: cały koncert albo jego część. Mecenat może
-      pozostać prywatny albo wejść do historii projektu. Pierwszym krokiem jest rozmowa z Anną
-      Marcisz.
-    link: "Mecenat"
+      Mecenas pokrywa honoraria muzyków jednego koncertu, w całości albo w części. Mecenat zaczyna się
+      od rozmowy z Florentem de Bazelaire, prezesem fundacji.
+    link: "Więcej o mecenacie"
   partnership:
-    label: "Partnerstwo"
-    quote: "Chcemy wesprzeć konkretny projekt tym, co mamy."
+    h3: "Festiwale, parafie, instytucje i firmy"
     body: >-
-      Firmy i instytucje wspierają nas darowizną albo tym, czego potrzebuje projekt: przestrzenią
-      na próby, transportem, drukiem, realizacją dźwięku. Z festiwalami, parafiami i instytucjami
-      kultury współorganizujemy koncerty. Zakres ustalamy w rozmowie.
-    mailLink: "Napisz w sprawie współpracy"
+      Festiwal, parafia albo instytucja kultury może zaprosić zespół z koncertem, tak jak Fundacja
+      Grand Prix Polskiej Chóralistyki zaprosiła go do Poznania. Firma może przekazać darowiznę albo
+      wesprzeć koncert tym, czego potrzebuje: salą na próby, transportem, drukiem, realizacją dźwięku
+      albo nagraniem.
+    bookingLink: "Zaproś zespół"
     # Prefilled into the reader's mail client — copy, so a French reader's message arrives with a
     # French subject.
-    mailSubject: "Współpraca z VoctFoundation"
-    pressLink: "Materiały dla mediów"
-    bookingLink: "Zaproś VoctEnsemble na koncert"
     bookingSubject: "Zaproszenie VoctEnsemble"
+    mailLink: "Napisz do fundacji"
+    mailSubject: "Współpraca z VoctFoundation"
 
 transfer:
   h3: "Dane do przelewu"
   recipientLabel: "Odbiorca"
   accountLabel: "Numer konta"
-  eurLabel: "Konto w euro (dla przelewów z zagranicy)"
+  eurLabel: "Konto w euro, dla przelewów z zagranicy"
   titleLabel: "Tytuł przelewu"
+  bankLabel: "Bank"
   scope: "Darowizny wspierają działalność statutową fundacji, w tym koncerty VoctEnsemble."
-  # Two standing rules. The second is what makes "Wesprzyj ten koncert" more than a project's name
-  # on general support: a gift to one concert that exceeds its cost is not lost to the donor's intent.
-  namesRule: "Nazwisk darczyńców nie publikujemy; rozliczenie koncertu podaje sumy według źródeł."
-  surplusRule: "Jeśli koncert zbierze więcej, niż kosztował, nadwyżka przechodzi na kolejne realizacje."
-  # Printed only once the accountant has confirmed it in writing (TAX_LINE_CONFIRMED).
+  namesRule: "Nazwisk darczyńców nie publikujemy."
+  # The board's decision (spec § 2, Q4): printed unconditionally, no article numbers.
   tax: >-
-    Darowiznę można odliczyć od dochodu: w PIT do 6%, w CIT do 10%. Wystarczy potwierdzenie
-    przelewu.
+    Darowiznę na cele statutowe fundacji można odliczyć od dochodu: w PIT do 6%, w CIT do 10%.
+    Warunkiem jest przelew na konto fundacji i to, że darczyńca nie otrzymuje nic w zamian.
 
 join:
   summary: "Wpłacasz przelewem? Daj nam znać."
@@ -223,6 +124,20 @@ join:
   successTitle: "Dziękujemy."
   successBody: "Zgłoszenie trafiło do fundacji."
 
+board:
+  h2: "Kto odpowiada za fundację"
+  # The KRS functions, in the register's words; who holds which is data/foundation.ts.
+  president: "prezes zarządu"
+  vicePresident: "wiceprezes zarządu"
+  # § 13 has two modes, and an institution checking a signature needs both.
+  representation: >-
+    Fundację reprezentuje prezes albo wiceprezes zarządu samodzielnie albo dwóch członków zarządu
+    łącznie (statut, § 13).
+  relation: >-
+    VoctEnsemble jest zespołem-rezydentem fundacji (statut, § 6 ust. 3). Darowizny przyjmuje i umowy
+    zawiera fundacja.
+  aboutLink: "O zespole"
+
 registry:
   h2: "Dane i dokumenty"
   name: "Nazwa"
@@ -231,13 +146,6 @@ registry:
   supervisionLabel: "Nadzór"
   # The register's own wording (office file kartoteka/dane-rejestrowe.md).
   supervision: "minister właściwy do spraw kultury i ochrony dziedzictwa narodowego"
-  representationLabel: "Reprezentacja"
-  # § 13 has two modes, and an institution checking a signature needs both.
-  representation: >-
-    prezes albo wiceprezes zarządu samodzielnie, albo dwóch członków zarządu łącznie (statut, § 13)
-  relation: >-
-    VoctEnsemble jest zespołem-rezydentem fundacji (statut, § 6 ust. 3). Darowizny przyjmuje
-    i umowy zawiera fundacja.
   goalsLabel: "Cele statutowe"
   # The statutory purposes, numbered by the list. Each is a category, then a colon, then what the
   # foundation may do inside it — a shape the statute itself uses and a rendering should keep.
