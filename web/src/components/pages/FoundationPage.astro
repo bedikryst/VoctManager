@@ -6,17 +6,19 @@
  *  then every evening as a card with that evening's own photograph, the act of 15 IV 2026 crossing
  *  the list as a band of the rehearsal the foundation first paid for, and the recorded evening
  *  carrying its excerpts. Right after the last concert the page turns to paper for the day's
- *  business: the ask and the ways to support the next one, the standing order and its transfer
- *  details first; who answers for the foundation; its registry on a night band. The three route
+ *  business: the ask over the singers at their scores, the donation in full with the one-off gift
+ *  beside it, then Mecenat and partnership as two equal columns; who answers for the foundation;
+ *  its registry on a night band. The three route
  *  files differ only in `lang`.
- *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 12, the stages; stage 1 is the night half).
+ *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 12, the stages: stage 1 the night half,
+ *  stage 2 the day's ask and ways of giving).
  *
- *  COMPOSITIONS FROM NAMED FRAMES, MATERIAL OF OUR OWN. Each section of the night half takes its
- *  composition from a named reference frame (spec § 12, stage 1) and fills it with the archive's
- *  photographs: the night is the ground those photographs were taken in (`.fp-night`, which swaps
- *  paper and ink). The sections on paper still share the grid, the entry, the type scale and the
- *  two inks with /mecenat (styles/foundation-page.css); this file keeps only what is particular to
- *  a section.
+ *  COMPOSITIONS FROM NAMED FRAMES, MATERIAL OF OUR OWN. Each section takes its composition from a
+ *  named reference frame and fills it with the archive's photographs: the evenings on the night
+ *  they were taken in (`.fp-night`, which swaps paper and ink), the day in the black-and-white
+ *  rehearsal frames of the work a gift pays for. Every section shares the grid and the two inks
+ *  with /mecenat (styles/foundation-page.css), and the day reuses the night's sizes; this file
+ *  keeps only what is particular to a section.
 
  *  EACH FACT ONCE, WHERE THE READER DECIDES. The fees sentence stands at the ask; the tax sentence,
  *  the names rule and what a gift is for beside the transfer details. /mecenat links here for them
@@ -252,14 +254,22 @@ const foundedOn = FOUNDATION.foundedOn;
 const eveningsBefore = evenings.filter((e) => e.date < foundedOn);
 const eveningsAfter = evenings.filter((e) => e.date >= foundedOn);
 
+// The work the foundation first paid for: a rehearsal frame of the first programme it organised.
+// The founding band and the day's ask and ways are cut from these; a name that is no such frame
+// stops the build.
 const firstOrganised = eveningsAfter.find((e) => !e.liturgy);
-const foundingFrame = firstOrganised && concertById.get(firstOrganised.concertId)?.data.gallery.find((shot) => shot.img === FOUNDING_FRAME);
-const foundingImg = photoOptional(FOUNDING_FRAME);
-if (!foundingFrame || foundingFrame.moment !== "rehearsal" || !foundingImg) {
-  throw new Error(`[fundacja] "${FOUNDING_FRAME}" is no rehearsal frame of the first programme the foundation organised.`);
-}
-shownFrames.push(foundingFrame);
-const foundingShot = await croppedShot(foundingImg, { aspect: 2.4, widths: [720, 1080, 1440, 1920, 2560] });
+const organisedEntry = firstOrganised && concertById.get(firstOrganised.concertId);
+const rehearsalFrame = (name: string) => {
+  const frame = organisedEntry?.data.gallery.find((shot) => shot.img === name);
+  const img = photoOptional(name);
+  if (!organisedEntry || !frame || frame.moment !== "rehearsal" || !img) {
+    throw new Error(`[fundacja] "${name}" is no rehearsal frame of the first programme the foundation organised.`);
+  }
+  return { frame, img, concertId: organisedEntry.id };
+};
+const founding = rehearsalFrame(FOUNDING_FRAME);
+shownFrames.push(founding.frame);
+const foundingShot = await croppedShot(founding.img, { aspect: 2.4, widths: [720, 1080, 1440, 1920, 2560] });
 
 // Who took the photographs of the evenings and the band, once, at the register's end.
 const registerCredit = creditSentence(
@@ -278,7 +288,42 @@ if (excerpts && evenings.filter(isRecorded).length !== 1) {
 }
 
 // ── 4 · Support ──────────────────────────────────────────────────────────────────────────────
+// The day's material is the work a gift pays for, in black and white as photographed: the singers
+// at their scores beside the fees sentence, then over the two other ways the conversation a
+// patronage starts with (Florent at a rehearsal) and the ensemble a host invites.
+const ASK_FRAME = "kd-stworzenie-33";
+const askSource = rehearsalFrame(ASK_FRAME);
+const ask = await croppedShot(askSource.img, { aspect: 3 / 2, widths: [480, 720, 1080, 1440] });
+const askCaption =
+  overlayValue(concertKey(askSource.concertId, `gallery.${ASK_FRAME}.alt`), lang) ?? askSource.frame.alt;
+const askCredit = frameCredit(askSource.frame, lang);
+
+// Both ways show a frame or neither does: one picture over two equal columns reads as a missing one.
+// The rehearsal portrait of Florent is the site's own, outside any gallery: the ensemble's archive.
+const HOST_FRAME = "kd-stworzenie-37";
+const hostSource = rehearsalFrame(HOST_FRAME);
+const patronImg = photoOptional("fundacja-proba-florent");
+const wayCut = { aspect: 4 / 3, widths: [480, 720, 960, 1200] };
+const wayShots = patronImg
+  ? {
+      patron: await croppedShot(patronImg, { ...wayCut, position: "top" }),
+      host: await croppedShot(hostSource.img, wayCut),
+    }
+  : undefined;
+const waysCredit = creditSentence(
+  hostSource.frame.credit ? [hostSource.frame.credit] : [],
+  !hostSource.frame.credit && hostSource.frame.source ? [hostSource.frame.source] : [],
+  true,
+  lang,
+  "colophon",
+);
+
 const transferTitle = VAULT_CONFIG.recipient.title;
+// The main account number breaks, where a phone's column is too narrow for it at its size, only
+// between its fourth and fifth group: two lines a reader can check against a bank form.
+const accountGroups = FOUNDATION.accounts.pln.display.split(" ");
+const accountHead = accountGroups.slice(0, 4).join(" ");
+const accountTail = accountGroups.slice(4).join(" ");
 // The donation's first sentence names the monthly card road, and `{zrzutka}` is where the link to
 // it stands. A translation that drops the slot would drop the road, so the build stops instead.
 const [donationBefore, donationAfter, ...donationExtra] = copy.support.donation.body.split("{zrzutka}");
@@ -514,25 +559,35 @@ const jsonLd = {
       </section>
     </div>
 
-    {/* ── Support ───────────────────────────────────────────────────────────────────────── */}
-    {/* The ask follows the last programme of the register at the register's own joint, as the
-        next entry of the same list: the fees sentence, then each way of giving as an entry of its
-        own, its name in the margin. */}
+    {/* ── The day: the ask and the ways of giving ───────────────────────────────────────── */}
+    {/* Right after the last concert the ground turns to paper, and that change is the ask's joint.
+        Compositions: spec § 12, stage 2. */}
     <section class="vf-support" id="wsparcie" aria-label={t.supportAria}>
-      <div class="fp-measure">
-        <div class="fp-entry">
-          <h2 class="fp-margin fp-label">{copy.support.h2}</h2>
-          <div class="fp-body">
-            <p class="fp-lead">{copy.support.cost}</p>
-          </div>
+      {/* ── The ask (hfa-1440-02, hfa-390-02) ───────────────────────────────────────────── */}
+      {/* The fees sentence is the day's event, set at the cycle heading's size under the section's
+          name; one small frame of the singers at their scores under it, set in from the margin,
+          its caption at its foot in the third column. On a phone the frame comes first. */}
+      <div class="fp-measure vf-ask">
+        <h2 class="vf-ask-name">{copy.support.h2}</h2>
+        <p class="vf-ask-claim">{copy.support.cost}</p>
+        <div class="vf-ask-photo">
+          <img src={ask.src} srcset={ask.srcset} sizes="(min-width: 1440px) 676px, (min-width: 1024px) 47vw, 100vw" width={ask.width} height={ask.height} alt="" loading="lazy" decoding="async" />
         </div>
+        <p class="fp-caption vf-ask-caption">{askCaption}<span class="fp-credit">{askCredit}</span></p>
+      </div>
 
-        <article class="fp-entry vf-way" id="darowizna">
-          <h3 class="fp-margin fp-label">{copy.support.donation.h3}</h3>
-          <div class="fp-body vf-donation">
-            {/* The monthly card road is the foundation's Zrzutka.pl page: the online form below
+      {/* ── The donation (efa-1440-02, efa-390-02) ──────────────────────────────────────── */}
+      {/* The one way given in full stands large on the margin and two columns: its name, the
+          monthly roads, the transfer details with the account number at the date's size, and
+          what a gift is for and how it is deducted under them. The one-off gift and the optional
+          word to the foundation stand smaller beside it in the third column, from its top. */}
+      <div class="fp-measure">
+        <article class="vf-donation" id="darowizna">
+          <div class="vf-donation-main">
+            <h3 class="vf-way-name">{copy.support.donation.h3}</h3>
+            {/* The monthly card road is the foundation's Zrzutka.pl page: the online form beside
                 takes one-off gifts only. */}
-            <p class="fp-text">
+            <p class="fp-text vf-donation-body">
               {donationBody.before}<a class={`vf-inline-link ${goalClass(GOALS.zrzutkaOpened)}`} href={VAULT_CONFIG.zrzutka.url} target="_blank" rel="noopener">Zrzutka.pl</a>{donationBody.after}
             </p>
 
@@ -540,14 +595,14 @@ const jsonLd = {
                 from, the account number the heaviest thing in the block. Every copy affordance
                 stands in one column at the row's end, quieter than the values it copies. One panel
                 serves every way of giving, statically: selectable numbers on the same phone the
-                reader banks on. The account number keeps one line and scrolls inside its own box
-                rather than wrap. */}
+                reader banks on. The account number keeps one line, sized to fit a phone's
+                column, and scrolls inside its own box only where even that is too narrow. */}
             <div class="vf-transfer" id="przelew" aria-label={t.transferAria}>
               <h4 class="fp-label vf-transfer-h">{copy.transfer.h3}</h4>
               <dl class="vf-transfer-rows">
                 <div class="vf-transfer-row">
                   <dt>{copy.transfer.accountLabel}</dt>
-                  <dd class="vf-transfer-value"><span class="vf-value vf-number vf-number-main">{FOUNDATION.accounts.pln.display}</span></dd>
+                  <dd class="vf-transfer-value"><span class="vf-value vf-number vf-number-main"><span>{accountHead}</span> <span>{accountTail}</span></span></dd>
                   <dd class="vf-transfer-copy">
                     <button type="button" class={`copy-btn ${goalClass(GOALS.accountCopied)}`} data-copy={FOUNDATION.accounts.pln.iban} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", copy.transfer.accountLabel)}>
                       <span class="copy-label">{t.copy}</span>
@@ -599,22 +654,24 @@ const jsonLd = {
               </dl>
             </div>
 
+            {/* What every gift is for with the names rule, and the tax line: the transfer
+                details' two notes, side by side under them. */}
+            <div class="vf-donation-notes">
+              <p class="fp-small">{copy.transfer.scope} {copy.transfer.namesRule}</p>
+              <p class="fp-small">{copy.transfer.tax}</p>
+            </div>
+          </div>
+
+          <div class="vf-donation-side">
             {/* The one-off gift comes second, as the copy ranks it, and is given here: the form
                 is the vault's, dressed by this page, and the gateway returns the donor to this
                 block (`#wplata`) with the result. Without scripts the form cannot post, so it is
-                hidden and the transfer details above are the road. */}
+                hidden and the transfer details are the road. */}
             <div class="vf-oneoff" id="wplata">
               <p class="fp-text">{copy.support.donation.oneOff}</p>
               <div class="vf-give">
                 <FoundationGift client:visible lang={lang} copy={giftCopy} />
               </div>
-            </div>
-
-            {/* What every gift is for, the names rule and the tax line: beside the transfer block
-                in the third column, under the one-off gift where there is none. */}
-            <div class="fp-c3 vf-donation-notes">
-              <p class="fp-small">{copy.transfer.scope} {copy.transfer.namesRule}</p>
-              <p class="fp-small">{copy.transfer.tax}</p>
             </div>
 
             {/* Optional, and collapsed: most givers never need it. The island hydrates when the
@@ -631,26 +688,39 @@ const jsonLd = {
             </details>
           </div>
         </article>
+      </div>
 
-        <article class="fp-entry vf-way" id="mecenat">
-          <h3 class="fp-margin fp-label">{copy.support.mecenat.h3}</h3>
-          <div class="fp-body">
-            <p class="fp-text">{copy.support.mecenat.body}</p>
-            <p class="vf-mail"><a class={goalClass(GOALS.mailPatronage)} href={patronageHref}>{patronageMail}</a></p>
-            <p class="fp-more"><a class="fp-link" href={hrefMecenat}>{copy.support.mecenat.link}</a></p>
-          </div>
+      {/* ── Mecenat and partnership (efa-1440-03, efa-390-04) ───────────────────────────── */}
+      {/* Two equal columns, a frame and a head over each, the heads at the donation's size: the
+          three ways are peers. The frames are decorative beside their heads; one line under the
+          pair says whose they are. */}
+      <div class="fp-measure vf-ways">
+        <article class="vf-way" id="mecenat">
+          {wayShots && (
+            <div class="vf-way-photo">
+              <img src={wayShots.patron.src} srcset={wayShots.patron.srcset} sizes="(min-width: 1440px) 598px, (min-width: 720px) 45vw, 100vw" width={wayShots.patron.width} height={wayShots.patron.height} alt="" loading="lazy" decoding="async" />
+            </div>
+          )}
+          <h3 class="vf-way-name">{copy.support.mecenat.h3}</h3>
+          <p class="fp-text">{copy.support.mecenat.body}</p>
+          <p class="vf-mail"><a class={goalClass(GOALS.mailPatronage)} href={patronageHref}>{patronageMail}</a></p>
+          <p class="fp-more"><a class="fp-link" href={hrefMecenat}>{copy.support.mecenat.link}</a></p>
         </article>
 
-        <article class="fp-entry vf-way" id="partnerstwo">
-          <h3 class="fp-margin fp-label">{copy.support.partnership.h3}</h3>
-          <div class="fp-body">
-            <p class="fp-text">{copy.support.partnership.body}</p>
-            <ul class="vf-way-links">
-              <li><a class={`fp-link ${goalClass(GOALS.mailBooking)}`} href={bookingHref}>{copy.support.partnership.bookingLink}</a></li>
-              <li><a class="fp-link" href={partnershipHref}>{copy.support.partnership.mailLink}</a></li>
-            </ul>
-          </div>
+        <article class="vf-way" id="partnerstwo">
+          {wayShots && (
+            <div class="vf-way-photo">
+              <img src={wayShots.host.src} srcset={wayShots.host.srcset} sizes="(min-width: 1440px) 598px, (min-width: 720px) 45vw, 100vw" width={wayShots.host.width} height={wayShots.host.height} alt="" loading="lazy" decoding="async" />
+            </div>
+          )}
+          <h3 class="vf-way-name">{copy.support.partnership.h3}</h3>
+          <p class="fp-text">{copy.support.partnership.body}</p>
+          <ul class="vf-way-links">
+            <li><a class={`fp-link ${goalClass(GOALS.mailBooking)}`} href={bookingHref}>{copy.support.partnership.bookingLink}</a></li>
+            <li><a class="fp-link" href={partnershipHref}>{copy.support.partnership.mailLink}</a></li>
+          </ul>
         </article>
+        {wayShots && <p class="fp-caption vf-ways-credit">{waysCredit}</p>}
       </div>
     </section>
 
@@ -764,11 +834,13 @@ const jsonLd = {
   /* The grid, the entry, the scale and the two inks are the pages' shared system
      (styles/foundation-page.css). What follows is particular to a section. */
 
-  /* ── The evenings, at night ──────────────────────────────────────────────────────────────────
-     Sizes are the reference frames' (spec § 12, stage 1), each section its own: the headline as
-     NOSPR's (≈ 88px at 1440), the cycle's heading as HFA's (≈ 65px), the evening's title as
-     NOSPR's (36px), the band's two lines as NOSPR's (45 / 70px). */
-  .vf-night {
+  /* ── Sizes ───────────────────────────────────────────────────────────────────────────────────
+     The reference frames' (spec § 12, stage 1), named for where the night first uses them: the
+     headline as NOSPR's (≈ 88px at 1440), the cycle's heading as HFA's (≈ 65px), the evening's
+     title as NOSPR's (36px), the date beside it. The day reuses them rather than adding its own:
+     the ask's sentence at the heading's size, the ways' names at the title's, the account number
+     at the date's. The band's two lines (45 / 70px) are its own. */
+  .vf {
     --vf-h1: clamp(40px, 6.1vw, 92px);
     --vf-h2: clamp(32px, 4.5vw, 68px);
     --vf-title: clamp(22px, 2.5vw, 37px);
@@ -874,22 +946,72 @@ const jsonLd = {
   .vf-founding-date { margin: 0; font-size: clamp(24px, 3.1vw, 46px); line-height: 1; color: var(--ink); }
   .vf-founding-title { margin: clamp(10px, 1.2vw, 16px) 0 0; max-width: 13em; font-size: clamp(34px, 4.9vw, 72px); font-weight: 500; line-height: 1.02; letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
 
-  /* The ask is the first thing on paper, after the night: the change of ground is its joint, so
-     its first entry draws no hairline of its own. */
+  /* ── The day ─────────────────────────────────────────────────────────────────────────────────
+     Paper from the ask down; the change of ground is the ask's joint, so it draws no hairline. */
   .vf-support { padding-top: clamp(56px, 7vw, 112px); }
-  .vf-support > .fp-measure > .fp-entry:first-child { border-top: 0; }
+  .vf-donation, .vf-way { scroll-margin-top: 96px; }
 
-  /* ── Support ─────────────────────────────────────────────────────────────────────────────────
-     The donation's body, transfer block, one-off gift and the join run on c1–c2; its notes stand in
-     c3 from the transfer block's line down, so the third column ends with the donation, not above
-     it. With two content columns the notes fall under the one-off gift. */
-  .vf-way { scroll-margin-top: 96px; }
-  .vf-donation { --vf-block-gap: clamp(28px, 3vw, 40px); }
-  .vf-donation-notes { margin-top: var(--vf-block-gap); }
-  .vf-donation-notes > :first-child { margin-top: 0; }
+  /* The ask (hfa-1440-02). Phone: the frame, the section's name, the sentence, the caption. From
+     1024px: the name and the sentence from the margin's edge over the margin and two columns; the
+     frame on c1–c2 under them, set in from the margin as HFA's is; its caption in c3 at the frame's
+     foot. */
+  .vf-ask { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vf-ask-photo { order: -1; margin: 0 0 clamp(28px, 6vw, 40px); }
+  .vf-ask-photo img { display: block; width: 100%; height: auto; }
+  .vf-ask-name { margin: 0; font-size: var(--fp-lead); font-weight: 500; line-height: 1.3; color: var(--ink); }
+  .vf-ask-claim { margin: 14px 0 0; max-width: 13.5em; font-size: var(--vf-h2); font-weight: 400; line-height: 1.06; letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
+  .vf-ask-caption { margin: 28px 0 0; }
   @media (min-width: 1024px) {
-    .vf-donation-notes { grid-row: 2 / span 3; }
+    .vf-ask { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); }
+    .vf-ask-name, .vf-ask-claim { grid-column: 1 / 4; }
+    .vf-ask-claim { margin-top: 18px; }
+    .vf-ask-photo { order: 0; grid-column: 2 / 4; margin: clamp(48px, 5vw, 72px) 0 0; }
+    .vf-ask-caption { grid-column: 4; grid-row: 3; align-self: end; margin: 0; max-width: 22em; }
   }
+
+  /* The donation (efa-1440-02). A hairline over it heads the list of ways, after the ask. One
+     column on a phone: name, roads, transfer details, notes, the one-off gift, the word to the
+     foundation. From 1024px the main item holds the margin and c1–c2, its name and roads from the
+     margin's edge, the transfer details and their two notes on c1–c2; the side holds c3 from the
+     main item's top, so both columns end with the donation. */
+  .vf-donation { --vf-block-gap: clamp(28px, 3vw, 40px); display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(72px, 8vw, 128px); padding-top: clamp(20px, 2.4vw, 30px); border-top: 1px solid var(--fp-rule); }
+  .vf-donation-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .vf-way-name { margin: 0; font-size: var(--vf-title); font-weight: 500; line-height: 1.1; letter-spacing: -0.006em; color: var(--ink); text-wrap: balance; }
+  .vf-donation-body { margin-top: 18px; }
+  .vf-donation-notes { display: grid; gap: 14px; margin-top: var(--vf-block-gap); }
+  .vf-donation-notes .fp-small { margin: 0; }
+  .vf-donation-side { margin-top: clamp(48px, 10vw, 64px); }
+  @media (min-width: 720px) {
+    .vf-donation-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--fp-gap); }
+  }
+  @media (min-width: 1024px) {
+    .vf-donation { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); }
+    .vf-donation-main { grid-column: 1 / 4; grid-template-columns: subgrid; }
+    /* Scoped, `.vf-donation-main > *` outweighs a single class, so the c1–c2 blocks are named from
+       the main item too. */
+    .vf-donation-main > * { grid-column: 1 / -1; }
+    .vf-donation-main > :is(.vf-transfer, .vf-donation-notes) { grid-column: 2 / -1; }
+    .vf-donation-notes { grid-template-columns: subgrid; }
+    .vf-donation-side { grid-column: 4; margin-top: 0; }
+    /* Four amounts do not fit the third column on one row. */
+    .vf-donation-side .vf-give :global(.give-tiers) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* Mecenat and partnership (efa-1440-03): two equal columns over the measure from 720px, a frame
+     and a head over each; stacked on a phone. */
+  .vf-ways { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: clamp(96px, 11vw, 168px) clamp(72px, 8vw, 128px); }
+  .vf-way { display: grid; align-content: start; }
+  .vf-way + .vf-way { margin-top: clamp(56px, 12vw, 72px); }
+  .vf-way-photo { margin: 0 0 clamp(20px, 2.2vw, 30px); }
+  .vf-way-photo img { display: block; width: 100%; height: auto; }
+  .vf-way .fp-text { margin-top: 16px; }
+  .vf-ways-credit { margin: clamp(32px, 4vw, 48px) 0 0; }
+  @media (min-width: 720px) {
+    .vf-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--fp-gap); }
+    .vf-way + .vf-way { margin-top: 0; }
+    .vf-ways-credit { grid-column: 1 / -1; }
+  }
+
   .vf-mail { margin: 16px 0 0; font-size: var(--fp-reading); }
   .vf-mail a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
   .vf-mail a:hover, .vf-mail a:focus-visible { text-decoration-color: currentColor; }
@@ -915,8 +1037,13 @@ const jsonLd = {
      narrower than the number, the number scrolls inside its own box. */
   .vf-number { font-variant-numeric: lining-nums tabular-nums; letter-spacing: .02em; white-space: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .vf-number::-webkit-scrollbar { display: none; }
-  .vf-number-main { font-size: var(--fp-lead); }
-  .vf-oneoff { margin-top: var(--vf-block-gap); scroll-margin-top: 96px; }
+  /* The main account at the date's size, on one line wherever the column holds it (it runs 19.3
+     of its own ems). On a phone it is set larger than the values under it and breaks once, between
+     its two halves, each of which keeps its line. */
+  .vf-number-main { font-size: var(--vf-day); line-height: 1.3; white-space: normal; overflow: visible; }
+  .vf-number-main > span { white-space: nowrap; }
+  @media (max-width: 719px) { .vf-number-main { font-size: clamp(20px, 6.2vw, 26px); } }
+  .vf-oneoff { scroll-margin-top: 96px; }
   .vf-oneoff .fp-text { margin-top: 0; }
 
   /* The online gift (islands/landing/FoundationGift) in this page's idiom: Brygada, ink on paper,
@@ -977,7 +1104,7 @@ const jsonLd = {
   /* The optional form, collapsed behind a line. The island's markup is React's and carries no
      scope attribute, so every inner selector is `:global()`. */
   .vf-join { margin-top: 32px; border-top: 1px solid var(--fp-rule); border-bottom: 1px solid var(--fp-rule); }
-  .vf-join summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; cursor: pointer; list-style: none; font-size: var(--fp-reading); color: var(--ink); }
+  .vf-join summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding-block: 12px; cursor: pointer; list-style: none; font-size: var(--fp-reading); line-height: 1.35; color: var(--ink); }
   .vf-join summary::-webkit-details-marker { display: none; }
   .vf-join summary::after { content: "+"; font-size: var(--fp-lead); color: var(--fp-muted); }
   .vf-join[open] summary::after { content: "−"; }
