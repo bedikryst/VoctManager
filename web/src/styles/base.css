@@ -182,10 +182,11 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  /* Public site scrolls via Lenis — native scrollbar hidden (panel keeps its own). */
-  scrollbar-width: none;
 }
-html::-webkit-scrollbar { width: 0; height: 0; display: none; }
+/* The site draws its own desktop scrollbar (scroll-rail.css), so the native one is hidden; a page
+   that keeps the browser's own (BaseLayout `nativeScrollbar`) is left alone. */
+html:not([data-native-scrollbar]) { scrollbar-width: none; }
+html:not([data-native-scrollbar])::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
 body {
   /* Surface and colour slot are split — the paper is an opaque one-stop gradient, leaving the

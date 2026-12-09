@@ -23,15 +23,16 @@ export const MECENAT_CONTACT: BoardMember["id"] = "florent";
 export const STATUTE_PATH = "/docs/Statut-VoctFoundation.pdf";
 
 /**
- * Whether /fundacja and /mecenat are public. While `false` they exist for the local build only:
- * nothing links to them — the footers (SiteFooter, islands/landing/SiteFooter), the vault's
- * closing line (VaultModal), the nav bar and the mobile card's fine print (SiteChrome,
- * StickyHeader), the second button on /o-nas's foundation band, /kontakt's locus link (which
- * falls back to /o-nas#fundacja), the landing's third door in FinalSupportSection — the
- * foundation's JSON-LD `url` points at /o-nas#fundacja (lib/foundationSchema), both pages carry
- * `noindex`, and production answers both with the site's 404 (`infra/nginx/prod.conf`). Flip
- * it once the pages have passed their review — and drop the two things that cannot read this
- * flag: the nginx location that hides them and the `/(fundacja|mecenat)$` clause of the sitemap
- * filter in `astro.config.mjs`.
+ * Whether /fundacja and /mecenat are public. They are, and `voctfoundation.*` lands on /fundacja
+ * (`infra/nginx/prod.conf`, a 302 so the choice stays reversible). The flag is kept as the one
+ * switch that takes every link to them off the site again: the footers (SiteFooter,
+ * islands/landing/SiteFooter), the vault's closing line (VaultModal), the nav bar and the mobile
+ * card's fine print (SiteChrome, StickyHeader), the second button on /o-nas's foundation band,
+ * /kontakt's locus link (back to /o-nas#fundacja), the landing's third door in
+ * FinalSupportSection, the foundation's JSON-LD `url` (lib/foundationSchema), and `noindex` on
+ * both pages. Three things cannot read it and would have to follow by hand: a production 404 for
+ * both paths in every locale (a regex location in `prod.conf`), the root redirect of
+ * `voctfoundation.*`, and a `/(fundacja|mecenat)$` clause in the sitemap filter
+ * (`astro.config.mjs`).
  */
-export const FOUNDATION_PAGE_LINKED = false;
+export const FOUNDATION_PAGE_LINKED = true;

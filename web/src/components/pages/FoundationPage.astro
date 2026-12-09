@@ -17,7 +17,9 @@
  *
  *  THE FOUNDATION'S OWN FRAME (spec § 10). The page wears none of the ensemble's furniture: its bar
  *  and foot are the foundation's (components/foundation/), the pointer is the system's
- *  (`nativeCursor`) and so is the scroll (`nativeScroll`).
+ *  (`nativeCursor`), and so are the scroll (`nativeScroll`) and the scrollbar (`nativeScrollbar`).
+ *  The bar names the foundation, so the headline needs no owner line above it. The excerpts
+ *  player is drawn in paper, not in the concert's re-toned gold: the page adds no colour.
  *
  *  NO AMOUNT, NO PERFORMER'S NAME. The board decided that no cost, rate, total or proportion is
  *  published; the one cost sentence says the musicians' fees are the largest part. Counts come
@@ -54,7 +56,6 @@ import { frameCredit } from "../../lib/photoCredit";
 import { pageCopy } from "../../lib/pageCopy";
 import { chromeHtmlForIsland } from "../../lib/islandCopy";
 import { longDate } from "../../lib/dates";
-import { candleFrom } from "../../lib/candle";
 import { concertExcerpts } from "../../lib/excerpts";
 import { concertKey, overlayValue } from "../../lib/copyOverlay";
 import { assertPolishForm, foundationRecord, type PressLink } from "../../lib/foundationRecord";
@@ -137,7 +138,10 @@ const scene = {
 const excerpts = await concertExcerpts(listenEntry, lang, scenePair.desktop);
 // The glyph names the concert it plays; its source line stays the concert chrome's.
 const excerptLabels = { ...CONCERT[lang].excerpts, ...t.excerpts, title: listenTitle };
-const candle = candleFrom(listen.accent);
+// The player's bar (portalled to <body>) takes the site's paper for its playhead and hover, the
+// colour its words already are; `.vf-scene-glyph` does the same for the glyph's ring. The
+// concert's re-toned gold would be colour the page adds (spec § 6).
+const candle = "var(--paper)";
 
 // ── 3 · The cycle: one register, each sheet beside the evening it announced ───────────────────
 const record = foundationRecord(concerts, lang);
@@ -308,9 +312,11 @@ const registryRows = [
   { term: copy.registry.supervisionLabel, value: copy.registry.supervision },
 ];
 
-// The social card keeps the nave plate the landing's ensemble section shows: a 1200-wide landscape
-// of the ensemble singing reads as "the music" on a feed.
-const ogImage = bleedPair("chor-nawa").desktop;
+// The social card is the opening's church full of listeners, the frame the headline is about, cut
+// to the card from the top as the opening cuts it. The nave plate stands in on a checkout without
+// the photograph (photos are uploaded to the host by hand).
+const ogImage = openingWideImg ?? bleedPair("chor-nawa").desktop;
+const ogImageCut = openingWideImg ? "top" : undefined;
 
 // The page is about the foundation, and the foundation node is the site's one description of it
 // (lib/foundationSchema) — the same `@id` /o-nas and every concert's organiser point at. Only the
@@ -337,17 +343,18 @@ const jsonLd = {
   description={copy.meta.description}
   path={path}
   image={ogImage}
+  imageCut={ogImageCut}
   bodyClass="page-fundacja"
   nativeScroll
   nativeCursor
+  nativeScrollbar
   lang={lang}
   alternates={alternates}
   breadcrumb={[{ name: UI[lang].nav.foundation, path }]}
 >
   <Fragment slot="head">
-    {/* Not public until FOUNDATION_PAGE_LINKED: nothing links here and production answers this
-        URL with a 404 (infra/nginx/prod.conf). The noindex and the sitemap clause
-        (astro.config.mjs) keep a copy that slips out of a search result all the same. */}
+    {/* Public with FOUNDATION_PAGE_LINKED; with the flag off the page also asks not to be
+        indexed (data/foundationSupport says what else hiding it takes). */}
     {!FOUNDATION_PAGE_LINKED && <meta name="robots" content="noindex,follow" />}
     {/* The headline is the first paint and is set in roman: both of its subsets load at once. */}
     <link rel="preload" href="/fonts/Brygada1918-Variable.latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -366,8 +373,6 @@ const jsonLd = {
     <header class="vf-opening">
       <div class="vf-opening-first">
         <div class="vf-wrap">
-          {/* The page's owner by its full legal name, before its headline. */}
-          <p class="vf-owner">{FOUNDATION.name}</p>
           <h1 class="vf-title">{copy.hero.title}</h1>
         </div>
         {opening && (
@@ -726,7 +731,6 @@ const jsonLd = {
   .vf-screen { margin-top: var(--vf-screen-gap); }
 
   /* ── Type ──────────────────────────────────────────────────────────────────────────────────── */
-  .vf-owner { margin: 0 0 clamp(12px, 1.4vw, 18px); font-size: clamp(17px, 1.3vw, 20px); font-weight: 400; line-height: 1.4; color: var(--vf-muted); }
   .vf-title { margin: 0; max-width: 15em; font-family: inherit; font-weight: 500; font-style: normal; font-variation-settings: normal; font-size: clamp(36px, 5vw, 76px); line-height: 1.06; letter-spacing: -.012em; color: var(--ink); text-wrap: balance; }
   .vf-lead { margin: clamp(22px, 2.6vw, 34px) 0 0; max-width: 34em; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.5; color: var(--vf-soft); text-wrap: pretty; }
   .vf-h2 { margin: 0; max-width: 24ch; font-family: inherit; font-weight: 500; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.1; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
@@ -770,7 +774,7 @@ const jsonLd = {
   /* The disc and its words stand on the photograph's dark foot, as on the concert's own hero; the
      shade under them is the photograph's, deepened so the paper-white words hold on any frame. */
   .vf-scene::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(to top, rgb(10 10 9 / .62), transparent); pointer-events: none; }
-  .vf-scene-glyph { position: absolute; inset: auto 0 clamp(24px, 4vw, 56px); z-index: 1; }
+  .vf-scene-glyph { --candle: var(--paper); position: absolute; inset: auto 0 clamp(24px, 4vw, 56px); z-index: 1; }
   /* The glyph's words in the page's one face. Its bar, portalled to the body, keeps the site's. */
   .vf-scene-glyph :global(:is(.excerpts-title, .excerpts-total, .excerpts-source)) { font-family: var(--vf-face); }
   .vf-scene-glyph :global(.excerpts-title) { font-size: clamp(20px, 1.6vw, 24px); font-style: italic; }

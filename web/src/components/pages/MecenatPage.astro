@@ -4,7 +4,8 @@
  * @description Locale-agnostic body of /mecenat, the foundation's letter to a patron, set in the
  *  foundation's system (/fundacja's paper, ink and one face, Brygada 1918), in the foundation's own
  *  frame: its bar names this page as the second door beside the act, its foot closes the letter, and
- *  the pointer and the scroll are the system's (spec § 10). It reads in one column: the idea,
+ *  the pointer, the scroll and the scrollbar are the system's (spec § 10). The bar names the
+ *  foundation, so the headline has no owner line above it. It reads in one column: the idea,
  *  what a patron takes on (the musicians' fees of one concert, whole or in part) and what follows
  *  from it, how close a patron may stand to the work, one person to talk to, and the foundation's
  *  page as the proof. Spec: docs/specs/web-foundation-build-2026-12.md.
@@ -76,8 +77,9 @@ const hrefTransfer = `${hrefFoundation}#przelew`;
 const rehearsalPhoto = photoOptional("mecenat-proba-partytury");
 const rehearsalCredit = frameCredit({}, lang);
 
-// A shared link previews with the nave plate /fundacja shares.
-const ogImage = bleedPair("chor-nawa").desktop;
+// A shared link previews with the page's own rehearsal frame; the nave plate stands in on a
+// checkout without the photograph (photos are uploaded to the host by hand).
+const ogImage = rehearsalPhoto ?? bleedPair("chor-nawa").desktop;
 ---
 
 <BaseLayout
@@ -88,6 +90,7 @@ const ogImage = bleedPair("chor-nawa").desktop;
   bodyClass="page-mecenat"
   nativeScroll
   nativeCursor
+  nativeScrollbar
   lang={lang}
   alternates={alternates}
   breadcrumb={[
@@ -96,9 +99,8 @@ const ogImage = bleedPair("chor-nawa").desktop;
   ]}
 >
   <Fragment slot="head">
-    {/* Public together with /fundacja (FOUNDATION_PAGE_LINKED); until then production answers
-        this URL with a 404 (infra/nginx/prod.conf), and noindex and the sitemap filter in
-        astro.config.mjs agree. */}
+    {/* Public together with /fundacja (FOUNDATION_PAGE_LINKED); with the flag off the page also
+        asks not to be indexed (data/foundationSupport says what else hiding it takes). */}
     {!FOUNDATION_PAGE_LINKED && <meta name="robots" content="noindex,follow" />}
     {/* The headline is the first paint and is set in roman: both of its subsets load at once. */}
     <link rel="preload" href="/fonts/Brygada1918-Variable.latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -111,8 +113,6 @@ const ogImage = bleedPair("chor-nawa").desktop;
   <main id="tresc" class="mc">
     <div class="mc-wrap">
       <header class="mc-head">
-        {/* Whose letter this is, before its first sentence, as on /fundacja. */}
-        <p class="mc-owner">{FOUNDATION.name}</p>
         <h1 class="mc-title">{copy.h1}</h1>
         <p class="mc-lead">{copy.idea}</p>
       </header>
@@ -203,7 +203,6 @@ const ogImage = bleedPair("chor-nawa").desktop;
   .mc-wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); box-sizing: content-box; }
 
   .mc-head { padding-top: calc(70px + clamp(40px, 6vw, 96px)); }
-  .mc-owner { margin: 0 0 clamp(12px, 1.4vw, 18px); font-size: clamp(17px, 1.3vw, 20px); line-height: 1.4; color: var(--mc-muted); }
   .mc-title { margin: 0; max-width: 16em; font-family: inherit; font-weight: 500; font-style: normal; font-variation-settings: normal; font-size: clamp(34px, 4.4vw, 64px); line-height: 1.08; letter-spacing: -.012em; color: var(--ink); text-wrap: balance; }
   .mc-lead { margin: clamp(24px, 2.8vw, 36px) 0 0; max-width: 34em; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.5; color: var(--mc-soft); text-wrap: pretty; }
 

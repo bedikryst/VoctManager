@@ -41,7 +41,7 @@ import { NUNTIUS } from "../../i18n/content/nuntius";
 import { UI } from "../../i18n/ui";
 import { localizePath, pageI18n, SITE, type Locale } from "../../i18n/config";
 import { FOUNDATION_PAGE_LINKED } from "../../data/foundationSupport";
-import { SOCIAL_SAME_AS } from "../../data/social";
+import { foundationNode } from "../../lib/foundationSchema";
 import VaultMount from "../../components/VaultMount.astro";
 import "../../styles/vault.css";
 
@@ -75,6 +75,9 @@ const CONTACT_TYPE: Readonly<Record<string, string>> = {
   ogolne: "general inquiries",
 };
 
+// The page is about the foundation, which answers every channel: the site's one node for it
+// (lib/foundationSchema), carrying the registry and the seat this page prints, plus the channels.
+// The ensemble is a separate node with its own profiles, linked from the foundation's by `@id`.
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ContactPage",
@@ -82,25 +85,13 @@ const jsonLd = {
   url: `${SITE}${path}`,
   inLanguage: lang,
   about: {
-    "@type": "Organization",
-    name: "Fundacja VoctFoundation",
-    alternateName: "VoctEnsemble",
-    url: SITE,
-    email: "kontakt@voctensemble.com",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "ul. Św. Filipa 23/3",
-      postalCode: "31-150",
-      addressLocality: "Kraków",
-      addressCountry: "PL",
-    },
+    ...foundationNode(),
     contactPoint: copy.channels.items.map((channel) => ({
       "@type": "ContactPoint",
       email: channel.email,
       contactType: CONTACT_TYPE[channel.id] ?? "general inquiries",
       availableLanguage: ["Polish", "English", "French"],
     })),
-    sameAs: SOCIAL_SAME_AS,
   },
 };
 

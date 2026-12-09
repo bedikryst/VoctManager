@@ -36,6 +36,9 @@ interface Props {
       so every page shares a picture of its own. The layout builds the preview file from it
       (lib/shareImage — format and dimensions are decided there, not per page). */
   image: ImageMetadata;
+  /** Cut the share image to the card's 1.91:1 from this point of the photograph (sharp's
+      `position`, e.g. "top"), for a frame whose centre crop would lose its subject. */
+  imageCut?: string;
   /** Alt text for the share image (og:image:alt / twitter:image:alt). Defaults to the page
       title — every image here is the page's own hero, so the title describes it adequately. */
   imageAlt?: string;
@@ -89,6 +92,12 @@ interface Props {
    * (/fundacja, /mecenat) wear none of the ensemble's furniture.
    */
   nativeCursor?: boolean;
+  /**
+   * The page shows the browser's own scrollbar instead of the site's scroll rail: the rail is not
+   * rendered, and `<html data-native-scrollbar>` lifts base.css's hiding of the native one. The
+   * foundation's pages, whose rule is the browser's own behaviour (spec web-foundation-build § 10).
+   */
+  nativeScrollbar?: boolean;
   /** Page locale — drives `<html lang>` and og:locale. Defaults to Polish (the un-prefixed site). */
   lang?: Locale;
   /** hreflang alternates for a translated page (absolute URLs incl. x-default). Empty on
@@ -122,6 +131,7 @@ const {
   description,
   path,
   image,
+  imageCut,
   imageAlt = title,
   bodyClass = "",
   themeColor = "#000000",
@@ -130,6 +140,7 @@ const {
   railNames,
   nativeScroll = false,
   nativeCursor = false,
+  nativeScrollbar = false,
   lang = "pl",
   alternates = [],
   breadcrumb,
@@ -151,7 +162,7 @@ const foldFonts = [
 ];
 
 const canonical = new URL(path, SITE).href;
-const share = await shareImage(image);
+const share = await shareImage(image, imageCut);
 const ogImage = new URL(share.src, SITE).href;
 const ogLocale = LOCALE_META[lang].ogLocale;
 // og:locale:alternate advertises the OTHER locales this same page exists in — only meaningful
@@ -178,6 +189,7 @@ const breadcrumbLd = breadcrumb ? breadcrumbList(breadcrumb, lang) : undefined;
   data-rite={rite ? "on" : undefined}
   data-native-scroll={nativeScroll ? "" : undefined}
   data-native-cursor={nativeCursor ? "" : undefined}
+  data-native-scrollbar={nativeScrollbar ? "" : undefined}
 >
   <head>
     <meta charset="utf-8" />
@@ -342,7 +354,7 @@ const breadcrumbLd = breadcrumb ? breadcrumbList(breadcrumb, lang) : undefined;
     <ScrollTopButton client:idle transition:persist="scroll-top" lang={lang} />
     {/* Not persisted: each page measures its own length and sections. The query is
         scroll-rail.css's own, so a phone never loads the island it cannot show. */}
-    <ScrollRail client:media="(min-width: 1200px) and (pointer: fine)" names={railNames} />
+    {!nativeScrollbar && <ScrollRail client:media="(min-width: 1200px) and (pointer: fine)" names={railNames} />}
 
     <script>
       // The canvas colour drives the bands iOS Safari opens above and below a fixed header —

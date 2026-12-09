@@ -1,8 +1,8 @@
 /**
  * @file foundationSchema.ts
  * @description The schema.org `NGO` node for VoctFoundation, built from `data/foundation.ts`. The
- *  foundation is one entity under one `@id`; /fundacja and /o-nas describe it in full with
- *  `foundationNode()`, and every other graph that names it (a concert's organiser, a page's
+ *  foundation is one entity under one `@id`; /fundacja, /o-nas and /kontakt (which adds the contact
+ *  channels) describe it in full with `foundationNode()`, and every other graph that names it (a concert's organiser, a page's
  *  publisher) points at the same `@id` through `FOUNDATION_REF`, so search engines see one
  *  foundation rather than a twin per page.
  *

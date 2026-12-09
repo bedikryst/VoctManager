@@ -1,8 +1,8 @@
 /**
  * @file scroll-rail.css
  * @description The site's desktop scrollbar (islands/landing/ScrollRail.tsx), on every page
- *  BaseLayout renders. The site hides the native one (base.css), so on a desktop this is the
- *  only position cue. Absent over the opening screen; past it, a hairline at the window's right
+ *  BaseLayout renders, except a page that keeps the browser's own (`nativeScrollbar`). The site
+ *  hides the native one (base.css), so on a desktop this is the only position cue. Absent over the opening screen; past it, a hairline at the window's right
  *  edge and a thumb. On the landing a pointer on the right edge opens it into the three
  *  movements, each a notch on the rail and a plate beside it, and a held thumb names its own;
  *  elsewhere it stays a plain scrollbar. Fine pointer at ≥ 1200px only — the same query as the
@@ -11,11 +11,6 @@
  */
 
 /*
-   The thumb is --candle-display, not --candle: it is the one mark here a reader needs, and it
-   clears 3:1 against both grounds the rail crosses (3.85 on paper, ~4.4 on night) where the
-   lighter gold reads 2.1 on paper. The track stays --candle, faint; it is the groove, not the
-   position.
-
    The thumb is --candle-display, not --candle: it is the one mark here a reader needs, and it
    clears 3:1 against both grounds the rail crosses (3.85 on paper, ~4.4 on night) where the
    lighter gold reads 2.1 on paper. The track stays --candle, faint; it is the groove, not the
