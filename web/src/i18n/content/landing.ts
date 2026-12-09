@@ -107,7 +107,6 @@ const landingCopySchema = z
     imagines: z
       .object({
         rubric: z.string(),
-        lineHtml: z.string(),
         caption: z.string(),
         allLink: z.string(),
       })
@@ -388,12 +387,6 @@ const LANDING_CONTRACT: readonly CopyEntry[] = [
     path: "imagines.rubric",
     label: "Imagines · rubryka",
     note: "The vernacular of `Imagines`, which stands before it unchanged in every locale, and also the band's accessible name.",
-  },
-  {
-    kind: "field",
-    path: "imagines.lineHtml",
-    label: "Imagines · wers",
-    note: "THE STEP IS ALWAYS FORWARD. Movement II runs silence → voice → memory and this band is where it turns to the third term, so the subject is what the voice LEAVES BEHIND. It echoes the Vox line in syntax; a rendering should keep the family resemblance without becoming a couplet.",
   },
   {
     kind: "field",

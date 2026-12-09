@@ -133,7 +133,6 @@ vox:
 
 imagines:
   rubric: "Obrazy wieczorów"
-  lineHtml: "Z tego głosu — <em>pamięć.</em>"
   # The plate's own caption; the component appends the span of years the five frames cover.
   caption: "Fotografie wieczorów cyklu"
   allLink: "Wszystkie obrazy"
