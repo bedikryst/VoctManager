@@ -7,7 +7,9 @@
  *  A PERFORMANCE IS ONE EVENING IN ONE PLACE. A programme sung in three towns is three rows; a row
  *  with `dates` is read from them (its own `date` is `dates[0]` by the schema's rule), a row
  *  without from its own `date` and `venue`. The town is the venue's tail, the rule the schema
- *  enforces and the landing reads. An evening still ahead at the build is not on the record yet.
+ *  enforces and the landing reads; the place is its head, the building's name, so a street
+ *  address between the two never reaches the page. An evening still ahead at the build is not on
+ *  the record yet.
  *
  *  THE LITURGY IS SHOWN, NEVER COUNTED. A sung Mass (`variant: liturgy`) stands in the register,
  *  marked, and stays out of every count, as on the landing. Other rows outside the cycle (a private
@@ -36,6 +38,8 @@ export interface Performance {
   /** The programme was sung before this evening: the register leaves its title cell empty. */
   readonly repeat: boolean;
   readonly town: string;
+  /** The building the evening was sung in, where the venue names one before its town. */
+  readonly place?: string;
   /** A sung liturgy, shown in the register and kept out of every count. */
   readonly liturgy: boolean;
   /** Sung after the foundation's act, so organised by the foundation. */
@@ -60,6 +64,10 @@ export interface FoundationRecord {
 }
 
 const townOf = (venue: string | undefined): string => venue?.split(",").at(-1)?.trim() ?? "";
+const placeOf = (venue: string | undefined): string | undefined => {
+  const parts = venue?.split(",").map((part) => part.trim()) ?? [];
+  return parts.length > 1 && parts[0] ? parts[0] : undefined;
+};
 
 export function foundationRecord(concerts: readonly Concert[], lang: Locale, now: Date = new Date()): FoundationRecord {
   const hrefConcerts = localizePath("/koncerty", lang);
@@ -82,12 +90,14 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
   const performances: Performance[] = evenings.map(({ entry, evening, first }) => {
     const c = entry.data;
     const poster = first ? (evening.poster ?? c.poster) : evening.poster;
+    const place = placeOf(evening.venue);
     return {
       concertId: entry.id,
       date: evening.date,
       title: overlayValue(concertKey(entry.id, "title"), lang) ?? c.title,
       repeat: !first,
       town: townOf(evening.venue),
+      ...(place ? { place } : {}),
       liturgy: !c.cycle,
       foundation: evening.date >= FOUNDATION.foundedOn,
       ...(poster ? { poster } : {}),

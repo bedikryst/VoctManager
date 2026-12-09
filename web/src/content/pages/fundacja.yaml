@@ -73,9 +73,11 @@ support:
   donation:
     h3: "Darowizna"
     # Stands above the transfer details, which a standing order is set up from.
+    # Both monthly roads: a standing order from the details below, or a card through "Wpłać online"
+    # (the vault's Zrzutka road, "także co miesiąc").
     body: >-
-      Najbardziej pomaga darowizna co miesiąc, w dowolnej kwocie. Zlecenie stałe ustawiasz w swoim
-      banku i tam je zmieniasz albo odwołujesz.
+      Najbardziej pomaga darowizna co miesiąc, w dowolnej kwocie, bo pozwala fundacji planować
+      kolejne koncerty. Ustawisz ją jako zlecenie stałe w swoim banku albo online, kartą.
     # Under the transfer details, beside the online payment.
     oneOff: "Jednorazowo możesz wpłacić przelewem na to samo konto albo online."
     vaultAction: "Wpłać online"
