@@ -2,8 +2,8 @@
  * @file mecenat.ts
  * @description Everything about /mecenat except its words: the shape its Polish prose must have
  *  (zod, `.strict()`), the copy desk's key contract over that prose, and the page's chrome in all
- *  three locales. Prose in `src/content/pages/mecenat.yaml`; the board functions and the tax
- *  sentence are /fundacja's words and are read from `fundacja.ts`, not repeated here.
+ *  three locales. Prose in `src/content/pages/mecenat.yaml`; the board functions are /fundacja's
+ *  words and are read from `fundacja.ts`, not repeated here.
  *
  *  THIS FILE IS IMPORTED BY NODE, not only by Vite: the desk's extractor reads the contract below
  *  straight from here. Keep it free of `?raw`, `astro:assets` and anything only a bundler resolves.
@@ -22,7 +22,7 @@ const mecenatCopySchema = z
     meta: z.object({ title: z.string(), description: z.string() }).strict(),
     h1: z.string(),
     idea: z.string(),
-    about: z.object({ h2: z.string(), body: z.string(), names: z.string() }).strict(),
+    about: z.object({ h2: z.string(), body: z.string() }).strict(),
     presence: z.object({ h2: z.string(), body: z.string(), photoCaption: z.string() }).strict(),
     coda: z.string(),
     contact: z
@@ -52,13 +52,7 @@ const MECENAT_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "about.body",
     label: "Zakres mecenatu · akapit",
-    note: "What a patron takes on: the musicians' fees of one concert, whole or in part. No amount, anywhere.",
-  },
-  {
-    kind: "field",
-    path: "about.names",
-    label: "Zakres mecenatu · nazwiska",
-    note: "Printed under /fundacja's tax sentence: patrons, like every donor, are not named in public.",
+    note: "What a patron takes on: the musicians' fees of one concert, whole or in part. The cost, the tax deduction and the names rule are /fundacja's, behind the transfer link. No amount, anywhere.",
   },
   { kind: "field", path: "presence.h2", label: "Obecność · nagłówek" },
   { kind: "field", path: "presence.body", label: "Obecność · akapit" },
@@ -71,7 +65,7 @@ const MECENAT_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "contact.transferLink",
     label: "Kontakt · dane do przelewu",
-    note: "A quiet link under the foundation's registry line, to the transfer details on /fundacja.",
+    note: "A quiet link under the foundation's registry line, to the transfer details on /fundacja, which stand beside the tax deduction sentence: the link names both, since this page no longer prints the deduction.",
   },
   { kind: "field", path: "proof", label: "Odnośnik do strony fundacji" },
 ];

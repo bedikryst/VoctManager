@@ -1,9 +1,12 @@
 # The editorial text of /fundacja — Polish, and Polish only.
 #
-# The foundation's page in five screens: the church full of listeners, the sound of a concert, the
-# whole cycle, the ways to support it, and who answers for the foundation with its registry.
-# Written for someone who came to give and for someone checking the foundation first (a patron, a
-# festival, a parish, a firm, a journalist). Spec: docs/specs/web-foundation-build-2026-12.md.
+# The foundation's page, read as the programme of the cycle: the church full of listeners, the whole
+# cycle as a register (the recorded evening carries its excerpts), the ask right after the last
+# concert with the ways to support the next one, and who answers for the foundation with its
+# registry. Each fact is printed once, where the reader decides; /mecenat links here for the fees,
+# the tax sentence and the names rule. Written for someone who came to give and for someone
+# checking the foundation first (a patron, a festival, a parish, a firm, a journalist).
+# Spec: docs/specs/web-foundation-build-2026-12.md.
 #
 # Tone: plain and exact. Impersonal or "my"; "Ty" where an instruction speaks to a giver. No amount,
 # rate, total or proportion anywhere (the board's decision); the one cost sentence says only that
@@ -29,23 +32,16 @@ meta:
 hero:
   # Set over the church full of listeners: what the photograph proves, not what the registry says.
   title: "Za wstęp na Koncerty Duchowe płacą darczyńcy."
-  # The build fails if any of the foundation's concerts is not recorded as free (lib/foundationRecord).
-  lead: >-
-    Koncerty Duchowe zespołu VoctEnsemble organizuje i finansuje Fundacja VoctFoundation. Wstęp jest
-    wolny, a koszt pokrywają mecenasi, darczyńcy i sama fundacja.
+  # Only what the title does not say: who organises and funds the concerts. The build fails if any
+  # of the foundation's concerts is not recorded as free (lib/foundationRecord).
+  lead: "Koncerty Duchowe zespołu VoctEnsemble organizuje i finansuje Fundacja VoctFoundation."
   supportLink: "Jak wesprzeć koncerty"
   registryLink: "Dane i dokumenty"
 
-# The second screen: one concert's sound over its own photograph. `concert` names it, and the
-# sentence below is written for that concert alone.
+# The concert whose excerpts the register plays, under the evening they were recorded at, and whose
+# gallery the opening photograph comes from. The player prints its own words (i18n chrome).
 listen:
   concert: "pochwala-stworzenia"
-  # `{date}` is the concert's date as the corpus states it. The venue is written out, because Polish
-  # declines it.
-  bodyHtml: >-
-    Fragmenty nagrania z koncertu {date} w kościele Wszystkich Świętych w Warszawie. Muzyka prowadzi
-    od zachwytu nad stworzeniem ku doświadczeniu człowieka: jego kruchości, przemijaniu i nadziei.
-  concertLink: "Strona koncertu"
 
 cycle:
   # `{since}` is the year of the cycle's first concert.
@@ -56,7 +52,7 @@ cycle:
     sprzed ustanowienia fundacji zespół organizował sam, od <em>Pochwały Stworzenia</em> organizuje
     je fundacja.
   # Counted from the corpus. The build fails if a number ever needs another Polish form than the
-  # one the sentence is written in. The register follows it directly.
+  # one the sentence is written in. The link to every concert follows it, then the register.
   counts: "Zespół przygotował dotąd {programmes} programów i zaśpiewał je {concerts} razy."
   # The register's name for a screen reader; the page does not print it.
   registerLabel: "Wszystkie koncerty cyklu"
@@ -68,9 +64,11 @@ cycle:
   press: "Relacje:"
   allLink: "Koncerty na stronie zespołu"
 
+# The ask: the next entry after the last concert of the register.
 support:
   h2: "Jak wesprzeć koncerty"
-  # The one cost sentence the page carries: no amount, no proportion.
+  # The one cost sentence either page carries (/mecenat links here for it): no amount, no
+  # proportion.
   cost: "Największą częścią kosztu każdego koncertu są honoraria muzyków."
   donation:
     h3: "Darowizna"
@@ -85,11 +83,13 @@ support:
     oneOff: "Jednorazowo możesz wpłacić przelewem na to samo konto albo online."
   mecenat:
     h3: "Mecenat"
-    # Names the patronage contact (MECENAT_CONTACT in data/foundationSupport.ts) in the instrumental
-    # case. The name is written here, not filled in; a different contact means a new sentence.
+    # What a patron takes on, read against the fees sentence above (the full account is /mecenat's
+    # `about.body`), then the conversation it starts with. Names the patronage contact
+    # (MECENAT_CONTACT in data/foundationSupport.ts) in the instrumental case. The name is written
+    # here, not filled in; a different contact means a new sentence.
     body: >-
-      Mecenas pokrywa honoraria muzyków jednego koncertu, w całości albo w części. Mecenat zaczyna się
-      od rozmowy z Florentem de Bazelaire, prezesem fundacji.
+      Mecenas bierze na siebie honoraria jednego koncertu albo ich część. Mecenat zaczyna się od
+      rozmowy z Florentem de Bazelaire, prezesem fundacji.
     link: "Więcej o mecenacie"
   partnership:
     h3: "Festiwale, parafie, instytucje i firmy"
@@ -112,8 +112,10 @@ transfer:
   titleLabel: "Tytuł przelewu"
   bankLabel: "Bank"
   scope: "Darowizny wspierają działalność statutową fundacji, w tym koncerty VoctEnsemble."
+  # Covers patrons as well: /mecenat links here for it.
   namesRule: "Nazwisk darczyńców nie publikujemy."
-  # The board's decision (spec § 2, Q4): printed unconditionally, no article numbers.
+  # The board's decision (spec § 2, Q4): printed unconditionally, no article numbers. /mecenat
+  # links here for it.
   tax: >-
     Darowiznę na cele statutowe fundacji można odliczyć od dochodu: w PIT do 6%, w CIT do 10%.
     Warunkiem jest przelew na konto fundacji i to, że darczyńca nie otrzymuje nic w zamian.

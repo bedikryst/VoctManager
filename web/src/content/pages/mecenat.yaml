@@ -6,10 +6,11 @@
 # "Państwo" is used here and nowhere else on the site.
 # Spec: docs/specs/web-foundation-build-2026-12.md.
 #
-# WHAT IS NOT HERE. No amount: no cost, rate or total is published (spec § 2). The foundation's
-# name above the headline, the contact's name and function and the registry line come from
-# `data/foundation.ts`, the address from `FOUNDATION.mail.patronage`; the tax sentence is
-# /fundacja's (`transfer.tax`), printed under `about.body`.
+# WHAT IS NOT HERE. No amount: no cost, rate or total is published (spec § 2). The contact's name
+# and function and the registry line come from `data/foundation.ts`, the address from
+# `FOUNDATION.mail.patronage`. Each fact is printed once, on /fundacja where the reader decides:
+# the fees sentence at its ask, the tax sentence and the names rule beside its transfer details,
+# which `contact.transferLink` leads to. This page keeps the full account of what a patron covers.
 #
 # TRANSLATIONS ARE NOT HERE. They live in `src/content/pages.{en,fr}.yaml` under `page.mecenat.` +
 # the dotted path below, written by the copy desk.
@@ -29,12 +30,7 @@ idea: >-
 
 about:
   h2: "Co obejmuje mecenat"
-  body: >-
-    Mecenas pokrywa honoraria muzyków jednego koncertu, w całości albo w części. Honoraria są
-    największą częścią kosztu każdego koncertu.
-  # Under /fundacja's tax sentence. The same rule /fundacja states for every donor (spec § 9,
-  # item 6, decided by the rule of § 1: the page promises no naming).
-  names: "Nazwisk mecenasów, tak jak darczyńców, nie publikujemy."
+  body: "Mecenas pokrywa honoraria muzyków jednego koncertu, w całości albo w części."
 
 presence:
   h2: "Obecność przy projekcie"
@@ -55,7 +51,8 @@ contact:
   role: "{function} VoctFoundation"
   # Prefilled into the reader's mail client.
   mailSubject: "Mecenat VoctFoundation"
-  # Under the foundation's registry line (name, seat, KRS, NIP: data); leads to /fundacja#przelew.
-  transferLink: "Dane do przelewu"
+  # Under the foundation's registry line (name, seat, KRS, NIP: data); leads to /fundacja#przelew,
+  # where the transfer details stand beside the tax sentence, so it names both.
+  transferLink: "Dane do przelewu i odliczenie darowizny"
 
 proof: "O fundacji: koncerty, ludzie, dokumenty"

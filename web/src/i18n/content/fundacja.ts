@@ -31,13 +31,7 @@ const foundationCopySchema = z
         registryLink: z.string(),
       })
       .strict(),
-    listen: z
-      .object({
-        concert: z.string(),
-        bodyHtml: z.string(),
-        concertLink: z.string(),
-      })
-      .strict(),
+    listen: z.object({ concert: z.string() }).strict(),
     cycle: z
       .object({
         h2: z.string(),
@@ -152,19 +146,10 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "hero.lead",
     label: "Otwarcie · lead",
-    note: "What the foundation does, then free entry and who pays. The build checks that every concert of the foundation is recorded as free.",
+    note: "Only what the title does not say: who organises and funds the concerts. The title already says that entry is free and that donors pay.",
   },
   { kind: "field", path: "hero.supportLink", label: "Otwarcie · odnośnik do wsparcia" },
   { kind: "field", path: "hero.registryLink", label: "Otwarcie · odnośnik do danych i dokumentów" },
-
-  // ── Posłuchaj ─────────────────────────────────────────────────────────────────────────────
-  {
-    kind: "field",
-    path: "listen.bodyHtml",
-    label: "Nagranie · akapit",
-    note: "`{date}` is the concert's date. The venue is written out because it is declined; keep it in the sentence.",
-  },
-  { kind: "field", path: "listen.concertLink", label: "Nagranie · odnośnik do koncertu" },
 
   // ── Cykl ──────────────────────────────────────────────────────────────────────────────────
   { kind: "field", path: "cycle.h2", label: "Cykl · nagłówek", note: "`{since}` is the year of the first concert." },
@@ -178,7 +163,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "cycle.counts",
     label: "Cykl · liczby",
-    note: "`{programmes}` and `{concerts}` are counted from the corpus (6, 10). Match the nouns to them. The register follows directly.",
+    note: "`{programmes}` and `{concerts}` are counted from the corpus (6, 10). Match the nouns to them. The link to every concert follows, then the register.",
   },
   {
     kind: "field",
@@ -197,8 +182,18 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
   { kind: "field", path: "cycle.allLink", label: "Cykl · odnośnik do koncertów" },
 
   // ── Wsparcie ──────────────────────────────────────────────────────────────────────────────
-  { kind: "field", path: "support.h2", label: "Wsparcie · nagłówek" },
-  { kind: "field", path: "support.cost", label: "Wsparcie · koszt", note: NO_AMOUNT },
+  {
+    kind: "field",
+    path: "support.h2",
+    label: "Wsparcie · nagłówek",
+    note: "Stands in the margin right after the last concert of the register: the ask.",
+  },
+  {
+    kind: "field",
+    path: "support.cost",
+    label: "Wsparcie · koszt",
+    note: `The only place either page states what a concert costs; /mecenat links here for it. ${NO_AMOUNT}`,
+  },
   { kind: "field", path: "support.donation.h3", label: "Darowizna · nazwa" },
   {
     kind: "field",
@@ -219,7 +214,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "support.mecenat.body",
     label: "Mecenat · akapit",
-    note: `Names the person a patron talks to, declined as the sentence needs. The name is written here, not filled in. ${NO_AMOUNT}`,
+    note: `What a patron takes on in one short sentence, read against the fees sentence above (the reader is choosing between three ways; /mecenat gives the full account), then the conversation it starts with. Names the person a patron talks to, declined as the sentence needs; the name is written here, not filled in. ${NO_AMOUNT}`,
   },
   { kind: "field", path: "support.mecenat.link", label: "Mecenat · odnośnik" },
   { kind: "field", path: "support.partnership.h3", label: "Partnerstwo · nazwa" },
@@ -256,13 +251,13 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "transfer.namesRule",
     label: "Przelew · zasada: nazwiska",
-    note: "A standing rule of the foundation, stated plainly: donors' names are never published.",
+    note: "A standing rule of the foundation, stated plainly: donors' names are never published. Patrons are donors; /mecenat links here for it.",
   },
   {
     kind: "field",
     path: "transfer.tax",
     label: "Przelew · ulga podatkowa",
-    note: "Polish tax law; translate, do not adapt. No article numbers.",
+    note: "Polish tax law; translate, do not adapt. No article numbers. /mecenat links here for it.",
   },
 
   // ── Zgłoszenie ────────────────────────────────────────────────────────────────────────────
@@ -324,7 +319,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
 
 /** Everything else in `fundacja.yaml`, with the reason it is not text a reader is meant to read. */
 const FOUNDATION_NOT_COPY: Readonly<Record<string, string>> = {
-  "listen.concert": "identity — the corpus id of the concert the recording sentence is written for",
+  "listen.concert": "identity — the corpus id of the concert whose excerpts the register plays and whose gallery the opening photograph comes from",
   "registry.goals[].id": "identity — it is this goal's key part",
 };
 
@@ -357,7 +352,6 @@ export interface PatronFormChrome {
 
 export interface FoundationChrome {
   /** Landmark names — they name the section rather than repeat its heading. */
-  readonly listenAria: string;
   readonly cycleAria: string;
   readonly supportAria: string;
   readonly transferAria: string;
@@ -369,10 +363,13 @@ export interface FoundationChrome {
   /** Accessible name of a copy button. `{what}` is the field's own label, already localized. */
   readonly copyAria: string;
   readonly form: PatronFormChrome;
-  /** The excerpts player's words where they name the occasion: the concert page says "evening",
-      and the recording on this page is of a 13:30 concert. The glyph's title is the concert's own;
-      the rest is the concert chrome's. */
+  /** The excerpts player. `listen` / `listenPause` are the line it stands as under its evening in
+      the register: its visible words, so also its accessible name. The bar's words name the
+      occasion as a concert, since the concert page says "evening" and the recording here is of a
+      13:30 concert; the rest is the concert chrome's. */
   readonly excerpts: {
+    readonly listen: string;
+    readonly listenPause: string;
     readonly play: string;
     readonly pause: string;
     readonly region: string;
@@ -381,7 +378,6 @@ export interface FoundationChrome {
 
 export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
   pl: {
-    listenAria: "Nagranie koncertu",
     cycleAria: "Cykl Koncertów Duchowych",
     supportAria: "Wsparcie",
     transferAria: "Dane do przelewu",
@@ -403,13 +399,14 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
       noscript: "Formularz wymaga JavaScriptu. Możesz też po prostu napisać do fundacji.",
     },
     excerpts: {
+      listen: "Posłuchaj fragmentów",
+      listenPause: "Wstrzymaj",
       play: "Odtwórz fragmenty koncertu",
       pause: "Wstrzymaj fragmenty koncertu",
       region: "Odtwarzacz fragmentów koncertu",
     },
   },
   en: {
-    listenAria: "A concert's recording",
     cycleAria: "The Spiritual Concerts cycle",
     supportAria: "Support",
     transferAria: "Bank transfer details",
@@ -431,13 +428,14 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
       noscript: "The form needs JavaScript. You can simply write to the foundation instead.",
     },
     excerpts: {
+      listen: "Listen to excerpts",
+      listenPause: "Pause",
       play: "Play excerpts from the concert",
       pause: "Pause excerpts from the concert",
       region: "Excerpts player",
     },
   },
   fr: {
-    listenAria: "L'enregistrement d'un concert",
     cycleAria: "Le cycle des Concerts spirituels",
     supportAria: "Soutien",
     transferAria: "Coordonnées bancaires",
@@ -459,6 +457,8 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
       noscript: "Le formulaire nécessite JavaScript. Vous pouvez aussi écrire directement à la fondation.",
     },
     excerpts: {
+      listen: "Écouter des extraits",
+      listenPause: "Pause",
       play: "Écouter les extraits du concert",
       pause: "Mettre en pause les extraits du concert",
       region: "Lecteur des extraits du concert",

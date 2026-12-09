@@ -3,10 +3,11 @@
  * @file FoundationPage.astro
  * @description Locale-agnostic body of /fundacja, the foundation's page, set as the programme of the
  *  cycle it pays for. The church full of listeners fills the first screen under the sentence it
- *  proves; then the sound of one concert over its own photograph; the whole cycle as one register,
- *  a grid of programmes, one entry a year; the ways to support it, each an entry of its own, the
- *  standing order and its transfer details first; who answers for the foundation; its registry on
- *  a night band. The three route files differ only in `lang`.
+ *  proves; then the whole cycle as one register, a grid of programmes, one entry a year, where the
+ *  evening that was recorded carries its own excerpts; right after the last concert, the ask and
+ *  the ways to support the next one, each an entry of its own, the standing order and its transfer
+ *  details first; who answers for the foundation; its registry on a night band. The three route
+ *  files differ only in `lang`.
  *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 11 the idea, § 12 the stages).
  *
  *  ONE GRID, THE REGISTER'S. Every section is an entry of the programme in the grammar the register
@@ -15,6 +16,11 @@
  *  scale and the two inks are shared with /mecenat (styles/foundation-page.css); this file keeps
  *  only what is particular to a section.
  *
+ *  EACH FACT ONCE, WHERE THE READER DECIDES. The fees sentence stands at the ask; the tax sentence,
+ *  the names rule and what a gift is for beside the transfer details. /mecenat links here for them
+ *  instead of repeating them, and keeps the full account of what a patron covers, which the Mecenat
+ *  entry here states in one sentence beside the conversation that starts it.
+ *
  *  THE MATERIAL IN ITS OWN COLOUR. Photographs and posters are shown in their own colour (concert
  *  frames in colour, posters as designed) on paper, ink and one face, Brygada 1918
  *  (styles/foundation-type.css).
@@ -22,8 +28,9 @@
  *  THE FOUNDATION'S OWN FRAME (spec § 10). Its bar and foot are the foundation's
  *  (components/foundation/); the pointer, the scroll and the scrollbar are the system's
  *  (`nativeCursor`, `nativeScroll`, `nativeScrollbar`). The bar names the foundation, so the
- *  headline needs no owner line above it. The excerpts player is drawn in paper, the colour its
- *  words already are on the photograph.
+ *  headline needs no owner line above it. The excerpts player is a line of its evening in the
+ *  register, ink on paper; the bar it raises at the viewport's foot keeps the paper playhead it has
+ *  on every page.
  *
  *  NO AMOUNT, NO PERFORMER'S NAME. The board decided that no cost, rate, total or proportion is
  *  published; the one cost sentence says the musicians' fees are the largest part. Counts come
@@ -101,10 +108,11 @@ const concerts = await getCollection("concerts");
 
 // ── 1 · Opening: the church full of listeners ────────────────────────────────────────────────
 // The gallery's landscape frame for a landscape screen, and the tall cut of the same evening for a
-// portrait one (the cut /podziekowanie hangs). Both are the evening the second screen plays, so its
-// gallery describes them; the alt is that description, read once, in the caption. The photograph
-// fills what the headline leaves of the first screen and crops by `object-fit`, so the build cut is
-// a middle proportion a short laptop and a tall monitor both crop from.
+// portrait one (the cut /podziekowanie hangs). Both are the evening whose excerpts the register
+// plays (`listen.concert`), so its gallery describes them; the alt is that description, read once,
+// in the caption. The photograph fills what the headline leaves of the first screen and crops by
+// `object-fit`, so the build cut is a middle proportion a short laptop and a tall monitor both
+// crop from.
 const listenEntry = concerts.find((entry) => entry.id === copy.listen.concert);
 if (!listenEntry) throw new Error(`[fundacja] listen.concert "${copy.listen.concert}" is not in the corpus.`);
 const listen = listenEntry.data;
@@ -128,20 +136,21 @@ const opening =
       }
     : undefined;
 
-// ── 2 · The sound, over the concert's own photograph ─────────────────────────────────────────
+// ── 2 · The sound, on the evening it was recorded ────────────────────────────────────────────
+// The excerpts stand in the register as one line of their evening (`listenDate` in `listenEntry`'s
+// cell), the way press coverage does: the cell's title already links the concert page and its
+// evening line already says when and where. The OS media surface shows the concert's own hero.
 const listenTitle = overlayValue(concertKey(listenEntry.id, "title"), lang) ?? listen.title;
-const listenHref = listen.hasPage ? `${hrefConcerts}/${listenEntry.id}` : undefined;
-const listenBody = fill(copy.listen.bodyHtml, { date: longDate(listen.date, lang) });
-const scenePair = bleedPair(listen.heroImg ?? listen.bg);
-const scene = {
-  wide: await croppedShot(scenePair.desktop, { aspect: 1.9, widths: [960, 1440, 1920, 2560] }),
-  tall: await croppedShot(scenePair.mobile, { aspect: 2 / 3, widths: [480, 780, 1170, 1560] }),
-};
-const excerpts = await concertExcerpts(listenEntry, lang, scenePair.desktop);
-// The glyph names the concert it plays; its source line stays the concert chrome's.
+const listenDate = listen.date;
+const excerpts = await concertExcerpts(listenEntry, lang, bleedPair(listen.heroImg ?? listen.bg).desktop);
 const excerptLabels = { ...CONCERT[lang].excerpts, ...t.excerpts, title: listenTitle };
-// The player's bar (portalled to <body>) takes the site's paper for its playhead and hover, the
-// colour its words already are; `.vf-scene-glyph` does the same for the glyph's ring.
+const excerptLine = {
+  className: "vf-register-listen",
+  markClassName: "vf-register-listen-mark",
+  listen: t.excerpts.listen,
+  pause: t.excerpts.listenPause,
+};
+// The bar (portalled to <body>, on the night ground) takes paper for its playhead and hover.
 const candle = "var(--paper)";
 
 // ── 3 · The cycle: one register, each sheet beside the evening it announced ───────────────────
@@ -259,6 +268,16 @@ const registerYears = [...new Set(registerRows.map((row) => row.date.slice(0, 4)
   year,
   blocks: toBlocks(registerRows.filter((row) => row.date.startsWith(year))),
 }));
+// The evening the excerpts were recorded at, which prints the player. A corpus edit that drops it
+// from the register, or dates the recording to an evening that is not there, stops the build.
+const isRecorded = (entry: RegisterEntry, evening: RegisterEvening): boolean =>
+  entry.concertId === listenEntry.id && evening.date === listenDate;
+const recordedEvenings = registerYears.flatMap((group) =>
+  group.blocks.flatMap((block) => block.entries.flatMap((entry) => entry.evenings.filter((evening) => isRecorded(entry, evening)))),
+);
+if (excerpts && recordedEvenings.length !== 1) {
+  throw new Error(`[fundacja] the excerpts of "${listenEntry.id}" need exactly one evening on ${listenDate} in the register.`);
+}
 
 // ── 4 · Support ──────────────────────────────────────────────────────────────────────────────
 const transferTitle = VAULT_CONFIG.recipient.title;
@@ -410,37 +429,9 @@ const jsonLd = {
       </div>
     </header>
 
-    {/* ── The sound ─────────────────────────────────────────────────────────────────────── */}
-    <section class="vf-listen" aria-label={t.listenAria}>
-      <div class="fp-measure">
-        <div class="fp-entry">
-          <h2 class="fp-margin fp-label"><em>{listenTitle}</em></h2>
-          <div class="fp-body">
-            <p class="fp-text" set:html={listenBody} />
-            {listenHref && <p class="fp-more"><a class="fp-link" href={listenHref}>{copy.listen.concertLink}</a></p>}
-          </div>
-        </div>
-      </div>
-      <div class="vf-scene">
-        <picture>
-          <source media="(min-width: 720px)" srcset={scene.wide.srcset} sizes="100vw" width={scene.wide.width} height={scene.wide.height} />
-          <img src={scene.tall.src} srcset={scene.tall.srcset} sizes="100vw" width={scene.tall.width} height={scene.tall.height} alt="" loading="lazy" decoding="async" />
-        </picture>
-        {excerpts && (
-          <div class="vf-scene-glyph">
-            <div class="fp-measure">
-              <div class="fp-row">
-                <div class="fp-body">
-                  <ExcerptsGlyph excerpts={excerpts} labels={excerptLabels} lang={lang} candle={candle} title={listenTitle} />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
-
     {/* ── The cycle ─────────────────────────────────────────────────────────────────────── */}
+    {/* The road to every concert on the ensemble's site stands under the counts, so the last
+        programme of the register is followed directly by the ask. */}
     <section class="vf-cycle" aria-label={t.cycleAria}>
       <div class="fp-measure">
         <div class="fp-entry">
@@ -448,6 +439,7 @@ const jsonLd = {
           <div class="fp-body">
             <p class="fp-text" set:html={copy.cycle.bodyHtml} />
             <p class="fp-text">{counts}</p>
+            <p class="fp-more"><a class="fp-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
           </div>
         </div>
 
@@ -457,7 +449,7 @@ const jsonLd = {
             it stays out of the tab order and the accessibility tree; the title is the link a
             keyboard and a screen reader meet. */}
         <div class="vf-register" role="group" aria-label={copy.cycle.registerLabel}>
-          {registerYears.map((group, index) => (
+          {registerYears.map((group) => (
             <section class="fp-entry vf-register-year" aria-label={group.year}>
               <p class="fp-margin fp-label vf-register-yearnum" aria-hidden="true">{group.year}</p>
               <div class="fp-body vf-register-blocks">
@@ -503,6 +495,9 @@ const jsonLd = {
                                   ))}
                                 </span>
                               )}
+                              {excerpts && isRecorded(entry, evening) && (
+                                <ExcerptsGlyph excerpts={excerpts} labels={excerptLabels} lang={lang} candle={candle} title={listenTitle} line={excerptLine} />
+                              )}
                             </li>
                           ))}
                         </ol>
@@ -510,9 +505,6 @@ const jsonLd = {
                     ))}
                   </div>
                 ))}
-                {index === registerYears.length - 1 && (
-                  <p class="fp-more vf-register-all"><a class="fp-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
-                )}
               </div>
             </section>
           ))}
@@ -521,7 +513,9 @@ const jsonLd = {
     </section>
 
     {/* ── Support ───────────────────────────────────────────────────────────────────────── */}
-    {/* The ask, then each way of giving as an entry of its own, its name in the margin. */}
+    {/* The ask follows the last programme of the register at the register's own joint, as the
+        next entry of the same list: the fees sentence, then each way of giving as an entry of its
+        own, its name in the margin. */}
     <section class="vf-support" id="wsparcie" aria-label={t.supportAria}>
       <div class="fp-measure">
         <div class="fp-entry">
@@ -788,21 +782,6 @@ const jsonLd = {
   .vf-act { display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 2px; background: var(--ink); color: var(--paper); font-weight: 500; font-size: var(--fp-reading); line-height: 1.2; text-decoration: none; transition: background-color .25s var(--ease); }
   .vf-act:hover, .vf-act:focus-visible { background: color-mix(in oklab, var(--ink) 82%, var(--paper)); }
 
-  /* ── The sound ───────────────────────────────────────────────────────────────────────────────
-     The concert's photograph across the page, closing the listen entry; the next entry's hairline
-     stands one joint under it. */
-  .vf-scene { position: relative; margin-bottom: var(--fp-joint-end); }
-  .vf-scene img { display: block; width: 100%; height: auto; }
-  /* The disc and its words stand on the photograph's dark foot, as on the concert's own hero; the
-     shade under them is the photograph's, deepened so the paper-white words hold on any frame. */
-  .vf-scene::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(to top, rgb(10 10 9 / .62), transparent); pointer-events: none; }
-  .vf-scene-glyph { --candle: var(--paper); position: absolute; inset: auto 0 clamp(24px, 4vw, 56px); z-index: 1; font-size: var(--fp-label); }
-  /* The glyph's words in the page's face and scale. Its bar, portalled to the body, keeps the site's. */
-  .vf-scene-glyph :global(:is(.excerpts-title, .excerpts-total, .excerpts-source)) { font-family: var(--fp-face); }
-  .vf-scene-glyph :global(.excerpts-title) { font-size: var(--fp-lead); font-style: italic; }
-  .vf-scene-glyph :global(.excerpts-total) { font-size: var(--fp-label); font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; }
-  .vf-scene-glyph :global(.excerpts-source) { font-size: var(--fp-small); font-style: normal; text-transform: none; letter-spacing: 0; }
-
   /* ── The register ────────────────────────────────────────────────────────────────────────────
      One entry a year, the year in the margin. Its cells take the content columns (two a row on a
      phone, where the year stands above them). A cell is a sheet hanging from the year's line, its
@@ -832,11 +811,19 @@ const jsonLd = {
   .vf-register-press { grid-column: 1 / -1; margin-top: 2px; font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
   .vf-register-press a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .vf-register-press a:hover, .vf-register-press a:focus-visible { text-decoration-color: currentColor; }
-  .vf-register-all { grid-column: 1 / -1; margin: 0; padding-bottom: var(--fp-joint-end); }
+  /* The recorded evening's excerpts (ExcerptsPlayer's `line`): one more line of the evening, under
+     its building, at the evening's size and in ink, the play mark drawn before the words because a
+     pause has no glyph in this face. In a phone's two-up cell the words wrap, so the mark stands
+     on the first line, not between the two. The island's button carries no scope attribute. */
+  .vf-register-evening :global(.vf-register-listen) { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: flex-start; gap: 8px; min-height: 32px; margin: 2px 0 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; font-family: var(--fp-face); font-size: var(--fp-label); line-height: 1.4; text-align: left; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
+  .vf-register-evening :global(.vf-register-listen:not(:disabled):hover) { text-decoration-color: currentColor; }
+  .vf-register-evening :global(.vf-register-listen:disabled) { cursor: default; color: var(--fp-muted); }
+  .vf-register-evening :global(.vf-register-listen-mark) { flex: none; margin-top: calc((1.4em - 15px) / 2); }
+  .vf-register-evening :global(.vf-register-listen-mark svg) { display: block; width: 15px; height: 15px; margin-left: -3px; }
   @media (min-width: 720px) {
     .vf-register-blocks { grid-template-columns: subgrid; column-gap: var(--fp-gap); }
     .vf-register-evening { grid-template-columns: 4.2em minmax(0, 1fr); column-gap: 14px; }
-    .vf-register-place, .vf-register-press { grid-column: 2; }
+    .vf-register-place, .vf-register-press, .vf-register-evening :global(.vf-register-listen) { grid-column: 2; }
   }
 
   /* ── Support ─────────────────────────────────────────────────────────────────────────────────

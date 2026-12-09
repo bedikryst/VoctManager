@@ -8,10 +8,10 @@
  *  scrollbar are the system's (spec § 10). The bar names the foundation, so the headline has no
  *  owner line above it. The letter opens and closes at the lead's size: the idea under the
  *  headline, Anna Marcisz's closing sentence before the contact. Between them, what a patron takes
- *  on (the musicians' fees of one concert, whole or in part) and what follows from it, and how
- *  close a patron may stand to the work, each an entry with its label in the margin; then one
- *  person to talk to, named in the margin, and the foundation's page as the proof.
- *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 12, P1).
+ *  on (the musicians' fees of one concert, whole or in part) and how close a patron may stand to
+ *  the work, each an entry with its label in the margin; then one person to talk to, named in the
+ *  margin, and the foundation's page as the proof.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 12, P1 and P2).
  *
  *  ONE PERSON, NO NUMBER. No amount (spec § 2), no vault, no form: the conversation is the whole
  *  mechanism. The bar's act leads to /fundacja's support entries; the vault never opens here, since
@@ -20,10 +20,14 @@
  *  one. The letter closes on the foundation's registry line (name, seat, KRS, NIP) and a quiet way
  *  to the transfer details, which is what a patron's office asks for next.
  *
+ *  EACH FACT ONCE. What a concert costs, the tax deduction and the rule that no donor is named are
+ *  printed on /fundacja, where a giver decides; the transfer link here names what stands behind it
+ *  rather than repeat them.
+ *
  *  WHAT IS A FACT AND WHERE IT COMES FROM. The contact's name and function, the address and the
- *  registry are `data/foundation.ts`; the board functions' words, the tax sentence and the names
- *  rule are /fundacja's copy, read from there so the two pages cannot say two things. This page's
- *  own words come from `content/pages/mecenat.yaml`; its chrome from `i18n/content/mecenat.ts`.
+ *  registry are `data/foundation.ts`; the board functions' words are /fundacja's copy, read from
+ *  there so the two pages cannot say two things. This page's own words come from
+ *  `content/pages/mecenat.yaml`; its chrome from `i18n/content/mecenat.ts`.
  *
  *  No entrance motion; complete with scripts off.
  * @module components/pages/MecenatPage
@@ -129,10 +133,6 @@ const ogImage = rehearsalPhoto ?? bleedPair("chor-nawa").desktop;
         <h2 class="fp-margin fp-label" id="mc-zakres">{copy.about.h2}</h2>
         <div class="fp-body">
           <p class="fp-text">{copy.about.body}</p>
-          {/* What follows from the gift, in /fundacja's words: the deduction and its condition, and
-              that no name is published. */}
-          <p class="fp-small">{foundationCopy.transfer.tax}</p>
-          <p class="fp-small">{copy.about.names}</p>
         </div>
       </section>
 

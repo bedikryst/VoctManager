@@ -10,8 +10,7 @@ page.mecenat.h1: "Le mécénat commence avant que l'œuvre ne rencontre son publ
 page.mecenat.idea: "C'est l'une des plus anciennes manières d'être présent auprès de l'art : décider qu'une idée mérite de voir le jour, et laisser sa forme artistique aux créateurs."
 
 page.mecenat.about.h2: "Ce que couvre le mécénat"
-page.mecenat.about.body: "Le mécène prend en charge les cachets des musiciens d'un concert, en totalité ou en partie. Les cachets sont la plus grande part du coût de chaque concert."
-page.mecenat.about.names: "Comme pour tous les donateurs, nous ne publions pas les noms des mécènes."
+page.mecenat.about.body: "Le mécène prend en charge les cachets des musiciens d'un concert, en totalité ou en partie."
 
 page.mecenat.presence.h2: "Être présent auprès du projet"
 page.mecenat.presence.body: "Certains veulent être proches : découvrir l'idée et la manière dont le projet se construit, assister à la répétition générale. D'autres préfèrent ne rencontrer que l'œuvre achevée."
@@ -22,6 +21,6 @@ page.mecenat.coda: "Ce qui devient ensuite l'expérience commune des auditeurs c
 page.mecenat.contact.lead: "Si ce projet vous tient à cœur, ou si vous souhaitez le découvrir de plus près, commençons par une conversation."
 page.mecenat.contact.role: "{function}, fondation VoctFoundation"
 page.mecenat.contact.mailSubject: "Mécénat de la fondation VoctFoundation"
-page.mecenat.contact.transferLink: "Coordonnées bancaires"
+page.mecenat.contact.transferLink: "Coordonnées bancaires et déduction fiscale"
 
 page.mecenat.proof: "La fondation : concerts, équipe, documents"
