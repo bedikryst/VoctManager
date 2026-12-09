@@ -365,8 +365,16 @@ export function useSiteCursor(cursorRef: React.RefObject<HTMLElement | null>): v
         );
       }
 
+      // The play button shares the paused frame's cursor, including over its own hit area.
       const videoEl =
-        !onSeek && target instanceof Element ? target.closest<HTMLVideoElement>("video") : null;
+        !onSeek && target instanceof Element
+          ? (target.closest<HTMLVideoElement>("video") ??
+            target
+              .closest(".vplayer-btn:not(.is-quiet)")
+              ?.closest(".vplayer-stage")
+              ?.querySelector("video") ??
+            null)
+          : null;
       const onVideo = Boolean(videoEl);
 
       // Photograph surfaces. A `[data-image-open]` trigger is a <button> wrapped around a whole

@@ -121,6 +121,23 @@
   height: 24px;
 }
 
+/* A paused frame hands its play mark to the custom cursor while hovered. The focused
+   button keeps the mark for keyboard navigation; fullscreen has no custom cursor. */
+@media (hover: hover) and (pointer: fine) {
+  .has-custom-cursor:has(.site-cursor.is-video:not(.is-playing))
+    .vplayer:not(:fullscreen)
+    .vplayer-stage:hover
+    .vplayer-btn:not(.is-quiet, :focus-visible) {
+    opacity: 0;
+    transition: none;
+  }
+
+  .has-custom-cursor:has(.vplayer:not(:fullscreen) .vplayer-stage:hover .vplayer-btn:focus-visible)
+    .site-cursor.is-video:not(.is-playing)::after {
+    opacity: 0;
+  }
+}
+
 /* While playing the affordance recedes; the frame itself is the pause target. A mouse brings
    it back over the frame. Only a real hover may: on touch `:hover` sticks to the last tap, so
    a bare `:hover` rule would pin the circle over a playing film. */
