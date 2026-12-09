@@ -1,8 +1,7 @@
 ---
 /**
  * @file AetherInterlude.astro
- * @description Liturgical interlude between movements (I · Lumen Christi, II · Vox memoriae,
- *  III · Sustinete nos) — an illuminated-manuscript threshold. Each variant is a hand-drawn
+ * @description Illustrated threshold for Lumen Christi and Sustinete nos. Each variant is a hand-drawn
  *  aether knot that WRITES ITSELF on reveal (stroke-dash choreography), breathes perpetually,
  *  and blooms with the chant (`--knot-intensity`, written by the audio analyser or the
  *  scroll-breath fallback in landing.ts). A ghost folio numeral floats behind the knot and
@@ -10,8 +9,6 @@
  *
  *  Variant geometry:
  *   - passage  — breath waves part around a candle flame; a ray ascends; incense motes rise.
- *   - memory   — a chant tetragram (four-line staff) carries diamond neumes that glow in
- *                sequence outward from the flame, in time with expanding echo rings.
  *   - offering — two circles draw themselves into a vesica piscis; the mandorla at their
  *                intersection pulses like a shared, held breath.
  *
@@ -31,7 +28,7 @@
  *  letter-spacing/gild transitions are one-shot, paid once at reveal.
  * @module components/landing/AetherInterlude
  */
-type Variant = "passage" | "memory" | "offering";
+type Variant = "passage" | "offering";
 interface Props {
   variant: Variant;
   roman: string;
@@ -83,39 +80,6 @@ const { variant, roman, latin } = Astro.props;
         )
       }
       {
-        variant === "memory" && (
-          <svg viewBox="0 0 240 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <defs>
-              <radialGradient id="ag-halo-memory">
-                <stop offset="0" stop-color="currentColor" stop-opacity="0.55" />
-                <stop offset="0.45" stop-color="currentColor" stop-opacity="0.16" />
-                <stop offset="1" stop-color="currentColor" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <path class="knot-draw d-staff st-1" pathLength="1" d="M 10 28 H 230" stroke-width="0.5" stroke-opacity="0.13" />
-            <path class="knot-draw d-staff st-2" pathLength="1" d="M 10 36 H 230" stroke-width="0.5" stroke-opacity="0.13" />
-            <path class="knot-draw d-staff st-3" pathLength="1" d="M 10 44 H 230" stroke-width="0.5" stroke-opacity="0.13" />
-            <path class="knot-draw d-staff st-4" pathLength="1" d="M 10 52 H 230" stroke-width="0.5" stroke-opacity="0.13" />
-            <path class="neume nm-1" d="M 94 32 L 95.7 34 L 94 36 L 92.3 34 Z" fill="currentColor" stroke="none" />
-            <path class="neume nm-2" d="M 76 28 L 77.7 30 L 76 32 L 74.3 30 Z" fill="currentColor" stroke="none" />
-            <path class="neume nm-3" d="M 58 36 L 59.7 38 L 58 40 L 56.3 38 Z" fill="currentColor" stroke="none" />
-            <path class="neume nm-4" d="M 42 44 L 43.7 46 L 42 48 L 40.3 46 Z" fill="currentColor" stroke="none" />
-            <path class="neume nm-1" d="M 146 32 L 147.7 34 L 146 36 L 144.3 34 Z" fill="currentColor" stroke="none" />
-            <path class="neume nm-2" d="M 164 28 L 165.7 30 L 164 32 L 162.3 30 Z" fill="currentColor" stroke="none" />
-            <path class="neume nm-3" d="M 182 36 L 183.7 38 L 182 40 L 180.3 38 Z" fill="currentColor" stroke="none" />
-            <path class="neume nm-4" d="M 198 44 L 199.7 46 L 198 48 L 196.3 46 Z" fill="currentColor" stroke="none" />
-            <circle class="echo-ring er-1" cx="120" cy="40" r="7" stroke-width="0.5" />
-            <circle class="echo-ring er-2" cx="120" cy="40" r="13" stroke-width="0.45" />
-            <circle class="echo-ring er-3" cx="120" cy="40" r="20" stroke-width="0.4" />
-            <g class="aether-flame">
-              <circle class="flame-halo" cx="120" cy="40" r="12" fill="url(#ag-halo-memory)" stroke="none" />
-              <circle class="flame-ring" cx="120" cy="40" r="4.5" stroke-width="0.4" stroke-opacity="0.45" />
-              <circle class="flame-core" cx="120" cy="40" r="1.8" fill="currentColor" stroke="none" />
-            </g>
-          </svg>
-        )
-      }
-      {
         variant === "offering" && (
           <svg viewBox="0 0 240 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <defs>
@@ -155,9 +119,8 @@ const { variant, roman, latin } = Astro.props;
      renders); landing.css 04-rooms-interludes.css points at this file.
      ═══════════════════════════════════════════════════════════════════════════ */
 
-  /* --knot-intensity: 0..1, written by the AnalyserNode while the ambient plays,
-     or by the scroll-breath fallback. inherits: false = JS touches only the three
-     .aether-knot elements without invalidating style on the whole tree. */
+  /* The analyser or scroll-breath fallback writes --knot-intensity directly on the knots,
+     so style invalidation stays local to those elements. */
   @property --knot-intensity {
     syntax: "<number>";
     inherits: false;
@@ -315,7 +278,7 @@ const { variant, roman, latin } = Astro.props;
   }
 
   /* ── Row: hairline rules grow outward from the knot; each ends in a diamond
-     finial mirroring the inscription fleurons and the memory neumes. ── */
+     finial mirroring the inscription fleurons. ── */
   .aether-row {
     position: relative;
     z-index: 1;
@@ -428,16 +391,8 @@ const { variant, roman, latin } = Astro.props;
      the two ambient settles (numeral 2.25s, ray 2.38s) sit past it, which is what an ambient
      settle is for. If this tempo reads as hurried, change the FACTOR (0.72–0.75 and accept
      ~2.3s) — never one stroke. See docs/archive/web-reveal-remediation.md for the budget. */
-  /* INK STRENGTH — calibrated here rather than left to the per-path `stroke-opacity`
-     attributes, so the band has one place to be read and tuned (CSS beats a presentation
-     attribute, and the attributes stay as the no-CSS floor). The knot is gold on parchment,
-     which is the weakest pairing on the site: the structural strokes sat at 0.2 and the staff
-     at 0.13, i.e. under ~1.2:1 against the ground — not subtle, invisible. There is no point
-     spending a tempo pass making a drawing happen on screen if the drawing cannot be seen.
-     The waves keep 0.55: they were always the legible ones and they carry the knot's shape,
-     so raising everything by one factor would have flattened the band's own hierarchy. */
+  /* The baseline is quieter than the waves, which carry the passage knot's shape. */
   .aether-knot .d-base { stroke-opacity: 0.3; }
-  .aether-knot .d-staff { stroke-opacity: 0.2; }
 
   .aether-knot .knot-draw {
     stroke-dasharray: 1 1;
@@ -459,13 +414,6 @@ const { variant, roman, latin } = Astro.props;
     transition-duration: 1.19s;
     transition-delay: 0.56s;
   }
-  .aether-knot .d-staff {
-    transition-duration: 0.88s;
-  }
-  .aether-knot .st-1 { transition-delay: 0.19s; }
-  .aether-knot .st-2 { transition-delay: 0.28s; }
-  .aether-knot .st-3 { transition-delay: 0.38s; }
-  .aether-knot .st-4 { transition-delay: 0.47s; }
   .aether-knot .d-vesica {
     transition-duration: 1.31s;
   }
@@ -544,14 +492,12 @@ const { variant, roman, latin } = Astro.props;
      I · Lumen Christi — the page's most dramatic tonal cut (parchment to night).
      A ~60vh breath so the threshold is passed THROUGH, not glanced at.
      ═══════════════════════════════════════════════════════════════════════════ */
-  .aether-interlude[data-variant="passage"],
-  .aether-interlude[data-variant="memory"] {
+  .aether-interlude[data-variant="passage"] {
     --interlude-pad: clamp(160px, 26vh, 320px);
     min-height: 60vh;
     contain-intrinsic-size: auto 62vh;
   }
-  .aether-interlude[data-variant="passage"] .aether-knot,
-  .aether-interlude[data-variant="memory"] .aether-knot {
+  .aether-interlude[data-variant="passage"] .aether-knot {
     width: clamp(260px, 32vw, 400px);
     height: clamp(88px, 10.6vw, 132px);
   }
@@ -587,46 +533,6 @@ const { variant, roman, latin } = Astro.props;
     18% { opacity: 0.85; }
     60% { opacity: 0.4; }
     100% { transform: translateY(-30px); opacity: 0; }
-  }
-
-  /* ═══════════════════════════════════════════════════════════════════════════
-     II · Vox memoriae — a chant staff remembered. Neumes glow in sequence outward
-     from the flame while echo rings carry the phrase into silence.
-     ═══════════════════════════════════════════════════════════════════════════ */
-  .aether-interlude[data-variant="memory"] .aether-line {
-    opacity: 0.12;
-  }
-
-  .neume {
-    opacity: 0;
-    animation: aetherNeume 6s ease-in-out infinite;
-    animation-fill-mode: backwards;
-  }
-  .aether-knot .nm-1 { animation-delay: 0.55s; }
-  .aether-knot .nm-2 { animation-delay: 0.95s; }
-  .aether-knot .nm-3 { animation-delay: 1.35s; }
-  .aether-knot .nm-4 { animation-delay: 1.75s; }
-
-  @keyframes aetherNeume {
-    0%, 100% { opacity: 0.18; }
-    8% { opacity: 0.18; }
-    16% { opacity: 0.9; }
-    30% { opacity: 0.32; }
-    55% { opacity: 0.18; }
-  }
-
-  .echo-ring {
-    transform-origin: 120px 40px;
-    opacity: 0;
-    animation: aetherEcho 6s ease-out infinite;
-  }
-  .aether-knot .er-2 { animation-delay: 2s; }
-  .aether-knot .er-3 { animation-delay: 4s; }
-
-  @keyframes aetherEcho {
-    0% { transform: scale(0.35); opacity: 0; }
-    15% { opacity: 0.5; }
-    100% { transform: scale(1.85); opacity: 0; }
   }
 
   /* ═══════════════════════════════════════════════════════════════════════════
@@ -672,8 +578,7 @@ const { variant, roman, latin } = Astro.props;
 
   /* ── Mobile: shorter breaths, smaller folio numerals. ── */
   @media (max-width: 640px) {
-    .aether-interlude[data-variant="passage"],
-    .aether-interlude[data-variant="memory"] {
+    .aether-interlude[data-variant="passage"] {
       --interlude-pad: clamp(110px, 18vh, 200px);
       min-height: 48vh;
       contain-intrinsic-size: auto 50vh;
@@ -701,8 +606,6 @@ const { variant, roman, latin } = Astro.props;
       .flame-ring,
       .lumen-ray,
       .lumen-mote,
-      .neume,
-      .echo-ring,
       .vesica-half,
       .mandorla-glow
     ) {
@@ -710,8 +613,6 @@ const { variant, roman, latin } = Astro.props;
     }
     .aether-interlude .lumen-mote { opacity: 0; }
     .aether-interlude .lumen-ray { opacity: 0.45; }
-    .aether-interlude .neume { opacity: 0.3; }
-    .aether-interlude .echo-ring { opacity: 0.18; }
     .aether-interlude .vesica-half { opacity: 0.55; }
     .aether-interlude .mandorla-glow { opacity: 0.6; }
   }

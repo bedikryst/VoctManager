@@ -2,9 +2,8 @@
 /**
  * @file LandingPage.astro
  * @description Locale-agnostic body of the landing. It reads as a partytura: metadata, jsonLd,
- *  then the rite as three movements braided by AetherInterlude (I · Lumen, II · Vox,
- *  III · Sustinete). The three route files (`/`, `/en`, `/fr`) are one-liners that differ only in
- *  `lang`.
+ *  then the rite as three movements. The first and third open with an interlude, and the second
+ *  opens with tacet. The three route files (`/`, `/en`, `/fr`) differ only in `lang`.
  *
  *  ITS WORDS COME FROM TWO PLACES, and the split is the copy desk's: the PROSE is Polish in
  *  `src/content/pages/landing.yaml` with per-field translations from the overlay (lib/pageCopy),
@@ -32,7 +31,6 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { bleedPair, photo } from "../../lib/photos";
 import { toRibbons } from "../../lib/registrum";
 import { pageCopy } from "../../lib/pageCopy";
-import { typographyHtml } from "../../lib/typoHtml";
 import "../../styles/landing.css";
 // The photograph frame, for the ONE trigger this page has: the announcement band's poster
 // (components/landing/ProximumSection). Imported after landing.css so the `.shot-open` reset wins
@@ -94,12 +92,6 @@ const ribbons = toRibbons(await getCollection("concerts"), lang);
 // wordless statement and once as the poster for a film it is not a frame of.
 const voxPoster = (await getImage({ src: photo("kd-wcielenie-5"), width: 1600, format: "webp" }))
   .src;
-
-// An `HTML` field handed to an island meets NO typographic pass otherwise: `lib/typoHtml` copies
-// `<astro-island>` subtrees through byte for byte (rewriting them desynchronises hydration) and
-// `<Typo>` pins string leaves, which an injected field does not have. So the French narrow
-// no-break spaces go in here, at build, on the string that will be injected (spec §7).
-const voxLineHtml = typographyHtml(c.vox.lineHtml, lang);
 
 // TODO (when structured video metadata is approved — MODAL_VIDEO/VOX_VIDEO in
 // data/landing/video.ts): add a `video` VideoObject member here so Google can show a video
@@ -207,13 +199,11 @@ const jsonLd = {
       </section>
 
       <section class="movement" id="ruch-ii" data-movement="vox" aria-label="II · Vox memoriae">
-        <AetherInterlude variant="memory" roman="II" latin="Vox memoriae" />
         <SilenceMoment aria={t.silenceAria} />
         <VoxMoment
           client:visible
           poster={voxPoster}
           eyebrow={c.vox.eyebrow}
-          lineHtml={voxLineHtml}
           caption={c.vox.videoCaption}
           lang={lang}
         />

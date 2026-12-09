@@ -150,20 +150,6 @@
     .manifest-answer {
       margin-top: clamp(16px, 5vw, 24px);
     }
-
-    /* The silence beat keeps its breath but stops being a 280px void. */
-    .silence-moment {
-      padding-top: clamp(84px, 18vw, 116px);
-      padding-bottom: clamp(84px, 18vw, 116px);
-    }
-
-    .silence-inner {
-      gap: clamp(22px, 6vw, 32px);
-    }
-
-    .silence-ornament {
-      width: clamp(120px, 32vw, 160px);
-    }
   }
 
   /* ── Footer · IMPRESSIO — the imprint at the foot of the leaf (Faza 4) ─────

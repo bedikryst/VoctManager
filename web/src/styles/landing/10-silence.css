@@ -1,90 +1,31 @@
-  /* ── Silence moment ─────────────────────────────────────────────────────────────────────
-     Jeden cichy takt między "Vox memoriae" a katalogiem przeszłych koncertów. Pauza jest
-     PRZESTRZENNA — daje ją wysokość sekcji. Strona nigdy nie odbiera gościowi scrolla
-     (wymuszony lock istniał i został usunięty; na dotyku czytał się jako zawieszona strona).
-
-     Wejście prowadzi `.reveal-cue` na .silence-inner: wspólny obserwator (landing.ts) zapala
-     `.is-in`, gdy gość NAPRAWDĘ dochodzi do sekcji. Kolejność jest kolejnością pisania:
-     najpierw kropka (nakłucie), potem obie kreski rysowane od niej na zewnątrz, na końcu
-     atrament słowa. Wcześniej kontroler ustawiał oba stany naraz przy bindzie — całe wejście
-     odgrywało się, gdy gość stał jeszcze w hero, więc moment był zawsze już po. */
+  /* The height of the parchment holds the pause before the film. */
   .silence-moment {
-    position: relative;
-    padding: clamp(140px, 17vw, 240px) max(28px, 5vw);
+    display: grid;
+    place-items: center;
+    min-block-size: clamp(272px, 42svh, 360px);
+    padding-inline: max(28px, 5vw);
     background: var(--paper);
     text-align: center;
-    color: var(--ink-soft);
-    isolation: isolate;
   }
-  .silence-inner {
-    max-width: 760px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: clamp(28px, 3.4vw, 44px);
-  }
-  .silence-ornament {
-    width: clamp(140px, 18vw, 220px);
-    height: auto;
-    color: var(--candle);
-    opacity: 0.5;
-  }
+
   .silence-line {
+    margin: 0;
     font-family: var(--serif);
-    font-weight: 300;
     font-size: clamp(30px, 4.6vw, 60px);
+    font-weight: 360;
     line-height: 1.18;
     letter-spacing: -0.01em;
-    margin: 0;
-    color: var(--ink);
-  }
-  /* The whole line is the em, so this is the only ink that renders. It is large gold on paper,
-     so it takes the display gold (tokens.css) at full strength: a translucent candle measured
-     1.8 : 1 here, and the word is text a reader needs, not an ornament. Its distance from the
-     coda's finalis is carried by the gold and the italic, never by opacity — opacity belongs to
-     the entrance register. */
-  .silence-line em {
-    font-style: italic;
-    font-weight: 360;
     color: var(--candle-display);
   }
 
-  /* No-JS / no-motion: everything above is the resting state, so those visitors simply see the
-     ornament and the word. Only the hidden states below are gated. */
-  /* TEMPO — the whole moment closes at 1.4s (was 1.9s), the same 0.74 factor on all three
-     onsets so the writing order survives: dot 0.5s, rules 1.1s, word 1.4s. A choreography's
-     length is a scroll distance (~400px per second at reading pace), and this one sits
-     mid-page with no exemption — the coda may run long because the scroll ends under it. */
-  html.voct-motion .silence-dot {
-    transition: opacity 0.5s var(--ease-slow);
-  }
-  html.voct-motion .silence-inner:not(.is-in) .silence-dot {
-    opacity: 0;
+  .silence-line em {
+    font-style: italic;
   }
 
-  /* Same ink-draw mechanism as the interlude knots and the coda score (pathLength="1" +
-     dashoffset), just not the same selector — `.knot-draw` is scoped to `.aether-knot`. */
-  html.voct-motion .silence-rule {
-    stroke-dasharray: 1 1;
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 0.9s var(--ease-rule) 0.2s;
-  }
-  html.voct-motion .silence-inner:not(.is-in) .silence-rule {
-    stroke-dashoffset: 1;
-  }
-
-  /* The word waits at the site's one half-ink strength like every other line — it is the ink
-     register spelled out by hand here only because its onset has to sit behind the ornament. */
   html.voct-motion .silence-line {
-    transition: opacity 0.8s var(--ease-slow) 0.6s;
+    transition: opacity 0.8s var(--ease-slow);
   }
-  html.voct-motion .silence-inner:not(.is-in) .silence-line {
+
+  html.voct-motion .silence-line:not(.is-in) {
     opacity: var(--half-ink);
   }
-
-  /* No reduced-motion block: every hidden state above is gated on `html.voct-motion`, and
-     DocumentGates adds that class only when `prefers-reduced-motion` is NOT reduce. A block
-     here would have nothing to override — it would only be four resting values to keep in
-     sync by hand with the rules above, which is how `.silence-ornament` came to be declared
-     at two different opacities at once. */

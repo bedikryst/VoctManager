@@ -55,10 +55,7 @@
     margin-bottom: clamp(30px, 4vw, 48px);
   }
 
-  /* The band's voice, a GRADE UNDER `.section-title`: the register's own heading stands ~200px
-     below and the film's line ~200px above, so a third at full size would make movement II three
-     titled sections in a row. This is the `.vox-line` register, hung to the body column's left
-     edge rather than centred — the register sets every one of its own lines against that edge. */
+  /* The band's line sits a grade below the register's heading and aligns with its left edge. */
   .imagines-line {
     margin: 0;
     max-width: 22ch;
@@ -70,8 +67,7 @@
     color: var(--ink);
   }
 
-  /* Large gold on paper — the display gold (tokens.css), which is why the line's floor above is
-     24px, WCAG's large-text size, like `.vox-line`'s. */
+  /* The 24px minimum permits display gold on paper. */
   .imagines-line em {
     font-style: italic;
     color: var(--candle-display);

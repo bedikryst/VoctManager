@@ -1,14 +1,7 @@
-  /* ── Vox · Zobacz i usłysz ────────────────────────────────────────────────────────────
-     Movement II's heart: after the silence beat, the actual voice — with image. One
-     cinematic frame (VoxMoment island) between SilenceMoment and PathSection, plus the
-     full-screen projection room (.video-lightbox) opened by the hero CTA and the
-     path-register fragments. The shared player chrome (.vplayer) lives in ../vplayer.css
-     (imported by landing.css just before this partial, and standalone by /press) — this
-     file keeps only the landing-specific surfaces around it. Light parchment shell to
-     match both neighbours; the frame is the only dark object — a window, not a room. */
+  /* The film follows tacet on the same parchment. Shared player controls live in vplayer.css. */
   .vox {
     position: relative;
-    padding: clamp(72px, 9vw, 132px) max(28px, 5vw);
+    padding: 16px max(28px, 5vw) clamp(72px, 9vw, 132px);
     background: var(--paper);
     isolation: isolate;
   }
@@ -20,7 +13,7 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: clamp(20px, 2.6vw, 32px);
+    gap: clamp(14px, 2vw, 22px);
   }
 
   .vox-eyebrow {
@@ -36,28 +29,6 @@
   }
 
   /* .lat here is the canonical two-tier rubric from base.css — do not restate it. */
-
-  .vox-line {
-    margin: 0;
-    max-width: 18ch;
-    font-family: var(--serif);
-    font-weight: 300;
-    font-size: clamp(24px, 3.4vw, 44px);
-    line-height: 1.18;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-  }
-
-  /* Large gold on paper — the display gold (tokens.css); the line never sets below 24px. */
-  .vox-line em {
-    font-style: italic;
-    color: var(--candle-display);
-  }
-
-  /* In-flow breathing room above the frame (vplayer.css keeps the player margin-neutral). */
-  .vox .vplayer {
-    margin-top: clamp(6px, 1vw, 12px);
-  }
 
   /* ── Path register: fragment link ──
      Also the dress of an evening's excerpts reel ("Posłuchaj", ExcerptsPlayer's `line`), so the

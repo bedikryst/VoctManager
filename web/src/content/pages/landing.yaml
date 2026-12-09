@@ -128,7 +128,6 @@ director:
 # ── II. Vox memoriae ──────────────────────────────────────────────────────────────────────────
 vox:
   eyebrow: "Zobacz i usłysz"
-  lineHtml: "Z tej ciszy — <em>głos.</em>"
   # Printed under the frame and inside the lightbox — the same film in both.
   videoCaption: "Wybrane fragmenty koncertu „Kontemplacja Wcielenia” · VoctEnsemble 2024"
 

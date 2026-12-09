@@ -103,7 +103,7 @@ const landingCopySchema = z
         portraitAlt: z.string(),
       })
       .strict(),
-    vox: z.object({ eyebrow: z.string(), lineHtml: z.string(), videoCaption: z.string() }).strict(),
+    vox: z.object({ eyebrow: z.string(), videoCaption: z.string() }).strict(),
     imagines: z
       .object({
         rubric: z.string(),
@@ -374,12 +374,6 @@ const LANDING_CONTRACT: readonly CopyEntry[] = [
     path: "vox.eyebrow",
     label: "Vox · rubryka",
     note: "Stands after the Latin `Vox` and a middot, and it also names the section for a screen reader. The hero's own film button says the same words — one film, one name.",
-  },
-  {
-    kind: "field",
-    path: "vox.lineHtml",
-    label: "Vox · wers",
-    note: "The hero's motto reprised after the silence the page has just held: the reader lived through it, now the voice enters. The emphasis carries the second half.",
   },
   {
     kind: "field",
