@@ -2,7 +2,7 @@
  * @file ui.ts
  * @description Chrome dictionary — the short, cross-page UI strings the site carries onto every
  *  page: SiteChrome and SiteFooter (nav labels, menu affordances, footer headings, the language
- *  switcher), and the three client islands mounted above them (the photograph lightbox, the film
+ *  switcher), the foundation's own bar and foot, and the three client islands mounted above them (the photograph lightbox, the film
  *  player, the scroll-to-top control). These are
  *  ATOMIC labels, so they live as keyed strings, complete in every locale because the type says so.
  *
@@ -107,6 +107,23 @@ export interface UIStrings {
     readonly realizedBy: string;
   };
   /**
+   * The foundation's own frame on /fundacja and /mecenat (`components/foundation/`): its bar and its
+   * foot. The bar's act and its patronage door reuse `nav.support` and `footer.patronage`, and the
+   * foot reuses the footer's colophon and privacy words, so one thing keeps one name site-wide.
+   */
+  readonly foundationBar: {
+    /** aria-label on the bar's <header>. */
+    readonly ariaHeader: string;
+    /** aria-label on the bar's <nav>. */
+    readonly ariaNav: string;
+    /** Accessible name of the wordmark, which links /fundacja. */
+    readonly brandAria: string;
+    /** The road to the ensemble's home page, in the bar and, where the bar has no room, in the foot. */
+    readonly ensemble: string;
+    /** aria-label on the foot's <nav>. */
+    readonly footAria: string;
+  };
+  /**
    * The lightbox over a photograph (`islands/ImageLightbox`), open on /obrazy, /kolofon, every
    * concert page, and the landing while an evening is still ahead (its announced poster). All four
    * are accessible names — a surface with no visible text of its own.
@@ -185,6 +202,13 @@ export const UI: Record<Locale, UIStrings> = {
       donationNote: "Darowizna na cele statutowe.",
       realizedBy: "Realizacja",
     },
+    foundationBar: {
+      ariaHeader: "Nawigacja fundacji",
+      ariaNav: "Fundacja",
+      brandAria: "VoctFoundation, strona fundacji",
+      ensemble: "Strona zespołu",
+      footAria: "Strony i dokumenty",
+    },
     lightbox: {
       dialogAria: "Powiększone zdjęcie",
       close: "Zamknij",
@@ -243,6 +267,13 @@ export const UI: Record<Locale, UIStrings> = {
       donationNote: "Donations serve the foundation's statutory purposes.",
       realizedBy: "Built by",
     },
+    foundationBar: {
+      ariaHeader: "Foundation navigation",
+      ariaNav: "Foundation",
+      brandAria: "VoctFoundation, the foundation's page",
+      ensemble: "Ensemble website",
+      footAria: "Pages and documents",
+    },
     lightbox: {
       dialogAria: "Enlarged photograph",
       close: "Close",
@@ -300,6 +331,13 @@ export const UI: Record<Locale, UIStrings> = {
       dataProtection: "RGPD",
       donationNote: "Les dons servent les buts statutaires de la fondation.",
       realizedBy: "Réalisation",
+    },
+    foundationBar: {
+      ariaHeader: "Navigation de la fondation",
+      ariaNav: "Fondation",
+      brandAria: "VoctFoundation, page de la fondation",
+      ensemble: "Site de l'ensemble",
+      footAria: "Pages et documents",
     },
     lightbox: {
       dialogAria: "Photographie agrandie",

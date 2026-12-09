@@ -2,14 +2,16 @@
 /**
  * @file MecenatPage.astro
  * @description Locale-agnostic body of /mecenat, the foundation's letter to a patron, set in the
- *  foundation's system (/fundacja's paper, ink and one face, Brygada 1918). It is reached by a
- *  personal link and from /fundacja, never from the menu, and it reads in one column: the idea,
+ *  foundation's system (/fundacja's paper, ink and one face, Brygada 1918), in the foundation's own
+ *  frame: its bar names this page as the second door beside the act, its foot closes the letter, and
+ *  the pointer and the scroll are the system's (spec § 10). It reads in one column: the idea,
  *  what a patron takes on (the musicians' fees of one concert, whole or in part) and what follows
  *  from it, how close a patron may stand to the work, one person to talk to, and the foundation's
  *  page as the proof. Spec: docs/specs/web-foundation-build-2026-12.md.
  *
  *  ONE PERSON, NO NUMBER. No amount (spec § 2), no vault, no form: the conversation is the whole
- *  mechanism. The contact is named (`MECENAT_CONTACT`) and written to at the foundation's
+ *  mechanism. The bar's act leads to /fundacja's support screen; the vault never opens here, since
+ *  its amount chips and campaign line would size a patron's gift as a listener's. The contact is named (`MECENAT_CONTACT`) and written to at the foundation's
  *  patronage address, never a personal one. The letter closes on the foundation's registry line
  *  (name, seat, KRS, NIP) and a quiet way to the transfer details, which is what a patron's office
  *  asks for next.
@@ -24,8 +26,8 @@
  */
 import { Picture } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import SiteChrome from "../SiteChrome.astro";
-import SiteFooter from "../SiteFooter.astro";
+import FoundationChrome from "../foundation/FoundationChrome.astro";
+import FoundationFoot from "../foundation/FoundationFoot.astro";
 import { bleedPair, photoOptional } from "../../lib/photos";
 import { frameCredit } from "../../lib/photoCredit";
 import { pageCopy } from "../../lib/pageCopy";
@@ -84,6 +86,8 @@ const ogImage = bleedPair("chor-nawa").desktop;
   path={path}
   image={ogImage}
   bodyClass="page-mecenat"
+  nativeScroll
+  nativeCursor
   lang={lang}
   alternates={alternates}
   breadcrumb={[
@@ -102,7 +106,7 @@ const ogImage = bleedPair("chor-nawa").desktop;
   </Fragment>
 
   <a class="skip-link" href="#tresc">{UI[lang].skipToContent}</a>
-  <SiteChrome current="/mecenat" ground="paper" lang={lang} availableLocales={available} />
+  <FoundationChrome current="/mecenat" lang={lang} availableLocales={available} />
 
   <main id="tresc" class="mc">
     <div class="mc-wrap">
@@ -171,7 +175,7 @@ const ogImage = bleedPair("chor-nawa").desktop;
     </div>
   </main>
 
-  <SiteFooter lang={lang} patronage={false} />
+  <FoundationFoot current="/mecenat" lang={lang} availableLocales={available} ground="paper" />
 
   <script>
     import "../../scripts/copy-fields.ts";
@@ -183,7 +187,8 @@ const ogImage = bleedPair("chor-nawa").desktop;
      Paper and ink are the foundation's own, set on the body so the chrome's paper glass (mixed
      from `--paper`) is the same sheet as the page. One measure, 1240, with the text in a column
      of about 38em from its left edge. */
-  :global(body.page-mecenat) { --paper: #faf9f6; --ink: #151413; }
+  /* The letter ends on its own paper, so iOS's band under the page takes the paper too. */
+  :global(body.page-mecenat) { --paper: #faf9f6; --ink: #151413; --edge-foot: var(--paper); }
   .mc {
     --mc-face: "Brygada 1918", Georgia, serif;
     --mc-soft: color-mix(in oklab, var(--ink) 80%, var(--paper));

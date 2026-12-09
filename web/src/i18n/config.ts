@@ -158,6 +158,35 @@ export const TRANSLATED_ROUTES: ReadonlySet<string> = new Set<string>([
  */
 export const LANG_SWITCHER_ENABLED = false;
 
+/** One entry of the language switcher: the same page in one locale. */
+export interface LanguageOption {
+  readonly loc: Locale;
+  readonly href: string;
+  /** The locale's endonym (Polski / English / Français): a tongue named in itself, never an ISO
+      code, and a proper name, so never translated. */
+  readonly name: string;
+  readonly isCurrent: boolean;
+}
+
+/**
+ * The switcher's entries for the page at `basePath` (canonical Polish path), one per locale the page
+ * exists in. Empty while the switcher is off, when the page is Polish only, and when the caller has
+ * no path to localize. Both bars print these (SiteChrome, FoundationChrome), each in its own type.
+ */
+export function languageOptions(
+  basePath: string | undefined,
+  lang: Locale,
+  available: readonly Locale[],
+): LanguageOption[] {
+  if (!LANG_SWITCHER_ENABLED || available.length < 2 || !basePath) return [];
+  return available.map((loc) => ({
+    loc,
+    href: localizePath(basePath, loc),
+    name: LOCALE_META[loc].name,
+    isCurrent: loc === lang,
+  }));
+}
+
 /** True when `basePath` has real route files in every locale (safe to prefix / offer in the switcher). */
 export function isTranslated(basePath: string): boolean {
   return TRANSLATED_ROUTES.has(basePath);

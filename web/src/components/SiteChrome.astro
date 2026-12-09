@@ -11,7 +11,7 @@ import { getCollection } from "astro:content";
 import { toRibbons } from "../lib/registrum";
 import type { TabulaEntry } from "../lib/tabula";
 import { UI } from "../i18n/ui";
-import { localizePath, LOCALE_META, DEFAULT_LOCALE, LANG_SWITCHER_ENABLED, type Locale } from "../i18n/config";
+import { localizePath, languageOptions, DEFAULT_LOCALE, type Locale } from "../i18n/config";
 import { FOUNDATION_PAGE_LINKED } from "../data/foundationSupport";
 import "../styles/tabula.css";
 
@@ -25,10 +25,10 @@ interface Props {
   tone?: "light" | "dark";
   /** What the bar stands on at scroll 0. "photo" (the default) is a hero photograph, so the resting
       bar is paper text over a dark scrim until the reader scrolls. "paper" is a page that opens on
-      type over the paper (/fundacja, /mecenat): the bar is solid from the first paint and stays
+      type over the paper (/podziekowanie, /rsvp): the bar is solid from the first paint and stays
       so, because a scrim over paper only smudges the top of the page. Over the site footer, as
       over any section a page marks `data-chrome-night`, the bar mirrors to night glass
-      (`is-night`). Light tone only. */
+      (`is-night`, scripts/chrome-night). Light tone only. */
   ground?: "photo" | "paper";
   /** Page locale — selects the vernacular nav labels and localizes the site links (Latin rubrics
       stay put). Defaults to Polish, so every un-migrated caller renders byte-identical to before. */
@@ -109,17 +109,13 @@ const hrefImages = localizePath("/obrazy", lang);
 /* Language switcher: hidden globally for now (LANG_SWITCHER_ENABLED) — EN/FR stay reachable by
    direct link only. When on, it shows only where the page has a real alternate (more than Polish);
    each option localizes the current base path into its locale (same page, other language). */
-const showLang = LANG_SWITCHER_ENABLED && availableLocales.length > 1 && !!current;
-const langOptions = showLang
-  ? availableLocales.map((loc) => ({
-      loc,
-      href: localizePath(current as string, loc),
-      // The vernacular's own endonym (Polski / English / Français) — the choice of tongue named
-      // in that tongue, not an ISO code. Locale-neutral proper names, so never translated.
-      name: LOCALE_META[loc].name,
-      isCurrent: loc === lang,
-    }))
-  : [];
+const langOptions = languageOptions(current, lang, availableLocales);
+const showLang = langOptions.length > 0;
+
+/* The night bands this bar mirrors over (scripts/chrome-night): any section a page marks, and under
+   a paper-ground bar the site footer too. A dark-tone bar is night already and watches none. */
+const nightBands =
+  tone === "dark" ? undefined : ground === "paper" ? "[data-chrome-night], footer.site-foot" : "[data-chrome-night]";
 ---
 
 <header
@@ -127,6 +123,7 @@ const langOptions = showLang
   id="chrome"
   data-tone={tone}
   data-ground={ground}
+  data-night-bands={nightBands}
   aria-label={t.nav.ariaHeader}
 >
   {/* The brand is part of the page root snapshot — it fades through the dark threshold with
@@ -665,8 +662,8 @@ const langOptions = showLang
   .chrome[data-tone="dark"].is-light { --chrome-candle: var(--candle-ink); }
 
   /* ── A light bar over a night band ─────────────────────────────────────────
-     The mirror of the dark tone's paper state: while a night band is under it (the script sets
-     `is-night`, light tone only), the bar takes the dark tone's solid treatment — night glass,
+     The mirror of the dark tone's paper state: while a night band is under it (scripts/chrome-night
+     sets `is-night`, light tone only), the bar takes the dark tone's solid treatment — night glass,
      paper words, the candle mark, full candle. Equal specificity with the light solid rules
      above, so source order is what makes these win; the menu and tabula states below still
      follow them. */
@@ -752,6 +749,7 @@ const langOptions = showLang
   import { navigate } from "astro:transitions/client";
 
   import "../scripts/give-kindle";
+  import "../scripts/chrome-night";
   import { documentLocale } from "../i18n/documentLocale";
   import { horaForWarsaw } from "../islands/landing/lib/horaeCanonicae";
   import {
@@ -987,41 +985,12 @@ const langOptions = showLang
       pairs.forEach((p) => tabIO!.observe(p.el));
     };
 
-    // A light bar over a night band takes night glass (`is-night`, styled above). The bands are the
-    // page's `[data-chrome-night]` sections and, under a paper-ground bar, the site footer: the
-    // same strip under the bar's foot that the dark pages watch for their paper sections.
-    let nightIO: IntersectionObserver | undefined;
-    const armNight = () => {
-      nightIO?.disconnect();
-      nightIO = undefined;
-      const c = chrome();
-      c?.classList.remove("is-night");
-      if (!c || c.dataset.tone === "dark") return;
-      const selector = c.dataset.ground === "paper" ? "[data-chrome-night], footer.site-foot" : "[data-chrome-night]";
-      const bands = Array.from(document.querySelectorAll(selector));
-      if (!bands.length) return;
-      const under = new Set<Element>();
-      nightIO = new IntersectionObserver(
-        (obs) => {
-          for (const e of obs) {
-            if (e.isIntersecting) under.add(e.target);
-            else under.delete(e.target);
-          }
-          c.classList.toggle("is-night", under.size > 0);
-        },
-        { rootMargin: "-64px 0px -90% 0px", threshold: 0 },
-      );
-      bands.forEach((band) => nightIO!.observe(band));
-    };
-
     window.addEventListener("scroll", syncSolid, { passive: true });
     window.addEventListener("scroll", tabulaScroll, { passive: true });
     // Re-evaluate tone after each navigation (new page starts scrolled to top).
     document.addEventListener("astro:page-load", syncSolid);
     document.addEventListener("astro:page-load", armTabula);
-    document.addEventListener("astro:page-load", armNight);
     armTabula();
-    armNight();
     // A navigation swap tears down the open overlay; drop the scroll lock with it (no wipe here).
     // The tabula goes with it: its rows belong to the outgoing document, and the incoming one is
     // at the top of itself where nothing holds the viewport anyway.

@@ -11,10 +11,13 @@
  *
  *  THE MATERIAL CARRIES THE PAGE. Photographs and posters are shown large and in their own colour
  *  (concert frames in colour, posters as designed); the page itself adds none: paper, ink and one
- *  face, Brygada 1918 (styles/foundation-type.css), inside `<main>`. Chrome and footer keep the
- *  site's faces. Nothing to decode, no numbered index, no section labels, and none of the
- *  generated-editorial devices (spec § 6): no arrows after links, no middle-dot strings, no single
- *  word at display size.
+ *  face, Brygada 1918 (styles/foundation-type.css). Nothing to decode, no numbered index, no section
+ *  labels, and none of the generated-editorial devices (spec § 6): no arrows after links, no
+ *  middle-dot strings, no single word at display size.
+ *
+ *  THE FOUNDATION'S OWN FRAME (spec § 10). The page wears none of the ensemble's furniture: its bar
+ *  and foot are the foundation's (components/foundation/), the pointer is the system's
+ *  (`nativeCursor`) and so is the scroll (`nativeScroll`).
  *
  *  NO AMOUNT, NO PERFORMER'S NAME. The board decided that no cost, rate, total or proportion is
  *  published; the one cost sentence says the musicians' fees are the largest part. Counts come
@@ -41,8 +44,8 @@ import { Picture } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ExcerptsGlyph from "../ExcerptsGlyph.astro";
-import SiteChrome from "../SiteChrome.astro";
-import SiteFooter from "../SiteFooter.astro";
+import FoundationChrome from "../foundation/FoundationChrome.astro";
+import FoundationFoot from "../foundation/FoundationFoot.astro";
 import VaultMount from "../VaultMount.astro";
 import { PatronInterestForm } from "../../islands/landing/PatronInterestForm";
 import { bleedPair, photoOptional } from "../../lib/photos";
@@ -335,6 +338,8 @@ const jsonLd = {
   path={path}
   image={ogImage}
   bodyClass="page-fundacja"
+  nativeScroll
+  nativeCursor
   lang={lang}
   alternates={alternates}
   breadcrumb={[{ name: UI[lang].nav.foundation, path }]}
@@ -351,7 +356,7 @@ const jsonLd = {
   </Fragment>
 
   <a class="skip-link" href="#tresc">{UI[lang].skipToContent}</a>
-  <SiteChrome current="/fundacja" ground="paper" lang={lang} availableLocales={available} />
+  <FoundationChrome current="/fundacja" lang={lang} availableLocales={available} />
 
   <main id="tresc" class="vf">
     {/* ── 1 · Opening ───────────────────────────────────────────────────────────────────── */}
@@ -361,8 +366,7 @@ const jsonLd = {
     <header class="vf-opening">
       <div class="vf-opening-first">
         <div class="vf-wrap">
-          {/* The page's owner, named before its headline: a reader arriving from the foundation's
-              own domain lands under the ensemble's chrome and must see whose page this is. */}
+          {/* The page's owner by its full legal name, before its headline. */}
           <p class="vf-owner">{FOUNDATION.name}</p>
           <h1 class="vf-title">{copy.hero.title}</h1>
         </div>
@@ -635,8 +639,8 @@ const jsonLd = {
     </section>
 
     {/* ── The registry: the closing night band ──────────────────────────────────────────── */}
-    {/* `data-chrome-night`: while the band is under the bar, the bar mirrors to night glass
-        (SiteChrome). */}
+    {/* `data-chrome-night`: while the band is under the bar, the bar turns to night glass
+        (scripts/chrome-night). The foot continues the band on the same ground. */}
     <section class="vf-registry" id="fundacja-i-dokumenty" aria-label={t.registryAria} data-chrome-night>
       <div class="vf-wrap">
         <h2 class="vf-registry-h2">{copy.registry.h2}</h2>
@@ -691,10 +695,7 @@ const jsonLd = {
     </section>
   </main>
 
-  {/* The band above already prints the foundation's full registry, and the support screen its
-      patronage contact; the footer's Fundatio stanza and patronage row would repeat the one and
-      contradict the other a hand's breadth lower. */}
-  <SiteFooter lang={lang} registry={false} patronage={false} />
+  <FoundationFoot current="/fundacja" lang={lang} availableLocales={available} ground="night" />
 
   <VaultMount lang={lang} />
   <script>

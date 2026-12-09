@@ -82,6 +82,13 @@ interface Props {
    * swap.
    */
   nativeScroll?: boolean;
+  /**
+   * The page keeps the system pointer: the site cursor stays off on it, also when a navigation
+   * arrives from a page where it ran. Surfaces as `<html data-native-cursor>`, which the cursor
+   * island reads after every swap (islands/landing/hooks/useSiteCursor). The foundation's pages
+   * (/fundacja, /mecenat) wear none of the ensemble's furniture.
+   */
+  nativeCursor?: boolean;
   /** Page locale — drives `<html lang>` and og:locale. Defaults to Polish (the un-prefixed site). */
   lang?: Locale;
   /** hreflang alternates for a translated page (absolute URLs incl. x-default). Empty on
@@ -122,6 +129,7 @@ const {
   rite = false,
   railNames,
   nativeScroll = false,
+  nativeCursor = false,
   lang = "pl",
   alternates = [],
   breadcrumb,
@@ -169,6 +177,7 @@ const breadcrumbLd = breadcrumb ? breadcrumbList(breadcrumb, lang) : undefined;
   data-reveal={reveal ? "on" : undefined}
   data-rite={rite ? "on" : undefined}
   data-native-scroll={nativeScroll ? "" : undefined}
+  data-native-cursor={nativeCursor ? "" : undefined}
 >
   <head>
     <meta charset="utf-8" />
@@ -460,6 +469,9 @@ const breadcrumbLd = breadcrumb ? breadcrumbList(breadcrumb, lang) : undefined;
       // pointer flashes back during the crossfade. Setting `cursor: none` inline on the
       // html element applies to the transition overlay too (it's part of the same
       // document root). Skip on touch / reduced-motion (custom cursor isn't enabled there).
+      // The class is the test, not the page: it is off on a `data-native-cursor` page, so a swap
+      // out of one keeps its pointer, and a swap into one hides the pointer only until after-swap,
+      // where the island takes the class off and the pointer is back for the crossfade.
       const cursorFine = window.matchMedia("(pointer: fine) and (hover: hover)").matches;
       const cursorReduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (cursorFine && !cursorReduce) {

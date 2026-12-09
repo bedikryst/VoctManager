@@ -125,10 +125,14 @@ export function useSiteCursor(cursorRef: React.RefObject<HTMLElement | null>): v
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     // Off while the comment mode runs (comment-mode/presence.ts): the ring would float over the
-    // tool, and the class hides the native pointer on the tool's own controls. Without the class
-    // the ring is `display: none` and every `cursor: none` rule in cursor.css is out of play.
-    const syncClass = () =>
-      document.body.classList.toggle("has-custom-cursor", !commentModeActive());
+    // tool, and the class hides the native pointer on the tool's own controls. Off on a page that
+    // keeps the system pointer (`<html data-native-cursor>`, BaseLayout's `nativeCursor`); the
+    // island persists across swaps, so the after-swap listener below is the whole switch. Without
+    // the class the ring is `display: none` and every `cursor: none` rule in cursor.css is out of
+    // play.
+    const cursorOff = (): boolean =>
+      commentModeActive() || document.documentElement.hasAttribute("data-native-cursor");
+    const syncClass = () => document.body.classList.toggle("has-custom-cursor", !cursorOff());
     syncClass();
     const dropModeWatch = onCommentModeChange(syncClass);
 
@@ -482,7 +486,7 @@ export function useSiteCursor(cursorRef: React.RefObject<HTMLElement | null>): v
     // ring and expands the inner dot, reading as a tactile press without firing animation.
     const down = (event: MouseEvent): void => {
       // The hidden ring must not take the middle button either: autoscroll with no gauge.
-      if (commentModeActive()) return;
+      if (cursorOff()) return;
       if (event.button === 1) {
         // Middle button: enter or exit autoscroll. If already engaged, any middle-click
         // exits (matches the native widget's behavior).
