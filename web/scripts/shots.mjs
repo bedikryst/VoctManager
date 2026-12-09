@@ -33,6 +33,22 @@ const parseArgs = (argv) => {
 
 const slug = (path) => path.replace(/\?.*$/, "").replace(/^\/|\/$/g, "").replace(/\//g, "-") || "home";
 
+// A lazy image starts loading only once scrolled near, and dev renders each variant on its first
+// request, so a fixed pause shoots posters as blank sheets. Wait for what the window shows, capped so
+// one broken image cannot hang the run. A dev reload mid-wait (another edit in the tree) only costs
+// the wait, never the run.
+const settleVisibleImages = (page) =>
+  page
+    .evaluate(async () => {
+      const visible = [...document.images].filter((image) => {
+        const box = image.getBoundingClientRect();
+        return box.bottom > 0 && box.top < innerHeight && box.width > 0;
+      });
+      const decoded = Promise.all(visible.map((image) => image.decode().catch(() => undefined)));
+      await Promise.race([decoded, new Promise((resolve) => setTimeout(resolve, 8000))]);
+    })
+    .catch(() => undefined);
+
 const probe = (page, selectors) =>
   page.evaluate((list) => {
     const lines = [`viewport ${innerWidth}x${innerHeight}, document width ${document.documentElement.scrollWidth}`];
@@ -89,6 +105,7 @@ const main = async () => {
           for (let index = 0, y = 0; y < total; index += 1, y += height) {
             await page.evaluate((top) => scrollTo(0, top), y);
             await page.waitForTimeout(350);
+            await settleVisibleImages(page);
             const file = `${stem}-${String(index + 1).padStart(2, "0")}.png`;
             await page.screenshot({ path: file });
             console.log(file);
@@ -97,6 +114,7 @@ const main = async () => {
           if (flags.at) {
             await page.locator(flags.at).first().scrollIntoViewIfNeeded();
             await page.waitForTimeout(350);
+            await settleVisibleImages(page);
           }
           await page.screenshot({ path: `${stem}.png` });
           console.log(`${stem}.png`);
