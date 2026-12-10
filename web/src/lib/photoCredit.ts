@@ -1,7 +1,9 @@
 /**
  * @file photoCredit.ts
- * @description Where a photograph came from, phrased the same way on every surface that prints it.
- *  Three cases, and each one is a different relation to the frame:
+ * @description Where a photograph came from, phrased the same way on every surface that prints it,
+ *  and where and when it was taken (`frameOccasion`), for a caption that names the evening rather
+ *  than describing the picture (the description is the image's `alt`). Three cases of provenance,
+ *  and each one is a different relation to the frame:
  *
  *  - `credit` — the HAND. A photographer from outside the ensemble, named.
  *  - `source` — the OUTLET whose coverage the frame comes from, where no individual photographer
@@ -98,6 +100,38 @@ export const frameCredit = (
   frame.source && !frame.credit
     ? sourceCredit(frame.source, locale)
     : `${CREDIT_LABELS[locale].frame} ${frame.credit ?? ownArchiveCredit(locale)}`;
+
+/** Where and when one gallery frame was taken: what a caption states before the hand. */
+export interface FrameOccasion {
+  readonly rehearsal: boolean;
+  /** The building and its town, a street address between them dropped. */
+  readonly place?: string;
+  /** ISO date of the evening the frame documents. */
+  readonly date?: string;
+}
+
+/**
+ * A frame's place and date as its own fields state them or, where they are silent, as its concert
+ * does — the gallery's own fallback rule (content.config.ts, `gallery[].venue` / `date`). Nothing
+ * is guessed: a concert sung in several places with no venue on the frame yields no place. A
+ * rehearsal keeps the date (its caption prints the year) and no place, since the run is not the
+ * evening.
+ */
+export const frameOccasion = (
+  frame: {
+    readonly moment: "rehearsal" | "concert";
+    readonly venue?: string | undefined;
+    readonly date?: string | undefined;
+  },
+  concert: { readonly venue?: string | undefined; readonly date?: string | undefined },
+): FrameOccasion => {
+  const date = frame.date ?? concert.date;
+  if (frame.moment === "rehearsal") return { rehearsal: true, ...(date ? { date } : {}) };
+  const venue = frame.venue ?? (concert.venue?.includes(" / ") ? undefined : concert.venue);
+  const parts = venue?.split(",").map((part) => part.trim()).filter(Boolean) ?? [];
+  const place = parts.length > 1 ? `${parts[0]}, ${parts.at(-1)}` : parts[0];
+  return { rehearsal: false, ...(place ? { place } : {}), ...(date ? { date } : {}) };
+};
 
 /**
  * A POSTER's hand, as a finished line — what the announcement band's frame publishes.

@@ -36,9 +36,9 @@ const foundationCopySchema = z
       .object({
         h2: z.string(),
         bodyHtml: z.string(),
-        counts: z.string(),
         registerLabel: z.string(),
         actRow: z.string(),
+        actHtml: z.string(),
         liturgy: z.string(),
         press: z.string(),
         allLink: z.string(),
@@ -152,18 +152,17 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
   { kind: "field", path: "hero.registryLink", label: "Otwarcie · odnośnik do danych i dokumentów" },
 
   // ── Cykl ──────────────────────────────────────────────────────────────────────────────────
-  { kind: "field", path: "cycle.h2", label: "Cykl · nagłówek", note: "`{since}` is the year of the first concert." },
+  {
+    kind: "field",
+    path: "cycle.h2",
+    label: "Cykl · nagłówek",
+    note: "Heads the contents: the programmes' titles with their years follow it. `{since}` is the year of the first concert.",
+  },
   {
     kind: "field",
     path: "cycle.bodyHtml",
     label: "Cykl · akapit",
-    note: "Concerts Spirituels is a foreign term and goes in `<em>`, as does a concert's title.",
-  },
-  {
-    kind: "field",
-    path: "cycle.counts",
-    label: "Cykl · liczby",
-    note: "`{programmes}` and `{concerts}` are counted from the corpus (6, 10). Match the nouns to them. The link to every concert follows, then the register.",
+    note: "Opens the register beside its first programmes. Concerts Spirituels is a foreign term and goes in `<em>`, as does a concert's title.",
   },
   {
     kind: "field",
@@ -171,7 +170,18 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     label: "Cykl · rejestr, nazwa",
     note: "Not printed: a screen reader announces it as the register's name.",
   },
-  { kind: "field", path: "cycle.actRow", label: "Cykl · rejestr, ustanowienie fundacji" },
+  {
+    kind: "field",
+    path: "cycle.actRow",
+    label: "Cykl · rejestr, ustanowienie fundacji",
+    note: "Stands on the rule across the register at the act's date.",
+  },
+  {
+    kind: "field",
+    path: "cycle.actHtml",
+    label: "Cykl · rejestr, kto organizował",
+    note: "Under the act's name: the programmes before it the ensemble organised itself, those after it the foundation. A concert's title goes in `<em>`, as the register prints it.",
+  },
   { kind: "field", path: "cycle.liturgy", label: "Cykl · rejestr, liturgia", note: "A mark beside a sung Mass, lower case." },
   {
     kind: "field",
@@ -362,6 +372,9 @@ export interface FoundationChrome {
   readonly copied: string;
   /** Accessible name of a copy button. `{what}` is the field's own label, already localized. */
   readonly copyAria: string;
+  /** A rehearsal frame's caption: `{title}` is the programme's title, set in italic; the page
+      adds the year. */
+  readonly rehearsalOf: string;
   readonly form: PatronFormChrome;
   /** The excerpts player. `listen` / `listenPause` are the line it stands as under its evening in
       the register: its visible words, so also its accessible name. The bar's words name the
@@ -386,6 +399,7 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     copy: "Kopiuj",
     copied: "Skopiowano",
     copyAria: "Skopiuj: {what}",
+    rehearsalOf: "Próba programu {title}",
     form: {
       firstName: "Imię",
       lastName: "Nazwisko",
@@ -415,6 +429,7 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     copy: "Copy",
     copied: "Copied",
     copyAria: "Copy: {what}",
+    rehearsalOf: "Rehearsal for {title}",
     form: {
       firstName: "First name",
       lastName: "Last name",
@@ -444,6 +459,7 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     copy: "Copier",
     copied: "Copié",
     copyAria: "Copier : {what}",
+    rehearsalOf: "Répétition de {title}",
     form: {
       firstName: "Prénom",
       lastName: "Nom",

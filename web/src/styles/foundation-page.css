@@ -206,7 +206,7 @@ body:is(.page-fundacja, .page-mecenat) {
 .fp-text + .fp-small {
   margin-top: 24px;
 }
-/* A caption: what the frame shows in italic, the photographer under it in roman. */
+/* A caption: the frame's occasion in italic, the photographer under it in roman. */
 .fp-caption {
   display: block;
   font-size: var(--fp-small);
@@ -217,6 +217,10 @@ body:is(.page-fundacja, .page-mecenat) {
 }
 .fp-credit {
   display: block;
+  font-style: normal;
+}
+/* A title inside the italic caption is set in roman, so it still reads as a title. */
+.fp-caption em {
   font-style: normal;
 }
 

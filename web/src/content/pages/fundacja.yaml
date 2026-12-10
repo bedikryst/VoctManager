@@ -44,20 +44,21 @@ listen:
   concert: "pochwala-stworzenia"
 
 cycle:
-  # `{since}` is the year of the cycle's first concert.
+  # Heads the contents: every programme's title with its years, each a link to its block in the
+  # register. `{since}` is the year of the cycle's first concert.
   h2: "Koncerty Duchowe od {since} roku"
+  # Opens the register, beside its first programmes; the link to every concert follows it.
   bodyHtml: >-
     Cykl nawiązuje do francuskiej tradycji <em>Concerts Spirituels</em>. Każdy program powstaje od
-    początku, dla konkretnego miejsca; programy układa i prowadzi Florent de Bazelaire. Koncerty
-    sprzed ustanowienia fundacji zespół organizował sam, od <em>Pochwały Stworzenia</em> organizuje
-    je fundacja.
-  # Counted from the corpus. The build fails if a number ever needs another Polish form than the
-  # one the sentence is written in. The link to every concert follows it, then the register.
-  counts: "Zespół przygotował dotąd {programmes} programów i zaśpiewał je {concerts} razy."
+    początku, dla konkretnego miejsca; programy układa i prowadzi Florent de Bazelaire.
   # The register's name for a screen reader; the page does not print it.
   registerLabel: "Wszystkie koncerty cyklu"
-  # The register's row for the foundation's act, dated from the registry.
+  # The rule across the register at the foundation's act, dated from the registry: its name, then
+  # who organised the programmes on either side of it.
   actRow: "Ustanowienie Fundacji VoctFoundation"
+  actHtml: >-
+    Koncerty sprzed ustanowienia fundacji zespół organizował sam, od <em>Pochwały Stworzenia</em>
+    organizuje je fundacja.
   # Marks a sung Mass in the register; it is never counted.
   liturgy: "liturgia"
   # Leads the outlets that covered an evening (from the corpus's `links[].outlet`), under it.

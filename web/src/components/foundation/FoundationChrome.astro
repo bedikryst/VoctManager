@@ -238,12 +238,4 @@ const langOptions = languageOptions(current, lang, availableLocales);
     .vf-bar-brand { font-size: 17px; }
     .vf-bar-act { font-size: 15px; padding: 0 11px; }
   }
-
-  /* The scroll-top mark in ink on these pages, not gold. Ink would vanish over the night band, so
-     it is drawn in paper and differenced against what is under it: ink over the paper, paper over
-     the night, with no script watching the ground. */
-  :global(body:has(.vf-bar) .scroll-top) {
-    color: var(--paper);
-    mix-blend-mode: difference;
-  }
 </style>

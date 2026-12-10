@@ -98,6 +98,12 @@ interface Props {
    * foundation's pages, whose rule is the browser's own behaviour (spec web-foundation-build § 10).
    */
   nativeScrollbar?: boolean;
+  /**
+   * The back-to-top mark in the bottom corner. On by default; off on the foundation's pages, which
+   * keep the browser's own behaviour and carry no floating furniture (spec web-foundation-build
+   * § 14, F9).
+   */
+  scrollTop?: boolean;
   /** Page locale — drives `<html lang>` and og:locale. Defaults to Polish (the un-prefixed site). */
   lang?: Locale;
   /** hreflang alternates for a translated page (absolute URLs incl. x-default). Empty on
@@ -141,6 +147,7 @@ const {
   nativeScroll = false,
   nativeCursor = false,
   nativeScrollbar = false,
+  scrollTop = true,
   lang = "pl",
   alternates = [],
   breadcrumb,
@@ -351,7 +358,7 @@ const breadcrumbLd = breadcrumb ? breadcrumbList(breadcrumb, lang) : undefined;
   <body class={bodyClass}>
     <slot />
     <SiteCursor client:load transition:persist="site-cursor" />
-    <ScrollTopButton client:idle transition:persist="scroll-top" lang={lang} />
+    {scrollTop && <ScrollTopButton client:idle transition:persist="scroll-top" lang={lang} />}
     {/* Not persisted: each page measures its own length and sections. The query is
         scroll-rail.css's own, so a phone never loads the island it cannot show. */}
     {!nativeScrollbar && <ScrollRail client:media="(min-width: 1200px) and (pointer: fine)" names={railNames} />}
