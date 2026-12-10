@@ -52,18 +52,17 @@ cycle:
   # Heads the contents: every programme's title with its years, each a link to its block in the
   # register. `{since}` is the year of the cycle's first concert.
   h2: "Koncerty Duchowe od {since} roku"
-  # Opens the register, beside its first programmes; the link to every concert follows it.
-  bodyHtml: >-
-    Cykl nawiązuje do francuskiej tradycji <em>Concerts Spirituels</em>. Każdy program powstaje od
-    początku, dla konkretnego miejsca; programy układa i prowadzi Florent de Bazelaire.
   # The register's name for a screen reader; the page does not print it.
   registerLabel: "Wszystkie koncerty cyklu"
   # The rule across the register at the foundation's act, dated from the registry: its name, then
-  # who organised the programmes on either side of it.
+  # the statute's own sentence on why the foundation carries an ensemble, quoted whole and never
+  # paraphrased (§ 6 ust. 3, its first sentence), and the citation under it.
   actRow: "Ustanowienie Fundacji VoctFoundation"
-  actHtml: >-
-    Koncerty sprzed ustanowienia fundacji zespół organizował sam, od <em>Pochwały Stworzenia</em>
-    organizuje je fundacja.
+  actQuote: >-
+    W celu zapewnienia ciągłości działalności artystycznej oraz rozwoju jakości wykonawczej
+    Fundacja może prowadzić działalność poprzez stały zespół artystyczny działający w formule
+    zespołu-rezydenta.
+  actSource: "Statut fundacji, § 6 ust. 3"
   # Marks a sung Mass in the register; it is never counted.
   liturgy: "liturgia"
   # Leads the outlets that covered an evening (from the corpus's `links[].outlet`), under it.
@@ -151,13 +150,6 @@ board:
   # The KRS functions, in the register's words; who holds which is data/foundation.ts.
   president: "prezes zarządu"
   vicePresident: "wiceprezes zarządu"
-  # § 13 has two modes, and an institution checking a signature needs both.
-  representation: >-
-    Fundację reprezentuje prezes albo wiceprezes zarządu samodzielnie albo dwóch członków zarządu
-    łącznie (statut, § 13).
-  relation: >-
-    VoctEnsemble jest zespołem-rezydentem fundacji (statut, § 6 ust. 3). Darowizny przyjmuje i umowy
-    zawiera fundacja.
   aboutLink: "O zespole"
 
 registry:
@@ -168,43 +160,57 @@ registry:
   supervisionLabel: "Nadzór"
   # The register's own wording (office file kartoteka/dane-rejestrowe.md).
   supervision: "minister właściwy do spraw kultury i ochrony dziedzictwa narodowego"
-  goalsLabel: "Cele statutowe"
-  # The statutory purposes, numbered by the list. Each is a category, then a colon, then what the
-  # foundation may do inside it — a shape the statute itself uses and a rendering should keep.
-  # `id` is what the desk keys a goal by, so reordering them re-keys nothing.
+  # Who signs for the foundation, under the KRS's own name for it, in the statute's words
+  # (§ 13 ust. 2): an institution checking a signature needs both modes.
+  representationLabel: "Sposób reprezentacji"
+  representation: >-
+    prezes zarządu lub wiceprezes, działający samodzielnie, albo dwóch członków zarządu działających
+    łącznie (statut, § 13 ust. 2)
+  # Labels the resident ensemble's name (data/foundation.ts), the statute's term from § 6 ust. 3.
+  residentLabel: "Zespół-rezydent"
+  # The statute's § 5 ust. 2 word for word, its lead-in included, which is what the accusative of
+  # "ochronę" and "działalność edukacyjną" below hangs on: a grant officer checks a task against the
+  # aims in the statute's own words. The page letters them a–g, as the statute does. `id` is what
+  # the desk keys a goal by, so reordering them re-keys nothing.
+  goalsLabel: "Cele Fundacji obejmują:"
   goals:
-    - id: "tworczosc"
+    - id: "artystyczna"
       text: >-
-        Twórczość muzyczna: produkcja, koprodukcja, organizacja i prezentacja projektów w kraju
-        i za granicą.
+        prowadzenie działalności artystycznej, w szczególności muzycznej oraz wspieranie rozwoju
+        i upowszechnianie twórczości artystycznej w kraju i za granicą
+    - id: "muzyczna"
+      text: "rozwój i upowszechnianie twórczości muzycznej"
+    - id: "wspolpraca"
+      text: "inicjowanie i rozwijanie współpracy artystycznej w kraju i za granicą"
     - id: "dziedzictwo"
       text: >-
-        Dziedzictwo: dokumentowanie, archiwizowanie i udostępnianie muzyki oraz praktyk
-        wykonawczych.
-    - id: "edukacja"
-      text: "Edukacja i dostępność: popularyzowanie kultury oraz wspieranie uczestnictwa w niej."
-    - id: "mlodzi"
-      text: "Młodzi artyści: rozwój, promocja, mentoring, rezydencje i projekty wykonawcze."
-    - id: "wspolpraca"
+        dokumentowanie, ochronę oraz upowszechnianie dziedzictwa muzycznego, w tym niematerialnego
+    - id: "dostepnosc"
+      text: "zwiększanie dostępności kultury oraz działalność edukacyjną w obszarze kultury"
+    - id: "badania"
       text: >-
-        Współpraca: praca z artystami, instytucjami kultury, uczelniami, mediami i organizacjami
-        społecznymi.
-  # The non-distribution clause, in the statute's own terms. /kontakt states the same fact in one
-  # clause ("Dochód przeznaczamy w całości na cele statutowe"); this is the full form, and the two
-  # may read differently but may never say different things.
+        wspieranie rozwoju artystycznego i działalności badawczej związanej z muzyką i praktykami
+        wykonawczymi muzyki
+    - id: "mlodzi"
+      text: "wspieranie rozwoju i promocji młodych artystów"
+  # The non-distribution clause, the statute's § 24 ust. 2–3 word for word with its citation.
+  # /kontakt states the same fact in one clause ("Dochód przeznaczamy w całości na cele
+  # statutowe"); the two may read differently but may never say different things.
   legalNote: >-
-    Dochody fundacji przeznaczane są w całości na realizację celów statutowych. Nie podlegają
-    podziałowi między fundatora, członków organów ani osoby związane z fundacją; działalność
-    gospodarcza, jeżeli jest prowadzona, pozostaje pomocnicza wobec misji statutowej.
+    Dochody Fundacji przeznaczane są w całości na realizację jej celów statutowych, w tym na
+    pokrycie kosztów niezbędnych do prowadzenia działalności. Dochód Fundacji nie podlega podziałowi
+    między Fundatora, członków organów Fundacji ani inne osoby związane z Fundacją (statut, § 24
+    ust. 2–3).
   documentsLabel: "Dokumenty"
   statuteLink: "Statut fundacji (PDF)"
   privacyLink: "Polityka prywatności"
   # Links the terms' own page, /regulamin-darowizn.
   termsLink: "Regulamin darowizn"
   pressLink: "Materiały dla mediów"
-  # `{year}` is the foundation's first financial year, `{approvalYear}` the year after it.
+  # Why a checker finds no report yet, and when the first exists. A fact of the accounting
+  # calendar, not a promise of where it will be published. `{year}` is the foundation's first
+  # financial year, `{approvalYear}` the year after it.
   reports: >-
-    Pierwsze sprawozdanie, za rok {year}, opublikujemy tutaj po jego zatwierdzeniu
-    w {approvalYear} roku.
+    Pierwsze sprawozdanie obejmie rok {year} i zostanie zatwierdzone w {approvalYear} roku.
   socialLead: "Fundacja w mediach społecznościowych:"
   contactLead: "Kontakt z fundacją:"
