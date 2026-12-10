@@ -8,9 +8,11 @@
 # checking the foundation first (a patron, a festival, a parish, a firm, a journalist).
 # Spec: docs/specs/web-foundation-build-2026-12.md.
 #
-# Tone: plain and exact. Impersonal or "my"; "Ty" where an instruction speaks to a giver. No amount,
-# rate, total or proportion anywhere (the board's decision); the one cost sentence says only that
-# the musicians' fees are the largest part. No performer's name: Florent de Bazelaire is named as
+# Tone: the page's own sentences take the shape of Anna Marcisz's text on /mecenat, never its words:
+# one breath around a hinge (a relative clause, "kiedy", "gdy"), people as a relation, the reader
+# addressed once through the verb; dates and places stay in the register. "Ty" where an instruction
+# speaks to a giver. No amount, rate, total or proportion anywhere (the board's decision); the one
+# cost clause says only that the musicians' fees cost the most. No performer's name: Florent de Bazelaire is named as
 # the foundation's president and the cycle's conductor, nobody else who sings or plays.
 #
 # WHAT IS NOT HERE. Counts, dates, titles, towns and posters come from the concert corpus
@@ -34,11 +36,10 @@ hero:
   # the few who paid. The build fails if any of the foundation's concerts is not recorded as free
   # (lib/foundationRecord).
   title: "Za wstęp na Koncerty Duchowe płacą darczyńcy."
-  # Two sentences under the title, each on its own line: so far the donors were few, the next
-  # concert needs many. Both hold on the record without naming anybody or any amount; who the few
-  # were is private and never implied further.
-  soFar: "Dotąd było ich kilku."
-  next: "Następny koncert powstanie, jeśli będzie ich wielu."
+  # One sentence under the title, turning on its last word: so far the donors were few, and the next
+  # concert comes about only once they are many. It holds on the record without naming anybody or
+  # any amount; who the few were is private and never implied further.
+  turn: "Dotąd było ich kilku, a następny koncert powstanie dopiero wtedy, gdy będzie ich wielu."
   # The opening's one action: it lands on the ask, after the register.
   supportLink: "Jak wesprzeć koncerty"
 
@@ -72,9 +73,15 @@ cycle:
 # The ask: the next entry after the last concert of the register.
 support:
   h2: "Jak wesprzeć koncerty"
-  # The one cost sentence either page carries (/mecenat links here for it): no amount, no
-  # proportion.
-  cost: "Największą częścią kosztu każdego koncertu są honoraria muzyków."
+  # The ask, over the singers at their scores. First, in one breath, where a concert is made and
+  # what that work costs: the only cost statement either page carries (/mecenat links here for it),
+  # the musicians' fees cost the most; no amount, no proportion.
+  cost: >-
+    Koncert powstaje na próbach, na których muzycy składają go z pojedynczych głosów, i to
+    honoraria za tę pracę kosztują najwięcej.
+  # Then, on its own line, the reader asked once, through the verb. "Następny" answers the
+  # opening's next concert; no date, since none is announced.
+  ask: "Zacznij z nami następny."
   donation:
     h3: "Darowizna"
     # Stands above the transfer details, which a standing order is set up from.

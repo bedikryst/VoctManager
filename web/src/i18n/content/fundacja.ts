@@ -26,8 +26,7 @@ const foundationCopySchema = z
     hero: z
       .object({
         title: z.string(),
-        soFar: z.string(),
-        next: z.string(),
+        turn: z.string(),
         supportLink: z.string(),
       })
       .strict(),
@@ -48,6 +47,7 @@ const foundationCopySchema = z
       .object({
         h2: z.string(),
         cost: z.string(),
+        ask: z.string(),
         donation: z.object({ h3: z.string(), body: z.string(), oneOff: z.string() }).strict(),
         mecenat: z.object({ h3: z.string(), body: z.string(), link: z.string() }).strict(),
         partnership: z
@@ -140,19 +140,13 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "hero.title",
     label: "Otwarcie · tytuł",
-    note: "One sentence, the page's title, beside the church full of listeners: entry is free because donors pay. The two sentences under it turn on its last word. Short enough for three lines at display size. Koncerty Duchowe is the cycle's name; translate it the way the rest of the site does.",
+    note: "One sentence, the page's title, beside the church full of listeners: entry is free because donors pay. The sentence under it turns on its last word. Short enough for three lines at display size. Koncerty Duchowe is the cycle's name; translate it the way the rest of the site does.",
   },
   {
     kind: "field",
-    path: "hero.soFar",
-    label: "Otwarcie · dotąd",
-    note: "On its own line under the title: until now the donors were few. Its subject is the title's donors. As short as the Polish; no name, no amount.",
-  },
-  {
-    kind: "field",
-    path: "hero.next",
-    label: "Otwarcie · następny koncert",
-    note: "On its own line after the one above: the next concert comes about if the donors are many. Few and many answer each other, so keep the pair visible in translation. No date: no next concert is announced.",
+    path: "hero.turn",
+    label: "Otwarcie · dotąd i następny koncert",
+    note: "One sentence in one breath under the title: until now the donors were few, and the next concert comes about only once they are many. Its subject is the title's donors. Few and many answer each other, so keep the pair visible. No name, no amount, no date: no next concert is announced.",
   },
   { kind: "field", path: "hero.supportLink", label: "Otwarcie · odnośnik do wsparcia" },
 
@@ -207,7 +201,13 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "support.cost",
     label: "Wsparcie · koszt",
-    note: `The only place either page states what a concert costs; /mecenat links here for it. ${NO_AMOUNT}`,
+    note: `One breath over a frame of singers at their scores: a concert is made at rehearsals, where the musicians put it together voice by voice, and the fees for that work cost the most. The only place either page states what a concert costs; /mecenat links here for it. ${NO_AMOUNT}`,
+  },
+  {
+    kind: "field",
+    path: "support.ask",
+    label: "Wsparcie · prośba",
+    note: "On its own line after the sentence above: the reader asked once, short, through the verb: start the next concert with us. \"Next\" answers the opening's next concert; no date.",
   },
   { kind: "field", path: "support.donation.h3", label: "Darowizna · nazwa" },
   {

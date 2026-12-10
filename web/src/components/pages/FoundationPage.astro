@@ -20,7 +20,7 @@
  *  with /mecenat (styles/foundation-page.css), and the day reuses the night's sizes; this file
  *  keeps only what is particular to a section.
 
- *  EACH FACT ONCE, WHERE THE READER DECIDES. The fees sentence stands at the ask; the tax sentence,
+ *  EACH FACT ONCE, WHERE THE READER DECIDES. The fees clause stands in the ask; the tax sentence,
  *  the names rule and what a gift is for beside the transfer details. /mecenat links here for them
  *  instead of repeating them, and keeps the full account of what a patron covers, which the Mecenat
  *  entry here states in one sentence beside the conversation that starts it.
@@ -42,7 +42,7 @@
  *  on every page.
  *
  *  NO AMOUNT, NO PERFORMER'S NAME. The board decided that no cost, rate, total or proportion is
- *  published; the one cost sentence says the musicians' fees are the largest part. The register is
+ *  published; the ask's one cost clause says the musicians' fees cost the most. The register is
  *  the corpus's (lib/foundationRecord), and its size is seen rather than counted in prose. Florent
  *  de Bazelaire is named as the foundation's president; the page's own words name nobody else who
  *  sings or plays (a composer is the programme's, not a performer).
@@ -161,7 +161,7 @@ const captionOf = (
 
 // ── 1 · Opening: the church full of listeners ────────────────────────────────────────────────
 // The gallery's frame of the listeners, cut nearly square from the top (the entrance and the vault
-// say "church", the nearest faces go first): under the headline and beside the two sentences from
+// say "church", the nearest faces go first): under the headline and beside the sentence under it from
 // 1024px, above the headline on a phone, short enough there to leave it on the first screen. It is the evening whose excerpts
 // the register plays (`listen.concert`).
 const listenEntry = concerts.find((entry) => entry.id === copy.listen.concert);
@@ -403,7 +403,7 @@ const rehearsalFrame = (name: string) => {
 
 // ── 4 · Support ──────────────────────────────────────────────────────────────────────────────
 // The day's material is the work a gift pays for, in black and white as photographed: the singers
-// at their scores beside the fees sentence, then over the two other ways the conversation a
+// at their scores under the ask, then over the two other ways the conversation a
 // patronage starts with (Florent at a rehearsal) and the ensemble a host invites.
 const ASK_FRAME = "kd-stworzenie-33";
 const askSource = rehearsalFrame(ASK_FRAME);
@@ -558,9 +558,9 @@ const jsonLd = {
         the whole of it. Compositions: spec § 12, stage 1. */}
     <div class="fp-night vf-night" data-chrome-night>
       {/* ── Opening (nospr-1440-01, nospr-390-01) ─────────────────────────────────────────── */}
-      {/* The headline from the margin's edge and wholly off the photograph; under it the two
-          sentences and the one action on the left, the listeners on c2–c3 beside them, crossing the
-          fold. On a phone the photograph comes first and the headline under it. */}
+      {/* The headline from the margin's edge and wholly off the photograph; under it the sentence
+          that turns on its last word and the one action on the left, the listeners on c2–c3 beside
+          them, crossing the fold. On a phone the photograph comes first and the headline under it. */}
       <header class="vf-opening">
         <div class="fp-measure vf-opening-stage">
           <h1 class="vf-opening-title">{copy.hero.title}</h1>
@@ -573,10 +573,7 @@ const jsonLd = {
             </>
           )}
           <div class="vf-opening-text">
-            <p class="vf-opening-turn">
-              <span>{copy.hero.soFar}</span>
-              <span>{copy.hero.next}</span>
-            </p>
+            <p class="vf-opening-turn">{copy.hero.turn}</p>
             <p class="vf-acts">
               <a class="vf-act" href="#wsparcie">{copy.hero.supportLink}</a>
             </p>
@@ -727,12 +724,16 @@ const jsonLd = {
         Compositions: spec § 12, stage 2. */}
     <section class="vf-support" id="wsparcie" aria-label={t.supportAria}>
       {/* ── The ask (hfa-1440-02, hfa-390-02) ───────────────────────────────────────────── */}
-      {/* The fees sentence is the day's event, set at the cycle heading's size under the section's
-          name; one small frame of the singers at their scores under it, set in from the margin,
-          its caption at its foot in the third column. On a phone the frame comes first. */}
+      {/* The ask under the section's name, at the opening sentence's size: where a concert is made,
+          what that work costs, and the reader asked once. One small frame of the singers at their
+          scores under it, set in from the margin, its caption at its foot in the third column. On a
+          phone the frame comes first. */}
       <div class="fp-measure vf-ask">
         <h2 class="vf-ask-name">{copy.support.h2}</h2>
-        <p class="vf-ask-claim">{copy.support.cost}</p>
+        <p class="vf-ask-body">
+          <span>{copy.support.cost}</span>
+          <span>{copy.support.ask}</span>
+        </p>
         <div class="vf-ask-photo">
           <img src={ask.src} srcset={ask.srcset} sizes="(min-width: 1440px) 676px, (min-width: 1024px) 47vw, 100vw" width={ask.width} height={ask.height} alt={askAlt} loading="lazy" decoding="async" />
         </div>
@@ -1011,12 +1012,12 @@ const jsonLd = {
   }
 
   /* ── Opening ─────────────────────────────────────────────────────────────────────────────────
-     On a phone: the listeners under the bar, the headline under them, the two sentences and the
+     On a phone: the listeners under the bar, the headline under them, the sentence and the
      action, and the caption last, so the headline stays on the first screen. From 1024px the
      margin-and-three-columns grid: the headline over the margin, c1 and c2, wholly off the
-     photograph, so no locale's line breaks can leave a word half on the frame; under it the two
-     sentences and the action on the margin and c1, and the photograph on c2–c3 beside them,
-     crossing the fold. Both start one step under the headline, so the sentences read as its
+     photograph, so no locale's line breaks can leave a word half on the frame; under it the
+     sentence and the action on the margin and c1, and the photograph on c2–c3 beside them,
+     crossing the fold. Both start one step under the headline, so the sentence reads as its
      continuation and the frame as what it is about. */
   .vf-opening { padding-top: calc(70px + clamp(16px, 2vw, 28px)); }
   .vf-opening-stage { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -1024,10 +1025,8 @@ const jsonLd = {
   .vf-opening-photo { order: 1; margin: 0; }
   .vf-opening-photo img { display: block; width: 100%; height: auto; }
   .vf-opening-text { order: 3; margin-top: 24px; }
-  /* The two sentences in roman at a programme title's size, each on a line of its own: so far,
-     then the next concert. */
+  /* The sentence under the headline, in roman at a programme title's size. */
   .vf-opening-turn { margin: 0; font-size: var(--vf-title); line-height: 1.24; color: var(--ink); text-wrap: balance; }
-  .vf-opening-turn span { display: block; }
   .vf-opening-caption { order: 4; margin: 40px 0 0; }
   @media (min-width: 1024px) {
     .vf-opening { padding-top: calc(70px + clamp(56px, 6.5vw, 112px)); }
@@ -1154,12 +1153,14 @@ const jsonLd = {
   .vf-ask-photo { order: -1; margin: 0 0 clamp(28px, 6vw, 40px); }
   .vf-ask-photo img { display: block; width: 100%; height: auto; }
   .vf-ask-name { margin: 0; font-size: var(--fp-lead); font-weight: 500; line-height: 1.3; color: var(--ink); }
-  .vf-ask-claim { margin: 14px 0 0; max-width: 13.5em; font-size: var(--vf-h2); font-weight: 400; line-height: 1.06; letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
+  /* The cost in one breath, then the ask on a line of its own. */
+  .vf-ask-body { margin: 14px 0 0; max-width: 24em; font-size: var(--vf-title); font-weight: 400; line-height: 1.24; color: var(--ink); text-wrap: pretty; }
+  .vf-ask-body span { display: block; }
   .vf-ask-caption { margin: 28px 0 0; }
   @media (min-width: 1024px) {
     .vf-ask { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); }
-    .vf-ask-name, .vf-ask-claim { grid-column: 1 / 4; }
-    .vf-ask-claim { margin-top: 18px; }
+    .vf-ask-name, .vf-ask-body { grid-column: 1 / 4; }
+    .vf-ask-body { margin-top: 18px; }
     .vf-ask-photo { order: 0; grid-column: 2 / 4; margin: clamp(48px, 5vw, 72px) 0 0; }
     .vf-ask-caption { grid-column: 4; grid-row: 3; align-self: end; margin: 0; max-width: 22em; }
   }
