@@ -2,7 +2,7 @@
  * @file FoundationGift.tsx
  * @description The one-off online gift as /fundacja sets it in the page: the vault's give form
  *  without the vault, and the gateway's answer when the donor comes back. Spec:
- *  docs/specs/web-foundation-build-2026-12.md § 10 (K2c).
+ *  docs/specs/web-foundation-build-2026-12.md § 5.
  *
  *  THE DONOR COMES BACK TO THIS BLOCK. The form posts `returnPage: "foundation"`, so the gateway
  *  returns to this locale's /fundacja with `?donated=success|failure` and the block's own anchor
