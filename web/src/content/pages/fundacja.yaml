@@ -84,15 +84,17 @@ support:
   ask: "Zacznij z nami następny."
   donation:
     h3: "Darowizna"
-    # Stands above the transfer details, which a standing order is set up from.
-    # Both monthly roads: a standing order from the details below, or a card on the foundation's
-    # Zrzutka.pl page, whose link the page sets at {zrzutka} (the online form takes one-off gifts).
+    # Stands above the transfer details, which a standing order is set up from. First, in one
+    # breath, why a monthly gift counts most: musicians are engaged in the months before a concert,
+    # and a monthly gift is the one that arrives then. Then both monthly roads: a standing order
+    # from the details below, or a card on the foundation's Zrzutka.pl page, whose link the page
+    # sets at {zrzutka} (the online form takes one-off gifts).
     body: >-
-      Najbardziej pomaga darowizna co miesiąc, w dowolnej kwocie, bo pozwala fundacji planować
-      kolejne koncerty. Ustawisz ją jako zlecenie stałe w swoim banku albo kartą w serwisie
-      {zrzutka}.
-    # Under the transfer details; the online form follows it.
-    oneOff: "Jednorazowo możesz wpłacić przelewem na to samo konto albo online."
+      Umawiając muzyków na koncert, najbardziej liczymy na tych, którzy wpłacają co miesiąc, bo ich
+      darowizny przychodzą także w miesiącach, kiedy koncertu jeszcze nie ma. Taką darowiznę
+      ustawisz jako zlecenie stałe w swoim banku albo kartą w serwisie {zrzutka}.
+    # Beside the transfer details; the online form, the giver's own sentence, follows it.
+    oneOff: "Jednorazowo wpłacisz przelewem na to samo konto albo tutaj, online."
   mecenat:
     h3: "Mecenat"
     # What a patron takes on, read against the fees sentence above (the full account is /mecenat's
@@ -133,17 +135,18 @@ transfer:
     Warunkiem jest przelew na konto fundacji i to, że darczyńca nie otrzymuje nic w zamian.
 
 join:
-  summary: "Wpłacasz przelewem? Daj nam znać."
-  note: >-
-    Zostaw kontakt, a podziękujemy osobiście. Formularz nie przekazuje pieniędzy i nie uruchamia
-    zlecenia.
+  # The line that opens the optional form: whom it is for, what to do, and why, in one breath.
+  summary: "Jeśli wpłacasz przelewem, zostaw nam kontakt, żebyśmy mogli podziękować osobiście."
+  # Over the open form: what it does not do.
+  note: "Formularz nie przekazuje pieniędzy i nie uruchamia zlecenia."
   # The lawful basis for keeping a supporter's contact details (art. 6(1)(a) RODO). The three data
   # points are named on purpose — a consent that does not say what it covers covers nothing.
   supportConsentHtml: >-
     Wyrażam zgodę na przetwarzanie moich danych (imię, nazwisko, e-mail) w celu kontaktu w sprawie
     wsparcia fundacji, zgodnie z <a href="/polityka-prywatnosci">Polityką prywatności</a>.
   successTitle: "Dziękujemy."
-  successBody: "Zgłoszenie trafiło do fundacji."
+  # Keeps the summary's promise and says when: the thanks come once the transfer is seen.
+  successBody: "Odezwiemy się, kiedy przelew dotrze na konto fundacji."
 
 board:
   h2: "Kto odpowiada za fundację"

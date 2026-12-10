@@ -43,6 +43,14 @@ export interface VaultChrome {
   readonly currencyAria: string;
   readonly tiersAria: string;
   readonly customTier: string;
+  /**
+   * The give form as the giver's own sentence (/fundacja): "Wpłacam 50 zł / 100 zł / 200 zł albo
+   * inną kwotę". The lead verb in the first person, as a slip is signed; the word before the
+   * custom amount; the custom amount as the sentence's object.
+   */
+  readonly sentenceLead: string;
+  readonly sentenceOr: string;
+  readonly sentenceOther: string;
   readonly customAria: string;
   readonly emailLabel: string;
   readonly emailPlaceholder: string;
@@ -111,6 +119,9 @@ export const VAULT_CHROME: Record<Locale, VaultChrome> = {
     currencyAria: "Waluta darowizny",
     tiersAria: "Sugerowana kwota darowizny",
     customTier: "Inna kwota",
+    sentenceLead: "Wpłacam",
+    sentenceOr: "albo",
+    sentenceOther: "inną kwotę",
     customAria: "Własna kwota darowizny",
     emailLabel: "E-mail do potwierdzenia",
     emailPlaceholder: "twoj@adres.pl",
@@ -154,6 +165,9 @@ export const VAULT_CHROME: Record<Locale, VaultChrome> = {
     currencyAria: "Donation currency",
     tiersAria: "Suggested amount",
     customTier: "Other amount",
+    sentenceLead: "I give",
+    sentenceOr: "or",
+    sentenceOther: "another amount",
     customAria: "Your own amount",
     emailLabel: "E-mail for the confirmation",
     emailPlaceholder: "you@address.com",
@@ -197,6 +211,9 @@ export const VAULT_CHROME: Record<Locale, VaultChrome> = {
     currencyAria: "Devise du don",
     tiersAria: "Montant suggéré",
     customTier: "Autre montant",
+    sentenceLead: "Je donne",
+    sentenceOr: "ou",
+    sentenceOther: "un autre montant",
     customAria: "Votre propre montant",
     emailLabel: "E-mail pour la confirmation",
     emailPlaceholder: "vous@adresse.fr",

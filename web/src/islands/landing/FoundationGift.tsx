@@ -10,6 +10,9 @@
  *  the form, which is the retry, with the transfer details just above it as the other road. The
  *  query is then taken off the address, so a reload or a shared link does not repeat the answer.
  *
+ *  THE FORM IS THE GIVER'S SENTENCE. The vault's form in its sentence dress ("Wpłacam 50 zł /
+ *  100 zł / 200 zł albo inną kwotę"), which only this page asks for.
+ *
  *  THE WORDS ARE THE VAULT'S. The thanks and the apology are the vault's result copy, already on
  *  the desk in three locales, read as plain sentences: the overlays' two-line titles are joined,
  *  and the ensemble's "Twój głos dołączył do chóru." is left to the landing.
@@ -71,7 +74,7 @@ export function FoundationGift({ lang, copy }: FoundationGiftProps): React.JSX.E
               </div>
             </Typo>
           ) : null}
-          <GiveForm returnPage="foundation" />
+          <GiveForm returnPage="foundation" asSentence />
         </>
       )}
     </VaultCopyProvider>

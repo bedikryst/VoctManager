@@ -15,10 +15,14 @@
  *  islands/foundation/FoundationGift) there is no vault: the terms are a link to their page, opened
  *  in a new tab so the form keeps what was typed. The page dresses the form; this file sets no
  *  look of its own beyond the class names.
+ *
+ *  AS A SENTENCE. /fundacja passes `asSentence`: the amounts stand inside the giver's own sentence
+ *  ("Wpłacam 50 zł / 100 zł / 200 zł albo inną kwotę"), still one radio group, and the submit says
+ *  only where it goes, since the sentence already carries the amount. The vault never passes it.
  * @module islands/landing/vault/GiveForm
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { initiateDonation, DonationInitiateError, type DonationReturnPage } from "../api/donations";
 import {
@@ -68,9 +72,11 @@ function isValidAmount(amount: number): boolean {
 interface GiveFormProps {
   /** The page the form stands on: the gateway returns the donor there (api/donations). */
   readonly returnPage: DonationReturnPage;
+  /** The amounts inside the giver's sentence, the submit without the amount (see the header). */
+  readonly asSentence?: boolean;
 }
 
-export function GiveForm({ returnPage }: GiveFormProps): React.JSX.Element {
+export function GiveForm({ returnPage, asSentence = false }: GiveFormProps): React.JSX.Element {
   const vaultCtx = useVaultIfMounted();
   const registerGiveApi = vaultCtx?.registerGiveApi;
   const registerConsentAcceptor = vaultCtx?.registerConsentAcceptor;
@@ -94,8 +100,9 @@ export function GiveForm({ returnPage }: GiveFormProps): React.JSX.Element {
 
   const ctaLabel = useMemo(() => {
     if (loading) return t.ctaProcessing;
+    if (asSentence) return t.ctaFallback;
     return amountValid ? t.ctaGive(formatMoney(amount, state.currency, lang)) : t.ctaFallback;
-  }, [amount, amountValid, loading, state.currency, lang, t]);
+  }, [amount, amountValid, asSentence, loading, state.currency, lang, t]);
 
   // Expose preselect() to the VaultContext so external openers can pre-populate the amount.
   useEffect(() => {
@@ -199,6 +206,92 @@ export function GiveForm({ returnPage }: GiveFormProps): React.JSX.Element {
     [loading, state, lang, t, returnPage],
   );
 
+  const currencySwitch = (
+    <div
+      className="give-currency"
+      data-desk="none"
+      data-currency={state.currency}
+      role="radiogroup"
+      aria-label={t.currencyAria}
+    >
+      <button
+        type="button"
+        className={`give-currency-opt${state.currency === "PLN" ? " is-active" : ""}`}
+        role="radio"
+        aria-checked={state.currency === "PLN"}
+        onClick={() => setCurrency("PLN")}
+      >
+        PLN
+      </button>
+      <button
+        type="button"
+        className={`give-currency-opt${state.currency === "EUR" ? " is-active" : ""}`}
+        role="radio"
+        aria-checked={state.currency === "EUR"}
+        onClick={() => setCurrency("EUR")}
+      >
+        EUR
+      </button>
+      <div className="give-currency-thumb" aria-hidden="true" />
+    </div>
+  );
+
+  const tierButtons = GIVE_TIERS[state.currency].map((value, index) => (
+    <button
+      key={index}
+      type="button"
+      className={`give-tier${state.tier === index ? " is-active" : ""}`}
+      role="radio"
+      aria-checked={state.tier === index}
+      onClick={() => selectTier(index)}
+    >
+      {formatMoney(value, state.currency, lang)}
+    </button>
+  ));
+
+  const customTierButton = (
+    <button
+      type="button"
+      className={`give-tier give-tier--custom${state.tier === "custom" ? " is-active" : ""}`}
+      role="radio"
+      aria-checked={state.tier === "custom"}
+      onClick={() => selectTier("custom")}
+    >
+      {asSentence ? t.sentenceOther : t.customTier}
+    </button>
+  );
+
+  const customField =
+    state.tier === "custom" ? (
+      <div className="give-custom">
+        <div className="give-custom-field">
+          <input
+            ref={customRef}
+            type="number"
+            inputMode="decimal"
+            min="1"
+            max={GIVE_MAX}
+            step="1"
+            placeholder="0"
+            autoComplete="off"
+            aria-label={t.customAria}
+            value={state.customAmount}
+            onChange={(event) => {
+              setState((prev) => ({
+                ...prev,
+                customAmount: event.target.value,
+              }));
+              setError(null);
+            }}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+          <span className="give-custom-suffix" aria-hidden="true">
+            {CURRENCY_MARK[state.currency][lang]}
+          </span>
+        </div>
+      </div>
+    ) : null;
+
   return (
     <Typo locale={lang}>
       <form
@@ -207,96 +300,54 @@ export function GiveForm({ returnPage }: GiveFormProps): React.JSX.Element {
         noValidate
         aria-busy={loading}
       >
-        <div className="give-field">
-          {/* The label, the amounts and the currency switch are chrome and figures, no desk field:
-              `data-desk="none"` stops the comment mode reading "100 PLN" as the landing's tier
-              amount (comment-mode/match.ts). */}
-          <div className="give-label-row" data-desk="none">
-            <span className="give-label micro">{t.amountLabel}</span>
+        {asSentence ? (
+          // The sentence is chrome and figures, no desk field (see the vault's field below). The
+          // slashes and the "or" are read by eye only: a screen reader walks the radio group.
+          <div className="give-field give-field--sentence" data-desk="none">
             <span className="give-amount-current" aria-live="polite">
               {amountLabel}
             </span>
-          </div>
-          <div
-            className="give-currency"
-            data-desk="none"
-            data-currency={state.currency}
-            role="radiogroup"
-            aria-label={t.currencyAria}
-          >
-            <button
-              type="button"
-              className={`give-currency-opt${state.currency === "PLN" ? " is-active" : ""}`}
-              role="radio"
-              aria-checked={state.currency === "PLN"}
-              onClick={() => setCurrency("PLN")}
-            >
-              PLN
-            </button>
-            <button
-              type="button"
-              className={`give-currency-opt${state.currency === "EUR" ? " is-active" : ""}`}
-              role="radio"
-              aria-checked={state.currency === "EUR"}
-              onClick={() => setCurrency("EUR")}
-            >
-              EUR
-            </button>
-            <div className="give-currency-thumb" aria-hidden="true" />
-          </div>
-          <div className="give-tiers" role="radiogroup" aria-label={t.tiersAria} data-desk="none">
-            {GIVE_TIERS[state.currency].map((value, index) => (
-              <button
-                key={index}
-                type="button"
-                className={`give-tier${state.tier === index ? " is-active" : ""}`}
-                role="radio"
-                aria-checked={state.tier === index}
-                onClick={() => selectTier(index)}
-              >
-                {formatMoney(value, state.currency, lang)}
-              </button>
-            ))}
-            <button
-              type="button"
-              className={`give-tier give-tier--custom${state.tier === "custom" ? " is-active" : ""}`}
-              role="radio"
-              aria-checked={state.tier === "custom"}
-              onClick={() => selectTier("custom")}
-            >
-              {t.customTier}
-            </button>
-          </div>
-          {state.tier === "custom" ? (
-            <div className="give-custom">
-              <div className="give-custom-field">
-                <input
-                  ref={customRef}
-                  type="number"
-                  inputMode="decimal"
-                  min="1"
-                  max={GIVE_MAX}
-                  step="1"
-                  placeholder="0"
-                  autoComplete="off"
-                  aria-label={t.customAria}
-                  value={state.customAmount}
-                  onChange={(event) => {
-                    setState((prev) => ({
-                      ...prev,
-                      customAmount: event.target.value,
-                    }));
-                    setError(null);
-                  }}
-                  onFocus={(event) => event.currentTarget.select()}
-                />
-                <span className="give-custom-suffix" aria-hidden="true">
-                  {CURRENCY_MARK[state.currency][lang]}
+            <p className="give-sentence">
+              {`${t.sentenceLead} `}
+              <span className="give-tiers" role="radiogroup" aria-label={t.tiersAria}>
+                {tierButtons.map((button, index) => (
+                  <Fragment key={index}>
+                    {index > 0 ? (
+                      <span className="give-sentence-sep" aria-hidden="true">
+                        {" / "}
+                      </span>
+                    ) : null}
+                    {button}
+                  </Fragment>
+                ))}
+                <span className="give-sentence-sep" aria-hidden="true">
+                  {` ${t.sentenceOr} `}
                 </span>
-              </div>
+                {customTierButton}
+              </span>
+            </p>
+            {currencySwitch}
+            {customField}
+          </div>
+        ) : (
+          <div className="give-field">
+            {/* The label, the amounts and the currency switch are chrome and figures, no desk
+                field: `data-desk="none"` stops the comment mode reading "100 PLN" as the
+                landing's tier amount (comment-mode/match.ts). */}
+            <div className="give-label-row" data-desk="none">
+              <span className="give-label micro">{t.amountLabel}</span>
+              <span className="give-amount-current" aria-live="polite">
+                {amountLabel}
+              </span>
             </div>
-          ) : null}
-        </div>
+            {currencySwitch}
+            <div className="give-tiers" role="radiogroup" aria-label={t.tiersAria} data-desk="none">
+              {tierButtons}
+              {customTierButton}
+            </div>
+            {customField}
+          </div>
+        )}
 
         <div className="give-field">
           <label className="give-label micro" htmlFor="giveEmail">
