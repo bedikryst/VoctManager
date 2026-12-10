@@ -3,10 +3,10 @@
  * @file MecenatPage.astro
  * @description Locale-agnostic body of /mecenat, the foundation's letter to a patron, set as a page
  *  of /fundacja's programme: the same paper, ink and face (Brygada 1918), the same grid, entry and
- *  scale (styles/foundation-page.css), in the foundation's own frame: its bar names this page as the
- *  second door beside the act, its foot closes the letter, and the pointer, the scroll and the
- *  scrollbar are the system's (spec § 10). The bar names the foundation, so the headline has no
- *  owner line above it. The letter opens and closes at the lead's size: the idea under the
+ *  scale (styles/foundation-page.css), in the foundation's own frame: its letterhead heads the letter
+ *  with the register's facts, its foot closes it, and the pointer, the scroll and the scrollbar are
+ *  the system's. The letterhead names the foundation, so the headline has no owner line above it.
+ *  The letter opens and closes at the lead's size: the idea under the
  *  headline, Anna Marcisz's closing sentence before the contact. Between them, what a patron takes
  *  on (the musicians' fees of one concert, whole or in part) and how close a patron may stand to
  *  the work, each an entry with its label in the margin; then one person to talk to, named in the
@@ -14,11 +14,11 @@
  *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 5).
  *
  *  ONE PERSON, NO NUMBER. No amount (spec § 2), no vault, no form: the conversation is the whole
- *  mechanism. The bar's act leads to /fundacja's support entries; the vault never opens here, since
- *  its amount chips and campaign line would size a patron's gift as a listener's. The contact is
- *  named (`MECENAT_CONTACT`) and written to at the foundation's patronage address, never a personal
- *  one. The letter closes on the foundation's registry line (name, seat, KRS, NIP) and a quiet way
- *  to the transfer details, which is what a patron's office asks for next.
+ *  mechanism. The vault never opens here, since its amount chips and campaign line would size a
+ *  patron's gift as a listener's. The contact is named (`MECENAT_CONTACT`) and written to at the
+ *  foundation's patronage address, never a personal one. The letter closes on a quiet way to the
+ *  transfer details, which is what a patron's office asks for next; the registry line it copies
+ *  (name, seat, KRS, NIP) heads the letter in the letterhead.
  *
  *  EACH FACT ONCE. What a concert costs, the tax deduction and the rule that no donor is named are
  *  printed on /fundacja, where a giver decides; the transfer link here names what stands behind it
@@ -72,14 +72,6 @@ const personRole = fill(copy.contact.role, {
 });
 const mail = FOUNDATION.mail.patronage;
 const mailHref = `mailto:${mail}?subject=${encodeURIComponent(copy.contact.mailSubject)}`;
-// The registry line an office copies into its own papers. The register acronyms are the Polish
-// registers' own and are the same in every locale.
-const registryLine = [
-  FOUNDATION.name,
-  FOUNDATION.addressLine,
-  `KRS ${FOUNDATION.registry.krs}`,
-  `NIP ${FOUNDATION.registry.nip}`,
-];
 const hrefTransfer = `${hrefFoundation}#przelew`;
 
 const rehearsalPhoto = photoOptional("mecenat-proba-partytury");
@@ -117,7 +109,7 @@ const ogImage = rehearsalPhoto ?? bleedPair("chor-nawa").desktop;
   </Fragment>
 
   <a class="skip-link" href="#tresc">{UI[lang].skipToContent}</a>
-  <FoundationChrome current="/mecenat" lang={lang} availableLocales={available} />
+  <FoundationChrome current="/mecenat" lang={lang} ground="paper" />
 
   <main id="tresc" class="fp mc">
     <div class="fp-measure">
@@ -182,9 +174,6 @@ const ogImage = rehearsalPhoto ?? bleedPair("chor-nawa").desktop;
               <span class="copy-label">{t.copy}</span>
             </button>
           </p>
-          <p class="fp-small mc-registry">
-            {registryLine.map((part, i) => <>{i > 0 && ", "}<span class="mc-nowrap">{part}</span></>)}
-          </p>
           <p class="mc-quiet"><a href={hrefTransfer}>{copy.contact.transferLink}</a></p>
           <p class="fp-more mc-proof"><a class="fp-link" href={hrefFoundation}>{copy.proof}</a></p>
         </div>
@@ -206,7 +195,7 @@ const ogImage = rehearsalPhoto ?? bleedPair("chor-nawa").desktop;
   /* The letter ends on its own paper, so iOS's band under the page takes the paper too. */
   :global(body.page-mecenat) { --edge-foot: var(--paper); }
 
-  .mc-head { padding: calc(70px + clamp(40px, 6vw, 96px)) 0 var(--fp-joint-end); }
+  .mc-head { padding: clamp(40px, 6vw, 96px) 0 var(--fp-joint-end); }
   .mc-idea { margin-top: clamp(28px, 3vw, 44px); }
 
   /* The rehearsal frame on the content's columns, as the photographer delivered it, its caption
@@ -222,16 +211,14 @@ const ogImage = rehearsalPhoto ?? bleedPair("chor-nawa").desktop;
 
   .mc-coda { font-style: italic; }
 
-  /* The contact: one person named in the margin, the patronage address, the registry line an
-     office copies. */
+  /* The contact: one person named in the margin, the patronage address, the road to the transfer
+     details. */
   .mc-person { margin: 0; }
   .mc-role { margin: 4px 0 0; font-size: var(--fp-small); font-style: italic; line-height: 1.45; color: var(--fp-muted); }
   .mc-mail-line { margin: 24px 0 0; font-size: var(--fp-reading); display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
   .mc-mail { font-weight: 500; font-size: var(--fp-lead); color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; overflow-wrap: anywhere; transition: text-decoration-color .25s var(--ease); }
   .mc-mail:hover, .mc-mail:focus-visible { text-decoration-color: currentColor; }
-  .mc-registry { margin-top: clamp(24px, 2.6vw, 32px); font-variant-numeric: lining-nums tabular-nums; }
-  .mc-nowrap { white-space: nowrap; }
-  .mc-quiet { margin: 8px 0 0; font-size: var(--fp-small); }
+  .mc-quiet { margin: clamp(24px, 2.6vw, 32px) 0 0; font-size: var(--fp-small); }
   .mc-quiet a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .mc-quiet a:hover, .mc-quiet a:focus-visible { text-decoration-color: currentColor; }
   .mc-proof { margin-top: clamp(36px, 4vw, 48px); }

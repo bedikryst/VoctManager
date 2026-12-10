@@ -9,7 +9,7 @@
  *  THE NIGHT. `.fp-night` is the ground of /fundacja's evenings: paper and ink swap inside it, so
  *  every rule written in ink and muted reads on it unchanged.
  *
- *  THE GRID. One measure, 1240, on the bar's edge. From 1024px: `[margin] [c1] [c2] [c3]`; from
+ *  THE GRID. One measure, 1240, the letterhead's and the foot's. From 1024px: `[margin] [c1] [c2] [c3]`; from
  *  720px: `[margin] [c1] [c2]`; below 720 one column, where a margin label stands over its content.
  *  The margin column is 9.5 of its own label's size: the longest label (FR "Festivals, paroisses,
  *  institutions et entreprises") takes three lines at every label size, measured in PL, EN and FR.
@@ -30,8 +30,8 @@
  * @module styles/foundation-page
  */
 
-/* The ground: the foundation's paper and ink, set on the body so the bar's paper glass (mixed from
-   `--paper`) and the canvas under it are the same sheet as the page. */
+/* The ground: the foundation's paper and ink, set on the body so the letterhead and the foot, which
+   stand outside `.fp`, are the same sheet as the page. */
 body:is(.page-fundacja, .page-mecenat) {
   --fp-paper: #faf9f6;
   --paper: var(--fp-paper);

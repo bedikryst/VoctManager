@@ -1,234 +1,116 @@
 ---
 /**
  * @file FoundationChrome.astro
- * @description The foundation's own bar on /fundacja and /mecenat. Spec:
- *  docs/specs/web-foundation-build-2026-12.md § 5.
+ * @description The foundation's letterhead at the head of /fundacja and /mecenat. Spec:
+ *  docs/specs/web-foundation-build-2026-12.md § 6, "The bar", direction A (his pick, 2026-12-10).
  *
- *  THE FOUNDATION'S NAME ABOVE ITS ACCOUNT NUMBER. Once `voctfoundation.*` lands on /fundacja, a bar
- *  reading VoctEnsemble names the wrong body above the transfer details, so this bar carries none of
- *  the ensemble's furniture: no mark, no menu card, no register, no kindle, no gold. Paper, ink and
- *  Brygada 1918, the pages' own system.
+ *  A LETTERHEAD, NOT A BAR. A legal person heads its documents with its name and its registry line,
+ *  and that is what this says: who speaks on the page and who receives the gifts it asks for, in the
+ *  register's own words. The ensemble's bar (wordmark left, doors right, fixed, a hairline) is a
+ *  site's frame; this is the sender's block in the top left corner of a Polish letter: name, seat,
+ *  numbers, one block, nothing to its right and no rule under it. It stands in the page's flow and
+ *  scrolls away with the first screen. It carries no navigation: the act is the opening's button,
+ *  patronage is a way in the ask and a door in the foot, and the ensemble's site is the foot's
+ *  `VoctEnsemble` (FoundationFoot), which also holds the language switch.
  *
- *  ONE ACT AND TWO DOORS. `Wesprzyj` is the act, a word set heavier than the doors: on a phone the first
- *  screen and the register's five screens offer no other way to give. `Mecenat` is the second door,
- *  for firms and institutions; the ensemble's site is the road back. The bar has no menu on any
- *  width. Where it runs out of room the two doors fold into the foot (FoundationFoot), patronage
- *  first, and no label is shortened. The wordmark and the act never fold.
+ *  THE REGISTER'S FACTS, NOT COPY. The name, the seat, KRS and NIP are `data/foundation.ts`, the same
+ *  in every locale. /mecenat prints no registry line of its own: an office copies it from here,
+ *  where a letter carries it. /fundacja's registry band keeps the full set with its labels, as the
+ *  record a checker reads, not as a heading.
  *
- *  Over a night band (`data-chrome-night`) the bar turns to night glass (scripts/chrome-night).
+ *  The name is the way back to /fundacja from /mecenat; on /fundacja it is not a link to itself.
  * @module components/foundation/FoundationChrome
  */
-import { UI } from "../../i18n/ui";
-import { languageOptions, localizePath, type Locale } from "../../i18n/config";
+import { FOUNDATION } from "../../data/foundation";
+import { localizePath, type Locale } from "../../i18n/config";
 
 interface Props {
-  /** The page this bar stands on, as a canonical Polish path. */
+  /** The page this letterhead heads, as a canonical Polish path. */
   current: "/fundacja" | "/mecenat";
   lang: Locale;
-  /** Locales this page exists in; the language switch appears only where there is a choice. */
-  availableLocales: Locale[];
+  /** The ground it stands on: "night" opens /fundacja's evenings, "paper" heads /mecenat's letter. */
+  ground: "night" | "paper";
 }
-const { current, lang, availableLocales } = Astro.props;
-const t = UI[lang];
-const b = t.foundationBar;
-
+const { current, lang, ground } = Astro.props;
 const hrefFoundation = localizePath("/fundacja", lang);
-// The act lands on the support screen: on /fundacja in place, from /mecenat on the foundation's page.
-const hrefSupport = current === "/fundacja" ? "#wsparcie" : `${hrefFoundation}#wsparcie`;
-const hrefMecenat = localizePath("/mecenat", lang);
-const hrefEnsemble = localizePath("/", lang);
-const langOptions = languageOptions(current, lang, availableLocales);
 ---
 
-{/* `data-desk="none"`: every word here is chrome, none a desk field (comment-mode/match.ts). */}
-<header
-  class="vf-bar"
-  data-night-bands="[data-chrome-night]"
-  data-lang={langOptions.length > 0 ? "" : undefined}
-  aria-label={b.ariaHeader}
-  data-desk="none"
->
-  <div class="vf-bar-in">
-    <a
-      class="vf-bar-brand"
-      href={hrefFoundation}
-      aria-label={b.brandAria}
-      aria-current={current === "/fundacja" ? "page" : undefined}>VoctFoundation</a
-    >
-    <nav class="vf-bar-nav" aria-label={b.ariaNav}>
-      <a class="vf-bar-act" href={hrefSupport}>{t.nav.support}</a>
-      <a class="vf-bar-link vf-fold-patronage" href={hrefMecenat} aria-current={current === "/mecenat" ? "page" : undefined}
-        >{t.footer.patronage}</a
-      >
-      <a class="vf-bar-link vf-fold-ensemble" href={hrefEnsemble}>{b.ensemble}</a>
-      {
-        langOptions.length > 0 && (
-          <span class="vf-bar-lang vf-fold-lang" role="group" aria-label={t.nav.langAria}>
-            {langOptions.map((o) => (
-              <a href={o.href} hreflang={o.loc} lang={o.loc} aria-current={o.isCurrent ? "true" : undefined}>
-                {o.name}
-              </a>
-            ))}
-          </span>
-        )
-      }
-    </nav>
+{/* `data-desk="none"`: the register's facts, none of them a desk field (comment-mode/match.ts). */}
+<header class="vf-head" data-ground={ground} data-desk="none">
+  <div class="vf-head-in">
+    {
+      current === "/fundacja" ? (
+        <p class="vf-head-name">{FOUNDATION.name}</p>
+      ) : (
+        <a class="vf-head-name" href={hrefFoundation}>
+          {FOUNDATION.name}
+        </a>
+      )
+    }
+    <p class="vf-head-registry">
+      <span>{FOUNDATION.addressLine}</span>
+      <span>KRS {FOUNDATION.registry.krs}, NIP {FOUNDATION.registry.nip}</span>
+    </p>
   </div>
 </header>
 
-<script>
-  import "../../scripts/chrome-night";
-</script>
-
 <style>
-  /* Fixed and solid from the first paint: both pages open on type over paper. The glass is mixed
-     from the page's own `--paper`, so the bar is the page's sheet rather than a strip across it. */
-  .vf-bar {
-    position: fixed;
-    inset: 0 0 auto 0;
-    z-index: 50;
-    color: var(--ink);
+  .vf-head {
+    --head-ink: var(--ink);
+    --head-muted: color-mix(in oklab, var(--ink) 60%, var(--paper));
     font-family: "Brygada 1918", Georgia, serif;
-    background-color: color-mix(in srgb, var(--paper) 82%, transparent);
-    backdrop-filter: blur(20px) saturate(1.3);
-    -webkit-backdrop-filter: blur(20px) saturate(1.3);
-    border-bottom: 1px solid rgba(22, 21, 20, 0.08);
-    transition: color 0.5s var(--ease), background-color 0.5s var(--ease), border-color 0.5s var(--ease);
+    color: var(--head-ink);
+    background: var(--paper);
   }
-  .vf-bar.is-night {
-    color: var(--paper);
-    background-color: rgba(16, 15, 13, 0.72);
-    border-bottom-color: rgba(244, 241, 233, 0.12);
+  /* /fundacja's evenings begin under it, so it stands on their night (`.fp-night`'s ratios). */
+  .vf-head[data-ground="night"] {
+    --head-ink: var(--fp-paper);
+    --head-muted: color-mix(in oklab, var(--fp-paper) 64%, var(--night));
+    background: var(--night);
   }
 
-  /* The pages' measure (`.fp-measure`, styles/foundation-page.css): the wordmark stands on the
-     margin's edge, where the headline and every margin label start.
-     The top takes the safe-area inset alone; the sides take the landscape insets. */
-  .vf-bar-in {
-    box-sizing: content-box;
-    max-width: 1240px;
-    margin-inline: auto;
-    padding: calc(env(safe-area-inset-top, 0px) + 14px) max(var(--gutter), env(safe-area-inset-right, 0px)) 14px
-      max(var(--gutter), env(safe-area-inset-left, 0px));
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+  /* On the pages' measure, from the margin's edge where the headline starts. The top takes the
+     safe-area inset. */
+  .vf-head-in {
+    margin-inline: max(var(--gutter), calc((100% - 1240px) / 2));
+    padding: calc(env(safe-area-inset-top, 0px) + clamp(20px, 2.4vw, 32px)) 0 clamp(16px, 1.8vw, 22px);
+    display: grid;
+    justify-items: start;
+    gap: 6px;
   }
 
-  .vf-bar-brand {
+  .vf-head-name {
+    margin: 0;
     font-weight: 500;
     font-size: 20px;
     line-height: 1.2;
     letter-spacing: -0.005em;
     color: inherit;
-    text-decoration: none;
-    white-space: nowrap;
   }
-
-  .vf-bar-nav {
-    display: flex;
-    align-items: center;
-    gap: clamp(18px, 2.2vw, 30px);
-  }
-
-  /* The act: a word like the doors, told from them by its weight and an underline that stays,
-     faint until the pointer reaches it, so a phone without hover still reads it as the way in. The
-     page's opening carries the one filled act; the bar does not repeat its block. */
-  .vf-bar-act {
-    padding-block: 10px;
-    font-weight: 600;
-    font-size: 16px;
-    line-height: 1.2;
-    color: inherit;
-    white-space: nowrap;
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-    text-underline-offset: 0.22em;
-    text-decoration-thickness: 1px;
-    transition: text-decoration-color 0.25s var(--ease);
-  }
-  .vf-bar-act:hover,
-  .vf-bar-act:focus-visible {
-    text-decoration-color: currentColor;
-  }
-
-  /* The doors: plain words, underlined where the reader is and under the pointer. The padding is
-     tap room, not spacing. */
-  .vf-bar-link,
-  .vf-bar-lang a {
-    padding-block: 10px;
-    font-size: 16px;
-    line-height: 1.2;
-    color: inherit;
-    white-space: nowrap;
+  a.vf-head-name {
     text-decoration: underline;
     text-decoration-color: transparent;
     text-underline-offset: 0.22em;
     text-decoration-thickness: 1px;
     transition: text-decoration-color 0.25s var(--ease);
   }
-  .vf-bar-link:hover,
-  .vf-bar-link:focus-visible,
-  .vf-bar-link[aria-current="page"],
-  .vf-bar-lang a:hover,
-  .vf-bar-lang a:focus-visible,
-  .vf-bar-lang a[aria-current="true"] {
+  a.vf-head-name:hover,
+  a.vf-head-name:focus-visible {
     text-decoration-color: currentColor;
   }
-  .vf-bar a:focus-visible {
+  a.vf-head-name:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
   }
 
-  /* The language switch: each tongue in its own word, the current one in full ink and underlined,
-     the others receding. Space between them, no separators (spec § 6). */
-  .vf-bar-lang {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 12px;
-    padding-left: 18px;
-    border-left: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  }
-  .vf-bar-lang a {
-    font-style: italic;
-    font-size: 15px;
-    color: color-mix(in srgb, currentColor 58%, transparent);
-  }
-  .vf-bar-lang a[aria-current="true"] {
-    color: inherit;
-  }
-
-  /* ── Folding into the foot ─────────────────────────────────────────────────────────────────
-     Measured, not guessed (1440 frames, Brygada as served): the wordmark 148px; the act 97 / 110 /
-     134 (pl / en / fr); the patronage door 63 / 75 / 63; the ensemble's road 111 / 134 / 134; the
-     language switch 192 in every locale. Gaps: 16 between wordmark and nav, 18 inside the nav
-     below 818px; gutters max(28px, 5vw). One set of widths for every locale, the widest's (French,
-     English for the patronage door), plus 8px: a Polish bar folds a little early rather than a
-     French one overflowing, and three sets would be machinery for a band of tablet widths.
-     FoundationFoot shows the folded patronage door at the same widths; keep the numbers equal.
-     Re-measure if any size, label or gap here changes. */
-  @media (max-width: 597.98px) {
-    .vf-bar:not([data-lang]) .vf-fold-patronage { display: none; }
-  }
-  @media (max-width: 513.98px) {
-    .vf-bar:not([data-lang]) .vf-fold-ensemble { display: none; }
-  }
-  /* With the language switch, which stays in the bar longest and folds last. */
-  @media (max-width: 831.98px) {
-    .vf-bar[data-lang] .vf-fold-patronage { display: none; }
-  }
-  @media (max-width: 741.98px) {
-    .vf-bar[data-lang] .vf-fold-ensemble { display: none; }
-  }
-  @media (max-width: 572.98px) {
-    .vf-bar .vf-fold-lang { display: none; }
-  }
-  /* The floor. Wordmark and act alone, at full size, need 354px in French at 360; below it both
-     step down so 320 holds them (315px in French) without shortening a word. */
-  @media (max-width: 359.98px) {
-    .vf-bar-in { gap: 12px; }
-    .vf-bar-brand { font-size: 17px; }
-    .vf-bar-act { font-size: 15px; padding: 0 11px; }
+  /* The registry line in two lines under the name, the seat over the numbers, as the sender's block
+     sets them: muted, lining figures, so a reader checks the numbers digit by digit. */
+  .vf-head-registry {
+    margin: 0;
+    display: grid;
+    font-size: 14px;
+    line-height: 1.45;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--head-muted);
   }
 </style>

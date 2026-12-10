@@ -1,17 +1,17 @@
 /**
  * @file chrome-night.ts
  * @description Night glass for a light bar. While a night band passes under the bar's foot, the bar
- *  carries `is-night`; each bar styles that state itself (SiteChrome, FoundationChrome). A bar
- *  opts in with `data-night-bands`, the selector of the bands it watches. A bar without the
- *  attribute (the dark tone, which is night already) is left alone.
+ *  carries `is-night`, and SiteChrome styles that state. A bar opts in with `data-night-bands`, the
+ *  selector of the bands it watches. A bar without the attribute (the dark tone, which is night
+ *  already) is left alone.
  *
- *  Both bars' scripts import this module, so it evaluates once per tab and re-arms on every
- *  `astro:page-load`: ClientRouter swaps the bar and the bands with the document.
+ *  It is a module, so it evaluates once per tab and re-arms on every `astro:page-load`:
+ *  ClientRouter swaps the bar and the bands with the document.
  *
- *  THE STRIP IS THE BAR'S OWN FOOT, MEASURED. The two bars differ in height and both grow by the
- *  safe-area inset, and a strip given as a share of the viewport closes to nothing on a short
- *  phone (10 % of 568 is less than a bar). The bar is fixed, so its foot is one number per
- *  viewport; a resize (a phone's toolbars, a rotation) measures it again.
+ *  THE STRIP IS THE BAR'S OWN FOOT, MEASURED. The bar grows by the safe-area inset, and a strip
+ *  given as a share of the viewport closes to nothing on a short phone (10 % of 568 is less than
+ *  a bar). The bar is fixed, so its foot is one number per viewport; a resize (a phone's toolbars,
+ *  a rotation) measures it again.
  * @module scripts/chrome-night
  */
 

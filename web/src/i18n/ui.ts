@@ -107,21 +107,13 @@ export interface UIStrings {
     readonly realizedBy: string;
   };
   /**
-   * The foundation's own frame on /fundacja and /mecenat (`components/foundation/`): its bar and its
-   * foot. The bar's act and its patronage door reuse `nav.support` and `footer.patronage`, and the
-   * foot reuses the footer's colophon and privacy words, so one thing keeps one name site-wide.
+   * The foot of /fundacja and /mecenat (`components/foundation/FoundationFoot`). Its patronage door
+   * reuses `footer.patronage` and its colophon and privacy words the footer's, so one thing keeps
+   * one name site-wide; the letterhead over the pages prints only the register's facts.
    */
-  readonly foundationBar: {
-    /** aria-label on the bar's <header>. */
-    readonly ariaHeader: string;
-    /** aria-label on the bar's <nav>. */
-    readonly ariaNav: string;
-    /** Accessible name of the wordmark, which links /fundacja. */
-    readonly brandAria: string;
-    /** The road to the ensemble's home page, in the bar and, where the bar has no room, in the foot. */
-    readonly ensemble: string;
+  readonly foundationFoot: {
     /** aria-label on the foot's <nav>. */
-    readonly footAria: string;
+    readonly ariaNav: string;
   };
   /**
    * The lightbox over a photograph (`islands/ImageLightbox`), open on /obrazy, /kolofon, every
@@ -202,12 +194,8 @@ export const UI: Record<Locale, UIStrings> = {
       donationNote: "Darowizna na cele statutowe.",
       realizedBy: "Realizacja",
     },
-    foundationBar: {
-      ariaHeader: "Nawigacja fundacji",
-      ariaNav: "Fundacja",
-      brandAria: "VoctFoundation, strona fundacji",
-      ensemble: "Strona zespołu",
-      footAria: "Strony i dokumenty",
+    foundationFoot: {
+      ariaNav: "Strony i dokumenty",
     },
     lightbox: {
       dialogAria: "Powiększone zdjęcie",
@@ -267,12 +255,8 @@ export const UI: Record<Locale, UIStrings> = {
       donationNote: "Donations serve the foundation's statutory purposes.",
       realizedBy: "Built by",
     },
-    foundationBar: {
-      ariaHeader: "Foundation navigation",
-      ariaNav: "Foundation",
-      brandAria: "VoctFoundation, the foundation's page",
-      ensemble: "Ensemble website",
-      footAria: "Pages and documents",
+    foundationFoot: {
+      ariaNav: "Pages and documents",
     },
     lightbox: {
       dialogAria: "Enlarged photograph",
@@ -332,12 +316,8 @@ export const UI: Record<Locale, UIStrings> = {
       donationNote: "Les dons servent les buts statutaires de la fondation.",
       realizedBy: "Réalisation",
     },
-    foundationBar: {
-      ariaHeader: "Navigation de la fondation",
-      ariaNav: "Fondation",
-      brandAria: "VoctFoundation, page de la fondation",
-      ensemble: "Site de l'ensemble",
-      footAria: "Pages et documents",
+    foundationFoot: {
+      ariaNav: "Pages et documents",
     },
     lightbox: {
       dialogAria: "Photographie agrandie",

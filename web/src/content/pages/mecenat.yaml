@@ -51,8 +51,9 @@ contact:
   role: "{function} VoctFoundation"
   # Prefilled into the reader's mail client.
   mailSubject: "Mecenat VoctFoundation"
-  # Under the foundation's registry line (name, seat, KRS, NIP: data); leads to /fundacja#przelew,
-  # where the transfer details stand beside the tax sentence, so it names both.
+  # Under the patronage address, the letter's last road: it leads to /fundacja#przelew, where the
+  # transfer details stand beside the tax sentence, so it names both. The registry line an office
+  # copies heads the letter (the letterhead, data).
   transferLink: "Dane do przelewu i odliczenie darowizny"
 
 proof: "O fundacji: koncerty, ludzie, dokumenty"

@@ -8,7 +8,8 @@
  *  many evenings it had; the act of 15 IV 2026 crosses it as a rule, and the recorded evening's
  *  line carries its excerpts. Right after the last concert the page turns to paper for the day's
  *  business: the ask over the singers at their scores, the donation in full with the one-off gift
- *  beside it, then Mecenat and partnership as two equal columns; who answers for the foundation;
+ *  beside it, then patronage beside the portrait of the person it is a conversation with and the
+ *  invitation beside the buildings that have hosted the cycle; who answers for the foundation;
  *  its registry on a night band. The three route files differ only in `lang`.
  *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 4, the page's reader, source and
  *  sequence; § 5, what stands).
@@ -22,8 +23,8 @@
 
  *  EACH FACT ONCE, WHERE THE READER DECIDES. The fees clause stands in the ask; the tax sentence,
  *  the names rule and what a gift is for beside the transfer details. /mecenat links here for them
- *  instead of repeating them, and keeps the full account of what a patron covers, which the Mecenat
- *  entry here states in one sentence beside the conversation that starts it.
+ *  instead of repeating them, and alone says what a patron covers; the patronage part here links
+ *  to it by that question.
  *
  *  THE MATERIAL IN ITS OWN COLOUR. Photographs are shown as photographed, cut to their block; no
  *  poster stands in for a photograph, and an evening without one is a line. One face, Brygada 1918
@@ -34,9 +35,9 @@
  *  the rehearsal of its programme, with the year), and says nothing the data does not hold. What a
  *  frame shows is its `alt`, and stays there.
  *
- *  THE FOUNDATION'S OWN FRAME (spec § 10). Its bar and foot are the foundation's
+ *  THE FOUNDATION'S OWN FRAME. Its letterhead and foot are the foundation's
  *  (components/foundation/); the pointer, the scroll and the scrollbar are the system's
- *  (`nativeCursor`, `nativeScroll`, `nativeScrollbar`). The bar names the foundation, so the
+ *  (`nativeCursor`, `nativeScroll`, `nativeScrollbar`). The letterhead names the foundation, so the
  *  headline needs no owner line above it. The excerpts player is a line of its evening in the
  *  register, ink on paper; the bar it raises at the viewport's foot keeps the paper playhead it has
  *  on every page.
@@ -86,6 +87,7 @@ import { FOUNDATION, SOCIAL_NETWORK_NAMES } from "../../data/foundation";
 import { FOUNDATION_PAGE_LINKED, MECENAT_CONTACT, STATUTE_PATH } from "../../data/foundationSupport";
 import { VAULT_CONFIG } from "../../islands/landing/constants/vaultConfig";
 import { FOUNDATION_CHROME, FUNDACJA_PAGE } from "../../i18n/content/fundacja";
+import { MECENAT_PAGE } from "../../i18n/content/mecenat";
 import { CONCERT } from "../../i18n/content/koncert";
 import { ABOUT_PAGE } from "../../i18n/content/o-nas";
 import { UI } from "../../i18n/ui";
@@ -403,33 +405,39 @@ const rehearsalFrame = (name: string) => {
 
 // ── 4 · Support ──────────────────────────────────────────────────────────────────────────────
 // The day's material is the work a gift pays for, in black and white as photographed: the singers
-// at their scores under the ask, then over the two other ways the conversation a
-// patronage starts with (Florent at a rehearsal) and the ensemble a host invites.
+// at their scores under the ask, then the person a patronage is a conversation with.
 const ASK_FRAME = "kd-stworzenie-33";
 const askSource = rehearsalFrame(ASK_FRAME);
 const ask = await croppedShot(askSource.img, { aspect: 3 / 2, widths: [480, 720, 1080, 1440] });
 const askCaption = captionOf(askSource.entry, askSource.frame);
 const askAlt = altOf(askSource.entry, askSource.frame);
 
-// Both ways show a frame or neither does: one picture over two equal columns reads as a missing one.
-// The rehearsal portrait of Florent is the site's own, outside any gallery: the ensemble's archive.
-const HOST_FRAME = "kd-stworzenie-37";
-const hostSource = rehearsalFrame(HOST_FRAME);
+// Patronage is decided in a conversation, so the part shows whom it is with and where to write,
+// and no sentence: the person large, in the rehearsal portrait as the photographer framed it
+// (upright; the site's own, outside any gallery, so the ensemble's archive is its hand), the name
+// and function beside it, the patronage address as the act. What a patron covers is /mecenat's.
+const patron = FOUNDATION.board.find((member) => member.id === MECENAT_CONTACT);
+if (!patron) throw new Error(`[fundacja] MECENAT_CONTACT "${MECENAT_CONTACT}" is not on the board.`);
+const mecenatCopy = pageCopy(MECENAT_PAGE, lang);
+const patronRole = fill(mecenatCopy.contact.role, {
+  function: patron.function === "president" ? copy.board.president : copy.board.vicePresident,
+});
 const patronImg = photoOptional("fundacja-proba-florent");
-const wayCut = { aspect: 4 / 3, widths: [480, 720, 960, 1200] };
-const wayShots = patronImg
-  ? {
-      patron: await croppedShot(patronImg, { ...wayCut, position: "top" }),
-      host: await croppedShot(hostSource.img, wayCut),
-    }
+const patronShot = patronImg
+  ? await croppedShot(patronImg, { aspect: 4 / 5, widths: [400, 600, 800, 1080, 1350], position: "top" })
   : undefined;
-const waysCredit = creditSentence(
-  hostSource.frame.credit ? [hostSource.frame.credit] : [],
-  !hostSource.frame.credit && hostSource.frame.source ? [hostSource.frame.source] : [],
-  true,
-  lang,
-  "colophon",
-);
+// The credit stands alone under the frame, so it is the colophon's sentence, capitalised.
+const patronCredit = creditSentence([], [], true, lang, "colophon");
+
+// The invitation's proof is the record: every building the cycle was sung in, once, in the order
+// of its first evening. A liturgy was not a concert anybody hosted, so it stays out, as it stays
+// out of every count.
+const hosts: string[] = [];
+for (const p of record.performances) {
+  if (p.liturgy) continue;
+  const line = [p.place, p.town].filter(Boolean).join(", ");
+  if (!hosts.includes(line)) hosts.push(line);
+}
 
 const transferTitle = VAULT_CONFIG.recipient.title;
 // The main account number breaks, where a phone's column is too narrow for it at its size, only
@@ -448,12 +456,10 @@ const donationBody = { before: donationBefore, after: donationAfter };
 const giftCopy = vaultCopy(lang);
 const foundationMail = FOUNDATION.mail.foundation;
 const patronageMail = FOUNDATION.mail.patronage;
-const patronageHref = `mailto:${patronageMail}`;
+const patronageHref = `mailto:${patronageMail}?subject=${encodeURIComponent(mecenatCopy.contact.mailSubject)}`;
+const bookingMail = FOUNDATION.mail.booking;
+const bookingHref = `mailto:${bookingMail}?subject=${encodeURIComponent(copy.support.partnership.bookingSubject)}`;
 const partnershipHref = `mailto:${foundationMail}?subject=${encodeURIComponent(copy.support.partnership.mailSubject)}`;
-const bookingHref = `mailto:${FOUNDATION.mail.booking}?subject=${encodeURIComponent(copy.support.partnership.bookingSubject)}`;
-if (!FOUNDATION.board.some((member) => member.id === MECENAT_CONTACT)) {
-  throw new Error(`[fundacja] MECENAT_CONTACT "${MECENAT_CONTACT}" is not on the board.`);
-}
 
 const formProps = {
   chrome: t.form,
@@ -549,14 +555,13 @@ const jsonLd = {
   </Fragment>
 
   <a class="skip-link" href="#tresc">{UI[lang].skipToContent}</a>
-  <FoundationChrome current="/fundacja" lang={lang} availableLocales={available} />
+  <FoundationChrome current="/fundacja" lang={lang} ground="night" />
 
   <main id="tresc" class="fp vf">
     {/* ── The evenings, at night ────────────────────────────────────────────────────────────── */}
-    {/* The opening, the cycle and the register stand on the night the photographs were taken in;
-        the page turns to paper at the ask, after the last concert. The bar takes night glass over
-        the whole of it. Compositions: spec § 12, stage 1. */}
-    <div class="fp-night vf-night" data-chrome-night>
+    {/* The opening, the cycle and the register stand on the night the photographs were taken in,
+        from the letterhead down; the page turns to paper at the ask, after the last concert. */}
+    <div class="fp-night vf-night">
       {/* ── Opening (nospr-1440-01, nospr-390-01) ─────────────────────────────────────────── */}
       {/* The headline from the margin's edge and wholly off the photograph; under it the sentence
           that turns on its last word and the one action on the left, the listeners on c2–c3 beside
@@ -854,37 +859,44 @@ const jsonLd = {
         </article>
       </div>
 
-      {/* ── Mecenat and partnership (efa-1440-03, efa-390-04) ───────────────────────────── */}
-      {/* Two equal columns, a frame and a head over each, the heads at the donation's size: the
-          three ways are peers. The frames are decorative beside their heads; one line under the
-          pair says whose they are. */}
+      {/* ── Patronage and the invitation (F8) ───────────────────────────────────────────── */}
+      {/* Two ways decided in a conversation, so neither carries a sentence of its own: each shows
+          its proof on c2–c3 and its act on the margin and c1, the address at the account number's
+          size. Patronage: the person, large and upright. The invitation: the buildings that have
+          hosted the cycle. The one sentence here is support in kind, which no head or list says. */}
       <div class="fp-measure vf-ways">
-        <article class="vf-way" id="mecenat">
-          {wayShots && (
-            <div class="vf-way-photo">
-              <img src={wayShots.patron.src} srcset={wayShots.patron.srcset} sizes="(min-width: 1440px) 598px, (min-width: 720px) 45vw, 100vw" width={wayShots.patron.width} height={wayShots.patron.height} alt="" loading="lazy" decoding="async" />
-            </div>
+        <article class="vf-way vf-patron" id="mecenat">
+          <div class="vf-way-act">
+            <h3 class="vf-way-name">{copy.support.mecenat.h3}</h3>
+            <p class="vf-person">{patron.name}</p>
+            <p class="vf-person-role">{patronRole}</p>
+            <p class="vf-address"><a class={goalClass(GOALS.mailPatronage)} href={patronageHref}>{patronageMail}</a></p>
+            <p class="fp-more"><a class="fp-link" href={hrefMecenat}>{copy.support.mecenat.link}</a></p>
+          </div>
+          {patronShot && (
+            <figure class="vf-patron-photo">
+              {/* The person is named beside the frame, so the alt stays empty rather than repeat it. */}
+              <img src={patronShot.src} srcset={patronShot.srcset} sizes="(min-width: 1440px) 676px, (min-width: 1024px) 47vw, (min-width: 720px) 45vw, 100vw" width={patronShot.width} height={patronShot.height} alt="" loading="lazy" decoding="async" />
+              <figcaption class="fp-caption vf-patron-credit">{patronCredit}</figcaption>
+            </figure>
           )}
-          <h3 class="vf-way-name">{copy.support.mecenat.h3}</h3>
-          <p class="fp-text">{copy.support.mecenat.body}</p>
-          <p class="vf-mail"><a class={goalClass(GOALS.mailPatronage)} href={patronageHref}>{patronageMail}</a></p>
-          <p class="fp-more"><a class="fp-link" href={hrefMecenat}>{copy.support.mecenat.link}</a></p>
         </article>
 
-        <article class="vf-way" id="partnerstwo">
-          {wayShots && (
-            <div class="vf-way-photo">
-              <img src={wayShots.host.src} srcset={wayShots.host.srcset} sizes="(min-width: 1440px) 598px, (min-width: 720px) 45vw, 100vw" width={wayShots.host.width} height={wayShots.host.height} alt="" loading="lazy" decoding="async" />
-            </div>
-          )}
-          <h3 class="vf-way-name">{copy.support.partnership.h3}</h3>
-          <p class="fp-text">{copy.support.partnership.body}</p>
-          <ul class="vf-way-links">
-            <li><a class={`fp-link ${goalClass(GOALS.mailBooking)}`} href={bookingHref}>{copy.support.partnership.bookingLink}</a></li>
-            <li><a class="fp-link" href={partnershipHref}>{copy.support.partnership.mailLink}</a></li>
-          </ul>
+        <article class="vf-way vf-host" id="partnerstwo">
+          <div class="vf-way-act">
+            <h3 class="vf-way-name">{copy.support.partnership.h3}</h3>
+            <p class="vf-address"><a class={goalClass(GOALS.mailBooking)} href={bookingHref}>{bookingMail}</a></p>
+          </div>
+          <div class="vf-hosts">
+            <h4 class="fp-label vf-hosts-label">{copy.support.partnership.hostsLabel}</h4>
+            <ul class="vf-hosts-list">
+              {hosts.map((line) => <li>{line}</li>)}
+            </ul>
+          </div>
+          <p class="fp-text vf-in-kind">
+            {copy.support.partnership.inKind} <a class="vf-inline-link" href={partnershipHref}>{copy.support.partnership.mailLink}</a>
+          </p>
         </article>
-        {wayShots && <p class="fp-caption vf-ways-credit">{waysCredit}</p>}
       </div>
     </section>
 
@@ -928,9 +940,8 @@ const jsonLd = {
     </section>
 
     {/* ── The registry: the closing night band ──────────────────────────────────────────── */}
-    {/* `data-chrome-night`: while the band is under the bar, the bar turns to night glass
-        (scripts/chrome-night). The foot continues the band on the same ground. */}
-    <section class="vf-registry" id="fundacja-i-dokumenty" aria-label={t.registryAria} data-chrome-night>
+    {/* The foot continues the band on the same ground. */}
+    <section class="vf-registry" id="fundacja-i-dokumenty" aria-label={t.registryAria}>
       <div class="fp-measure">
         <div class="fp-row">
           <h2 class="fp-margin fp-label">{copy.registry.h2}</h2>
@@ -1009,6 +1020,9 @@ const jsonLd = {
     --vf-h2: clamp(32px, 4.5vw, 68px);
     --vf-title: clamp(22px, 2.5vw, 37px);
     --vf-day: clamp(20px, 2.2vw, 32px);
+    /* Air over an anchor's target: nothing is fixed over the page, so a link lands its block just
+       under the viewport's top rather than flush with it. */
+    --vf-anchor-air: clamp(20px, 3vw, 40px);
   }
 
   /* ── Opening ─────────────────────────────────────────────────────────────────────────────────
@@ -1019,7 +1033,7 @@ const jsonLd = {
      sentence and the action on the margin and c1, and the photograph on c2–c3 beside them,
      crossing the fold. Both start one step under the headline, so the sentence reads as its
      continuation and the frame as what it is about. */
-  .vf-opening { padding-top: calc(70px + clamp(16px, 2vw, 28px)); }
+  .vf-opening { padding-top: clamp(16px, 2vw, 28px); }
   .vf-opening-stage { display: grid; grid-template-columns: minmax(0, 1fr); }
   .vf-opening-title { order: 2; margin: clamp(28px, 6vw, 40px) 0 0; max-width: 9.2em; font-size: var(--vf-h1); font-style: italic; font-weight: 400; line-height: 1.02; letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
   .vf-opening-photo { order: 1; margin: 0; }
@@ -1029,7 +1043,7 @@ const jsonLd = {
   .vf-opening-turn { margin: 0; font-size: var(--vf-title); line-height: 1.24; color: var(--ink); text-wrap: balance; }
   .vf-opening-caption { order: 4; margin: 40px 0 0; }
   @media (min-width: 1024px) {
-    .vf-opening { padding-top: calc(70px + clamp(56px, 6.5vw, 112px)); }
+    .vf-opening { padding-top: clamp(56px, 6.5vw, 112px); }
     .vf-opening-stage { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); --vf-opening-step: clamp(40px, 4.5vw, 64px); }
     .vf-opening-title { order: 0; grid-column: 1 / 4; grid-row: 1; margin: 0; max-width: 8.4em; }
     .vf-opening-photo { order: 0; grid-column: 3 / -1; grid-row: 2 / span 2; margin-top: var(--vf-opening-step); }
@@ -1069,7 +1083,7 @@ const jsonLd = {
      the act's is the register's one. */
   .vf-register { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(64px, 16vw, 88px); padding-bottom: clamp(96px, 11vw, 168px); }
   .vf-register-intro .fp-text { margin-top: 0; max-width: 24em; }
-  .vf-prog { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; scroll-margin-top: 96px; }
+  .vf-prog { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; scroll-margin-top: var(--vf-anchor-air); }
   .vf-prog-figure { margin: 0; }
   .vf-prog-image { display: block; }
   .vf-prog-image img { display: block; width: 100%; height: auto; }
@@ -1143,7 +1157,7 @@ const jsonLd = {
   /* ── The day ─────────────────────────────────────────────────────────────────────────────────
      Paper from the ask down; the change of ground is the ask's joint, so it draws no hairline. */
   .vf-support { padding-top: clamp(56px, 7vw, 112px); }
-  .vf-donation, .vf-way { scroll-margin-top: 96px; }
+  .vf-donation, .vf-way { scroll-margin-top: var(--vf-anchor-air); }
 
   /* The ask (hfa-1440-02). Phone: the frame, the section's name, the sentence, the caption. From
      1024px: the name and the sentence from the margin's edge over the margin and two columns; the
@@ -1191,25 +1205,41 @@ const jsonLd = {
     .vf-donation-side { grid-column: 4; margin-top: 0; }
   }
 
-  /* Mecenat and partnership (efa-1440-03): two equal columns over the measure from 720px, a frame
-     and a head over each; stacked on a phone. */
-  .vf-ways { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: clamp(96px, 11vw, 168px) clamp(72px, 8vw, 128px); }
-  .vf-way { display: grid; align-content: start; }
-  .vf-way + .vf-way { margin-top: clamp(56px, 12vw, 72px); }
-  .vf-way-photo { margin: 0 0 clamp(20px, 2.2vw, 30px); }
-  .vf-way-photo img { display: block; width: 100%; height: auto; }
-  .vf-way .fp-text { margin-top: 16px; }
-  .vf-ways-credit { margin: clamp(32px, 4vw, 48px) 0 0; }
+  /* Patronage and the invitation (F8). Each way: its act (the name, the person, the address) and
+     its proof (the portrait, the buildings). Phone: the portrait first, as every frame of the day
+     comes first, then the act; the invitation's act, its list, the sentence on support in kind.
+     From 720px the act on the left and the proof on the right; from 1024px the act on the margin
+     and c1, the proof on c2–c3, as the opening sets its sentence beside the listeners. */
+  .vf-ways { padding-block: clamp(96px, 11vw, 168px) clamp(72px, 8vw, 128px); }
+  .vf-way { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .vf-host { margin-top: clamp(72px, 9vw, 136px); }
+  .vf-person { margin: 18px 0 0; font-size: var(--fp-reading); font-weight: 500; line-height: 1.35; color: var(--ink); }
+  .vf-person-role { margin: 2px 0 0; font-size: var(--fp-small); font-style: italic; line-height: 1.45; color: var(--fp-muted); }
+  /* The act: the address itself, at the account number's size, underlined as the page's links are. */
+  .vf-address { margin: 18px 0 0; font-size: var(--vf-day); line-height: 1.2; }
+  .vf-address a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .18em; text-decoration-thickness: 1px; overflow-wrap: anywhere; transition: text-decoration-color .25s var(--ease); }
+  .vf-address a:hover, .vf-address a:focus-visible { text-decoration-color: currentColor; }
+  .vf-patron-photo { order: -1; margin: 0 0 clamp(28px, 6vw, 40px); }
+  .vf-patron-photo img { display: block; width: 100%; height: auto; }
+  .vf-patron-credit { margin: 12px 0 0; }
+  .vf-hosts { margin-top: clamp(28px, 6vw, 40px); }
+  .vf-hosts-label { margin: 0; }
+  /* A hanging indent: a building whose name wraps on a phone stays one item, never reads as two. */
+  .vf-hosts-list { list-style: none; margin: 10px 0 0; padding: 0; font-size: var(--fp-reading); line-height: 1.5; color: var(--ink); }
+  .vf-hosts-list li { padding-left: 1.2em; text-indent: -1.2em; }
+  .vf-host .vf-in-kind { margin: clamp(28px, 6vw, 40px) 0 0; max-width: 26em; }
+  .vf-in-kind a { white-space: nowrap; }
   @media (min-width: 720px) {
-    .vf-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--fp-gap); }
-    .vf-way + .vf-way { margin-top: 0; }
-    .vf-ways-credit { grid-column: 1 / -1; }
+    .vf-way { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--fp-gap); }
+    .vf-way-act { grid-column: 1; grid-row: 1; }
+    .vf-patron-photo, .vf-hosts { order: 0; grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+    .vf-host .vf-in-kind { grid-column: 1; grid-row: 2; }
   }
-
-  .vf-mail { margin: 16px 0 0; font-size: var(--fp-reading); }
-  .vf-mail a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
-  .vf-mail a:hover, .vf-mail a:focus-visible { text-decoration-color: currentColor; }
-  .vf-way-links { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 12px; }
+  @media (min-width: 1024px) {
+    .vf-way { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); }
+    .vf-way-act, .vf-host .vf-in-kind { grid-column: 1 / 3; }
+    .vf-patron-photo, .vf-hosts { grid-column: 3 / -1; }
+  }
   .vf-inline-link { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .vf-inline-link:hover { text-decoration-color: currentColor; }
 
@@ -1217,7 +1247,7 @@ const jsonLd = {
      and the copy word at the end of the label's line, so every copy affordance stands in one column
      whatever the value's length. The account number a standing order is set up from is the
      heaviest thing in the block. */
-  .vf-transfer { margin-top: var(--vf-block-gap); scroll-margin-top: 96px; }
+  .vf-transfer { margin-top: var(--vf-block-gap); scroll-margin-top: var(--vf-anchor-air); }
   .vf-transfer-h { margin: 0 0 10px; }
   .vf-transfer-rows { margin: 0; display: grid; border-top: 1px solid var(--fp-rule); }
   .vf-transfer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label copy" "value value"; column-gap: 16px; row-gap: 2px; align-items: baseline; padding: 12px 0 14px; border-bottom: 1px solid var(--fp-rule); }
@@ -1237,7 +1267,7 @@ const jsonLd = {
   .vf-number-main { font-size: var(--vf-day); line-height: 1.3; white-space: normal; overflow: visible; }
   .vf-number-main > span { white-space: nowrap; }
   @media (max-width: 719px) { .vf-number-main { font-size: clamp(20px, 6.2vw, 26px); } }
-  .vf-oneoff { scroll-margin-top: 96px; }
+  .vf-oneoff { scroll-margin-top: var(--vf-anchor-air); }
   .vf-oneoff .fp-text { margin-top: 0; }
 
   /* The online gift (islands/landing/FoundationGift) as the giver's own sentence, in this page's

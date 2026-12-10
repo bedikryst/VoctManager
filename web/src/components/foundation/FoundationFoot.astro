@@ -5,19 +5,17 @@
  *  docs/specs/web-foundation-build-2026-12.md § 5.
  *
  *  NOT THE ENSEMBLE'S FOOTER. /fundacja's data band already prints the registry, the contact, the
- *  documents and the socials, and /mecenat's letterhead line the name, seat, KRS and NIP; the
- *  site footer under them repeated the registry in the ensemble's idiom. What is left is the line
- *  a page ends on: whose page it is, the colophon, the privacy policy, the ensemble, and the
+ *  documents and the socials, and the letterhead (FoundationChrome) the name, seat, KRS and NIP on
+ *  both pages; the site footer under them repeated the registry in the ensemble's idiom. What is
+ *  left is the line a page ends on: whose page it is, the colophon, the privacy policy, and the
  *  notice list's road (people give to what they take part in).
  *
- *  WHAT THE BAR FOLDS LANDS HERE. Where the bar runs out of room its patronage door folds into
- *  this line; the ensemble's road needs no copy, because `VoctEnsemble` is it. Each folded entry
- *  is shown at exactly the widths the bar hides it (the `vf-fold-*` media queries, kept equal in
- *  both files).
+ *  THE PAGES' DOORS. The letterhead carries no navigation, so the foot is where the two pages
+ *  reach each other and the ensemble: patronage, `VoctEnsemble` (the road to the ensemble's site,
+ *  needing no other word) and the language switch, when there is a choice.
  *
  *  `site-foot`: the page's footer as BaseLayout knows it, so the iOS edge band takes the foot's
- *  ground (`--edge-foot`) when it scrolls into view. On a night ground it is also a night band
- *  for the bar.
+ *  ground (`--edge-foot`) when it scrolls into view.
  * @module components/foundation/FoundationFoot
  */
 import { FOUNDATION } from "../../data/foundation";
@@ -39,18 +37,12 @@ const year = new Date().getFullYear();
 const langOptions = languageOptions(current, lang, availableLocales);
 ---
 
-<footer
-  class="site-foot vf-foot"
-  data-ground={ground}
-  data-lang={langOptions.length > 0 ? "" : undefined}
-  data-chrome-night={ground === "night" ? "" : undefined}
-  data-desk="none"
->
+<footer class="site-foot vf-foot" data-ground={ground} data-desk="none">
   <div class="vf-foot-in">
     <p class="vf-foot-owner">© {year} {FOUNDATION.name}</p>
-    <nav aria-label={t.foundationBar.footAria}>
+    <nav aria-label={t.foundationFoot.ariaNav}>
       <ul class="vf-foot-links">
-        <li class="vf-fold-patronage">
+        <li>
           <a href={localizePath("/mecenat", lang)} aria-current={current === "/mecenat" ? "page" : undefined}>
             {t.footer.patronage}
           </a>
@@ -61,7 +53,7 @@ const langOptions = languageOptions(current, lang, availableLocales);
         <li><a href={localizePath("/polityka-prywatnosci", lang)}>{t.footer.privacy}</a></li>
         {
           langOptions.length > 0 && (
-            <li class="vf-fold-lang vf-foot-lang" role="group" aria-label={t.nav.langAria}>
+            <li class="vf-foot-lang" role="group" aria-label={t.nav.langAria}>
               {langOptions.map((o) => (
                 <a href={o.href} hreflang={o.loc} lang={o.loc} aria-current={o.isCurrent ? "true" : undefined}>
                   {o.name}
@@ -141,21 +133,5 @@ const langOptions = languageOptions(current, lang, availableLocales);
     display: flex;
     gap: 12px;
     font-style: italic;
-  }
-
-  /* What the bar folds, at exactly the widths it folds it (FoundationChrome, where the widths are
-     measured; keep the numbers equal). */
-  .vf-foot .vf-fold-patronage,
-  .vf-foot .vf-fold-lang {
-    display: none;
-  }
-  @media (max-width: 597.98px) {
-    .vf-foot:not([data-lang]) .vf-fold-patronage { display: block; }
-  }
-  @media (max-width: 831.98px) {
-    .vf-foot[data-lang] .vf-fold-patronage { display: block; }
-  }
-  @media (max-width: 572.98px) {
-    .vf-foot .vf-fold-lang { display: flex; }
   }
 </style>

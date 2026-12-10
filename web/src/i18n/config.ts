@@ -171,7 +171,8 @@ export interface LanguageOption {
 /**
  * The switcher's entries for the page at `basePath` (canonical Polish path), one per locale the page
  * exists in. Empty while the switcher is off, when the page is Polish only, and when the caller has
- * no path to localize. Both bars print these (SiteChrome, FoundationChrome), each in its own type.
+ * no path to localize. The site's bar (SiteChrome) and the foundation's foot (FoundationFoot) print
+ * these, each in its own type.
  */
 export function languageOptions(
   basePath: string | undefined,
