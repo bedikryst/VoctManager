@@ -161,8 +161,8 @@ const captionOf = (
 
 // ── 1 · Opening: the church full of listeners ────────────────────────────────────────────────
 // The gallery's frame of the listeners, cut nearly square from the top (the entrance and the vault
-// say "church", the nearest faces go first): beside the headline from 1024px, above it on a phone,
-// short enough there to leave the headline on the first screen. It is the evening whose excerpts
+// say "church", the nearest faces go first): under the headline and beside the two sentences from
+// 1024px, above the headline on a phone, short enough there to leave it on the first screen. It is the evening whose excerpts
 // the register plays (`listen.concert`).
 const listenEntry = concerts.find((entry) => entry.id === copy.listen.concert);
 if (!listenEntry) throw new Error(`[fundacja] listen.concert "${copy.listen.concert}" is not in the corpus.`);
@@ -558,9 +558,9 @@ const jsonLd = {
         the whole of it. Compositions: spec § 12, stage 1. */}
     <div class="fp-night vf-night" data-chrome-night>
       {/* ── Opening (nospr-1440-01, nospr-390-01) ─────────────────────────────────────────── */}
-      {/* The headline from the margin's edge, its last line running onto the photograph of the
-          listeners, which stands on c2–c3 and crosses the fold; the lead and the act on the left,
-          beside it. On a phone the photograph comes first and the headline under it. */}
+      {/* The headline from the margin's edge and wholly off the photograph; under it the two
+          sentences and the one action on the left, the listeners on c2–c3 beside them, crossing the
+          fold. On a phone the photograph comes first and the headline under it. */}
       <header class="vf-opening">
         <div class="fp-measure vf-opening-stage">
           <h1 class="vf-opening-title">{copy.hero.title}</h1>
@@ -573,10 +573,12 @@ const jsonLd = {
             </>
           )}
           <div class="vf-opening-text">
-            <p class="fp-lead">{copy.hero.lead}</p>
+            <p class="vf-opening-turn">
+              <span>{copy.hero.soFar}</span>
+              <span>{copy.hero.next}</span>
+            </p>
             <p class="vf-acts">
               <a class="vf-act" href="#wsparcie">{copy.hero.supportLink}</a>
-              <a class="fp-link" href="#fundacja-i-dokumenty">{copy.hero.registryLink}</a>
             </p>
           </div>
         </div>
@@ -1009,32 +1011,34 @@ const jsonLd = {
   }
 
   /* ── Opening ─────────────────────────────────────────────────────────────────────────────────
-     On a phone: the listeners under the bar, the headline under them, the lead and the act, and
-     the caption last, so the headline stays on the first screen. From 1024px the margin-and-three-columns grid:
-     the headline over the margin, c1 and c2; the photograph on c2–c3 from the headline's last
-     line down, over the fold; the lead and the act on the margin and c1 beside the photograph.
-     The headline is laid over the photograph's top, so a shade at the photograph's head keeps
-     its last line legible on the frame. */
+     On a phone: the listeners under the bar, the headline under them, the two sentences and the
+     action, and the caption last, so the headline stays on the first screen. From 1024px the
+     margin-and-three-columns grid: the headline over the margin, c1 and c2, wholly off the
+     photograph, so no locale's line breaks can leave a word half on the frame; under it the two
+     sentences and the action on the margin and c1, and the photograph on c2–c3 beside them,
+     crossing the fold. Both start one step under the headline, so the sentences read as its
+     continuation and the frame as what it is about. */
   .vf-opening { padding-top: calc(70px + clamp(16px, 2vw, 28px)); }
   .vf-opening-stage { display: grid; grid-template-columns: minmax(0, 1fr); }
   .vf-opening-title { order: 2; margin: clamp(28px, 6vw, 40px) 0 0; max-width: 9.2em; font-size: var(--vf-h1); font-style: italic; font-weight: 400; line-height: 1.02; letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
-  .vf-opening-photo { order: 1; position: relative; margin: 0; }
+  .vf-opening-photo { order: 1; margin: 0; }
   .vf-opening-photo img { display: block; width: 100%; height: auto; }
   .vf-opening-text { order: 3; margin-top: 24px; }
+  /* The two sentences in roman at a programme title's size, each on a line of its own: so far,
+     then the next concert. */
+  .vf-opening-turn { margin: 0; font-size: var(--vf-title); line-height: 1.24; color: var(--ink); text-wrap: balance; }
+  .vf-opening-turn span { display: block; }
   .vf-opening-caption { order: 4; margin: 40px 0 0; }
   @media (min-width: 1024px) {
     .vf-opening { padding-top: calc(70px + clamp(56px, 6.5vw, 112px)); }
-    .vf-opening-stage { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); }
-    .vf-opening-title { order: 0; grid-column: 1 / 4; grid-row: 1; position: relative; z-index: 1; margin: 0; max-width: 8.4em; }
-    /* The photograph starts in the row under the headline and is pulled up by one line of it, so
-       the headline's last line lies on the frame whatever the number of lines in a locale. */
-    .vf-opening-photo { order: 0; grid-column: 3 / -1; grid-row: 2 / span 2; margin-top: calc(var(--vf-h1) * -1.12); }
-    .vf-opening-photo::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--vf-h1) * 1.4); background: linear-gradient(to bottom, color-mix(in oklab, var(--night) 55%, transparent), transparent); pointer-events: none; }
-    .vf-opening-text { order: 0; grid-column: 1 / 3; grid-row: 2; margin: 0; padding: clamp(32px, 4vw, 56px) clamp(8px, 2vw, 32px) 0 0; }
+    .vf-opening-stage { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); --vf-opening-step: clamp(40px, 4.5vw, 64px); }
+    .vf-opening-title { order: 0; grid-column: 1 / 4; grid-row: 1; margin: 0; max-width: 8.4em; }
+    .vf-opening-photo { order: 0; grid-column: 3 / -1; grid-row: 2 / span 2; margin-top: var(--vf-opening-step); }
+    .vf-opening-text { order: 0; grid-column: 1 / 3; grid-row: 2; margin: 0; padding-top: var(--vf-opening-step); }
     .vf-opening-caption { order: 0; grid-column: 3 / -1; grid-row: 4; margin: 14px 0 0; }
   }
 
-  /* Acts: the primary is a filled block in the ground's ink; every other road is an underlined word. */
+  /* The opening's one action: a filled block in the ground's ink. */
   .vf-acts { margin: 30px 0 0; font-size: var(--fp-reading); display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; }
   .vf-act { display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 2px; background: var(--ink); color: var(--paper); font-weight: 500; font-size: var(--fp-reading); line-height: 1.2; text-decoration: none; transition: background-color .25s var(--ease); }
   .vf-act:hover, .vf-act:focus-visible { background: color-mix(in oklab, var(--ink) 82%, var(--paper)); }

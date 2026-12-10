@@ -26,17 +26,21 @@
 meta:
   title: "Fundacja VoctFoundation | VoctEnsemble"
   description: >-
-    Fundacja VoctFoundation organizuje i finansuje Koncerty Duchowe VoctEnsemble z wolnym wstępem.
-    Nagranie, cały cykl koncertów, formy wsparcia, zarząd, dane i dokumenty fundacji.
+    Za wstęp na Koncerty Duchowe VoctEnsemble płacą darczyńcy Fundacji VoctFoundation. Cały cykl
+    koncertów z nagraniem, darowizna i mecenat, zarząd, dane i dokumenty fundacji.
 
 hero:
-  # Set over the church full of listeners: what the photograph proves, not what the registry says.
+  # The situation, stated as it stands, beside the church full of listeners: the many who came in,
+  # the few who paid. The build fails if any of the foundation's concerts is not recorded as free
+  # (lib/foundationRecord).
   title: "Za wstęp na Koncerty Duchowe płacą darczyńcy."
-  # Only what the title does not say: who organises and funds the concerts. The build fails if any
-  # of the foundation's concerts is not recorded as free (lib/foundationRecord).
-  lead: "Koncerty Duchowe zespołu VoctEnsemble organizuje i finansuje Fundacja VoctFoundation."
+  # Two sentences under the title, each on its own line: so far the donors were few, the next
+  # concert needs many. Both hold on the record without naming anybody or any amount; who the few
+  # were is private and never implied further.
+  soFar: "Dotąd było ich kilku."
+  next: "Następny koncert powstanie, jeśli będzie ich wielu."
+  # The opening's one action: it lands on the ask, after the register.
   supportLink: "Jak wesprzeć koncerty"
-  registryLink: "Dane i dokumenty"
 
 # The concert whose excerpts the register plays, under the evening they were recorded at, and whose
 # gallery the opening photograph comes from. The player prints its own words (i18n chrome).

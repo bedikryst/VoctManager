@@ -26,9 +26,9 @@ const foundationCopySchema = z
     hero: z
       .object({
         title: z.string(),
-        lead: z.string(),
+        soFar: z.string(),
+        next: z.string(),
         supportLink: z.string(),
-        registryLink: z.string(),
       })
       .strict(),
     listen: z.object({ concert: z.string() }).strict(),
@@ -140,16 +140,21 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "hero.title",
     label: "Otwarcie · tytuł",
-    note: "One sentence set over the church full of listeners: entry is free because somebody else pays. Short enough for two lines at display size. Koncerty Duchowe is the cycle's name; translate it the way the rest of the site does.",
+    note: "One sentence, the page's title, beside the church full of listeners: entry is free because donors pay. The two sentences under it turn on its last word. Short enough for three lines at display size. Koncerty Duchowe is the cycle's name; translate it the way the rest of the site does.",
   },
   {
     kind: "field",
-    path: "hero.lead",
-    label: "Otwarcie · lead",
-    note: "Only what the title does not say: who organises and funds the concerts. The title already says that entry is free and that donors pay.",
+    path: "hero.soFar",
+    label: "Otwarcie · dotąd",
+    note: "On its own line under the title: until now the donors were few. Its subject is the title's donors. As short as the Polish; no name, no amount.",
+  },
+  {
+    kind: "field",
+    path: "hero.next",
+    label: "Otwarcie · następny koncert",
+    note: "On its own line after the one above: the next concert comes about if the donors are many. Few and many answer each other, so keep the pair visible in translation. No date: no next concert is announced.",
   },
   { kind: "field", path: "hero.supportLink", label: "Otwarcie · odnośnik do wsparcia" },
-  { kind: "field", path: "hero.registryLink", label: "Otwarcie · odnośnik do danych i dokumentów" },
 
   // ── Cykl ──────────────────────────────────────────────────────────────────────────────────
   {

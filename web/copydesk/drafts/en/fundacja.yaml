@@ -7,12 +7,12 @@
 # Not the overlay: `make copy-draft` carries these in as proposals; `make copy-apply` writes them.
 
 page.fundacja.meta.title: "The VoctFoundation | VoctEnsemble"
-page.fundacja.meta.description: "The VoctFoundation organises and funds VoctEnsemble's Spiritual Concerts, with free admission. A recording, the whole cycle of concerts, ways to give, the board, and the foundation's details and documents."
+page.fundacja.meta.description: "Donors to the VoctFoundation pay for entry to VoctEnsemble's Spiritual Concerts. The whole cycle of concerts with a recording, donation and patronage, the board, and the foundation's details and documents."
 
 page.fundacja.hero.title: "Donors pay for entry to the Spiritual Concerts."
-page.fundacja.hero.lead: "VoctEnsemble's Spiritual Concerts are organised and funded by the VoctFoundation."
+page.fundacja.hero.soFar: "So far there have been a few."
+page.fundacja.hero.next: "The next concert will happen if there are many."
 page.fundacja.hero.supportLink: "How to support the concerts"
-page.fundacja.hero.registryLink: "Details and documents"
 
 page.fundacja.cycle.h2: "Spiritual Concerts since {since}"
 page.fundacja.cycle.bodyHtml: "The cycle takes up the French tradition of the <em>Concert Spirituel</em>. Each programme is built from the start, for a particular place; Florent de Bazelaire devises and conducts them."

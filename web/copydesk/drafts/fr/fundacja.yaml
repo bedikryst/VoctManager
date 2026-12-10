@@ -9,12 +9,12 @@
 # Not the overlay: `make copy-draft` carries these in as proposals; `make copy-apply` writes them.
 
 page.fundacja.meta.title: "Fondation VoctFoundation | VoctEnsemble"
-page.fundacja.meta.description: "La fondation VoctFoundation organise et finance les Concerts Spirituels de VoctEnsemble, en entrée libre. Un enregistrement, tout le cycle des concerts, les manières de donner, le conseil, les informations et documents de la fondation."
+page.fundacja.meta.description: "Ce sont les donateurs de la fondation VoctFoundation qui paient l'entrée aux Concerts Spirituels de VoctEnsemble. Tout le cycle des concerts avec un enregistrement, le don et le mécénat, le conseil, les informations et documents de la fondation."
 
 page.fundacja.hero.title: "Ce sont les donateurs qui paient l'entrée aux Concerts Spirituels."
-page.fundacja.hero.lead: "Les Concerts Spirituels de l'ensemble VoctEnsemble sont organisés et financés par la fondation VoctFoundation."
+page.fundacja.hero.soFar: "Jusqu'ici, ils étaient quelques-uns."
+page.fundacja.hero.next: "Le prochain concert verra le jour s'ils sont nombreux."
 page.fundacja.hero.supportLink: "Comment soutenir les concerts"
-page.fundacja.hero.registryLink: "Informations et documents"
 
 page.fundacja.cycle.h2: "Les Concerts Spirituels depuis {since}"
 page.fundacja.cycle.bodyHtml: "Le cycle se rattache à la tradition française du <em>Concert Spirituel</em>. Chaque programme est conçu depuis le début, pour un lieu précis ; Florent de Bazelaire les construit et les dirige."
