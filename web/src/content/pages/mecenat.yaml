@@ -1,59 +1,141 @@
 # The editorial text of /mecenat — Polish, and Polish only.
 #
-# A letter page for a patron who arrives by a personal link: one idea, what a patron takes on and
-# what follows from it, one person to talk to, and the foundation's page as the proof. Off the
-# menu, indexable once the foundation's pages are announced. Built from Anna Marcisz's own text;
-# "Państwo" is used here and nowhere else on the site.
-# Spec: docs/specs/web-foundation-build-2026-12.md.
+# The page about money, for someone who has been asked: by a word at a concert, a letter, a
+# conversation with someone from the board, a link from a friend, or the landing's doors. It opens
+# on the situation (who pays for the free entry, and that so far they were few), asks once, gives
+# every way of giving in full, then the patron's way in Anna Marcisz's words, support in kind, and
+# her closing sentence. The foundation's page is the proof it links to.
+# Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.3, direction M1).
 #
-# WHAT IS NOT HERE. No amount: no cost, rate or total is published (spec § 2). The contact's name
-# and function and the registry line come from `data/foundation.ts`, the address from
-# `FOUNDATION.mail.patronage`. Each fact is printed once, on /fundacja where the reader decides:
-# the fees sentence at its ask, the tax sentence and the names rule beside its transfer details,
-# which `contact.transferLink` leads to. This page keeps the full account of what a patron covers.
+# Two addresses, each in its part: "ty" in the ask and the donation, where an instruction speaks to
+# a giver; Anna's "Państwo" in the patron's part, where the relation is a patron's, as the board
+# accepted her text. Our own sentences take the shape of hers, never her words. No amount, rate,
+# total or proportion anywhere (the board's decision); the one cost clause says only that the
+# musicians' fees cost the most. Nothing says or implies who has paid so far.
+#
+# WHAT IS NOT HERE. The contact's name and function, the accounts and the registry come from
+# `data/foundation.ts`, the addresses from `FOUNDATION.mail`. A `{slot}` is where the page puts
+# one.
 #
 # TRANSLATIONS ARE NOT HERE. They live in `src/content/pages.{en,fr}.yaml` under `page.mecenat.` +
-# the dotted path below, written by the copy desk.
+# the dotted path below, written by the copy desk. Drafts sit in `copydesk/drafts/{en,fr}/mecenat.yaml`.
 #
 # NO TYPOGRAPHY. `lib/typo.ts` pins orphans and bindings at build.
 
 meta:
   title: "Mecenat | Fundacja VoctFoundation"
   description: >-
-    Mecenat VoctFoundation: udział w powstawaniu koncertów, zanim spotkają się z publicznością.
-    Co obejmuje i z kim o nim rozmawiać.
+    Za wstęp na Koncerty Duchowe VoctEnsemble płacą darczyńcy Fundacji VoctFoundation. Darowizna co
+    miesiąc albo jednorazowo, mecenat koncertu i wsparcie w naturze.
 
-h1: "Mecenat zaczyna się, zanim dzieło spotka się z publicznością."
-idea: >-
-  To jedna z najstarszych form obecności przy sztuce: decyzja, że pewnej idei warto umożliwić
-  powstanie, a jej kształt artystyczny zostawić twórcom.
+hero:
+  # The situation, stated as it stands, beside the church full of listeners: the many who came in,
+  # the few who paid. The build fails if any of the foundation's concerts is not recorded as free
+  # (lib/foundationRecord).
+  title: "Za wstęp na Koncerty Duchowe płacą darczyńcy."
+  # One sentence under the title, turning on its last word: so far the donors were few, and the next
+  # concert comes about only once they are many. It holds on the record without naming anybody or
+  # any amount; who the few were is private and never implied further.
+  turn: "Dotąd było ich kilku, a następny koncert powstanie dopiero wtedy, gdy będzie ich wielu."
+  # The opening's one action: it lands on the ask.
+  supportLink: "Jak wesprzeć koncerty"
 
-about:
-  h2: "Co obejmuje mecenat"
-  body: "Mecenas pokrywa honoraria muzyków jednego koncertu, w całości albo w części."
+# The ask, where the ground turns to paper.
+support:
+  h2: "Jak wesprzeć koncerty"
+  # First, in one breath, where a concert is made and what that work costs: the only cost statement
+  # either page carries, the musicians' fees cost the most; no amount, no proportion.
+  cost: >-
+    Koncert powstaje na próbach, na których muzycy składają go z pojedynczych głosów, i to
+    honoraria za tę pracę kosztują najwięcej.
+  # Then, on its own line, the reader asked once, through the verb. "Następny" answers the
+  # opening's next concert; no date, since none is announced.
+  ask: "Zacznij z nami następny."
+  # Under the ask, its proof: the road to /fundacja, where the record, the board and the documents
+  # stand.
+  proof: "O fundacji: koncerty, ludzie, dokumenty"
 
-presence:
-  h2: "Obecność przy projekcie"
+donation:
+  h3: "Darowizna"
+  # Stands above the transfer details, which a standing order is set up from. First, in one
+  # breath, why a monthly gift counts most: musicians are engaged in the months before a concert,
+  # and a monthly gift is the one that arrives then. Then both monthly roads: a standing order
+  # from the details below, or a card on the foundation's Zrzutka.pl page, whose link the page
+  # sets at {zrzutka} (the online form takes one-off gifts).
   body: >-
-    Jedni chcą być blisko: poznać ideę i sposób powstawania projektu, przyjść na próbę generalną.
-    Inni wolą spotkać się dopiero z gotową formą.
-  # A rehearsal: the context, nothing more (the press pack's caption rule).
-  photoCaption: "Próba VoctEnsemble"
+    Umawiając muzyków na koncert, najbardziej liczymy na tych, którzy wpłacają co miesiąc, bo ich
+    darowizny przychodzą także w miesiącach, kiedy koncertu jeszcze nie ma. Taką darowiznę
+    ustawisz jako zlecenie stałe w swoim banku albo kartą w serwisie {zrzutka}.
+  # Beside the transfer details; the online form, the giver's own sentence, follows it.
+  oneOff: "Jednorazowo wpłacisz przelewem na to samo konto albo tutaj, online."
 
+transfer:
+  h3: "Dane do przelewu"
+  recipientLabel: "Odbiorca"
+  accountLabel: "Numer konta"
+  eurLabel: "Konto w euro, dla przelewów z zagranicy"
+  titleLabel: "Tytuł przelewu"
+  bankLabel: "Bank"
+  scope: "Darowizny wspierają działalność statutową fundacji, w tym koncerty VoctEnsemble."
+  # Covers patrons as well.
+  namesRule: "Nazwisk darczyńców nie publikujemy."
+  # The board's decision (spec § 2, Q4): printed unconditionally, no article numbers.
+  tax: >-
+    Darowiznę na cele statutowe fundacji można odliczyć od dochodu: w PIT do 6%, w CIT do 10%.
+    Warunkiem jest przelew na konto fundacji i to, że darczyńca nie otrzymuje nic w zamian.
+
+join:
+  # The line that opens the optional form: whom it is for, what to do, and why, in one breath.
+  summary: "Jeśli wpłacasz przelewem, zostaw nam kontakt, żebyśmy mogli podziękować osobiście."
+  # Over the open form: what it does not do.
+  note: "Formularz nie przekazuje pieniędzy i nie uruchamia zlecenia."
+  # The lawful basis for keeping a supporter's contact details (art. 6(1)(a) RODO). The three data
+  # points are named on purpose — a consent that does not say what it covers covers nothing.
+  supportConsentHtml: >-
+    Wyrażam zgodę na przetwarzanie moich danych (imię, nazwisko, e-mail) w celu kontaktu w sprawie
+    wsparcia fundacji, zgodnie z <a href="/polityka-prywatnosci">Polityką prywatności</a>.
+  successTitle: "Dziękujemy."
+  # Keeps the summary's promise and says when: the thanks come once the transfer is seen.
+  successBody: "Odezwiemy się, kiedy przelew dotrze na konto fundacji."
+
+# The patron's way, in Anna Marcisz's own text: her heading and idea, what a patron covers, how
+# close a patron may stand to the work, and the one person to talk to. "Państwo" is hers and is
+# used here and nowhere else on the site.
+patron:
+  title: "Mecenat zaczyna się, zanim dzieło spotka się z publicznością."
+  idea: >-
+    To jedna z najstarszych form obecności przy sztuce: decyzja, że pewnej idei warto umożliwić
+    powstanie, a jej kształt artystyczny zostawić twórcom.
+  about:
+    h3: "Co obejmuje mecenat"
+    body: "Mecenas pokrywa honoraria muzyków jednego koncertu, w całości albo w części."
+  presence:
+    h3: "Obecność przy projekcie"
+    body: >-
+      Jedni chcą być blisko: poznać ideę i sposób powstawania projektu, przyjść na próbę generalną.
+      Inni wolą spotkać się dopiero z gotową formą.
+    # A rehearsal: the context, nothing more (the press pack's caption rule).
+    photoCaption: "Próba VoctEnsemble"
+  contact:
+    lead: >-
+      Jeśli projekt jest Państwu bliski albo chcieliby Państwo lepiej go poznać, zacznijmy od
+      rozmowy.
+    # `{function}` is the contact's KRS function as /fundacja words it.
+    role: "{function} VoctFoundation"
+    # Prefilled into the reader's mail client.
+    mailSubject: "Mecenat VoctFoundation"
+    # Under the patronage address: a patron's office asks for the transfer details next, and they
+    # stand higher on this page beside the tax sentence, so the link names both.
+    transferLink: "Dane do przelewu i odliczenie darowizny"
+
+# Support in kind (the board's question 13): a span from the first need to the last, never a list
+# of what a concert needs. Followed by `mailLink`, which writes to the foundation.
+inKind:
+  body: "Koncert można wesprzeć także tym, czego potrzebuje po drodze, od sali na próby po nagranie."
+  mailLink: "Napisz do fundacji"
+  mailSubject: "Współpraca z VoctFoundation"
+
+# Anna Marcisz's closing sentence: the page ends on it.
 coda: >-
   To, co później staje się wspólnym doświadczeniem słuchaczy, wcześniej zaczyna się między ludźmi,
   dzięki którym koncert może przyjąć swoją formę.
-
-contact:
-  lead: >-
-    Jeśli projekt jest Państwu bliski albo chcieliby Państwo lepiej go poznać, zacznijmy od rozmowy.
-  # `{function}` is the contact's KRS function as /fundacja words it.
-  role: "{function} VoctFoundation"
-  # Prefilled into the reader's mail client.
-  mailSubject: "Mecenat VoctFoundation"
-  # Under the patronage address, the letter's last road: it leads to /fundacja#przelew, where the
-  # transfer details stand beside the tax sentence, so it names both. The registry line an office
-  # copies heads the letter (the letterhead, data).
-  transferLink: "Dane do przelewu i odliczenie darowizny"
-
-proof: "O fundacji: koncerty, ludzie, dokumenty"

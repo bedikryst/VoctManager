@@ -3,7 +3,7 @@
  * @description The bank transfer, the second of the vault's other ways of giving. Folded under
  *  its title so the online form above stays the one road; opening it shows the transfer details
  *  as copy buttons and the recurring-support note (one sentence saying the same details work as a
- *  standing order — the road to /fundacja#wsparcie is the sheet's own closing line, VaultModal).
+ *  standing order — the road to /mecenat is the sheet's own closing line, VaultModal).
  *
  *  THE QR CODE IS FOR A COMPUTER ONLY. It is a static asset (/qr-bank.png, a Polish 2D/KIR
  *  payload generated out of band) that a banking app scans with the phone's camera — which the

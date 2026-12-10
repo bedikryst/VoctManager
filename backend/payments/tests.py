@@ -609,8 +609,8 @@ class ReturnPageTests(APITestCase):
     def test_the_page_gives_the_path_and_the_setting_the_origin_and_outcome(self):
         build = AxeptaPaymentService._build_return_url
         self.assertEqual(
-            build(self.donation_id, 'https://voctensemble.com/?donated=success', '/en/fundacja#wplata'),
-            f'https://voctensemble.com/en/fundacja?donated=success&donation={self.donation_id}#wplata',
+            build(self.donation_id, 'https://voctensemble.com/?donated=success', '/en/mecenat#wplata'),
+            f'https://voctensemble.com/en/mecenat?donated=success&donation={self.donation_id}#wplata',
         )
         self.assertEqual(
             build(self.donation_id, 'https://voctensemble.com/?donated=failure', '/fr'),
@@ -622,11 +622,11 @@ class ReturnPageTests(APITestCase):
         resp = self.client.post(
             self.url,
             {'email': 'donor@example.com', 'amount': '50.00', 'currency': 'PLN',
-             'locale': 'en', 'return_to': '/en/fundacja#wplata'},
+             'locale': 'en', 'return_to': '/en/mecenat#wplata'},
             format='json',
         )
         self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(link_mock.call_args.args[2], '/en/fundacja#wplata')
+        self.assertEqual(link_mock.call_args.args[2], '/en/mecenat#wplata')
 
     @patch('payments.views.AxeptaPaymentService.create_payment_link', return_value='https://pay.example/x')
     def test_a_request_without_a_page_returns_to_the_polish_landing(self, link_mock):

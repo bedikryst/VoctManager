@@ -24,16 +24,16 @@ _MAX_TALLY_AMOUNT = 10_000_000
 _MAX_TALLY_DONORS = 100_000
 
 # The pages the gateway may send a donor back to, so the result is shown where the gift was
-# given and in the donor's language: each locale's landing (the vault) and /fundacja (the gift in
+# given and in the donor's language: each locale's landing (the vault) and /mecenat (the gift in
 # place, its anchor the form's own block). A closed list because the value ends up in a URL the
 # gateway redirects to. The public site mirrors it in web/src/islands/landing/api/donations.ts.
 DONATION_RETURN_PATHS = (
     '/',
     '/en',
     '/fr',
-    '/fundacja#wplata',
-    '/en/fundacja#wplata',
-    '/fr/fundacja#wplata',
+    '/mecenat#wplata',
+    '/en/mecenat#wplata',
+    '/fr/mecenat#wplata',
 )
 
 

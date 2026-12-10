@@ -3,7 +3,7 @@
  * @description The one road OUT of the open vault to another page. The sheet pushes a history
  *  entry on open (VaultModal, overlayHistory.ts), so a bare `<a>` would strand that entry under
  *  the destination and eat the visitor's first back press; `navigateFromOverlay` consumes it.
- *  `close()` runs first because on /fundacja itself the destination is a same-page hash — the
+ *  `close()` runs first because on /mecenat itself the destination is a same-page hash — the
  *  router scrolls without a swap, nothing unmounts, and the sheet would stay open over the
  *  anchor. Used by the sheet's own closing link (VaultModal); `leaveVaultOnInternalLink` also
  *  serves as a delegate should desk-written copy inside the sheet ever carry an internal link.

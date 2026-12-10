@@ -115,7 +115,7 @@ export function useVault(): VaultContextValue {
 
 /**
  * The vault, when the caller stands inside one; `null` for the give form set in a page of its own
- * (/fundacja), which has no sheet to preselect and no terms overlay to open.
+ * (/mecenat), which has no sheet to preselect and no terms overlay to open.
  */
 export function useVaultIfMounted(): VaultContextValue | null {
   return useContext(VaultContext);

@@ -79,8 +79,8 @@ export interface VaultChrome {
   readonly fieldRecipient: string;
   readonly fieldAddress: string;
   readonly fieldTransferTitle: string;
-  /** The sheet's one road out: every other way of giving — a standing order, patronage, a
-      partnership — lives on /fundacja#wsparcie, not in a tab here. */
+  /** The sheet's one road out: every other way of giving lives on /mecenat, not in a tab here; the
+      link lands on the patron's way and support in kind, which the sheet lacks. */
   readonly recurringLink: string;
   /** The terms overlay. */
   readonly termsClose: string;

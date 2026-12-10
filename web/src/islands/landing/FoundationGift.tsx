@@ -1,11 +1,11 @@
 /**
  * @file FoundationGift.tsx
- * @description The one-off online gift as /fundacja sets it in the page: the vault's give form
+ * @description The one-off online gift as /mecenat sets it in the page: the vault's give form
  *  without the vault, and the gateway's answer when the donor comes back. Spec:
  *  docs/specs/web-foundation-build-2026-12.md § 5.
  *
- *  THE DONOR COMES BACK TO THIS BLOCK. The form posts `returnPage: "foundation"`, so the gateway
- *  returns to this locale's /fundacja with `?donated=success|failure` and the block's own anchor
+ *  THE DONOR COMES BACK TO THIS BLOCK. The form posts `returnPage: "mecenat"`, so the gateway
+ *  returns to this locale's /mecenat with `?donated=success|failure` and the block's own anchor
  *  (`#wplata`). On success the form gives way to the thanks; on failure the apology stands above
  *  the form, which is the retry, with the transfer details just above it as the other road. The
  *  query is then taken off the address, so a reload or a shared link does not repeat the answer.
@@ -74,7 +74,7 @@ export function FoundationGift({ lang, copy }: FoundationGiftProps): React.JSX.E
               </div>
             </Typo>
           ) : null}
-          <GiveForm returnPage="foundation" asSentence />
+          <GiveForm returnPage="mecenat" asSentence />
         </>
       )}
     </VaultCopyProvider>

@@ -1,23 +1,21 @@
 # The editorial text of /fundacja — Polish, and Polish only.
 #
-# The foundation's page, read as the programme of the cycle: the church full of listeners, the whole
-# cycle as a register (the recorded evening carries its excerpts), the ask right after the last
-# concert with the ways to support the next one, and who answers for the foundation with its
-# registry. Each fact is printed once, where the reader decides; /mecenat links here for the fees,
-# the tax sentence and the names rule. Written for someone who came to give and for someone
-# checking the foundation first (a patron, a festival, a parish, a firm, a journalist).
-# Spec: docs/specs/web-foundation-build-2026-12.md.
+# The foundation's page for whoever checks it with nobody vouching for it: an evaluator with a grant
+# application, a parish or a festival before an invitation, a sponsor's office, a journalist. It
+# answers whether the foundation exists, what it has done and who answers for it, and never
+# persuades: the opening says what joins the ensemble's record to the legal person, the register
+# shows the record, the invitation, the board and the registry close it. Asking and giving are
+# /mecenat's. Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.2).
 #
-# Tone: the page's own sentences take the shape of Anna Marcisz's text on /mecenat, never its words:
-# one breath around a hinge (a relative clause, "kiedy", "gdy"), people as a relation, the reader
-# addressed once through the verb; dates and places stay in the register. "Ty" where an instruction
-# speaks to a giver. No amount, rate, total or proportion anywhere (the board's decision); the one
-# cost clause says only that the musicians' fees cost the most. No performer's name: Florent de Bazelaire is named as
-# the foundation's president and the cycle's conductor, nobody else who sings or plays.
+# Tone: the material, the statute and the register, in the third person. Every claim can be
+# checked on the page; no future tense, no adjective of value, no promise. The foundation was
+# established ("ustanowiona") on its date: never "istnieje od", and never that it runs ("prowadzi")
+# the ensemble, since the statute says it may. No amount, rate, total or proportion, and nothing
+# about who has paid. No performer's name: the board is named, nobody else who sings or plays.
 #
 # WHAT IS NOT HERE. Counts, dates, titles, towns and posters come from the concert corpus
-# (lib/foundationRecord); registry facts, accounts, addresses and board functions from
-# `data/foundation.ts`; the board's domains from /o-nas's copy. A `{slot}` is where the page puts one.
+# (lib/foundationRecord); registry facts, addresses and board functions from `data/foundation.ts`;
+# the board's domains from /o-nas's copy. A `{slot}` is where the page puts one.
 #
 # TRANSLATIONS ARE NOT HERE. They live in `src/content/pages.{en,fr}.yaml` under `page.fundacja.` +
 # the dotted path below, written by the copy desk. Drafts sit in `copydesk/drafts/{en,fr}/fundacja.yaml`.
@@ -28,23 +26,32 @@
 meta:
   title: "Fundacja VoctFoundation | VoctEnsemble"
   description: >-
-    Za wstęp na Koncerty Duchowe VoctEnsemble płacą darczyńcy Fundacji VoctFoundation. Cały cykl
-    koncertów z nagraniem, darowizna i mecenat, zarząd, dane i dokumenty fundacji.
+    Fundacja VoctFoundation jest zapleczem prawnym zespołu VoctEnsemble. Cały cykl Koncertów
+    Duchowych z nagraniem, zarząd, dane i dokumenty fundacji.
 
 hero:
-  # The situation, stated as it stands, beside the church full of listeners: the many who came in,
-  # the few who paid. The build fails if any of the foundation's concerts is not recorded as free
-  # (lib/foundationRecord).
-  title: "Za wstęp na Koncerty Duchowe płacą darczyńcy."
-  # One sentence under the title, turning on its last word: so far the donors were few, and the next
-  # concert comes about only once they are many. It holds on the record without naming anybody or
-  # any amount; who the few were is private and never implied further.
-  turn: "Dotąd było ich kilku, a następny koncert powstanie dopiero wtedy, gdy będzie ich wielu."
-  # The opening's one action: it lands on the ask, after the register.
-  supportLink: "Jak wesprzeć koncerty"
+  # What joins the record to the legal person, in the office's own words for grant applications:
+  # an evaluator reads a foundation eight months old in the public KRS, and this answers it before
+  # the record is read.
+  title: "Fundacja VoctFoundation jest zapleczem prawnym zespołu VoctEnsemble."
+  # The two dates side by side. `{since}` is the month and year of the cycle's first concert (the
+  # register), `{founded}` the act's date (the registry); the page sets both in the reader's
+  # language. "Ustanowiono", never "istnieje od".
+  line: "Koncerty Duchowe zespół śpiewa od {since} roku, a fundację ustanowiono {founded} roku."
+  # The statute's own sentence on why the foundation carries an ensemble, quoted whole and never
+  # paraphrased (§ 6 ust. 3, its first sentence), and the citation under it. The register's act
+  # does not repeat it.
+  quote: >-
+    W celu zapewnienia ciągłości działalności artystycznej oraz rozwoju jakości wykonawczej
+    Fundacja może prowadzić działalność poprzez stały zespół artystyczny działający w formule
+    zespołu-rezydenta.
+  quoteSource: "Statut fundacji, § 6 ust. 3"
+  # Beside the statute's link (`registry.statuteLink`): leads to the registry rows lower on the
+  # page.
+  registryLink: "Dane rejestrowe"
 
-# The concert whose excerpts the register plays, under the evening they were recorded at, and whose
-# gallery the opening photograph comes from. The player prints its own words (i18n chrome).
+# The concert whose excerpts the register plays, under the evening they were recorded at. The
+# player prints its own words (i18n chrome).
 listen:
   concert: "pochwala-stworzenia"
 
@@ -54,96 +61,24 @@ cycle:
   h2: "Koncerty Duchowe od {since} roku"
   # The register's name for a screen reader; the page does not print it.
   registerLabel: "Wszystkie koncerty cyklu"
-  # The rule across the register at the foundation's act, dated from the registry: its name, then
-  # the statute's own sentence on why the foundation carries an ensemble, quoted whole and never
-  # paraphrased (§ 6 ust. 3, its first sentence), and the citation under it.
+  # The rule across the register at the foundation's act, dated from the registry.
   actRow: "Ustanowienie Fundacji VoctFoundation"
-  actQuote: >-
-    W celu zapewnienia ciągłości działalności artystycznej oraz rozwoju jakości wykonawczej
-    Fundacja może prowadzić działalność poprzez stały zespół artystyczny działający w formule
-    zespołu-rezydenta.
-  actSource: "Statut fundacji, § 6 ust. 3"
   # Marks a sung Mass in the register; it is never counted.
   liturgy: "liturgia"
   # Leads the outlets that covered an evening (from the corpus's `links[].outlet`), under it.
   press: "Relacje:"
   allLink: "Koncerty na stronie zespołu"
 
-# The ask: the next entry after the last concert of the register.
-support:
-  h2: "Jak wesprzeć koncerty"
-  # The ask, over the singers at their scores. First, in one breath, where a concert is made and
-  # what that work costs: the only cost statement either page carries (/mecenat links here for it),
-  # the musicians' fees cost the most; no amount, no proportion.
-  cost: >-
-    Koncert powstaje na próbach, na których muzycy składają go z pojedynczych głosów, i to
-    honoraria za tę pracę kosztują najwięcej.
-  # Then, on its own line, the reader asked once, through the verb. "Następny" answers the
-  # opening's next concert; no date, since none is announced.
-  ask: "Zacznij z nami następny."
-  donation:
-    h3: "Darowizna"
-    # Stands above the transfer details, which a standing order is set up from. First, in one
-    # breath, why a monthly gift counts most: musicians are engaged in the months before a concert,
-    # and a monthly gift is the one that arrives then. Then both monthly roads: a standing order
-    # from the details below, or a card on the foundation's Zrzutka.pl page, whose link the page
-    # sets at {zrzutka} (the online form takes one-off gifts).
-    body: >-
-      Umawiając muzyków na koncert, najbardziej liczymy na tych, którzy wpłacają co miesiąc, bo ich
-      darowizny przychodzą także w miesiącach, kiedy koncertu jeszcze nie ma. Taką darowiznę
-      ustawisz jako zlecenie stałe w swoim banku albo kartą w serwisie {zrzutka}.
-    # Beside the transfer details; the online form, the giver's own sentence, follows it.
-    oneOff: "Jednorazowo wpłacisz przelewem na to samo konto albo tutaj, online."
-  # Patronage is decided in a conversation, so the part has no sentence: the person's portrait, name
-  # and function (data, MECENAT_CONTACT) and the patronage address are the whole of it. The link
-  # names the question /mecenat answers, the only place that says what a patron covers.
-  mecenat:
-    h3: "Mecenat"
-    link: "Co obejmuje mecenat"
-  # The invitation: the head is the act, the address under it, and the buildings that have hosted
-  # the cycle (from the register) are its proof. No sentence names who may invite.
-  partnership:
-    h3: "Zaproś zespół"
-    # Over the list of buildings; they are the subject, so the verb takes their plural.
-    hostsLabel: "Gościły nas"
-    # Prefilled into the reader's mail client — copy, so a French reader's message arrives with a
-    # French subject.
-    bookingSubject: "Zaproszenie VoctEnsemble"
-    # Support in kind (the board's question 13), the one thing this part cannot show: a span from
-    # the first need to the last, never a list of what a concert needs. Followed by `mailLink`.
-    inKind: "Koncert można wesprzeć także tym, czego potrzebuje po drodze, od sali na próby po nagranie."
-    mailLink: "Napisz do fundacji"
-    mailSubject: "Współpraca z VoctFoundation"
-
-transfer:
-  h3: "Dane do przelewu"
-  recipientLabel: "Odbiorca"
-  accountLabel: "Numer konta"
-  eurLabel: "Konto w euro, dla przelewów z zagranicy"
-  titleLabel: "Tytuł przelewu"
-  bankLabel: "Bank"
-  scope: "Darowizny wspierają działalność statutową fundacji, w tym koncerty VoctEnsemble."
-  # Covers patrons as well: /mecenat links here for it.
-  namesRule: "Nazwisk darczyńców nie publikujemy."
-  # The board's decision (spec § 2, Q4): printed unconditionally, no article numbers. /mecenat
-  # links here for it.
-  tax: >-
-    Darowiznę na cele statutowe fundacji można odliczyć od dochodu: w PIT do 6%, w CIT do 10%.
-    Warunkiem jest przelew na konto fundacji i to, że darczyńca nie otrzymuje nic w zamian.
-
-join:
-  # The line that opens the optional form: whom it is for, what to do, and why, in one breath.
-  summary: "Jeśli wpłacasz przelewem, zostaw nam kontakt, żebyśmy mogli podziękować osobiście."
-  # Over the open form: what it does not do.
-  note: "Formularz nie przekazuje pieniędzy i nie uruchamia zlecenia."
-  # The lawful basis for keeping a supporter's contact details (art. 6(1)(a) RODO). The three data
-  # points are named on purpose — a consent that does not say what it covers covers nothing.
-  supportConsentHtml: >-
-    Wyrażam zgodę na przetwarzanie moich danych (imię, nazwisko, e-mail) w celu kontaktu w sprawie
-    wsparcia fundacji, zgodnie z <a href="/polityka-prywatnosci">Polityką prywatności</a>.
-  successTitle: "Dziękujemy."
-  # Keeps the summary's promise and says when: the thanks come once the transfer is seen.
-  successBody: "Odezwiemy się, kiedy przelew dotrze na konto fundacji."
+# The invitation, right after the last concert: the head is the act, the booking address under it,
+# and the buildings that have hosted the cycle (from the register) are its proof. No sentence names
+# who may invite.
+invitation:
+  h2: "Zaproś zespół"
+  # Over the list of buildings; they are the subject, so the verb takes their plural.
+  hostsLabel: "Gościły nas"
+  # Prefilled into the reader's mail client — copy, so a French reader's message arrives with a
+  # French subject.
+  bookingSubject: "Zaproszenie VoctEnsemble"
 
 board:
   h2: "Kto odpowiada za fundację"

@@ -133,12 +133,12 @@ export const TRANSLATED_ROUTES: ReadonlySet<string> = new Set<string>([
   // whose four destinations are written by hand in SiteChrome.
   "/newsletter",
   // The foundation's page. In for the same reason as /kontakt: it is where the nav's Fundacja
-  // entry, both footers, the vault's recurring-support link and every institutional link on the
-  // site point, so an English reader must land on the English chrome. Its prose falls back per
+  // entry, both footers and every institutional link on the site point, so an English reader must land on the English chrome. Its prose falls back per
   // field until the desk's translations land.
   "/fundacja",
-  // The patron's letter page. Reached by a personal link and from /fundacja, never from the nav;
-  // in the set so a French patron's link and the foundation page's door both land in French.
+  // The page about money: the ask, the donation and the patron's way. Reached by a personal link,
+  // the landing's door, the vault's closing line and /fundacja's foot, never from the nav; in the
+  // set so a French reader's link and every door land in French.
   "/mecenat",
   "/koncerty/wcielenie",
   "/koncerty/wolanie-gor",

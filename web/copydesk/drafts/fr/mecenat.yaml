@@ -1,26 +1,57 @@
 # page.mecenat — FR draft. Same flat shape as the overlay it will become.
-# Keys carry the `page.` namespace. The page addresses the reader formally throughout (vous).
+# Keys carry the `page.` namespace; `Html` fields are written exactly as the reader receives them.
+# The page says vous throughout: the ask and the donation as well as the patron's way.
 # Write the space before « : », « ; », « ? »: `lib/typo.ts` makes it unbreakable at build.
-# `{function}` is filled by the page — keep it. No amount anywhere.
+# `{slots}` are filled by the page — keep every one of them. No amount anywhere; nothing about
+# who has paid. Links carry no arrow.
 # Not the overlay: `make copy-draft` carries these in as proposals; `make copy-apply` writes them.
 
 page.mecenat.meta.title: "Mécénat | Fondation VoctFoundation"
-page.mecenat.meta.description: "Le mécénat de la fondation VoctFoundation : prendre part à la naissance des concerts, avant leur rencontre avec le public. Ce qu'il couvre et à qui en parler."
-page.mecenat.h1: "Le mécénat commence avant que l'œuvre ne rencontre son public."
-page.mecenat.idea: "C'est l'une des plus anciennes manières d'être présent auprès de l'art : décider qu'une idée mérite de voir le jour, et laisser sa forme artistique aux créateurs."
+page.mecenat.meta.description: "Ce sont les donateurs de la fondation VoctFoundation qui paient l'entrée aux Concerts Spirituels de VoctEnsemble. Le don mensuel ou ponctuel, le mécénat d'un concert et le soutien en nature."
 
-page.mecenat.about.h2: "Ce que couvre le mécénat"
-page.mecenat.about.body: "Le mécène prend en charge les cachets des musiciens d'un concert, en totalité ou en partie."
+page.mecenat.hero.title: "Ce sont les donateurs qui paient l'entrée aux Concerts Spirituels."
+page.mecenat.hero.turn: "Jusqu'ici, ils étaient quelques-uns, et le prochain concert ne verra le jour que lorsqu'ils seront nombreux."
+page.mecenat.hero.supportLink: "Comment soutenir les concerts"
 
-page.mecenat.presence.h2: "Être présent auprès du projet"
-page.mecenat.presence.body: "Certains veulent être proches : découvrir l'idée et la manière dont le projet se construit, assister à la répétition générale. D'autres préfèrent ne rencontrer que l'œuvre achevée."
-page.mecenat.presence.photoCaption: "Répétition de VoctEnsemble"
+page.mecenat.support.h2: "Comment soutenir les concerts"
+page.mecenat.support.cost: "Un concert naît pendant les répétitions, où les musiciens l'assemblent voix par voix, et ce sont les cachets de ce travail qui coûtent le plus."
+page.mecenat.support.ask: "Commencez le prochain avec nous."
+page.mecenat.support.proof: "La fondation : concerts, équipe, documents"
+
+page.mecenat.donation.h3: "Don"
+page.mecenat.donation.body: "Quand nous engageons les musiciens pour un concert, nous comptons surtout sur ceux qui donnent chaque mois, car leurs dons arrivent aussi les mois où il n'y a pas encore de concert. Vous pouvez mettre en place un tel don par un virement permanent dans votre banque, ou par carte sur {zrzutka}."
+page.mecenat.donation.oneOff: "Pour un don ponctuel, faites un virement sur le même compte ou donnez ici, en ligne."
+
+page.mecenat.transfer.h3: "Coordonnées bancaires"
+page.mecenat.transfer.recipientLabel: "Bénéficiaire"
+page.mecenat.transfer.accountLabel: "Numéro de compte"
+page.mecenat.transfer.eurLabel: "Compte en euros, pour les virements depuis l'étranger"
+page.mecenat.transfer.titleLabel: "Libellé du virement"
+page.mecenat.transfer.bankLabel: "Banque"
+page.mecenat.transfer.scope: "Les dons soutiennent l'activité statutaire de la fondation, dont les concerts de VoctEnsemble."
+page.mecenat.transfer.namesRule: "Nous ne publions pas les noms des donateurs."
+page.mecenat.transfer.tax: "Selon le droit fiscal polonais, un don aux buts statutaires de la fondation est déductible du revenu : jusqu'à 6 % au titre de l'impôt sur le revenu (PIT), jusqu'à 10 % au titre de l'impôt sur les sociétés (CIT). Il faut pour cela un virement sur le compte de la fondation, et que le donateur ne reçoive rien en contrepartie."
+
+page.mecenat.join.summary: "Si vous donnez par virement, laissez-nous vos coordonnées pour que nous puissions vous remercier personnellement."
+page.mecenat.join.note: "Le formulaire ne transfère pas d'argent et ne crée aucun virement."
+page.mecenat.join.supportConsentHtml: "J'accepte le traitement de mes données (prénom, nom, adresse e-mail) afin d'être contacté au sujet du soutien à la fondation, conformément à la <a href=\"/polityka-prywatnosci\">politique de confidentialité</a>."
+page.mecenat.join.successTitle: "Merci."
+page.mecenat.join.successBody: "Nous vous écrirons dès que votre virement sera arrivé sur le compte de la fondation."
+
+page.mecenat.patron.title: "Le mécénat commence avant que l'œuvre ne rencontre son public."
+page.mecenat.patron.idea: "C'est l'une des plus anciennes manières d'être présent auprès de l'art : décider qu'une idée mérite de voir le jour, et laisser sa forme artistique aux créateurs."
+page.mecenat.patron.about.h3: "Ce que couvre le mécénat"
+page.mecenat.patron.about.body: "Le mécène prend en charge les cachets des musiciens d'un concert, en totalité ou en partie."
+page.mecenat.patron.presence.h3: "Être présent auprès du projet"
+page.mecenat.patron.presence.body: "Certains veulent être proches : découvrir l'idée et la manière dont le projet se construit, assister à la répétition générale. D'autres préfèrent ne rencontrer que l'œuvre achevée."
+page.mecenat.patron.presence.photoCaption: "Répétition de VoctEnsemble"
+page.mecenat.patron.contact.lead: "Si ce projet vous tient à cœur, ou si vous souhaitez le découvrir de plus près, commençons par une conversation."
+page.mecenat.patron.contact.role: "{function}, fondation VoctFoundation"
+page.mecenat.patron.contact.mailSubject: "Mécénat de la fondation VoctFoundation"
+page.mecenat.patron.contact.transferLink: "Coordonnées bancaires et déduction fiscale"
+
+page.mecenat.inKind.body: "On peut aussi soutenir un concert avec ce dont il a besoin en chemin, de la salle de répétition à l'enregistrement."
+page.mecenat.inKind.mailLink: "Écrire à la fondation"
+page.mecenat.inKind.mailSubject: "Collaboration avec la fondation VoctFoundation"
 
 page.mecenat.coda: "Ce qui devient ensuite l'expérience commune des auditeurs commence plus tôt, entre les personnes grâce auxquelles le concert peut prendre forme."
-
-page.mecenat.contact.lead: "Si ce projet vous tient à cœur, ou si vous souhaitez le découvrir de plus près, commençons par une conversation."
-page.mecenat.contact.role: "{function}, fondation VoctFoundation"
-page.mecenat.contact.mailSubject: "Mécénat de la fondation VoctFoundation"
-page.mecenat.contact.transferLink: "Coordonnées bancaires et déduction fiscale"
-
-page.mecenat.proof: "La fondation : concerts, équipe, documents"

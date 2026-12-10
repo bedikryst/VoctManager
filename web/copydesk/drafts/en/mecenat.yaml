@@ -1,25 +1,56 @@
 # page.mecenat — EN draft. Same flat shape as the overlay it will become.
-# Keys carry the `page.` namespace. The page addresses the reader formally throughout.
-# `{function}` is filled by the page — keep it. No amount anywhere.
+# Keys carry the `page.` namespace; `Html` fields are written exactly as the reader receives them.
+# The ask and the donation address a giver plainly (you); the patron's way keeps Anna Marcisz's
+# formal address. `{slots}` are filled by the page — keep every one of them.
+# No amount anywhere; nothing about who has paid. Links carry no arrow.
 # Not the overlay: `make copy-draft` carries these in as proposals; `make copy-apply` writes them.
 
 page.mecenat.meta.title: "Patronage | The VoctFoundation"
-page.mecenat.meta.description: "Patronage at the VoctFoundation: a part in how concerts come into being, before they meet their audience. What it covers and whom to talk to."
-page.mecenat.h1: "Patronage begins before a work meets its audience."
-page.mecenat.idea: "It is one of the oldest ways of being present in the arts: the decision that an idea deserves to come into being, with its artistic shape left to the artists."
+page.mecenat.meta.description: "Donors to the VoctFoundation pay for entry to VoctEnsemble's Spiritual Concerts. A monthly or one-off donation, the patronage of a concert, and support in kind."
 
-page.mecenat.about.h2: "What patronage covers"
-page.mecenat.about.body: "A patron covers the musicians' fees for one concert, in whole or in part."
+page.mecenat.hero.title: "Donors pay for entry to the Spiritual Concerts."
+page.mecenat.hero.turn: "So far there have been a few, and the next concert will happen only once there are many."
+page.mecenat.hero.supportLink: "How to support the concerts"
 
-page.mecenat.presence.h2: "Being present"
-page.mecenat.presence.body: "Some patrons want to be close: to learn the idea and how the project is made, and to come to the dress rehearsal. Others prefer to meet only the finished work."
-page.mecenat.presence.photoCaption: "VoctEnsemble rehearsal"
+page.mecenat.support.h2: "How to support the concerts"
+page.mecenat.support.cost: "A concert comes into being at rehearsals, where the musicians put it together voice by voice, and it is the fees for that work that cost the most."
+page.mecenat.support.ask: "Start the next one with us."
+page.mecenat.support.proof: "About the foundation: concerts, people, documents"
+
+page.mecenat.donation.h3: "Donation"
+page.mecenat.donation.body: "When we engage musicians for a concert, we count most on those who give every month, because their gifts keep coming in the months when there is no concert yet. You can set up such a gift as a standing order in your bank, or by card on {zrzutka}."
+page.mecenat.donation.oneOff: "For a one-off gift, transfer to the same account or give here, online."
+
+page.mecenat.transfer.h3: "Bank details"
+page.mecenat.transfer.recipientLabel: "Recipient"
+page.mecenat.transfer.accountLabel: "Account number"
+page.mecenat.transfer.eurLabel: "Euro account, for transfers from abroad"
+page.mecenat.transfer.titleLabel: "Payment reference"
+page.mecenat.transfer.bankLabel: "Bank"
+page.mecenat.transfer.scope: "Donations support the foundation's statutory activity, including VoctEnsemble's concerts."
+page.mecenat.transfer.namesRule: "We do not publish donors' names."
+page.mecenat.transfer.tax: "Under Polish tax law, a donation to the foundation's statutory purposes can be deducted from income: up to 6% in personal income tax (PIT), up to 10% in corporate income tax (CIT). The conditions are a bank transfer to the foundation's account and that the donor receives nothing in return."
+
+page.mecenat.join.summary: "If you give by bank transfer, leave us your details so that we can thank you personally."
+page.mecenat.join.note: "The form moves no money and starts no standing order."
+page.mecenat.join.supportConsentHtml: "I consent to the processing of my data (first name, last name, e-mail) for the purpose of contact about supporting the foundation, in accordance with the <a href=\"/polityka-prywatnosci\">Privacy Policy</a>."
+page.mecenat.join.successTitle: "Thank you."
+page.mecenat.join.successBody: "We will be in touch once your transfer reaches the foundation's account."
+
+page.mecenat.patron.title: "Patronage begins before a work meets its audience."
+page.mecenat.patron.idea: "It is one of the oldest ways of being present in the arts: the decision that an idea deserves to come into being, with its artistic shape left to the artists."
+page.mecenat.patron.about.h3: "What patronage covers"
+page.mecenat.patron.about.body: "A patron covers the musicians' fees for one concert, in whole or in part."
+page.mecenat.patron.presence.h3: "Being present"
+page.mecenat.patron.presence.body: "Some patrons want to be close: to learn the idea and how the project is made, and to come to the dress rehearsal. Others prefer to meet only the finished work."
+page.mecenat.patron.presence.photoCaption: "VoctEnsemble rehearsal"
+page.mecenat.patron.contact.lead: "If this project is close to your heart, or you would like to know it better, let us begin with a conversation."
+page.mecenat.patron.contact.role: "{function}, VoctFoundation"
+page.mecenat.patron.contact.mailSubject: "Patronage at the VoctFoundation"
+page.mecenat.patron.contact.transferLink: "Bank details and tax deduction"
+
+page.mecenat.inKind.body: "A concert can also be supported with what it needs along the way, from a rehearsal room to the recording."
+page.mecenat.inKind.mailLink: "Write to the foundation"
+page.mecenat.inKind.mailSubject: "Working with the VoctFoundation"
 
 page.mecenat.coda: "What later becomes the listeners' shared experience begins earlier, between the people who make it possible for the concert to take its form."
-
-page.mecenat.contact.lead: "If this project is close to your heart, or you would like to know it better, let us begin with a conversation."
-page.mecenat.contact.role: "{function}, VoctFoundation"
-page.mecenat.contact.mailSubject: "Patronage at the VoctFoundation"
-page.mecenat.contact.transferLink: "Bank details and tax deduction"
-
-page.mecenat.proof: "About the foundation: concerts, people, documents"

@@ -11,12 +11,12 @@
  *  is not the one they were reading a second earlier.
  *
  *  INSIDE THE VAULT OR IN A PAGE. In the vault the form publishes `preselect()` and a consent
- *  acceptor, and its terms open in the vault's overlay. Set in a page of its own (/fundacja,
- *  islands/foundation/FoundationGift) there is no vault: the terms are a link to their page, opened
+ *  acceptor, and its terms open in the vault's overlay. Set in a page of its own (/mecenat,
+ *  islands/landing/FoundationGift) there is no vault: the terms are a link to their page, opened
  *  in a new tab so the form keeps what was typed. The page dresses the form; this file sets no
  *  look of its own beyond the class names.
  *
- *  AS A SENTENCE. /fundacja passes `asSentence`: the amounts stand inside the giver's own sentence
+ *  AS A SENTENCE. /mecenat passes `asSentence`: the amounts stand inside the giver's own sentence
  *  ("Wpłacam 50 zł / 100 zł / 200 zł albo inną kwotę"), still one radio group, and the submit says
  *  only where it goes, since the sentence already carries the amount. The vault never passes it.
  * @module islands/landing/vault/GiveForm

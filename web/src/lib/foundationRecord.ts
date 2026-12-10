@@ -20,7 +20,7 @@
  *  evening; on a concert sung more than once its `on` date says which, and a missing or unmatched
  *  date fails the build rather than file the article under the wrong town.
  *
- *  THE LEAD SAYS FREE. /fundacja states that the foundation's concerts are free to enter, so a
+ *  THE HEADLINE SAYS FREE. /mecenat states that the foundation's concerts are free to enter, so a
  *  cycle performance from the foundation's act on that is not recorded as free fails the build:
  *  the sentence must be rewritten before the page can say something false.
  * @module lib/foundationRecord
@@ -142,7 +142,7 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
   const unfree = cycleEvenings.find(({ evening }) => evening.date >= FOUNDATION.foundedOn && evening.admission !== "free");
   if (unfree) {
     throw new Error(
-      `[foundationRecord] ${unfree.entry.id} on ${unfree.evening.date} is the foundation's and is not recorded as free; /fundacja's lead says it is. Rewrite the lead or the record.`,
+      `[foundationRecord] ${unfree.entry.id} on ${unfree.evening.date} is the foundation's and is not recorded as free; /mecenat's headline says it is. Rewrite the headline or the record.`,
     );
   }
   const since = cycleEvenings[0]?.evening.date.slice(0, 4);

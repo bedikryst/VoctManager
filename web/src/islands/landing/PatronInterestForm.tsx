@@ -1,6 +1,6 @@
 /**
  * @file PatronInterestForm.tsx
- * @description The patron-interest form as /fundacja mounts it: first name, last name, e-mail and
+ * @description The transfer notice as /mecenat mounts it: first name, last name, e-mail and
  *  the purpose-specific consent, posted to the existing patronage endpoint. It records that a
  *  reader intends to support the foundation regularly; it moves no money and creates no standing
  *  order — the page says so beside it, and the receipt says it again.
@@ -19,7 +19,7 @@
 import { useCallback, useId, useRef, useState } from "react";
 
 import { submitPatronInterest } from "./api/patronage";
-import type { PatronFormChrome } from "../../i18n/content/fundacja";
+import type { PatronFormChrome } from "../../i18n/content/mecenat";
 import { GOALS, track } from "../../lib/plausible";
 
 export interface PatronInterestFormProps {

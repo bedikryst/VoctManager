@@ -116,7 +116,7 @@ qr:
     w aplikacji.
   recurringLabel: "Wsparcie co miesiąc · zlecenie stałe"
   # One practical sentence about THESE details, no link: the sheet's closing line (skarbiecChrome
-  # `recurringLink`, drawn once FOUNDATION_PAGE_LINKED) is the one road to /fundacja#wsparcie,
+  # `recurringLink`, drawn once FOUNDATION_PAGE_LINKED) is the one road to /mecenat,
   # right under this card. The offer —
   # amounts, what patronage means, how to tell us — has one home there and this note must not grow
   # back into a second copy of it.

@@ -6,8 +6,8 @@
  *  stands alone; Zrzutka and the bank transfer sit under it as the other ways, for a reader who
  *  already knows they would rather pay elsewhere. Three equal cards would ask a visitor to pick a
  *  payment rail before deciding to give at all. Recurring support is not a second intent here — every
- *  other way of giving (a standing order, patronage, a partnership) has one home,
- *  `/fundacja#wsparcie`, and once FOUNDATION_PAGE_LINKED the sheet ends on a link to it.
+ *  other way of giving has one home, /mecenat, and once FOUNDATION_PAGE_LINKED the sheet ends on a
+ *  link to what the sheet lacks there: the patron's way and support in kind (`#mecenat`).
  *  Manages browser-history integration (back closes), Lenis stop/start while open, the
  *  campaign line, and the `body.vault-open` flag for chrome theming. Web/Astro port.
  * @module islands/landing/vault/VaultModal
@@ -47,7 +47,7 @@ export function VaultModal(): React.JSX.Element {
     dismissOverlayEntry("vaultOpen", close);
   }, [close]);
 
-  const hrefSupport = `${localizePath("/fundacja", lang)}#wsparcie`;
+  const hrefSupport = `${localizePath("/mecenat", lang)}#mecenat`;
   const leaveVault = useLeaveVault();
 
   useBodyClass(isOpen ? "vault-open" : null);

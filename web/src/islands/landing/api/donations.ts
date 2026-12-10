@@ -5,7 +5,7 @@
  * cookie-less so the SPA session CSRF token is not required.
  *
  *  THE DONOR RETURNS TO THE PAGE THEY GAVE FROM, in their own language: the vault's gift to this
- *  locale's landing, where its thank-you and retry overlays live; /fundacja's gift in place to the
+ *  locale's landing, where its thank-you and retry overlays live; /mecenat's gift in place to the
  *  form's own block. The backend accepts only these paths (payments/serializers.py
  *  `DONATION_RETURN_PATHS`), because the value ends up in a URL the gateway redirects to.
  * @module islands/landing/api/donations
@@ -17,7 +17,7 @@ import type { GiveCurrency } from "../constants/giveTiers";
 
 const RETURN_PATHS = {
   landing: { pl: "/", en: "/en", fr: "/fr" },
-  foundation: { pl: "/fundacja#wplata", en: "/en/fundacja#wplata", fr: "/fr/fundacja#wplata" },
+  mecenat: { pl: "/mecenat#wplata", en: "/en/mecenat#wplata", fr: "/fr/mecenat#wplata" },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 /** Which page a donation form stands on, and so where the gateway sends the donor back. */

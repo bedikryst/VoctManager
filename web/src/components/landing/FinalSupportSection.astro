@@ -26,11 +26,11 @@ interface Props {
 }
 const { copy, chrome, lang } = Astro.props;
 
-// The third door: regular support, patronage and the companies' route live on the foundation's
-// page, not in this section — the tiers above are the vault's, and the vault is for one-off
-// giving. It opens on the page's support section, which is what its label names, rather than on
-// the page's hero. Drawn only once FOUNDATION_PAGE_LINKED (data/foundationSupport).
-const hrefFoundation = `${localizePath("/fundacja", lang)}#wsparcie`;
+// The third door: regular support, patronage and support in kind live on /mecenat, not in this
+// section — the tiers above are the vault's, and the vault is for one-off giving. It opens on the
+// page's opening, which says why these concerts need many givers before it asks. Drawn only once
+// FOUNDATION_PAGE_LINKED (data/foundationSupport).
+const hrefMecenat = localizePath("/mecenat", lang);
 
 const bg = bleedPair("swiatlo-krzyz");
 
@@ -207,7 +207,7 @@ const tiers = copy.tiers.map((tier) => {
           {copy.writeCta}
         </a>
         {FOUNDATION_PAGE_LINKED && (
-          <a class="secondary-link" href={hrefFoundation}>
+          <a class="secondary-link" href={hrefMecenat}>
             {chrome.foundationLink}
           </a>
         )}

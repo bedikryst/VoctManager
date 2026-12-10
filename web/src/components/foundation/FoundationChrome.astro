@@ -9,9 +9,9 @@
  *  register's own words. The ensemble's bar (wordmark left, doors right, fixed, a hairline) is a
  *  site's frame; this is the sender's block in the top left corner of a Polish letter: name, seat,
  *  numbers, one block, nothing to its right and no rule under it. It stands in the page's flow and
- *  scrolls away with the first screen. It carries no navigation: the act is the opening's button,
- *  patronage is a way in the ask and a door in the foot, and the ensemble's site is the foot's
- *  `VoctEnsemble` (FoundationFoot), which also holds the language switch.
+ *  scrolls away with the first screen. It carries no navigation: /mecenat is a door in the foot and
+ *  /fundacja the name here, and the ensemble's site is the foot's `VoctEnsemble` (FoundationFoot),
+ *  which also holds the language switch. Both pages open at night, so it stands on the night.
  *
  *  THE REGISTER'S FACTS, NOT COPY. The name, the seat, KRS and NIP are `data/foundation.ts`, the same
  *  in every locale. /mecenat prints no registry line of its own: an office copies it from here,
@@ -28,15 +28,13 @@ interface Props {
   /** The page this letterhead heads, as a canonical Polish path. */
   current: "/fundacja" | "/mecenat";
   lang: Locale;
-  /** The ground it stands on: "night" opens /fundacja's evenings, "paper" heads /mecenat's letter. */
-  ground: "night" | "paper";
 }
-const { current, lang, ground } = Astro.props;
+const { current, lang } = Astro.props;
 const hrefFoundation = localizePath("/fundacja", lang);
 ---
 
 {/* `data-desk="none"`: the register's facts, none of them a desk field (comment-mode/match.ts). */}
-<header class="vf-head" data-ground={ground} data-desk="none">
+<header class="vf-head" data-desk="none">
   <div class="vf-head-in">
     {
       current === "/fundacja" ? (
@@ -55,17 +53,12 @@ const hrefFoundation = localizePath("/fundacja", lang);
 </header>
 
 <style>
+  /* Both pages' openings begin under it, so it stands on their night (`.fp-night`'s ratios). */
   .vf-head {
-    --head-ink: var(--ink);
-    --head-muted: color-mix(in oklab, var(--ink) 60%, var(--paper));
-    font-family: "Brygada 1918", Georgia, serif;
-    color: var(--head-ink);
-    background: var(--paper);
-  }
-  /* /fundacja's evenings begin under it, so it stands on their night (`.fp-night`'s ratios). */
-  .vf-head[data-ground="night"] {
     --head-ink: var(--fp-paper);
     --head-muted: color-mix(in oklab, var(--fp-paper) 64%, var(--night));
+    font-family: "Brygada 1918", Georgia, serif;
+    color: var(--head-ink);
     background: var(--night);
   }
 

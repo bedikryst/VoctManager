@@ -1,13 +1,18 @@
 /**
  * @file foundation-page.css
- * @description The grid and the type scale of /fundacja and /mecenat, imported by both pages beside
- *  foundation-type.css. The pages read as the programme of the cycle, and the register's grammar is
- *  the whole page's: one margin column that carries the order (the years, the ways of giving, the
- *  board, the registry), and one content grid beside it, the same for every section on both pages.
- *  Spec: docs/specs/web-foundation-build-2026-12.md § 5.
+ * @description The grid, the type scale and the opening of /fundacja and /mecenat, imported by both
+ *  pages beside foundation-type.css. The pages read as the programme of the cycle, and the
+ *  register's grammar is the whole page's: one margin column that carries the order (the years,
+ *  the ways of giving, the board, the registry), and one content grid beside it, the same for every
+ *  section on both pages. Spec: docs/specs/web-foundation-build-2026-12.md § 4–5.
  *
- *  THE NIGHT. `.fp-night` is the ground of /fundacja's evenings: paper and ink swap inside it, so
- *  every rule written in ink and muted reads on it unchanged.
+ *  THE NIGHT. `.fp-night` is the ground the evenings' photographs were taken in, and both pages open
+ *  on it: paper and ink swap inside it, so every rule written in ink and muted reads on it
+ *  unchanged.
+ *
+ *  THE OPENING. Both pages open with one composition: the headline from the margin's edge, wholly
+ *  off the photograph; under it the page's own words on the margin and c1, the evening's frame on
+ *  c2–c3 beside them, crossing the fold. Each page keeps only what its words carry.
  *
  *  THE GRID. One measure, 1240, the letterhead's and the foot's. From 1024px: `[margin] [c1] [c2] [c3]`; from
  *  720px: `[margin] [c1] [c2]`; below 720 one column, where a margin label stands over its content.
@@ -22,11 +27,17 @@
  *  that follows a photograph. `.fp-body` is the content, a subgrid of the content columns; its
  *  children run on c1–c2 unless a column class places them elsewhere.
  *
- *  THE SCALE. Five sizes and two inks for both pages. Display is the H1 alone; lead is the lead, the
- *  ask and the letter's opening and closing; reading is running text and every entry (a title in
+ *  THE SCALE. Five sizes and two inks for both pages. Display is the patron's heading alone; lead is
+ *  the lead and the patron's idea and coda; reading is running text and every entry (a title in
  *  italic, a name at 500); label is the margin's voice and the register's evenings; small is notes,
  *  captions, places, press and the fact labels. Ink, and muted for what is secondary. Weights stay
  *  inside the face's 400–700.
+ *
+ *  THE FRAMES' SIZES. Four more, from the reference frames (one-page file § 12, stage 1), named for
+ *  where the night first uses them: the opening's headline (≈ 88px at 1440), the cycle's contents
+ *  (≈ 65px), a programme's title (36px), an evening's day. The rest of both pages reuses them rather
+ *  than adding its own: the ask's sentence at the title's size, the ways' names at the title's,
+ *  the account number and an address at the day's.
  * @module styles/foundation-page
  */
 
@@ -61,6 +72,14 @@ body:is(.page-fundacja, .page-mecenat) {
   --fp-reading: clamp(18px, 1.35vw, 20px);
   --fp-label: clamp(16px, 1.2vw, 17px);
   --fp-small: 15px;
+
+  --fp-h1: clamp(40px, 6.1vw, 92px);
+  --fp-h2: clamp(32px, 4.5vw, 68px);
+  --fp-title: clamp(22px, 2.5vw, 37px);
+  --fp-day: clamp(20px, 2.2vw, 32px);
+  /* Air over an anchor's target: nothing is fixed over the page, so a link lands its block just
+     under the viewport's top rather than flush with it. */
+  --fp-anchor-air: clamp(20px, 3vw, 40px);
 
   --fp-gap: clamp(24px, 3vw, 44px);
   --fp-margin: calc(var(--fp-label) * 9.5);
@@ -242,6 +261,125 @@ body:is(.page-fundacja, .page-mecenat) {
 .fp-link:hover,
 .fp-link:focus-visible {
   text-decoration-color: currentColor;
+}
+
+/* A way's name (the invitation, the donation) at a programme title's size. */
+.fp-way-name {
+  margin: 0;
+  font-size: var(--fp-title);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.006em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+/* An address that is the act itself, at the account number's size, underlined as the pages' links
+   are. */
+.fp-address {
+  margin: 18px 0 0;
+  font-size: var(--fp-day);
+  line-height: 1.2;
+}
+.fp-address a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  overflow-wrap: anywhere;
+  transition: text-decoration-color 0.25s var(--ease);
+}
+.fp-address a:hover,
+.fp-address a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+/* ── The opening ──────────────────────────────────────────────────────────────────────────────────
+   On a phone the headline and the page's words come first, under the letterhead, the frame entering
+   under them and the caption last; the reading order is the desktop's. From 1024px the margin and
+   three columns: the headline over the margin, c1 and c2, wholly off the photograph, so no locale's
+   line breaks can leave a word half on the frame; under it the words on the margin and c1 and the
+   frame on c2–c3 beside them, crossing the fold. Both start one step under the headline, so the
+   words read as its continuation and the frame as what it is about. */
+.fp-opening {
+  padding-top: clamp(16px, 2vw, 28px);
+}
+.fp-opening-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fp-opening-title {
+  order: 1;
+  margin: clamp(28px, 6vw, 40px) 0 0;
+  max-width: 9.2em;
+  font-size: var(--fp-h1);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.fp-opening-photo {
+  order: 3;
+  margin: clamp(40px, 10vw, 56px) 0 0;
+}
+.fp-opening-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.fp-opening-text {
+  order: 2;
+  margin-top: 24px;
+}
+/* The sentence under the headline, in roman at a programme title's size. */
+.fp-opening-turn {
+  margin: 0;
+  font-size: var(--fp-title);
+  line-height: 1.24;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.fp-opening-caption {
+  order: 4;
+  margin: 12px 0 0;
+}
+@media (min-width: 1024px) {
+  .fp-opening {
+    padding-top: clamp(56px, 6.5vw, 112px);
+  }
+  .fp-opening-stage {
+    --fp-opening-step: clamp(40px, 4.5vw, 64px);
+    grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr));
+    column-gap: var(--fp-gap);
+  }
+  .fp-opening-title {
+    order: 0;
+    grid-column: 1 / 4;
+    grid-row: 1;
+    margin: 0;
+    max-width: 8.4em;
+  }
+  .fp-opening-photo {
+    order: 0;
+    grid-column: 3 / -1;
+    grid-row: 2 / span 2;
+    margin-top: var(--fp-opening-step);
+  }
+  .fp-opening-text {
+    order: 0;
+    grid-column: 1 / 3;
+    grid-row: 2;
+    margin: 0;
+    padding-top: var(--fp-opening-step);
+  }
+  .fp-opening-caption {
+    order: 0;
+    grid-column: 3 / -1;
+    grid-row: 4;
+    margin: 14px 0 0;
+  }
 }
 
 /* The copy affordance: a quiet underlined word, never louder than the value it copies. The

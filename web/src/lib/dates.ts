@@ -33,6 +33,11 @@ export const longDate = (iso: string, locale: Locale): string =>
     year: "numeric",
   });
 
+/** The month and year a sentence counts from ("od stycznia 2024", "since January 2024"): the long
+    date without its day, so Polish keeps the genitive, where the bare month-and-year format would
+    print the nominative ("styczeń 2024"). Every locale here sets the day first. */
+export const monthYear = (iso: string, locale: Locale): string => longDate(iso, locale).replace(/^\d+\.?\s+/, "");
+
 /** The day and month alone — "11 października" — the form a sentence names a date in. */
 export const dayMonth = (iso: string, locale: Locale): string =>
   new Date(`${iso}T00:00:00`).toLocaleDateString(INTL_LOCALE[locale], {

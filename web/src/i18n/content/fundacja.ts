@@ -26,8 +26,10 @@ const foundationCopySchema = z
     hero: z
       .object({
         title: z.string(),
-        turn: z.string(),
-        supportLink: z.string(),
+        line: z.string(),
+        quote: z.string(),
+        quoteSource: z.string(),
+        registryLink: z.string(),
       })
       .strict(),
     listen: z.object({ concert: z.string() }).strict(),
@@ -36,54 +38,12 @@ const foundationCopySchema = z
         h2: z.string(),
         registerLabel: z.string(),
         actRow: z.string(),
-        actQuote: z.string(),
-        actSource: z.string(),
         liturgy: z.string(),
         press: z.string(),
         allLink: z.string(),
       })
       .strict(),
-    support: z
-      .object({
-        h2: z.string(),
-        cost: z.string(),
-        ask: z.string(),
-        donation: z.object({ h3: z.string(), body: z.string(), oneOff: z.string() }).strict(),
-        mecenat: z.object({ h3: z.string(), link: z.string() }).strict(),
-        partnership: z
-          .object({
-            h3: z.string(),
-            hostsLabel: z.string(),
-            bookingSubject: z.string(),
-            inKind: z.string(),
-            mailLink: z.string(),
-            mailSubject: z.string(),
-          })
-          .strict(),
-      })
-      .strict(),
-    transfer: z
-      .object({
-        h3: z.string(),
-        recipientLabel: z.string(),
-        accountLabel: z.string(),
-        eurLabel: z.string(),
-        titleLabel: z.string(),
-        bankLabel: z.string(),
-        scope: z.string(),
-        namesRule: z.string(),
-        tax: z.string(),
-      })
-      .strict(),
-    join: z
-      .object({
-        summary: z.string(),
-        note: z.string(),
-        supportConsentHtml: z.string(),
-        successTitle: z.string(),
-        successBody: z.string(),
-      })
-      .strict(),
+    invitation: z.object({ h2: z.string(), hostsLabel: z.string(), bookingSubject: z.string() }).strict(),
     board: z
       .object({
         h2: z.string(),
@@ -123,8 +83,6 @@ export type FoundationCopy = z.infer<typeof foundationCopySchema>;
 
 // ── The desk contract ─────────────────────────────────────────────────────────────────────────
 
-const NO_AMOUNT = "No amount, rate, total or proportion: the board decided none is published.";
-
 /** DECLARATION ORDER IS READING ORDER — the desk renders the page hero to coda from this list. */
 const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
   // ── Metadane ──────────────────────────────────────────────────────────────────────────────
@@ -141,15 +99,32 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "hero.title",
     label: "Otwarcie · tytuł",
-    note: "One sentence, the page's title, beside the church full of listeners: entry is free because donors pay. The sentence under it turns on its last word. Short enough for three lines at display size. Koncerty Duchowe is the cycle's name; translate it the way the rest of the site does.",
+    note: "The page's title, beside the ensemble singing to its listeners: the foundation is the legal base of the ensemble. Read first by whoever checks the foundation (a grant officer, a parish, a journalist), so it states the tie and nothing more. Never say the foundation runs the ensemble: the statute says it may.",
   },
   {
     kind: "field",
-    path: "hero.turn",
-    label: "Otwarcie · dotąd i następny koncert",
-    note: "One sentence in one breath under the title: until now the donors were few, and the next concert comes about only once they are many. Its subject is the title's donors. Few and many answer each other, so keep the pair visible. No name, no amount, no date: no next concert is announced.",
+    path: "hero.line",
+    label: "Otwarcie · dwie daty",
+    note: "One sentence under the title setting two dates side by side: since when the ensemble has sung the cycle, and when the foundation was established. `{since}` (a month and year) and `{founded}` (a full date) are set by the page in the reader's language; keep both. \"Established\", never \"has existed since\".",
   },
-  { kind: "field", path: "hero.supportLink", label: "Otwarcie · odnośnik do wsparcia" },
+  {
+    kind: "field",
+    path: "hero.quote",
+    label: "Otwarcie · statut o zespole-rezydencie",
+    note: "The statute's § 6 ust. 3, first sentence, quoted under the two dates: why the foundation carries a resident ensemble. Polish is the statute's own text and is never reworded. Translate it as a legal text, faithfully and whole; no quotation marks, the page sets it as a block quotation.",
+  },
+  {
+    kind: "field",
+    path: "hero.quoteSource",
+    label: "Otwarcie · źródło cytatu",
+    note: "Cites the statute under the quotation; keep the paragraph and section numbers.",
+  },
+  {
+    kind: "field",
+    path: "hero.registryLink",
+    label: "Otwarcie · odnośnik do danych rejestrowych",
+    note: "A quiet link beside the statute's, to the registry rows lower on the page. A noun phrase, no verb.",
+  },
 
   // ── Cykl ──────────────────────────────────────────────────────────────────────────────────
   {
@@ -170,18 +145,6 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     label: "Cykl · rejestr, ustanowienie fundacji",
     note: "Stands on the rule across the register at the act's date.",
   },
-  {
-    kind: "field",
-    path: "cycle.actQuote",
-    label: "Cykl · rejestr, statut o zespole-rezydencie",
-    note: "The statute's § 6 ust. 3, first sentence, quoted under the act's name: why the foundation carries a resident ensemble. Polish is the statute's own text and is never reworded. Translate it as a legal text, faithfully and whole; no quotation marks, the page sets it as a block quotation.",
-  },
-  {
-    kind: "field",
-    path: "cycle.actSource",
-    label: "Cykl · rejestr, źródło cytatu",
-    note: "Cites the statute under the quotation; keep the paragraph and section numbers.",
-  },
   { kind: "field", path: "cycle.liturgy", label: "Cykl · rejestr, liturgia", note: "A mark beside a sung Mass, lower case." },
   {
     kind: "field",
@@ -191,111 +154,20 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
   },
   { kind: "field", path: "cycle.allLink", label: "Cykl · odnośnik do koncertów" },
 
-  // ── Wsparcie ──────────────────────────────────────────────────────────────────────────────
+  // ── Zaproszenie ───────────────────────────────────────────────────────────────────────────
   {
     kind: "field",
-    path: "support.h2",
-    label: "Wsparcie · nagłówek",
-    note: "Stands in the margin right after the last concert of the register: the ask.",
-  },
-  {
-    kind: "field",
-    path: "support.cost",
-    label: "Wsparcie · koszt",
-    note: `One breath over a frame of singers at their scores: a concert is made at rehearsals, where the musicians put it together voice by voice, and the fees for that work cost the most. The only place either page states what a concert costs; /mecenat links here for it. ${NO_AMOUNT}`,
-  },
-  {
-    kind: "field",
-    path: "support.ask",
-    label: "Wsparcie · prośba",
-    note: "On its own line after the sentence above: the reader asked once, short, through the verb: start the next concert with us. \"Next\" answers the opening's next concert; no date.",
-  },
-  { kind: "field", path: "support.donation.h3", label: "Darowizna · nazwa" },
-  {
-    kind: "field",
-    path: "support.donation.body",
-    label: "Darowizna · akapit",
-    note:
-      "The standing order first: the transfer details it is set up from stand directly under it. " +
-      "Keep {zrzutka} once: the page sets the link to the monthly card road (Zrzutka.pl) there.",
-  },
-  {
-    kind: "field",
-    path: "support.donation.oneOff",
-    label: "Darowizna · jednorazowo",
-    note: "Under the transfer details; the online form follows it.",
-  },
-  { kind: "field", path: "support.mecenat.h3", label: "Mecenat · nazwa" },
-  {
-    kind: "field",
-    path: "support.mecenat.link",
-    label: "Mecenat · odnośnik",
-    note: "Beside the patron's portrait, name and address, with no sentence: the link names the question /mecenat answers, what a patron covers.",
-  },
-  {
-    kind: "field",
-    path: "support.partnership.h3",
+    path: "invitation.h2",
     label: "Zaproszenie · nazwa",
     note: "The head is the act, addressed to a festival, a parish or an institution; the booking address stands under it.",
   },
   {
     kind: "field",
-    path: "support.partnership.hostsLabel",
+    path: "invitation.hostsLabel",
     label: "Zaproszenie · nad listą miejsc",
     note: "A label over the buildings the cycle was sung in (from the register): they hosted the ensemble. Short, no sentence.",
   },
-  { kind: "field", path: "support.partnership.bookingSubject", label: "Zaproszenie · temat wiadomości" },
-  {
-    kind: "field",
-    path: "support.partnership.inKind",
-    label: "Wsparcie w naturze",
-    note: "Support in kind in one breath: a span from the first thing a concert needs to the last, never a list of its needs. The link to write to the foundation follows it.",
-  },
-  { kind: "field", path: "support.partnership.mailLink", label: "Wsparcie w naturze · napisz" },
-  {
-    kind: "field",
-    path: "support.partnership.mailSubject",
-    label: "Wsparcie w naturze · temat wiadomości",
-    note: "Prefilled into the reader's mail client. Only the foundation's name stays.",
-  },
-
-  // ── Przelew ───────────────────────────────────────────────────────────────────────────────
-  { kind: "field", path: "transfer.h3", label: "Przelew · nagłówek" },
-  { kind: "field", path: "transfer.recipientLabel", label: "Przelew · odbiorca" },
-  { kind: "field", path: "transfer.accountLabel", label: "Przelew · numer konta" },
-  { kind: "field", path: "transfer.eurLabel", label: "Przelew · konto w euro" },
-  {
-    kind: "field",
-    path: "transfer.titleLabel",
-    label: "Przelew · etykieta tytułu",
-    note: "The label only. The transfer title itself stays Polish in every locale — it is what the foundation books the money under.",
-  },
-  { kind: "field", path: "transfer.bankLabel", label: "Przelew · bank" },
-  { kind: "field", path: "transfer.scope", label: "Przelew · przeznaczenie darowizn" },
-  {
-    kind: "field",
-    path: "transfer.namesRule",
-    label: "Przelew · zasada: nazwiska",
-    note: "A standing rule of the foundation, stated plainly: donors' names are never published. Patrons are donors; /mecenat links here for it.",
-  },
-  {
-    kind: "field",
-    path: "transfer.tax",
-    label: "Przelew · ulga podatkowa",
-    note: "Polish tax law; translate, do not adapt. No article numbers. /mecenat links here for it.",
-  },
-
-  // ── Zgłoszenie ────────────────────────────────────────────────────────────────────────────
-  { kind: "field", path: "join.summary", label: "Zgłoszenie · rozwijany nagłówek" },
-  { kind: "field", path: "join.note", label: "Zgłoszenie · akapit" },
-  {
-    kind: "field",
-    path: "join.supportConsentHtml",
-    label: "Zgłoszenie · klauzula zgody",
-    note: "A consent clause: name the three data points and the purpose exactly. The link's path is localized at render.",
-  },
-  { kind: "field", path: "join.successTitle", label: "Zgłoszenie · potwierdzenie, tytuł" },
-  { kind: "field", path: "join.successBody", label: "Zgłoszenie · potwierdzenie, treść" },
+  { kind: "field", path: "invitation.bookingSubject", label: "Zaproszenie · temat wiadomości" },
 
   // ── Zarząd ────────────────────────────────────────────────────────────────────────────────
   { kind: "field", path: "board.h2", label: "Zarząd · nagłówek" },
@@ -370,7 +242,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
 
 /** Everything else in `fundacja.yaml`, with the reason it is not text a reader is meant to read. */
 const FOUNDATION_NOT_COPY: Readonly<Record<string, string>> = {
-  "listen.concert": "identity — the corpus id of the concert whose excerpts the register plays and whose gallery the opening photograph comes from",
+  "listen.concert": "identity — the corpus id of the concert whose excerpts the register plays",
   "registry.goals[].id": "identity — it is this goal's key part",
 };
 
@@ -385,27 +257,9 @@ export const FUNDACJA_PAGE: PageCopySpec<FoundationCopy> = {
 
 // ── The chrome ────────────────────────────────────────────────────────────────────────────────
 
-/** The interest form's labels and refusals — complete in every locale, or the page is broken for
-    somebody. Prose around the form (its summary, the consent, the receipt) is copy. */
-export interface PatronFormChrome {
-  readonly firstName: string;
-  readonly lastName: string;
-  readonly email: string;
-  readonly submit: string;
-  readonly sending: string;
-  readonly errorRequired: string;
-  readonly errorEmail: string;
-  readonly errorConsent: string;
-  /** Followed by the foundation's address as a link. */
-  readonly errorNetwork: string;
-  readonly noscript: string;
-}
-
 export interface FoundationChrome {
   /** Landmark names — they name the section rather than repeat its heading. */
   readonly cycleAria: string;
-  readonly supportAria: string;
-  readonly transferAria: string;
   readonly boardAria: string;
   readonly registryAria: string;
   /** The copy-to-clipboard affordance, resting and flashed. */
@@ -413,10 +267,6 @@ export interface FoundationChrome {
   readonly copied: string;
   /** Accessible name of a copy button. `{what}` is the field's own label, already localized. */
   readonly copyAria: string;
-  /** A rehearsal frame's caption: `{title}` is the programme's title, set in italic; the page
-      adds the year. */
-  readonly rehearsalOf: string;
-  readonly form: PatronFormChrome;
   /** The excerpts player. `listen` / `listenPause` are the line it stands as under its evening in
       the register: its visible words, so also its accessible name. The bar's words name the
       occasion as a concert, since the concert page says "evening" and the recording here is of a
@@ -433,26 +283,11 @@ export interface FoundationChrome {
 export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
   pl: {
     cycleAria: "Cykl Koncertów Duchowych",
-    supportAria: "Wsparcie",
-    transferAria: "Dane do przelewu",
     boardAria: "Zarząd fundacji",
     registryAria: "Dane i dokumenty fundacji",
     copy: "Kopiuj",
     copied: "Skopiowano",
     copyAria: "Skopiuj: {what}",
-    rehearsalOf: "Próba programu {title}",
-    form: {
-      firstName: "Imię",
-      lastName: "Nazwisko",
-      email: "Adres e-mail",
-      submit: "Wyślij zgłoszenie",
-      sending: "Wysyłanie…",
-      errorRequired: "Uzupełnij imię, nazwisko i adres e-mail.",
-      errorEmail: "Sprawdź adres e-mail.",
-      errorConsent: "Potrzebujemy Twojej zgody, żeby się odezwać.",
-      errorNetwork: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo napisz na",
-      noscript: "Formularz wymaga JavaScriptu. Możesz też po prostu napisać do fundacji.",
-    },
     excerpts: {
       listen: "Posłuchaj fragmentów",
       listenPause: "Wstrzymaj",
@@ -463,26 +298,11 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
   },
   en: {
     cycleAria: "The Spiritual Concerts cycle",
-    supportAria: "Support",
-    transferAria: "Bank transfer details",
     boardAria: "The foundation's board",
     registryAria: "The foundation's details and documents",
     copy: "Copy",
     copied: "Copied",
     copyAria: "Copy: {what}",
-    rehearsalOf: "Rehearsal for {title}",
-    form: {
-      firstName: "First name",
-      lastName: "Last name",
-      email: "E-mail address",
-      submit: "Send",
-      sending: "Sending…",
-      errorRequired: "Please fill in your first name, last name and e-mail address.",
-      errorEmail: "Please check the e-mail address.",
-      errorConsent: "We need your consent to get in touch.",
-      errorNetwork: "The form could not be sent. Try again, or write to",
-      noscript: "The form needs JavaScript. You can simply write to the foundation instead.",
-    },
     excerpts: {
       listen: "Listen to excerpts",
       listenPause: "Pause",
@@ -493,26 +313,11 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
   },
   fr: {
     cycleAria: "Le cycle des Concerts spirituels",
-    supportAria: "Soutien",
-    transferAria: "Coordonnées bancaires",
     boardAria: "Le conseil d'administration de la fondation",
     registryAria: "Coordonnées et documents de la fondation",
     copy: "Copier",
     copied: "Copié",
     copyAria: "Copier : {what}",
-    rehearsalOf: "Répétition de {title}",
-    form: {
-      firstName: "Prénom",
-      lastName: "Nom",
-      email: "Adresse e-mail",
-      submit: "Envoyer",
-      sending: "Envoi…",
-      errorRequired: "Merci d'indiquer votre prénom, votre nom et votre adresse e-mail.",
-      errorEmail: "Merci de vérifier l'adresse e-mail.",
-      errorConsent: "Nous avons besoin de votre accord pour vous recontacter.",
-      errorNetwork: "Le formulaire n'a pas pu être envoyé. Réessayez, ou écrivez à",
-      noscript: "Le formulaire nécessite JavaScript. Vous pouvez aussi écrire directement à la fondation.",
-    },
     excerpts: {
       listen: "Écouter des extraits",
       listenPause: "Pause",

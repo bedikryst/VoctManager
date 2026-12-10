@@ -12,10 +12,9 @@
 import type { BoardMember } from "./foundation";
 
 /**
- * The board member who answers about patronage, by id: named on /fundacja and /mecenat. Written to
- * at the foundation's patronage address (`FOUNDATION.mail.patronage`), never at a personal one.
- * The /fundacja sentence that names this person is declined Polish copy, so changing the id means
- * rewriting that sentence too.
+ * The board member who answers about patronage, by id: named on /mecenat with his function and
+ * portrait (`fundacja-proba-florent`, so changing the id means changing the photograph too). Written
+ * to at the foundation's patronage address (`FOUNDATION.mail.patronage`), never at a personal one.
  */
 export const MECENAT_CONTACT: BoardMember["id"] = "florent";
 
