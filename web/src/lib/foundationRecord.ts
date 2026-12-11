@@ -22,7 +22,8 @@
  *
  *  THE HEADLINE SAYS FREE. /mecenat states that the foundation's concerts are free to enter, so a
  *  cycle performance from the foundation's act on that is not recorded as free fails the build:
- *  the sentence must be rewritten before the page can say something false.
+ *  the sentence must be rewritten before the page can say something false. /fundacja's opening
+ *  counts the free evenings of the whole cycle, the ensemble's own years included.
  * @module lib/foundationRecord
  */
 import type { CollectionEntry } from "astro:content";
@@ -70,6 +71,8 @@ export interface FoundationRecord {
   readonly programmes: number;
   /** Cycle evenings sung. */
   readonly concerts: number;
+  /** Cycle evenings sung with free entry, as the corpus records each evening's admission. */
+  readonly freeConcerts: number;
   /** Towns the cycle has been sung in, in the order it first reached them. */
   readonly towns: readonly string[];
   /** Year of the first evening. */
@@ -152,6 +155,7 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
     performances,
     programmes: new Set(cycleEvenings.map(({ entry }) => entry.id)).size,
     concerts: cycleEvenings.length,
+    freeConcerts: cycleEvenings.filter(({ evening }) => evening.admission === "free").length,
     towns: [...new Set(cycleEvenings.map(({ evening }) => townOf(evening.venue)).filter(Boolean))],
     since,
   };

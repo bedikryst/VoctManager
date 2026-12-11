@@ -27,6 +27,7 @@ const foundationCopySchema = z
       .object({
         title: z.string(),
         line: z.string(),
+        admission: z.string(),
         quote: z.string(),
         quoteSource: z.string(),
         registryLink: z.string(),
@@ -58,6 +59,7 @@ const foundationCopySchema = z
         name: z.string(),
         seat: z.string(),
         founded: z.string(),
+        registered: z.string(),
         supervisionLabel: z.string(),
         supervision: z.string(),
         representationLabel: z.string(),
@@ -106,6 +108,12 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     path: "hero.line",
     label: "Otwarcie · dwie daty",
     note: "One sentence under the title setting two dates side by side: since when the ensemble has sung the cycle, and when the foundation was established. `{since}` (a month and year) and `{founded}` (a full date) are set by the page in the reader's language; keep both. \"Established\", never \"has existed since\".",
+  },
+  {
+    kind: "field",
+    path: "hero.admission",
+    label: "Otwarcie · wstęp wolny",
+    note: "Follows the two dates in the same paragraph: at how many of the cycle's concerts entry was free. It answers the question a grant officer weighs and the KRS cannot show, whether the public could come in. `{free}` and `{concerts}` are counted from the register at build (the liturgy is never counted); keep both, and use the term the concert pages print for free entry.",
   },
   {
     kind: "field",
@@ -185,6 +193,12 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
   { kind: "field", path: "registry.name", label: "Dane · nazwa" },
   { kind: "field", path: "registry.seat", label: "Dane · siedziba" },
   { kind: "field", path: "registry.founded", label: "Dane · data ustanowienia" },
+  {
+    kind: "field",
+    path: "registry.registered",
+    label: "Dane · data wpisu do KRS",
+    note: "Labels the KRS entry's date, under the act's. Grant forms ask for this one as the date of registration, so the label names the register.",
+  },
   { kind: "field", path: "registry.supervisionLabel", label: "Dane · nadzór, etykieta" },
   { kind: "field", path: "registry.supervision", label: "Dane · nadzór" },
   {

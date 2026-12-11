@@ -6,7 +6,8 @@
  *  invitation, a sponsor's office, a journalist, a bank. It answers whether the foundation exists,
  *  what it has done and who answers for it, fast, and never persuades; money is /mecenat's.
  *  Its first half is set at night: the opening says what joins the ensemble's record to the legal
- *  person (the date gap and the statute's sentence on the resident ensemble, beside the ensemble
+ *  person (the date gap, the concerts with free entry, the statute's sentence on the resident
+ *  ensemble, beside the ensemble
  *  singing to its listeners), then the cycle's contents and its register, one block per programme
  *  sized by its evenings, the act of 15 IV 2026 crossing it as a rule and the recorded evening's
  *  line carrying its excerpts. After the last concert the page turns to paper for what the reader
@@ -33,8 +34,9 @@
  *  foot keeps the paper playhead it has on every page.
  *
  *  NO AMOUNT, NO PERFORMER'S NAME. No cost, rate, total or proportion is published, and nothing
- *  says who has paid. The register is the corpus's (lib/foundationRecord), and its size is seen
- *  rather than counted in prose. The board is named; the page's own words name nobody else who
+ *  says who has paid. The register is the corpus's (lib/foundationRecord), and its size is seen in
+ *  the contents; the one count in prose is the opening's, of the concerts with free entry, which
+ *  the register does not show. The board is named; the page's own words name nobody else who
  *  sings or plays (a composer is the programme's, not a performer).
  *
  *  No entrance motion and no parallax. Every section reads complete with scripts off.
@@ -102,7 +104,8 @@ const record = foundationRecord(concerts, lang);
 // ── 1 · Opening: the ensemble before its listeners, and what joins it to the foundation ────────
 // The headline names the tie; the sentence under it sets the two dates side by side, the cycle's
 // first concert from the register and the act from the registry, so the reader meets the record
-// before 15 IV 2026 already knowing why it is on a foundation's page; the statute's own sentence on
+// before 15 IV 2026 already knowing why it is on a foundation's page, and the next one says at how
+// many of those concerts entry was free; the statute's own sentence on
 // the resident ensemble follows, quoted whole with its citation, then the statute itself and the
 // registry rows. The frame is the ensemble singing, seen from the pews over the listeners' heads.
 const firstEvening = record.performances.find((p) => !p.liturgy);
@@ -110,6 +113,12 @@ if (!firstEvening) throw new Error("[fundacja] the register holds no concert of 
 const heroLine = fill(copy.hero.line, {
   since: monthYear(firstEvening.date, lang),
   founded: longDate(FOUNDATION.foundedOn, lang),
+});
+// Then, in the same paragraph, the public benefit the registry cannot show: at how many of the
+// cycle's concerts entry was free, counted from the register.
+const heroAdmission = fill(copy.hero.admission, {
+  free: String(record.freeConcerts),
+  concerts: String(record.concerts),
 });
 
 const OPENING_FRAME = "kd-stworzenie-12";
@@ -374,6 +383,7 @@ const registryRows = [
   { term: "NIP", value: FOUNDATION.registry.nip },
   { term: "REGON", value: FOUNDATION.registry.regon },
   { term: copy.registry.founded, value: longDate(FOUNDATION.foundedOn, lang) },
+  { term: copy.registry.registered, value: longDate(FOUNDATION.registeredOn, lang) },
   { term: copy.registry.supervisionLabel, value: copy.registry.supervision },
   { term: copy.registry.representationLabel, value: copy.registry.representation },
   { term: copy.registry.residentLabel, value: FOUNDATION.ensemble },
@@ -437,7 +447,7 @@ const jsonLd = {
         concert. */}
     <div class="fp-night">
       {/* ── Opening (nospr-1440-01, nospr-390-01; direction F1) ─────────────────────────────── */}
-      {/* The headline names the tie; under it the two dates, the statute's sentence with its
+      {/* The headline names the tie; under it the two dates and the free entry, the statute's sentence with its
           citation and the two documents a checker opens, on the left; the ensemble before its
           listeners on c2–c3 beside them. On a phone the same order in one column. */}
       <header class="fp-opening">
@@ -452,7 +462,7 @@ const jsonLd = {
             </>
           )}
           <div class="fp-opening-text">
-            <p class="fp-opening-turn">{heroLine}</p>
+            <p class="fp-opening-turn">{heroLine} {heroAdmission}</p>
             <blockquote class="vf-statute" cite={STATUTE_PATH}>
               <p>{copy.hero.quote}</p>
             </blockquote>

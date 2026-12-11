@@ -85,6 +85,9 @@ export interface Foundation {
   /** ISO date the foundation was established — the line /fundacja draws between the ensemble's
       own record and the foundation's realisations. */
   readonly foundedOn: string;
+  /** ISO date of the KRS entry, from which the foundation is a legal person. Grant forms ask for
+      it as the date of registration; it is never the act's date. */
+  readonly registeredOn: string;
   /** The management board in the register's order: the president, then the vice-presidents. */
   readonly board: readonly BoardMember[];
   /** The founder (fundator) named in the founding act — a board member, so referenced by id. */
@@ -141,6 +144,7 @@ export const FOUNDATION: Foundation = {
     regon: "544621525",
   },
   foundedOn: "2026-04-15",
+  registeredOn: "2026-04-27",
   board: [
     { id: "florent", name: "Florent de Bazelaire", function: "president" },
     { id: "ania", name: "Anna Marcisz", function: "vicePresident", mail: "anna.marcisz@voctfoundation.com" },

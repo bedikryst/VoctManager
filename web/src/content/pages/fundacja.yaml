@@ -38,6 +38,12 @@ hero:
   # register), `{founded}` the act's date (the registry); the page sets both in the reader's
   # language. "Ustanowiono", never "istnieje od".
   line: "Koncerty Duchowe zespół śpiewa od {since} roku, a fundację ustanowiono {founded} roku."
+  # After the two dates, in the same paragraph: whether the public could come in, the one fact of
+  # public benefit the KRS cannot show. `{free}` and `{concerts}` are counted from the register
+  # (cycle concerts, the liturgy never counted); "wstęp wolny" is the concert pages' and the press
+  # releases' term. The build
+  # holds every concert since the act to free entry, so the count only grows on the free side.
+  admission: "Na {free} z {concerts} koncertów wstęp był wolny."
   # The statute's own sentence on why the foundation carries an ensemble, quoted whole and never
   # paraphrased (§ 6 ust. 3, its first sentence), and the citation under it. The register's act
   # does not repeat it.
@@ -92,6 +98,9 @@ registry:
   name: "Nazwa"
   seat: "Siedziba"
   founded: "Ustanowiona"
+  # The KRS entry's date (data/foundation.ts), from which the foundation is a legal person: the
+  # date a grant form asks for as registration, twelve days after the act.
+  registered: "Wpisana do KRS"
   supervisionLabel: "Nadzór"
   # The register's own wording (office file kartoteka/dane-rejestrowe.md).
   supervision: "minister właściwy do spraw kultury i ochrony dziedzictwa narodowego"

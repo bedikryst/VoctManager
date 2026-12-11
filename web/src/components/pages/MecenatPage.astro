@@ -16,7 +16,8 @@
  *  imperative; the patron's way keeps Anna's "Państwo", since a patron is not a donor. What a
  *  patron covers heads the patron's way only, after a monthly giver has met their own way, and the
  *  rehearsal a patron may attend stands there, never beside the tax line (a giver receives nothing
- *  in return). The person to talk to is shown as that: his name and function and the invitation to
+ *  in return). The person to talk to is shown as that: his name, that he conducts the ensemble,
+ *  his board function, and the invitation to
  *  a conversation come before his face, never the definition of a patron straight over it.
  *
  *  THE GIFT IS GIVEN ON THE PAGE. The one-off online gift is the vault's form set in the donation
@@ -370,7 +371,7 @@ const ogImageCut = openingImg ? "top" : undefined;
     {/* ── The patron's way, in Anna Marcisz's words ─────────────────────────────────────────── */}
     {/* Her heading and idea open it at the display and lead sizes; then what a patron covers and
         how close a patron may stand to the work, each an entry with its label in the margin; then
-        the one person to talk to: his name and function in the margin, his invitation and the
+        the one person to talk to: his name, the ensemble he conducts and his board function in the margin, his invitation and the
         address beside them, his portrait on c3. */}
     <div class="fp-measure">
       <section class="mc-patron" id="mecenat" aria-labelledby="mc-patron-title">
@@ -418,7 +419,7 @@ const ogImageCut = openingImg ? "top" : undefined;
         <section class="fp-entry mc-contact" aria-label={t.contactAria}>
           <div class="fp-margin">
             <p class="fp-label mc-person">{person.name}</p>
-            <p class="mc-role">{personRole}</p>
+            <p class="mc-role">{copy.patron.contact.ensembleRole}<br />{personRole}</p>
           </div>
           <div class="fp-body">
             <p class="fp-text">{copy.patron.contact.lead}</p>

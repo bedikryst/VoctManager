@@ -54,7 +54,13 @@ const mecenatCopySchema = z
         about: z.object({ h3: z.string(), body: z.string() }).strict(),
         presence: z.object({ h3: z.string(), body: z.string(), photoCaption: z.string() }).strict(),
         contact: z
-          .object({ lead: z.string(), role: z.string(), mailSubject: z.string(), transferLink: z.string() })
+          .object({
+            lead: z.string(),
+            ensembleRole: z.string(),
+            role: z.string(),
+            mailSubject: z.string(),
+            transferLink: z.string(),
+          })
           .strict(),
       })
       .strict(),
@@ -190,6 +196,12 @@ const MECENAT_CONTRACT: readonly CopyEntry[] = [
   { kind: "field", path: "patron.presence.body", label: "Mecenat · obecność, akapit" },
   { kind: "field", path: "patron.presence.photoCaption", label: "Mecenat · obecność, podpis zdjęcia" },
   { kind: "field", path: "patron.contact.lead", label: "Mecenat · kontakt, zaproszenie" },
+  {
+    kind: "field",
+    path: "patron.contact.ensembleRole",
+    label: "Mecenat · kontakt, rola w zespole",
+    note: "Under the contact's name, above the board function: why a patron would talk to this person about a concert. Florent de Bazelaire conducts the ensemble; say that and no more (not \"founder\", which reads as the patron). Lower case, as the press releases print it.",
+  },
   {
     kind: "field",
     path: "patron.contact.role",

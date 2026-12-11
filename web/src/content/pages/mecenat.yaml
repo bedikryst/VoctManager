@@ -120,6 +120,10 @@ patron:
     lead: >-
       Jeśli projekt jest Państwu bliski albo chcieliby Państwo lepiej go poznać, zacznijmy od
       rozmowy.
+    # Under the contact's name, the reason to talk to him about a concert: he conducts it. Florent
+    # is the contact by the board's question 5 (`MECENAT_CONTACT`); another contact needs another
+    # line. "Fundator" would read as the patron, so the line stops at the ensemble.
+    ensembleRole: "dyrygent VoctEnsemble"
     # `{function}` is the contact's KRS function as /fundacja words it.
     role: "{function} VoctFoundation"
     # Prefilled into the reader's mail client.
