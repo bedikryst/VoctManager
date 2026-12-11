@@ -11,8 +11,9 @@
  *  notice list's road (people give to what they take part in).
  *
  *  THE PAGES' DOORS. The letterhead carries no navigation, so the foot is where the two pages
- *  reach each other and the ensemble: patronage, `VoctEnsemble` (the road to the ensemble's site,
- *  needing no other word) and the language switch, when there is a choice.
+ *  reach each other and the ensemble: the foundation and patronage, each as the word the bar and
+ *  the breadcrumb give its page, marked where the reader is; `VoctEnsemble` (the road to the
+ *  ensemble's site, needing no other word); the language switch, when there is a choice.
  *
  *  `site-foot`: the page's footer as BaseLayout knows it, so the iOS edge band takes the foot's
  *  ground (`--edge-foot`) when it scrolls into view.
@@ -42,6 +43,11 @@ const langOptions = languageOptions(current, lang, availableLocales);
     <p class="vf-foot-owner">© {year} {FOUNDATION.name}</p>
     <nav aria-label={t.foundationFoot.ariaNav}>
       <ul class="vf-foot-links">
+        <li>
+          <a href={localizePath("/fundacja", lang)} aria-current={current === "/fundacja" ? "page" : undefined}>
+            {t.nav.foundation}
+          </a>
+        </li>
         <li>
           <a href={localizePath("/mecenat", lang)} aria-current={current === "/mecenat" ? "page" : undefined}>
             {t.footer.patronage}

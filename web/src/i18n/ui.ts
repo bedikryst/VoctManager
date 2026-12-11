@@ -37,9 +37,8 @@ export interface UIStrings {
     readonly concerts: string;
     readonly contact: string;
     readonly support: string;
-    /** /fundacja — the foundation's page, one word. The bar prints it next to `support` (the
-        vault), so the fuller "foundation and support" would say "support" twice in one line;
-        the footer's `foundationPage` keeps the fuller name where there is room for it. */
+    /** /fundacja — the foundation's page, one word: the bar's, the breadcrumb's, and the
+        foundation foot's beside `footer.patronage`. */
     readonly foundation: string;
     /** aria-label on the hamburger toggle. */
     readonly menu: string;
@@ -89,8 +88,9 @@ export interface UIStrings {
     readonly images: string;
     readonly colophon: string;
     readonly privacy: string;
-    /** /fundacja as a footer entry — the fuller name than the bar's `nav.foundation`, since here
-        it does not stand next to the vault's "support" word. */
+    /** /fundacja as a footer entry: a phrase, because the footer's `Fundatio` column already glosses
+        itself with the bar's one word. Support has its own page (/mecenat, `patronage`), so the
+        entry names only what /fundacja holds. */
     readonly foundationPage: string;
     /** /mecenat — the page about giving and patronage, printed beside the patronage address so
         the address is not the only door. */
@@ -107,9 +107,10 @@ export interface UIStrings {
     readonly realizedBy: string;
   };
   /**
-   * The foot of /fundacja and /mecenat (`components/foundation/FoundationFoot`). Its patronage door
-   * reuses `footer.patronage` and its colophon and privacy words the footer's, so one thing keeps
-   * one name site-wide; the letterhead over the pages prints only the register's facts.
+   * The foot of /fundacja and /mecenat (`components/foundation/FoundationFoot`). Its two doors
+   * reuse `nav.foundation` and `footer.patronage`, and its colophon and privacy words the footer's,
+   * so one thing keeps one name site-wide; the letterhead over the pages prints only the register's
+   * facts.
    */
   readonly foundationFoot: {
     /** aria-label on the foot's <nav>. */
@@ -186,7 +187,7 @@ export const UI: Record<Locale, UIStrings> = {
       images: "Obrazy",
       colophon: "Kolofon",
       privacy: "Polityka prywatności",
-      foundationPage: "Fundacja i wsparcie",
+      foundationPage: "O fundacji",
       patronage: "Mecenat",
       statute: "Statut fundacji",
       statuteAria: "Statut Fundacji VoctFoundation — dokument PDF, otwiera się w nowej karcie",
@@ -247,7 +248,7 @@ export const UI: Record<Locale, UIStrings> = {
       images: "Images",
       colophon: "Colophon",
       privacy: "Privacy policy",
-      foundationPage: "Foundation & support",
+      foundationPage: "About the foundation",
       patronage: "Patronage",
       statute: "Foundation statute",
       statuteAria: "Statute of the VoctFoundation — PDF document, opens in a new tab",
@@ -308,7 +309,7 @@ export const UI: Record<Locale, UIStrings> = {
       images: "Images",
       colophon: "Colophon",
       privacy: "Politique de confidentialité",
-      foundationPage: "Fondation et soutien",
+      foundationPage: "La fondation",
       patronage: "Mécénat",
       statute: "Statuts de la fondation",
       statuteAria: "Statuts de la Fondation VoctFoundation — document PDF, s'ouvre dans un nouvel onglet",

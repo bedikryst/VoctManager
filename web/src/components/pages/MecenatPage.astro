@@ -111,11 +111,14 @@ const askAlt = frameAlt(askFound, lang);
 
 // ── 3 · The donation ─────────────────────────────────────────────────────────────────────────
 const transferTitle = VAULT_CONFIG.recipient.title;
-// The main account number breaks, where a phone's column is too narrow for it at its size, only
-// between its fourth and fifth group: two lines a reader can check against a bank form.
-const accountGroups = FOUNDATION.accounts.pln.display.split(" ");
-const accountHead = accountGroups.slice(0, 4).join(" ");
-const accountTail = accountGroups.slice(4).join(" ");
+// An account number breaks, where a phone's column is too narrow for it at its size, only between
+// its fourth and fifth group: two lines a reader can check against a bank form.
+const accountHalves = (display: string): [string, string] => {
+  const groups = display.split(" ");
+  return [groups.slice(0, 4).join(" "), groups.slice(4).join(" ")];
+};
+const [accountHead, accountTail] = accountHalves(FOUNDATION.accounts.pln.display);
+const [eurHead, eurTail] = accountHalves(FOUNDATION.accounts.eur.display);
 // The donation's first sentence names the monthly card road, and `{zrzutka}` is where the link to
 // it stands. A translation that drops the slot would drop the road, so the build stops instead.
 const [donationBefore, donationAfter, ...donationExtra] = copy.donation.body.split("{zrzutka}");
@@ -230,7 +233,8 @@ const ogImageCut = openingImg ? "top" : undefined;
       {/* The ask under the section's name, at a programme title's size: where a concert is made,
           what that work costs, and the reader asked once; under it the road to the foundation's
           page as its proof. One frame of the singers at their scores, set in from the margin, its
-          caption at its foot in the third column. On a phone the frame comes first. */}
+          caption at its foot in the third column. On a phone the frame and its caption come
+          first. */}
       <div class="fp-measure mc-ask">
         <h2 class="mc-ask-name">{copy.support.h2}</h2>
         <p class="mc-ask-body">
@@ -267,14 +271,14 @@ const ogImageCut = openingImg ? "top" : undefined;
                 from, the account number the heaviest thing in the block. Every copy affordance
                 stands in one column at the row's end, quieter than the values it copies. One panel
                 serves every way of giving, statically: selectable numbers on the same phone the
-                reader banks on. The account number keeps one line, sized to fit a phone's
-                column, and scrolls inside its own box only where even that is too narrow. */}
+                reader banks on. Each account number keeps one line wherever the column holds it,
+                and on a phone breaks once, between its two halves. */}
             <div class="mc-transfer" id="przelew" aria-label={t.transferAria}>
               <h4 class="fp-label mc-transfer-h">{copy.transfer.h3}</h4>
               <dl class="mc-transfer-rows">
                 <div class="mc-transfer-row">
                   <dt>{copy.transfer.accountLabel}</dt>
-                  <dd class="mc-transfer-value"><span class="mc-value mc-number mc-number-main"><span>{accountHead}</span> <span>{accountTail}</span></span></dd>
+                  <dd class="mc-transfer-value"><span class="mc-value mc-number mc-number-split mc-number-main"><span>{accountHead}</span> <span>{accountTail}</span></span></dd>
                   <dd class="mc-transfer-copy">
                     <button type="button" class={`copy-btn ${goalClass(GOALS.accountCopied)}`} data-copy={FOUNDATION.accounts.pln.iban} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", copy.transfer.accountLabel)}>
                       <span class="copy-label">{t.copy}</span>
@@ -307,7 +311,7 @@ const ogImageCut = openingImg ? "top" : undefined;
                     and in many banks' forms inside it — so it is the row under the euro account. */}
                 <div class="mc-transfer-row">
                   <dt>{copy.transfer.eurLabel}</dt>
-                  <dd class="mc-transfer-value"><span class="mc-value mc-number">{FOUNDATION.accounts.eur.display}</span></dd>
+                  <dd class="mc-transfer-value"><span class="mc-value mc-number mc-number-split"><span>{eurHead}</span> <span>{eurTail}</span></span></dd>
                   <dd class="mc-transfer-copy">
                     <button type="button" class={`copy-btn ${goalClass(GOALS.accountCopied)}`} data-copy={FOUNDATION.accounts.eur.iban} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", copy.transfer.eurLabel)}>
                       <span class="copy-label">{t.copy}</span>
@@ -480,18 +484,19 @@ const ogImageCut = openingImg ? "top" : undefined;
   .mc-support { padding-top: clamp(56px, 7vw, 112px); scroll-margin-top: var(--fp-anchor-air); }
   .mc-donation, .mc-patron { scroll-margin-top: var(--fp-anchor-air); }
 
-  /* The ask (hfa-1440-02). Phone: the frame, the section's name, the sentence, the caption, the
-     road to the foundation. From 1024px: the name and the sentence from the margin's edge over the
-     margin and two columns, the road under them; the frame on c1–c2 under it, set in from the
-     margin as HFA's is; its caption in c3 at the frame's foot. */
+  /* The ask (hfa-1440-02). Phone: the frame and its caption, then the section's name, the
+     sentence and the road to the foundation; a caption under the sentence reads as the sentence's.
+     From 1024px: the name and the sentence from the margin's edge over the margin and two columns,
+     the road under them; the frame on c1–c2 under it, set in from the margin as HFA's is; its
+     caption in c3 at the frame's foot. */
   .mc-ask { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .mc-ask-photo { order: -1; margin: 0 0 clamp(28px, 6vw, 40px); }
+  .mc-ask-photo { order: -1; margin: 0; }
   .mc-ask-photo img { display: block; width: 100%; height: auto; }
   .mc-ask-name { margin: 0; font-size: var(--fp-lead); font-weight: 500; line-height: 1.3; color: var(--ink); }
   /* The cost in one breath, then the ask on a line of its own. */
   .mc-ask-body { margin: 14px 0 0; max-width: 24em; font-size: var(--fp-title); font-weight: 400; line-height: 1.24; color: var(--ink); text-wrap: pretty; }
   .mc-ask-body span { display: block; }
-  .mc-ask-caption { margin: 28px 0 0; }
+  .mc-ask-caption { order: -1; margin: 12px 0 clamp(28px, 6vw, 40px); }
   .mc-ask-proof { margin-top: 28px; }
   @media (min-width: 1024px) {
     .mc-ask { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); }
@@ -500,7 +505,7 @@ const ogImageCut = openingImg ? "top" : undefined;
     .mc-ask-body { grid-row: 2; margin-top: 18px; }
     .mc-ask-proof { grid-row: 3; margin-top: clamp(24px, 2.6vw, 32px); }
     .mc-ask-photo { order: 0; grid-column: 2 / 4; grid-row: 4; margin: clamp(48px, 5vw, 72px) 0 0; }
-    .mc-ask-caption { grid-column: 4; grid-row: 4; align-self: end; margin: 0; max-width: 22em; }
+    .mc-ask-caption { order: 0; grid-column: 4; grid-row: 4; align-self: end; margin: 0; max-width: 22em; }
   }
 
   /* The donation (efa-1440-02). A hairline over it heads the way, after the ask. One column on a
@@ -544,15 +549,17 @@ const ogImageCut = openingImg ? "top" : undefined;
   /* At a row's end the word sits on the column's right edge, whichever of the two words is wider. */
   .mc-transfer-copy :global(.copy-btn) { place-items: center end; }
   .mc-value { display: block; font-size: var(--fp-reading); line-height: 1.45; color: var(--ink); user-select: all; }
-  /* An account number is copied into a bank form: lining, tabular, on one line. Where a phone is
-     narrower than the number, the number scrolls inside its own box. */
+  /* A number is copied into a bank form: lining, tabular, on one line. Where a phone is narrower
+     than a short one (the BIC), it scrolls inside its own box. */
   .mc-number { font-variant-numeric: lining-nums tabular-nums; letter-spacing: .02em; white-space: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .mc-number::-webkit-scrollbar { display: none; }
+  /* An account number breaks only between its two halves, each of which keeps its line: a box that
+     scrolls without a scrollbar shows a number one digit short. */
+  .mc-number-split { white-space: normal; overflow: visible; }
+  .mc-number-split > span { white-space: nowrap; }
   /* The main account at the date's size, on one line wherever the column holds it (it runs 19.3
-     of its own ems). On a phone it is set larger than the values under it and breaks once, between
-     its two halves, each of which keeps its line. */
-  .mc-number-main { font-size: var(--fp-day); line-height: 1.3; white-space: normal; overflow: visible; }
-  .mc-number-main > span { white-space: nowrap; }
+     of its own ems). On a phone it is set larger than the values under it. */
+  .mc-number-main { font-size: var(--fp-day); line-height: 1.3; }
   @media (max-width: 719px) { .mc-number-main { font-size: clamp(20px, 6.2vw, 26px); } }
   .mc-oneoff { scroll-margin-top: var(--fp-anchor-air); }
   .mc-oneoff .fp-text { margin-top: 0; }
