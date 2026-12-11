@@ -14,9 +14,9 @@
  *   node site.mjs donate donate-mobile   # only the named ones
  *   node site.mjs --lang pl home donate-mobile
  *
- * The site is captured in English unless `--lang pl` asks for the Polish
- * version, whose files carry `-pl`: the home page, About and both donation
- * clips follow the language; the invitation is Polish only and the triptych
+ * The site is captured in English unless `--lang pl` or `--lang fr` asks for
+ * another version, whose files carry `-pl` or `-fr`: the home page, About and
+ * both donation clips follow the language; the invitation is Polish only and the triptych
  * holds all three. Files land in out/site/.
  */
 
@@ -34,10 +34,11 @@ const WINDOW = { width: 1440, height: 820 };
 const LANGS = {
   en: { prefix: "/en", support: "Support us", locale: "en-GB", suffix: "" },
   pl: { prefix: "", support: "Wesprzyj", locale: "pl-PL", suffix: "-pl" },
+  fr: { prefix: "/fr", support: "Nous soutenir", locale: "fr-FR", suffix: "-fr" },
 };
 const langAt = process.argv.indexOf("--lang");
 const LANG = LANGS[langAt === -1 ? "en" : process.argv[langAt + 1]];
-if (!LANG) throw new Error(`--lang takes ${Object.keys(LANGS).join(" or ")}`);
+if (!LANG) throw new Error(`--lang takes ${Object.keys(LANGS).join(", ")}`);
 const HOME = LANG.prefix || "/";
 // The vault's amounts read "200 PLN" in every language; a currency word may follow its number.
 const AMOUNT = /^\s*200\s*(PLN|zł)\s*$/;
