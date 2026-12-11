@@ -665,7 +665,9 @@ const TAKES = {
   },
 
   // The public site in comment mode: tap a line, reword it, add a note, save
-  // it as a proposal, and from the bar's menu tell the reviewers.
+  // it as a proposal, and from the bar's menu tell the reviewers. The English
+  // line is the Imagines band's of 17 November, which the band no longer holds;
+  // the Polish one is the director's paragraph on the foundation.
   comment: {
     desk: true,
     size: "desktop",
@@ -678,23 +680,39 @@ const TAKES = {
       await page.addInitScript(() => {
         localStorage.setItem("voct.demo.audio", JSON.stringify({ choice: "silence", timestamp: Date.now() }));
         sessionStorage.setItem("voct.preloader.seen", "1");
+        // The dev server's toolbar sits in the frame and has a "Menu" of its own; its
+        // shadow root's styles outrank the page's, so it is taken out of the page.
+        new MutationObserver(() => {
+          for (const toolbar of document.querySelectorAll("astro-dev-toolbar")) toolbar.remove();
+        }).observe(document, { childList: true, subtree: true });
       });
       await page.goto(`${SITE}${say("/", "/en/")}?uwagi`);
       await page.getByText(say("Kliknij tekst, który chcesz poprawić.", "Click the text you want to correct."))
         .waitFor({ timeout: 60_000 });
-      const line = page.getByText(say("Z tego głosu", "Out of that voice")).first();
+      const line = page.getByText(say("Fundacja ma dać", "Out of that voice")).first();
       await bringTo(line, 260);
       await settle(page, 1200);
       await film.begin();
       await film.hold(1.8);
-      // Comment mode takes a press longer than 500 ms for a hold, not a tap.
-      await film.click(line, { dx: 0.3, quick: true });
-      const editor = page.locator('[contenteditable="true"]').first();
+      // Comment mode takes a press longer than 500 ms for a hold, not a tap. It
+      // opens the field whose text lies under the pointer, so the Polish
+      // paragraph's two lines are pressed on the first, never in the gap.
+      await film.click(line, { dx: 0.3, dy: say(0.25, 0.5), quick: true });
+      // A plain text field opens in a textarea, a field with markup in a
+      // contenteditable; the sheet's first such box is the text, the note's comes after.
+      const editor = page.locator('textarea, [contenteditable="true"]').filter({ visible: true }).first();
       await film.see(editor);
       await film.hold(1);
-      const [from, to] = say([" — ", " zostaje "], ["Out of", "From"]);
+      const [from, to] = say(["ma dać", "daje"], ["Out of", "From"]);
       await film.glide(editor, { dx: 0.15, seconds: 0.45 });
       await editor.evaluate((root, needle) => {
+        root.focus();
+        if (root instanceof HTMLTextAreaElement) {
+          const at = root.value.indexOf(needle);
+          if (at === -1) throw new Error(`"${needle}" is not in the editor`);
+          root.setSelectionRange(at, at + needle.length);
+          return;
+        }
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           const at = node.data.indexOf(needle);
@@ -709,7 +727,7 @@ const TAKES = {
       await film.type(to, { cps: 8 });
       await film.hold(0.8);
       await film.click(page.getByLabel(say("Uwaga", "Note")), { seconds: 0.45 });
-      await film.type(say("Pełnym zdaniem, bez myślnika.", "Closer to the French."), { cps: 16 });
+      await film.type(say("Fundacja już to robi.", "Closer to the French."), { cps: 16 });
       await film.hold(0.9);
       await film.click(
         page.getByRole("button", { name: say("Zapisz", "Save"), exact: true }).filter({ visible: true }).last(),

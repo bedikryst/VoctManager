@@ -12,8 +12,12 @@
  *
  *   node site.mjs                        # everything
  *   node site.mjs donate donate-mobile   # only the named ones
+ *   node site.mjs --lang pl home donate-mobile
  *
- * Files land in out/site/.
+ * The site is captured in English unless `--lang pl` asks for the Polish
+ * version, whose files carry `-pl`: the home page, About and both donation
+ * clips follow the language; the invitation is Polish only and the triptych
+ * holds all three. Files land in out/site/.
  */
 
 import { execFileSync } from "node:child_process";
@@ -26,12 +30,24 @@ const DIR = join(OUT, "site");
 const SITE = process.env.README_MEDIA_SITE ?? "https://voctensemble.com";
 const WINDOW = { width: 1440, height: 820 };
 
+/** Where each language's pages start, what its header calls the donation, and its locale. */
+const LANGS = {
+  en: { prefix: "/en", support: "Support us", locale: "en-GB", suffix: "" },
+  pl: { prefix: "", support: "Wesprzyj", locale: "pl-PL", suffix: "-pl" },
+};
+const langAt = process.argv.indexOf("--lang");
+const LANG = LANGS[langAt === -1 ? "en" : process.argv[langAt + 1]];
+if (!LANG) throw new Error(`--lang takes ${Object.keys(LANGS).join(" or ")}`);
+const HOME = LANG.prefix || "/";
+// The vault's amounts read "200 PLN" in every language; a currency word may follow its number.
+const AMOUNT = /^\s*200\s*(PLN|zł)\s*$/;
+
 /**
  * A visitor's context past the preloader and the sound gate. The foundation's
  * analytics never count a capture: every page opened here would be a visit, and
  * the thank-you a donation.
  */
-async function visitor(browser, { viewport = WINDOW, scale = 2, motion = false, locale = "en-GB", touch = false } = {}) {
+async function visitor(browser, { viewport = WINDOW, scale = 2, motion = false, locale = LANG.locale, touch = false } = {}) {
   const context = await browser.newContext({
     viewport,
     deviceScaleFactor: scale,
@@ -57,9 +73,9 @@ async function open(page, path) {
 }
 
 const STILLS = {
-  home: "/en",
+  home: HOME,
   invitation: "/zaproszenie",
-  about: "/en/o-nas",
+  about: `${LANG.prefix}/o-nas`,
 };
 
 const JOBS = {
@@ -69,7 +85,7 @@ const JOBS = {
     for (const [name, path] of Object.entries(STILLS)) {
       if (wanted.length && !wanted.includes(name)) continue;
       await open(page, path);
-      await page.screenshot({ path: join(DIR, `ve-${name}.png`) });
+      await page.screenshot({ path: join(DIR, `ve-${name}${LANG.suffix}.png`) });
       console.log("still", name);
     }
     await context.close();
@@ -103,12 +119,12 @@ const JOBS = {
     await injectCursor(context);
     const page = await context.newPage();
     const film = new Film(page, join(DIR, "donate-frames"));
-    await open(page, "/en");
+    await open(page, HOME);
     await film.begin();
     await film.hold(1.8);
-    await film.click(page.getByText("Support us", { exact: true }).first());
+    await film.click(page.getByText(LANG.support, { exact: true }).first());
     // The amounts and currencies are radio buttons, so they are found by tag and text.
-    const amount = page.locator("button", { hasText: /^\s*200\s*PLN\s*$/ }).filter({ visible: true }).first();
+    const amount = page.locator("button", { hasText: AMOUNT }).filter({ visible: true }).first();
     await film.see(amount);
     await film.hold(1.8);
     await film.click(amount, { seconds: 0.6 });
@@ -116,7 +132,7 @@ const JOBS = {
     await film.click(page.locator("button", { hasText: /^\s*EUR\s*$/ }).filter({ visible: true }).first(), { seconds: 0.5 });
     await film.hold(3.5);
     await context.close();
-    const result = film.encode(join(DIR, "ve-donate.mp4"), { poster: join(DIR, "ve-donate.webp") });
+    const result = film.encode(join(DIR, `ve-donate${LANG.suffix}.mp4`), { poster: join(DIR, `ve-donate${LANG.suffix}.webp`) });
     console.log("clip donate", result);
   },
 
@@ -134,15 +150,15 @@ const JOBS = {
     const context = await visitor(browser, { viewport: phone, motion: true, touch: true });
     await filmable(context);
     await context.route("**/api/payments/donations/initiate/", (route) => route.fulfill({
-      json: { redirectUrl: `${SITE}/en?donated=success` },
+      json: { redirectUrl: `${SITE}${HOME}?donated=success` },
     }));
     const page = await context.newPage();
     const film = new Film(page, join(DIR, "donate-mobile-frames"));
-    await open(page, "/en");
+    await open(page, HOME);
     await film.begin();
     await film.hold(1.8);
-    await film.tap(page.getByText("Support us", { exact: true }).filter({ visible: true }).first());
-    const amount = page.locator("button", { hasText: /^\s*200\s*PLN\s*$/ }).filter({ visible: true }).first();
+    await film.tap(page.getByText(LANG.support, { exact: true }).filter({ visible: true }).first());
+    const amount = page.locator("button", { hasText: AMOUNT }).filter({ visible: true }).first();
     await film.see(amount);
     await film.hold(1.8);
     await film.tap(amount);
@@ -187,7 +203,7 @@ const JOBS = {
     await film.see(page.locator("#gratitude.is-visible"), { seconds: 6 });
     await film.hold(4.5);
     await context.close();
-    const result = film.encode(join(DIR, "ve-donate-mobile.mp4"), { poster: join(DIR, "ve-donate-mobile.webp") });
+    const result = film.encode(join(DIR, `ve-donate-mobile${LANG.suffix}.mp4`), { poster: join(DIR, `ve-donate-mobile${LANG.suffix}.webp`) });
     console.log("clip donate-mobile", result);
   },
 
@@ -262,7 +278,7 @@ const JOBS = {
   },
 };
 
-const wanted = process.argv.slice(2);
+const wanted = process.argv.slice(2).filter((_, index) => langAt === -1 || (index !== langAt - 2 && index !== langAt - 1));
 mkdirSync(DIR, { recursive: true });
 const browser = await launch({ args: ["--disable-smooth-scrolling"] });
 try {
