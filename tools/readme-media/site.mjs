@@ -4,20 +4,24 @@
  * of the home page, the printed invitation, the About page and one section in
  * three languages side by side, and the donation clip: in a desk window up to
  * the currency, and on a phone through the whole sheet to the thank-you, with
- * no request ever reaching the bank; and the press counter's composer, three
- * photographs ticked and saved as one archive. The site is public and holds no
- * member data, so these are taken from production. A visitor who has already
- * chosen silence and seen the preloader, as on a second page, meets no sound
- * gate.
+ * no request ever reaching the bank; the press counter's composer, three
+ * photographs ticked and saved as one archive; and what bugalski.dev's /sites/
+ * shows of the site's design: the home page opening its film, the register
+ * ribbons under KONCERTY with the pointer down their index, the phone menu's one
+ * ribbon, the landing's footer at noon and at 22:00, and a concert page
+ * scrolled. The site is public and holds no member data, so these are taken
+ * from production. A visitor who has already chosen silence and seen the
+ * preloader, as on a second page, meets no sound gate.
  *
  *   node site.mjs                        # everything
  *   node site.mjs donate donate-mobile   # only the named ones
  *   node site.mjs --lang pl home donate-mobile
  *
  * The site is captured in English unless `--lang pl` or `--lang fr` asks for
- * another version, whose files carry `-pl` or `-fr`: the home page, About and
- * both donation clips follow the language; the invitation is Polish only and the triptych
- * holds all three. Files land in out/site/.
+ * another version, whose files carry `-pl` or `-fr`: every capture follows the
+ * language but the invitation, which is Polish only, the triptych, which holds
+ * all three, and the press counter, Polish as the board uses it. Files land in
+ * out/site/.
  */
 
 import { execFileSync } from "node:child_process";
@@ -48,7 +52,7 @@ const AMOUNT = /^\s*200\s*(PLN|zł)\s*$/;
  * analytics never count a capture: every page opened here would be a visit, and
  * the thank-you a donation.
  */
-async function visitor(browser, { viewport = WINDOW, scale = 2, motion = false, locale = LANG.locale, touch = false } = {}) {
+async function visitor(browser, { viewport = WINDOW, scale = 2, motion = false, locale = LANG.locale, touch = false, time } = {}) {
   const context = await browser.newContext({
     viewport,
     deviceScaleFactor: scale,
@@ -60,6 +64,10 @@ async function visitor(browser, { viewport = WINDOW, scale = 2, motion = false, 
     reducedMotion: motion ? "no-preference" : "reduce",
   });
   await context.route("https://plausible.io/**", (route) => route.abort());
+  // A browser clock set to `time`, running from there. Before the script below, which stamps
+  // the silence chosen with that clock's now: a stamp from the real clock, hours away, has
+  // expired by the page's and brings the sound gate back.
+  if (time) await context.clock.install({ time });
   await context.addInitScript(() => {
     localStorage.setItem("voct.demo.audio", JSON.stringify({ choice: "silence", timestamp: Date.now() }));
     sessionStorage.setItem("voct.preloader.seen", "1");
@@ -78,6 +86,54 @@ const STILLS = {
   invitation: "/zaproszenie",
   about: `${LANG.prefix}/o-nas`,
 };
+
+/** Waits in real time, between frames, until `check` (Node side, async) holds. */
+async function settle(check, { ms = 30_000, what = "a check" } = {}) {
+  const end = Date.now() + ms;
+  while (!(await check())) {
+    if (Date.now() > end) throw new Error(`settle: ${what} still false after ${ms} ms`);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+/** Puts the pointer where a take starts and gives the site's own cursor, which trails it,
+    time to arrive before the clock stops. */
+async function rest(page, film, x, y) {
+  await page.mouse.move(x, y);
+  await page.waitForTimeout(1200);
+  film.pointer = { x, y };
+}
+
+/**
+ * Frames of a take while a <video> plays. The page runs on the take's clock, but a video plays
+ * on the real one, and a frame here takes far longer than its 1/60 s; so the video is held at
+ * rate 0, which leaves it playing, and moved to each frame's moment by hand, and the clip shows
+ * the film at its own speed. Each frame waits for the seek to land and for the player to drop
+ * its buffering mark.
+ */
+async function playing(film, video, from, seconds) {
+  await video.evaluate((el) => {
+    el.playbackRate = 0;
+    // A reload of the source resets the rate to this one.
+    el.defaultPlaybackRate = 0;
+  });
+  for (let i = 0; i < Math.round(seconds * film.fps); i += 1) {
+    await video.evaluate((el, at) => {
+      el.currentTime = at;
+    }, from + i / film.fps);
+    await settle(() => video.evaluate((el) => !el.seeking && el.readyState >= 2), { what: "the film's seek" });
+    await settle(() => video.evaluate((el) => !el.closest(".is-buffering")), { what: "the player's buffering mark" });
+    await film.frame();
+  }
+}
+
+/** Where the home take opens the film: one shot of the men's section, which runs from the
+    film's fourth second to its sixteenth. */
+const FILM_FROM = 6;
+
+/** The concert page the scrolled take reads: the cycle's debut, whose labels /sites/ also
+    shows before and after the board's remark. */
+const CONCERT = "/koncerty/wcielenie";
 
 const JOBS = {
   async stills(browser, wanted) {
@@ -277,6 +333,133 @@ const JOBS = {
     const result = film.encode(join(DIR, "ve-press.mp4"), { poster: join(DIR, "ve-press.webp") });
     console.log("clip press", result, { bytes, perFrame });
   },
+
+  // The home page's opening in a desk window with the site's own cursor, a click on the
+  // film's line under the headline, and the film in its lightbox from FILM_FROM. The clock
+  // waits while the film loads, so the lightbox opens on its picture, not on the poster.
+  async film(browser) {
+    const context = await visitor(browser, { motion: true });
+    await filmable(context);
+    const page = await context.newPage();
+    const film = new Film(page, join(DIR, "film-frames"));
+    await open(page, HOME);
+    await rest(page, film, 1040, 560);
+    await film.begin();
+    await film.hold(1.6);
+    await film.click(page.locator(".hero [data-video-open]").filter({ visible: true }).first(), { seconds: 0.8 });
+    const video = page.locator(".video-lightbox video");
+    await settle(async () => (await video.count()) > 0, { what: "the lightbox's film" });
+    await playing(film, video, FILM_FROM, 5.5);
+    await context.close();
+    const result = film.encode(join(DIR, `ve-film${LANG.suffix}.mp4`), { poster: join(DIR, `ve-film${LANG.suffix}.webp`) });
+    console.log("clip film", result);
+  },
+
+  // The register under KONCERTY in a desk window: the pointer comes to the link, the
+  // ribbons slide down through the bar's line, the pointer runs down the index row by row,
+  // each silk tugged as its row is under it, and it leaves for where it started, so the set
+  // withdraws and the clip's end meets its start.
+  async registrum(browser) {
+    const context = await visitor(browser, { motion: true });
+    await filmable(context);
+    const page = await context.newPage();
+    const film = new Film(page, join(DIR, "registrum-frames"));
+    await open(page, HOME);
+    const away = { x: 1040, y: 560 };
+    await rest(page, film, away.x, away.y);
+    await film.begin();
+    await film.hold(1.2);
+    await film.glide(page.locator(".registrum > a").filter({ visible: true }).first(), { seconds: 0.8 });
+    await film.hold(1.8);
+    const rows = page.locator(".registrum-drop .ribbon .ribbon-title");
+    const count = await rows.count();
+    if (count < 2) throw new Error(`registrum: ${count} rows under KONCERTY`);
+    for (let i = 0; i < count; i += 1) {
+      await film.glide(rows.nth(i), { seconds: 0.45 });
+      await film.hold(0.75);
+    }
+    await film.glideTo(away.x, away.y, 0.9);
+    await film.hold(1.8);
+    await context.close();
+    const result = film.encode(join(DIR, `ve-registrum${LANG.suffix}.mp4`), { poster: join(DIR, `ve-registrum${LANG.suffix}.webp`) });
+    console.log("clip registrum", result);
+  },
+
+  // The phone menu on the landing, by touch, in donate-mobile's window: the card opens with
+  // its one ribbon unrolling from the head rule to the current page, holds, and closes on
+  // "Zamknij", so the clip's end meets its start.
+  async menu(browser) {
+    const context = await visitor(browser, { viewport: { width: 430, height: 740 }, motion: true, touch: true });
+    await filmable(context);
+    const page = await context.newPage();
+    const film = new Film(page, join(DIR, "menu-frames"));
+    await open(page, HOME);
+    // On a phone the hero's entrance outlasts open()'s wait, and the clip's end would not
+    // meet its start.
+    await page.waitForTimeout(3000);
+    await film.begin();
+    await film.hold(1.2);
+    await film.tap(page.locator(".nav-toggle").filter({ visible: true }).first());
+    await film.hold(3.6);
+    await film.tap(page.locator(".nave-close").filter({ visible: true }).first());
+    await film.hold(1.4);
+    await context.close();
+    const result = film.encode(join(DIR, `ve-menu${LANG.suffix}.mp4`), { poster: join(DIR, `ve-menu${LANG.suffix}.webp`) });
+    console.log("clip menu", result);
+  },
+
+  // The landing's foot in a desk window at noon and at 21:00 in Warsaw. The night plate is the
+  // landing's alone and follows the hour (horaeCanonicae.ts: only Completorium and Matutinum
+  // take it), so the browser's clock is set, never a class. The footer's island keeps the
+  // text of the build it was rendered in until its own state changes: the clock starts 20 s
+  // before an hour that turns the office, the island hydrates as the foot comes into view, and
+  // the still is taken once the tick at that hour has printed the time and the new hour's
+  // name. At 22:00 the name would stay the build's, since Completorium holds on both sides.
+  async footer(browser) {
+    for (const [name, at, hora] of [["noon", "12:00", "Sexta"], ["night", "21:00", "Completorium"]]) {
+      const hour = new Date(`2026-12-12T${at}:00+01:00`);
+      const context = await visitor(browser, { time: new Date(hour.getTime() - 20_000) });
+      const page = await context.newPage();
+      await open(page, HOME);
+      await page.evaluate(() => window.__lenis?.destroy());
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await settle(() => page.evaluate(([hm, office]) => document.querySelector(".dateline-clock")?.textContent.startsWith(hm)
+        && document.querySelector(".dateline-hora")?.textContent.trim() === office, [at, hora]), {
+        ms: 60_000,
+        what: `the footer's ${hora} at ${at}`,
+      });
+      // The plate turns at the hour over the footer's 1.6 s transition.
+      await page.waitForTimeout(2500);
+      const lumen = await page.evaluate(() => document.body.dataset.lumen);
+      if (lumen !== (name === "night" ? "nox" : "dies")) throw new Error(`footer: ${at} reads ${lumen}`);
+      await page.screenshot({ path: join(DIR, `ve-footer-${name}${LANG.suffix}.png`) });
+      await context.close();
+      console.log("still footer", name);
+    }
+  },
+
+  // A concert page in a desk window, scrolled from its head down through its programme a
+  // screen at a time, each stop held long enough to see what stands there. The site's cursor
+  // waits at the right margin, clear of the text column.
+  async concert(browser) {
+    const context = await visitor(browser, { motion: true });
+    await filmable(context);
+    const page = await context.newPage();
+    const film = new Film(page, join(DIR, "concert-frames"));
+    await open(page, `${LANG.prefix}${CONCERT}`);
+    // As in `press`: a deploy that predates native scrolling still mounts Lenis.
+    await page.evaluate(() => window.__lenis?.destroy());
+    await rest(page, film, 1390, 520);
+    await film.begin();
+    await film.hold(1.4);
+    for (let i = 0; i < 6; i += 1) {
+      await film.scroll(WINDOW.height - 80, 1.3);
+      await film.hold(0.9);
+    }
+    await context.close();
+    const result = film.encode(join(DIR, `ve-concert${LANG.suffix}.mp4`), { poster: join(DIR, `ve-concert${LANG.suffix}.webp`) });
+    console.log("clip concert", result);
+  },
 };
 
 const wanted = process.argv.slice(2).filter((_, index) => langAt === -1 || (index !== langAt - 2 && index !== langAt - 1));
@@ -289,6 +472,9 @@ try {
   if (!wanted.length || wanted.includes("donate")) await JOBS.donate(browser);
   if (!wanted.length || wanted.includes("donate-mobile")) await JOBS.donateMobile(browser);
   if (!wanted.length || wanted.includes("press")) await JOBS.press(browser);
+  for (const name of ["film", "registrum", "menu", "footer", "concert"]) {
+    if (!wanted.length || wanted.includes(name)) await JOBS[name](browser);
+  }
 } finally {
   await browser.close();
 }
