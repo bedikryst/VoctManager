@@ -482,28 +482,6 @@ const breadcrumbLd = breadcrumb ? breadcrumbList(breadcrumb, lang) : undefined;
         });
       }
 
-      // Hide the native cursor for the duration of a view-transition swap. The pseudo-
-      // element snapshot layer that View Transitions renders does NOT inherit the
-      // page's `cursor: none` from `.has-custom-cursor`, so without this the system
-      // pointer flashes back during the crossfade. Setting `cursor: none` inline on the
-      // html element applies to the transition overlay too (it's part of the same
-      // document root). Skip on touch / reduced-motion (custom cursor isn't enabled there).
-      // The class is the test, not the page: it is off on a `data-native-cursor` page, so a swap
-      // out of one keeps its pointer, and a swap into one hides the pointer only until after-swap,
-      // where the island takes the class off and the pointer is back for the crossfade.
-      const cursorFine = window.matchMedia("(pointer: fine) and (hover: hover)").matches;
-      const cursorReduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (cursorFine && !cursorReduce) {
-        document.addEventListener("astro:before-preparation", () => {
-          if (document.body.classList.contains("has-custom-cursor")) {
-            document.documentElement.style.cursor = "none";
-          }
-        });
-        document.addEventListener("astro:after-swap", () => {
-          document.documentElement.style.cursor = "";
-        });
-      }
-
       // How this navigation reads. Astro writes `direction` to `<html data-astro-transition>`,
       // keeps it across the swap and clears it when the transition finishes — so it is the one
       // marker a transition-long ::view-transition rule can safely key on. A tap inside the open

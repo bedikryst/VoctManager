@@ -1,6 +1,7 @@
 /**
  * @file SiteCursor.tsx
- * @description Renders the custom cursor element and wires the cursor-follow hook.
+ * @description Renders the element the site cursor paints its loupe and scrub time on, and wires
+ *  the hook that drives the native marks (hooks/useSiteCursor).
  * @module widgets/landing/SiteCursor
  */
 

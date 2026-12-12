@@ -1,634 +1,178 @@
 /**
  * @file cursor.css
- * @description Custom site cursor styles — extracted from landing.css so subpages can use
- *  the same cursor without importing the 6000-line landing arkusz. Mirrors the same tokens
- *  (--ease, --candle, --paper) which are defined globally in base.css/landing.css.
- *  Behaviour:
- *  - Native pointer hidden only under `.has-custom-cursor` body class (set by useSiteCursor).
- *  - Cursor displayed only on `(pointer: fine) and (hover: hover)` — touch users untouched.
- *  - `.is-pointer` (over interactive element), `.is-down` (mousedown) reflect interaction state.
- *  - Surface states, in the priority useSiteCursor resolves them: `.is-seek`, `.is-video`,
- *    `.is-frame` / `.is-frame-prev` / `.is-frame-next` (photographs), `.is-download`. Each one
- *    owns its whole glyph, and each one that sits above `.is-pointer` also drops the magnetic
- *    snap — precision over a scrubber, a control strip or a picture beats settling on a centre.
+ * @description Which mark the site cursor shows where. The marks are native cursor images that
+ *  `islands/landing/cursor/fermata.ts` publishes as `--mark-*` custom properties, already resolved
+ *  to the ink of the element under the pointer (`data-cursor-ink`, written by useSiteCursor):
+ *   - `--mark-0` … `--mark-5` — the fermata, from its arch at rest (lifted) to closed onto the dot.
+ *     The frame of an arch in motion is `data-cursor-frame` on the element under the pointer.
+ *   - the tools that take the dot's place: play and pause over film, the upright over the scrub
+ *     rail, the lens over a photograph that opens, the arrows over a frame's halves, the arrow
+ *     down over a download, and the serifed I-beam in a text field.
+ *  Only two figures paint in the document at the pointer, on `.site-cursor`: the loupe holding the
+ *  photograph magnified, and the film's scrub time.
+ *
+ *  Everything applies under `.has-custom-cursor` (set by useSiteCursor) and a fine, hovering
+ *  pointer, so touch keeps the system's own. Each rule carries the specificity of
+ *  `.has-custom-cursor` alone — the rest sits in `:where()` — so SOURCE ORDER IS THE PRIORITY:
+ *  a later rule beats an earlier one, and a tool beats an arch frame left on an element.
  * @module styles/cursor
  */
-.has-custom-cursor,
-.has-custom-cursor * {
-  cursor: none !important;
-}
+@media (pointer: fine) and (hover: hover) {
+  .has-custom-cursor,
+  .has-custom-cursor * {
+    cursor: var(--mark-0) !important;
+  }
 
-/* Native `<video controls>` injects shadow-DOM-like media controls (play/pause, scrubber,
-   volume, fullscreen) styled by user-agent CSS with `cursor: pointer`. Document-level
-   `cursor: none` does NOT inherit through these vendor pseudo-elements — Chromium/Safari
-   expose them as `::-webkit-media-controls-*`, Firefox keeps them entirely unstyleable.
-   We override the WebKit family aggressively so the OS hand stops appearing over the
-   timeline + buttons. Firefox falls through (its native controls keep their hand cursor
-   — accepted degradation; the custom cursor still overlays elsewhere). */
-.has-custom-cursor video,
-.has-custom-cursor video::-webkit-media-controls,
-.has-custom-cursor video::-webkit-media-controls-enclosure,
-.has-custom-cursor video::-webkit-media-controls-panel,
-.has-custom-cursor video::-webkit-media-controls-overlay-play-button,
-.has-custom-cursor video::-webkit-media-controls-play-button,
-.has-custom-cursor video::-webkit-media-controls-timeline,
-.has-custom-cursor video::-webkit-media-controls-timeline-container,
-.has-custom-cursor video::-webkit-media-controls-current-time-display,
-.has-custom-cursor video::-webkit-media-controls-time-remaining-display,
-.has-custom-cursor video::-webkit-media-controls-mute-button,
-.has-custom-cursor video::-webkit-media-controls-volume-slider,
-.has-custom-cursor video::-webkit-media-controls-volume-slider-container,
-.has-custom-cursor video::-webkit-media-controls-volume-control-container,
-.has-custom-cursor video::-webkit-media-controls-fullscreen-button,
-.has-custom-cursor video::-webkit-media-controls-toggle-closed-captions-button,
-/* The "three lines / dots" overflow button that appears in corners when the panel
-   can't fit every control. Different Chrome versions expose it under either name. */
-.has-custom-cursor video::-webkit-media-controls-overflow-button,
-.has-custom-cursor video::-webkit-media-controls-overflow-menu-button,
-.has-custom-cursor video::-webkit-media-controls-overflow-menu-list,
-.has-custom-cursor video::-webkit-media-controls-overflow-menu-list-item,
-.has-custom-cursor video::-webkit-media-controls-cast-button,
-.has-custom-cursor video::-webkit-media-controls-picture-in-picture-button {
-  cursor: none !important;
+  /* The view-transition snapshots are pseudo-elements of the root and inherit its cursor. */
+  :root:has(> body.has-custom-cursor) {
+    cursor: var(--mark-0);
+  }
+
+  .has-custom-cursor :where([data-cursor-frame="1"], [data-cursor-frame="1"] *) { cursor: var(--mark-1) !important; }
+  .has-custom-cursor :where([data-cursor-frame="2"], [data-cursor-frame="2"] *) { cursor: var(--mark-2) !important; }
+  .has-custom-cursor :where([data-cursor-frame="3"], [data-cursor-frame="3"] *) { cursor: var(--mark-3) !important; }
+  .has-custom-cursor :where([data-cursor-frame="4"], [data-cursor-frame="4"] *) { cursor: var(--mark-4) !important; }
+  .has-custom-cursor :where([data-cursor-frame="5"], [data-cursor-frame="5"] *) { cursor: var(--mark-5) !important; }
+
+  .has-custom-cursor
+    :where(
+      textarea,
+      input:not([type]),
+      input:is([type="text"], [type="email"], [type="search"], [type="url"], [type="tel"], [type="password"], [type="number"]),
+      [contenteditable]:not([contenteditable="false"]),
+      [contenteditable]:not([contenteditable="false"]) *
+    ) {
+    cursor: var(--mark-text) !important;
+  }
+
+  /* Film: the frame and its play button carry play while paused, pause while playing. */
+  .has-custom-cursor
+    :where(.vplayer-stage video, .vplayer-btn:not(.is-quiet), .vplayer-btn:not(.is-quiet) *, .excerpts-line, .excerpts-line *, .excerpts-glyph, .excerpts-glyph *) {
+    cursor: var(--mark-play) !important;
+  }
+  .has-custom-cursor
+    :where(.vplayer.is-playing video, .vplayer.is-playing .vplayer-btn, .vplayer.is-playing .vplayer-btn *, .excerpts-line.is-playing, .excerpts-line.is-playing *, .excerpts-glyph.is-playing, .excerpts-glyph.is-playing *) {
+    cursor: var(--mark-pause) !important;
+  }
+  .has-custom-cursor :where([data-cursor="seek"], [data-cursor="seek"] *) {
+    cursor: var(--mark-seek) !important;
+  }
+
+  .has-custom-cursor :where([data-image-open], [data-image-open] *) {
+    cursor: var(--mark-lens) !important;
+  }
+  .has-custom-cursor :where([data-cursor="frame-prev"], [data-cursor="frame-prev"] *) {
+    cursor: var(--mark-previous) !important;
+  }
+  .has-custom-cursor :where([data-cursor="frame-next"], [data-cursor="frame-next"] *) {
+    cursor: var(--mark-next) !important;
+  }
+  .has-custom-cursor :where(a[download], a[download] *, [data-cursor="download"], [data-cursor="download"] *) {
+    cursor: var(--mark-download) !important;
+  }
+
+  /* Once the glass is up it is the pointer; a second mark over the picture is one too many. */
+  .has-custom-cursor:has(.site-cursor.is-frame.has-lens) :where([data-image-open], [data-image-open] *) {
+    cursor: none !important;
+  }
+
+  /* Projection-room stillness: when a player's chrome has receded the pointer sleeps with it,
+     and the first move wakes both. */
+  .has-custom-cursor :where(.vplayer.is-idle, .vplayer.is-idle *) {
+    cursor: none !important;
+  }
+  .has-custom-cursor:has(.vplayer.is-idle) .site-cursor {
+    visibility: hidden;
+  }
+
+  .has-custom-cursor .site-cursor:is(.is-frame.has-lens, .is-seek) {
+    display: flex;
+  }
 }
 
 .site-cursor {
-  /* The lit gold the glyphs are drawn in — brighter than --candle, which is a token for ink
-     and rules on paper. The states that predate this declaration spell it out; it is local
-     to the element rather than a site token because nothing outside this cursor draws in it. */
-  --glyph: rgba(232, 207, 144, 0.98);
   position: fixed;
   left: 0;
   top: 0;
   z-index: 150;
   display: none;
-  width: 34px;
-  height: 34px;
+  width: 0;
+  height: 0;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(244, 241, 233, 0.58);
-  border-radius: 999px;
-  background: rgba(198, 164, 91, 0.08);
-  opacity: 0.78;
   pointer-events: none;
-  mix-blend-mode: difference;
   transform: translate3d(-120px, -120px, 0) translate(-50%, -50%);
-  transition:
-    width 0.28s var(--ease, ease),
-    height 0.28s var(--ease, ease),
-    opacity 0.28s var(--ease, ease),
-    border-color 0.28s var(--ease, ease),
-    background-color 0.28s var(--ease, ease);
 }
 
-/* Second pseudo slot. Hidden by default — used only by states that need a two-part glyph
-   (pause = two bars, download = vertical line + triangle). When display:block kicks in
-   for those states, the pseudo joins the flex container and lays out next to ::after. */
-.site-cursor::before {
-  content: "";
-  display: none;
-}
-
-.site-cursor::after {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(226, 205, 149, 0.88);
-  transition: transform 0.22s var(--ease, ease), opacity 0.22s var(--ease, ease);
-}
-
-.site-cursor.is-pointer {
-  width: 58px;
-  height: 58px;
-  border-color: rgba(226, 205, 149, 0.84);
-  background: rgba(244, 241, 233, 0.06);
-  opacity: 0.95;
-}
-
-.site-cursor.is-pointer::after {
-  opacity: 0.7;
-  transform: scale(0.36);
-  background: rgba(244, 241, 233, 0.92);
-}
-
-.site-cursor.is-down {
-  transform-origin: center;
-  border-color: rgba(244, 241, 233, 0.85);
-}
-.site-cursor.is-down::after {
-  transform: scale(1.55);
-  opacity: 0.95;
-  background: rgba(226, 205, 149, 1);
-}
-.site-cursor.is-pointer.is-down {
-  width: 44px;
-  height: 44px;
-}
-.site-cursor.is-pointer.is-down::after {
-  transform: scale(0.9);
-}
-
-/* ── Video state — small ring with ▶ glyph (idle) or ⏸ bars (playing) ─────
-   Triggered by JS when the mouse is over any <video>. Replaces the OS hand cursor
-   (killed by the media-controls rules above) with a contemplative media mark. mix-blend
-   normal so the glyph reads cleanly over both dark and bright frames instead of inverting
-   unpredictably with the footage. Sized only ~10px larger than the default ring — small
-   enough to keep precision over the scrubber, distinct enough to signal "media surface". */
-.site-cursor.is-video {
-  width: 44px;
-  height: 44px;
-  border-color: rgba(226, 205, 149, 0.88);
-  background: rgba(8, 8, 7, 0.42);
-  opacity: 1;
-  mix-blend-mode: normal;
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-}
-
-/* Idle (paused) — single ▶ triangle via the classic CSS border-trick. `margin-left`
-   nudges the optical centre rightward because the visual mass of a right-pointing
-   triangle sits left of its geometric centre. */
-.site-cursor.is-video::after {
-  width: 0;
-  height: 0;
-  border-radius: 0;
-  background: transparent;
-  border-left: 10px solid rgba(232, 207, 144, 0.96);
-  border-top: 6px solid transparent;
-  border-bottom: 6px solid transparent;
-  margin-left: 2px;
-  transform: scale(1);
-  opacity: 1;
-  transition: transform 0.22s var(--ease, ease), border-left-color 0.28s var(--ease, ease);
-}
-
-/* Playing — both pseudo slots become vertical bars (⏸). ::before joins the flex
-   container as the left bar, ::after morphs from triangle to right bar. Gap on the
-   cursor itself adds the breathing space between them. JS tracks video.paused via
-   play/pause/ended listeners so the swap fires immediately, not on next mousemove. */
-.site-cursor.is-video.is-playing {
-  gap: 4px;
-}
-
-.site-cursor.is-video.is-playing::before {
-  display: block;
-  width: 3px;
-  height: 13px;
-  background: rgba(232, 207, 144, 0.96);
-  border-radius: 1px;
-}
-
-.site-cursor.is-video.is-playing::after {
-  width: 3px;
-  height: 13px;
-  border: 0;
-  border-radius: 1px;
-  background: rgba(232, 207, 144, 0.96);
-  margin: 0;
-  transform: scale(1);
-}
-
-.site-cursor.is-video.is-down {
-  border-color: rgba(244, 241, 233, 0.92);
-}
-
-.site-cursor.is-video.is-down::after {
-  transform: scale(0.78);
-}
-
-.site-cursor.is-video.is-playing.is-down::before,
-.site-cursor.is-video.is-playing.is-down::after {
-  transform: scaleY(0.85);
-}
-
-/* ── Download state — ring with vertical line + ↓ chevron ─────────────────
-   Triggered when the mouse is over `<a download>` or any element marked
-   `data-cursor="download"`. Distinct from .is-pointer (link/button) to signal
-   "this will save a file, not navigate." Same blending strategy as .is-video
-   (mix-blend normal + soft backdrop blur) so the gold glyph stays legible over
-   any card background. Flex direction column stacks ::before (line) above
-   ::after (downward triangle), forming the universal download icon. */
-.site-cursor.is-download {
-  width: 44px;
-  height: 44px;
-  flex-direction: column;
-  gap: 0;
-  border-color: var(--candle-blue);
-  background: rgba(244, 241, 233, 0.06);
-  opacity: 1;
-  mix-blend-mode: normal;
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-}
-
-.site-cursor.is-download::before {
-  display: block;
-  width: 1.5px;
-  height: 10px;
-  background: var(--candle-blue);
-  border-radius: 0;
-}
-
-.site-cursor.is-download::after {
-  width: 0;
-  height: 0;
-  border-radius: 0;
-  background: transparent;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 6px solid var(--candle-blue);
-  margin: -1px 0 0;
-  transform: translateY(0);
-}
-
-/* Press-down: the whole arrow lurches downward — tactile "save now" feedback. */
-.site-cursor.is-download.is-down {
-  border-color: rgba(244, 241, 233, 0.94);
-}
-
-.site-cursor.is-download.is-down::before,
-.site-cursor.is-download.is-down::after {
-  transform: translateY(2px);
-}
-
-/* ── Frame state — the loupe over a photograph that opens ─────────────────
-   Triggered over any `[data-image-open]`. A ring, as the site's other media states are, but
-   what it holds is the photograph underneath at the rendition the frame will OPEN — the same
-   file `scripts/image-triggers.ts` warms on the same hover, sampled by useSiteCursor and handed
-   here as the `--lens*` custom properties. A thumbnail cut to another shape than that photograph
+/* ── The loupe over a photograph that opens ───────────────────────────────────────────────────
+   What it holds is the photograph underneath at the rendition the frame will OPEN — the same file
+   `scripts/image-triggers.ts` warms on the same hover, sampled by useSiteCursor and handed here as
+   the `--lens*` custom properties. A thumbnail cut to another shape than that photograph
    (`data-lens="cut"`) is magnified from its own renditions instead.
 
    Which is the whole argument for this figure over any drawn one. A mark held over a photograph
    costs the reader the patch of picture it stands on, and the picture is the thing they are
-   deciding about; a lens gives that patch back with more in it than the panel can show, because
-   the panel is serving a 560 or 1200 rendition and the frame's own is up to 1920. It is the one
-   shape whose footprint is not a debt.
+   deciding about; a lens gives that patch back with more in it than the panel can show.
 
-   THE MAGNIFICATION IS THE PRESS. `--lens-z` deepens under `.is-down` rather than the box
-   changing size — the hook owns the factor AND the sampling, so the point under the ring's
-   centre stays exactly where it is while the ground opens up under it. A box that shrank
-   instead would move the sampled centre, and the site's press cue is a glyph that goes the way
-   it is about to go: down for the download arrow, sideways for the frame arrows, INTO the
-   picture here.
+   THE MAGNIFICATION IS THE PRESS. The hook deepens the factor under `.is-down` rather than the
+   box changing size, so the point under the lens's centre stays where it is while the ground
+   opens up under it.
 
-   THE LENS IS `::before` AND NOT THE ELEMENT'S OWN BACKGROUND. The element carries the ring,
-   the rim and the width/height transition between the two variants below; a background painted
-   on it would inherit that transition and read as the photograph stretching rather than as the
-   lens growing.
+   Until the rendition is decoded, and over a trigger that is a NAME rather than a picture, the
+   native lens mark stands in and this element stays hidden.
 
-   The rim is `box-shadow` and never `filter` — an element with a filter becomes a backdrop
-   root, and states one screen away in this same file ask the compositor for a backdrop.
-
-   WHEN THERE IS NOTHING TO MAGNIFY the ring keeps a drawn glyph, and that case is not an edge:
-   a trigger can be a NAME rather than a picture (the colophon opens a photographer's frames
-   from hers), and every lens has the fraction of a second before its rendition decodes. The
-   plate mark holds both, over type as well as over a photograph — which is why nothing in this
-   state blurs its backdrop. */
-.site-cursor.is-frame {
-  width: 44px;
-  height: 44px;
-  border-color: rgba(226, 205, 149, 0.82);
-  background-color: rgba(8, 8, 7, 0.42);
-  background-image: none;
-  opacity: 1;
-  mix-blend-mode: normal;
-  /* Named here rather than on the base cursor: the rim below arrives with the glass, and it has
-     to travel on the same 0.28s the ring's diameter does or it snaps on mid-growth. The base
-     element cannot carry it — `.is-autoscroll` drives box-shadow from a keyframe, and a
-     transition on the same property fights the animation for it. */
-  transition:
-    width 0.28s var(--ease, ease),
-    height 0.28s var(--ease, ease),
-    opacity 0.28s var(--ease, ease),
-    border-color 0.28s var(--ease, ease),
-    background-color 0.28s var(--ease, ease),
-    box-shadow 0.28s var(--ease, ease);
-}
-
-/* 60px, and the number is duplicated in useSiteCursor (LENS_SIZE) because the hook must know
-   the lens's own centre to place what it samples there. The two have to be changed together.
-   Bigger than any other state for the reason the state exists: a loupe you cannot read through
-   is an ornament. The dark hairline OUTSIDE the gold one is what keeps the rim off a blown
-   highlight — gold on a lit nave has nothing to sit against. */
+   60px, and the number is duplicated in useSiteCursor (LENS_SIZE) because the hook must know the
+   lens's own centre to place what it samples there. The two have to be changed together. */
 .site-cursor.is-frame.has-lens {
   width: 60px;
   height: 60px;
-  border-color: rgba(232, 207, 144, 0.9);
+  border-radius: 50%;
   background-color: rgba(8, 8, 7, 0.2);
-  box-shadow:
-    0 0 0 1px rgba(8, 8, 7, 0.55),
-    0 10px 26px -12px rgba(0, 0, 0, 0.9);
 }
 
-/* The glass. Inert until the hook publishes a rendition — `--lens` unset resolves to `none`
-   and the disc paints nothing at zero opacity, so the ring above stands alone with its glyph. */
-.site-cursor.is-frame::before {
+/* The glass. */
+.site-cursor.is-frame.has-lens::before {
   content: "";
-  display: block;
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  opacity: 0;
   background-repeat: no-repeat;
   background-image: var(--lens, none);
   background-size: var(--lens-w, auto) var(--lens-h, auto);
   background-position: var(--lens-x, 0) var(--lens-y, 0);
-  transition: opacity 0.3s var(--ease, ease);
 }
 
-.site-cursor.is-frame.has-lens::before {
-  opacity: 1;
-}
-
-/* The plate: a filled gold rectangle with a dark aperture punched at its shoulder. Filled
-   rather than outlined for the reason the frame arrows are — a hairline figure in mid gold
-   disappears into a lit nave, and this one has to hold over a name set in parchment too. */
-.site-cursor.is-frame::after {
-  width: 15px;
-  height: 11px;
-  border-radius: 1px;
-  background-color: transparent;
-  background-image:
-    radial-gradient(circle at 4px 3.2px, rgba(8, 8, 7, 0.92) 0 1.7px, transparent 1.8px),
-    linear-gradient(var(--glyph), var(--glyph));
-  margin: 0;
-  opacity: 1;
-  transform: none;
-  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.9));
-  transition: opacity 0.24s var(--ease, ease), transform 0.24s var(--ease, ease);
-}
-
-/* Once the glass is up the plate has said its piece — two marks in one ring is one too many. */
+/* The fermata's arch over the glass, in the gold a photograph's ink is drawn in. It sits outside
+   the sampled disc, so it never covers the pixels the lens is reading. */
 .site-cursor.is-frame.has-lens::after {
-  opacity: 0;
-}
-
-.site-cursor.is-frame.is-down {
-  border-color: rgba(244, 241, 233, 0.94);
-}
-
-/* The lensless press keeps a glyph that grows, since it has no ground to go into. */
-.site-cursor.is-frame.is-down::after {
-  transform: scale(1.28);
-}
-
-/* ── Frame halves — the arrow the press will perform ──────────────────────
-   Inside an open frame the left and right halves of the photograph turn the set
-   (image-lightbox.css). Those halves draw almost nothing themselves, on purpose: the
-   cursor IS the affordance, and it states the direction across the whole half rather
-   than at a 40px target on an edge. Which puts the entire weight of the signal on this
-   glyph, over a surface whose luminance is a different photograph every press.
-
-   So it is a SOLID arrow — shaft and filled head cut from one box by `clip-path` — and not
-   the outlined chevron this shipped as first, which vanished into half the archive. The
-   site's cursor already speaks in filled shapes (▶ on video, ↓ on download) rather than in
-   outlines, and a filled figure with a dark halo behind it holds on any photograph.
-
-   One arrow is drawn, pointing right, and the other direction is the SAME arrow mirrored —
-   which is what keeps the thing worth watching. Crossing the middle of the frame turns
-   `scaleX(1)` into `scaleX(-1)`, and a browser interpolates that through zero: the arrow
-   folds shut and opens again facing the other way, exactly as the reader's intent does.
-   Two separate glyphs swapped instantly would lose that, which is why the head is not two
-   mirrored border-triangles — those cannot be interpolated between.
-
-   IT IS THE VIDEO RING, and taking that idiom rather than inventing a third is the point. A
-   free-floating shape under a soft radial smudge is what this shipped as, and against .is-video
-   sitting one press away in the same archive it read as an effect rather than as this cursor's
-   own vocabulary. The ring plus a shallow glass plate is what the site already says over a
-   media surface the pointer can act on; the arrow inside it is the only thing that differs,
-   because the action does. The drop-shadow goes with the smudge — a ring on 42% night carries
-   the glyph the way it carries ▶, and a shadow around a filled ring only dirties its edge.
-   (The `filter` would also have made this element a backdrop root and left the blur blurring
-   nothing — the same trap .is-frame above is drawn around.) */
-.site-cursor.is-frame-prev,
-.site-cursor.is-frame-next {
-  width: 40px;
-  height: 40px;
-  gap: 0;
-  /* A grade under .is-video's ring for the reason .is-frame is smaller than it was: the video
-     ring floats over footage, this one over a still photograph being read. */
-  border-color: rgba(226, 205, 149, 0.72);
-  background-color: rgba(8, 8, 7, 0.42);
-  background-image: none;
-  opacity: 1;
-  mix-blend-mode: normal;
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-}
-
-/* Shaft and head in ONE box, so the whole arrow is a single interpolable transform. The
-   polygon reads: along the shaft's top edge, out to the head's shoulder, up to the barb,
-   to the point, and back — 14% of the height is the shaft, the head takes the last 38%
-   of the width. */
-.site-cursor.is-frame-prev::after,
-.site-cursor.is-frame-next::after {
-  width: 21px;
-  height: 11px;
-  border-radius: 0;
-  background: var(--glyph);
-  clip-path: polygon(0 43%, 62% 43%, 62% 14%, 100% 50%, 62% 86%, 62% 57%, 0 57%);
-  margin: 0;
-  opacity: 1;
-  transition: transform 0.34s var(--ease, ease);
-}
-
-.site-cursor.is-frame-next::after {
-  transform: scaleX(1);
-}
-
-.site-cursor.is-frame-prev::after {
-  transform: scaleX(-1);
-}
-
-/* Press: the arrow lurches the way it is about to go — `.is-download`'s tactile cue, turned
-   sideways. The translate is composed AFTER the mirror, so one declaration sends each arrow
-   forward along its own direction. */
-.site-cursor.is-frame-next.is-down::after {
-  transform: scaleX(1) translateX(3px);
-}
-
-.site-cursor.is-frame-prev.is-down::after {
-  transform: scaleX(-1) translateX(3px);
-}
-
-/* ── Seek state — the cursor becomes the scrub tooltip ────────────────────
-   Over `data-cursor="seek"` (the video player's scrub rail) the ring dissolves
-   into a thin vertical caret at the exact pointer X, with the would-be timestamp
-   above it (useSiteCursor mirrors it into data-time; empty before metadata).
-   Deliberately keeps the base mix-blend difference: paper-toned marks read as
-   ink on the parchment surfaces and as light in the dark lightbox — one rule,
-   both rooms. */
-.site-cursor.is-seek {
-  border-color: transparent;
-  background: transparent;
-  opacity: 1;
-}
-
-.site-cursor.is-seek::before {
   content: "";
-  display: block;
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 1.5px;
-  height: 22px;
-  border-radius: 0;
-  background: rgba(244, 241, 233, 0.96);
-  transform: translate(-50%, -50%);
-  transition: width 0.15s var(--ease, ease);
+  inset: -2px;
+  border-radius: 50%;
+  border-top: 2px solid #e1c68a;
 }
 
+/* ── The scrub time ───────────────────────────────────────────────────────────────────────────
+   Over `data-cursor="seek"` (the player's scrub rail) the native upright marks the exact pointer X,
+   and the would-be timestamp sits above it (useSiteCursor mirrors it into data-time; empty, and
+   hidden, before the metadata arrives). */
 .site-cursor.is-seek::after {
   content: attr(data-time);
   position: absolute;
   left: 50%;
-  bottom: calc(50% + 17px);
-  width: auto;
-  height: auto;
-  border-radius: 0;
-  background: transparent;
+  bottom: 13px;
+  padding: 3px 4px;
   transform: translateX(-50%);
+  background: #302820;
+  color: #e1c68a;
   font-family: var(--mono, ui-monospace, monospace);
   font-size: 10px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.04em;
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  color: rgba(244, 241, 233, 0.96);
 }
 
-/* Drag press: the caret firms up; the timestamp stays put (overrides the base
-   is-down dot scale + gold fill, which would garble the text glyph). */
-.site-cursor.is-seek.is-down {
-  border-color: transparent;
-}
-
-.site-cursor.is-seek.is-down::before {
-  width: 3px;
-}
-
-.site-cursor.is-seek.is-down::after {
-  transform: translateX(-50%);
-  background: transparent;
-  opacity: 1;
-}
-
-/* Projection-room stillness: when a player's chrome has receded (.vplayer.is-idle),
-   the cursor sleeps with it — the first mousemove wakes both. */
-body.has-custom-cursor:has(.vplayer.is-idle) .site-cursor {
-  opacity: 0;
-}
-
-/* Custom-chrome fullscreen puts .vplayer in the top layer; .site-cursor lives outside
-   it and cannot render there, so the OS cursor must come back for the duration. */
-.has-custom-cursor .vplayer:fullscreen,
-.has-custom-cursor .vplayer:fullscreen * {
-  cursor: auto !important;
-}
-
-.has-custom-cursor .vplayer:fullscreen video,
-.has-custom-cursor .vplayer:fullscreen button {
-  cursor: pointer !important;
-}
-
-/* ...and sleeps with the receded chrome, as the site cursor does outside fullscreen. */
-.has-custom-cursor .vplayer.is-idle:fullscreen,
-.has-custom-cursor .vplayer.is-idle:fullscreen * {
-  cursor: none !important;
-}
-
-/* ── Autoscroll state — middle-click pinned scroll gauge ──────────────────
-   Triggered when JS intercepts a middle-button mousedown on inert content.
-   The cursor pins to the anchor (lerp skipped) and becomes a *live gauge*:
-   a gold dot at the centre (the pivot), plus two thin gold strokes that grow
-   OUT from the dot in the direction the user is pushing the mouse. Length
-   scales 1:1 with scroll intensity — so the visual is the controller.
-   JS keeps two CSS vars (--ascroll-up, --ascroll-down) in sync with the
-   normalised scroll-speed past the deadzone. The native autoscroll widget
-   is suppressed via preventDefault upstream; Lenis is paused for the duration
-   so its lerp loop doesn't fight our discrete scrollBy ticks. */
-.site-cursor.is-autoscroll {
-  width: 52px;
-  height: 52px;
-  border-color: rgba(232, 207, 144, 0.74);
-  /* The anchor dot lives in the centre as a hard gold radial — the exact pivot. */
-  background:
-    radial-gradient(circle at 50% 50%, rgba(232, 207, 144, 0.98) 0, rgba(232, 207, 144, 0.98) 2.5px, transparent 3.2px),
-    rgba(8, 8, 7, 0.46);
-  opacity: 1;
-  mix-blend-mode: normal;
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  /* Subtle breath so the ring itself feels alive even when scroll intensity is zero. */
-  animation: autoscrollRingBreath 2.4s ease-in-out infinite;
-}
-
-@keyframes autoscrollRingBreath {
-  0%, 100% { border-color: rgba(232, 207, 144, 0.58); box-shadow: 0 0 0 0 rgba(232, 207, 144, 0); }
-  50%      { border-color: rgba(232, 207, 144, 0.96); box-shadow: 0 0 0 4px rgba(232, 207, 144, 0.06); }
-}
-
-/* Upper trail — gold gradient stroke from centre toward the top of the ring.
-   `scaleY` is driven by --ascroll-up (0 → 1+); origin at the dot so it grows
-   AWAY from the pivot. Linear gradient fades toward the tip so the stroke reads
-   as a brush stroke, not a hard rectangle. */
-.site-cursor.is-autoscroll::before {
-  display: block;
-  position: absolute;
-  left: 50%;
-  bottom: 50%;
-  width: 1.5px;
-  height: 19px;
-  background: linear-gradient(0deg, rgba(232, 207, 144, 0.96) 0%, rgba(232, 207, 144, 0.16) 100%);
-  border-radius: 1px;
-  transform: translateX(-50%) scaleY(var(--ascroll-up, 0));
-  transform-origin: bottom center;
-  transition: transform 0.08s linear;
-  margin-bottom: 3.5px; /* spacing from the centre dot */
-}
-
-/* Lower trail — mirror of upper, grows downward when --ascroll-down > 0. */
-.site-cursor.is-autoscroll::after {
-  width: 1.5px;
-  height: 19px;
-  border-radius: 1px;
-  border: 0;
-  background: linear-gradient(180deg, rgba(232, 207, 144, 0.96) 0%, rgba(232, 207, 144, 0.16) 100%);
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  margin: 3.5px 0 0;
-  transform: translateX(-50%) scaleY(var(--ascroll-down, 0));
-  transform-origin: top center;
-  transition: transform 0.08s linear;
-  opacity: 1;
-}
-
-/* Exit press — both trails flash brighter on the click that ends autoscroll mode.
-   Tactile "released" cue. */
-.site-cursor.is-autoscroll.is-down::before,
-.site-cursor.is-autoscroll.is-down::after {
-  filter: brightness(1.3);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .site-cursor.is-autoscroll { animation: none; }
-}
-
-@media (pointer: fine) and (hover: hover) {
-  .has-custom-cursor .site-cursor {
-    display: flex;
-  }
-}
-
-/* View Transitions API renders old/new page snapshots on a pseudo-element overlay layer
-   that doesn't inherit the document's `cursor: none`. Explicitly hide the system cursor
-   on those layers so the swap doesn't flash a native pointer between custom cursor states. */
-.has-custom-cursor::view-transition,
-.has-custom-cursor::view-transition-group(root),
-.has-custom-cursor::view-transition-image-pair(root),
-.has-custom-cursor::view-transition-old(root),
-.has-custom-cursor::view-transition-new(root) {
-  cursor: none;
+.site-cursor.is-seek[data-time=""]::after {
+  display: none;
 }

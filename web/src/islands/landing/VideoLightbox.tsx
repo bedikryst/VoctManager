@@ -115,13 +115,10 @@ export function VideoLightbox({
       aria-modal="true"
       aria-label={t.player.dialogAria}
     >
-      {/* data-cursor="no-snap": full-viewport surface — the magnetic cursor snap would
-          yank the cursor toward the screen centre everywhere around the panel. */}
       <button
         type="button"
         className="video-lightbox-backdrop"
         aria-label={t.lightbox.close}
-        data-cursor="no-snap"
         onClick={dismiss}
         tabIndex={-1}
       />

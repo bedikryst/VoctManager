@@ -1,8 +1,9 @@
 /**
  * @file presence.ts
  * @description Whether the comment mode is running in this window, for the site code that has to
- *  step aside while it does. The custom cursor is the reader: its ring (z 150) would float over the
- *  tool, and `.has-custom-cursor` hides the native pointer on the tool's own controls.
+ *  step aside while it does. The custom cursor is the reader: `.has-custom-cursor` would replace the
+ *  pointer on the tool's own controls with the site's marks, and its loupe (z 150) would float over
+ *  the tool.
  *
  *  The mark lives on `window`, not on `<html>` or `<body>`: the client router replaces the body and
  *  rewrites every attribute of `<html>` on each navigation, so a reader re-checking in

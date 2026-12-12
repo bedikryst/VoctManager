@@ -279,13 +279,10 @@ export function ImageLightbox(): React.JSX.Element | null {
 
   return (
     <div className="image-lightbox" role="dialog" aria-modal="true" aria-label={t.dialogAria}>
-      {/* data-cursor="no-snap": full-viewport surface — the magnetic cursor snap would
-          yank the cursor toward the screen centre everywhere around the frame. */}
       <button
         type="button"
         className="image-lightbox-backdrop"
         aria-label={t.close}
-        data-cursor="no-snap"
         onClick={dismiss}
         tabIndex={-1}
       />

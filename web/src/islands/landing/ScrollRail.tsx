@@ -357,7 +357,6 @@ export function ScrollRail({ names }: ScrollRailProps): React.JSX.Element {
       <div
         ref={trackRef}
         className="scroll-rail-track"
-        data-cursor="no-snap"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

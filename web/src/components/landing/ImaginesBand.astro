@@ -203,12 +203,7 @@ const plateSpan = [...new Set([years[0], years.at(-1)])].filter(Boolean).join("â
           </div>
         </div>
 
-        {/* `no-snap`: the magnetic pull toward a target's centre used to be off here by
-            construction, because the cursor's frame state sits above the branch that applies it.
-            These panels are ordinary links now, and a 316px square would pull the pointer 15%
-            toward its own middle â€” over a picture that reads as the cursor being taken away from
-            what it is pointing at (islands/landing/hooks/useSiteCursor). */}
-        <div class="imagines-plate" data-cursor="no-snap">
+        <div class="imagines-plate">
           {frames.map((f) => (
             <figure class="imagines-frame">
               <a class="imagines-media" href={`${localizePath("/koncerty", lang)}/${f.concertId}`}>
