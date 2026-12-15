@@ -15,8 +15,8 @@ import type { Locale } from "../../../i18n/config";
  * table rather than adding anything to it.
  *
  * That distinction is the entry price for touching this footer at all. A solar day — real
- * sunrise and sunset over Kraków — was built into this footer three times and cut three times
- * (docs/web-landing-guardrails.md), and the outermost reason was that geodesy at a point is the
+ * sunrise and sunset over Kraków — was built into this footer three times and cut three times,
+ * and the outermost reason was that geodesy at a point is the
  * payload class of a weather widget while the canonical hours are a claim about how the house
  * keeps time. `lumen` stays on the near side of that line: it never asks where the sun is.
  *

@@ -82,7 +82,7 @@ const teardown = (): void => {
 // answer is already in `data-at` at build time, so this only moves a string. Fine pointers only,
 // and there is no coarse-pointer branch to write: the inscription is authored to read with
 // nothing at all, both touch substitutes are refused on their own arithmetic (proximity and tap,
-// docs/web-landing-guardrails §2), and the register below the plate already publishes the same
+// see LitanySection), and the register below the plate already publishes the same
 // join transposed, in a native `<details>` that needs none of this.
 function setupLitanyReadout(root: HTMLElement): void {
   const bands = root.querySelector<HTMLElement>(".litany-bands");

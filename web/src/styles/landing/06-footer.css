@@ -12,8 +12,8 @@
      dwudziestu linii Fundatio, więc ~160 px pod nią zostawało puste
      i nie dało się tego wypełnić TREŚCIĄ, bo czasu nie ma więcej do
      wydrukowania. Pustka zapraszała dekorację: figurę doby słonecznej
-     budowano tam trzy razy i trzy razy wycinano
-     (docs/web-landing-guardrails.md). Diagnoza była w samym podziale —
+     budowano tam trzy razy i trzy razy wycinano.
+     Diagnoza była w samym podziale —
      Fundatio niosło własny wewnętrzny grid 2×2, czyli w dwuszpaltowej
      ramie siedziały trzy szpalty treści. Rejestr mówi teraz, czym jest,
      a zegar zszedł na linię, gdzie pustka nie ma się gdzie zawiązać.
@@ -899,7 +899,7 @@
      `VoctFoundation`. Ten sam werdykt, co przy figurze doby słonecznej: pozycja znaku
      JEST znakiem wydrukowanym obok. Ostatnim wierszem zostaje imprint i to wystarcza
      za zamknięcie — strona redakcyjna książki też kończy się ostatnim wierszem składu,
-     a nie ornamentem pod nim (docs/web-landing-guardrails.md). */
+     a nie ornamentem pod nim. */
 
   /* ── The hero, in the ink register ──────────────────────────────────────────
      The threshold is WRITTEN, not materialised: the words already stand at

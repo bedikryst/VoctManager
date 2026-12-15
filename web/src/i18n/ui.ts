@@ -15,7 +15,8 @@
  *  `i18n/content/<page>.ts`, on the same rule: chrome must be complete, prose may not be required
  *  to be. Latin rubrics on the nav (Introitus, De
  *  nobis, Via, Scribe nobis, Sustinete nos) are locale-neutral and stay in the markup — only the
- *  vernacular gloss is translated here. The Polish column is the source of truth and is copied
+ *  vernacular gloss is translated here. The movement names `Vox memoriae` and `Sustinete nos` are
+ *  grammatical Latin as they stand. The Polish column is the source of truth and is copied
  *  verbatim from the pre-i18n markup, so `lang="pl"` renders byte-identical to before.
  * @module i18n/ui
  */

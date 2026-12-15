@@ -4,25 +4,13 @@ Record of what has already been tried, decided or rejected on the public site, s
 re-proposed. Companion to `.ai/07_marketing_public_site.md` (rules) — this file is the
 *negative* space: the things that look like good ideas and are not.
 
-Last consolidated: 2026-08-01.
+Last consolidated: 2026-12-15.
 
 ---
 
-## 1. Copy — the tells that were removed, and must not creep back
+## 1. Copy and content
 
-The landing's form was always authored; its **language** was the part that read as generated.
-Two sweeps (2026-07-12, 2026-07-29) removed six measurable tics. Counts are the "after" state.
-
-| Tic | Rule now |
-|---|---|
-| Em-dash as the all-purpose pause | Was in 11 of 12 paragraphs. Now 3 deliberate uses only: two inside the quoted founding text (Florent's voice), one in the VoxMoment reprise. Reach for a full stop, colon or semicolon first. |
-| `od X po Y` range frame | Was 9×. Two homes left: the hero pitch, and the Isaiah→Simeon arc in the *Wcielenie* note. Anywhere else, list proper names instead. |
-| `wybrzmienie` as a noun for "concert" | Was 8×. One home left: the verb in the CTA "Pomóż mu wybrzmieć". It is a nominalisation; used as a label it reads as translated Polish. |
-| `nie X — Y` (apophasis) | Exactly one on the whole site: the manifest's "Sacrum nie zdobi. / Odsłania." Everything else states positives. |
-| The silence motif | It is the page's best idea and was stated six times. The form already enacts it (`tacet.`, the coda fermata). Adding a seventh sentence about silence weakens the first six. |
-| Headings as short declaratives + period | 9 of 10 were "abstract noun + verb + full stop". That cadence *is* the premium-AI-landing signature. At least a couple of headings should be names, numerals or fragments — the reason DirectorSection reads most human is that its h2 is simply "Florent de Bazelaire". |
-
-**The meta-rule that generates most of the above:** a model explains its own metaphor in the next
+**The meta-rule for the landing's copy:** a model explains its own metaphor in the next
 sentence; an editor states it and stops. The deleted ImageRite paragraph ("światło ma własną
 reżyserię… bo nawa jest tu instrumentem") was the clearest case — the photograph already showed
 the beam, the nave and the listeners.
@@ -103,13 +91,7 @@ a past date is in `PATHS`*) would close it and has not been written.
 
 ## 2. Landmines — verified, do not re-propose
 
-**`SilenceMoment` never takes the scroll.** An enforced ~2.8s scroll-lock was built and then
-deleted: on touch (and in DevTools device emulation, where `pointer` can still report `fine`) a
-page that ignores a swipe reads as broken. `scripts/landing.ts` says `no scroll-lock, ever`. The
-pause is spatial — section height. General principle: a musical rest is measured time, but on a
-page the reader holds the clock, so the only honest rest is space.
-
-*Second landmine in the same section, fixed 2026-08-01:* what replaced the lock was a controller
+*`SilenceMoment`, fixed 2026-08-01:* the bug was a controller
 that added `is-listening` **and** `is-settled` in one call at bind time. Both resolved to their
 resting opacities immediately, so the 1.6s entrance played while the visitor was still six screens
 up in the hero, and `tacet.` was simply already there on arrival — the page's best idea, spent off
@@ -117,44 +99,6 @@ screen. Two comments meanwhile described a mechanism that did not exist (`.revea
 it; the component had none). The section is a `.reveal-cue` now. **Anything whose whole point is a
 moment must be triggered by arrival, not by bind** — and if a comment claims an observer drives
 something, grep for the class before trusting it.
-
-**The litany's readout stays a FINE-POINTER affordance. Both touch substitutes are dead, and the
-second one is the general rule.** The plate of names (`LitanySection`) lights the name under the
-pointer and prints, in that name's own band, the evenings it sounded at. It is off on
-`pointer: coarse`, which looks like an obvious gap on a mobile-first site and is not one.
-
-*Proximity to the viewport centre* fails on the plate's own geometry: the names **flow**, so a
-whole line of them shares one vertical centre and the choice within a line is arbitrary — the slot
-would change roughly once per 24px of scroll with no relation to what the reader is reading. The
-Imagines rail can print a static readout per panel because one panel fills the screen; a wall of
-wrapped names has no such unit.
-
-*Tap* fails on something worth carrying to every other hover mechanic on this site: **the
-gesture's feedback is under the finger.** The signal that says which name answered is the name
-turning gold, at the pointer. A hover landing on the wrong name of forty-three corrects itself
-instantly; a tap covers the only correction available, and the answer prints in the band's foot,
-which the reader is not looking at — so a mis-tap is silent and returns a *confident wrong
-evening*. The target arithmetic says the same thing more cheaply (12.5px names on a 24px leading
-give a ~15px inline box; opening it to 44px turns an inscription into a list), but the feedback
-argument is the one that generalises. **Before giving a hover mechanic a touch equivalent, ask
-where its feedback lands. If it lands at the pointer, the finger is standing on it.**
-
-And touch is not short of this material, which is what makes the refusal affordable rather than a
-loss: the register one screen below the plate prints the same join **transposed** — every
-evening's full programme, composer by composer, in a native `<details>` that needs no pointer at
-all. The readout is a fine pointer's shortcut across an index the page already publishes in the
-form a phone can read. (`/koncerty#repertuar` is the catalogue and prints works and dates, not
-evenings, so it is not the second home — the register on the landing is.)
-
-**The ledger's WHERE tile NAMES its places and must not be "fixed" back into a count.** Beside two
-tiles that open on a numeral it looks like the odd one out, and the numeral it used to carry was
-false: "w pięciu miastach" counted Niedzica, a village in gmina Łapsze Niżne, and Szczawnica, a
-town of seven thousand. The honest count word is "miejscowości", which is the noun off an address
-form. Naming them costs one line and cannot go stale the same way — a place either was sung in or
-was not — and it is also the better claim, because this tile is the ledger's reach and "five" says
-nothing about reach while *Rybnik* and *Łódź* beside *Kraków* say it exactly. The numeral counts
-the evenings; the names are the map. (Watch one agreement: "wieczorów" is the genitive plural
-Polish takes from five up, and it turns back into "wieczory" at twenty-two.)
 
 **The litany plate does NOT get a blurred or deepened ground, and the reason is a measurement.**
 "The names are hard to read, frost the nave behind them" is the obvious first move and it treats a
@@ -176,31 +120,6 @@ coverage — the same arithmetic that keeps the mark's vector out of icon sizes.
 and the size (600, and the last step the ~16px ceiling allows), which is `base.css`'s own stated
 remedy for the rubric atom applied where the word count is forty-three. **Before darkening a ground
 under type, measure it: if it is already past 7:1, the complaint is about strokes.**
-
-**And the tile is DERIVED, so `concerts.yaml` carries two contracts that no reader can see.** The
-count is `dates[]` rows (falling back to the concert's own `venue`), and each place is *everything
-after the last comma* of a venue line — so a venue must end with its town even where a district
-comes first ("…, Mistrzejowice, Kraków"), and a tour must be written as one `dates` row per
-evening rather than as the slash-joined line two concerts already carry in `venue`
-("Bazylika NSPJ, Kraków / Archikatedra, Łódź / …", which resolves to one evening in Rybnik). Both
-failures are silent in the way that matters: the tile renders, the build passes, and the landing
-states something false about where this ensemble has sung. They are enforced in
-`content.config.ts` now — a `superRefine` on the concert, which is where a person editing the YAML
-gets the message — on the same principle `lib/litany` already applies to an ambiguous surname:
-**a derived claim on the landing gets a build-time floor, because a wrong answer here looks exactly
-like a right one.**
-
-**The mark is a filled outline (`public/voct-mark.svg`), not centerline strokes — and a
-centerline wireframe of the V is a DIFFERENT OBJECT.** A real vector exists since 2026-07
-(the preloader rite masks it), but neither draw technique
-survives contact with the letterform: tracing the outline path draws both edges of every hairline
-like a plotter, and a hand-authored uniform-stroke skeleton of the full glyph was built, rendered
-and rejected on sight — floating serifs, curlicue arm hooks, and the V-plus-stem gestalt reads as
-a downward arrow / sigil, because the letter's identity lives in stroke modulation that a
-wireframe cannot carry. The only parts that may be *drawn* are the parts that truly are lines:
-the stem (a 13-unit rect) and the note ellipse, at their exact coordinates (inline SVG in
-`Preloader.tsx`, same viewBox so the layers register). The V appears exclusively as the masked
-fill, revealed by the rising light.
 
 **The mark ships as two masters split by optical size, and the vector is NOT the one to reach
 for at icon sizes.** `public/logo-mark.png` (186×456) masks everything below ~110px tall —
@@ -287,14 +206,6 @@ flash), and BaseLayout holds the swap up to `HERO_WARM_MS` while a hidden clone 
 direction and `<source type>` is format negotiation, and both resolve against a real viewport that
 the DOMParser'd document does not have.
 
-**`transition:persist` emits no `view-transition-name`.** Only `transition:name`/`animate` do, so
-`::view-transition-group(site-cursor)` and `(scroll-top)` never matched anything — the persisted
-islands ride inside the root snapshot and a faint copy drifts off with the outgoing page. Do not
-"fix" it by naming them: the cursor is drawn with `mix-blend-mode: difference`, which a named group
-stops compositing against the page (the same trap `registrum.css` hit with `backdrop-filter`). If
-the ghost ever becomes visible enough to matter, hide those elements on
-`astro:before-preparation` — the last event before the old snapshot is taken.
-
 **Any delegated link handler on `document` MUST capture.** ClientRouter's own click handler is a
 *bubbling* `document` listener registered from `<head>`, i.e. ahead of every script Astro emits into
 the body — so a bubbling listener of ours reaches the anchor **second**, after the router has
@@ -326,36 +237,6 @@ navigation is invisible to analytics unless `plausible("pageview")` is called by
 mobile-first site that is most of the traffic, so any future switch from push to replace anywhere
 has to carry the same two lines with it.
 
-**Movement inscriptions stay short (~13 characters).** This is why `Lumen quaerit` → `Lumen Christi`
-and not `Lumen ad revelationem`. The desktop scroll rail (`ScrollRail.tsx`, `scroll-rail.css`) prints
-each one after the movement's plain name on a plate that reaches into the page from the right edge,
-so every character added is more of the page covered while the rail is open.
-
-**Nothing at the right edge may float on the page without a ground of its own.** The scroll rail
-replaced a movement spine (2026-10) that stood in the 5vw gutter as bare gold type, and the gutter
-was never wide enough for it: it printed `Vox memoriae` across the Imagines plate's fifth photograph
-from 1440px up (the plate's margin only clears ~68px of inscription past ~1780px, and below 1280px
-the band runs to the window's edge outright), and across the liniatura's risen seal at every width
-under ~1780. Sections had to flag themselves for it to withdraw. The rail answers this by
-construction — a 2px hairline at the window's edge, labels only on hover or under a held thumb, each
-on a plate in the ground of the section under it — so no section carries a flag. The ground is
-probed at the plate's own height (`lib/darkSurfaces`): the bar's `is-on-dark` describes the top of
-the screen and set plates dark on parchment. Any future edge device must do the same or re-measure
-those two objects.
-
-**`Vox memoriae` and `Sustinete nos` stay.** Both are grammatical. `Sustinete nos` is site-wide nav
-vocabulary (`SiteChrome.astro`, `StickyHeader.tsx`), and `Vox` anchors `data-movement="vox"` plus
-the VoxMoment eyebrow. Only movement I was actually broken Latin (a verb with no subject).
-
-**The manifest carries NO stanza numerals.** I/II/III in the manifest's left margin were capitalis,
-hairline-small and ink-muted — the same object the interludes carve for the page's three actual
-movements. When they were cut, the movement spine was also printing I/II/III at the right edge
-within ~25 pixels of their baseline: two roman indices facing each other across one screen,
-counting different things. The scroll rail prints no numerals, but the interludes still do, a screen
-below. Removing the decorative count was also what freed the type to hang on the opening rule's
-left terminal. If a future pass wants the theses enumerated, the question to answer first is what
-the interludes' numerals are then counting.
-
 **The manifest's rule is a MEASURE, not a frame.** `.manifest-top` spans the full container and
 for a long time nothing below it touched either end — every line was placed by a `margin-left`
 against nothing, which is what made a deliberately rigid grid read as adrift. The composition now
@@ -371,17 +252,6 @@ was breaking (nothing enters from nothing). Its mask floor is its own now (`--li
 The general rule: any element given a half-light rest state in gold needs its floor recomputed for
 the material, and the sweep across it will be a warming (≈1.60 → 1.85:1), never a reveal — that
 smallness is the material's range, not a mistuning to chase.
-
-**`.primary-link` / `.secondary-link` are identical *by design* in the hero** — two parallel
-invitations, not a hierarchy. The one place they are a real hierarchy is `.final-actions`, which
-has its own candle-gold rule. Do not "fix" the hero to match.
-
-~~**`public/polityka-prywatnosci.html` is outside the Astro pipeline.**~~ **Gone since 2026-09-04.**
-The file carried its own `@font-face`, preloads and tokens, so every font change had to touch it by
-hand — and because it was outside the build, no locale of it could ever be rendered while the
-footer of every English and French page linked to it. It is a route now
-(`components/pages/PrivacyPage.astro`, three one-liners) and it composes its own shell rather than
-`BaseLayout`, deliberately: a legal leaf is read, not navigated. See copy-desk spec §6cc.
 
 **`--sans` and `--ease-slow` are each declared in two files**: `styles/tokens.css` and
 `styles/landing/01-foundation.css`, both on `:root` with identical values, so which one wins is
@@ -427,35 +297,17 @@ its start value for a no-JS visitor. Separately, `--wght` was registered twice w
 effective descriptors a function of bundle order; one registration, in the shared sheet, and
 `inherits: false` is only safe while every reader sets the property on the element that reads it.
 
-**The mobile card's ribbon is DYE, and its material is DENSITY — never light.** The "Vitta"
-(`styles/nave-menu.css`) is the one object on a flat parchment page that could be modelled, and three
-field passes proved it must not be: registrum's cloth recipe at full strength read as brushed brass
-(dark weft ribs are invisible over the desktop's night heroes and obvious on paper), the corrected
-light-only weft read as a vinyl strap, and each fix only moved the wrongness. No highlight, no sheen,
-no lit selvage — and nothing periodic across an 11px width, because at that scale a weave is stripes.
-"It needs more material" will come back; the answer is dye density, in two layers and two units on
-purpose. The weight ramp is px measured FROM THE TIP (it carries the object's meaning, so it must not
-stretch — and on a strip shorter than its zones the negative stops clamp, which is what makes a short
-ribbon read full-strength and an emerging one thin as it extends); the pools are percent (they carry
-nothing, so stretching scatters them across the five ribbon lengths for free). Subtractive only:
-anything that lifts toward paper is a highlight under another name. **And a stop anchored to the
-HEAD may not share a gradient with stops anchored to the TIP** — the slot's shadow was a stop inside
-the ramp, and on the landing's own row (a ~100px strip, shorter than both tip zones) the two
-`calc(100% − …)` stops resolved negative, clamped up onto the cap's own position, and crushed the
-whole modulation into a 14px band with a hard step under it. Head-anchored shading is its own layer.
+**In the Vitta's dye (`styles/nave-menu.css`), a stop anchored to the HEAD breaks when it shares a
+gradient with stops anchored to the TIP.** The slot's shadow was a stop inside the ramp, and on the
+landing's own row (a ~100px strip, shorter than both tip zones) the two `calc(100% − …)` stops
+resolved negative, clamped up onto the cap's own position, and crushed the whole modulation into a
+14px band with a hard step under it. Head-anchored shading is its own layer.
 
-**And the ribbon may not take a concert's accent, in any shape.** Re-dyeing it inside a concert's
-station was rejected on contrast (2026-08-03); a *branch* — crimson stopping at KONCERTY, a second
-ribbon in the concert's accent descending from there — was rejected the same day for a stronger
-reason: crimson means WHERE YOU ARE in exactly one place, and a branch lands its point on a word you
-are **not** on, which degrades the mark into a breadcrumb. Two strips in one 13px gutter is also more
-weight, not less. The measurement under both: **the accent palette is a NIGHT palette.** Raw from
-`concerts.yaml` onto `--paper` it runs 6.6:1 (crimson) · 4.6:1 (Hymn, 9 Kart) · 4.0:1 (Aeternam — and
-a grey-brown that reads as a smudge, not a dye) · 2.8:1 (Wołanie) · 2.1:1 (Wcielenie's gold). Three
-legible marks and two smudges is worse than one crimson. The accents belong where the ground is dark
-enough to hold them, which is why the desktop register carries `--silk-quiet` as a counterweight and
-the card carries none. What IS right in the instinct: colour belongs to the ROW, not to the ribbon —
-five threads (what the book contains) against one ribbon (where the reader is).
+**The concert accent palette is a NIGHT palette.** Raw from `concerts.yaml` onto `--paper` it runs
+6.6:1 (crimson) · 4.6:1 (Hymn, 9 Kart) · 4.0:1 (Aeternam — and a grey-brown that reads as a smudge,
+not a dye) · 2.8:1 (Wołanie) · 2.1:1 (Wcielenie's gold). The accents hold where the ground is dark
+enough, which is why the desktop register carries `--silk-quiet` as a counterweight and the mobile
+card's ribbon stays crimson (`styles/nave-menu.css`).
 
 **`aria-current="page"` is a claim about a URL, not a way to light a link up.** On
 `/koncerty/wcielenie` the bar's KONCERTY link and the register's own ribbon both carried it, so a
@@ -464,119 +316,7 @@ its own hook (`data-section` in `SiteChrome.astro`, styled identically) and `ari
 the exact match. The mobile card was already right and is the reference: its Koncerty voice takes
 nothing on a concert page, because the Via row underneath is where the reader is.
 
-**Two identical words are not a stutter until you have measured the gap.** An audit called the card's
-two "Via"s (Koncerty's Latin incipit, and the Via register's label) a stutter "~40px apart" and wanted
-one of them spent. They are ~130px apart at a 76px band, with the whole Kontakt entry between them and
-in two different registers — right-aligned serif italic against left-aligned tracked capitalis. Nor
-are they two roles: the incipit names the road and the register prints it three lines down, which is
-how a missal introduces a section. The premise came from the DESKTOP, where the concert ribbons really
-do hang under KONCERTY; on the card the Via is a closing section. `Via` is also declared nav
-vocabulary (`i18n/ui.ts`: Introitus, De nobis, Via, Scribe nobis, Sustinete nos) — don't spend one to
-fix a stutter that is not happening.
-
-**The footer's solar day: built three times, cut. Do not build a fourth.** 2026-08-03, in one week:
-a sun-altitude arc, then the same arc re-inked, then a 24-hour hairline (`.dies`) with the daylight
-stretch written in gold and a punctum at now, on a real NOAA solar module. Each pass fixed the
-previous pass's stated fault and each was still wrong, so the faults are worth keeping — but the
-verdict is that **the footer is the wrong organ for any of them**, and the reasons are ordered
-outermost-first because that is the order the next pass should test in.
-
-*Wrong information class, which no drawing can fix.* Everything in this footer is either the
-foundation's identity (KRS, board, statute, addresses) or its liturgical frame (hora canonica,
-tempus) — and the frame is a brand claim: we live in the church year, that is what Concerts
-Spirituels means. Sunrise and sunset over Kraków are neither. They are geodesy at a point: the
-payload class of a weather widget, and rubrication does not change a fact's class. **The one bridge
-that would have made the sun legitimate here is the one none of the three passes built**: the
-canonical hours were originally *horae temporales*, the daylight divided into twelve stretching
-divisions. If the sun rules the office, the crossings are the ruling of the page. All three passes
-instead pricked the fixed clock hours from `horaeCanonicae.ts` (0/3/6/…/21) — modern equal hours —
-so a solar span and a clock grid shared one axis with no relation between them. **If a fourth pass
-is ever pitched, this is its entry price, not an enhancement.** Also checked and dead: moving the
-figure to the concert pages so a sunset would mean "we begin after dark." Every concert in
-`concerts.yaml` starts at 20:00; the datum is a constant, not a variable.
-
-*Restatement, which survived every redraw.* The punctum's position IS the clock printed below it;
-the nearest prick IS the hora printed below it. Only the two crossings were new — two numbers for
-~470 lines. Pass one also printed the noon altitude, which was a third restatement and arithmetically
-guaranteed: at a FIXED latitude noon altitude is `90 − LAT + declination` and day length is
-`acos(f(declination))`, both strictly monotone in the same variable, so each determines the other
-exactly (Kraków: 16.5°/7h40m in December, 63.4°/16h20m in June — there is no day that is high and
-short). Removing the arc removed restatement three and left one and two standing, because they are
-structural: a figure of the day drawn beside a clock and an hour name will always redraw them.
-
-*And the defence that could not reach the reader.* The final pass argued in comments that a line
-with a filled stretch and a dot is not a progress bar, because the ink does not start at the left
-edge and the punctum is often outside it. Both true — and both legible **only to someone who returns
-at another hour**. A visitor sees one instant; at 22:02 the gold dot stands past the right end of
-the fill, which reads as a scrubber dragged past its buffer. **An argument that needs two visits is
-not a defence of a first impression.**
-
-Two findings from those passes that outlive the figure and belong in the general rules: **density
-needs area** — separating two states on a 1px hairline by `--line` → `--line-strong` (~208 vs ~168
-grey composited on `--paper`, forty levels apart) is *not findable on screen*; the "material is
-density, never light" rule comes from the Vitta, which is 11px wide, and at 1px only length, hue and
-position read. And **a caption under someone else's mark is a lie about position** — parking two
-readings at the ends of the measure to make collision impossible put `5:12` under the prick meaning
-midnight, which outranks tidiness.
-
-**And the structural fix the three passes were really asking for: the footer is FOUR BANDS, not a
-diptych.** The clock is not a heading a column can be named after — it is the moment the page is
-being read, which is a *dateline*, and datelines sit on the rule at the head of a document. The
-band is `IV · INSCRIPTIO FINALIS` left — rule — dateline right (instant · hora · tempus), which is
-the head of a dated document; the register below takes the whole measure as four stanzas of one
-rank — Fundatio ‖ Consilium ‖ Corpus ‖ Vox — each under its own ruled head in the shared
-`· LATIN polski` form. **The asymmetry is deliberate and the two flanking rules must not come
-back.** A first attempt kept the rule-flanked centred inscription and hung the dateline centred
-underneath, and that made it the only centred object above a left-hanging register — it belonged to
-nothing and floated. The rhyme with the interludes' I/II/III lives in `.aether-inscription` itself
-(capitalis, the roman in italic serif, the two diamond fleurons), not in the rules, which were this
-footer's own addition — that is what makes the asymmetry affordable. That is what the content had been all along: the old right-hand column
-carried its own internal 2×2, so a two-column shell was holding three columns of content. **Do not
-restore the diptych.** The void that kept inviting decoration was structural, and it cannot form
-against a full-measure register. Four consequences worth keeping. The clock drops from 80px to
-~28px — at 80 it out-shouted `VoctFoundation`, the actual subject of the footer — and its `wght`
-breath goes with it, because at a third of the size a weight pulse reads as a wobble on a line that
-already ticks seconds, and the seconds are the live signal. **A dateline is a stamp, so it gets one
-voice and at most one accent**: the first version put seven type registers on one line (mono caps /
-34px serif numerals / italic superscript / three italic sizes / two mono sizes) and was unreadable
-as a unit; it now decrescendos strictly left to right, 28 → 18 → 15 → 11, and the place (`Kraków`)
-is gone because the seat is set in full a hundred pixels below. **A column head may not be smaller
-than the inscription that governs its band** — the stanza labels stayed at the 10px they wore as
-sub-heads inside someone else's column and read as timid at top rank; they are 11.5px capitalis
-now, matching `INSCRIPTIO FINALIS`, with the Polish gloss held at 10px so the two-voice contrast
-survives. And **columns of one rank speak one voice**: Vox kept the sans it wore as a footnote strip
-under the old Fundatio block, which beside three serif-italic columns read as a paste-in; it now
-shares Corpus's exact rule, permanent hairline included, because without it four addresses beside
-two underlined documents read as a list of nouns rather than links.
-
-**The desktop ribbon hangs from the same margin as everything else.** It spent a while centred
-between two rules, which made it a third axis in a footer whose head, register and colophon all
-start at the left margin; it now mirrors the head band exactly — names left, one rule running out to
-the right edge of the measure.
-
-**And on the phone the footer is not a register at all. The fault was never the axis — it was
-printing the archive twice.** Two passes argued about alignment: the ≤640 layer centred every block
-(seven unequal blocks, each ragged on both sides — noise, not a plate), then hung them all from the
-left (tidy, and still 1200px of directory). Both were answers to the wrong question. Folded into one
-narrow column the register prints the board, NIP, REGON, the statute, four contact routes and four
-typeface names — **and every one of those is already set, in a fuller form and under its own head,
-on /kolofon and /kontakt, both of them linked from the footer itself.** No alignment settles a
-restatement that long. So the phone prints what a last leaf prints: an IMPRESSIO — movement mark,
-the moment of printing (clock · hora · gloss · tempus, stacked and decrescendo), the house with its
-seat and KRS, one invitation, its documents, its presence, the fine print, and the house glyph the
-page opened with at the threshold. One DOM, two compositions: the ≤640 layer decides which subset
-prints, so there is no second tree and no duplicated link. Four things to keep. **A subset of the
-markup, never a second tree** — a media query cannot desync, an island rendering a different tree
-per viewport can. **Centring fails on blocks with internal structure, not on centring** — lists,
-key/value rows and wrapping inline groups rag on both sides, single composed lines do not, and once
-the plate is single lines the centred axis is correct (the Coda directly above it is centred, and a
-colophon has been centred for five hundred years). **A separator must never be the last thing on a
-row** — which is why the stacked impressio drops both its mid-dots rather than keeping one at a
-break. And **hiding is what you do when you cannot cut**: a swipe rail or a disclosure widget in the
-footer was considered and dropped, because the site's own Regula says it moves none of its text, and
-because the content did not need to be hidden — it needed to not be there.
-
-*One thing that pass shipped broken, and the class of failure is worth more than the fix:* the
+*A footer pass once shipped broken, and the class of failure is worth more than the fix:* the
 `ACT I` comment above `.site-footer-head` was never closed, so the rule under it — the one that
 centres the running head on the plate and drops the wide measure's 38px of air — was inside the
 comment. **A CSS comment that swallows a rule is silent all the way down**: it parses, it builds,
@@ -587,13 +327,13 @@ inside a comment, which takes ten lines of node and finds it instantly.
 
 **The footer's TONE, unlike its figure, is legitimate — and the reason is the difference between
 a thing that is read and a thing you read through.** 2026-08-04 the plate took two full palettes:
-parchment through the day, a night ground at Completorium and Matutinum. It looks like the fourth
-pass the section above forbids and it is not, on three counts, each of which is also the entry
+parchment through the day, a night ground at Completorium and Matutinum. It looks like the solar-day
+figure the footer cut three times (2026-08-03) and it is not, on three counts, each of which is also the entry
 price for anything similar. *It asks nothing of the sun.* The assignment is a field on the hours
 themselves (`lumen` in `horaeCanonicae.ts`) and it reads the glosses that were already there —
 six of the eight claim the light, two claim the night — so it never leaves the frame the footer
-is entitled to print. *It draws no second object.* The restatement verdict ("the punctum's
-position IS the clock printed below it") is a rule about ATTENTION, not about information: two
+is entitled to print. *It draws no second object.* The verdict that cut that figure (its punctum's
+position IS the clock printed below it) is a rule about ATTENTION, not about information: two
 things that both ask to be read spend the reader twice, and a ground asks for nothing. The
 dateline saying `Completorium · noc się zamyka` over a night plate is a caption agreeing with its
 page, not a second caption. *And it is the palette in which this footer's gold finally works* —
@@ -639,51 +379,6 @@ dateline clock goes through it too, and the "large display gold" exemption in `t
 rescue it: 22–28px IS large text under WCAG, so the bar is 3:1 and full candle measures 2.10 on
 parchment. That exemption was written about gold on a DARK ground, where the same paint is 8.08 —
 which the night plate hands back, clock included.
-
-**The landing's footer must not be given to the subpages, and the two are not "the same footer,
-diverged".** Asked and answered 2026-08-04. Every page except `/` ends on `components/SiteFooter.astro`
-— permanently on `--night`, three columns, zero JS — and swapping the landing's plate in fails on
-three counts, each sufficient. *The numbering is a claim about a composition*: `IV · INSCRIPTIO
-FINALIS` closes I · Lumen Christi, II · Vox memoriae, III · Sustinete nos, and on `/kontakt` there
-is no I, II or III — a fourth movement without them falsifies the sequence exactly the way putting
-the Bobola Mass in the register would falsify the roman numbering. *The subpages would lose their
-site map*: that middle column is the only wayfinding at the foot of a subpage, and the landing
-needs none because the page IS the navigation. *And the shared footer is the TRANSLATED one* —
-`lang` selects twelve strings and localizes every route, `/en/o-nas` and `/fr/o-nas` are built
-pages. Since 2026-09-04 the landing's island is translated too (stage K), which removes that third
-count but not the first two — and the swap would still be a regression no design win pays for. One more, for the palette specifically: **the night plate is information only
-because the landing's default is parchment.** On a footer that is always dark, `--nox` has nothing
-to say.
-
-What WAS a real gap, and is closed instead: the statute PDF and the data-protection address stood
-on the landing alone (the statute is the one file a grantor looks for, and the duty is the whole
-site's); the three column heads were plain labels while the landing speaks the two-voice `· LATIN
-gloss` rubric and this footer's own incipit line already speaks Latin — they are `· Fundatio` ·
-`· Index` · `· Vox` now, with the existing glosses, and Latin needs no locale; and the footer had
-no entrance at all on pages where every band above it inks or is ruled — it takes the ink register
-per column (`data-d` 1·2·3 left to right, the incipit at 4) and the lead on `.foot-base`'s border,
-which is **the only hairline this footer carries**. No cap rules were invented for the three
-columns to have something to draw.
-
-**A printer's device at the foot of that plate: built once, cut. Do not build a second.** The house
-glyph was set under the imprint as a closing mark — first at the chrome's 17×40 footprint, which was
-a speck under a subject set at 50px, then at 112px on the vector master, which is the smallest width
-`base.css` allows the SVG (below it the V's thin arm falls under a pixel and blinks on scroll). The
-size was never the fault. **A device closes a colophon in a BOOK because the house mark appears
-nowhere else within sight; this page's chrome is sticky, so the same glyph stands at the top of the
-very frame in which the footer is read** — and `VoctFoundation` is set 300px above it. That is the
-solar figure's verdict again, in another organ: the mark IS the mark printed beside it. It was also
-the only object on the page added purely to close something, against a register language whose own
-rule is that no hairline was ever added to have something to animate. Tuning it was a dead end in
-both directions: in ink it outweighs the wordmark and becomes a second monument, in stronger gold it
-breaks the one-accent discipline the stamp above it had just been fixed to keep — the only value at
-which it sat comfortably was the one at which it was barely there, which is the page telling you it
-does not want the object. **The plate ends on the last line of the imprint, the way a book's
-copyright page does.** If a foot mark is ever pitched again, the entry price is a reason it is not
-the chrome glyph restated — a typographic fleuron rhyming with the two the plate's own inscription
-already carries is the only candidate that has ever survived the question.
-
-**WebGL hero: abandoned.** Do not re-pitch.
 
 ---
 

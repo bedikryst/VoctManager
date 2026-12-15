@@ -29,7 +29,7 @@
  *  facing column's height (five short lines against a twenty-line register), which left a
  *  permanent void nobody could fill with content because there was no more time to print; the
  *  void then invited decoration, and a solar-day figure was built three times to fill it and cut
- *  each time (docs/web-landing-guardrails.md). Moved onto the rule the void has no place to form,
+ *  each time. Moved onto the rule the void has no place to form,
  *  the register takes the whole measure, and the 80px clock stops out-shouting `VoctFoundation`,
  *  which is the actual subject of this footer.
  *  THE PLATE IS PRINTED ON THE HOUR'S OWN GROUND. This footer already prints the hora
