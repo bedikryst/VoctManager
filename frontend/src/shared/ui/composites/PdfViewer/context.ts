@@ -32,22 +32,28 @@ export const PdfToolLayoutProvider = PdfToolLayoutContext.Provider;
 /** The tool layout the host allows — see `PdfViewerProps.toolLayout`. */
 export const usePdfToolLayout = (): PdfToolLayout => useContext(PdfToolLayoutContext);
 
-const PdfTopRowClaimContext = createContext<(claimed: boolean) => void>(() => undefined);
+/** How many rows of the top band the tool slot holds: none, the band, or the band and a second row. */
+export type PdfTopRowClaim = 0 | 1 | 2;
+
+const PdfTopRowClaimContext = createContext<(rows: PdfTopRowClaim) => void>(() => undefined);
 
 export const PdfTopRowClaimProvider = PdfTopRowClaimContext.Provider;
 
 /**
  * Lets the tool slot take the whole top row while `claimed`: an open markup
  * bar is a mode, and the utility controls (performance mode, close) step aside
- * until the reader leaves it. Released on unmount. A layout effect, so the
- * controls never paint one frame under a bar that has already opened.
+ * until the reader leaves it. `rows: 2` also reserves a second row under the
+ * band, for what a phone's bar cannot hold beside its tools: the band grows and
+ * the page moves down, instead of that row lying over the music. Released on
+ * unmount. A layout effect, so the controls never paint one frame under a bar
+ * that has already opened.
  */
-export const useClaimPdfTopRow = (claimed: boolean): void => {
+export const useClaimPdfTopRow = (claimed: boolean, rows: 1 | 2 = 1): void => {
   const claim = useContext(PdfTopRowClaimContext);
   useLayoutEffect(() => {
-    claim(claimed);
-    return () => claim(false);
-  }, [claim, claimed]);
+    claim(claimed ? rows : 0);
+    return () => claim(0);
+  }, [claim, claimed, rows]);
 };
 
 const PdfPageTextContext = createContext<((page: number) => string) | null>(null);

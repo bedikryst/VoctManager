@@ -59,7 +59,7 @@ import { usePdfImmersive, type PdfPageGeometry } from "@/shared/ui/composites/Pd
 import { Text } from "@/shared/ui/primitives/typography";
 
 import { LiveStrokeLayer, type LiveStrokeHandle } from "./LiveStrokeLayer";
-import { MarkActionCard } from "./MarkActionCard";
+import { MarkActionCard, type MarkJump } from "./MarkActionCard";
 import {
   CARRY_TRANSFORM,
   CARRY_X,
@@ -92,9 +92,11 @@ import {
   type NoteDisplay,
   type NormPoint,
   type ScoreAnnotation,
+  type StampMark,
   type StampPayload,
   type StrokeMark,
 } from "../types/annotations.dto";
+import { withoutTarget, type StampJump } from "../lib/stampJumps";
 import {
   clampMarkScale,
   strokeFraction,
@@ -229,13 +231,24 @@ interface AnnotationOverlayProps {
    * null when that document does not hold it: such a link cannot be followed.
    */
   displayPage: (sourcePage: number) => number | null;
+  /** Where a D.S., D.C. or To Coda leads (`lib/stampJumps.ts`); null for any other symbol. */
+  jumpOf: (mark: StampMark) => StampJump | null;
+  /** A reader's tap on a navigation stamp that leads somewhere. */
+  onFollowJump: (mark: StampMark, page: number, y: number) => void;
+  /** "Wskaż cel" on a navigation stamp's card: the next tap sets where it leads. */
+  onAimStamp: (mark: StampMark) => void;
 }
 
-/** Where a jump link being placed sits, until its target is tapped. */
+/**
+ * Where a jump link being placed sits, until its target is tapped. `stampId`
+ * names the navigation stamp whose target is being set instead ("Wskaż cel"):
+ * the stamp is the first end, and the tap writes the target onto it.
+ */
 export interface LinkStart {
   page: number;
   x: number;
   y: number;
+  stampId?: string;
 }
 
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
@@ -319,6 +332,9 @@ export const AnnotationOverlay = ({
   onLinkTap,
   onFollowLink,
   displayPage,
+  jumpOf,
+  onFollowJump,
+  onAimStamp,
 }: AnnotationOverlayProps): React.JSX.Element => {
   const { t } = useTranslation();
   const immersive = usePdfImmersive();
@@ -589,6 +605,34 @@ export const AnnotationOverlay = ({
     if (!scaleDraft || scaleDraft.committed) return;
     writeScale(scaleDraft.scale);
   };
+
+  /**
+   * The jump row of a D.S., D.C. or To Coda's card: where it leads, "Wskaż cel"
+   * to set it by hand, and the way back to the sign when it was.
+   */
+  const actionJump: MarkJump | null = (() => {
+    if (!actionMark || !isStamp(actionMark)) return null;
+    const jump = jumpOf(actionMark);
+    if (!jump) return null;
+    const stampMark = actionMark;
+    return {
+      jump,
+      page: jump.kind === "target" ? displayPage(jump.page) : null,
+      onAim: () => {
+        onSelect(null);
+        onAimStamp(stampMark);
+      },
+      onForget:
+        jump.kind === "target" && jump.source === "set"
+          ? () =>
+              onUpdate(
+                stampMark.id,
+                { payload: withoutTarget(stampMark.payload) },
+                { payload: { ...stampMark.payload } },
+              )
+          : null,
+    };
+  })();
 
   const toNorm = (clientX: number, clientY: number): NormPoint => {
     const rect = surfaceRef.current?.getBoundingClientRect();
@@ -1317,7 +1361,10 @@ export const AnnotationOverlay = ({
       {!covering && liveLayer}
 
       {/* Musical stamps — pure display until the eraser targets an erasable one,
-          or browse mode lets the owner drag it. */}
+          or browse mode lets the owner drag it. A D.S., D.C. or To Coda that
+          leads somewhere is also a jump: while browsing, a tap on it goes
+          there for every reader, as a link does, and its owner opens its card
+          with a symbol or note tool in hand. */}
       {pageAnnotations.filter(isStamp).map((a) => {
         const payload = a.payload;
         const def = getStampDef(payload.symbol);
@@ -1328,6 +1375,14 @@ export const AnnotationOverlay = ({
         const offset = dragOffset?.id === a.id ? dragOffset : null;
         const selected = highlighted.has(a.id);
         const scale = scaleDraft?.id === a.id ? scaleDraft.scale : payload.scale;
+        const jump = jumpOf(a);
+        const target = jump?.kind === "target" ? jump : null;
+        // The page the jump lands on as the document open numbers it; null
+        // where the book does not bind it, and the stamp is then a symbol only.
+        const jumpPage = target ? displayPage(target.page) : null;
+        const follows = browsing && target !== null && jumpPage !== null;
+        const live = (marksInteractive && modifiable) || follows;
+        const glyphSize = def.sizeFraction * width * clampMarkScale(scale);
         return (
           <div
             key={a.id}
@@ -1338,7 +1393,7 @@ export const AnnotationOverlay = ({
               left: payload.x * width,
               top: payload.y * height,
               transform: markerTransform(a, offset),
-              pointerEvents: marksInteractive && modifiable ? "auto" : "none",
+              pointerEvents: live ? "auto" : "none",
             }}
           >
             {markerHalo(a, "rounded-xl")}
@@ -1350,30 +1405,73 @@ export const AnnotationOverlay = ({
               data-pdf-pinch-through
               onClick={() => {
                 if (consumeSuppressedClick()) return;
+                if (follows && target) {
+                  onFollowJump(a, target.page, target.y);
+                  return;
+                }
                 handleMarkActivate(a);
               }}
               onPointerDown={(event) => beginMarkerDrag(event, a, payload)}
               onPointerMove={moveMarkerDrag}
               onPointerUp={endMarkerDrag}
               onPointerCancel={cancelMarkerDrag}
-              aria-label={t(def.labelKey, def.fallback)}
-              aria-pressed={selected}
-              tabIndex={marksInteractive && modifiable ? 0 : -1}
+              aria-label={
+                follows
+                  ? t("annotations.jump.follow", "{{symbol}}: przejdź na s. {{page}}", {
+                      symbol: t(def.labelKey, def.fallback),
+                      page: jumpPage,
+                    })
+                  : t(def.labelKey, def.fallback)
+              }
+              aria-pressed={follows ? undefined : selected}
+              tabIndex={live ? 0 : -1}
               className={cn(
-                "flex items-center justify-center rounded-md transition-shadow",
+                "relative flex items-center justify-center rounded-md transition-shadow",
                 selected && "bg-ethereal-gold/15 ring-2 ring-ethereal-gold",
                 erasable && !selected &&
                   "cursor-pointer ring-1 ring-transparent hover:ring-ethereal-crimson",
                 draggable && "touch-none",
               )}
-              style={draggable ? { cursor: offset ? "grabbing" : "grab" } : undefined}
+              style={
+                draggable
+                  ? { cursor: offset ? "grabbing" : "grab" }
+                  : follows
+                    ? { cursor: "pointer" }
+                    : undefined
+              }
             >
-              <StampGlyph
-                symbol={payload.symbol}
-                color={a.color}
-                size={def.sizeFraction * width * clampMarkScale(scale)}
-              />
+              {/* A word set at the page's scale is a dozen pixels tall on a
+                  phone; the finger's target is not. */}
+              {follows && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-1/2 top-1/2 h-11 min-h-full w-11 min-w-full -translate-x-1/2 -translate-y-1/2"
+                />
+              )}
+              <StampGlyph symbol={payload.symbol} color={a.color} size={glyphSize} />
             </button>
+            {/* Where it leads, beside the sign and in the jump link's own pill:
+                what makes an engraved word read as something to tap, and tells
+                the singer the page before they get there. To the right, because
+                these signs stand at a system's end, over the margin. The
+                stand's alone; print sets the sign bare. */}
+            {target && jumpPage !== null && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  INLINE_MARK_CLASS,
+                  "pointer-events-none absolute left-full top-1/2 ml-[0.3em] flex -translate-y-1/2 items-center gap-[0.25em] whitespace-nowrap rounded-full ring-black/10",
+                )}
+                style={{
+                  color: a.color,
+                  backgroundColor: INLINE_MARK_BACKGROUND,
+                  fontSize: inlineFontSize(width) * 0.8,
+                }}
+              >
+                <CornerDownRight size="1em" aria-hidden="true" />
+                {t("annotations.link.chip", "s. {{page}}", { page: jumpPage })}
+              </span>
+            )}
           </div>
         );
       })}
@@ -1811,6 +1909,7 @@ export const AnnotationOverlay = ({
           }
           onCommitScale={commitScale}
           onSetScale={writeScale}
+          jump={actionJump}
           onDelete={() => {
             onDelete(actionMark.id);
             onSelect(null);

@@ -1,10 +1,11 @@
 /**
  * @file toolbarChrome.ts
  * @description What the annotation toolbar is made of, shared by its parts.
- * The row and the collapsed trigger sit in the viewer's top band, which is
- * reserved above the page, so they are flat. What lies over the music — the
- * rail in the margin, the "who sees it" strip and the options panel under the
- * row — keeps dark glass so it reads against the page.
+ * The row, the "who sees it" strip beside or under it, and the collapsed
+ * trigger sit in the viewer's top band, which is reserved above the page, so
+ * they are flat. What lies over the music — the rail in the margin with the
+ * strip heading it, and the options panel under the row — keeps dark glass so
+ * it reads against the page.
  * @module features/annotations/components
  */
 

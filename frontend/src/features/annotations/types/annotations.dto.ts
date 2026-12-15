@@ -72,12 +72,19 @@ export interface CommentPayload {
 /**
  * Musical stamp (ST) anchored at a normalized point; `symbol` is a StampDef id.
  * `scale` multiplies the stamp's base size (missing ⇒ 1, legacy stamps).
+ *
+ * A D.S., D.C. or To Coda may carry where it leads, `target_page` and
+ * `target_y` on the same edition, set by "Wskaż cel" where the stand cannot
+ * work the target out from the Segno or Coda on the page (`lib/stampJumps.ts`).
+ * The server keeps the pair on those three symbols only; print ignores it.
  */
 export interface StampPayload {
   x: number;
   y: number;
   symbol: string;
   scale?: number;
+  target_page?: number;
+  target_y?: number;
 }
 
 /**

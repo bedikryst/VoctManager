@@ -97,14 +97,17 @@ import {
   voicesAddressLayer,
 } from "./lib/voices";
 import type { MarkClipboard, MarkEdit, SelectionKeys } from "./lib/selection";
+import { resolveStampJump } from "./lib/stampJumps";
 import {
   isComment,
+  isStamp,
   type AnnotationLayer,
   type AnnotationPatch,
   type LinkMark,
   type MarkDraft,
   type NormPoint,
   type ScoreAnnotation,
+  type StampMark,
 } from "./types/annotations.dto";
 
 export type ScoreAnnotatorMode = "conductor" | "leader" | "personal";
@@ -351,10 +354,19 @@ export const useScoreAnnotator = ({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const [linkStart, setLinkStart] = useState<LinkStart | null>(null);
+  /**
+   * The tool "Wskaż cel" took the link tool from, handed back once the target
+   * is set or the aim is dropped. Null when no stamp is being aimed, and
+   * dropped when the reader picks another tool mid-aim: their pick wins.
+   */
+  const aimBackRef = useRef<AnnotationTool | null>(null);
   // The first end of a link belongs to the tool: put it down, and the half
   // placed link goes with it.
   useEffect(() => {
-    if (activeTool !== "link") setLinkStart(null);
+    if (activeTool !== "link") {
+      setLinkStart(null);
+      aimBackRef.current = null;
+    }
   }, [activeTool]);
   /** Where the last followed link was tapped, as the document open numbers it. */
   const [returnTo, setReturnTo] = useState<{ page: number; y: number } | null>(null);
@@ -484,12 +496,24 @@ export const useScoreAnnotator = ({
     setSelectedId(null);
     setGuideOpen(false);
     setLinkStart(null);
-  }, [activeEditionId]);
+    const back = aimBackRef.current;
+    aimBackRef.current = null;
+    if (back) setTool(back);
+  }, [activeEditionId, setTool]);
 
   // The page's callbacks keep one identity while the marks change under them:
   // the erase reads the list when it runs, not when it was made.
   const annotationsRef = useRef(annotations);
   annotationsRef.current = annotations;
+  // A jump is resolved against every mark the reader has, not the voices they
+  // chose to see: hiding the other sections must not take the Segno with them.
+  // A moved Segno still redraws the stamp, since the pages re-render with the marks.
+  const allAnnotationsRef = useRef(allAnnotations);
+  allAnnotationsRef.current = allAnnotations;
+  const jumpOf = useCallback(
+    (mark: StampMark) => resolveStampJump(mark, allAnnotationsRef.current),
+    [],
+  );
 
   // Read when a mark lands, so the page's callback keeps its identity while the
   // writer picks voices.
@@ -868,9 +892,24 @@ export const useScoreAnnotator = ({
         return;
       }
       setLinkStart(null);
-      if (page === linkStart.page && Math.hypot(x - linkStart.x, y - linkStart.y) < LINK_UNDO_REACH) {
+      const backOut =
+        page === linkStart.page && Math.hypot(x - linkStart.x, y - linkStart.y) < LINK_UNDO_REACH;
+      // "Wskaż cel": the tap is the stamp's target, and the tool goes back to
+      // whatever the reader held before.
+      if (linkStart.stampId !== undefined) {
+        const back = aimBackRef.current;
+        aimBackRef.current = null;
+        if (back) setActiveTool(back);
+        const stampMark = allAnnotationsRef.current.find((a) => a.id === linkStart.stampId);
+        if (backOut || !stampMark || !isStamp(stampMark)) return;
+        handleUpdate(
+          stampMark.id,
+          { payload: { ...stampMark.payload, target_page: page, target_y: y } },
+          { payload: { ...stampMark.payload } },
+        );
         return;
       }
+      if (backOut) return;
       handleCreate({
         page_number: linkStart.page,
         annotation_type: "LK",
@@ -879,26 +918,58 @@ export const useScoreAnnotator = ({
         layer_name: tools.layer,
       });
     },
-    [handleCreate, linkStart, tools.color, tools.layer],
+    [handleCreate, handleUpdate, linkStart, setActiveTool, tools.color, tools.layer],
   );
 
-  const handleFollowLink = useCallback((mark: LinkMark) => {
-    const {
-      displayPage: pageOf,
-      displayFocusY: focusOf,
-      linkTargetPage: targetOf,
-    } = displayRef.current;
-    const target = targetOf(mark.payload.target_page);
-    if (target === null) return;
-    setReturnTo({
-      page: pageOf(mark.page_number),
-      y: focusOf(mark.page_number, mark.payload.y),
-    });
-    pageApiRef.current.goToPage(
-      target,
-      focusOf(mark.payload.target_page, mark.payload.target_y),
-    );
-  }, []);
+  /**
+   * Turns the stand to an edition page at a height on it, and remembers where
+   * the jump was made from for "Wróć". A page the open book does not bind is
+   * not followed: read as a book page, the edition's number lands in another piece.
+   */
+  const jumpFrom = useCallback(
+    (from: { page: number; y: number }, to: { page: number; y: number }) => {
+      const {
+        displayPage: pageOf,
+        displayFocusY: focusOf,
+        linkTargetPage: targetOf,
+      } = displayRef.current;
+      const target = targetOf(to.page);
+      if (target === null) return;
+      setReturnTo({ page: pageOf(from.page), y: focusOf(from.page, from.y) });
+      pageApiRef.current.goToPage(target, focusOf(to.page, to.y));
+    },
+    [],
+  );
+
+  const handleFollowLink = useCallback(
+    (mark: LinkMark) =>
+      jumpFrom(
+        { page: mark.page_number, y: mark.payload.y },
+        { page: mark.payload.target_page, y: mark.payload.target_y },
+      ),
+    [jumpFrom],
+  );
+
+  const handleFollowJump = useCallback(
+    (mark: StampMark, page: number, y: number) =>
+      jumpFrom({ page: mark.page_number, y: mark.payload.y }, { page, y }),
+    [jumpFrom],
+  );
+
+  /**
+   * "Wskaż cel" on a navigation stamp's card: the link tool's second tap, with
+   * the stamp as its first end, so the target may be pages away and the page
+   * turns the same way it does for a link (F56).
+   */
+  const handleAimStamp = useCallback(
+    (mark: StampMark) => {
+      const back = activeTool;
+      setActiveTool("link");
+      aimBackRef.current = back;
+      setLinkStart({ page: mark.page_number, x: mark.payload.x, y: mark.payload.y, stampId: mark.id });
+    },
+    [activeTool, setActiveTool],
+  );
 
   const handleReturn = useCallback(() => {
     if (returnTo) pageApiRef.current.goToPage(returnTo.page, returnTo.y);
@@ -914,7 +985,11 @@ export const useScoreAnnotator = ({
 
   const dismissLinkStatus = useCallback(() => {
     if (activeTool === "link") {
-      if (linkStart) setLinkStart(null);
+      const back = aimBackRef.current;
+      if (back) {
+        aimBackRef.current = null;
+        setActiveTool(back);
+      } else if (linkStart) setLinkStart(null);
       else setActiveTool("pointer");
       return;
     }
@@ -1025,6 +1100,9 @@ export const useScoreAnnotator = ({
           onLinkTap={handleLinkTap}
           onFollowLink={handleFollowLink}
           displayPage={linkPage}
+          jumpOf={jumpOf}
+          onFollowJump={handleFollowJump}
+          onAimStamp={handleAimStamp}
         />
       );
       if (!frame) return surface;
@@ -1082,6 +1160,9 @@ export const useScoreAnnotator = ({
       handleLinkTap,
       handleFollowLink,
       linkPage,
+      jumpOf,
+      handleFollowJump,
+      handleAimStamp,
     ],
   );
 

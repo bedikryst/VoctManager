@@ -300,7 +300,7 @@ export const AnnotationGuide = ({
       title: t("annotations.guide.tools.link_title", "Skok w inne miejsce"),
       body: t(
         "annotations.guide.tools.link_body",
-        "Narzędziem Skok dotknij miejsca, z którego się skacze, np. przy D.S., potem przewróć na stronę, do której prowadzi, i dotknij środka strony na wysokości celu. Dotknięcie strzałki przenosi tam, a „Wróć” z powrotem. Usuniesz go gumką. Do druku skok nie trafia.",
+        "Symbole D.S., D.C. i To Coda same prowadzą do celu: D.S. do znaku Segno, To Coda do znaku Coda, D.C. na początek utworu. Dotknij symbolu, a strona się przewróci; „Wróć” zabierze Cię z powrotem. Gdy znaku nie ma albo jest ich kilka, wybierz w karcie symbolu „Wskaż cel” i dotknij miejsca, do którego prowadzi. Narzędziem Skok zrobisz każdy inny skok, np. skrót: dotknij miejsca, z którego się skacze, przewróć stronę i dotknij środka strony na wysokości celu. Do druku skoki nie trafiają.",
       ),
     },
     {

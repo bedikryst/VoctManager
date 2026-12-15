@@ -83,6 +83,7 @@ import {
   PdfPageTextProvider,
   PdfToolLayoutProvider,
   PdfTopRowClaimProvider,
+  type PdfTopRowClaim,
 } from "./context";
 import type { PdfContentsEntry, PdfSheetTab } from "./types";
 
@@ -193,8 +194,10 @@ const PdfDocumentSurface = ({
   const initialisedDocument = useRef<string | number | undefined>(undefined);
   const [isDownloading, setIsDownloading] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
-  // An open markup bar takes the whole top row (`useClaimPdfTopRow`).
-  const [isTopRowClaimed, setTopRowClaimed] = useState(false);
+  // An open markup bar takes the whole top row, and on a phone a second row
+  // under it (`useClaimPdfTopRow`).
+  const [topRowClaim, setTopRowClaim] = useState<PdfTopRowClaim>(0);
+  const isTopRowClaimed = topRowClaim > 0;
   const [isSheetOpen, setSheetOpen] = useState(false);
   const [sheetTab, setSheetTab] = useState(MAIN_SHEET_TAB);
 
@@ -903,7 +906,7 @@ const PdfDocumentSurface = ({
   return (
     <PdfImmersiveProvider value={isImmersive}>
     <PdfToolLayoutProvider value={toolLayout}>
-    <PdfTopRowClaimProvider value={setTopRowClaimed}>
+    <PdfTopRowClaimProvider value={setTopRowClaim}>
     <PdfPageTextProvider value={pageText}>
     <div
       ref={rootRef}
@@ -926,8 +929,11 @@ const PdfDocumentSurface = ({
 
       {/* The top band: reserved height, so what sits in it (the tool slot on
           the left, the utility controls on the right, both positioned over
-          it below) never reaches the page. */}
-      {!isImmersive && <div className="h-12 shrink-0" aria-hidden="true" />}
+          it below) never reaches the page. Two rows when the open bar asks
+          for a second. */}
+      {!isImmersive && (
+        <div className={cn("shrink-0", topRowClaim === 2 ? "h-24" : "h-12")} aria-hidden="true" />
+      )}
 
       {/* Shown before the document too, when the shell has a control in it:
           a stand that is loading or has failed must still close. Steps aside

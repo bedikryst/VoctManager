@@ -3,7 +3,8 @@
  * @description What a reader can do with the ink, highlight, symbol or cover they
  * just tapped: change who reads it and which voices it is for, change its colour
  * (never a cover's, which is the paper's), resize a symbol, throw it away. A
- * cover is resized by deleting it and drawing it again.
+ * cover is resized by deleting it and drawing it again. A D.S., D.C. or To Coda
+ * says where it leads and takes a target set by hand ("Wskaż cel").
  *
  * Anchored to the marking rather than docked to the toolbar, and that is the
  * whole point. The control this replaces lived in the floating tool pill at the
@@ -27,10 +28,11 @@
  */
 
 import React, { useRef } from "react";
+import type { TFunction } from "i18next";
 import { Trash2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Eyebrow } from "@/shared/ui/primitives/typography";
+import { Eyebrow, Text } from "@/shared/ui/primitives/typography";
 
 import { MarkAudiencePicker } from "./MarkAudiencePicker";
 import { MarkInkRow } from "./MarkInkRow";
@@ -44,6 +46,7 @@ import { useMeasuredHeight } from "../lib/useMeasuredHeight";
 import { layerOf, type WriteLayer } from "../lib/layers";
 import type { AnnotationInk } from "../lib/palette";
 import { clampMarkScale } from "../lib/useAnnotationTools";
+import type { JumpSign, StampJump } from "../lib/stampJumps";
 import { isFreehand, isStamp, isStroke, type ScoreAnnotation } from "../types/annotations.dto";
 
 interface MarkActionCardProps {
@@ -70,9 +73,55 @@ interface MarkActionCardProps {
   onCommitScale: () => void;
   /** A size typed and confirmed: write it, once. */
   onSetScale: (next: number) => void;
+  /** Where a D.S., D.C. or To Coda leads; null for every other marking. */
+  jump: MarkJump | null;
   onDelete: () => void;
   onClose: () => void;
 }
+
+/** The jump row of a navigation stamp's card. */
+export interface MarkJump {
+  jump: StampJump;
+  /** The page it lands on as the document open numbers it; null where the book does not bind it. */
+  page: number | null;
+  /** "Wskaż cel": the next tap, on any page of the piece, sets where it leads. */
+  onAim: () => void;
+  /** Takes off a target set by hand, so the sign on the page leads again; null when none is set. */
+  onForget: (() => void) | null;
+}
+
+/** What the jump row says, in the card's own words. */
+const jumpLine = (t: TFunction, { jump, page }: MarkJump): string => {
+  const signName = (sign: JumpSign): string =>
+    sign === "segno"
+      ? t("annotations.jump.sign_segno", "Segno")
+      : t("annotations.jump.sign_coda", "Coda");
+  if (jump.kind === "missing") {
+    return t("annotations.jump.missing", "Na stronach nie ma znaku {{sign}}.", {
+      sign: signName(jump.sign),
+    });
+  }
+  if (jump.kind === "ambiguous") {
+    return t("annotations.jump.ambiguous", "Znaków {{sign}} jest {{count}}.", {
+      sign: signName(jump.sign),
+      count: jump.count,
+    });
+  }
+  if (page === null) {
+    return t("annotations.link.unbound", "Strony, na którą prowadzi ten skok, nie ma w książce");
+  }
+  if (jump.source === "set") return t("annotations.jump.to_set", "Prowadzi na s. {{page}}.", { page });
+  if (jump.source === "start") {
+    return t("annotations.jump.to_start", "Prowadzi na początek utworu, s. {{page}}.", { page });
+  }
+  return t("annotations.jump.to_sign", "Prowadzi do znaku {{sign}}, s. {{page}}.", {
+    sign: signName(jump.source),
+    page,
+  });
+};
+
+const jumpButton =
+  "rounded-full border border-hairline-strong px-2.5 py-1 text-ethereal-ink transition-colors hover:border-ethereal-gold hover:text-ethereal-gold";
 
 const CARD_WIDTH = 232;
 /** One layout pass only — the real height is measured before paint. */
@@ -115,6 +164,7 @@ export const MarkActionCard = ({
   onPreviewScale,
   onCommitScale,
   onSetScale,
+  jump,
   onDelete,
   onClose,
 }: MarkActionCardProps): React.JSX.Element | null => {
@@ -228,6 +278,33 @@ export const MarkActionCard = ({
               />
             }
           />
+        </div>
+      )}
+
+      {/* A target the stand worked out can still be the wrong one (a printed
+          Segno it cannot see, a D.C. that skips an introduction), so "Wskaż
+          cel" is offered whatever the line says. */}
+      {jump && (
+        <div className="mt-2.5 flex flex-col gap-1.5">
+          <Text as="p" size="xs" color="muted" className="leading-snug">
+            {jumpLine(t, jump)}
+          </Text>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button type="button" onClick={jump.onAim} className={jumpButton}>
+              <Text as="span" size="xs" weight="medium" color="inherit">
+                {jump.jump.kind === "target"
+                  ? t("annotations.jump.reaim", "Zmień cel")
+                  : t("annotations.jump.aim", "Wskaż cel")}
+              </Text>
+            </button>
+            {jump.onForget && (
+              <button type="button" onClick={jump.onForget} className={jumpButton}>
+                <Text as="span" size="xs" weight="medium" color="inherit">
+                  {t("annotations.jump.forget", "Według znaku")}
+                </Text>
+              </button>
+            )}
+          </div>
         </div>
       )}
 

@@ -11,7 +11,10 @@
  *
  * The label is the most consequential word on the bar, so it is always
  * spelled out — the strip has its own line for exactly that reason, and the
- * layer is never reduced to an icon in a 48 px rail.
+ * layer is never reduced to an icon in a 48 px rail. Over a rail it is glass
+ * heading the margin; with the tools as a row it is flat in the reserved top
+ * band, beside them where the band is wide and on the band's own second row on
+ * a phone, so it never covers the first system of a page zoomed in to write.
  *
  * The pill arms the NEXT mark and nothing else. Moving one that already exists
  * is a different question, asked of a different subject, and it is answered on
@@ -35,7 +38,7 @@ import {
 } from "../lib/layers";
 import { layerTakesVoices, type VoiceSection } from "../lib/voices";
 import type { DelegateLayer, ScoreAnnotatorMode } from "../useScoreAnnotator";
-import { wrappingBarChrome } from "./toolbarChrome";
+import { bandBar, wrappingBarChrome } from "./toolbarChrome";
 
 const layerPill =
   "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors";
@@ -116,6 +119,12 @@ interface AnnotationAudienceBarProps {
   voices: readonly VoiceSection[];
   pendingCount: number;
   notifySlot?: React.ReactNode;
+  /**
+   * `glass` heads the rail in the margin, over the music. `band` sits flat in
+   * the viewer's reserved top band, beside the tools or on the band's own
+   * second row, and never wraps: nothing of it lies over the page.
+   */
+  surface: "glass" | "band";
 }
 
 export const AnnotationAudienceBar = ({
@@ -126,6 +135,7 @@ export const AnnotationAudienceBar = ({
   voices,
   pendingCount,
   notifySlot,
+  surface,
 }: AnnotationAudienceBarProps): React.JSX.Element => {
   const { t } = useTranslation();
 
@@ -156,7 +166,13 @@ export const AnnotationAudienceBar = ({
   const activeTargetCopy = targetCopy[target];
 
   return (
-    <div className={cn(wrappingBarChrome, "max-w-full gap-1 p-1.5")}>
+    <div
+      className={
+        surface === "band"
+          ? cn(bandBar, "shrink-0 gap-1")
+          : cn(wrappingBarChrome, "max-w-full gap-1 p-1.5")
+      }
+    >
       {mode === "conductor" && (
         <button
           type="button"

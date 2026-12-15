@@ -165,7 +165,7 @@
         "box_title": "Rehearsal letters and bar numbers",
         "box_body": "A “Boxed” note looks like a rehearsal letter or a bar number in the score: bold, in a rectangle. It prints the same way.",
         "link_title": "A jump to another place",
-        "link_body": "With Jump, tap where the jump starts (at a D.S., say), then turn to the page it leads to and tap the middle of the page at the target's height. Tapping the arrow takes you there, and \"Back\" brings you back. The eraser removes it. A jump never goes to print.",
+        "link_body": "D.S., D.C. and To Coda lead somewhere by themselves: D.S. to the Segno, To Coda to the Coda, D.C. to the start of the piece. Tap the symbol and the page turns; \"Back\" brings you back. When the sign is missing or there is more than one, choose \"Set target\" on the symbol's card and tap where it leads. Use Jump for any other jump, such as a cut: tap where the jump starts, turn the page and tap the middle of the page at the target's height. Jumps never go to print.",
         "keys_title": "From the keyboard",
         "keys_body": "Delete removes the selection and the arrow keys nudge it (further with Shift). Ctrl+Z or ⌘Z undoes, and with Shift redoes. Esc puts the tool down.",
         "eraser_end_title": "The pen's eraser",
@@ -205,6 +205,19 @@
       "unbound": "The page this jump leads to is not in the book",
       "return": "Back to p. {{page}}",
       "cancel": "Cancel the jump"
+    },
+    "jump": {
+      "follow": "{{symbol}}: go to p. {{page}}",
+      "sign_segno": "Segno",
+      "sign_coda": "Coda",
+      "missing": "There is no {{sign}} sign on the pages.",
+      "ambiguous": "There are {{count}} {{sign}} signs.",
+      "to_set": "Leads to p. {{page}}.",
+      "to_start": "Leads to the start of the piece, p. {{page}}.",
+      "to_sign": "Leads to the {{sign}} sign, p. {{page}}.",
+      "aim": "Set target",
+      "reaim": "Change target",
+      "forget": "Follow the sign"
     },
     "note": {
       "delete": "Delete note",
@@ -3777,6 +3790,12 @@
     "title": "Messages",
     "idle": {
       "pick": "Pick a conversation from the list beside this page."
+    },
+    "emoji": {
+      "open": "Emoji",
+      "group": "Insert emoji",
+      "all_windows": "All emoji: Win + .",
+      "all_mac": "All emoji: Ctrl + Cmd + Space"
     }
   },
   "nav": {

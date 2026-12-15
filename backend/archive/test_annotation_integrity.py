@@ -490,6 +490,28 @@ class SanitizerTests(_MarksFixture):
         )
         self.assertEqual(response.status_code, 400)
 
+    def test_a_navigation_stamp_keeps_a_target_on_the_edition(self) -> None:
+        aimed = self._post(
+            annotation_type=AnnotationType.STAMP,
+            payload={"x": 0.8, "y": 0.9, "symbol": "ds", "target_page": 2, "target_y": 1.4},
+        )
+        self.assertEqual(aimed.status_code, 201, aimed.content)
+        self.assertEqual(aimed.json()["payload"]["target_page"], 2)
+        self.assertEqual(aimed.json()["payload"]["target_y"], 1.0)
+        past_the_end = self._post(
+            annotation_type=AnnotationType.STAMP,
+            payload={"x": 0.8, "y": 0.9, "symbol": "to_coda", "target_page": 3},
+        )
+        self.assertEqual(past_the_end.status_code, 400)
+
+    def test_any_other_stamp_drops_a_target(self) -> None:
+        response = self._post(
+            annotation_type=AnnotationType.STAMP,
+            payload={"x": 0.5, "y": 0.5, "symbol": "fermata", "target_page": 2, "target_y": 0.3},
+        )
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertNotIn("target_page", response.json()["payload"])
+
     def test_a_legacy_row_can_still_be_moved_and_erased(self) -> None:
         legacy = self._mark(
             self.singer_user, PERSONAL_ANNOTATION_LAYER, page_number=0,

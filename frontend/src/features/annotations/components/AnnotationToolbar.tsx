@@ -18,9 +18,10 @@
  * Orientation follows the screen, never the zoom (`usePdfToolRail`). On a
  * landscape tablet or larger the tools are a vertical rail of glass in the left
  * margin under the strip, with the options opening to its right. Elsewhere they
- * are a flat row in the viewer's top band with the strip under it and the
- * options dropping below in glass; in personal mode the strip would hold
- * nothing but "Moje", so that chip heads the row instead. Open as a row, the
+ * are a flat row in the viewer's top band with the strip flat beside them, or
+ * on a phone on a second row the band grows for, and the options dropping
+ * below in glass; in personal mode the strip would hold nothing but "Moje", so
+ * that chip heads the row instead. Open as a row, the
  * bar is a mode: it claims the viewer's whole top band (performance mode and
  * close step aside) and "Gotowe", where close stood, leaves it. The row stays
  * one line and scrolls sideways where a phone cannot hold it; on the narrowest
@@ -487,10 +488,20 @@ export const AnnotationToolbar = ({
     else setExpanded(openExpanded || readExpanded());
   }, [isImmersive, openExpanded]);
 
+  // In personal mode the strip would hold nothing but "Moje" (and the sync
+  // sign), so a row does without it and carries the chip at its head. The
+  // rail keeps the strip: there the chip has no row to sit in.
+  const audienceInRow = !isRail && mode === "personal" && !notifySlot;
+  // Otherwise a row carries the strip flat in the band: beside the tools where
+  // the band is wide, and on a phone, where the tools already fill it, on a
+  // second row the band grows for, so the strip never lies over the music.
+  const audienceInBand = !isRail && !audienceInRow;
+  const audienceOwnRow = audienceInBand && isNarrow;
+
   // Open as a row, the bar is a mode: it takes the whole top band, the
   // viewer's own controls (performance mode, close) step aside, and "Gotowe"
   // is the way out. The rail sits in the margin and leaves that band alone.
-  useClaimPdfTopRow(expanded && !isRail);
+  useClaimPdfTopRow(expanded && !isRail, audienceOwnRow ? 2 : 1);
   const [attachRow, isRowEndHidden] = useHiddenRowEnd<HTMLDivElement>();
 
   // The guide takes focus as it opens. The closing menu would hand focus back to
@@ -564,11 +575,6 @@ export const AnnotationToolbar = ({
       </button>
     );
   }
-
-  // In personal mode the strip would hold nothing but "Moje" (and the sync
-  // sign), so a row does without it and carries the chip at its head. The
-  // rail keeps the strip: there the chip has no row to sit in.
-  const audienceInRow = !isRail && mode === "personal" && !notifySlot;
 
   const singleSlot = (id: AnnotationTool): React.JSX.Element => {
     const { icon: Icon, labelKey, fallback } = TOOL_DEF_BY_ID[id];
@@ -762,6 +768,7 @@ export const AnnotationToolbar = ({
       voices={voices}
       pendingCount={pendingCount}
       notifySlot={notifySlot}
+      surface={isRail ? "glass" : "band"}
     />
   );
 
@@ -1102,10 +1109,13 @@ export const AnnotationToolbar = ({
   return (
     <div className="flex w-full flex-col items-start gap-2">
       <div className="flex w-full items-start justify-between gap-2">
-        {toolBar}
+        <div className="flex min-w-0 items-start gap-3">
+          {toolBar}
+          {audienceInBand && !audienceOwnRow && audienceBar}
+        </div>
         {doneButton}
       </div>
-      {!audienceInRow && audienceBar}
+      {audienceOwnRow && audienceBar}
       {optionsPanel}
     </div>
   );

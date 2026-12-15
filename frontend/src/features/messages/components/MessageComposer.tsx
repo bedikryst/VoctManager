@@ -9,6 +9,7 @@
  * a phone it is a grab target in the corner of the one control that matters.
  * And Enter sends only where there is a keyboard to press it on — on touch the
  * return key writes a second paragraph, which is the only way to write one.
+ * The same desktop gets a smiley (`EmojiPicker`); touch has the keyboard's own.
  *
  * It wears the conversation's own type scale rather than the form shell's: the
  * reading size the member picked is the size they write at too, held at 16px on
@@ -27,6 +28,7 @@ import { cn } from "@/shared/lib/utils";
 import { useIsFinePointer } from "@/shared/lib/dom/useMediaQuery";
 import { MESSAGE_COMPOSER_TEXT, useMessageTextStep } from "../lib/messageTextScale";
 import type { ConversationForm } from "./ConversationHead";
+import { EmojiPicker } from "./EmojiPicker";
 
 /**
  * A share of the screen, not a line count: about six lines at the default touch
@@ -93,6 +95,17 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
     }
   };
 
+  // Where the caret stood when the smiley took focus: the field keeps its
+  // selection while blurred, and the emoji goes there, not to the end.
+  const insertEmoji = (emoji: string) => {
+    const field = fieldRef.current;
+    const start = field?.selectionStart ?? value.length;
+    const end = field?.selectionEnd ?? value.length;
+    onChange(value.slice(0, start) + emoji + value.slice(end));
+    const caret = start + emoji.length;
+    requestAnimationFrame(() => fieldRef.current?.setSelectionRange(caret, caret));
+  };
+
   const sendLabel = t("messages.send", "Wyślij");
   const isEmpty = !value.trim();
 
@@ -109,6 +122,9 @@ export const MessageComposer: React.FC<MessageComposerProps> = ({
         </Text>
       )}
       <div className="flex items-end gap-2">
+        {isFinePointer && (
+          <EmojiPicker onPick={insertEmoji} onDone={() => fieldRef.current?.focus()} />
+        )}
         {/* min-w-0 defeats the textarea's intrinsic `cols` width, which would
             otherwise keep the composer wider than a phone. */}
         <div className="min-w-0 flex-1">

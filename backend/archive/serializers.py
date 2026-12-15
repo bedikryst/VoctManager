@@ -407,6 +407,9 @@ _INK_SHAPES = frozenset({
     'ellipse', 'rect', 'line', 'arrow', 'cresc', 'dim', 'slur', 'bracket',
     'wave', 'wave_strong',
 })
+# The stamps that are instructions to go somewhere: the stand follows them on a
+# tap (`lib/stampJumps.ts`), so they alone keep a target set by hand.
+_JUMP_STAMPS = frozenset({'ds', 'dc', 'to_coda'})
 # A cover's narrowest side, as a share of the page. A drag along a line would
 # otherwise store a box with no height: a cover nothing can see or tap.
 _MIN_COVER_SIDE = 0.002
@@ -636,7 +639,7 @@ class AnnotationSerializer(serializers.ModelSerializer):
         if atype == AnnotationType.COMMENT:
             return self._clean_comment(payload)
         if atype == AnnotationType.STAMP:
-            return self._clean_stamp(payload)
+            return self._clean_stamp(payload, edition)
         if atype == AnnotationType.LINK:
             return self._clean_link(payload, edition)
         if atype == AnnotationType.COVER:
@@ -707,7 +710,12 @@ class AnnotationSerializer(serializers.ModelSerializer):
             cleaned['italic'] = italic
         return cleaned
 
-    def _clean_stamp(self, payload: Mapping[str, Any]) -> dict[str, Any]:
+    def _clean_stamp(
+        self, payload: Mapping[str, Any], edition: ScoreEdition | None,
+    ) -> dict[str, Any]:
+        """A symbol at a point. D.S., D.C. and To Coda may also carry where
+        they lead, set by hand on the stand where it cannot pair them with a
+        Segno or Coda; any other symbol drops a target, and print ignores it."""
         symbol = payload.get('symbol')
         if not isinstance(symbol, str) or not symbol.strip():
             raise serializers.ValidationError(
@@ -721,20 +729,21 @@ class AnnotationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {'payload': _('Unknown stamp symbol.')}
             )
-        return {
+        cleaned: dict[str, Any] = {
             'x': _clamp01(payload.get('x')),
             'y': _clamp01(payload.get('y')),
             'symbol': symbol,
             'scale': _clamp_scale(payload.get('scale', 1.0)),
         }
+        if symbol in _JUMP_STAMPS and payload.get('target_page') is not None:
+            cleaned['target_page'] = self._target_page(payload, edition)
+            cleaned['target_y'] = _clamp01(payload.get('target_y', 0.0))
+        return cleaned
 
-    def _clean_link(
-        self, payload: Mapping[str, Any], edition: ScoreEdition | None,
-    ) -> dict[str, Any]:
-        """A jump from where it sits to a page of the same edition, at a height
-        on that page. The target is judged like a mark's own page: from 1, and
-        no further than the edition's last page once ingestion has counted
-        them."""
+    @staticmethod
+    def _target_page(payload: Mapping[str, Any], edition: ScoreEdition | None) -> int:
+        """Where a jump leads, judged like a mark's own page: from 1, and no
+        further than the edition's last page once ingestion has counted them."""
         target = payload.get('target_page')
         if isinstance(target, float) and target.is_integer():
             target = int(target)
@@ -746,10 +755,17 @@ class AnnotationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {'payload': _('This edition has no such page.')}
             )
+        return target
+
+    def _clean_link(
+        self, payload: Mapping[str, Any], edition: ScoreEdition | None,
+    ) -> dict[str, Any]:
+        """A jump from where it sits to a page of the same edition, at a height
+        on that page."""
         return {
             'x': _clamp01(payload.get('x')),
             'y': _clamp01(payload.get('y')),
-            'target_page': target,
+            'target_page': self._target_page(payload, edition),
             'target_y': _clamp01(payload.get('target_y', 0.0)),
         }
 

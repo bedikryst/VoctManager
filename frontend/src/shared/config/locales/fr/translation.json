@@ -167,7 +167,7 @@
         "box_title": "Lettres de repère et numéros de mesure",
         "box_body": "Une note « Encadré » ressemble à une lettre de repère ou à un numéro de mesure dans la partition : en gras, dans un rectangle. Elle s’imprime de la même façon.",
         "link_title": "Un saut vers un autre endroit",
-        "link_body": "Avec Saut, touchez l'endroit d'où part le saut (au D.S. par exemple), puis tournez jusqu'à la page où il mène et touchez le milieu de la page à la hauteur de la cible. Toucher la flèche vous y emmène, et « Revenir » vous ramène. La gomme l'efface. Un saut n'est jamais imprimé.",
+        "link_body": "D.S., D.C. et To Coda mènent d'eux-mêmes à leur cible : D.S. au Segno, To Coda à la Coda, D.C. au début du morceau. Touchez le symbole et la page tourne ; « Revenir » vous ramène. Si le signe manque ou s'il y en a plusieurs, choisissez « Indiquer la cible » sur la fiche du symbole et touchez l'endroit où il mène. Avec Saut, vous faites tout autre saut, une coupure par exemple : touchez l'endroit d'où part le saut, tournez la page et touchez le milieu de la page à la hauteur de la cible. Les sauts ne sont jamais imprimés.",
         "keys_title": "Au clavier",
         "keys_body": "Suppr efface la sélection et les flèches la déplacent (plus loin avec Maj). Ctrl+Z ou ⌘Z annule, et avec Maj rétablit. Échap repose l’outil.",
         "eraser_end_title": "La gomme du stylet",
@@ -207,6 +207,19 @@
       "unbound": "La page où mène ce saut n'est pas dans le recueil",
       "return": "Revenir à la p. {{page}}",
       "cancel": "Annuler le saut"
+    },
+    "jump": {
+      "follow": "{{symbol}} : aller à la p. {{page}}",
+      "sign_segno": "Segno",
+      "sign_coda": "Coda",
+      "missing": "Aucun signe {{sign}} sur les pages.",
+      "ambiguous": "Il y a {{count}} signes {{sign}}.",
+      "to_set": "Mène à la p. {{page}}.",
+      "to_start": "Mène au début du morceau, p. {{page}}.",
+      "to_sign": "Mène au signe {{sign}}, p. {{page}}.",
+      "aim": "Indiquer la cible",
+      "reaim": "Changer la cible",
+      "forget": "Suivre le signe"
     },
     "note": {
       "delete": "Supprimer la note",
@@ -3795,6 +3808,12 @@
     "title": "Messages",
     "idle": {
       "pick": "Choisissez une conversation dans la liste à côté."
+    },
+    "emoji": {
+      "open": "Emoji",
+      "group": "Insérer un emoji",
+      "all_windows": "Tous les emoji : Win + .",
+      "all_mac": "Tous les emoji : Ctrl + Cmd + Espace"
     }
   },
   "nav": {
