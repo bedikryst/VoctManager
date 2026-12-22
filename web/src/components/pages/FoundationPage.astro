@@ -5,14 +5,14 @@
  *  nobody vouching for it: an evaluator with an application, a parish or a festival before an
  *  invitation, a sponsor's office, a journalist, a bank. It answers whether the foundation exists,
  *  what it has done and who answers for it, fast, and never persuades; money is /mecenat's.
- *  Its first half is set at night: the opening is the foundation's name at display size beside the
- *  ensemble's mark, with the registry line under it and no sentence; then the cycle's contents and
- *  its register, one block per programme sized by its evenings, the act of 15 IV 2026 crossing it
- *  as a rule and the recorded evening's line carrying its excerpts. After the last concert the page
- *  turns to paper for what the reader can do and who answers: the invitation beside the buildings
- *  that have hosted the cycle, the board, and the registry on a closing night band. The three
- *  route files differ only in `lang`. Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.2, the
- *  reader; § 8, "Name round"; § 9, the order of work).
+ *  Only its opening is set at night: the foundation's name at display size beside the ensemble's
+ *  mark, with the registry line under it and no sentence. From there down the page is a document
+ *  on paper: the cycle's contents and its register, one row per programme with a frame from the
+ *  pews, the act of 15 IV 2026 crossing it as a rule and the recorded evening's line carrying its
+ *  excerpts; the cycle's film under it; then what the reader can do and who answers: the
+ *  invitation beside the buildings that have hosted the cycle, the board, and the registry. The
+ *  three route files differ only in `lang`. Spec: docs/specs/web-foundation-build-2026-12.md
+ *  (§ 4.2, the reader; § 8, "Name round" and K1 "Z ławki"; § 9, the order of work).
  *
  *  EVERY CLAIM BESIDE ITS PROOF. A date and a place, a press link, the recording, the statute, a
  *  registry row: each opens without writing to anyone. No future tense and no adjective of value.
@@ -20,10 +20,10 @@
  *  since then, and never that it runs the ensemble (the statute says it may).
  *
  *  COMPOSITIONS FROM NAMED FRAMES, MATERIAL OF OUR OWN. Each section takes its composition from a
- *  named reference frame and fills it with the archive's photographs, on the night they were taken
- *  in (`.fp-night`, which swaps paper and ink). The grid, the inks and the sizes are shared with
- *  /mecenat (styles/foundation-page.css); this file keeps only what is particular to a
- *  section. Photographs are shown as photographed, cut to their block, and captioned by
+ *  named reference frame and fills it with the archive's photographs. The grid, the inks and the
+ *  sizes are shared with /mecenat (styles/foundation-page.css; `.fp-night` swaps paper and ink for
+ *  the opening); this file keeps only what is particular to a section. The register's frames are
+ *  one per programme, from where a listener sat, at one shape and size, captioned by
  *  lib/foundationFrames; an evening without one is a line. One face, Brygada 1918.
  *
  *  THE FOUNDATION'S OWN FRAME. Its opening is its letterhead, and its foot is the foundation's
@@ -46,10 +46,12 @@
  * @module components/pages/FoundationPage
  */
 import { getCollection } from "astro:content";
-import { Picture } from "astro:assets";
+import { getImage, Picture } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ExcerptsGlyph from "../ExcerptsGlyph.astro";
 import FoundationFoot from "../foundation/FoundationFoot.astro";
+import { VideoPlayer } from "../../islands/landing/video/VideoPlayer";
+import { videoAsset, videoAssetAv1 } from "../../lib/videos";
 import { bleedPair, photoOptional } from "../../lib/photos";
 import { croppedShot, type CroppedShot } from "../../lib/croppedShot";
 import { frameCaption, romanDate, romanDayMonth, type FrameCaption } from "../../lib/foundationFrames";
@@ -72,6 +74,7 @@ import { GOALS, goalClass } from "../../lib/plausible";
 import "../../styles/foundation-type.css";
 import "../../styles/foundation-page.css";
 import "../../styles/excerpts.css";
+import "../../styles/vplayer.css";
 
 interface Props {
   /** Which language this render is. Drives the copy, the chrome, the URL and the hreflang graph. */
@@ -145,19 +148,21 @@ for (const p of record.performances) {
   else byProgramme.set(p.concertId, [p]);
 }
 
-// One photograph per programme, from its own gallery and taken at one of its evenings, chosen by
-// eye so that no two programmes show the same kind of picture: the tree at the Christmas
-// programme, the mountains on the screen, the beam on the floor, the blue altar, the gilded one
-// under reading lights, the circle seen from above. A programme left out has no image. A key that
-// names no programme of the register, or a frame that is not a concert frame of one of its
-// evenings, stops the build.
-const PROGRAMME_FRAMES: Readonly<Record<string, string>> = {
-  wcielenie: "kd-wcielenie-6",
-  "wolanie-gor": "kd-wolanie-5",
-  "9-kart": "kd-9-kart-4",
-  "hymn-poleglym": "kd-hymn-2",
-  aeternam: "kd-aeternam-3",
-  "pochwala-stworzenia": "kd-stworzenie-4",
+// One photograph per programme, from its own gallery and taken at one of its evenings, each from
+// where a listener sat, cut to one shape and shown at one size (spec § 8, K1 "Z ławki"): with the
+// viewpoint and the size the same, what differs between the frames is the rooms, and the listeners
+// in most of them show the free entry in use. `position` says which part survives the cut where
+// the frame is not already of the register's shape: Hymn's is upright, and its foot holds the
+// singers over the listeners' heads. A programme left out has no image. A key that names no
+// programme of the register, or a frame that is not a concert frame of one of its evenings, stops
+// the build.
+const PROGRAMME_FRAMES: Readonly<Record<string, { readonly img: string; readonly position?: string }>> = {
+  wcielenie: { img: "kd-wcielenie-5" },
+  "wolanie-gor": { img: "kd-wolanie-6" },
+  "9-kart": { img: "kd-9-kart-1" },
+  "hymn-poleglym": { img: "kd-hymn-2", position: "bottom" },
+  aeternam: { img: "kd-aeternam-0" },
+  "pochwala-stworzenia": { img: "kd-stworzenie-12" },
 };
 for (const id of Object.keys(PROGRAMME_FRAMES)) {
   const evenings = byProgramme.get(id);
@@ -165,22 +170,10 @@ for (const id of Object.keys(PROGRAMME_FRAMES)) {
     throw new Error(`[fundacja] PROGRAMME_FRAMES names "${id}", which is no programme of the register.`);
   }
 }
-
-// Size follows the number of evenings: one, two, three or more.
-type ProgrammeSize = "s" | "m" | "l";
-const sizeOf = (evenings: number): ProgrammeSize => (evenings >= 3 ? "l" : evenings === 2 ? "m" : "s");
-// The crop per size: a small block's frame and the large one's at 3:2; a two-evening programme's
-// as wide as the large one's but lower, so the three sizes read in every row.
-const CUTS: Record<ProgrammeSize, { aspect: number; widths: number[] }> = {
-  s: { aspect: 3 / 2, widths: [360, 480, 720, 960] },
-  m: { aspect: 16 / 9, widths: [480, 720, 960, 1280, 1600] },
-  l: { aspect: 3 / 2, widths: [480, 720, 960, 1280, 1600] },
-};
-const SIZES_ATTR: Record<ProgrammeSize, string> = {
-  s: "(min-width: 1440px) 365px, (min-width: 1024px) 26vw, 75vw",
-  m: "(min-width: 1440px) 802px, (min-width: 1024px) 57vw, 100vw",
-  l: "(min-width: 1440px) 802px, (min-width: 1024px) 57vw, 100vw",
-};
+// The register's one shape and one size: a column of the three-column register from 1024px, half
+// the measure from 720px, the phone's width under it.
+const FRAME_CUT = { aspect: 3 / 2, widths: [360, 480, 720, 960, 1200] } as const;
+const FRAME_SIZES = "(min-width: 1440px) 365px, (min-width: 1024px) 26vw, (min-width: 720px) 45vw, 100vw";
 
 interface EveningLine {
   readonly date: string;
@@ -203,8 +196,7 @@ interface ProgrammeBlock {
   /** Its programme's composers, distinct, in the programme's order. */
   readonly composers: string;
   readonly evenings: readonly EveningLine[];
-  readonly size: ProgrammeSize;
-  readonly photo?: { readonly shot: CroppedShot; readonly caption: FrameCaption; readonly sizes: string };
+  readonly photo?: { readonly shot: CroppedShot; readonly caption: FrameCaption };
 }
 interface LiturgyLine {
   readonly kind: "liturgy";
@@ -230,21 +222,19 @@ const programmeOf = async (id: string, evenings: readonly Performance[]): Promis
     if (evenings.length !== 1) throw new Error(`[fundacja] the liturgy "${id}" is one line and has ${evenings.length} evenings.`);
     return { kind: "liturgy", id, title: head.title, first: head.date, evening: lineOf(head) };
   }
-  const size = sizeOf(evenings.length);
-  const frameName = PROGRAMME_FRAMES[id];
+  const chosen = PROGRAMME_FRAMES[id];
   let photo: ProgrammeBlock["photo"];
-  if (frameName) {
-    const frame = entry.data.gallery.find((shot) => shot.img === frameName);
+  if (chosen) {
+    const frame = entry.data.gallery.find((shot) => shot.img === chosen.img);
     const frameDate = frame?.date ?? entry.data.date;
     if (!frame || frame.moment === "rehearsal" || !evenings.some((p) => p.date === frameDate)) {
-      throw new Error(`[fundacja] "${frameName}" is no concert frame of an evening of "${id}" in the register.`);
+      throw new Error(`[fundacja] "${chosen.img}" is no concert frame of an evening of "${id}" in the register.`);
     }
-    const img = photoOptional(frameName);
+    const img = photoOptional(chosen.img);
     if (img) {
       photo = {
-        shot: await croppedShot(img, CUTS[size]),
+        shot: await croppedShot(img, { ...FRAME_CUT, ...(chosen.position ? { position: chosen.position } : {}) }),
         caption: frameCaption({ entry, frame }, lang, { withTitle: false, withPlace: evenings.length > 1 }),
-        sizes: SIZES_ATTR[size],
       };
     }
   }
@@ -262,7 +252,6 @@ const programmeOf = async (id: string, evenings: readonly Performance[]): Promis
     spansYears: firstYear !== lastYear,
     composers,
     evenings: evenings.map(lineOf),
-    size,
     ...(photo ? { photo } : {}),
   };
 };
@@ -290,25 +279,6 @@ const actLines = (firstProgrammeAfter < 0 ? afterAct : afterAct.slice(0, firstPr
 );
 const blocksAfter = afterAct.filter((b) => !actLines.includes(b as LiturgyLine));
 
-// From 1024px the register is three columns filled row by row, as the grid places them: a
-// one-evening block and a liturgy line take one, a two-evening block two, a larger one and the act
-// the row. A two-evening block that would stand alone in its row lays its lines beside its
-// photograph instead of under it, so the row is full.
-const BESIDE = new Set<string>();
-{
-  const width = (b: ProgrammeBlock | LiturgyLine | "act"): number =>
-    b === "act" ? 3 : b.kind === "liturgy" ? 1 : b.size === "l" ? 3 : b.size === "m" ? 2 : 1;
-  const sequence: (ProgrammeBlock | LiturgyLine | "act")[] = [...blocksBefore, "act", ...blocksAfter];
-  let column = 0;
-  sequence.forEach((item, i) => {
-    const w = width(item);
-    if (column + w > 3) column = 0;
-    const next = sequence[i + 1];
-    const alone = typeof item !== "string" && item.kind === "programme" && item.size === "m" && column === 0 && (!next || width(next) > 1);
-    if (alone) BESIDE.add(item.id);
-    column = alone ? 0 : (column + w) % 3;
-  });
-}
 // The statute's first page, a small document at the act, linked to the PDF it is page 1 of.
 const statuteShot = await croppedShot(statutePage, { aspect: statutePage.width / statutePage.height, widths: [240, 360, 480, 720] });
 
@@ -317,6 +287,32 @@ const statuteShot = await croppedShot(statutePage, { aspect: statutePage.width /
 if (excerpts && programmes.flatMap((p) => p.evenings).filter((e) => e.recorded).length !== 1) {
   throw new Error(`[fundacja] the excerpts of "${listenEntry.id}" need exactly one evening on ${listenDate} in the register.`);
 }
+
+// ── 3a · The film, once, under the register ──────────────────────────────────────────────────
+// The voices and the faces a view from the pew cannot carry (spec § 8, K1): the professional film
+// of the cycle's first programme, played with sound when the visitor chooses to. Its poster is a
+// still of the film itself, three singers close, so no register frame stands twice on the page.
+// Its caption is the register's own facts and the film's production credit from the corpus. A
+// programme whose film could come from more than one evening would make the caption guess, so the
+// build stops instead.
+const FILM_CONCERT = "wcielenie";
+const filmEntry = entryOf(FILM_CONCERT);
+const filmData = filmEntry.data;
+if (!filmData.video) throw new Error(`[fundacja] "${FILM_CONCERT}" has no film in the corpus.`);
+const filmEvenings = byProgramme.get(FILM_CONCERT) ?? [];
+const filmEvening = filmEvenings[0];
+if (filmEvenings.length !== 1 || !filmEvening) {
+  throw new Error(`[fundacja] the film of "${FILM_CONCERT}" needs exactly one evening in the register to be dated.`);
+}
+const filmStill = photoOptional("fundacja-film-wcielenie") ?? photoOptional(filmData.video.poster ?? "");
+const film = {
+  src: videoAsset(filmData.video.asset),
+  srcAv1: videoAssetAv1(filmData.video.asset),
+  poster: filmStill ? (await getImage({ src: filmStill, width: Math.min(filmStill.width, 1600), format: "webp" })).src : undefined,
+  title: filmEvening.title,
+  facts: [filmEvening.place, filmEvening.town, romanDate(filmEvening.date)].filter(Boolean).join(", "),
+  credit: overlayValue(concertKey(FILM_CONCERT, "realizacja"), lang) ?? filmData.realizacja ?? "",
+};
 
 // ── 4 · The invitation ───────────────────────────────────────────────────────────────────────
 // Decided in a conversation, so it carries no sentence: its act (the name and the booking address)
@@ -418,13 +414,11 @@ const jsonLd = {
   <a class="skip-link" href="#tresc">{UI[lang].skipToContent}</a>
 
   <main id="tresc" class="fp vf">
-    {/* ── The record, at night ──────────────────────────────────────────────────────────────── */}
-    {/* The opening, the cycle and the register stand on the night the photographs were taken in;
-        the page turns to paper at the invitation, after the last concert. */}
+    {/* ── Opening: the name, the page's one band of night (spec § 8, "Name round"; § 9) ────── */}
+    {/* The page's letterhead and its first screen at once: the mark beside the name, the
+        registry line under the name. Everything under it is a document and stands on paper.
+        `data-desk="none"`: the register's facts, no desk field. */}
     <div class="fp-night">
-      {/* ── Opening: the name (spec § 8, "Name round"; § 9, step 1) ─────────────────────────── */}
-      {/* The page's letterhead and its first screen at once: the mark beside the name, the
-          registry line under the name. `data-desk="none"`: the register's facts, no desk field. */}
       <header class="vf-opening" data-desk="none">
         <div class="fp-measure vf-opening-stage">
           <h1 class="vf-name"><span class="vf-name-mark" aria-hidden="true"></span>{FOUNDATION.nameShort}</h1>
@@ -435,83 +429,60 @@ const jsonLd = {
           </p>
         </div>
       </header>
+    </div>
 
-      {/* ── The cycle: its contents ───────────────────────────────────────────────────────── */}
-      {/* The cycle's name, then every programme's title large in italic, each a link to its block
-          in the register, under the year of its first evening (the year in the margin, hfa-1440-03's
-          day; over its titles on a phone). The register's size is seen here, so no sentence counts
-          it. */}
-      <section class="vf-cycle" aria-label={t.cycleAria}>
-        <div class="fp-measure vf-contents-stage">
-          <h2 class="vf-contents-head">{cycleTitle}</h2>
-          <ol class="vf-contents">
-            {contents.map((item) => (
-              <li class:list={["vf-contents-item", item.opensYear && "opens-year"]}>
-                {item.opensYear && <span class="vf-contents-year">{item.year}</span>}
-                <a class="vf-contents-title" href={`#program-${item.id}`}><em>{item.title}</em></a>
-              </li>
-            ))}
-          </ol>
-          <p class="fp-more vf-contents-more"><a class="fp-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
-        </div>
+    {/* ── The cycle: its contents ───────────────────────────────────────────────────────── */}
+    {/* The cycle's name, then every programme's title large in italic, each a link to its block
+        in the register, under the year of its first evening (the year in the margin, hfa-1440-03's
+        day; over its titles on a phone). The register's size is seen here, so no sentence counts
+        it. */}
+    <section class="vf-cycle" aria-label={t.cycleAria}>
+      <div class="fp-measure vf-contents-stage">
+        <h2 class="vf-contents-head">{cycleTitle}</h2>
+        <ol class="vf-contents">
+          {contents.map((item) => (
+            <li class:list={["vf-contents-item", item.opensYear && "opens-year"]}>
+              {item.opensYear && <span class="vf-contents-year">{item.year}</span>}
+              <a class="vf-contents-title" href={`#program-${item.id}`}><em>{item.title}</em></a>
+            </li>
+          ))}
+        </ol>
+        <p class="fp-more vf-contents-more"><a class="fp-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
+      </div>
 
-        {/* ── The register (efa-1440-02 for the rhythm, hfa-1440-03 for the evening lines) ───── */}
-        {/* One block per programme in the order of its first evening, sized by its evenings: one
-            column for one, two for two, the whole row for three (its photograph on two columns,
-            its lines beside). From 1024px three columns, from the first programme on. No sentence
-            of ours stands over the register: the lines carry when and where, the board who makes
-            the programmes, and the road to every concert closes the contents above. A block: its
-            photograph, the caption saying which evening and whose hand, the title, the years, the
-            composers, then every evening as a line, the day in its own column and the town, the
-            building and the press beside it. The photograph is a second road to the concert page
-            beside its title, so it stays out of the tab order and the accessibility tree. The act
-            of 15 IV 2026 is the register's one rule, its date and name beside the statute's first
-            page (the opening has already quoted it); the liturgy after it a line of its own. */}
-        <div class="fp-measure">
-          <div class="vf-register" role="group" aria-label={copy.cycle.registerLabel}>
-            {[blocksBefore, blocksAfter].map((list, part) => (
-              <>
-                {part === 1 && (
-                  <div class="vf-founding" id="ustanowienie">
-                    <p class="vf-founding-date"><em>{romanDate(foundedOn)}</em></p>
-                    <h3 class="vf-founding-title">{copy.cycle.actRow}</h3>
-                    <a class="vf-founding-doc" href={STATUTE_PATH}>
-                      <img src={statuteShot.src} srcset={statuteShot.srcset} sizes="(min-width: 1024px) 220px, 160px" width={statuteShot.width} height={statuteShot.height} alt="" loading="lazy" decoding="async" />
-                      <span class="vf-founding-doc-label">{copy.registry.statuteLink}</span>
-                    </a>
-                    {actLines.map((line) => (
-                      <article class="vf-prog is-line" id={`program-${line.id}`}>
-                        <ol class="vf-lines">
-                          <li class="vf-line">
-                            <p class="vf-line-day">{romanDayMonth(line.evening.date)}<span class="vf-line-year">{line.evening.date.slice(0, 4)}</span></p>
-                            <p class="vf-line-title"><em>{line.title}</em>, {copy.cycle.liturgy}</p>
-                            <p class="vf-line-place">{line.evening.town}{line.evening.place && `, ${line.evening.place}`}</p>
-                            {line.evening.press.length > 0 && (
-                              <p class="vf-line-press">
-                                {copy.cycle.press}
-                                {line.evening.press.map((item, k) => (
-                                  <>{k > 0 ? ", " : " "}<a href={item.href} rel="noopener">{item.outlet}</a></>
-                                ))}
-                              </p>
-                            )}
-                          </li>
-                        </ol>
-                      </article>
-                    ))}
-                  </div>
-                )}
-                {list.map((block) =>
-                  block.kind === "liturgy" ? (
-                    <article class="vf-prog is-line" id={`program-${block.id}`}>
+      {/* ── The register (hfa-1440-03 for the evening lines; K1 for the frames) ──────────────── */}
+      {/* One row per programme in the order of its first evening, read across as a ledger: from
+          1024px the frame from the pews in the first column, the programme (title, years,
+          composers) in the second, its evenings in the third. No sentence of ours stands over
+          the register: the lines carry when and where, the board who makes the programmes, and
+          the road to every concert closes the contents above. An evening: the day in its own
+          column and the town, the building and the press beside it. The photograph is a second
+          road to the concert page beside its title, so it stays out of the tab order and the
+          accessibility tree. The act of 15 IV 2026 is the register's one rule, its date and name
+          beside the statute's first page; the liturgy after it a line of its own. */}
+      <div class="fp-measure">
+        <div class="vf-register" role="group" aria-label={copy.cycle.registerLabel}>
+          {[blocksBefore, blocksAfter].map((list, part) => (
+            <>
+              {part === 1 && (
+                <div class="vf-founding" id="ustanowienie">
+                  <p class="vf-founding-date"><em>{romanDate(foundedOn)}</em></p>
+                  <h3 class="vf-founding-title">{copy.cycle.actRow}</h3>
+                  <a class="vf-founding-doc" href={STATUTE_PATH}>
+                    <img src={statuteShot.src} srcset={statuteShot.srcset} sizes="(min-width: 1024px) 220px, 160px" width={statuteShot.width} height={statuteShot.height} alt="" loading="lazy" decoding="async" />
+                    <span class="vf-founding-doc-label">{copy.registry.statuteLink}</span>
+                  </a>
+                  {actLines.map((line) => (
+                    <article class="vf-prog is-line" id={`program-${line.id}`}>
                       <ol class="vf-lines">
                         <li class="vf-line">
-                          <p class="vf-line-day">{romanDayMonth(block.evening.date)}<span class="vf-line-year">{block.evening.date.slice(0, 4)}</span></p>
-                          <p class="vf-line-title"><em>{block.title}</em>, {copy.cycle.liturgy}</p>
-                          <p class="vf-line-place">{block.evening.town}{block.evening.place && `, ${block.evening.place}`}</p>
-                          {block.evening.press.length > 0 && (
+                          <p class="vf-line-day">{romanDayMonth(line.evening.date)}<span class="vf-line-year">{line.evening.date.slice(0, 4)}</span></p>
+                          <p class="vf-line-title"><em>{line.title}</em>, {copy.cycle.liturgy}</p>
+                          <p class="vf-line-place">{line.evening.town}{line.evening.place && `, ${line.evening.place}`}</p>
+                          {line.evening.press.length > 0 && (
                             <p class="vf-line-press">
                               {copy.cycle.press}
-                              {block.evening.press.map((item, k) => (
+                              {line.evening.press.map((item, k) => (
                                 <>{k > 0 ? ", " : " "}<a href={item.href} rel="noopener">{item.outlet}</a></>
                               ))}
                             </p>
@@ -519,61 +490,94 @@ const jsonLd = {
                         </li>
                       </ol>
                     </article>
-                  ) : (
-                    <article class:list={["vf-prog", `is-${block.size}`, BESIDE.has(block.id) && "is-beside"]} id={`program-${block.id}`}>
-                      {block.photo && (
-                        <figure class="vf-prog-figure">
-                          <a class="vf-prog-image" href={block.href} tabindex="-1" aria-hidden="true">
-                            <img src={block.photo.shot.src} srcset={block.photo.shot.srcset} sizes={block.photo.sizes} width={block.photo.shot.width} height={block.photo.shot.height} alt="" loading="lazy" decoding="async" />
-                          </a>
-                          <figcaption class="fp-caption vf-prog-caption">
-                            {block.photo.caption.lead}<span class="fp-credit">{block.photo.caption.credit}</span>
-                          </figcaption>
-                        </figure>
-                      )}
-                      <div class="vf-prog-text">
-                        <h3 class="vf-prog-title">
-                          {block.href ? <a href={block.href}><em>{block.title}</em></a> : <em>{block.title}</em>}
-                        </h3>
-                        <p class="vf-prog-years">{block.years}</p>
-                        {block.composers && <p class="vf-prog-composers">{block.composers}</p>}
-                        <ol class="vf-lines">
-                          {block.evenings.map((evening) => (
-                            <li class="vf-line">
-                              <p class="vf-line-day">
-                                {romanDayMonth(evening.date)}
-                                {block.spansYears && <span class="vf-line-year">{evening.date.slice(0, 4)}</span>}
-                              </p>
-                              <p class="vf-line-place">{evening.town}{evening.place && `, ${evening.place}`}</p>
-                              {evening.press.length > 0 && (
-                                <p class="vf-line-press">
-                                  {copy.cycle.press}
-                                  {evening.press.map((item, k) => (
-                                    <>{k > 0 ? ", " : " "}<a href={item.href} rel="noopener">{item.outlet}</a></>
-                                  ))}
-                                </p>
-                              )}
-                              {excerpts && evening.recorded && (
-                                <ExcerptsGlyph excerpts={excerpts} labels={excerptLabels} lang={lang} candle={candle} title={listenTitle} line={excerptLine} />
-                              )}
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    </article>
-                  ),
-                )}
-              </>
-            ))}
-          </div>
+                  ))}
+                </div>
+              )}
+              {list.map((block) =>
+                block.kind === "liturgy" ? (
+                  <article class="vf-prog is-line" id={`program-${block.id}`}>
+                    <ol class="vf-lines">
+                      <li class="vf-line">
+                        <p class="vf-line-day">{romanDayMonth(block.evening.date)}<span class="vf-line-year">{block.evening.date.slice(0, 4)}</span></p>
+                        <p class="vf-line-title"><em>{block.title}</em>, {copy.cycle.liturgy}</p>
+                        <p class="vf-line-place">{block.evening.town}{block.evening.place && `, ${block.evening.place}`}</p>
+                        {block.evening.press.length > 0 && (
+                          <p class="vf-line-press">
+                            {copy.cycle.press}
+                            {block.evening.press.map((item, k) => (
+                              <>{k > 0 ? ", " : " "}<a href={item.href} rel="noopener">{item.outlet}</a></>
+                            ))}
+                          </p>
+                        )}
+                      </li>
+                    </ol>
+                  </article>
+                ) : (
+                  <article class="vf-prog" id={`program-${block.id}`}>
+                    {block.photo && (
+                      <figure class="vf-prog-figure">
+                        <a class="vf-prog-image" href={block.href} tabindex="-1" aria-hidden="true">
+                          <img src={block.photo.shot.src} srcset={block.photo.shot.srcset} sizes={FRAME_SIZES} width={block.photo.shot.width} height={block.photo.shot.height} alt="" loading="lazy" decoding="async" />
+                        </a>
+                        <figcaption class="fp-caption vf-prog-caption">
+                          {block.photo.caption.lead}<span class="fp-credit">{block.photo.caption.credit}</span>
+                        </figcaption>
+                      </figure>
+                    )}
+                    <div class="vf-prog-head">
+                      <h3 class="vf-prog-title">
+                        {block.href ? <a href={block.href}><em>{block.title}</em></a> : <em>{block.title}</em>}
+                      </h3>
+                      <p class="vf-prog-years">{block.years}</p>
+                      {block.composers && <p class="vf-prog-composers">{block.composers}</p>}
+                    </div>
+                    <ol class="vf-lines">
+                      {block.evenings.map((evening) => (
+                        <li class="vf-line">
+                          <p class="vf-line-day">
+                            {romanDayMonth(evening.date)}
+                            {block.spansYears && <span class="vf-line-year">{evening.date.slice(0, 4)}</span>}
+                          </p>
+                          <p class="vf-line-place">{evening.town}{evening.place && `, ${evening.place}`}</p>
+                          {evening.press.length > 0 && (
+                            <p class="vf-line-press">
+                              {copy.cycle.press}
+                              {evening.press.map((item, k) => (
+                                <>{k > 0 ? ", " : " "}<a href={item.href} rel="noopener">{item.outlet}</a></>
+                              ))}
+                            </p>
+                          )}
+                          {excerpts && evening.recorded && (
+                            <ExcerptsGlyph excerpts={excerpts} labels={excerptLabels} lang={lang} candle={candle} title={listenTitle} line={excerptLine} />
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                  </article>
+                ),
+              )}
+            </>
+          ))}
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    {/* ── The film ────────────────────────────────────────────────────────────────────────── */}
+    {/* Under the register, once: the player on c1–c2 from the register's edge, its caption in c3
+        at its foot, as /mecenat sets a frame and its caption. On a phone the caption under it. */}
+    <section class="vf-film" aria-label={t.filmAria}>
+      <div class="fp-measure vf-film-stage">
+        <div class="vf-film-player">
+          <VideoPlayer client:visible src={film.src} srcAv1={film.srcAv1} poster={film.poster} tone="light" resume={false} lang={lang} />
+        </div>
+        <p class="fp-caption vf-film-caption"><em>{film.title}</em>, {film.facts}<span class="fp-credit">{film.credit}</span></p>
+      </div>
+    </section>
 
     {/* ── The invitation ──────────────────────────────────────────────────────────────────── */}
-    {/* Right after the last concert the ground turns to paper: what the reader can do starts here.
-        The act on the margin and c1 (the name, the address at the account number's size), the
-        buildings that have hosted the cycle as its proof from c2. */}
+    {/* What the reader can do starts here, after the record and its film. The act on the margin
+        and c1 (the name, the address at the account number's size), the buildings that have
+        hosted the cycle as its proof from c2. */}
     <section class="vf-invitation" id="zaproszenie" aria-labelledby="vf-invitation-name">
       <div class="fp-measure vf-way">
         <div class="vf-way-act">
@@ -626,11 +630,11 @@ const jsonLd = {
       </div>
     </section>
 
-    {/* ── The registry: the closing night band ──────────────────────────────────────────── */}
-    {/* The foot continues the band on the same ground. The opening's second document links here. */}
+    {/* ── The registry ────────────────────────────────────────────────────────────────────── */}
+    {/* An entry like the board's, on the same paper; the foot closes it. */}
     <section class="vf-registry" id="fundacja-i-dokumenty" aria-label={t.registryAria}>
       <div class="fp-measure">
-        <div class="fp-row">
+        <div class="fp-entry">
           <h2 class="fp-margin fp-label">{copy.registry.h2}</h2>
           {/* What a checker copies (the registry and the address) on the first column, label over
               value; what a checker reads (purposes, documents, reports) on the two beside it. */}
@@ -684,7 +688,7 @@ const jsonLd = {
     </section>
   </main>
 
-  <FoundationFoot current="/fundacja" lang={lang} availableLocales={available} ground="night" />
+  <FoundationFoot current="/fundacja" lang={lang} availableLocales={available} />
 
   <script>
     import "../../scripts/copy-fields.ts";
@@ -740,31 +744,35 @@ const jsonLd = {
   }
 
   /* ── The register ────────────────────────────────────────────────────────────────────────────
-     efa-1440-02: one column on a phone; from 1024px three equal columns, a one-evening block on
-     one, a two-evening block on two, a three-evening block on the whole row with its photograph
-     on two columns and its lines on the third. The act takes a row of its own. A row ends short
-     where the next block needs the whole row, and the night stays open over that block's lines.
-     No rule over a block: the act's is the register's one. */
+     A ledger of rows, one per programme, every frame the same shape and size. Phone: the frame,
+     its caption, the programme, its evenings. From 720px the frame on the left half and the
+     programme with its evenings on the right. From 1024px three equal columns: frame, programme,
+     evenings, all from the row's top, so the eye runs down each column (the rooms, the titles,
+     the dates). The act takes a row of its own. No rule over a row: the act's is the register's
+     one. */
   .vf-register { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(64px, 16vw, 88px); padding-bottom: clamp(96px, 11vw, 168px); }
   .vf-prog { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; scroll-margin-top: var(--fp-anchor-air); }
   .vf-prog-figure { margin: 0; }
   .vf-prog-image { display: block; }
   .vf-prog-image img { display: block; width: 100%; height: auto; }
-  /* On a phone a one-evening block's photograph is narrower than the others, so size still reads. */
-  @media (max-width: 1023.98px) { .vf-prog.is-s .vf-prog-figure { width: 72%; } }
   .vf-prog-caption { margin: 10px 0 0; }
   .vf-prog-title { margin: clamp(18px, 2vw, 28px) 0 0; font-size: var(--fp-title); font-weight: 400; line-height: 1.1; letter-spacing: -0.006em; color: var(--ink); text-wrap: balance; }
   .vf-prog-title a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 22%, transparent); text-underline-offset: .16em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .vf-prog-title a:hover, .vf-prog-title a:focus-visible { text-decoration-color: currentColor; }
   .vf-prog-years { margin: 8px 0 0; font-size: var(--fp-label); line-height: 1.35; font-variant-numeric: lining-nums; color: var(--ink); }
   .vf-prog-composers { margin: 16px 0 0; max-width: 36em; font-size: var(--fp-small); line-height: 1.55; color: var(--ink); text-wrap: pretty; }
+  @media (min-width: 720px) {
+    .vf-prog:not(.is-line) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--fp-gap); }
+    .vf-prog-figure { grid-column: 1; grid-row: 1 / span 2; }
+    .vf-prog-head { grid-column: 2; grid-row: 1; }
+    .vf-prog-head .vf-prog-title { margin-top: 0; }
+    .vf-prog:not(.is-line) > .vf-lines { grid-column: 2; grid-row: 2; }
+  }
   @media (min-width: 1024px) {
-    .vf-register { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 72px); row-gap: clamp(88px, 8vw, 128px); }
-    .vf-prog.is-m { grid-column: span 2; }
-    .vf-prog:is(.is-l, .is-beside) { grid-column: 1 / -1; grid-template-columns: subgrid; }
-    .vf-prog:is(.is-l, .is-beside) .vf-prog-figure { grid-column: 1 / 3; }
-    .vf-prog:is(.is-l, .is-beside) .vf-prog-text { grid-column: 3; }
-    .vf-prog:is(.is-l, .is-beside) .vf-prog-title { margin-top: 0; }
+    .vf-register { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 72px); row-gap: clamp(72px, 7vw, 112px); }
+    .vf-prog:not(.is-line) { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: inherit; }
+    .vf-prog-figure { grid-row: 1; }
+    .vf-prog:not(.is-line) > .vf-lines { grid-column: 3; grid-row: 1; margin-top: 0; }
   }
 
   /* An evening (hfa-1440-03): the day in its own column at the day size, the town and building
@@ -815,11 +823,20 @@ const jsonLd = {
     .vf-founding > .vf-prog.is-line { grid-column: 1; grid-row: 2; margin-top: clamp(40px, 4vw, 56px); }
   }
 
+  /* ── The film ────────────────────────────────────────────────────────────────────────────────
+     On the register's columns: the player across c1–c2, the caption in c3 at the player's foot;
+     on a phone the caption under it. */
+  .vf-film-stage { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vf-film-caption { margin: 12px 0 0; }
+  @media (min-width: 1024px) {
+    .vf-film-stage { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 72px); align-items: end; }
+    .vf-film-player { grid-column: 1 / 3; }
+    .vf-film-caption { grid-column: 3; margin: 0; }
+  }
+
   /* ── The invitation (F8) ─────────────────────────────────────────────────────────────────────
-     Paper from here down; the change of ground is the joint, so it draws no hairline. Phone: the
-     act, then the buildings. From 720px the act on the left and the buildings on the right; from
-     1024px the act on the margin and c1 and the buildings from c2, as the opening sets its words
-     beside its frame. */
+     Phone: the act, then the buildings. From 720px the act on the left and the buildings on the
+     right; from 1024px the act on the margin and c1 and the buildings from c2. */
   .vf-invitation { padding-block: clamp(96px, 11vw, 168px) clamp(72px, 8vw, 128px); scroll-margin-top: var(--fp-anchor-air); }
   .vf-way { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
   .vf-hosts { margin-top: clamp(28px, 6vw, 40px); }
@@ -849,25 +866,16 @@ const jsonLd = {
   .vf-member-function { margin: 4px 0 0; font-size: var(--fp-small); font-style: italic; color: var(--fp-muted); }
   .vf-member-domain { margin: 10px 0 0; font-size: var(--fp-reading); line-height: 1.55; color: var(--ink); text-wrap: pretty; }
 
-  /* ── The registry: night band ────────────────────────────────────────────────────────────────
-     The page's paper inverted, on the site footer's own ground, after the page's one larger break.
-     Its rows set the label over the value. Muted text is paper mixed toward the ground, not an
-     opacity, so the ratios hold. The foot continues the band and draws the hairline that closes
-     it. */
+  /* ── The registry ────────────────────────────────────────────────────────────────────────────
+     An entry on the page's paper, its rows the label over the value; the foot closes it. */
   .vf-registry {
-    --reg-ink: var(--paper);
-    --reg-muted: color-mix(in oklab, var(--paper) 64%, var(--night));
-    --reg-rule: color-mix(in oklab, var(--paper) 18%, transparent);
-    margin-top: clamp(32px, 4vw, 64px);
-    padding: clamp(64px, 7vw, 104px) 0 clamp(56px, 6vw, 88px);
-    background: var(--night);
-    color: var(--reg-ink);
-    scroll-margin-top: 0;
+    --reg-ink: var(--ink);
+    --reg-muted: var(--fp-muted);
+    --reg-rule: var(--fp-rule);
+    scroll-margin-top: var(--fp-anchor-air);
   }
-  .vf-registry .fp-label { color: var(--reg-ink); }
-  .vf-registry a { color: var(--reg-ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--paper) 35%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
+  .vf-registry a { color: var(--reg-ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .vf-registry a:hover, .vf-registry a:focus-visible { text-decoration-color: currentColor; }
-  .vf-registry a:focus-visible, .vf-registry :global(.copy-btn:focus-visible) { outline-color: var(--paper); }
   .vf-registry-rows { margin: 0; border-top: 1px solid var(--reg-rule); }
   .vf-registry-row { display: grid; gap: 2px; padding: 12px 0 14px; border-bottom: 1px solid var(--reg-rule); }
   .vf-registry-row dt { font-size: var(--fp-small); line-height: 1.4; color: var(--reg-muted); }

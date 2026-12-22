@@ -28,17 +28,14 @@ interface Props {
   current: "/fundacja" | "/mecenat";
   lang: Locale;
   availableLocales: Locale[];
-  /** The ground the line stands on: "night" continues /fundacja's closing band, "paper" closes
-      /mecenat on its coda. */
-  ground: "night" | "paper";
 }
-const { current, lang, availableLocales, ground } = Astro.props;
+const { current, lang, availableLocales } = Astro.props;
 const t = UI[lang];
 const year = new Date().getFullYear();
 const langOptions = languageOptions(current, lang, availableLocales);
 ---
 
-<footer class="site-foot vf-foot" data-ground={ground} data-desk="none">
+<footer class="site-foot vf-foot" data-desk="none">
   <div class="vf-foot-in">
     <p class="vf-foot-owner">© {year} {FOUNDATION.name}</p>
     <nav aria-label={t.foundationFoot.ariaNav}>
@@ -82,15 +79,9 @@ const langOptions = languageOptions(current, lang, availableLocales);
     font-variant-numeric: oldstyle-nums proportional-nums;
     color: var(--foot-muted);
   }
-  .vf-foot[data-ground="night"] {
-    --foot-ink: var(--paper);
-    --foot-muted: color-mix(in oklab, var(--paper) 64%, var(--night));
-    --foot-rule: color-mix(in oklab, var(--paper) 18%, transparent);
-    background: var(--night);
-  }
 
   /* The pages' measure, held by the margins rather than padding, so the hairline that opens the
-     line runs across the measure only, on either ground. */
+     line runs across the measure only. Both pages end on paper. */
   .vf-foot-in {
     margin-inline: max(var(--gutter), calc((100% - 1240px) / 2));
     padding: clamp(28px, 3vw, 40px) 0 calc(env(safe-area-inset-bottom, 0px) + clamp(36px, 4vw, 56px));

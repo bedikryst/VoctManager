@@ -4,13 +4,15 @@
  * @description Locale-agnostic body of /mecenat, the page about money, for someone who has been
  *  asked. It opens at night on the situation (who pays for the free entry, and that so far they
  *  were few) beside the church full of listeners, with one action; turns to paper at the ask (where
- *  a concert is made and what costs most, the reader asked once over the singers at their scores,
+ *  a concert is made and what costs most, the reader asked once over single voices at rehearsal,
  *  the road to /fundacja as its proof); gives the donation in full (monthly and one-off, the
  *  transfer details, the tax and names notes, the online gift, the transfer notice); then the
  *  patron's way in Anna Marcisz's words (what a patron covers, how close a patron may stand to the
- *  work, the one person to talk to), support in kind, and her closing sentence. The three route
- *  files differ only in `lang`. Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.3, direction
- *  M1; § 5, what stands).
+ *  work, the one person to talk to), support in kind, and her closing sentence beside the
+ *  rehearsal table. The pictures show what no listener sees, and none of them stands on
+ *  /fundacja, whose frames are the listener's (§ 8, M-a "Zanim" beside K1). The three route files
+ *  differ only in `lang`. Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.3, direction M1;
+ *  § 5, what stands; § 8, the pictures).
  *
  *  TWO RELATIONS, TWO ADDRESSES. The ask and the donation speak to a giver with the familiar
  *  imperative; the patron's way keeps Anna's "Państwo", since a patron is not a donor. What a
@@ -87,28 +89,41 @@ const fill = (template: string, slots: Record<string, string>): string =>
 const concerts = await getCollection("concerts");
 
 // ── 1 · Opening: the church full of listeners ────────────────────────────────────────────────
-// The gallery's frame of the listeners, cut nearly square from the top (the entrance and the vault
-// say "church", the nearest faces go first): under the headline and beside the sentence under it
-// from 1024px, under the action on a phone. The headline's claim, that entry is free, is checked
-// against the record at build (lib/foundationRecord).
-const OPENING_FRAME = "kd-stworzenie-11";
+// What a gift makes, as M-a "Zanim" opens (spec § 8): the whole nave from the entrance at the
+// foundation's first concert, full pews down to the ensemble before the altar, upright and cut from
+// its foot so the pews and the singers stay and the vault gives way. Under the headline and beside
+// the sentence under it from 1024px, under the action on a phone. The headline's claim, that entry
+// is free, is checked against the record at build (lib/foundationRecord).
+const OPENING_FRAME = "kd-stworzenie-40";
 const openingFound = galleryFrame(concerts, OPENING_FRAME, "concert", "mecenat");
 const openingCaption = frameCaption(openingFound, lang);
 const openingAlt = frameAlt(openingFound, lang);
 const openingImg = photoOptional(OPENING_FRAME);
 const opening = openingImg
-  ? await croppedShot(openingImg, { aspect: 1.15, widths: [480, 720, 1080, 1440], position: "top" })
+  ? await croppedShot(openingImg, { aspect: 4 / 5, widths: [480, 720, 1080, 1440], position: "bottom" })
   : undefined;
 
 // ── 2 · The ask ──────────────────────────────────────────────────────────────────────────────
-// The work a gift pays for, in black and white as photographed: the singers at their scores, at a
-// rehearsal of a programme the foundation organised.
-const ASK_FRAME = "kd-stworzenie-33";
-const askFound = galleryFrame(concerts, ASK_FRAME, "rehearsal", "mecenat");
-const askImg = photoOptional(ASK_FRAME);
-const ask = askImg ? await croppedShot(askImg, { aspect: 3 / 2, widths: [480, 720, 1080, 1440] }) : undefined;
-const askCaption = frameCaption(askFound, lang);
-const askAlt = frameAlt(askFound, lang);
+// The work a gift pays for, which no listener sees: single voices at rehearsal of a programme the
+// foundation organised, in black and white as photographed, four at one shape and size, as the
+// ask's "z pojedynczych głosów" has it. One caption serves the four, so they must share the
+// occasion and the hand; a frame missing from a checkout leaves the strip without it.
+const VOICE_FRAMES = ["kd-stworzenie-41", "kd-stworzenie-42", "kd-stworzenie-43", "kd-stworzenie-44"] as const;
+const voiceFound = VOICE_FRAMES.map((name) => galleryFrame(concerts, name, "rehearsal", "mecenat"));
+const voiceCaptions = new Set(voiceFound.map((found) => JSON.stringify(frameCaption(found, lang))));
+const firstVoice = voiceFound[0];
+if (voiceCaptions.size !== 1 || !firstVoice) {
+  throw new Error("[mecenat] the ask's four voices need one occasion and one hand for their one caption.");
+}
+const voices = (
+  await Promise.all(
+    voiceFound.map(async (found) => {
+      const img = photoOptional(found.frame.img);
+      return img ? { shot: await croppedShot(img, { aspect: 3 / 4, widths: [240, 360, 480, 720] }), alt: frameAlt(found, lang) } : undefined;
+    }),
+  )
+).filter((voice) => voice !== undefined);
+const askCaption = frameCaption(firstVoice, lang);
 
 // ── 3 · The donation ─────────────────────────────────────────────────────────────────────────
 const transferTitle = VAULT_CONFIG.recipient.title;
@@ -164,10 +179,21 @@ const portraitCredit = creditSentence([], [], true, lang, "colophon");
 // ── 5 · In kind ──────────────────────────────────────────────────────────────────────────────
 const inKindHref = `mailto:${foundationMail}?subject=${encodeURIComponent(copy.inKind.mailSubject)}`;
 
-// A shared link previews with the opening's listeners, cut as the opening cuts them; the nave plate
-// stands in on a checkout without the photograph (photos are uploaded to the host by hand).
+// ── 6 · The coda ─────────────────────────────────────────────────────────────────────────────
+// Beside Anna's closing sentence, its "wcześniej… między ludźmi" as a picture: three singers at
+// the rehearsal table, against the opening's full nave. Not the empty and full nave of
+// /podziekowanie, which a listener from the notice list has already been given.
+const codaFound = galleryFrame(concerts, "kd-stworzenie-45", "rehearsal", "mecenat");
+const codaImg = photoOptional(codaFound.frame.img);
+const coda = codaImg ? await croppedShot(codaImg, { aspect: 3 / 4, widths: [320, 480, 720, 960] }) : undefined;
+const codaCaption = frameCaption(codaFound, lang);
+const codaAlt = frameAlt(codaFound, lang);
+
+// A shared link previews with the opening's nave, cut from its foot as the opening cuts it; the
+// nave plate stands in on a checkout without the photograph (photos are uploaded to the host by
+// hand).
 const ogImage = openingImg ?? bleedPair("chor-nawa").desktop;
-const ogImageCut = openingImg ? "top" : undefined;
+const ogImageCut = openingImg ? "bottom" : undefined;
 ---
 
 <BaseLayout
@@ -233,20 +259,24 @@ const ogImageCut = openingImg ? "top" : undefined;
       {/* ── The ask (hfa-1440-02, hfa-390-02) ───────────────────────────────────────────── */}
       {/* The ask under the section's name, at a programme title's size: where a concert is made,
           what that work costs, and the reader asked once; under it the road to the foundation's
-          page as its proof. One frame of the singers at their scores, set in from the margin, its
-          caption at its foot in the third column. On a phone the frame and its caption come
-          first. */}
+          page as its proof. Under them the single voices at rehearsal in a row on c1–c3, their
+          one caption in the margin at the row's foot. On a phone the voices two by two and their
+          caption come first. */}
       <div class="fp-measure mc-ask">
         <h2 class="mc-ask-name">{copy.support.h2}</h2>
         <p class="mc-ask-body">
           <span>{copy.support.cost}</span>
           <span>{copy.support.ask}</span>
         </p>
-        {ask && (
+        {voices.length > 0 && (
           <>
-            <div class="mc-ask-photo">
-              <img src={ask.src} srcset={ask.srcset} sizes="(min-width: 1440px) 676px, (min-width: 1024px) 47vw, 100vw" width={ask.width} height={ask.height} alt={askAlt} loading="lazy" decoding="async" />
-            </div>
+            <ul class="mc-voices" role="list">
+              {voices.map((voice) => (
+                <li>
+                  <img src={voice.shot.src} srcset={voice.shot.srcset} sizes="(min-width: 1440px) 247px, (min-width: 720px) 20vw, 46vw" width={voice.shot.width} height={voice.shot.height} alt={voice.alt} loading="lazy" decoding="async" />
+                </li>
+              ))}
+            </ul>
             <p class="fp-caption mc-ask-caption">{askCaption.lead}<em>{askCaption.title}</em>{askCaption.rest}<span class="fp-credit">{askCaption.credit}</span></p>
           </>
         )}
@@ -451,16 +481,23 @@ const ogImageCut = openingImg ? "top" : undefined;
         </div>
       </div>
 
-      {/* Anna Marcisz's closing sentence, at the size her idea opened the patron's way with. */}
+      {/* Anna Marcisz's closing sentence, at the size her idea opened the patron's way with, on
+          c1–c2; the rehearsal table on c3 beside it, its caption under it. */}
       <div class="fp-entry">
         <div class="fp-body">
           <p class="fp-lead mc-coda">{copy.coda}</p>
+          {coda && (
+            <figure class="fp-c3 mc-coda-frame">
+              <img src={coda.src} srcset={coda.srcset} sizes="(min-width: 1440px) 316px, (min-width: 1024px) 22vw, (min-width: 720px) 320px, 100vw" width={coda.width} height={coda.height} alt={codaAlt} loading="lazy" decoding="async" />
+              <figcaption class="fp-caption mc-coda-caption">{codaCaption.lead}<em>{codaCaption.title}</em>{codaCaption.rest}<span class="fp-credit">{codaCaption.credit}</span></figcaption>
+            </figure>
+          )}
         </div>
       </div>
     </div>
   </main>
 
-  <FoundationFoot current="/mecenat" lang={lang} availableLocales={available} ground="paper" />
+  <FoundationFoot current="/mecenat" lang={lang} availableLocales={available} />
 
   <script>
     import "../../scripts/copy-fields.ts";
@@ -470,9 +507,6 @@ const ogImageCut = openingImg ? "top" : undefined;
 <style>
   /* The grid, the entry, the scale, the sizes, the opening and the two inks are the pages' shared
      system (styles/foundation-page.css). What follows is particular to a section. */
-
-  /* The page ends on its own paper, so iOS's band under the page takes the paper too. */
-  :global(body.page-mecenat) { --edge-foot: var(--paper); }
 
   /* ── Opening: the one action ─────────────────────────────────────────────────────────────────
      A filled block in the ground's ink. */
@@ -485,14 +519,16 @@ const ogImageCut = openingImg ? "top" : undefined;
   .mc-support { padding-top: clamp(56px, 7vw, 112px); scroll-margin-top: var(--fp-anchor-air); }
   .mc-donation, .mc-patron { scroll-margin-top: var(--fp-anchor-air); }
 
-  /* The ask (hfa-1440-02). Phone: the frame and its caption, then the section's name, the
-     sentence and the road to the foundation; a caption under the sentence reads as the sentence's.
-     From 1024px: the name and the sentence from the margin's edge over the margin and two columns,
-     the road under them; the frame on c1–c2 under it, set in from the margin as HFA's is; its
-     caption in c3 at the frame's foot. */
+  /* The ask (hfa-1440-02). Phone: the voices two by two and their caption, then the section's
+     name, the sentence and the road to the foundation; a caption under the sentence reads as the
+     sentence's. From 720px the four voices in one row. From 1024px: the name and the sentence from
+     the margin's edge over the margin and two columns, the road under them; the voices on c1–c3
+     under it, set in from the margin as HFA's frame is; their caption in the margin at the row's
+     foot. */
   .mc-ask { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .mc-ask-photo { order: -1; margin: 0; }
-  .mc-ask-photo img { display: block; width: 100%; height: auto; }
+  .mc-voices { order: -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 20px); }
+  .mc-voices img { display: block; width: 100%; height: auto; }
+  @media (min-width: 720px) { .mc-voices { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .mc-ask-name { margin: 0; font-size: var(--fp-lead); font-weight: 500; line-height: 1.3; color: var(--ink); }
   /* The cost in one breath, then the ask on a line of its own. */
   .mc-ask-body { margin: 14px 0 0; max-width: 24em; font-size: var(--fp-title); font-weight: 400; line-height: 1.24; color: var(--ink); text-wrap: pretty; }
@@ -505,8 +541,8 @@ const ogImageCut = openingImg ? "top" : undefined;
     .mc-ask-name { grid-row: 1; }
     .mc-ask-body { grid-row: 2; margin-top: 18px; }
     .mc-ask-proof { grid-row: 3; margin-top: clamp(24px, 2.6vw, 32px); }
-    .mc-ask-photo { order: 0; grid-column: 2 / 4; grid-row: 4; margin: clamp(48px, 5vw, 72px) 0 0; }
-    .mc-ask-caption { order: 0; grid-column: 4; grid-row: 4; align-self: end; margin: 0; max-width: 22em; }
+    .mc-voices { order: 0; grid-column: 2 / -1; grid-row: 4; margin: clamp(48px, 5vw, 72px) 0 0; }
+    .mc-ask-caption { order: 0; grid-column: 1; grid-row: 4; align-self: end; margin: 0; }
   }
 
   /* The donation (efa-1440-02). A hairline over it heads the way, after the ask. One column on a
@@ -696,4 +732,12 @@ const ogImageCut = openingImg ? "top" : undefined;
 
   .mc-in-kind-link { white-space: nowrap; }
   .mc-coda { font-style: italic; }
+  /* The rehearsal table beside the sentence from 1024px; under it, one column wide at most, below. */
+  .mc-coda-frame { margin: clamp(40px, 8vw, 56px) 0 0; max-width: 20rem; }
+  .mc-coda-frame img { display: block; width: 100%; height: auto; }
+  .mc-coda-caption { margin: 12px 0 0; }
+  @media (min-width: 1024px) {
+    .mc-coda { grid-row: 1; }
+    .mc-coda-frame { grid-row: 1; margin: 0; max-width: none; }
+  }
 </style>

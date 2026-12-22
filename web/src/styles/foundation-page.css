@@ -42,11 +42,13 @@
  */
 
 /* The ground: the foundation's paper and ink, set on the body so the letterhead and the foot, which
-   stand outside `.fp`, are the same sheet as the page. */
+   stand outside `.fp`, are the same sheet as the page. Both pages end on paper, so iOS's band
+   under the page takes the paper too. */
 body:is(.page-fundacja, .page-mecenat) {
   --fp-paper: #faf9f6;
   --paper: var(--fp-paper);
   --ink: #151413;
+  --edge-foot: var(--paper);
 }
 
 /* The night: the ground the evenings' photographs were taken in (their darkest tones average a
