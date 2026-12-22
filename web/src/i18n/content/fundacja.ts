@@ -23,12 +23,15 @@ import type { CopyEntry, PageCopySpec } from "./copySpec";
 const foundationCopySchema = z
   .object({
     meta: z.object({ title: z.string(), description: z.string() }).strict(),
-    listen: z.object({ concert: z.string() }).strict(),
     cycle: z
       .object({
         h2: z.string(),
+        admission: z.string(),
         registerLabel: z.string(),
         actRow: z.string(),
+        actQuote: z.string(),
+        actQuoteSource: z.string(),
+        moreComposers: z.string(),
         liturgy: z.string(),
         press: z.string(),
         allLink: z.string(),
@@ -89,27 +92,51 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "meta.description",
     label: "Metadane · opis strony",
-    note: "Read under the title in a search result and a shared link. The page opens without a sentence, so this is its only one: what the page holds, never what the foundation is to the ensemble.",
+    note: "Read under the title in a search result and a shared link: what the page holds, never what the foundation is to the ensemble.",
   },
 
   // ── Cykl ──────────────────────────────────────────────────────────────────────────────────
   {
     kind: "field",
     path: "cycle.h2",
-    label: "Cykl · nagłówek",
-    note: "Heads the contents: the programmes' titles with their years follow it. `{since}` is the year of the first concert.",
+    label: "Cykl · pierwsze zdanie",
+    note: "The page's first sentence, under the foundation's name set large: who sings the cycle and since when. It is where the ensemble is named, so keep the name. `{since}` is the year of the first concert.",
+  },
+  {
+    kind: "field",
+    path: "cycle.admission",
+    label: "Cykl · wstęp wolny",
+    note: "Follows the first sentence, at its size. `{free}` and `{concerts}` are digits counted from the register; both only grow. Keep both slots.",
   },
   {
     kind: "field",
     path: "cycle.registerLabel",
-    label: "Cykl · rejestr, nazwa",
-    note: "Not printed: a screen reader announces it as the register's name.",
+    label: "Cykl · odnośnik do rejestru",
+    note: "The first link of the page's contents, down to the list of concerts, and that list's name for a screen reader.",
   },
   {
     kind: "field",
     path: "cycle.actRow",
     label: "Cykl · rejestr, ustanowienie fundacji",
     note: "Stands on the rule across the register at the act's date.",
+  },
+  {
+    kind: "field",
+    path: "cycle.actQuote",
+    label: "Cykl · rejestr, zdanie statutu",
+    note: "Under the act's name, in the locale's quotation marks (the page adds them). The statute's § 6 ust. 3, its first sentence, word for word. Translate as a legal text, faithfully: \"may\" stays, the foundation is not said to run the ensemble.",
+  },
+  {
+    kind: "field",
+    path: "cycle.actQuoteSource",
+    label: "Cykl · rejestr, źródło zdania",
+    note: "The citation under the quotation, no full stop; the resident ensemble's name follows on its own line.",
+  },
+  {
+    kind: "field",
+    path: "cycle.moreComposers",
+    label: "Cykl · rejestr, kompozytorzy",
+    note: "A programme's first composers and the rest unnamed. `{names}` is their list, separated by commas. Keep the slot.",
   },
   { kind: "field", path: "cycle.liturgy", label: "Cykl · rejestr, liturgia", note: "A mark beside a sung Mass, lower case." },
   {
@@ -118,7 +145,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     label: "Cykl · rejestr, relacje",
     note: "Leads the line of outlets under an evening (articles, a broadcast, a photo report), with its colon. The outlets' names follow untranslated.",
   },
-  { kind: "field", path: "cycle.allLink", label: "Cykl · odnośnik do koncertów" },
+  { kind: "field", path: "cycle.allLink", label: "Cykl · odnośnik do koncertów", note: "Closes the list of concerts." },
   {
     kind: "field",
     path: "cycle.filmCaption",
@@ -225,7 +252,6 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
 
 /** Everything else in `fundacja.yaml`, with the reason it is not text a reader is meant to read. */
 const FOUNDATION_NOT_COPY: Readonly<Record<string, string>> = {
-  "listen.concert": "identity — the corpus id of the concert whose excerpts the register plays",
   "registry.goals[].id": "identity — it is this goal's key part",
 };
 
@@ -244,7 +270,12 @@ export interface FoundationChrome {
   /** The legal form, the first word of the registry line under the opening's name: the register's
       name is "Fundacja VoctFoundation", and the line completes the display name with it. */
   readonly legalForm: string;
+  /** The locale's quotation marks round a quoted sentence; `{text}` is the sentence. */
+  readonly quotation: string;
+  /** A register datum on one line, with the locale's colon: `{label}`, then `{value}`. */
+  readonly datum: string;
   /** Landmark names — they name the section rather than repeat its heading. */
+  readonly contentsAria: string;
   readonly filmAria: string;
   readonly cycleAria: string;
   readonly boardAria: string;
@@ -254,22 +285,14 @@ export interface FoundationChrome {
   readonly copied: string;
   /** Accessible name of a copy button. `{what}` is the field's own label, already localized. */
   readonly copyAria: string;
-  /** The excerpts player. `listen` / `listenPause` are the line it stands as under its evening in
-      the register: its visible words, so also its accessible name. The bar's words name the
-      occasion as a concert, since the concert page says "evening" and the recording here is of a
-      13:30 concert; the rest is the concert chrome's. */
-  readonly excerpts: {
-    readonly listen: string;
-    readonly listenPause: string;
-    readonly play: string;
-    readonly pause: string;
-    readonly region: string;
-  };
 }
 
 export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
   pl: {
     legalForm: "Fundacja",
+    quotation: "„{text}”",
+    datum: "{label}: {value}",
+    contentsAria: "Na tej stronie",
     filmAria: "Film z koncertu",
     cycleAria: "Cykl Koncertów Duchowych",
     boardAria: "Zarząd fundacji",
@@ -277,16 +300,12 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     copy: "Kopiuj",
     copied: "Skopiowano",
     copyAria: "Skopiuj: {what}",
-    excerpts: {
-      listen: "Posłuchaj fragmentów",
-      listenPause: "Wstrzymaj",
-      play: "Odtwórz fragmenty koncertu",
-      pause: "Wstrzymaj fragmenty koncertu",
-      region: "Odtwarzacz fragmentów koncertu",
-    },
   },
   en: {
     legalForm: "Foundation",
+    quotation: "“{text}”",
+    datum: "{label}: {value}",
+    contentsAria: "On this page",
     filmAria: "Film of a concert",
     cycleAria: "The Spiritual Concerts cycle",
     boardAria: "The foundation's board",
@@ -294,16 +313,12 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     copy: "Copy",
     copied: "Copied",
     copyAria: "Copy: {what}",
-    excerpts: {
-      listen: "Listen to excerpts",
-      listenPause: "Pause",
-      play: "Play excerpts from the concert",
-      pause: "Pause excerpts from the concert",
-      region: "Excerpts player",
-    },
   },
   fr: {
     legalForm: "Fondation",
+    quotation: "« {text} »",
+    datum: "{label} : {value}",
+    contentsAria: "Sur cette page",
     filmAria: "Film d'un concert",
     cycleAria: "Le cycle des Concerts spirituels",
     boardAria: "Le conseil d'administration de la fondation",
@@ -311,12 +326,5 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     copy: "Copier",
     copied: "Copié",
     copyAria: "Copier : {what}",
-    excerpts: {
-      listen: "Écouter des extraits",
-      listenPause: "Pause",
-      play: "Écouter les extraits du concert",
-      pause: "Mettre en pause les extraits du concert",
-      region: "Lecteur des extraits du concert",
-    },
   },
 };

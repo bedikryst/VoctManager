@@ -51,6 +51,12 @@ const ATTRIBUTION: Readonly<Record<string, Rendering>> = {
   "Händel, George Frideric": { en: "Handel, George Frideric", fr: "Haendel, Georg Friedrich" },
 };
 
+/** The attributions that name nobody: an anonymous work, a tradition. */
+const UNNAMED: ReadonlySet<string> = new Set(["Anonim", "tradycyjne", "Polifonia korsykańska"]);
+
+/** Whether the corpus's Polish attribution leads with a composer's name. */
+export const isNamedComposer = (value: string): boolean => !UNNAMED.has(value.split(" / ")[0] ?? "");
+
 /** Whole dating segments that are neither a year nor a qualified year. */
 const DATING: Readonly<Record<string, Rendering>> = {
   "aranż. współczesna": { en: "contemporary arr.", fr: "arr. contemporain" },

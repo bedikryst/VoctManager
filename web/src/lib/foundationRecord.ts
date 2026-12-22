@@ -21,6 +21,10 @@
  *  evening; on a concert sung more than once its `on` date says which, and a missing or unmatched
  *  date fails the build rather than file the article under the wrong town.
  *
+ *  THE FRAME BELONGS TO ONE EVENING TOO. The festival or series an evening was sung within and its
+ *  credited partner are read as the concert page reads them: an evening's own, and the concert's
+ *  fields for the evening the concert's row documents.
+ *
  *  THE HEADLINE SAYS FREE. /mecenat states that the foundation's concerts are free to enter, so a
  *  cycle performance from the foundation's act on that is not recorded as free fails the build:
  *  the sentence must be rewritten before the page can say something false.
@@ -54,8 +58,19 @@ export interface Performance {
   readonly poster?: string;
   /** The concert's page in this locale, where it has one. */
   readonly href?: string;
+  /** The festival or series the evening was sung within, by its own name. */
+  readonly frame?: EveningFrame;
+  /** The partner credited for the evening, in this locale ("Partner: Miasto Poznań"). */
+  readonly partner?: string;
   /** Somebody else's coverage of this evening, in the corpus's order. */
   readonly press: readonly PressLink[];
+}
+
+export interface EveningFrame {
+  /** The same in every locale. */
+  readonly name: string;
+  readonly href: string;
+  readonly kind: "festival" | "series";
 }
 
 export interface PressLink {
@@ -69,6 +84,10 @@ export interface FoundationRecord {
   readonly performances: readonly Performance[];
   /** Cycle programmes with at least one evening sung. */
   readonly programmes: number;
+  /** Cycle evenings sung. */
+  readonly concerts: number;
+  /** Cycle evenings sung with free entry, as the corpus records each evening's admission. */
+  readonly freeConcerts: number;
   /** Towns the cycle has been sung in, in the order it first reached them. */
   readonly towns: readonly string[];
   /** Year of the first evening. */
@@ -88,9 +107,9 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
   const evenings = rows.flatMap((entry) => {
     const c = entry.data;
     const own = c.dates.length > 0
-      ? c.dates.map((d) => ({ date: d.date, time: d.time, endTime: d.endTime, venue: d.venue, admission: d.admission ?? c.admission, poster: d.poster }))
+      ? c.dates.map((d) => ({ date: d.date, time: d.time, endTime: d.endTime, venue: d.venue, admission: d.admission ?? c.admission, poster: d.poster, festival: d.festival, funding: d.funding }))
       : c.date
-        ? [{ date: c.date, time: c.time, endTime: c.endTime, venue: c.venue, admission: c.admission, poster: undefined }]
+        ? [{ date: c.date, time: c.time, endTime: c.endTime, venue: c.venue, admission: c.admission, poster: undefined, festival: undefined, funding: undefined }]
         : [];
     return own
       .filter((evening) => !isEveningAhead(evening, now))
@@ -122,6 +141,13 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
     const c = entry.data;
     const poster = first ? (evening.poster ?? c.poster) : evening.poster;
     const place = placeOf(evening.venue);
+    const documented = evening.date === c.date;
+    const festival = evening.festival ?? (documented ? c.festival : undefined);
+    const partner = evening.funding
+      ? (overlayValue(concertKey(entry.id, `dates.${evening.date}.funding`), lang) ?? evening.funding)
+      : documented && c.funding
+        ? (overlayValue(concertKey(entry.id, "funding"), lang) ?? c.funding)
+        : undefined;
     return {
       concertId: entry.id,
       date: evening.date,
@@ -133,6 +159,8 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
       foundation: evening.date >= FOUNDATION.foundedOn,
       ...(poster ? { poster } : {}),
       ...(c.hasPage ? { href: `${hrefConcerts}/${entry.id}` } : {}),
+      ...(festival ? { frame: { name: festival.name, href: festival.url, kind: festival.kind } } : {}),
+      ...(partner ? { partner } : {}),
       press: pressOn(entry, evening.date),
     };
   });
@@ -150,6 +178,8 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
   return {
     performances,
     programmes: new Set(cycleEvenings.map(({ entry }) => entry.id)).size,
+    concerts: cycleEvenings.length,
+    freeConcerts: cycleEvenings.filter(({ evening }) => evening.admission === "free").length,
     towns: [...new Set(cycleEvenings.map(({ evening }) => townOf(evening.venue)).filter(Boolean))],
     since,
   };

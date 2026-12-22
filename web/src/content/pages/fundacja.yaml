@@ -4,8 +4,10 @@
 # application, a parish or a festival before an invitation, a sponsor's office, a journalist. It
 # answers whether the foundation exists, what it has done and who answers for it, and never
 # persuades: the opening is the foundation's name with its mark and registry line and carries no
-# sentence, the register shows the record, the invitation, the board and the registry close it.
-# Asking and giving are /mecenat's. Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.2, § 9).
+# sentence; under it the page says who sings the cycle and how many of its concerts were free to
+# enter, and lists its own parts; the film and the register show the record; the invitation, the
+# board and the registry close it. Asking and giving are /mecenat's. Spec:
+# docs/specs/web-foundation-build-2026-12.md (§ 4.2, § 9, § 10).
 #
 # Tone: the material, the statute and the register, in the third person. Every claim can be
 # checked on the page; no future tense, no adjective of value, no promise. The foundation was
@@ -25,29 +27,41 @@
 
 meta:
   title: "Fundacja VoctFoundation | VoctEnsemble"
-  # The page opens without a sentence, so this is its only one, in a search result and under a
-  # shared link: what the page holds, never what the foundation is to the ensemble.
+  # Read in a search result and under a shared link: what the page holds, never what the
+  # foundation is to the ensemble.
   description: >-
     Koncerty Duchowe zespołu VoctEnsemble: daty, miejsca, relacje i nagranie. Zarząd, statut i dane
     rejestrowe Fundacji VoctFoundation w Krakowie.
 
-# The concert whose excerpts the register plays, under the evening they were recorded at. The
-# player prints its own words (i18n chrome).
-listen:
-  concert: "pochwala-stworzenia"
-
 cycle:
-  # Heads the contents: every programme's title with its years, each a link to its block in the
-  # register. `{since}` is the year of the cycle's first concert.
-  h2: "Koncerty Duchowe od {since} roku"
-  # The register's name for a screen reader; the page does not print it.
+  # The page's first sentence, under the opening: it names the ensemble the rest of the page calls
+  # "zespół" and says since when the cycle has been sung. `{since}` is the year of its first concert.
+  h2: "Zespół VoctEnsemble śpiewa Koncerty Duchowe od {since} roku."
+  # Set right after it: whether the public could come in, the one fact of public benefit the KRS
+  # cannot show. `{free}` and `{concerts}` are counted from the register (cycle concerts, the
+  # liturgy never counted); the build holds every concert since the act to free entry, so the count
+  # only grows on the free side.
+  admission: "Na {free} z {concerts} koncertów wstęp był wolny."
+  # The first road of the page's contents, down to the register, and the register's name for a
+  # screen reader. The other roads are the headings of the parts they lead to.
   registerLabel: "Wszystkie koncerty cyklu"
   # The rule across the register at the foundation's act, dated from the registry.
   actRow: "Ustanowienie Fundacji VoctFoundation"
+  # Under the act: why the programmes sung before it stand on the foundation's page. The statute's
+  # own sentence, quoted whole and never paraphrased (§ 6 ust. 3, its first sentence); the citation
+  # and the resident ensemble's name (`registry.residentLabel`) follow it.
+  actQuote: >-
+    W celu zapewnienia ciągłości działalności artystycznej oraz rozwoju jakości wykonawczej
+    Fundacja może prowadzić działalność poprzez stały zespół artystyczny działający w formule
+    zespołu-rezydenta.
+  actQuoteSource: "Statut fundacji, § 6 ust. 3"
+  # A programme's composers past the first few: `{names}` is the list the page prints before it.
+  moreComposers: "{names} i inni"
   # Marks a sung Mass in the register; it is never counted.
   liturgy: "liturgia"
   # Leads the outlets that covered an evening (from the corpus's `links[].outlet`), under it.
   press: "Relacje:"
+  # Closes the register.
   allLink: "Koncerty na stronie zespołu"
   # Opens the caption under the film, which holds selected excerpts. `{title}` is the programme's
   # title; the building, the town and the date follow it after a comma.
