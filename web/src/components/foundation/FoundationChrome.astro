@@ -1,50 +1,39 @@
 ---
 /**
  * @file FoundationChrome.astro
- * @description The foundation's letterhead at the head of /fundacja and /mecenat. Spec:
+ * @description The foundation's letterhead at the head of /mecenat. Spec:
  *  docs/specs/web-foundation-build-2026-12.md § 6, "The bar", direction A (his pick, 2026-12-10).
+ *  /fundacja carries no letterhead: its opening is the same block at display size (§ 8, "Name
+ *  round"), so the name stands there once.
  *
  *  A LETTERHEAD, NOT A BAR. A legal person heads its documents with its name and its registry line,
  *  and that is what this says: who speaks on the page and who receives the gifts it asks for, in the
  *  register's own words. The ensemble's bar (wordmark left, doors right, fixed, a hairline) is a
  *  site's frame; this is the sender's block in the top left corner of a Polish letter: name, seat,
  *  numbers, one block, nothing to its right and no rule under it. It stands in the page's flow and
- *  scrolls away with the first screen. It carries no navigation: /mecenat is a door in the foot and
- *  /fundacja the name here, and the ensemble's site is the foot's `VoctEnsemble` (FoundationFoot),
- *  which also holds the language switch. Both pages open at night, so it stands on the night.
+ *  scrolls away with the first screen. It carries no navigation beyond the name, which is the way
+ *  to /fundacja; the ensemble's site is the foot's `VoctEnsemble` (FoundationFoot), which also holds
+ *  the language switch. /mecenat opens at night, so it stands on the night.
  *
  *  THE REGISTER'S FACTS, NOT COPY. The name, the seat, KRS and NIP are `data/foundation.ts`, the same
  *  in every locale. /mecenat prints no registry line of its own: an office copies it from here,
- *  where a letter carries it. /fundacja's registry band keeps the full set with its labels, as the
- *  record a checker reads, not as a heading.
- *
- *  The name is the way back to /fundacja from /mecenat; on /fundacja it is not a link to itself.
+ *  where a letter carries it.
  * @module components/foundation/FoundationChrome
  */
 import { FOUNDATION } from "../../data/foundation";
 import { localizePath, type Locale } from "../../i18n/config";
 
 interface Props {
-  /** The page this letterhead heads, as a canonical Polish path. */
-  current: "/fundacja" | "/mecenat";
   lang: Locale;
 }
-const { current, lang } = Astro.props;
+const { lang } = Astro.props;
 const hrefFoundation = localizePath("/fundacja", lang);
 ---
 
 {/* `data-desk="none"`: the register's facts, none of them a desk field (comment-mode/match.ts). */}
 <header class="vf-head" data-desk="none">
   <div class="vf-head-in">
-    {
-      current === "/fundacja" ? (
-        <p class="vf-head-name">{FOUNDATION.name}</p>
-      ) : (
-        <a class="vf-head-name" href={hrefFoundation}>
-          {FOUNDATION.name}
-        </a>
-      )
-    }
+    <a class="vf-head-name" href={hrefFoundation}>{FOUNDATION.name}</a>
     <p class="vf-head-registry">
       <span>{FOUNDATION.addressLine}</span>
       <span>KRS {FOUNDATION.registry.krs}, NIP {FOUNDATION.registry.nip}</span>
@@ -53,7 +42,7 @@ const hrefFoundation = localizePath("/fundacja", lang);
 </header>
 
 <style>
-  /* Both pages' openings begin under it, so it stands on their night (`.fp-night`'s ratios). */
+  /* /mecenat's opening begins under it, so it stands on its night (`.fp-night`'s ratios). */
   .vf-head {
     --head-ink: var(--fp-paper);
     --head-muted: color-mix(in oklab, var(--fp-paper) 64%, var(--night));

@@ -9,13 +9,6 @@
 page.fundacja.meta.title: "The VoctFoundation | VoctEnsemble"
 page.fundacja.meta.description: "The VoctFoundation is the legal body behind VoctEnsemble. The whole cycle of Spiritual Concerts with a recording, the board, and the foundation's details and documents."
 
-page.fundacja.hero.title: "The VoctFoundation is the legal body behind VoctEnsemble."
-page.fundacja.hero.line: "The ensemble has sung the Spiritual Concerts since {since}, and the foundation was established on {founded}."
-page.fundacja.hero.admission: "Entry was free at {free} of the {concerts} concerts."
-page.fundacja.hero.quote: "In order to ensure the continuity of its artistic activity and the development of the quality of its performance, the Foundation may carry out its activity through a permanent artistic ensemble operating as a resident ensemble."
-page.fundacja.hero.quoteSource: "Statute of the foundation, § 6(3)"
-page.fundacja.hero.registryLink: "Registry details"
-
 page.fundacja.cycle.h2: "Spiritual Concerts since {since}"
 page.fundacja.cycle.registerLabel: "Every concert of the cycle"
 page.fundacja.cycle.actRow: "The VoctFoundation established"

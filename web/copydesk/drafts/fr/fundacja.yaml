@@ -11,13 +11,6 @@
 page.fundacja.meta.title: "Fondation VoctFoundation | VoctEnsemble"
 page.fundacja.meta.description: "La fondation VoctFoundation est la structure juridique de l'ensemble VoctEnsemble. Tout le cycle des Concerts Spirituels avec un enregistrement, le conseil, les informations et documents de la fondation."
 
-page.fundacja.hero.title: "La fondation VoctFoundation est la structure juridique de l'ensemble VoctEnsemble."
-page.fundacja.hero.line: "L'ensemble chante les Concerts Spirituels depuis {since}, et la fondation a été créée le {founded}."
-page.fundacja.hero.admission: "L'entrée était libre pour {free} des {concerts} concerts."
-page.fundacja.hero.quote: "Afin d'assurer la continuité de son activité artistique et le développement de la qualité de son interprétation, la Fondation peut exercer son activité par l'intermédiaire d'un ensemble artistique permanent fonctionnant comme ensemble en résidence."
-page.fundacja.hero.quoteSource: "Statuts de la fondation, § 6, al. 3"
-page.fundacja.hero.registryLink: "Données du registre"
-
 page.fundacja.cycle.h2: "Les Concerts Spirituels depuis {since}"
 page.fundacja.cycle.registerLabel: "Tous les concerts du cycle"
 page.fundacja.cycle.actRow: "Création de la fondation VoctFoundation"

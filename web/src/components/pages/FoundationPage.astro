@@ -5,16 +5,14 @@
  *  nobody vouching for it: an evaluator with an application, a parish or a festival before an
  *  invitation, a sponsor's office, a journalist, a bank. It answers whether the foundation exists,
  *  what it has done and who answers for it, fast, and never persuades; money is /mecenat's.
- *  Its first half is set at night: the opening says what joins the ensemble's record to the legal
- *  person (the date gap, the concerts with free entry, the statute's sentence on the resident
- *  ensemble, beside the ensemble
- *  singing to its listeners), then the cycle's contents and its register, one block per programme
- *  sized by its evenings, the act of 15 IV 2026 crossing it as a rule and the recorded evening's
- *  line carrying its excerpts. After the last concert the page turns to paper for what the reader
- *  can do and who answers: the invitation beside the buildings that have hosted the cycle, the
- *  board, and the registry on a closing night band. The three route files differ only in `lang`.
- *  Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.2, the reader and direction F1; § 5,
- *  what stands).
+ *  Its first half is set at night: the opening is the foundation's name at display size beside the
+ *  ensemble's mark, with the registry line under it and no sentence; then the cycle's contents and
+ *  its register, one block per programme sized by its evenings, the act of 15 IV 2026 crossing it
+ *  as a rule and the recorded evening's line carrying its excerpts. After the last concert the page
+ *  turns to paper for what the reader can do and who answers: the invitation beside the buildings
+ *  that have hosted the cycle, the board, and the registry on a closing night band. The three
+ *  route files differ only in `lang`. Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.2, the
+ *  reader; § 8, "Name round"; § 9, the order of work).
  *
  *  EVERY CLAIM BESIDE ITS PROOF. A date and a place, a press link, the recording, the statute, a
  *  registry row: each opens without writing to anyone. No future tense and no adjective of value.
@@ -23,20 +21,19 @@
  *
  *  COMPOSITIONS FROM NAMED FRAMES, MATERIAL OF OUR OWN. Each section takes its composition from a
  *  named reference frame and fills it with the archive's photographs, on the night they were taken
- *  in (`.fp-night`, which swaps paper and ink). The grid, the inks, the sizes and the opening are
- *  shared with /mecenat (styles/foundation-page.css); this file keeps only what is particular to a
+ *  in (`.fp-night`, which swaps paper and ink). The grid, the inks and the sizes are shared with
+ *  /mecenat (styles/foundation-page.css); this file keeps only what is particular to a
  *  section. Photographs are shown as photographed, cut to their block, and captioned by
  *  lib/foundationFrames; an evening without one is a line. One face, Brygada 1918.
  *
- *  THE FOUNDATION'S OWN FRAME. Its letterhead and foot are the foundation's
+ *  THE FOUNDATION'S OWN FRAME. Its opening is its letterhead, and its foot is the foundation's
  *  (components/foundation/); the pointer, the scroll and the scrollbar are the system's. The
  *  excerpts player is a line of its evening in the register; the bar it raises at the viewport's
  *  foot keeps the paper playhead it has on every page.
  *
  *  NO AMOUNT, NO PERFORMER'S NAME. No cost, rate, total or proportion is published, and nothing
  *  says who has paid. The register is the corpus's (lib/foundationRecord), and its size is seen in
- *  the contents; the one count in prose is the opening's, of the concerts with free entry, which
- *  the register does not show. The board is named; the page's own words name nobody else who
+ *  the contents; no sentence counts it. The board is named; the page's own words name nobody else who
  *  sings or plays (a composer is the programme's, not a performer).
  *
  *  No entrance motion and no parallax. Every section reads complete with scripts off.
@@ -52,15 +49,14 @@ import { getCollection } from "astro:content";
 import { Picture } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ExcerptsGlyph from "../ExcerptsGlyph.astro";
-import FoundationChrome from "../foundation/FoundationChrome.astro";
 import FoundationFoot from "../foundation/FoundationFoot.astro";
 import { bleedPair, photoOptional } from "../../lib/photos";
 import { croppedShot, type CroppedShot } from "../../lib/croppedShot";
-import { frameAlt, frameCaption, galleryFrame, romanDate, romanDayMonth, type FrameCaption } from "../../lib/foundationFrames";
+import { frameCaption, romanDate, romanDayMonth, type FrameCaption } from "../../lib/foundationFrames";
 import { attribution } from "../../lib/programmeTerms";
 import statutePage from "../../assets/documents/statut-s1.png";
 import { pageCopy } from "../../lib/pageCopy";
-import { longDate, monthYear } from "../../lib/dates";
+import { longDate } from "../../lib/dates";
 import { concertExcerpts } from "../../lib/excerpts";
 import { concertKey, overlayValue } from "../../lib/copyOverlay";
 import { foundationRecord, type Performance, type PressLink } from "../../lib/foundationRecord";
@@ -101,32 +97,14 @@ type ConcertEntry = (typeof concerts)[number];
 // The register: every sung evening of the cycle, the liturgy among them as a line of its own.
 const record = foundationRecord(concerts, lang);
 
-// ── 1 · Opening: the ensemble before its listeners, and what joins it to the foundation ────────
-// The headline names the tie; the sentence under it sets the two dates side by side, the cycle's
-// first concert from the register and the act from the registry, so the reader meets the record
-// before 15 IV 2026 already knowing why it is on a foundation's page, and the next one says at how
-// many of those concerts entry was free; the statute's own sentence on
-// the resident ensemble follows, quoted whole with its citation, then the statute itself and the
-// registry rows. The frame is the ensemble singing, seen from the pews over the listeners' heads.
-const firstEvening = record.performances.find((p) => !p.liturgy);
-if (!firstEvening) throw new Error("[fundacja] the register holds no concert of the cycle.");
-const heroLine = fill(copy.hero.line, {
-  since: monthYear(firstEvening.date, lang),
-  founded: longDate(FOUNDATION.foundedOn, lang),
-});
-// Then, in the same paragraph, the public benefit the registry cannot show: at how many of the
-// cycle's concerts entry was free, counted from the register.
-const heroAdmission = fill(copy.hero.admission, {
-  free: String(record.freeConcerts),
-  concerts: String(record.concerts),
-});
-
-const OPENING_FRAME = "kd-stworzenie-12";
-const openingFound = galleryFrame(concerts, OPENING_FRAME, "concert", "fundacja");
-const openingCaption = frameCaption(openingFound, lang);
-const openingAlt = frameAlt(openingFound, lang);
-const openingImg = photoOptional(OPENING_FRAME);
-const opening = openingImg ? await croppedShot(openingImg, { aspect: 1.15, widths: [480, 720, 1080, 1440] }) : undefined;
+// ── 1 · Opening: the name ─────────────────────────────────────────────────────────────────────
+// The letterhead at display size and the page's only words before the record: the name with the
+// ensemble's mark, then the legal form, the seat and the two numbers a checker copies, in one line.
+// No sentence: whatever a sentence would claim, the register under it shows. Each part is a list of
+// pieces that never break inside themselves: the address may wrap at its comma, a number never.
+const nameLine = [t.legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.krs}`, `NIP ${FOUNDATION.registry.nip}`].map(
+  (part) => part.split(", "),
+);
 
 // ── 2 · The sound, on the evening it was recorded ────────────────────────────────────────────
 // The excerpts stand in the register as one line of their evening (`listenDate` in `listenEntry`'s
@@ -389,9 +367,9 @@ const registryRows = [
   { term: copy.registry.residentLabel, value: FOUNDATION.ensemble },
 ];
 
-// The social card is the opening's frame, cut as the opening cuts it. The nave plate stands in on a
-// checkout without the photograph (photos are uploaded to the host by hand).
-const ogImage = openingImg ?? bleedPair("chor-nawa").desktop;
+// The social card is the foundation's own first concert seen over its listeners' heads. The nave
+// plate stands in on a checkout without the photograph (photos are uploaded to the host by hand).
+const ogImage = photoOptional("kd-stworzenie-12") ?? bleedPair("chor-nawa").desktop;
 
 // The page is about the foundation, and the foundation node is the site's one description of it
 // (lib/foundationSchema) — the same `@id` /o-nas and every concert's organiser point at. Only the
@@ -431,47 +409,30 @@ const jsonLd = {
     {/* Public with FOUNDATION_PAGE_LINKED; with the flag off the page also asks not to be
         indexed (data/foundationSupport says what else hiding it takes). */}
     {!FOUNDATION_PAGE_LINKED && <meta name="robots" content="noindex,follow" />}
-    {/* The headline is the first paint and is set in italic: both of its subsets load at once. */}
-    <link rel="preload" href="/fonts/Brygada1918-Italic-Variable.latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Brygada1918-Italic-Variable.latin-ext.woff2" as="font" type="font/woff2" crossorigin />
+    {/* The name is the first paint and is set in roman: both of its subsets load at once. */}
+    <link rel="preload" href="/fonts/Brygada1918-Variable.latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Brygada1918-Variable.latin-ext.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </Fragment>
 
   <a class="skip-link" href="#tresc">{UI[lang].skipToContent}</a>
-  <FoundationChrome current="/fundacja" lang={lang} />
 
   <main id="tresc" class="fp vf">
     {/* ── The record, at night ──────────────────────────────────────────────────────────────── */}
-    {/* The opening, the cycle and the register stand on the night the photographs were taken in,
-        from the letterhead down; the page turns to paper at the invitation, after the last
-        concert. */}
+    {/* The opening, the cycle and the register stand on the night the photographs were taken in;
+        the page turns to paper at the invitation, after the last concert. */}
     <div class="fp-night">
-      {/* ── Opening (nospr-1440-01, nospr-390-01; direction F1) ─────────────────────────────── */}
-      {/* The headline names the tie; under it the two dates and the free entry, the statute's sentence with its
-          citation and the two documents a checker opens, on the left; the ensemble before its
-          listeners on c2–c3 beside them. On a phone the same order in one column. */}
-      <header class="fp-opening">
-        <div class="fp-measure fp-opening-stage">
-          <h1 class="fp-opening-title">{copy.hero.title}</h1>
-          {opening && (
-            <>
-              <div class="fp-opening-photo">
-                <img src={opening.src} srcset={opening.srcset} sizes="(min-width: 1440px) 676px, (min-width: 1024px) 47vw, 100vw" width={opening.width} height={opening.height} alt={openingAlt} decoding="async" fetchpriority="high" />
-              </div>
-              <p class="fp-caption fp-opening-caption">{openingCaption.lead}<em>{openingCaption.title}</em>{openingCaption.rest}<span class="fp-credit">{openingCaption.credit}</span></p>
-            </>
-          )}
-          <div class="fp-opening-text">
-            <p class="fp-opening-turn">{heroLine} {heroAdmission}</p>
-            <blockquote class="vf-statute" cite={STATUTE_PATH}>
-              <p>{copy.hero.quote}</p>
-            </blockquote>
-            <p class="vf-statute-source">{copy.hero.quoteSource}</p>
-            <p class="vf-opening-links">
-              <a href={STATUTE_PATH}>{copy.registry.statuteLink}</a>
-              <a href="#fundacja-i-dokumenty">{copy.hero.registryLink}</a>
-            </p>
-          </div>
+      {/* ── Opening: the name (spec § 8, "Name round"; § 9, step 1) ─────────────────────────── */}
+      {/* The page's letterhead and its first screen at once: the mark beside the name, the
+          registry line under the name. `data-desk="none"`: the register's facts, no desk field. */}
+      <header class="vf-opening" data-desk="none">
+        <div class="fp-measure vf-opening-stage">
+          <h1 class="vf-name"><span class="vf-name-mark" aria-hidden="true"></span>{FOUNDATION.nameShort}</h1>
+          <p class="vf-name-line">
+            {nameLine.map((pieces, i) => (
+              <>{i > 0 && "\u00a0· "}{pieces.map((piece, k) => <>{k > 0 && ", "}<span>{piece}</span></>)}</>
+            ))}
+          </p>
         </div>
       </header>
 
@@ -731,19 +692,30 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
-  /* The grid, the entry, the scale, the sizes, the opening and the two inks are the pages' shared
-     system (styles/foundation-page.css). What follows is particular to a section. */
+  /* The grid, the entry, the scale, the sizes and the two inks are the pages' shared system
+     (styles/foundation-page.css). What follows is particular to a section. */
 
-  /* ── Opening: the statute and the documents ─────────────────────────────────────────────────
-     The statute speaks under the two dates: its sentence at the reading size, the citation under
-     it in the captions' muted small size, as the frames credit their hands; then the two
-     documents a checker opens, quiet links on one line. */
-  .vf-statute { margin: clamp(28px, 3vw, 40px) 0 0; max-width: 26em; }
-  .vf-statute p { margin: 0; font-size: var(--fp-reading); line-height: 1.6; color: var(--ink); text-wrap: pretty; }
-  .vf-statute-source { margin: 10px 0 0; font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
-  .vf-opening-links { margin: clamp(24px, 2.6vw, 32px) 0 0; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: var(--fp-small); line-height: 1.45; }
-  .vf-opening-links a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
-  .vf-opening-links a:hover, .vf-opening-links a:focus-visible { text-decoration-color: currentColor; }
+  /* ── Opening: the name ───────────────────────────────────────────────────────────────────────
+     The name sized from the measure so the mark and the name fill it on one line at every width
+     (they are 8.2 of the name's size wide; 150px at the 1240 measure). The mark is the ensemble's
+     V in candle, inline before the name: its V spans the name's capitals, the point on the
+     baseline, and its stem and note hang below the line, beside the registry line, which starts
+     on the name's edge. The mark keeps a floor so the V still reads on a phone. */
+  .vf-opening { padding-block: calc(env(safe-area-inset-top, 0px) + clamp(56px, 9vw, 136px)) clamp(72px, 8vw, 120px); }
+  .vf-opening-stage {
+    container-type: inline-size;
+    --name-size: min(150px, 100cqi / 8.2);
+    --mark-h: max(var(--name-size) * 1.67, 76px);
+    --mark-w: calc(var(--mark-h) * 0.405);
+    --mark-gap: calc(var(--name-size) * 0.05);
+  }
+  .vf-name { margin: 0; font-size: var(--name-size); font-weight: 500; font-style: normal; line-height: 1; letter-spacing: -0.015em; white-space: nowrap; color: var(--ink); }
+  /* The mark's box ends at the V's point (64.2 % of its height), so `baseline` puts the point on
+     the name's baseline; the rest of the stem overhangs the box. */
+  .vf-name-mark { display: inline-block; width: var(--mark-w); height: var(--mark-h); margin: 0 var(--mark-gap) calc(var(--mark-h) * -0.358) 0; vertical-align: baseline; background: var(--candle); -webkit-mask: url(/voct-mark.svg) center / contain no-repeat; mask: url(/voct-mark.svg) center / contain no-repeat; }
+  /* A piece never breaks inside itself, and a line never starts with a separator. */
+  .vf-name-line { margin: clamp(14px, 1.6vw, 22px) 0 0; padding-left: calc(var(--mark-w) + var(--mark-gap)); font-size: var(--fp-small); line-height: 1.55; font-variant-numeric: lining-nums tabular-nums; color: var(--fp-muted); }
+  .vf-name-line span { white-space: nowrap; }
 
   /* ── The cycle's contents ────────────────────────────────────────────────────────────────────
      The cycle's name at the lead size, then the titles at the contents size in italic. From

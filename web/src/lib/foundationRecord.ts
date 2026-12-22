@@ -2,7 +2,8 @@
  * @file foundationRecord.ts
  * @description What /fundacja says about the cycle, computed from the concert corpus at build: every
  *  performance sung so far in the order it was sung, with the sheet that announced it (the
- *  register and its posters), and the counts the page sets in prose. Nothing here holds a figure or a name typed by hand.
+ *  register and its posters), and the counts a page may set in prose. Nothing here holds a figure
+ *  or a name typed by hand.
  *
  *  A PERFORMANCE IS ONE EVENING IN ONE PLACE. A programme sung in three towns is three rows; a row
  *  with `dates` is read from them (its own `date` is `dates[0]` by the schema's rule), a row
@@ -22,8 +23,7 @@
  *
  *  THE HEADLINE SAYS FREE. /mecenat states that the foundation's concerts are free to enter, so a
  *  cycle performance from the foundation's act on that is not recorded as free fails the build:
- *  the sentence must be rewritten before the page can say something false. /fundacja's opening
- *  counts the free evenings of the whole cycle, the ensemble's own years included.
+ *  the sentence must be rewritten before the page can say something false.
  * @module lib/foundationRecord
  */
 import type { CollectionEntry } from "astro:content";
@@ -69,10 +69,6 @@ export interface FoundationRecord {
   readonly performances: readonly Performance[];
   /** Cycle programmes with at least one evening sung. */
   readonly programmes: number;
-  /** Cycle evenings sung. */
-  readonly concerts: number;
-  /** Cycle evenings sung with free entry, as the corpus records each evening's admission. */
-  readonly freeConcerts: number;
   /** Towns the cycle has been sung in, in the order it first reached them. */
   readonly towns: readonly string[];
   /** Year of the first evening. */
@@ -154,8 +150,6 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
   return {
     performances,
     programmes: new Set(cycleEvenings.map(({ entry }) => entry.id)).size,
-    concerts: cycleEvenings.length,
-    freeConcerts: cycleEvenings.filter(({ evening }) => evening.admission === "free").length,
     towns: [...new Set(cycleEvenings.map(({ evening }) => townOf(evening.venue)).filter(Boolean))],
     since,
   };

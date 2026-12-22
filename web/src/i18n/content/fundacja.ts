@@ -23,16 +23,6 @@ import type { CopyEntry, PageCopySpec } from "./copySpec";
 const foundationCopySchema = z
   .object({
     meta: z.object({ title: z.string(), description: z.string() }).strict(),
-    hero: z
-      .object({
-        title: z.string(),
-        line: z.string(),
-        admission: z.string(),
-        quote: z.string(),
-        quoteSource: z.string(),
-        registryLink: z.string(),
-      })
-      .strict(),
     listen: z.object({ concert: z.string() }).strict(),
     cycle: z
       .object({
@@ -95,44 +85,6 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     note: "Read in a search result and a browser tab. Keep both names: the foundation first, the ensemble after.",
   },
   { kind: "field", path: "meta.description", label: "Metadane · opis strony" },
-
-  // ── Otwarcie ──────────────────────────────────────────────────────────────────────────────
-  {
-    kind: "field",
-    path: "hero.title",
-    label: "Otwarcie · tytuł",
-    note: "The page's title, beside the ensemble singing to its listeners: the foundation is the legal base of the ensemble. Read first by whoever checks the foundation (a grant officer, a parish, a journalist), so it states the tie and nothing more. Never say the foundation runs the ensemble: the statute says it may.",
-  },
-  {
-    kind: "field",
-    path: "hero.line",
-    label: "Otwarcie · dwie daty",
-    note: "One sentence under the title setting two dates side by side: since when the ensemble has sung the cycle, and when the foundation was established. `{since}` (a month and year) and `{founded}` (a full date) are set by the page in the reader's language; keep both. \"Established\", never \"has existed since\".",
-  },
-  {
-    kind: "field",
-    path: "hero.admission",
-    label: "Otwarcie · wstęp wolny",
-    note: "Follows the two dates in the same paragraph: at how many of the cycle's concerts entry was free. It answers the question a grant officer weighs and the KRS cannot show, whether the public could come in. `{free}` and `{concerts}` are counted from the register at build (the liturgy is never counted); keep both, and use the term the concert pages print for free entry.",
-  },
-  {
-    kind: "field",
-    path: "hero.quote",
-    label: "Otwarcie · statut o zespole-rezydencie",
-    note: "The statute's § 6 ust. 3, first sentence, quoted under the two dates: why the foundation carries a resident ensemble. Polish is the statute's own text and is never reworded. Translate it as a legal text, faithfully and whole; no quotation marks, the page sets it as a block quotation.",
-  },
-  {
-    kind: "field",
-    path: "hero.quoteSource",
-    label: "Otwarcie · źródło cytatu",
-    note: "Cites the statute under the quotation; keep the paragraph and section numbers.",
-  },
-  {
-    kind: "field",
-    path: "hero.registryLink",
-    label: "Otwarcie · odnośnik do danych rejestrowych",
-    note: "A quiet link beside the statute's, to the registry rows lower on the page. A noun phrase, no verb.",
-  },
 
   // ── Cykl ──────────────────────────────────────────────────────────────────────────────────
   {
@@ -272,7 +224,11 @@ export const FUNDACJA_PAGE: PageCopySpec<FoundationCopy> = {
 // ── The chrome ────────────────────────────────────────────────────────────────────────────────
 
 export interface FoundationChrome {
+  /** The legal form, the first word of the registry line under the opening's name: the register's
+      name is "Fundacja VoctFoundation", and the line completes the display name with it. */
+  readonly legalForm: string;
   /** Landmark names — they name the section rather than repeat its heading. */
+  readonly filmAria: string;
   readonly cycleAria: string;
   readonly boardAria: string;
   readonly registryAria: string;
@@ -296,6 +252,8 @@ export interface FoundationChrome {
 
 export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
   pl: {
+    legalForm: "Fundacja",
+    filmAria: "Film z koncertu",
     cycleAria: "Cykl Koncertów Duchowych",
     boardAria: "Zarząd fundacji",
     registryAria: "Dane i dokumenty fundacji",
@@ -311,6 +269,8 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     },
   },
   en: {
+    legalForm: "Foundation",
+    filmAria: "Film of a concert",
     cycleAria: "The Spiritual Concerts cycle",
     boardAria: "The foundation's board",
     registryAria: "The foundation's details and documents",
@@ -326,6 +286,8 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     },
   },
   fr: {
+    legalForm: "Fondation",
+    filmAria: "Film d'un concert",
     cycleAria: "Le cycle des Concerts spirituels",
     boardAria: "Le conseil d'administration de la fondation",
     registryAria: "Coordonnées et documents de la fondation",
