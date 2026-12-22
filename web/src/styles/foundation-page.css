@@ -305,6 +305,8 @@ body:is(.page-fundacja, .page-mecenat) {
    words read as its continuation and the frame as what it is about. */
 .fp-opening {
   padding-top: clamp(16px, 2vw, 28px);
+  /* The caption closes the opening, and the night runs on under it by one step of the opening. */
+  padding-bottom: clamp(40px, 4.5vw, 64px);
 }
 .fp-opening-stage {
   display: grid;

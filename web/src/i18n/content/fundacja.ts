@@ -32,6 +32,7 @@ const foundationCopySchema = z
         liturgy: z.string(),
         press: z.string(),
         allLink: z.string(),
+        filmCaption: z.string(),
       })
       .strict(),
     invitation: z.object({ h2: z.string(), hostsLabel: z.string(), bookingSubject: z.string() }).strict(),
@@ -84,7 +85,12 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     label: "Metadane · tytuł strony",
     note: "Read in a search result and a browser tab. Keep both names: the foundation first, the ensemble after.",
   },
-  { kind: "field", path: "meta.description", label: "Metadane · opis strony" },
+  {
+    kind: "field",
+    path: "meta.description",
+    label: "Metadane · opis strony",
+    note: "Read under the title in a search result and a shared link. The page opens without a sentence, so this is its only one: what the page holds, never what the foundation is to the ensemble.",
+  },
 
   // ── Cykl ──────────────────────────────────────────────────────────────────────────────────
   {
@@ -113,6 +119,12 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     note: "Leads the line of outlets under an evening (articles, a broadcast, a photo report), with its colon. The outlets' names follow untranslated.",
   },
   { kind: "field", path: "cycle.allLink", label: "Cykl · odnośnik do koncertów" },
+  {
+    kind: "field",
+    path: "cycle.filmCaption",
+    label: "Cykl · podpis filmu",
+    note: "Opens the caption under the film, which shows selected excerpts and not the whole concert. `{title}` is the programme's title; the building, the town and the date follow it after a comma, so no full stop. Keep the slot.",
+  },
 
   // ── Zaproszenie ───────────────────────────────────────────────────────────────────────────
   {
@@ -152,7 +164,12 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     note: "Labels the KRS entry's date, under the act's. Grant forms ask for this one as the date of registration, so the label names the register.",
   },
   { kind: "field", path: "registry.supervisionLabel", label: "Dane · nadzór, etykieta" },
-  { kind: "field", path: "registry.supervision", label: "Dane · nadzór" },
+  {
+    kind: "field",
+    path: "registry.supervision",
+    label: "Dane · nadzór",
+    note: "Both supervising bodies the KRS names, as a register value: no full stop. The Prezydent Miasta is the city's mayor.",
+  },
   {
     kind: "field",
     path: "registry.representationLabel",

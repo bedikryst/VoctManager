@@ -52,9 +52,9 @@ import ExcerptsGlyph from "../ExcerptsGlyph.astro";
 import FoundationFoot from "../foundation/FoundationFoot.astro";
 import { VideoPlayer } from "../../islands/landing/video/VideoPlayer";
 import { videoAsset, videoAssetAv1 } from "../../lib/videos";
-import { bleedPair, photoOptional } from "../../lib/photos";
+import { bleedPair, photo, photoOptional, requirePhotos } from "../../lib/photos";
 import { croppedShot, type CroppedShot } from "../../lib/croppedShot";
-import { frameCaption, romanDate, romanDayMonth, type FrameCaption } from "../../lib/foundationFrames";
+import { registerCaption, romanDate, romanDayMonth, type FrameCaption } from "../../lib/foundationFrames";
 import { attribution } from "../../lib/programmeTerms";
 import statutePage from "../../assets/documents/statut-s1.png";
 import { pageCopy } from "../../lib/pageCopy";
@@ -164,6 +164,9 @@ const PROGRAMME_FRAMES: Readonly<Record<string, { readonly img: string; readonly
   aeternam: { img: "kd-aeternam-0" },
   "pochwala-stworzenia": { img: "kd-stworzenie-12" },
 };
+// The film's poster: a still of the film itself, three singers close (3a).
+const FILM_STILL = "fundacja-film-wcielenie";
+requirePhotos("fundacja", [...Object.values(PROGRAMME_FRAMES).map(({ img }) => img), FILM_STILL]);
 for (const id of Object.keys(PROGRAMME_FRAMES)) {
   const evenings = byProgramme.get(id);
   if (!evenings || evenings.some((p) => p.liturgy)) {
@@ -196,7 +199,7 @@ interface ProgrammeBlock {
   /** Its programme's composers, distinct, in the programme's order. */
   readonly composers: string;
   readonly evenings: readonly EveningLine[];
-  readonly photo?: { readonly shot: CroppedShot; readonly caption: FrameCaption };
+  readonly picture?: { readonly shot: CroppedShot; readonly caption: FrameCaption };
 }
 interface LiturgyLine {
   readonly kind: "liturgy";
@@ -223,20 +226,18 @@ const programmeOf = async (id: string, evenings: readonly Performance[]): Promis
     return { kind: "liturgy", id, title: head.title, first: head.date, evening: lineOf(head) };
   }
   const chosen = PROGRAMME_FRAMES[id];
-  let photo: ProgrammeBlock["photo"];
+  let picture: ProgrammeBlock["picture"];
   if (chosen) {
     const frame = entry.data.gallery.find((shot) => shot.img === chosen.img);
     const frameDate = frame?.date ?? entry.data.date;
-    if (!frame || frame.moment === "rehearsal" || !evenings.some((p) => p.date === frameDate)) {
+    const evening = evenings.find((p) => p.date === frameDate);
+    if (!frame || frame.moment === "rehearsal" || !evening) {
       throw new Error(`[fundacja] "${chosen.img}" is no concert frame of an evening of "${id}" in the register.`);
     }
-    const img = photoOptional(chosen.img);
-    if (img) {
-      photo = {
-        shot: await croppedShot(img, { ...FRAME_CUT, ...(chosen.position ? { position: chosen.position } : {}) }),
-        caption: frameCaption({ entry, frame }, lang, { withTitle: false, withPlace: evenings.length > 1 }),
-      };
-    }
+    picture = {
+      shot: await croppedShot(photo(chosen.img), { ...FRAME_CUT, ...(chosen.position ? { position: chosen.position } : {}) }),
+      caption: registerCaption(frame, evenings.length > 1 ? evening : undefined, lang),
+    };
   }
   // The programme's works, not its ritornello: the line names what the programme lists.
   const composers = [...new Set(entry.data.program.map((item) => attribution(item.composer, lang)))].join(", ");
@@ -252,7 +253,7 @@ const programmeOf = async (id: string, evenings: readonly Performance[]): Promis
     spansYears: firstYear !== lastYear,
     composers,
     evenings: evenings.map(lineOf),
-    ...(photo ? { photo } : {}),
+    ...(picture ? { picture } : {}),
   };
 };
 const blocks = await Promise.all([...byProgramme].map(([id, evenings]) => programmeOf(id, evenings)));
@@ -292,7 +293,8 @@ if (excerpts && programmes.flatMap((p) => p.evenings).filter((e) => e.recorded).
 // The voices and the faces a view from the pew cannot carry (spec § 8, K1): the professional film
 // of the cycle's first programme, played with sound when the visitor chooses to. Its poster is a
 // still of the film itself, three singers close, so no register frame stands twice on the page.
-// Its caption is the register's own facts and the film's production credit from the corpus. A
+// Its caption says these are excerpts, then gives the register's own facts and the film's
+// production credit from the corpus. A
 // programme whose film could come from more than one evening would make the caption guess, so the
 // build stops instead.
 const FILM_CONCERT = "wcielenie";
@@ -304,13 +306,18 @@ const filmEvening = filmEvenings[0];
 if (filmEvenings.length !== 1 || !filmEvening) {
   throw new Error(`[fundacja] the film of "${FILM_CONCERT}" needs exactly one evening in the register to be dated.`);
 }
-const filmStill = photoOptional("fundacja-film-wcielenie") ?? photoOptional(filmData.video.poster ?? "");
+const filmStill = photo(FILM_STILL);
+const [filmLead, filmRest, ...filmExtra] = copy.cycle.filmCaption.split("{title}");
+if (filmLead === undefined || filmRest === undefined || filmExtra.length > 0) {
+  throw new Error(`[fundacja] cycle.filmCaption (${lang}) must carry {title} exactly once.`);
+}
 const film = {
   src: videoAsset(filmData.video.asset),
   srcAv1: videoAssetAv1(filmData.video.asset),
-  poster: filmStill ? (await getImage({ src: filmStill, width: Math.min(filmStill.width, 1600), format: "webp" })).src : undefined,
+  poster: (await getImage({ src: filmStill, width: Math.min(filmStill.width, 1600), format: "webp" })).src,
+  lead: filmLead,
   title: filmEvening.title,
-  facts: [filmEvening.place, filmEvening.town, romanDate(filmEvening.date)].filter(Boolean).join(", "),
+  rest: `${filmRest}, ${[filmEvening.place, filmEvening.town, romanDate(filmEvening.date)].filter(Boolean).join(", ")}`,
   credit: overlayValue(concertKey(FILM_CONCERT, "realizacja"), lang) ?? filmData.realizacja ?? "",
 };
 
@@ -363,9 +370,8 @@ const registryRows = [
   { term: copy.registry.residentLabel, value: FOUNDATION.ensemble },
 ];
 
-// The social card is the foundation's own first concert seen over its listeners' heads. The nave
-// plate stands in on a checkout without the photograph (photos are uploaded to the host by hand).
-const ogImage = photoOptional("kd-stworzenie-12") ?? bleedPair("chor-nawa").desktop;
+// The social card is the foundation's own first concert seen over its listeners' heads.
+const ogImage = photo("kd-stworzenie-12");
 
 // The page is about the foundation, and the foundation node is the site's one description of it
 // (lib/foundationSchema) — the same `@id` /o-nas and every concert's organiser point at. Only the
@@ -514,13 +520,13 @@ const jsonLd = {
                   </article>
                 ) : (
                   <article class="vf-prog" id={`program-${block.id}`}>
-                    {block.photo && (
+                    {block.picture && (
                       <figure class="vf-prog-figure">
                         <a class="vf-prog-image" href={block.href} tabindex="-1" aria-hidden="true">
-                          <img src={block.photo.shot.src} srcset={block.photo.shot.srcset} sizes={FRAME_SIZES} width={block.photo.shot.width} height={block.photo.shot.height} alt="" loading="lazy" decoding="async" />
+                          <img src={block.picture.shot.src} srcset={block.picture.shot.srcset} sizes={FRAME_SIZES} width={block.picture.shot.width} height={block.picture.shot.height} alt="" loading="lazy" decoding="async" />
                         </a>
                         <figcaption class="fp-caption vf-prog-caption">
-                          {block.photo.caption.lead}<span class="fp-credit">{block.photo.caption.credit}</span>
+                          {block.picture.caption.lead}<span class="fp-credit">{block.picture.caption.credit}</span>
                         </figcaption>
                       </figure>
                     )}
@@ -570,7 +576,7 @@ const jsonLd = {
         <div class="vf-film-player">
           <VideoPlayer client:visible src={film.src} srcAv1={film.srcAv1} poster={film.poster} tone="light" resume={false} lang={lang} />
         </div>
-        <p class="fp-caption vf-film-caption"><em>{film.title}</em>, {film.facts}<span class="fp-credit">{film.credit}</span></p>
+        <p class="fp-caption vf-film-caption">{film.lead}<em>{film.title}</em>{film.rest}<span class="fp-credit">{film.credit}</span></p>
       </div>
     </section>
 
@@ -825,8 +831,10 @@ const jsonLd = {
 
   /* ── The film ────────────────────────────────────────────────────────────────────────────────
      On the register's columns: the player across c1–c2, the caption in c3 at the player's foot;
-     on a phone the caption under it. */
+     on a phone the caption under it. The player lies flat on the paper as the photographs do, so
+     its chrome's shadow and hairline go. */
   .vf-film-stage { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vf-film-player :global(.vplayer-stage) { box-shadow: none; }
   .vf-film-caption { margin: 12px 0 0; }
   @media (min-width: 1024px) {
     .vf-film-stage { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 72px); align-items: end; }

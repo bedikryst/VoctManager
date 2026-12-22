@@ -9,7 +9,7 @@
 # Not the overlay: `make copy-draft` carries these in as proposals; `make copy-apply` writes them.
 
 page.fundacja.meta.title: "Fondation VoctFoundation | VoctEnsemble"
-page.fundacja.meta.description: "La fondation VoctFoundation est la structure juridique de l'ensemble VoctEnsemble. Tout le cycle des Concerts Spirituels avec un enregistrement, le conseil, les informations et documents de la fondation."
+page.fundacja.meta.description: "Les Concerts Spirituels de l'ensemble VoctEnsemble : dates, lieux, échos dans les médias et un enregistrement. Le conseil, les statuts et les informations légales de la fondation VoctFoundation à Cracovie."
 
 page.fundacja.cycle.h2: "Les Concerts Spirituels depuis {since}"
 page.fundacja.cycle.registerLabel: "Tous les concerts du cycle"
@@ -17,6 +17,7 @@ page.fundacja.cycle.actRow: "Création de la fondation VoctFoundation"
 page.fundacja.cycle.liturgy: "liturgie"
 page.fundacja.cycle.press: "Dans les médias :"
 page.fundacja.cycle.allLink: "Les concerts sur le site de l'ensemble"
+page.fundacja.cycle.filmCaption: "Extraits du concert {title}"
 
 page.fundacja.invitation.h2: "Invitez l'ensemble"
 page.fundacja.invitation.hostsLabel: "Ils nous ont accueillis"
@@ -33,7 +34,7 @@ page.fundacja.registry.seat: "Siège"
 page.fundacja.registry.founded: "Création"
 page.fundacja.registry.registered: "Inscription au KRS"
 page.fundacja.registry.supervisionLabel: "Tutelle"
-page.fundacja.registry.supervision: "le ministre chargé de la culture et de la protection du patrimoine national"
+page.fundacja.registry.supervision: "le ministre chargé de la culture et de la protection du patrimoine national, ainsi que le maire de Cracovie"
 page.fundacja.registry.representationLabel: "Mode de représentation"
 page.fundacja.registry.representation: "la présidence du conseil ou une vice-présidence, chacune agissant seule, ou deux membres du conseil agissant conjointement (statuts, § 13, al. 2)"
 page.fundacja.registry.residentLabel: "Ensemble en résidence"

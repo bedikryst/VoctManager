@@ -72,6 +72,19 @@ export function photoOptional(name: string): ImageMetadata | undefined {
 }
 
 /**
+ * Stops the build unless every photograph a page is composed of is on this machine, naming all that
+ * are missing at once: the files are uploaded to the build host by hand, and one name per failed
+ * build would cost a deploy each. For a page that would still render with a hole in it, where
+ * {@link photoOptional} lets the hole ship. The page then reads each one with {@link photo}.
+ */
+export function requirePhotos(page: string, names: readonly string[]): void {
+  const missing = names.filter((name) => !byName.has(name));
+  if (missing.length > 0) {
+    throw new Error(`[${page}] missing from src/assets/photos, upload before building: ${missing.join(", ")}`);
+  }
+}
+
+/**
  * Resolve an art-directed full-bleed pair from a base name. `desktop` is `<base>-desktop`
  * (falling back to `<base>`); `mobile` is `<base>-mobile` (falling back to desktop). Tolerates
  * a missing mobile crop so a desktop-only upload still builds.

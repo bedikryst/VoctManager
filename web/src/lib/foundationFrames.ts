@@ -8,9 +8,11 @@
  *  gallery entry's facts or its concert's: the programme's title (set in roman inside the italic
  *  caption), the building, the town and the date of the evening; a rehearsal reads as the
  *  rehearsal of its programme, with the year. The hand stands on a line of its own. A caption says
- *  nothing the data does not hold; what a frame shows is its `alt`.
+ *  nothing the data does not hold; what a frame shows is its `alt`. A frame inside a register row
+ *  repeats neither the title nor the building, which the row prints beside it (`registerCaption`).
  *
- *  Dates are set with Roman months, as a programme book sets them, in every locale.
+ *  Dates are set with Roman months, as a programme book sets them, in every locale, and never break
+ *  inside themselves.
  * @module lib/foundationFrames
  */
 import type { CollectionEntry } from "astro:content";
@@ -53,10 +55,10 @@ for (const [lang, template] of Object.entries(REHEARSAL_OF)) {
 
 /** "15 IV": the day and the Roman month. */
 export const romanDayMonth = (iso: string): string =>
-  `${Number(iso.slice(8, 10))} ${romanNumeral(Number(iso.slice(5, 7)))}`;
+  `${Number(iso.slice(8, 10))}\u00a0${romanNumeral(Number(iso.slice(5, 7)))}`;
 
 /** "15 IV 2026": the day, the Roman month and the year. */
-export const romanDate = (iso: string): string => `${romanDayMonth(iso)} ${iso.slice(0, 4)}`;
+export const romanDate = (iso: string): string => `${romanDayMonth(iso)}\u00a0${iso.slice(0, 4)}`;
 
 /**
  * The frame named `img`, with its concert. What the page says the frame is binds it: a concert
@@ -92,15 +94,8 @@ const titleOf = (entry: Concert, lang: Locale): string =>
 export const frameAlt = ({ entry, frame }: FoundFrame, lang: Locale): string =>
   overlayValue(concertKey(entry.id, `gallery.${frame.img}.alt`), lang) ?? frame.alt ?? "";
 
-/**
- * The frame's caption. `withTitle: false` leaves the title to the block the frame stands in, and
- * `withPlace: false` its evening too, where the block has only the one.
- */
-export function frameCaption(
-  { entry, frame }: FoundFrame,
-  lang: Locale,
-  { withTitle = true, withPlace = true }: { withTitle?: boolean; withPlace?: boolean } = {},
-): FrameCaption {
+/** The frame's caption. */
+export function frameCaption({ entry, frame }: FoundFrame, lang: Locale): FrameCaption {
   const occasion = frameOccasion(frame, entry.data);
   const credit = frameCredit(frame, lang);
   if (occasion.rehearsal) {
@@ -108,8 +103,22 @@ export function frameCaption(
     const year = occasion.date ? `, ${occasion.date.slice(0, 4)}` : "";
     return { lead, title: titleOf(entry, lang), rest: `${rest}${year}`, credit };
   }
-  const facts = withPlace ? [occasion.place, occasion.date && romanDate(occasion.date)].filter(Boolean).join(", ") : "";
-  return withTitle
-    ? { lead: "", title: titleOf(entry, lang), rest: facts ? `, ${facts}` : "", credit }
-    : { lead: facts, rest: "", credit };
+  const facts = [occasion.place, occasion.date && romanDate(occasion.date)].filter(Boolean).join(", ");
+  return { lead: "", title: titleOf(entry, lang), rest: facts ? `, ${facts}` : "", credit };
 }
+
+/**
+ * The caption of a concert frame inside its programme's register row. `evening` is the one of the
+ * row's evenings it was taken at, named by town and date where the row has several: the row's line
+ * for that evening gives the building, in the register's wording, which may differ from the
+ * gallery's shorter one. A row with a single evening passes none, and the caption is the hand alone.
+ */
+export const registerCaption = (
+  frame: GalleryFrame,
+  evening: { readonly town: string; readonly date: string } | undefined,
+  lang: Locale,
+): FrameCaption => ({
+  lead: evening ? `${evening.town}, ${romanDate(evening.date)}` : "",
+  rest: "",
+  credit: frameCredit(frame, lang),
+});

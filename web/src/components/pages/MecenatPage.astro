@@ -53,7 +53,7 @@ import FoundationFoot from "../foundation/FoundationFoot.astro";
 import { FoundationGift } from "../../islands/landing/FoundationGift";
 import { PatronInterestForm } from "../../islands/landing/PatronInterestForm";
 import { vaultCopy } from "../../lib/vaultCopy";
-import { bleedPair, photoOptional } from "../../lib/photos";
+import { photo, requirePhotos } from "../../lib/photos";
 import { croppedShot } from "../../lib/croppedShot";
 import { creditSentence, frameCredit } from "../../lib/photoCredit";
 import { frameAlt, frameCaption, galleryFrame } from "../../lib/foundationFrames";
@@ -88,41 +88,45 @@ const fill = (template: string, slots: Record<string, string>): string =>
 
 const concerts = await getCollection("concerts");
 
+// Every photograph the page is composed of. The words lean on them (the ask's single voices, the
+// person to talk to, the coda's table), so a build without one stops instead of printing a gap.
+const OPENING_FRAME = "kd-stworzenie-40";
+const VOICE_FRAMES = ["kd-stworzenie-41", "kd-stworzenie-42", "kd-stworzenie-43", "kd-stworzenie-44"] as const;
+const PRESENCE_FRAME = "mecenat-proba-partytury";
+const PORTRAIT_FRAME = "fundacja-proba-florent";
+const CODA_FRAME = "kd-stworzenie-45";
+requirePhotos("mecenat", [OPENING_FRAME, ...VOICE_FRAMES, PRESENCE_FRAME, PORTRAIT_FRAME, CODA_FRAME]);
+
 // ── 1 · Opening: the church full of listeners ────────────────────────────────────────────────
 // What a gift makes, as M-a "Zanim" opens (spec § 8): the whole nave from the entrance at the
 // foundation's first concert, full pews down to the ensemble before the altar, upright and cut from
 // its foot so the pews and the singers stay and the vault gives way. Under the headline and beside
 // the sentence under it from 1024px, under the action on a phone. The headline's claim, that entry
-// is free, is checked against the record at build (lib/foundationRecord).
-const OPENING_FRAME = "kd-stworzenie-40";
+// is free, is checked against the record at build (lib/foundationRecord). A shared link previews
+// with the same nave, cut from its foot as the opening cuts it.
 const openingFound = galleryFrame(concerts, OPENING_FRAME, "concert", "mecenat");
 const openingCaption = frameCaption(openingFound, lang);
 const openingAlt = frameAlt(openingFound, lang);
-const openingImg = photoOptional(OPENING_FRAME);
-const opening = openingImg
-  ? await croppedShot(openingImg, { aspect: 4 / 5, widths: [480, 720, 1080, 1440], position: "bottom" })
-  : undefined;
+const openingImg = photo(OPENING_FRAME);
+const opening = await croppedShot(openingImg, { aspect: 4 / 5, widths: [480, 720, 1080, 1440], position: "bottom" });
 
 // ── 2 · The ask ──────────────────────────────────────────────────────────────────────────────
 // The work a gift pays for, which no listener sees: single voices at rehearsal of a programme the
 // foundation organised, in black and white as photographed, four at one shape and size, as the
 // ask's "z pojedynczych głosów" has it. One caption serves the four, so they must share the
-// occasion and the hand; a frame missing from a checkout leaves the strip without it.
-const VOICE_FRAMES = ["kd-stworzenie-41", "kd-stworzenie-42", "kd-stworzenie-43", "kd-stworzenie-44"] as const;
+// occasion and the hand.
 const voiceFound = VOICE_FRAMES.map((name) => galleryFrame(concerts, name, "rehearsal", "mecenat"));
 const voiceCaptions = new Set(voiceFound.map((found) => JSON.stringify(frameCaption(found, lang))));
 const firstVoice = voiceFound[0];
 if (voiceCaptions.size !== 1 || !firstVoice) {
   throw new Error("[mecenat] the ask's four voices need one occasion and one hand for their one caption.");
 }
-const voices = (
-  await Promise.all(
-    voiceFound.map(async (found) => {
-      const img = photoOptional(found.frame.img);
-      return img ? { shot: await croppedShot(img, { aspect: 3 / 4, widths: [240, 360, 480, 720] }), alt: frameAlt(found, lang) } : undefined;
-    }),
-  )
-).filter((voice) => voice !== undefined);
+const voices = await Promise.all(
+  voiceFound.map(async (found) => ({
+    shot: await croppedShot(photo(found.frame.img), { aspect: 3 / 4, widths: [240, 360, 480, 720] }),
+    alt: frameAlt(found, lang),
+  })),
+);
 const askCaption = frameCaption(firstVoice, lang);
 
 // ── 3 · The donation ─────────────────────────────────────────────────────────────────────────
@@ -165,14 +169,11 @@ const patronageHref = `mailto:${patronageMail}?subject=${encodeURIComponent(copy
 
 // The rehearsal a patron may come close to, as the photographer delivered it (the site's own,
 // outside any gallery, so the ensemble's archive is its hand).
-const rehearsalPhoto = photoOptional("mecenat-proba-partytury");
+const rehearsalPhoto = photo(PRESENCE_FRAME);
 const rehearsalCredit = frameCredit({}, lang);
 // The person a patronage is a conversation with, upright, in the rehearsal portrait as the
 // photographer framed it, beside his invitation rather than under the definition of a patron.
-const portraitImg = photoOptional("fundacja-proba-florent");
-const portrait = portraitImg
-  ? await croppedShot(portraitImg, { aspect: 4 / 5, widths: [400, 600, 800, 1080, 1350], position: "top" })
-  : undefined;
+const portrait = await croppedShot(photo(PORTRAIT_FRAME), { aspect: 4 / 5, widths: [400, 600, 800, 1080, 1350], position: "top" });
 // The credit stands alone under the frame, so it is the colophon's sentence, capitalised.
 const portraitCredit = creditSentence([], [], true, lang, "colophon");
 
@@ -183,25 +184,19 @@ const inKindHref = `mailto:${foundationMail}?subject=${encodeURIComponent(copy.i
 // Beside Anna's closing sentence, its "wcześniej… między ludźmi" as a picture: three singers at
 // the rehearsal table, against the opening's full nave. Not the empty and full nave of
 // /podziekowanie, which a listener from the notice list has already been given.
-const codaFound = galleryFrame(concerts, "kd-stworzenie-45", "rehearsal", "mecenat");
-const codaImg = photoOptional(codaFound.frame.img);
-const coda = codaImg ? await croppedShot(codaImg, { aspect: 3 / 4, widths: [320, 480, 720, 960] }) : undefined;
+const codaFound = galleryFrame(concerts, CODA_FRAME, "rehearsal", "mecenat");
+const coda = await croppedShot(photo(CODA_FRAME), { aspect: 3 / 4, widths: [320, 480, 720, 960] });
 const codaCaption = frameCaption(codaFound, lang);
 const codaAlt = frameAlt(codaFound, lang);
 
-// A shared link previews with the opening's nave, cut from its foot as the opening cuts it; the
-// nave plate stands in on a checkout without the photograph (photos are uploaded to the host by
-// hand).
-const ogImage = openingImg ?? bleedPair("chor-nawa").desktop;
-const ogImageCut = openingImg ? "bottom" : undefined;
 ---
 
 <BaseLayout
   title={copy.meta.title}
   description={copy.meta.description}
   path={path}
-  image={ogImage}
-  imageCut={ogImageCut}
+  image={openingImg}
+  imageCut="bottom"
   bodyClass="page-mecenat"
   nativeScroll
   nativeCursor
@@ -235,14 +230,10 @@ const ogImageCut = openingImg ? "bottom" : undefined;
       <header class="fp-opening">
         <div class="fp-measure fp-opening-stage">
           <h1 class="fp-opening-title">{copy.hero.title}</h1>
-          {opening && (
-            <>
-              <div class="fp-opening-photo">
-                <img src={opening.src} srcset={opening.srcset} sizes="(min-width: 1440px) 676px, (min-width: 1024px) 47vw, 100vw" width={opening.width} height={opening.height} alt={openingAlt} decoding="async" fetchpriority="high" />
-              </div>
-              <p class="fp-caption fp-opening-caption">{openingCaption.lead}<em>{openingCaption.title}</em>{openingCaption.rest}<span class="fp-credit">{openingCaption.credit}</span></p>
-            </>
-          )}
+          <div class="fp-opening-photo">
+            <img src={opening.src} srcset={opening.srcset} sizes="(min-width: 1440px) 676px, (min-width: 1024px) 47vw, 100vw" width={opening.width} height={opening.height} alt={openingAlt} decoding="async" fetchpriority="high" />
+          </div>
+          <p class="fp-caption fp-opening-caption">{openingCaption.lead}<em>{openingCaption.title}</em>{openingCaption.rest}<span class="fp-credit">{openingCaption.credit}</span></p>
           <div class="fp-opening-text">
             <p class="fp-opening-turn">{copy.hero.turn}</p>
             <p class="mc-acts">
@@ -268,18 +259,14 @@ const ogImageCut = openingImg ? "bottom" : undefined;
           <span>{copy.support.cost}</span>
           <span>{copy.support.ask}</span>
         </p>
-        {voices.length > 0 && (
-          <>
-            <ul class="mc-voices" role="list">
-              {voices.map((voice) => (
-                <li>
-                  <img src={voice.shot.src} srcset={voice.shot.srcset} sizes="(min-width: 1440px) 247px, (min-width: 720px) 20vw, 46vw" width={voice.shot.width} height={voice.shot.height} alt={voice.alt} loading="lazy" decoding="async" />
-                </li>
-              ))}
-            </ul>
-            <p class="fp-caption mc-ask-caption">{askCaption.lead}<em>{askCaption.title}</em>{askCaption.rest}<span class="fp-credit">{askCaption.credit}</span></p>
-          </>
-        )}
+        <ul class="mc-voices" role="list">
+          {voices.map((voice) => (
+            <li>
+              <img src={voice.shot.src} srcset={voice.shot.srcset} sizes="(min-width: 1440px) 247px, (min-width: 720px) 20vw, 46vw" width={voice.shot.width} height={voice.shot.height} alt={voice.alt} loading="lazy" decoding="async" />
+            </li>
+          ))}
+        </ul>
+        <p class="fp-caption mc-ask-caption">{askCaption.lead}<em>{askCaption.title}</em>{askCaption.rest}<span class="fp-credit">{askCaption.credit}</span></p>
         <p class="fp-more mc-ask-proof"><a class="fp-link" href={hrefFoundation}>{copy.support.proof}</a></p>
       </div>
 
@@ -426,24 +413,22 @@ const ogImageCut = openingImg ? "bottom" : undefined;
           <div class="fp-body">
             <p class="fp-text">{copy.patron.presence.body}</p>
           </div>
-          {rehearsalPhoto && (
-            <figure class="mc-photo">
-              {/* The caption says what the frame shows; the alt stays empty rather than repeat it. */}
-              <div class="mc-photo-frame">
-                <Picture
-                  src={rehearsalPhoto}
-                  formats={["avif", "webp"]}
-                  widths={[640, 960, 1280, 1920, 2480]}
-                  width={Math.min(rehearsalPhoto.width, 2480)}
-                  sizes="(min-width: 1440px) 1036px, (min-width: 720px) 72vw, 92vw"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <figcaption class="fp-caption mc-caption">{copy.patron.presence.photoCaption}<span class="fp-credit">{rehearsalCredit}</span></figcaption>
-            </figure>
-          )}
+          <figure class="mc-photo">
+            {/* The caption says what the frame shows; the alt stays empty rather than repeat it. */}
+            <div class="mc-photo-frame">
+              <Picture
+                src={rehearsalPhoto}
+                formats={["avif", "webp"]}
+                widths={[640, 960, 1280, 1920, 2480]}
+                width={Math.min(rehearsalPhoto.width, 2480)}
+                sizes="(min-width: 1440px) 1036px, (min-width: 720px) 72vw, 92vw"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption class="fp-caption mc-caption">{copy.patron.presence.photoCaption}<span class="fp-credit">{rehearsalCredit}</span></figcaption>
+          </figure>
         </section>
 
         <section class="fp-entry mc-contact" aria-label={t.contactAria}>
@@ -460,13 +445,11 @@ const ogImageCut = openingImg ? "bottom" : undefined;
               </button>
             </p>
             <p class="mc-quiet"><a href="#przelew">{copy.patron.contact.transferLink}</a></p>
-            {portrait && (
-              <figure class="fp-c3 mc-portrait">
-                {/* The person is named beside the frame, so the alt stays empty rather than repeat it. */}
-                <img src={portrait.src} srcset={portrait.srcset} sizes="(min-width: 1440px) 316px, (min-width: 1024px) 22vw, (min-width: 720px) 320px, 100vw" width={portrait.width} height={portrait.height} alt="" loading="lazy" decoding="async" />
-                <figcaption class="fp-caption mc-portrait-credit">{portraitCredit}</figcaption>
-              </figure>
-            )}
+            <figure class="fp-c3 mc-portrait">
+              {/* The person is named beside the frame, so the alt stays empty rather than repeat it. */}
+              <img src={portrait.src} srcset={portrait.srcset} sizes="(min-width: 1440px) 316px, (min-width: 1024px) 22vw, (min-width: 720px) 320px, 100vw" width={portrait.width} height={portrait.height} alt="" loading="lazy" decoding="async" />
+              <figcaption class="fp-caption mc-portrait-credit">{portraitCredit}</figcaption>
+            </figure>
           </div>
         </section>
       </section>
@@ -486,12 +469,10 @@ const ogImageCut = openingImg ? "bottom" : undefined;
       <div class="fp-entry">
         <div class="fp-body">
           <p class="fp-lead mc-coda">{copy.coda}</p>
-          {coda && (
-            <figure class="fp-c3 mc-coda-frame">
-              <img src={coda.src} srcset={coda.srcset} sizes="(min-width: 1440px) 316px, (min-width: 1024px) 22vw, (min-width: 720px) 320px, 100vw" width={coda.width} height={coda.height} alt={codaAlt} loading="lazy" decoding="async" />
-              <figcaption class="fp-caption mc-coda-caption">{codaCaption.lead}<em>{codaCaption.title}</em>{codaCaption.rest}<span class="fp-credit">{codaCaption.credit}</span></figcaption>
-            </figure>
-          )}
+          <figure class="fp-c3 mc-coda-frame">
+            <img src={coda.src} srcset={coda.srcset} sizes="(min-width: 1440px) 316px, (min-width: 1024px) 22vw, (min-width: 720px) 320px, 100vw" width={coda.width} height={coda.height} alt={codaAlt} loading="lazy" decoding="async" />
+            <figcaption class="fp-caption mc-coda-caption">{codaCaption.lead}<em>{codaCaption.title}</em>{codaCaption.rest}<span class="fp-credit">{codaCaption.credit}</span></figcaption>
+          </figure>
         </div>
       </div>
     </div>

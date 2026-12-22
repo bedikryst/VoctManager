@@ -25,9 +25,11 @@
 
 meta:
   title: "Fundacja VoctFoundation | VoctEnsemble"
+  # The page opens without a sentence, so this is its only one, in a search result and under a
+  # shared link: what the page holds, never what the foundation is to the ensemble.
   description: >-
-    Fundacja VoctFoundation jest zapleczem prawnym zespołu VoctEnsemble. Cały cykl Koncertów
-    Duchowych z nagraniem, zarząd, dane i dokumenty fundacji.
+    Koncerty Duchowe zespołu VoctEnsemble: daty, miejsca, relacje i nagranie. Zarząd, statut i dane
+    rejestrowe Fundacji VoctFoundation w Krakowie.
 
 # The concert whose excerpts the register plays, under the evening they were recorded at. The
 # player prints its own words (i18n chrome).
@@ -47,6 +49,9 @@ cycle:
   # Leads the outlets that covered an evening (from the corpus's `links[].outlet`), under it.
   press: "Relacje:"
   allLink: "Koncerty na stronie zespołu"
+  # Opens the caption under the film, which holds selected excerpts. `{title}` is the programme's
+  # title; the building, the town and the date follow it after a comma.
+  filmCaption: "Fragmenty koncertu {title}"
 
 # The invitation, right after the last concert: the head is the act, the booking address under it,
 # and the buildings that have hosted the cycle (from the register) are its proof. No sentence names
@@ -75,8 +80,11 @@ registry:
   # date a grant form asks for as registration, twelve days after the act.
   registered: "Wpisana do KRS"
   supervisionLabel: "Nadzór"
-  # The register's own wording (office file kartoteka/dane-rejestrowe.md).
-  supervision: "minister właściwy do spraw kultury i ochrony dziedzictwa narodowego"
+  # Both bodies the KRS extract names (office file kartoteka/dane-rejestrowe.md); the statute's § 3
+  # names the minister alone.
+  supervision: >-
+    minister właściwy do spraw kultury i ochrony dziedzictwa narodowego oraz Prezydent Miasta
+    Krakowa
   # Who signs for the foundation, under the KRS's own name for it, in the statute's words
   # (§ 13 ust. 2): an institution checking a signature needs both modes.
   representationLabel: "Sposób reprezentacji"
