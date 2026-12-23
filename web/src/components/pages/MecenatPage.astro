@@ -5,8 +5,8 @@
  *  asked. It opens at night on the situation (who pays for the free entry, and that so far they
  *  were few) beside the church full of listeners, with one action; turns to paper at the ask (where
  *  a concert is made and what costs most, the reader asked once over single voices at rehearsal,
- *  the road to /fundacja as its proof); gives the donation in full (monthly and one-off, the
- *  transfer details, the tax and names notes, the online gift, the transfer notice); then the
+ *  the road to /fundacja as its proof); gives the donation in full (the monthly roads, the one-off
+ *  online gift, the transfer details, the names and tax notes, the transfer notice); then the
  *  patron's way in Anna Marcisz's words (what a patron covers, how close a patron may stand to the
  *  work, the one person to talk to), support in kind, and her closing sentence beside the
  *  rehearsal table. The pictures show what no listener sees, and none of them stands on
@@ -27,6 +27,10 @@
  *  result; the vault itself is not mounted here. The monthly card gift is the foundation's
  *  Zrzutka.pl page, linked from the donation's first sentence. The landing's door lands on the
  *  opening, the vault's closing line on the patron's way (`#mecenat`), which the vault lacks.
+ *
+ *  ONE FILLED BUTTON, AND IT PAYS. The form's submit is the page's only filled shape. What moves no
+ *  money, the opening's road to the ask and the transfer notice's submit, is the same block drawn
+ *  in outline; every other road is an underlined word.
  *
  *  NO AMOUNT, NOBODY WHO PAID. No cost, rate, total or proportion is published; the ask's one cost
  *  clause says the musicians' fees cost the most. Nothing says or implies who has paid so far.
@@ -98,17 +102,19 @@ const CODA_FRAME = "kd-stworzenie-45";
 requirePhotos("mecenat", [OPENING_FRAME, ...VOICE_FRAMES, PRESENCE_FRAME, PORTRAIT_FRAME, CODA_FRAME]);
 
 // ── 1 · Opening: the church full of listeners ────────────────────────────────────────────────
-// What a gift makes, as M-a "Zanim" opens (spec § 8): the whole nave from the entrance at the
-// foundation's first concert, full pews down to the ensemble before the altar, upright and cut from
-// its foot so the pews and the singers stay and the vault gives way. Under the headline and beside
-// the sentence under it from 1024px, under the action on a phone. The headline's claim, that entry
-// is free, is checked against the record at build (lib/foundationRecord). A shared link previews
-// with the same nave, cut from its foot as the opening cuts it.
+// What a gift makes, as M-a "Zanim" opens (spec § 8): the nave from the entrance at the foundation's
+// first concert, full pews down to the ensemble before the altar. The upright photograph is cut 3:2
+// from its foot, so the listeners and the singers stand on the first screen at every width; a taller
+// cut fills that screen with the altar, and a church interior beside "płacą darczyńcy" reads as a
+// collection for the building. Under the headline and beside the sentence under it from 1024px,
+// under the action on a phone. The headline's claim, that entry is free, is checked against the
+// record at build (lib/foundationRecord). A shared link previews with the same nave, cut from its
+// foot as the opening cuts it.
 const openingFound = galleryFrame(concerts, OPENING_FRAME, "concert", "mecenat");
 const openingCaption = frameCaption(openingFound, lang);
 const openingAlt = frameAlt(openingFound, lang);
 const openingImg = photo(OPENING_FRAME);
-const opening = await croppedShot(openingImg, { aspect: 4 / 5, widths: [480, 720, 1080, 1440], position: "bottom" });
+const opening = await croppedShot(openingImg, { aspect: 3 / 2, widths: [480, 720, 1080, 1440, 2160], position: "bottom" });
 
 // ── 2 · The ask ──────────────────────────────────────────────────────────────────────────────
 // The work a gift pays for, which no listener sees: single voices at rehearsal of a programme the
@@ -271,116 +277,116 @@ const codaAlt = frameAlt(codaFound, lang);
       </div>
 
       {/* ── The donation (efa-1440-02, efa-390-02) ──────────────────────────────────────── */}
-      {/* The one way given in full stands large on the margin and two columns: its name, the
-          monthly roads, the transfer details with the account number at the date's size, and
-          what a gift is for and how it is deducted under them. The one-off gift and the optional
-          word to the foundation stand smaller beside it in the third column, from its top. */}
+      {/* In reading order: its name with the monthly roads, the one-off gift given on the page, the
+          transfer details with the account number at the date's size, what a gift is for and how
+          it is deducted, and the optional word to the foundation, which is for whoever transferred.
+          A phone keeps that order in one column, so whoever came to pay meets the form before the
+          account numbers. From 1024px the one-off gift stands in the third column from the top and
+          everything a transfer needs on the two columns beside it. */}
       <div class="fp-measure">
         <article class="mc-donation" id="darowizna">
-          <div class="mc-donation-main">
+          <div class="mc-donation-head">
             <h3 class="fp-way-name">{copy.donation.h3}</h3>
-            {/* The monthly card road is the foundation's Zrzutka.pl page: the online form beside
-                takes one-off gifts only. */}
+            {/* The monthly card road is the foundation's Zrzutka.pl page: the online form takes
+                one-off gifts only. */}
             <p class="fp-text mc-donation-body">
               {donationBefore}<a class={`mc-inline-link ${goalClass(GOALS.zrzutkaOpened)}`} href={VAULT_CONFIG.zrzutka.url} target="_blank" rel="noopener">Zrzutka.pl</a>{donationAfter}
             </p>
+          </div>
 
-            {/* The transfer details stand directly under the standing order they are set up
-                from, the account number the heaviest thing in the block. Every copy affordance
-                stands in one column at the row's end, quieter than the values it copies. One panel
-                serves every way of giving, statically: selectable numbers on the same phone the
-                reader banks on. Each account number keeps one line wherever the column holds it,
-                and on a phone breaks once, between its two halves. */}
-            <div class="mc-transfer" id="przelew" aria-label={t.transferAria}>
-              <h4 class="fp-label mc-transfer-h">{copy.transfer.h3}</h4>
-              <dl class="mc-transfer-rows">
-                <div class="mc-transfer-row">
-                  <dt>{copy.transfer.accountLabel}</dt>
-                  <dd class="mc-transfer-value"><span class="mc-value mc-number mc-number-split mc-number-main"><span>{accountHead}</span> <span>{accountTail}</span></span></dd>
-                  <dd class="mc-transfer-copy">
-                    <button type="button" class={`copy-btn ${goalClass(GOALS.accountCopied)}`} data-copy={FOUNDATION.accounts.pln.iban} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", copy.transfer.accountLabel)}>
-                      <span class="copy-label">{t.copy}</span>
-                    </button>
-                  </dd>
-                </div>
-                <div class="mc-transfer-row">
-                  <dt>{copy.transfer.recipientLabel}</dt>
-                  <dd class="mc-transfer-value"><span class="mc-value">{FOUNDATION.name}</span></dd>
-                  <dd class="mc-transfer-copy">
-                    <button type="button" class="copy-btn" data-copy={FOUNDATION.name} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", copy.transfer.recipientLabel)}>
-                      <span class="copy-label">{t.copy}</span>
-                    </button>
-                  </dd>
-                </div>
-                <div class="mc-transfer-row">
-                  <dt>{copy.transfer.titleLabel}</dt>
-                  <dd class="mc-transfer-value"><span class="mc-value" lang="pl">{transferTitle}</span></dd>
-                  <dd class="mc-transfer-copy">
-                    <button type="button" class="copy-btn" data-copy={transferTitle} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", copy.transfer.titleLabel)}>
-                      <span class="copy-label">{t.copy}</span>
-                    </button>
-                  </dd>
-                </div>
-                <div class="mc-transfer-row">
-                  <dt>{copy.transfer.bankLabel}</dt>
-                  <dd class="mc-transfer-value"><span class="mc-value">{FOUNDATION.accounts.bank}</span></dd>
-                </div>
-                {/* A transfer from abroad needs the BIC as well as the IBAN — outside SEPA always,
-                    and in many banks' forms inside it — so it is the row under the euro account. */}
-                <div class="mc-transfer-row">
-                  <dt>{copy.transfer.eurLabel}</dt>
-                  <dd class="mc-transfer-value"><span class="mc-value mc-number mc-number-split"><span>{eurHead}</span> <span>{eurTail}</span></span></dd>
-                  <dd class="mc-transfer-copy">
-                    <button type="button" class={`copy-btn ${goalClass(GOALS.accountCopied)}`} data-copy={FOUNDATION.accounts.eur.iban} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", copy.transfer.eurLabel)}>
-                      <span class="copy-label">{t.copy}</span>
-                    </button>
-                  </dd>
-                </div>
-                <div class="mc-transfer-row">
-                  <dt>BIC</dt>
-                  <dd class="mc-transfer-value"><span class="mc-value mc-number">{FOUNDATION.accounts.bic}</span></dd>
-                  <dd class="mc-transfer-copy">
-                    <button type="button" class="copy-btn" data-copy={FOUNDATION.accounts.bic} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", "BIC")}>
-                      <span class="copy-label">{t.copy}</span>
-                    </button>
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            {/* What every gift is for with the names rule, and the tax line: the transfer
-                details' two notes, side by side under them. */}
-            <div class="mc-donation-notes">
-              <p class="fp-small">{copy.transfer.scope} {copy.transfer.namesRule}</p>
-              <p class="fp-small">{copy.transfer.tax}</p>
+          {/* The one-off gift comes second, as the copy ranks it, and is given here: the form
+              is the vault's, dressed by this page, and the gateway returns the donor to this
+              block (`#wplata`) with the result. Without scripts the form cannot post, so it is
+              hidden and the transfer details are the road. */}
+          <div class="mc-oneoff" id="wplata">
+            <p class="fp-text">{copy.donation.oneOff}</p>
+            <div class="mc-give">
+              <FoundationGift client:visible lang={lang} copy={giftCopy} />
             </div>
           </div>
 
-          <div class="mc-donation-side">
-            {/* The one-off gift comes second, as the copy ranks it, and is given here: the form
-                is the vault's, dressed by this page, and the gateway returns the donor to this
-                block (`#wplata`) with the result. Without scripts the form cannot post, so it is
-                hidden and the transfer details are the road. */}
-            <div class="mc-oneoff" id="wplata">
-              <p class="fp-text">{copy.donation.oneOff}</p>
-              <div class="mc-give">
-                <FoundationGift client:visible lang={lang} copy={giftCopy} />
+          {/* The transfer details, for a standing order and a single transfer alike, the account
+              number the heaviest thing in the block. Every copy affordance stands in one column at
+              the row's end, quieter than the values it copies. One panel
+              serves every way of giving, statically: selectable numbers on the same phone the
+              reader banks on. Each account number keeps one line wherever the column holds it,
+              and on a phone breaks once, between its two halves. */}
+          <div class="mc-transfer" id="przelew" aria-label={t.transferAria}>
+            <h4 class="fp-label mc-transfer-h">{copy.transfer.h3}</h4>
+            <dl class="mc-transfer-rows">
+              <div class="mc-transfer-row">
+                <dt>{copy.transfer.accountLabel}</dt>
+                <dd class="mc-transfer-value"><span class="mc-value mc-number mc-number-split mc-number-main"><span>{accountHead}</span> <span>{accountTail}</span></span></dd>
+                <dd class="mc-transfer-copy">
+                  <button type="button" class={`copy-btn ${goalClass(GOALS.accountCopied)}`} data-copy={FOUNDATION.accounts.pln.iban} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", copy.transfer.accountLabel)}>
+                    <span class="copy-label">{t.copy}</span>
+                  </button>
+                </dd>
               </div>
-            </div>
-
-            {/* Optional, and collapsed: most givers never need it. The island hydrates when the
-                reader opens it (`client:visible` inside a closed <details> is never visible). */}
-            <details class="mc-join" id="zglos">
-              <summary>{copy.join.summary}</summary>
-              <div class="mc-join-body">
-                <p class="fp-small">{copy.join.note}</p>
-                <PatronInterestForm client:visible {...formProps} />
-                <noscript>
-                  <p class="fp-small">{t.form.noscript} <a href={`mailto:${foundationMail}`}>{foundationMail}</a></p>
-                </noscript>
+              <div class="mc-transfer-row">
+                <dt>{copy.transfer.recipientLabel}</dt>
+                <dd class="mc-transfer-value"><span class="mc-value">{FOUNDATION.name}</span></dd>
+                <dd class="mc-transfer-copy">
+                  <button type="button" class="copy-btn" data-copy={FOUNDATION.name} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", copy.transfer.recipientLabel)}>
+                    <span class="copy-label">{t.copy}</span>
+                  </button>
+                </dd>
               </div>
-            </details>
+              <div class="mc-transfer-row">
+                <dt>{copy.transfer.titleLabel}</dt>
+                <dd class="mc-transfer-value"><span class="mc-value" lang="pl">{transferTitle}</span></dd>
+                <dd class="mc-transfer-copy">
+                  <button type="button" class="copy-btn" data-copy={transferTitle} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", copy.transfer.titleLabel)}>
+                    <span class="copy-label">{t.copy}</span>
+                  </button>
+                </dd>
+              </div>
+              <div class="mc-transfer-row">
+                <dt>{copy.transfer.bankLabel}</dt>
+                <dd class="mc-transfer-value"><span class="mc-value">{FOUNDATION.accounts.bank}</span></dd>
+              </div>
+              {/* A transfer from abroad needs the BIC as well as the IBAN — outside SEPA always,
+                  and in many banks' forms inside it — so it is the row under the euro account. */}
+              <div class="mc-transfer-row">
+                <dt>{copy.transfer.eurLabel}</dt>
+                <dd class="mc-transfer-value"><span class="mc-value mc-number mc-number-split"><span>{eurHead}</span> <span>{eurTail}</span></span></dd>
+                <dd class="mc-transfer-copy">
+                  <button type="button" class={`copy-btn ${goalClass(GOALS.accountCopied)}`} data-copy={FOUNDATION.accounts.eur.iban} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", copy.transfer.eurLabel)}>
+                    <span class="copy-label">{t.copy}</span>
+                  </button>
+                </dd>
+              </div>
+              <div class="mc-transfer-row">
+                <dt>BIC</dt>
+                <dd class="mc-transfer-value"><span class="mc-value mc-number">{FOUNDATION.accounts.bic}</span></dd>
+                <dd class="mc-transfer-copy">
+                  <button type="button" class="copy-btn" data-copy={FOUNDATION.accounts.bic} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", "BIC")}>
+                    <span class="copy-label">{t.copy}</span>
+                  </button>
+                </dd>
+              </div>
+            </dl>
           </div>
+
+          {/* What every gift is for with the names rule, and the tax line: the transfer
+              details' two notes, side by side under them. */}
+          <div class="mc-donation-notes">
+            <p class="fp-small">{copy.transfer.scope} {copy.transfer.namesRule}</p>
+            <p class="fp-small">{copy.transfer.tax}</p>
+          </div>
+
+          {/* Optional, and collapsed: most givers never need it. The island hydrates when the
+              reader opens it (`client:visible` inside a closed <details> is never visible). */}
+          <details class="mc-join" id="zglos">
+            <summary>{copy.join.summary}</summary>
+            <div class="mc-join-body">
+              <p class="fp-small">{copy.join.note}</p>
+              <PatronInterestForm client:visible {...formProps} />
+              <noscript>
+                <p class="fp-small">{t.form.noscript} <a href={`mailto:${foundationMail}`}>{foundationMail}</a></p>
+              </noscript>
+            </div>
+          </details>
         </article>
       </div>
     </section>
@@ -490,10 +496,11 @@ const codaAlt = frameAlt(codaFound, lang);
      system (styles/foundation-page.css). What follows is particular to a section. */
 
   /* ── Opening: the one action ─────────────────────────────────────────────────────────────────
-     A filled block in the ground's ink. */
+     The payment's block drawn in outline: it leads to the ask and moves no money, so it is never
+     filled, not under the pointer either. */
   .mc-acts { margin: 30px 0 0; font-size: var(--fp-reading); display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; }
-  .mc-act { display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 2px; background: var(--ink); color: var(--paper); font-weight: 500; font-size: var(--fp-reading); line-height: 1.2; text-decoration: none; transition: background-color .25s var(--ease); }
-  .mc-act:hover, .mc-act:focus-visible { background: color-mix(in oklab, var(--ink) 82%, var(--paper)); }
+  .mc-act { display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border: 1px solid color-mix(in oklab, var(--ink) 55%, transparent); border-radius: 2px; color: var(--ink); font-weight: 500; font-size: var(--fp-reading); line-height: 1.2; text-decoration: none; transition: border-color .25s var(--ease); }
+  .mc-act:hover, .mc-act:focus-visible { border-color: var(--ink); }
 
   /* ── The day ─────────────────────────────────────────────────────────────────────────────────
      Paper from the ask down; the change of ground is the ask's joint, so it draws no hairline. */
@@ -527,28 +534,29 @@ const codaAlt = frameAlt(codaFound, lang);
   }
 
   /* The donation (efa-1440-02). A hairline over it heads the way, after the ask. One column on a
-     phone: name, roads, transfer details, notes, the one-off gift, the word to the foundation.
-     From 1024px the main item holds the margin and c1–c2, its name and roads from the margin's
-     edge, the transfer details and their two notes on c1–c2; the side holds c3 from the main
-     item's top, so both columns end with the donation. */
+     phone, in the source's order: name and monthly roads, the one-off gift, transfer details,
+     notes, the word to the foundation. From 1024px the name and the roads run from the margin's
+     edge over c1–c2, the transfer details stand on c1–c2 under them and the one-off gift on c3
+     beside both, from the donation's top. The last row holds what follows a transfer: its two
+     notes on c1 and c2, the word to the foundation on c3. */
   .mc-donation { --mc-block-gap: clamp(28px, 3vw, 40px); display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(72px, 8vw, 128px); padding-top: clamp(20px, 2.4vw, 30px); border-top: 1px solid var(--fp-rule); }
-  .mc-donation-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
   .mc-donation-body { margin-top: 18px; }
+  .mc-oneoff { margin-top: 32px; scroll-margin-top: var(--fp-anchor-air); }
+  .mc-oneoff .fp-text { margin-top: 0; }
+  .mc-transfer { margin-top: clamp(56px, 10vw, 72px); }
+  .mc-join { margin-top: 32px; }
   .mc-donation-notes { display: grid; gap: 14px; margin-top: var(--mc-block-gap); }
   .mc-donation-notes .fp-small { margin: 0; }
-  .mc-donation-side { margin-top: clamp(48px, 10vw, 64px); }
   @media (min-width: 720px) {
     .mc-donation-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--fp-gap); }
   }
   @media (min-width: 1024px) {
     .mc-donation { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); }
-    .mc-donation-main { grid-column: 1 / 4; grid-template-columns: subgrid; }
-    /* Scoped, `.mc-donation-main > *` outweighs a single class, so the c1–c2 blocks are named from
-       the main item too. */
-    .mc-donation-main > * { grid-column: 1 / -1; }
-    .mc-donation-main > :is(.mc-transfer, .mc-donation-notes) { grid-column: 2 / -1; }
-    .mc-donation-notes { grid-template-columns: subgrid; }
-    .mc-donation-side { grid-column: 4; margin-top: 0; }
+    .mc-donation-head { grid-column: 1 / 4; grid-row: 1; }
+    .mc-oneoff { grid-column: 4; grid-row: 1 / span 2; margin-top: 0; }
+    .mc-transfer { grid-column: 2 / 4; grid-row: 2; margin-top: var(--mc-block-gap); }
+    .mc-donation-notes { grid-column: 2 / 4; grid-row: 3; grid-template-columns: subgrid; }
+    .mc-join { grid-column: 4; grid-row: 3; margin-top: var(--mc-block-gap); }
   }
   .mc-inline-link { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .mc-inline-link:hover { text-decoration-color: currentColor; }
@@ -557,7 +565,7 @@ const codaAlt = frameAlt(codaFound, lang);
      and the copy word at the end of the label's line, so every copy affordance stands in one column
      whatever the value's length. The account number a standing order is set up from is the
      heaviest thing in the block. */
-  .mc-transfer { margin-top: var(--mc-block-gap); scroll-margin-top: var(--fp-anchor-air); }
+  .mc-transfer { scroll-margin-top: var(--fp-anchor-air); }
   .mc-transfer-h { margin: 0 0 10px; }
   .mc-transfer-rows { margin: 0; display: grid; border-top: 1px solid var(--fp-rule); }
   .mc-transfer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label copy" "value value"; column-gap: 16px; row-gap: 2px; align-items: baseline; padding: 12px 0 14px; border-bottom: 1px solid var(--fp-rule); }
@@ -579,14 +587,12 @@ const codaAlt = frameAlt(codaFound, lang);
      of its own ems). On a phone it is set larger than the values under it. */
   .mc-number-main { font-size: var(--fp-day); line-height: 1.3; }
   @media (max-width: 719px) { .mc-number-main { font-size: clamp(20px, 6.2vw, 26px); } }
-  .mc-oneoff { scroll-margin-top: var(--fp-anchor-air); }
-  .mc-oneoff .fp-text { margin-top: 0; }
 
   /* The online gift (islands/landing/FoundationGift) as the giver's own sentence, in this page's
      idiom: Brygada, ink on paper, no box anywhere. The amounts are words of the sentence, the
      chosen one inked and underlined, the others at the muted ink until chosen; the two currencies
-     are such words under it; the submit is a word at 600 with an underline that stays, as the
-     bar's act. The vault's sliding thumb and arrow are not drawn: no link here carries an arrow. */
+     are such words under it; the submit is the page's one filled block, in the ground's ink. The
+     vault's sliding thumb and arrow are not drawn: no link here carries an arrow. */
   .mc-give { margin-top: 22px; }
   .mc-give :global(.give-form) { display: grid; gap: 24px; max-width: 640px; }
   .mc-give :global(.give-field) { display: grid; gap: 10px; }
@@ -624,8 +630,8 @@ const codaAlt = frameAlt(codaFound, lang);
   .mc-give :global(.give-consent-input[aria-invalid="true"] + .give-consent-box) { border-color: #9b4f38; }
   .mc-give :global(.give-consent-text) { font-size: var(--fp-small); line-height: 1.6; color: var(--ink); text-wrap: pretty; }
   .mc-give :global(.give-consent-link) { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
-  .mc-give :global(.give-submit) { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; font-family: var(--fp-face); font-weight: 600; font-size: var(--fp-reading); line-height: 1.2; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: .22em; transition: text-decoration-color .25s var(--ease), opacity .25s var(--ease); }
-  .mc-give :global(.give-submit:hover:not(:disabled)), .mc-give :global(.give-submit:focus-visible) { text-decoration-color: currentColor; }
+  .mc-give :global(.give-submit) { justify-self: start; display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border: 0; border-radius: 2px; background: var(--ink); color: var(--paper); cursor: pointer; font-family: var(--fp-face); font-weight: 500; font-size: var(--fp-reading); line-height: 1.2; transition: background-color .25s var(--ease), opacity .25s var(--ease); }
+  .mc-give :global(.give-submit:hover:not(:disabled)), .mc-give :global(.give-submit:focus-visible) { background: color-mix(in oklab, var(--ink) 82%, var(--paper)); }
   .mc-give :global(.give-submit:disabled) { cursor: progress; opacity: .55; }
   .mc-give :global(.method-cta-arrow) { display: none; }
   .mc-give :global(.give-fineprint) { display: grid; gap: 4px; }
@@ -641,7 +647,6 @@ const codaAlt = frameAlt(codaFound, lang);
   /* The optional form, opened from its sentence, which reads as a plain link: no box, no mark,
      the underline faint until the pointer or the open form inks it. The island's markup is
      React's and carries no scope attribute, so every inner selector is `:global()`. */
-  .mc-join { margin-top: 40px; }
   .mc-join summary { display: inline; padding-block: 6px; cursor: pointer; list-style: none; font-size: var(--fp-reading); line-height: 1.6; color: var(--ink); text-wrap: pretty; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-decoration-thickness: 1px; text-underline-offset: .2em; transition: text-decoration-color .25s var(--ease); }
   .mc-join summary::-webkit-details-marker { display: none; }
   .mc-join summary::marker { content: ""; }
@@ -669,8 +674,8 @@ const codaAlt = frameAlt(codaFound, lang);
   .mc-join :global(.patron-consent-text a) { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
   .mc-join :global(.patron-error) { margin: -6px 0 0; color: #9b4f38; font-size: var(--fp-small); line-height: 1.5; }
   .mc-join :global(.patron-error a) { color: inherit; text-decoration: underline; }
-  .mc-join :global(.patron-submit) { justify-self: start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid var(--ink); border-radius: 2px; background: transparent; color: var(--ink); cursor: pointer; font-family: var(--fp-face); font-weight: 500; font-size: var(--fp-reading); transition: color .25s var(--ease), background-color .25s var(--ease), opacity .25s var(--ease); }
-  .mc-join :global(.patron-submit:hover:not(:disabled)), .mc-join :global(.patron-submit:focus-visible) { background: var(--ink); color: var(--paper); }
+  .mc-join :global(.patron-submit) { justify-self: start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid color-mix(in oklab, var(--ink) 55%, transparent); border-radius: 2px; background: transparent; color: var(--ink); cursor: pointer; font-family: var(--fp-face); font-weight: 500; font-size: var(--fp-reading); transition: border-color .25s var(--ease), opacity .25s var(--ease); }
+  .mc-join :global(.patron-submit:hover:not(:disabled)), .mc-join :global(.patron-submit:focus-visible) { border-color: var(--ink); }
   .mc-join :global(.patron-submit:disabled) { cursor: progress; opacity: .55; }
   .mc-join :global(.patron-done) { max-width: 56ch; }
   .mc-join :global(.patron-done-title) { margin: 0; font-weight: 600; font-size: var(--fp-reading); line-height: 1.3; color: var(--ink); }

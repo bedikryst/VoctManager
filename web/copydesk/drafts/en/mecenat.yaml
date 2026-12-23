@@ -19,7 +19,7 @@ page.mecenat.support.proof: "About the foundation: concerts, people, documents"
 
 page.mecenat.donation.h3: "Donation"
 page.mecenat.donation.body: "When we engage musicians for a concert, we count most on those who give every month, because their gifts keep coming in the months when there is no concert yet. You can set up such a gift as a standing order in your bank, or by card on {zrzutka}."
-page.mecenat.donation.oneOff: "For a one-off gift, transfer to the same account or give here, online."
+page.mecenat.donation.oneOff: "For a one-off gift, transfer to the foundation's account or give here, online."
 
 page.mecenat.transfer.h3: "Bank details"
 page.mecenat.transfer.recipientLabel: "Recipient"

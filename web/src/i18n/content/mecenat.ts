@@ -129,14 +129,16 @@ const MECENAT_CONTRACT: readonly CopyEntry[] = [
     path: "donation.body",
     label: "Darowizna · akapit",
     note:
-      "The standing order first: the transfer details it is set up from stand directly under it. " +
+      "The standing order first: the transfer details it is set up from follow on the page. " +
       "Keep {zrzutka} once: the page sets the link to the monthly card road (Zrzutka.pl) there.",
   },
   {
     kind: "field",
     path: "donation.oneOff",
     label: "Darowizna · jednorazowo",
-    note: "Beside the transfer details; the online form follows it.",
+    note:
+      "The online form follows it directly. The transfer details stand beside it on a desktop and after " +
+      "the form on a phone, so the account is named here, never pointed back at.",
   },
 
   // ── Przelew ───────────────────────────────────────────────────────────────────────────────

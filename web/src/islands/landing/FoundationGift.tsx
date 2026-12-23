@@ -7,7 +7,7 @@
  *  THE DONOR COMES BACK TO THIS BLOCK. The form posts `returnPage: "mecenat"`, so the gateway
  *  returns to this locale's /mecenat with `?donated=success|failure` and the block's own anchor
  *  (`#wplata`). On success the form gives way to the thanks; on failure the apology stands above
- *  the form, which is the retry, with the transfer details just above it as the other road. The
+ *  the form, which is the retry, with the transfer details beside or under it as the other road. The
  *  query is then taken off the address, so a reload or a shared link does not repeat the answer.
  *
  *  THE FORM IS THE GIVER'S SENTENCE. The vault's form in its sentence dress ("Wpłacam 50 zł /

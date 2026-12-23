@@ -57,17 +57,18 @@ support:
 
 donation:
   h3: "Darowizna"
-  # Stands above the transfer details, which a standing order is set up from. First, in one
-  # breath, why a monthly gift counts most: musicians are engaged in the months before a concert,
-  # and a monthly gift is the one that arrives then. Then both monthly roads: a standing order
-  # from the details below, or a card on the foundation's Zrzutka.pl page, whose link the page
-  # sets at {zrzutka} (the online form takes one-off gifts).
+  # Opens the donation, over every way of giving. First, in one breath, why a monthly gift counts
+  # most: musicians are engaged in the months before a concert, and a monthly gift is the one that
+  # arrives then. Then both monthly roads: a standing order from the transfer details, or a card on
+  # the foundation's Zrzutka.pl page, whose link the page sets at {zrzutka} (the online form takes
+  # one-off gifts).
   body: >-
     Umawiając muzyków na koncert, najbardziej liczymy na tych, którzy wpłacają co miesiąc, bo ich
     darowizny przychodzą także w miesiącach, kiedy koncertu jeszcze nie ma. Taką darowiznę
     ustawisz jako zlecenie stałe w swoim banku albo kartą w serwisie {zrzutka}.
-  # Beside the transfer details; the online form, the giver's own sentence, follows it.
-  oneOff: "Jednorazowo wpłacisz przelewem na to samo konto albo tutaj, online."
+  # The online form, the giver's own sentence, follows it directly; the transfer details stand beside
+  # it on a desktop and after it on a phone, so it names the account as the foundation's.
+  oneOff: "Jednorazowo wpłacisz przelewem na konto fundacji albo tutaj, online."
 
 transfer:
   h3: "Dane do przelewu"
