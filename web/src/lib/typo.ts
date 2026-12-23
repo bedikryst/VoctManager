@@ -5,9 +5,10 @@
  *  changes the words, so a pass is safe to run over any string and safe to run twice.
  *
  *  Three layers:
- *   - COMMON (every locale): initials (`J. S. Bach`), a number and the thing it counts, digit
- *     groups of a thousand, year ranges, and the two spaced marks that CLOSE a field — the dash
- *     and the interpunct — each pinned to the word before it, so neither can open a line.
+ *   - COMMON (every locale): initials (`J. S. Bach`), a number and the thing it counts, a paragraph
+ *     sign and its number, digit groups of a thousand, year ranges, and the two spaced marks that
+ *     CLOSE a field — the dash and the interpunct — each pinned to the word before it, so neither
+ *     can open a line.
  *   - PL: the Polish orphan rule ("sierotki" — a one-letter conjunction/preposition may not end a
  *     line) and the abbreviations that must stay with what they qualify ("św." / "Filipa",
  *     "art." / "6").
@@ -78,6 +79,8 @@ const COMMON: readonly Rule[] = [
   // A numeral and what it counts: "12 głosów", "20 stycznia", "2024 r.", "80 %". Bound only to a
   // LOWERCASE word — a capital after a number is a new field, not its unit ("cze 2024 · Bazylika").
   [new RegExp(`(\\d)${SP}(?=[\\p{Ll}%‰°])`, "gu"), `$1${NBSP}`],
+  // "§ 24" — the sign is read as part of the number it opens.
+  [new RegExp(`§${SP}(?=\\d)`, "g"), `§${NBSP}`],
   // "1685–1750" — a year range is one token. En dash only: a hyphen there is a postal code or a
   // phone number, and a word joiner inside those would travel into anything the visitor copies.
   [/(\b\d{4})([–—])(?=\d{4}\b)/g, `$1$2${WJ}`],
