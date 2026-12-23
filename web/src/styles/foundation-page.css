@@ -1,10 +1,10 @@
 /**
  * @file foundation-page.css
- * @description The grid, the type scale and the opening of /fundacja and /mecenat, imported by both
- *  pages beside foundation-type.css. The pages read as the programme of the cycle, and the
- *  register's grammar is the whole page's: one margin column that carries the order (the years,
- *  the ways of giving, the board, the registry), and one content grid beside it, the same for every
- *  section on both pages. Spec: docs/specs/web-foundation-build-2026-12.md § 4–5.
+ * @description The measure, the type scale, the inks and the night of /fundacja and /mecenat,
+ *  imported by both pages beside foundation-type.css, and /mecenat's grid: one margin column that
+ *  carries the order (the ways of giving, the patron's entries) and one content grid beside it.
+ *  /fundacja shares the measure and stands on its register's three columns instead
+ *  (components/pages/FoundationPage). Spec: docs/specs/web-foundation-build-2026-12.md § 4–5, § 11.
  *
  *  THE NIGHT. `.fp-night` is the ground the evenings' photographs were taken in, and both pages open
  *  on it: paper and ink swap inside it, so every rule written in ink and muted reads on it
@@ -31,13 +31,14 @@
  *  the lead and the patron's idea and coda; reading is running text and every entry (a title in
  *  italic, a name at 500); label is the margin's voice and the register's evenings; small is notes,
  *  captions, places, press and the fact labels. Ink, and muted for what is secondary. Weights stay
- *  inside the face's 400–700.
+ *  inside the face's 400–700. Figures are lining everywhere: both pages are dates, paragraphs and
+ *  registry numbers, and two styles of figure on one page read as a slip.
  *
  *  THE FRAMES' SIZES. Four more, from the reference frames (one-page file § 12, stage 1), named for
  *  where the night first uses them: the opening's headline (≈ 88px at 1440), the cycle's contents
  *  (≈ 65px), a programme's title (36px), an evening's day. The rest of both pages reuses them rather
- *  than adding its own: the ask's sentence at the title's size, the ways' names at the title's,
- *  the account number and an address at the day's.
+ *  than adding its own: the ask's sentence and the parts' names at the title's size, the account
+ *  number at the day's.
  * @module styles/foundation-page
  */
 
@@ -90,7 +91,7 @@ body:is(.page-fundacja, .page-mecenat) {
 
   font-family: var(--fp-face);
   font-weight: 400;
-  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-variant-numeric: lining-nums proportional-nums;
   color: var(--ink);
 }
 /* The site's global `em` is Cormorant; inside these pages an italic is Brygada's own. */
@@ -155,14 +156,8 @@ body:is(.page-fundacja, .page-mecenat) {
   :where(.fp-body) > * {
     grid-column: 1 / span 2;
   }
-  .fp-body > .fp-c1 {
-    grid-column: 1;
-  }
-  .fp-body > :is(.fp-c3, .fp-c123) {
+  .fp-body > .fp-c3 {
     grid-column: 1 / -1;
-  }
-  .fp-body > .fp-c23 {
-    grid-column: 2 / -1;
   }
 }
 @media (min-width: 1024px) {
@@ -213,7 +208,6 @@ body:is(.page-fundacja, .page-mecenat) {
   font-style: normal;
   line-height: 1.35;
   letter-spacing: 0;
-  font-variant-numeric: lining-nums;
   color: var(--ink);
   text-wrap: balance;
 }
@@ -265,7 +259,8 @@ body:is(.page-fundacja, .page-mecenat) {
   text-decoration-color: currentColor;
 }
 
-/* A way's name (the invitation, the donation) at a programme title's size. */
+/* A part's name (the donation; on /fundacja every part the contents list) at a programme title's
+   size. */
 .fp-way-name {
   margin: 0;
   font-size: var(--fp-title);
@@ -274,26 +269,6 @@ body:is(.page-fundacja, .page-mecenat) {
   letter-spacing: -0.006em;
   color: var(--ink);
   text-wrap: balance;
-}
-/* An address that is the act itself, at the account number's size, underlined as the pages' links
-   are. */
-.fp-address {
-  margin: 18px 0 0;
-  font-size: var(--fp-day);
-  line-height: 1.2;
-}
-.fp-address a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent);
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 1px;
-  overflow-wrap: anywhere;
-  transition: text-decoration-color 0.25s var(--ease);
-}
-.fp-address a:hover,
-.fp-address a:focus-visible {
-  text-decoration-color: currentColor;
 }
 
 /* ── The opening ──────────────────────────────────────────────────────────────────────────────────

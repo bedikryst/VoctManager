@@ -112,7 +112,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "cycle.registerLabel",
     label: "Cykl · odnośnik do rejestru",
-    note: "The first link of the page's contents, down to the list of concerts, and that list's name for a screen reader.",
+    note: "The first link of the page's contents, down to the list of concerts, and that list's heading.",
   },
   {
     kind: "field",
@@ -270,8 +270,13 @@ export interface FoundationChrome {
   /** The legal form, the first word of the registry line under the opening's name: the register's
       name is "Fundacja VoctFoundation", and the line completes the display name with it. */
   readonly legalForm: string;
-  /** The locale's quotation marks round a quoted sentence; `{text}` is the sentence. */
+  /** The locale's quotation marks round quoted words; `{text}` is the words. */
   readonly quotation: string;
+  /** The same round a whole sentence, with its full stop where the locale sets it: Polish after the
+      closing mark, English and French before it. `{text}` is the sentence without its stop. */
+  readonly quotedSentence: string;
+  /** The cycle's name as the page's first sentence writes it, which no line break may split. */
+  readonly cycleName: string;
   /** A register datum on one line, with the locale's colon: `{label}`, then `{value}`. */
   readonly datum: string;
   /** Landmark names — they name the section rather than repeat its heading. */
@@ -291,6 +296,8 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
   pl: {
     legalForm: "Fundacja",
     quotation: "„{text}”",
+    quotedSentence: "„{text}”.",
+    cycleName: "Koncerty Duchowe",
     datum: "{label}: {value}",
     contentsAria: "Na tej stronie",
     filmAria: "Film z koncertu",
@@ -304,6 +311,8 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
   en: {
     legalForm: "Foundation",
     quotation: "“{text}”",
+    quotedSentence: "“{text}.”",
+    cycleName: "Spiritual Concerts",
     datum: "{label}: {value}",
     contentsAria: "On this page",
     filmAria: "Film of a concert",
@@ -317,6 +326,8 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
   fr: {
     legalForm: "Fondation",
     quotation: "« {text} »",
+    quotedSentence: "« {text}. »",
+    cycleName: "Concerts Spirituels",
     datum: "{label} : {value}",
     contentsAria: "Sur cette page",
     filmAria: "Film d'un concert",

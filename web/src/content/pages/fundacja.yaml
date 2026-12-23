@@ -42,14 +42,15 @@ cycle:
   # liturgy never counted); the build holds every concert since the act to free entry, so the count
   # only grows on the free side.
   admission: "Na {free} z {concerts} koncertów wstęp był wolny."
-  # The first road of the page's contents, down to the register, and the register's name for a
-  # screen reader. The other roads are the headings of the parts they lead to.
+  # The register's heading, and the first road of the page's contents, down to it. The other roads
+  # are the headings of the parts they lead to as well.
   registerLabel: "Wszystkie koncerty cyklu"
   # The rule across the register at the foundation's act, dated from the registry.
   actRow: "Ustanowienie Fundacji VoctFoundation"
   # Under the act: why the programmes sung before it stand on the foundation's page. The statute's
-  # own sentence, quoted whole and never paraphrased (§ 6 ust. 3, its first sentence); the citation
-  # and the resident ensemble's name (`registry.residentLabel`) follow it.
+  # own sentence, quoted whole and never paraphrased (§ 6 ust. 3, its first sentence), its full stop
+  # included: the page sets it inside or outside the marks as the language does. The citation and
+  # the resident ensemble's name (`registry.residentLabel`) follow it.
   actQuote: >-
     W celu zapewnienia ciągłości działalności artystycznej oraz rozwoju jakości wykonawczej
     Fundacja może prowadzić działalność poprzez stały zespół artystyczny działający w formule

@@ -13,7 +13,12 @@
  *  the statute's sentence on the resident ensemble; then what the reader can do and who answers:
  *  the invitation beside the buildings that have hosted the cycle, the board, and the registry.
  *  The three route files differ only in `lang`. Spec: docs/specs/web-foundation-build-2026-12.md
- *  (§ 4.2, the reader; § 8, "Name round" and K1 "Z ławki"; § 9–10, the order of work).
+ *  (§ 4.2, the reader; § 8, "Name round" and K1 "Z ławki"; § 9–10, the order of work; § 11, the
+ *  measurements).
+ *
+ *  ONE GRID, FOUR PARTS. From the first sentence to the foot everything stands on the register's
+ *  three columns. The four parts the contents name open alike, with air and their name and no rule;
+ *  the act's is the register's one.
  *
  *  EVERY CLAIM BESIDE ITS PROOF. A date and a place, a press link, the recording, the statute, a
  *  registry row: each opens without writing to anyone. The sound is there once, in the film, before
@@ -22,9 +27,9 @@
  *  says it has existed since then, and never that it runs the ensemble (the statute says it may).
  *
  *  COMPOSITIONS FROM NAMED FRAMES, MATERIAL OF OUR OWN. Each section takes its composition from a
- *  named reference frame and fills it with the archive's photographs. The grid, the inks and the
+ *  named reference frame and fills it with the archive's photographs. The measure, the inks and the
  *  sizes are shared with /mecenat (styles/foundation-page.css; `.fp-night` swaps paper and ink for
- *  the opening); this file keeps only what is particular to a section. The register's frames are
+ *  the opening); this file keeps the columns and what is particular to a section. The register's frames are
  *  one per programme, from where a listener sat, at one shape and size, captioned by
  *  lib/foundationFrames; an evening without one is a line. One face, Brygada 1918.
  *
@@ -56,6 +61,7 @@ import { croppedShot, type CroppedShot } from "../../lib/croppedShot";
 import { registerCaption, romanDate, romanDayMonth, type FrameCaption } from "../../lib/foundationFrames";
 import { attribution, isNamedComposer } from "../../lib/programmeTerms";
 import { formatRef } from "../../lib/scriptureRef";
+import { nbsp } from "../../lib/typo";
 import statutePage from "../../assets/documents/statut-s1.png";
 import { pageCopy } from "../../lib/pageCopy";
 import { longDate } from "../../lib/dates";
@@ -100,19 +106,29 @@ const record = foundationRecord(concerts, lang);
 
 // ── 1 · Opening: the name ─────────────────────────────────────────────────────────────────────
 // The letterhead at display size and the page's only words before the record: the name with the
-// ensemble's mark, then the legal form, the seat and the two numbers a checker copies, in one line.
-// No sentence: whatever a sentence would claim, the register under it shows. Each part is a list of
-// pieces that never break inside themselves: the address may wrap at its comma, a number never.
-const nameLine = [t.legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.krs}`, `NIP ${FOUNDATION.registry.nip}`].map(
-  (part) => part.split(", "),
-);
+// ensemble's mark, then the legal form, the seat and the two numbers a checker copies: one line, or
+// on a phone a line each for the form, the seat and the numbers. No sentence: whatever a sentence
+// would claim, the register under it shows. A field is a list of pieces that never break inside
+// themselves: the address may wrap at its comma, a number or a postcode never.
+const addressPieces: readonly string[] = FOUNDATION.addressLine.split(", ");
+const nameRows: readonly (readonly (readonly string[])[])[] = [
+  [[t.legalForm]],
+  [addressPieces],
+  [[`KRS ${FOUNDATION.registry.krs}`], [`NIP ${FOUNDATION.registry.nip}`]],
+];
 
 // ── 2 · Who sings, how the public came in, and what the page holds ───────────────────────────
 // The answers the opening leaves to the page: the ensemble by its name, before anything calls it
 // "the ensemble", and the concerts free to enter, counted from the register. Beside them the page's
 // contents, every road under the heading of the part it leads to, so a checker who came for the
 // board or the registry number is one step from it; the statute last, the one that leaves the page.
-const introLine = fill(copy.cycle.h2, { since: record.since });
+// The line is balanced, so its breaks move with the width: the ensemble's name stays with its noun,
+// the cycle's name stays whole and the year stays with its preposition.
+const unbroken = (text: string): string => text.replaceAll(" ", "\u00a0");
+const introLine = fill(
+  [` ${FOUNDATION.ensemble}`, t.cycleName, " {since}"].reduce((line, run) => line.replace(run, unbroken(run)), copy.cycle.h2),
+  { since: record.since },
+);
 const admissionLine = fill(copy.cycle.admission, { free: String(record.freeConcerts), concerts: String(record.concerts) });
 const roads = [
   { href: "#koncerty", label: copy.cycle.registerLabel },
@@ -192,13 +208,9 @@ interface ProgrammeBlock {
   readonly title: string;
   readonly href?: string;
   readonly first: string;
-  /** "2024", or "2025–2026" for a programme sung across a new year. */
-  readonly years: string;
-  /** The evening lines print their year only when the block's years are more than one. */
-  readonly spansYears: boolean;
   readonly verse?: Verse;
-  /** Its programme's first composers, distinct, in the programme's order; an anonymous work and a
-      tradition name nobody and are left to "and others". */
+  /** Its programme's first composers, distinct, in the programme's order, no name breaking inside
+      itself; an anonymous work and a tradition name nobody and are left to "and others". */
   readonly composers: string;
   readonly evenings: readonly EveningLine[];
   readonly picture?: { readonly shot: CroppedShot; readonly caption: FrameCaption };
@@ -211,10 +223,12 @@ interface LiturgyLine {
   readonly evening: EveningLine;
 }
 
+// A building keeps its Polish name in every locale, so it takes the Polish bindings in every locale:
+// "św." stays with its saint on the English and the French page too.
 const lineOf = (p: Performance): EveningLine => ({
   date: p.date,
   town: p.town,
-  ...(p.place ? { place: p.place } : {}),
+  ...(p.place ? { place: nbsp(p.place) } : {}),
   // A series' name already says what it is; a festival's is said by the house's chip.
   ...(p.frame
     ? {
@@ -229,6 +243,8 @@ const lineOf = (p: Performance): EveningLine => ({
 });
 
 const quoted = (text: string): string => fill(t.quotation, { text });
+/** A whole sentence quoted: its full stop stands where the locale sets it, inside or outside. */
+const quotedSentence = (text: string): string => fill(t.quotedSentence, { text: text.trim().replace(/\.$/, "") });
 
 const verseOf = (entry: ConcertEntry): Verse | undefined => {
   const { inscriptioGloss, inscriptioRef } = entry.data;
@@ -244,7 +260,7 @@ const composersOf = (entry: ConcertEntry): string => {
   // The programme's works, not its ritornello: the line names what the programme lists.
   const all = [...new Set(entry.data.program.map((item) => item.composer))];
   const named = all.filter(isNamedComposer).slice(0, COMPOSERS_NAMED);
-  const names = named.map((composer) => attribution(composer, lang)).join(", ");
+  const names = named.map((composer) => unbroken(attribution(composer, lang))).join(", ");
   return names && named.length < all.length ? fill(copy.cycle.moreComposers, { names }) : names;
 };
 
@@ -271,16 +287,12 @@ const programmeOf = async (id: string, evenings: readonly Performance[]): Promis
     };
   }
   const verse = verseOf(entry);
-  const firstYear = head.date.slice(0, 4);
-  const lastYear = (evenings.at(-1) ?? head).date.slice(0, 4);
   return {
     kind: "programme",
     id,
     title: head.title,
     ...(head.href ? { href: head.href } : {}),
     first: head.date,
-    years: firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`,
-    spansYears: firstYear !== lastYear,
     ...(verse ? { verse } : {}),
     composers: composersOf(entry),
     evenings: evenings.map(lineOf),
@@ -343,7 +355,7 @@ const film = {
 const hosts: string[] = [];
 for (const p of record.performances) {
   if (p.liturgy) continue;
-  const line = [p.place, p.town].filter(Boolean).join(", ");
+  const line = nbsp([p.place, p.town].filter(Boolean).join(", "));
   if (!hosts.includes(line)) hosts.push(line);
 }
 const bookingMail = FOUNDATION.mail.booking;
@@ -372,9 +384,11 @@ const boardPortraits = board.every((b) => b.portrait);
 
 const firstYear = Number(FOUNDATION.foundedOn.slice(0, 4));
 const reportsLine = fill(copy.registry.reports, { year: String(firstYear), approvalYear: String(firstYear + 1) });
-const registryRows = [
+// The seat is given in its pieces, so the narrow column breaks it at the comma, never at the
+// postcode's hyphen.
+const registryRows: readonly { readonly term: string; readonly value: string | readonly string[] }[] = [
   { term: copy.registry.name, value: FOUNDATION.name },
-  { term: copy.registry.seat, value: FOUNDATION.addressLine },
+  { term: copy.registry.seat, value: addressPieces },
   { term: "KRS", value: FOUNDATION.registry.krs },
   { term: "NIP", value: FOUNDATION.registry.nip },
   { term: "REGON", value: FOUNDATION.registry.regon },
@@ -444,8 +458,10 @@ const jsonLd = {
         <div class="fp-measure vf-opening-stage">
           <h1 class="vf-name"><span class="vf-name-mark" aria-hidden="true"></span>{FOUNDATION.nameShort}</h1>
           <p class="vf-name-line">
-            {nameLine.map((pieces, i) => (
-              <>{i > 0 && "\u00a0· "}{pieces.map((piece, k) => <>{k > 0 && ", "}<span>{piece}</span></>)}</>
+            {nameRows.map((fields, row) => (
+              <>{row > 0 && <span class="vf-name-joint">{"\u00a0· "}</span>}<span class="vf-name-row">{fields.map((pieces, i) => (
+                <>{i > 0 && <span class="vf-name-dot">{"\u00a0· "}</span>}<span class="vf-name-field">{pieces.map((piece, k) => <>{k > 0 && ", "}<span class="vf-unbroken">{piece}</span></>)}</span></>
+              ))}</span></>
             ))}
           </p>
         </div>
@@ -454,9 +470,10 @@ const jsonLd = {
 
     {/* ── The cycle ─────────────────────────────────────────────────────────────────────── */}
     {/* On the register's columns: the two sentences across c1–c2 at a programme title's size, the
-        page's contents in c3 as a plain list; stacked under 720px. */}
-    <section class="vf-cycle" aria-label={t.cycleAria}>
-      <div class="fp-measure vf-intro">
+        page's contents in c3 as a plain list, its first road on the sentence's baseline; stacked
+        under 720px. */}
+    <section aria-label={t.cycleAria}>
+      <div class="fp-measure vf-cols vf-intro">
         <div class="vf-intro-text">
           <h2 class="vf-intro-line">{introLine}</h2>
           <p class="vf-intro-line">{admissionLine}</p>
@@ -469,8 +486,8 @@ const jsonLd = {
       </div>
 
       {/* ── The film ──────────────────────────────────────────────────────────────────────── */}
-      {/* The player on c1–c2 from the register's edge, its caption in c3 at its foot, as /mecenat
-          sets a frame and its caption. On a phone the caption under it. */}
+      {/* The player on c1–c2 from the register's edge, its caption in c3 from its top edge, as
+          every row of the register starts. On a phone the caption under it. */}
       <div class="fp-measure vf-film-stage" role="group" aria-label={t.filmAria}>
         <div class="vf-film-player">
           <VideoPlayer client:visible src={film.src} srcAv1={film.srcAv1} poster={film.poster} tone="light" resume={false} lang={lang} />
@@ -480,18 +497,19 @@ const jsonLd = {
 
       {/* ── The register (hfa-1440-03 for the evening lines; K1 for the frames) ──────────────── */}
       {/* One row per programme in the order of its first evening, read across as a ledger: from
-          1024px the frame from the pews in the first column, the programme (title, years, its
-          verse, composers) in the second, its evenings in the third. The verse says what the
-          programme was about in the words it was built on, so no sentence of ours has to. An
-          evening: the day in its own column and the town, the building, the festival or series
-          with its partner, and the press beside it. The photograph is a second road to the concert
+          1024px the frame from the pews in the first column, the programme (title, its verse,
+          composers) in the second, its evenings in the third. The verse says what the programme was
+          about in the words it was built on, so no sentence of ours has to. An evening: the day
+          over its year in a column of their own, and the town, the building, the festival or
+          series with its partner, and the press beside it. The photograph is a second road to the concert
           page beside its title, so it stays out of the tab order and the accessibility tree. The
           act of 15 IV 2026 is the register's one rule, its date and name beside the statute's
           first page; under the name the statute says why the programmes above it are on this page:
           the foundation works through a resident ensemble. The liturgy after it is a line of its
           own. The road to the concerts' own pages closes the register. */}
-      <div class="fp-measure vf-record">
-        <div class="vf-register" id="koncerty" role="group" aria-label={copy.cycle.registerLabel}>
+      <section class="fp-measure vf-part vf-record" id="koncerty" aria-labelledby="vf-record-name">
+        <h2 class="fp-way-name vf-head" id="vf-record-name">{copy.cycle.registerLabel}</h2>
+        <div class="vf-register">
           {[blocksBefore, blocksAfter].map((list, part) => (
             <>
               {part === 1 && (
@@ -499,7 +517,7 @@ const jsonLd = {
                   <p class="vf-founding-date"><em>{romanDate(foundedOn)}</em></p>
                   <div class="vf-founding-act">
                     <h3 class="vf-founding-title">{copy.cycle.actRow}</h3>
-                    <p class="vf-verse">{quoted(copy.cycle.actQuote)}</p>
+                    <p class="vf-verse">{quotedSentence(copy.cycle.actQuote)}</p>
                     <p class="vf-verse-source">{copy.cycle.actQuoteSource}</p>
                     <p class="vf-founding-resident">{fill(t.datum, { label: copy.registry.residentLabel, value: FOUNDATION.ensemble })}</p>
                   </div>
@@ -563,7 +581,6 @@ const jsonLd = {
                       <h3 class="vf-prog-title">
                         {block.href ? <a href={block.href}><em>{block.title}</em></a> : <em>{block.title}</em>}
                       </h3>
-                      <p class="vf-prog-years">{block.years}</p>
                       {block.verse && (
                         <>
                           <p class="vf-verse">{block.verse.text}</p>
@@ -575,10 +592,7 @@ const jsonLd = {
                     <ol class="vf-lines">
                       {block.evenings.map((evening) => (
                         <li class="vf-line">
-                          <p class="vf-line-day">
-                            {romanDayMonth(evening.date)}
-                            {block.spansYears && <span class="vf-line-year">{evening.date.slice(0, 4)}</span>}
-                          </p>
+                          <p class="vf-line-day">{romanDayMonth(evening.date)}<span class="vf-line-year">{evening.date.slice(0, 4)}</span></p>
                           <p class="vf-line-place">{evening.town}{evening.place && `, ${evening.place}`}</p>
                           {evening.frame && <p class="vf-line-note"><a href={evening.frame.href} rel="noopener">{evening.frame.label}</a></p>}
                           {evening.partner && <p class="vf-line-note">{evening.partner}</p>}
@@ -600,18 +614,18 @@ const jsonLd = {
           ))}
         </div>
         <p class="fp-more vf-record-more"><a class="fp-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
-      </div>
+      </section>
     </section>
 
     {/* ── The invitation ──────────────────────────────────────────────────────────────────── */}
-    {/* What the reader can do starts here, after the record. The act on the margin
-        and c1 (the name, the address at the account number's size), the buildings that have
-        hosted the cycle as its proof from c2. */}
-    <section class="vf-invitation" id="zaproszenie" aria-labelledby="vf-invitation-name">
-      <div class="fp-measure vf-way">
+    {/* What the reader can do starts here, after the record. The act in c1 (the name, and the
+        address at the largest size the column holds on one line), the buildings that have hosted
+        the cycle as its proof from c2, their label on the name's baseline. */}
+    <section class="vf-part" id="zaproszenie" aria-labelledby="vf-invitation-name">
+      <div class="fp-measure vf-cols">
         <div class="vf-way-act">
-          <h2 class="fp-way-name" id="vf-invitation-name">{copy.invitation.h2}</h2>
-          <p class="fp-address"><a class={goalClass(GOALS.mailBooking)} href={bookingHref}>{bookingMail}</a></p>
+          <h2 class="fp-way-name vf-head" id="vf-invitation-name">{copy.invitation.h2}</h2>
+          <p class="vf-address"><a class={goalClass(GOALS.mailBooking)} href={bookingHref}>{bookingMail}</a></p>
         </div>
         <div class="vf-hosts">
           <h3 class="fp-label vf-hosts-label">{copy.invitation.hostsLabel}</h3>
@@ -624,93 +638,88 @@ const jsonLd = {
 
     {/* ── Who answers ───────────────────────────────────────────────────────────────────── */}
     {/* The three members stand on the register's three columns, without rules of their own. */}
-    <section class="vf-board" id="zarzad" aria-label={t.boardAria}>
+    <section class="vf-part" id="zarzad" aria-label={t.boardAria}>
       <div class="fp-measure">
-        <div class="fp-entry">
-          <h2 class="fp-margin fp-label">{copy.board.h2}</h2>
-          <div class="fp-body">
-            <ul class="fp-c123 vf-board-list">
-              {board.map((member) => (
-                <li class="vf-member">
-                  {boardPortraits && member.portrait && (
-                    <figure class="vf-portrait">
-                      {/* A face beside the name it belongs to: decorative, empty alt. */}
-                      <Picture
-                        src={member.portrait}
-                        formats={["avif", "webp"]}
-                        widths={[320, 480, 720]}
-                        width={Math.min(member.portrait.width, 720)}
-                        sizes="(min-width: 1440px) 316px, (min-width: 1024px) 22vw, (min-width: 720px) 31vw, 92vw"
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </figure>
-                  )}
-                  <p class="vf-member-name">{member.name}</p>
-                  <p class="vf-member-function">{member.functionLabel}</p>
-                  <p class="vf-member-domain">{member.domain}</p>
-                </li>
-              ))}
-            </ul>
-            <p class="fp-more"><a class="fp-link" href={hrefAbout}>{copy.board.aboutLink}</a></p>
-          </div>
-        </div>
+        <h2 class="fp-way-name vf-head">{copy.board.h2}</h2>
+        <ul class="vf-board-list">
+          {board.map((member) => (
+            <li class="vf-member">
+              {boardPortraits && member.portrait && (
+                <figure class="vf-portrait">
+                  {/* A face beside the name it belongs to: decorative, empty alt. */}
+                  <Picture
+                    src={member.portrait}
+                    formats={["avif", "webp"]}
+                    widths={[320, 480, 720]}
+                    width={Math.min(member.portrait.width, 720)}
+                    sizes="(min-width: 1440px) 365px, (min-width: 1024px) 26vw, (min-width: 720px) 29vw, 92vw"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+              )}
+              <p class="vf-member-name">{member.name}</p>
+              <p class="vf-member-function">{member.functionLabel}</p>
+              <p class="vf-member-domain">{member.domain}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="fp-more vf-board-more"><a class="fp-link" href={hrefAbout}>{copy.board.aboutLink}</a></p>
       </div>
     </section>
 
     {/* ── The registry ────────────────────────────────────────────────────────────────────── */}
-    {/* An entry like the board's, on the same paper; the foot closes it. */}
-    <section class="vf-registry" id="fundacja-i-dokumenty" aria-label={t.registryAria}>
+    {/* What a checker copies (the registry and the address) on the first column, label over value;
+        what a checker reads (purposes, documents, reports) on the two beside it, from the first
+        label's baseline. The foot closes it. */}
+    <section class="vf-part vf-registry" id="fundacja-i-dokumenty" aria-label={t.registryAria}>
       <div class="fp-measure">
-        <div class="fp-entry">
-          <h2 class="fp-margin fp-label">{copy.registry.h2}</h2>
-          {/* What a checker copies (the registry and the address) on the first column, label over
-              value; what a checker reads (purposes, documents, reports) on the two beside it. */}
-          <div class="fp-body">
-            <div class="fp-c1 vf-registry-facts">
-              <dl class="vf-registry-rows">
-                {registryRows.map((row) => (
-                  <div class="vf-registry-row">
-                    <dt>{row.term}</dt>
-                    <dd>{row.value}</dd>
-                  </div>
+        <h2 class="fp-way-name vf-head">{copy.registry.h2}</h2>
+        <div class="vf-cols">
+          <div class="vf-registry-facts">
+            <dl class="vf-registry-rows">
+              {registryRows.map(({ term, value }) => (
+                <div class="vf-registry-row">
+                  <dt>{term}</dt>
+                  <dd>{typeof value === "string" ? value : value.map((piece, k) => <>{k > 0 && ", "}<span class="vf-unbroken">{piece}</span></>)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p class="vf-registry-contact">
+              <span class="fp-label vf-registry-label">{copy.registry.contactLead}</span>
+              <a class="vf-registry-mail" href={`mailto:${foundationMail}`}>{foundationMail}</a>
+              <button type="button" class="copy-btn" data-copy={foundationMail} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", foundationMail)}>
+                <span class="copy-label">{t.copy}</span>
+              </button>
+            </p>
+          </div>
+
+          <div class="vf-registry-read">
+            <h3 class="fp-label vf-registry-label">{copy.registry.goalsLabel}</h3>
+            {/* `role`: Safari drops a list's semantics with its markers, and the letters are drawn. */}
+            <ol class="vf-goals" role="list">
+              {copy.registry.goals.map((goal) => <li>{goal.text}</li>)}
+            </ol>
+            <p class="vf-registry-text vf-registry-muted">{copy.registry.legalNote}</p>
+
+            <h3 class="fp-label vf-registry-label">{copy.registry.documentsLabel}</h3>
+            <ul class="vf-documents">
+              <li><a href={STATUTE_PATH}>{copy.registry.statuteLink}</a></li>
+              <li><a href={hrefPrivacy}>{copy.registry.privacyLink}</a></li>
+              <li><a href={hrefTerms}>{copy.registry.termsLink}</a></li>
+              <li><a href={hrefPress}>{copy.registry.pressLink}</a></li>
+            </ul>
+            <p class="vf-registry-text vf-registry-muted">{reportsLine}</p>
+
+            {FOUNDATION.socials.length > 0 && (
+              <p class="vf-registry-text">
+                {copy.registry.socialLead}
+                {FOUNDATION.socials.map((profile) => (
+                  <>{" "}<a class="vf-social" href={profile.url} rel="me noopener">{SOCIAL_NETWORK_NAMES[profile.network]}</a></>
                 ))}
-              </dl>
-              <p class="vf-registry-contact">
-                <span class="fp-label vf-registry-label">{copy.registry.contactLead}</span>
-                <a class="vf-registry-mail" href={`mailto:${foundationMail}`}>{foundationMail}</a>
-                <button type="button" class="copy-btn" data-copy={foundationMail} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", foundationMail)}>
-                  <span class="copy-label">{t.copy}</span>
-                </button>
               </p>
-            </div>
-
-            <div class="fp-c23 vf-registry-read">
-              <h3 class="fp-label vf-registry-label">{copy.registry.goalsLabel}</h3>
-              <ol class="vf-goals">
-                {copy.registry.goals.map((goal) => <li>{goal.text}</li>)}
-              </ol>
-              <p class="vf-registry-text vf-registry-muted">{copy.registry.legalNote}</p>
-
-              <h3 class="fp-label vf-registry-label">{copy.registry.documentsLabel}</h3>
-              <ul class="vf-documents">
-                <li><a href={STATUTE_PATH}>{copy.registry.statuteLink}</a></li>
-                <li><a href={hrefPrivacy}>{copy.registry.privacyLink}</a></li>
-                <li><a href={hrefTerms}>{copy.registry.termsLink}</a></li>
-                <li><a href={hrefPress}>{copy.registry.pressLink}</a></li>
-              </ul>
-              <p class="vf-registry-text vf-registry-muted">{reportsLine}</p>
-
-              {FOUNDATION.socials.length > 0 && (
-                <p class="vf-registry-text">
-                  {copy.registry.socialLead}
-                  {FOUNDATION.socials.map((profile) => (
-                    <>{" "}<a class="vf-social" href={profile.url} rel="me noopener">{SOCIAL_NETWORK_NAMES[profile.network]}</a></>
-                  ))}
-                </p>
-              )}
-            </div>
+            )}
           </div>
         </div>
       </div>
@@ -725,19 +734,44 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
-  /* The grid, the entry, the scale, the sizes and the two inks are the pages' shared system
-     (styles/foundation-page.css). What follows is particular to a section. */
+  /* The measure, the scale, the sizes and the two inks are the pages' shared system
+     (styles/foundation-page.css). What follows is this page's columns and what is particular to a
+     section. */
+
+  /* ── The columns and the parts ───────────────────────────────────────────────────────────────
+     The register's three columns carry the page from the first sentence to the foot; two from
+     720px, one under it. What stands side by side shares its first baseline. A part opens with its
+     air and its name; the anchor lands on the name, not on the air over it. The names, the titles
+     and the days are trimmed to their capitals, so a row's type starts on its photograph's top edge
+     and every gap is the one written here. A browser without `text-box` adds the line's own air. */
+  .vf {
+    --vf-column-gap: clamp(32px, 5vw, 72px);
+    --vf-part-air: clamp(88px, 10vw, 152px);
+    --vf-head-gap: clamp(28px, 3.4vw, 48px);
+  }
+  .vf-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vf-part { padding-top: var(--vf-part-air); scroll-margin-top: calc(var(--fp-anchor-air) - var(--vf-part-air)); }
+  .vf-head { margin-bottom: var(--vf-head-gap); text-box: trim-both cap alphabetic; }
+  .vf-unbroken { white-space: nowrap; }
+  @media (min-width: 720px) {
+    .vf-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--fp-gap); align-items: first baseline; }
+  }
+  @media (min-width: 1024px) {
+    .vf-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--vf-column-gap); }
+  }
 
   /* ── Opening: the name ───────────────────────────────────────────────────────────────────────
-     The name sized from the measure so the mark and the name fill it on one line at every width
-     (they are 8.2 of the name's size wide; 150px at the 1240 measure). The mark is the ensemble's
+     The name sized from the measure so the mark and the name fill it on one line at every width,
+     the last letter on the measure's right edge: together they are 8 of the name's size wide (155px
+     at the 1240 measure), and where the mark stands at its floor, 31px wide, the name and the gap
+     are 7.34 of it. The mark is the ensemble's
      V in candle, inline before the name: its V spans the name's capitals, the point on the
      baseline, and its stem and note hang below the line, beside the registry line, which starts
      on the name's edge. The mark keeps a floor so the V still reads on a phone. */
   .vf-opening { padding-block: calc(env(safe-area-inset-top, 0px) + clamp(56px, 9vw, 136px)) clamp(72px, 8vw, 120px); }
   .vf-opening-stage {
     container-type: inline-size;
-    --name-size: min(150px, 100cqi / 8.2);
+    --name-size: min(155px, 100cqi / 8, (100cqi - 31px) / 7.34);
     --mark-h: max(var(--name-size) * 1.67, 76px);
     --mark-w: calc(var(--mark-h) * 0.405);
     --mark-gap: calc(var(--name-size) * 0.05);
@@ -746,27 +780,32 @@ const jsonLd = {
   /* The mark's box ends at the V's point (64.2 % of its height), so `baseline` puts the point on
      the name's baseline; the rest of the stem overhangs the box. */
   .vf-name-mark { display: inline-block; width: var(--mark-w); height: var(--mark-h); margin: 0 var(--mark-gap) calc(var(--mark-h) * -0.358) 0; vertical-align: baseline; background: var(--candle); -webkit-mask: url(/voct-mark.svg) center / contain no-repeat; mask: url(/voct-mark.svg) center / contain no-repeat; }
-  /* A piece never breaks inside itself, and a line never starts with a separator. */
+  /* One line where it fits. On a phone a line each for the form, the seat and the numbers, and on
+     the narrowest the numbers under each other: no line starts or ends on a separator. */
   .vf-name-line { margin: clamp(14px, 1.6vw, 22px) 0 0; padding-left: calc(var(--mark-w) + var(--mark-gap)); font-size: var(--fp-small); line-height: 1.55; font-variant-numeric: lining-nums tabular-nums; color: var(--fp-muted); }
-  .vf-name-line span { white-space: nowrap; }
+  @media (max-width: 719px) {
+    .vf-name-joint { display: none; }
+    .vf-name-row { display: block; }
+  }
+  @container (max-width: 300px) {
+    .vf-name-dot { display: none; }
+    .vf-name-field { display: block; }
+  }
 
   /* ── The first sentences and the contents ────────────────────────────────────────────────────
-     The register's three columns, shared by everything from here to the act: the sentences across
-     c1–c2, one under the other at one size, the contents in c3 from their first line. Under 720px
-     the contents follow the sentences, each road a full-height target for a thumb. */
-  .vf-cycle { --vf-column-gap: clamp(32px, 5vw, 72px); }
-  .vf-intro { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(20px, 6vw, 28px); padding-block: clamp(56px, 6.5vw, 104px) clamp(56px, 6vw, 96px); }
-  .vf-intro-line { margin: 0; max-width: 24em; font-size: var(--fp-title); font-weight: 400; line-height: 1.24; letter-spacing: -0.006em; font-variant-numeric: lining-nums; color: var(--ink); text-wrap: balance; }
+     The sentences across c1–c2, one under the other at one size, the contents in c3, the first
+     road on the first sentence's baseline. Under 720px the contents follow the sentences, each road
+     a full-height target for a thumb. */
+  .vf-intro { row-gap: clamp(20px, 6vw, 28px); padding-block: clamp(56px, 6.5vw, 104px) clamp(56px, 6vw, 96px); }
+  .vf-intro-line { margin: 0; max-width: 24em; font-size: var(--fp-title); font-weight: 400; line-height: 1.24; letter-spacing: -0.006em; color: var(--ink); text-wrap: balance; }
   .vf-intro-line + .vf-intro-line { margin-top: .4em; }
   .vf-roads ul { list-style: none; margin: 0; padding: 0; }
   .vf-roads li { line-height: 1.4; }
   .vf-roads a { display: inline-block; padding-block: 8px; }
   @media (min-width: 720px) {
-    .vf-intro { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--fp-gap); }
     .vf-roads a { padding-block: 4px; }
   }
   @media (min-width: 1024px) {
-    .vf-intro { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--vf-column-gap); }
     .vf-intro-text { grid-column: 1 / 3; }
     .vf-roads { grid-column: 3; }
   }
@@ -775,26 +814,24 @@ const jsonLd = {
      A ledger of rows, one per programme, every frame the same shape and size. Phone: the frame,
      its caption, the programme, its evenings. From 720px the frame on the left half and the
      programme with its evenings on the right. From 1024px three equal columns: frame, programme,
-     evenings, all from the row's top, so the eye runs down each column (the rooms, the titles,
-     the dates). The act takes a row of its own. No rule over a row: the act's is the register's
-     one. */
-  .vf-register { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(64px, 16vw, 88px); scroll-margin-top: var(--fp-anchor-air); }
-  .vf-record { padding-top: clamp(72px, 8vw, 128px); }
+     evenings, the title's capitals on the frame's top edge and the first day on the title's
+     baseline, so the eye runs down each column (the rooms, the titles, the dates). The act takes a
+     row of its own. No rule over a row: the act's is the register's one. */
+  .vf-register { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(64px, 16vw, 88px); }
   .vf-record-more { margin-top: clamp(48px, 5vw, 72px); }
   .vf-prog { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
   .vf-prog-figure { margin: 0; }
   .vf-prog-image { display: block; }
   .vf-prog-image img { display: block; width: 100%; height: auto; }
   .vf-prog-caption { margin: 10px 0 0; }
-  .vf-prog-title { margin: clamp(18px, 2vw, 28px) 0 0; font-size: var(--fp-title); font-weight: 400; line-height: 1.1; letter-spacing: -0.006em; color: var(--ink); text-wrap: balance; }
+  .vf-prog-title { margin: 24px 0 0; font-size: var(--fp-title); font-weight: 400; line-height: 1.1; letter-spacing: -0.006em; color: var(--ink); text-wrap: balance; text-box: trim-both cap alphabetic; }
   .vf-prog-title a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 22%, transparent); text-underline-offset: .16em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .vf-prog-title a:hover, .vf-prog-title a:focus-visible { text-decoration-color: currentColor; }
-  .vf-prog-years { margin: 8px 0 0; font-size: var(--fp-label); line-height: 1.35; font-variant-numeric: lining-nums; color: var(--ink); }
   .vf-prog-composers { margin: 16px 0 0; max-width: 36em; font-size: var(--fp-small); line-height: 1.55; color: var(--fp-muted); text-wrap: pretty; }
   /* A quoted sentence at the reading size, its source on a line of its own: the verse a programme
      was built on, and the statute's sentence under the act. */
-  .vf-verse { margin: 18px 0 0; max-width: 26em; font-size: var(--fp-reading); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
-  .vf-verse-source { margin: 4px 0 0; font-size: var(--fp-small); line-height: 1.45; font-variant-numeric: lining-nums; color: var(--fp-muted); }
+  .vf-verse { margin: 24px 0 0; max-width: 26em; font-size: var(--fp-reading); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+  .vf-verse-source { margin: 4px 0 0; font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
   @media (min-width: 720px) {
     .vf-prog:not(.is-line) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--fp-gap); }
     .vf-prog-figure { grid-column: 1; grid-row: 1 / span 2; }
@@ -806,18 +843,20 @@ const jsonLd = {
     .vf-register { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--vf-column-gap); row-gap: clamp(72px, 7vw, 112px); }
     .vf-prog:not(.is-line) { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: inherit; }
     .vf-prog-figure { grid-row: 1; }
-    .vf-prog:not(.is-line) > .vf-lines { grid-column: 3; grid-row: 1; margin-top: 0; }
+    .vf-prog-head { align-self: first baseline; }
+    .vf-prog:not(.is-line) > .vf-lines { grid-column: 3; grid-row: 1; align-self: first baseline; margin-top: 0; }
   }
 
-  /* An evening (hfa-1440-03): the day in its own column at the day size, the town and building
-     beside it on the day's baseline, the festival, its partner and the press under them. The town
-     is plain type inside its line. The lines keep to the top of their row, which is as tall as
-     the photograph beside them. */
-  .vf-lines { list-style: none; margin: clamp(22px, 2.4vw, 30px) 0 0; padding: 0; display: grid; align-content: start; gap: 16px; }
+  /* An evening (hfa-1440-03): the day in its own column at the day size over its year, the town and
+     building beside it on the day's baseline, the festival, its partner and the press under them.
+     The town is plain type inside its line. The lines keep to the top of their row, which is as
+     tall as the photograph beside them. */
+  .vf-lines { list-style: none; margin: 20px 0 0; padding: 0; display: grid; align-content: start; gap: 24px; }
+  @media (min-width: 720px) { .vf-lines { margin-top: clamp(22px, 2.4vw, 30px); } }
   .vf-line { display: grid; grid-template-columns: calc(var(--fp-day) * 2.9) minmax(0, 1fr); column-gap: 12px; align-items: baseline; }
   .vf-line > * { grid-column: 2; margin: 0; }
-  .vf-line .vf-line-day { grid-column: 1; grid-row: 1 / span 5; font-size: var(--fp-day); font-weight: 500; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
-  .vf-line-year { display: block; margin-top: 6px; font-size: var(--fp-small); font-weight: 400; letter-spacing: 0; font-variant-numeric: lining-nums; }
+  .vf-line .vf-line-day { grid-column: 1; grid-row: 1 / span 5; font-size: var(--fp-day); font-weight: 500; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); text-box: trim-start cap alphabetic; }
+  .vf-line-year { display: block; margin-top: 6px; font-size: var(--fp-small); font-weight: 400; letter-spacing: 0; font-variant-numeric: lining-nums proportional-nums; }
   .vf-line-title, .vf-line-place { font-size: var(--fp-label); line-height: 1.4; color: var(--ink); }
   .vf-line-title + .vf-line-place { margin-top: 2px; }
   .vf-line-note { margin-top: 4px; font-size: var(--fp-small); line-height: 1.45; color: var(--ink); }
@@ -830,14 +869,16 @@ const jsonLd = {
   /* ── The act ─────────────────────────────────────────────────────────────────────────────────
      The register's one rule, across the row, with the date at the contents size in italic, the
      act's name beside it with the statute's sentence under it, and the statute's first page as a
-     small document linked to the PDF. On a phone: date, name, sentence, the page. */
+     small document linked to the PDF, the three tops on one line. The page is white on the paper's
+     near-white, so a hairline gives the sheet its edge. On a phone: date, name, sentence, the
+     page. */
   .vf-founding { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: clamp(20px, 2.4vw, 30px); border-top: 1px solid var(--fp-rule); }
-  .vf-founding-date { margin: 0; font-size: var(--fp-h2); line-height: 1; letter-spacing: -0.012em; font-variant-numeric: lining-nums; color: var(--ink); }
+  .vf-founding-date { margin: 0; font-size: var(--fp-h2); line-height: 1; letter-spacing: -0.012em; color: var(--ink); text-box: trim-both cap alphabetic; }
   .vf-founding-act { margin-top: 20px; }
   .vf-founding-resident { margin: 16px 0 0; font-size: var(--fp-label); line-height: 1.4; color: var(--ink); }
-  .vf-founding-title { margin: 0; font-size: var(--fp-title); font-weight: 500; line-height: 1.1; letter-spacing: -0.006em; color: var(--ink); text-wrap: balance; }
+  .vf-founding-title { margin: 0; font-size: var(--fp-title); font-weight: 500; line-height: 1.1; letter-spacing: -0.006em; color: var(--ink); text-wrap: balance; text-box: trim-both cap alphabetic; }
   .vf-founding-doc { justify-self: start; display: grid; gap: 10px; width: 160px; margin-top: 32px; color: var(--ink); text-decoration: none; }
-  .vf-founding-doc img { display: block; width: 100%; height: auto; }
+  .vf-founding-doc img { display: block; width: 100%; height: auto; outline: 1px solid var(--fp-rule); outline-offset: -1px; }
   .vf-founding-doc-label { font-size: var(--fp-small); line-height: 1.4; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .vf-founding-doc:hover .vf-founding-doc-label, .vf-founding-doc:focus-visible .vf-founding-doc-label { text-decoration-color: currentColor; }
   .vf-founding > .vf-prog.is-line { margin-top: 40px; }
@@ -847,50 +888,44 @@ const jsonLd = {
     .vf-founding { grid-column: 1 / -1; grid-template-columns: subgrid; }
     .vf-founding-date { grid-column: 1; grid-row: 1; }
     .vf-founding-act { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
-    .vf-founding-doc { grid-column: 3; grid-row: 1 / span 2; justify-self: end; width: 220px; margin-top: 0; }
+    .vf-founding-doc { grid-column: 3; grid-row: 1 / span 2; width: 220px; margin-top: 0; }
     .vf-founding > .vf-prog.is-line { grid-column: 1; grid-row: 2; margin-top: clamp(40px, 4vw, 56px); }
   }
 
   /* ── The film ────────────────────────────────────────────────────────────────────────────────
-     On the register's columns: the player across c1–c2, the caption in c3 at the player's foot;
-     on a phone the caption under it. The player lies flat on the paper as the photographs do, so
+     On the register's columns: the player across c1–c2, the caption in c3 from the player's top
+     edge; on a phone the caption under it. The player lies flat on the paper as the photographs do, so
      its chrome's shadow and hairline go. */
   .vf-film-stage { display: grid; grid-template-columns: minmax(0, 1fr); }
   .vf-film-player :global(.vplayer-stage) { box-shadow: none; }
   .vf-film-caption { margin: 12px 0 0; }
   @media (min-width: 1024px) {
-    .vf-film-stage { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--vf-column-gap); align-items: end; }
+    .vf-film-stage { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--vf-column-gap); align-items: start; }
     .vf-film-player { grid-column: 1 / 3; }
-    .vf-film-caption { grid-column: 3; margin: 0; }
+    .vf-film-caption { grid-column: 3; margin: 0; text-box: trim-start cap alphabetic; }
   }
 
   /* ── The invitation (F8) ─────────────────────────────────────────────────────────────────────
-     Phone: the act, then the buildings. From 720px the act on the left and the buildings on the
-     right; from 1024px the act on the margin and c1 and the buildings from c2. */
-  .vf-invitation { padding-block: clamp(96px, 11vw, 168px) clamp(72px, 8vw, 128px); scroll-margin-top: var(--fp-anchor-air); }
-  .vf-way { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+     Phone: the act, then the buildings. From 720px the act in c1 and the buildings from c2. The
+     address is the act itself, at the largest size c1 holds on one line. */
+  .vf-way-act .vf-head { margin-bottom: 24px; }
+  .vf-address { margin: 0; font-size: var(--fp-lead); font-weight: 500; line-height: 1.2; }
+  .vf-address a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .18em; text-decoration-thickness: 1px; overflow-wrap: anywhere; transition: text-decoration-color .25s var(--ease); }
+  .vf-address a:hover, .vf-address a:focus-visible { text-decoration-color: currentColor; }
   .vf-hosts { margin-top: clamp(28px, 6vw, 40px); }
   .vf-hosts-label { margin: 0; }
   /* A hanging indent: a building whose name wraps on a phone stays one item, never reads as two. */
   .vf-hosts-list { list-style: none; margin: 10px 0 0; padding: 0; font-size: var(--fp-reading); line-height: 1.5; color: var(--ink); }
   .vf-hosts-list li { padding-left: 1.2em; text-indent: -1.2em; }
-  @media (min-width: 720px) {
-    .vf-way { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--fp-gap); }
-    .vf-way-act { grid-column: 1; grid-row: 1; }
-    .vf-hosts { grid-column: 2; grid-row: 1; margin: 0; }
-  }
-  @media (min-width: 1024px) {
-    .vf-way { grid-template-columns: var(--fp-margin) repeat(3, minmax(0, 1fr)); }
-    .vf-way-act { grid-column: 1 / 3; }
-    .vf-hosts { grid-column: 3 / -1; }
-  }
+  @media (min-width: 720px) { .vf-hosts { grid-column: 2 / -1; margin: 0; } }
 
   /* ── Who answers ─────────────────────────────────────────────────────────────────────────────
-     The three members on the register's three columns (stacked on a phone), set as entries: the
-     name at the reading size, the function under it, the remit as running text. */
-  .vf-board { scroll-margin-top: var(--fp-anchor-air); }
-  .vf-board-list { list-style: none; margin: 0 0 clamp(28px, 3vw, 40px); padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
-  @media (min-width: 720px) { .vf-board-list { grid-template-columns: subgrid; } }
+     The three members side by side from 720px (stacked on a phone), on the register's columns from
+     1024px: the name at the reading size, the function under it, the remit as running text. */
+  .vf-board-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+  @media (min-width: 720px) { .vf-board-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); } }
+  @media (min-width: 1024px) { .vf-board-list { column-gap: var(--vf-column-gap); } }
+  .vf-board-more { margin-top: clamp(24px, 2.6vw, 36px); }
   .vf-portrait { margin: 0 0 16px; aspect-ratio: 4 / 5; overflow: hidden; }
   .vf-portrait :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .vf-member-name { margin: 0; font-weight: 500; font-size: var(--fp-reading); line-height: 1.3; color: var(--ink); }
@@ -898,17 +933,19 @@ const jsonLd = {
   .vf-member-domain { margin: 10px 0 0; font-size: var(--fp-reading); line-height: 1.55; color: var(--ink); text-wrap: pretty; }
 
   /* ── The registry ────────────────────────────────────────────────────────────────────────────
-     An entry on the page's paper, its rows the label over the value; the foot closes it. */
+     Its rows the label over the value, a hairline between them and none over the first; the foot
+     closes it. */
   .vf-registry {
     --reg-ink: var(--ink);
     --reg-muted: var(--fp-muted);
     --reg-rule: var(--fp-rule);
-    scroll-margin-top: var(--fp-anchor-air);
+    padding-bottom: clamp(56px, 6vw, 96px);
   }
   .vf-registry a { color: var(--reg-ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
   .vf-registry a:hover, .vf-registry a:focus-visible { text-decoration-color: currentColor; }
-  .vf-registry-rows { margin: 0; border-top: 1px solid var(--reg-rule); }
+  .vf-registry-rows { margin: 0; }
   .vf-registry-row { display: grid; gap: 2px; padding: 12px 0 14px; border-bottom: 1px solid var(--reg-rule); }
+  .vf-registry-row:first-child { padding-top: 0; }
   .vf-registry-row dt { font-size: var(--fp-small); line-height: 1.4; color: var(--reg-muted); }
   .vf-registry-row dd { margin: 0; font-size: var(--fp-reading); line-height: 1.45; color: var(--reg-ink); font-variant-numeric: lining-nums tabular-nums; }
   .vf-registry-contact { margin: clamp(32px, 3.4vw, 44px) 0 0; font-size: var(--fp-reading); display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
@@ -916,17 +953,20 @@ const jsonLd = {
   .vf-registry-mail { font-weight: 500; font-size: var(--fp-reading); overflow-wrap: anywhere; }
   /* On a phone the reading column follows the facts; beside them it starts on their line. */
   .vf-registry-read { margin-top: 56px; }
-  @media (min-width: 720px) { .vf-registry-read { margin-top: 0; } }
+  @media (min-width: 720px) { .vf-registry-read { grid-column: 2 / -1; margin-top: 0; } }
   .vf-registry-label { display: block; margin: clamp(32px, 3.4vw, 44px) 0 12px; }
   .vf-registry-read > :first-child { margin-top: 0; }
   .vf-registry-text { margin: 20px 0 0; max-width: 40em; font-size: var(--fp-reading); line-height: 1.6; color: var(--reg-ink); }
   .vf-registry-muted { font-size: var(--fp-small); color: var(--reg-muted); }
-  /* The aims lettered a–g, as § 5 ust. 2 letters them, so a citation by letter finds its line. */
-  .vf-goals { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 8px; max-width: 40em; list-style-type: lower-alpha; font-size: var(--fp-reading); line-height: 1.55; color: var(--reg-ink); }
-  .vf-goals li::marker { color: var(--reg-muted); font-variant-numeric: lining-nums; }
-  .vf-documents { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: var(--fp-reading); }
-  /* Air between the networks only, so a wrapped line never starts indented. */
-  .vf-social + .vf-social { margin-left: .5em; }
+  /* The aims lettered a–g, as § 5 ust. 2 letters them, so a citation by letter finds its line. The
+     letters are drawn, since a marker is set against its text and would leave the column's edge. */
+  .vf-goals { list-style: none; counter-reset: goal; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 40em; font-size: var(--fp-reading); line-height: 1.55; color: var(--reg-ink); }
+  .vf-goals li { counter-increment: goal; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); }
+  .vf-goals li::before { content: counter(goal, lower-alpha) "."; color: var(--reg-muted); }
+  .vf-documents { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px var(--vf-column-gap); font-size: var(--fp-reading); }
+  @media (min-width: 1024px) { .vf-documents { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Air after a network, so a wrapped line never starts indented. */
+  .vf-social:not(:last-child) { margin-right: .5em; }
   .vf-registry :global(.copy-btn) { color: var(--reg-muted); }
   .vf-registry :global(.copy-btn:hover), .vf-registry :global(.copy-btn.is-copied) { color: var(--reg-ink); }
 </style>
