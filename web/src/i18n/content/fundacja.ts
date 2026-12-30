@@ -69,8 +69,7 @@ const foundationCopySchema = z
         termsLink: z.string(),
         pressLink: z.string(),
         reports: z.string(),
-        socialLead: z.string(),
-        contactLead: z.string(),
+        contactLabel: z.string(),
       })
       .strict(),
   })
@@ -121,7 +120,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "cycle.registerLabel",
     label: "Cykl · odnośnik do rejestru",
-    note: "The first link of the page's contents, down to the concerts, and the name a screen reader gives that part of the page.",
+    note: "The heading of the concerts' part, read by a screen reader and never printed: to the eye the first concert's window says it.",
   },
   {
     kind: "field",
@@ -167,7 +166,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "invitation.h2",
     label: "Zaproszenie · nazwa",
-    note: "The head is the act, addressed to a festival, a parish or an institution; the booking address stands under it.",
+    note: "The head is the act, addressed to a festival, a parish or an institution; the booking address stands under it, across the page. Also this part's name in the bar at the page's top, so two or three words.",
   },
   {
     kind: "field",
@@ -189,7 +188,12 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
   { kind: "field", path: "board.aboutLink", label: "Zarząd · odnośnik do /o-nas" },
 
   // ── Dane i dokumenty ──────────────────────────────────────────────────────────────────────
-  { kind: "field", path: "registry.h2", label: "Dane · nagłówek" },
+  {
+    kind: "field",
+    path: "registry.h2",
+    label: "Dane · nagłówek",
+    note: "Also this part's name in the bar at the page's top, so three words at most.",
+  },
   { kind: "field", path: "registry.name", label: "Dane · nazwa" },
   { kind: "field", path: "registry.seat", label: "Dane · siedziba" },
   { kind: "field", path: "registry.founded", label: "Dane · data ustanowienia" },
@@ -221,8 +225,8 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
   {
     kind: "field",
     path: "registry.residentLabel",
-    label: "Dane · zespół-rezydent, etykieta",
-    note: "The statute's term (§ 6 ust. 3), over the ensemble's name.",
+    label: "Statut · zespół-rezydent, etykieta",
+    note: "The statute's term (§ 6 ust. 3), under its sentence at the act: the ensemble's name follows it after a colon.",
   },
   {
     kind: "field",
@@ -255,8 +259,12 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     label: "Dokumenty · sprawozdania",
     note: "Why there is no report yet, and when the first will exist: a fact of the accounting calendar, never a promise of where it will be published. `{year}` and `{approvalYear}` are computed. Keep both slots.",
   },
-  { kind: "field", path: "registry.socialLead", label: "Dane · media społecznościowe" },
-  { kind: "field", path: "registry.contactLead", label: "Dane · kontakt", note: "Followed by the foundation's address as a link." },
+  {
+    kind: "field",
+    path: "registry.contactLabel",
+    label: "Dane · kontakt, etykieta",
+    note: "Labels the foundation's address in the list of its details, like the labels over it: no colon.",
+  },
 ];
 
 /** Everything else in `fundacja.yaml`, with the reason it is not text a reader is meant to read. */
@@ -288,12 +296,13 @@ export interface FoundationChrome {
   readonly cycleName: string;
   /** A register datum on one line, with the locale's colon: `{label}`, then `{value}`. */
   readonly datum: string;
+  /** The bar's words for the page's parts: the board's, which its heading asks as a question, and
+      the short forms of the two longer names, for a phone, where the four share one line. */
+  readonly bar: { readonly board: string; readonly invitationShort: string; readonly registryShort: string };
   /** Landmark names — they name the section rather than repeat its heading. */
   readonly contentsAria: string;
   readonly filmAria: string;
   readonly cycleAria: string;
-  readonly boardAria: string;
-  readonly registryAria: string;
   /** The copy-to-clipboard affordance, resting and flashed. */
   readonly copy: string;
   readonly copied: string;
@@ -310,11 +319,10 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     quotedSentence: "„{text}”.",
     cycleName: "Koncerty Duchowe",
     datum: "{label}: {value}",
+    bar: { board: "Zarząd", invitationShort: "Zaproszenie", registryShort: "Dane" },
     contentsAria: "Na tej stronie",
     filmAria: "Film z koncertu",
     cycleAria: "Cykl Koncertów Duchowych",
-    boardAria: "Zarząd fundacji",
-    registryAria: "Dane i dokumenty fundacji",
     copy: "Kopiuj",
     copied: "Skopiowano",
     copyAria: "Skopiuj: {what}",
@@ -326,11 +334,10 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     quotedSentence: "“{text}.”",
     cycleName: "Spiritual Concerts",
     datum: "{label}: {value}",
+    bar: { board: "Board", invitationShort: "Invitation", registryShort: "Details" },
     contentsAria: "On this page",
     filmAria: "Film of a concert",
     cycleAria: "The Spiritual Concerts cycle",
-    boardAria: "The foundation's board",
-    registryAria: "The foundation's details and documents",
     copy: "Copy",
     copied: "Copied",
     copyAria: "Copy: {what}",
@@ -342,11 +349,10 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     quotedSentence: "« {text}. »",
     cycleName: "Concerts Spirituels",
     datum: "{label} : {value}",
+    bar: { board: "Conseil", invitationShort: "Invitation", registryShort: "Documents" },
     contentsAria: "Sur cette page",
     filmAria: "Film d'un concert",
     cycleAria: "Le cycle des Concerts spirituels",
-    boardAria: "Le conseil d'administration de la fondation",
-    registryAria: "Coordonnées et documents de la fondation",
     copy: "Copier",
     copied: "Copié",
     copyAria: "Copier : {what}",

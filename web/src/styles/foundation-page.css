@@ -3,8 +3,8 @@
  * @description The measure, the type scale, the inks and the night of /fundacja and /mecenat,
  *  imported by both pages beside foundation-type.css, and /mecenat's grid: one margin column that
  *  carries the order (the ways of giving, the patron's entries) and one content grid beside it.
- *  /fundacja takes a wider measure of its own and three columns of it
- *  (components/pages/FoundationPage). Spec: docs/specs/web-foundation-build-2026-12.md § 4–5, § 11.
+ *  /fundacja takes a wider measure of its own and three columns of it (`--vf-*`), and its parts
+ *  under the concerts open alike (`.vf-part`). Spec: docs/specs/web-foundation-build-2026-12.md § 4–5, § 11.
  *
  *  THE NIGHT. `.fp-night` is the ground the evenings' photographs were taken in, and both pages open
  *  on it: paper and ink swap inside it, so every rule written in ink and muted reads on it
@@ -42,13 +42,32 @@
  */
 
 /* The ground: the foundation's paper and ink, set on the body so the letterhead and the foot, which
-   stand outside `.fp`, are the same sheet as the page. Both pages end on paper, so iOS's band
-   under the page takes the paper too. */
+   stand outside `.fp`, are the same sheet as the page. iOS's band under the page takes the ground
+   the page ends on: paper on /mecenat, the night of its foot on /fundacja. */
 body:is(.page-fundacja, .page-mecenat) {
   --fp-paper: #faf9f6;
   --paper: var(--fp-paper);
   --ink: #151413;
+}
+body.page-mecenat {
   --edge-foot: var(--paper);
+}
+
+/* /fundacja's own frame, on the body because its bar and its foot stand outside `.fp`.
+   `--vf-side`: the page's gutter, then a share of the window: up to 1240 of content, and wider with
+   the window past it, to 1720. It counts in `cqi`, so whatever stands on it is a size container (or
+   lies in one): `vw` would count the scrollbar.
+   `--vf-bar`: the height of the fixed bar, which every anchor and the opening's lines clear. */
+body.page-fundacja {
+  --edge-foot: var(--night);
+  --vf-side: max(var(--gutter), min((100cqi - 1240px) / 2, max(6.94cqi, (100cqi - 1720px) / 2)));
+  --vf-column-gap: clamp(32px, 5vw, 72px);
+  --vf-bar: calc(env(safe-area-inset-top, 0px) + 52px);
+}
+@media (min-width: 760px) and (min-height: 480px) {
+  body.page-fundacja {
+    --vf-bar: calc(env(safe-area-inset-top, 0px) + 80px);
+  }
 }
 
 /* The night: the ground the evenings' photographs were taken in (their darkest tones average a
@@ -79,8 +98,8 @@ body:is(.page-fundacja, .page-mecenat) {
   --fp-h2: clamp(32px, 4.5vw, 68px);
   --fp-title: clamp(22px, 2.5vw, 37px);
   --fp-day: clamp(20px, 2.2vw, 32px);
-  /* Air over an anchor's target: nothing is fixed over the page, so a link lands its block just
-     under the viewport's top rather than flush with it. */
+  /* Air over an anchor's target, so a link never lands its block flush with the viewport's top, or
+     with the bar /fundacja has there. */
   --fp-anchor-air: clamp(20px, 3vw, 40px);
 
   --fp-gap: clamp(24px, 3vw, 44px);
@@ -258,8 +277,7 @@ body:is(.page-fundacja, .page-mecenat) {
   text-decoration-color: currentColor;
 }
 
-/* A part's name (the donation; on /fundacja every part the contents list) at a programme title's
-   size. */
+/* A part's name (the donation) at a programme title's size. */
 .fp-way-name {
   margin: 0;
   font-size: var(--fp-title);
@@ -268,6 +286,51 @@ body:is(.page-fundacja, .page-mecenat) {
   letter-spacing: -0.006em;
   color: var(--ink);
   text-wrap: balance;
+}
+
+/* ── /fundacja's parts under the concerts ─────────────────────────────────────────────────────────
+   The invitation, the board and the registry open alike: air, then the name, trimmed to its
+   capitals so the gap under it is the one written here. An anchor lands on the name, under the bar,
+   and not on the air over it. */
+.vf-part {
+  --vf-part-air: clamp(120px, 17cqi, 250px);
+  margin-inline: var(--vf-side);
+  padding-top: var(--vf-part-air);
+  scroll-margin-top: calc(var(--vf-bar) + var(--fp-anchor-air) - var(--vf-part-air));
+}
+.vf-part-name {
+  margin: 0 0 clamp(28px, 3.4cqi, 52px);
+  font-family: inherit;
+  font-size: clamp(25px, 2.6cqi, 40px);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.12;
+  letter-spacing: -0.006em;
+  color: var(--ink);
+  text-box: trim-both cap alphabetic;
+  text-wrap: balance;
+}
+/* A road onward. The line is a background, so it can leave to the right under the pointer. */
+.vf-link {
+  color: inherit;
+  text-decoration: none;
+  padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.5s var(--ease-slow);
+}
+@media (hover: hover) {
+  .vf-link:hover {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+}
+.vf-more {
+  margin: clamp(36px, 4cqi, 60px) 0 0;
+  font-size: var(--fp-reading);
+}
+/* What the keyboard reaches never stops under the bar. */
+.vf :is(a, button) {
+  scroll-margin-block: calc(var(--vf-bar) + 16px) 24px;
 }
 
 /* ── The opening ──────────────────────────────────────────────────────────────────────────────────

@@ -35,6 +35,8 @@ const NARROW = 720;
 /** The entrance: the lines are drawn from the stem outwards once the mark stands. */
 const DRAW_DELAY_MS = 250;
 const DRAW_MS = 2600;
+/** Air between the bar over the opening and the highest line. */
+const UNDER_BAR = 8;
 /** Under this height the film's faces reach down to the controls: the lines sink away there, and the
  *  progress bar carries the drawing alone. */
 const LOW_WINDOW = 480;
@@ -187,11 +189,12 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
     // Where the mark carries a stem of its own the lines' stops on it; a hairline one is drawn over.
     const ownStem = markAcross.width * MARK_STEM_WIDTH;
     const nameSize = Number.parseFloat(getComputedStyle(name).fontSize);
+    const barFoot = Number.parseFloat(getComputedStyle(root).paddingTop);
     places = {
       needle: markAcross.left - rootLeft + markAcross.width / 2,
       stem: Math.max(STEM_MIN, ownStem),
       rest: {
-        top: height * 0.1,
+        top: Math.max(height * 0.1, barFoot + UNDER_BAR),
         bottom: nameBox.top - nameSize * 0.2 - height * 0.03,
         foot: markBox.top + (ownStem < STEM_MIN ? markBox.height * MARK_STEM_FOOT : 1),
       },

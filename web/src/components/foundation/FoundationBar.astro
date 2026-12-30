@@ -1,0 +1,130 @@
+---
+/**
+ * @file FoundationBar.astro
+ * @description /fundacja's bar: the page's four parts, fixed over it, so the registry a checker came
+ *  for is one step away from anywhere. The part being read is marked by the note of the ensemble's
+ *  mark, and past the opening the foundation's name, with the mark, stands at the left and leads
+ *  back up to it. Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ *
+ *  IT TAKES THE GROUND IT STANDS ON. Over the night it is chalk on a shade of the night, which
+ *  vanishes on the night itself and holds the words on a lit photograph; over the paper it is ink on
+ *  the paper. Which of the two it is over, which part is being read and whether the opening has
+ *  passed are scripts/foundation-bar's to say. What is dark says so itself, with `data-bar-night`.
+ *
+ *  ON A PHONE the four parts are the bar: they share the measure's one line, the two longer names in
+ *  their short form, and the name stays in the opening.
+ *
+ *  WITH SCRIPTS OFF nothing could tell it the ground, so it stands at the page's top as its contents
+ *  and scrolls away with the opening.
+ * @module components/foundation/FoundationBar
+ */
+import { FOUNDATION } from "../../data/foundation";
+
+interface Part {
+  readonly href: string;
+  readonly label: string;
+  /** The word on a phone, where the label is too long for a quarter of the line. */
+  readonly short?: string;
+}
+interface Props {
+  aria: string;
+  parts: readonly Part[];
+}
+const { aria, parts } = Astro.props;
+---
+
+<nav class="vf-bar" data-bar data-ground="night" aria-label={aria}>
+  <div class="vf-bar-in">
+    <a class="vf-bar-name" href="#tresc" aria-label={FOUNDATION.nameShort} data-desk="none"><span class="vf-bar-mark" aria-hidden="true"></span><span class="vf-bar-word">{FOUNDATION.nameShort}</span></a>
+    <ul>
+      {parts.map(({ href, label, short }) => (
+        <li>
+          <a href={href} data-bar-part>
+            {short ? <><span class="vf-bar-full">{label}</span><span class="vf-bar-short">{short}</span></> : label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<script>
+  import { setupFoundationBar } from "../../scripts/foundation-bar";
+
+  let drop: (() => void) | undefined;
+  const arm = (): void => {
+    drop?.();
+    const bar = document.querySelector<HTMLElement>("[data-bar]");
+    drop = bar ? setupFoundationBar(bar) : undefined;
+  };
+  // At once, not on `astro:page-load`: on a full load that waits for the page's every image.
+  arm();
+  document.addEventListener("astro:after-swap", arm);
+  document.addEventListener("astro:before-swap", () => {
+    drop?.();
+    drop = undefined;
+  });
+</script>
+
+<style>
+  .vf-bar {
+    --bar-note: var(--candle);
+    --bar-mark: var(--candle);
+    container-type: inline-size;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--vf-bar);
+    padding-top: env(safe-area-inset-top, 0px);
+    font-family: "Brygada 1918", Georgia, serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #f3efe4;
+    transition: color .35s;
+    pointer-events: none;
+  }
+  /* The mark's hairlines are ink on paper: in gold they would be gone. */
+  .vf-bar[data-ground="paper"] { --bar-note: var(--candle-display); --bar-mark: var(--ink); color: var(--ink); }
+
+  /* Both grounds are always there and one shows. Each lets go of the page below the words, so
+     nothing is cut by an edge. */
+  .vf-bar::before, .vf-bar::after { content: ""; position: absolute; inset: 0 0 auto; z-index: -1; transition: opacity .35s; }
+  .vf-bar::before { height: calc(100% + 16px); background: linear-gradient(var(--fp-paper) calc(100% - 20px), transparent); opacity: 0; }
+  .vf-bar::after { height: 150%; background: linear-gradient(color-mix(in oklab, var(--night) 84%, transparent), color-mix(in oklab, var(--night) 66%, transparent) 46%, color-mix(in oklab, var(--night) 26%, transparent) 78%, transparent); }
+  .vf-bar[data-ground="paper"]::before { opacity: 1; }
+  .vf-bar[data-ground="paper"]::after { opacity: 0; }
+
+  .vf-bar-in { display: flex; align-items: center; height: 100%; padding-inline: var(--vf-side); }
+  .vf-bar a { color: inherit; text-decoration: none; white-space: nowrap; pointer-events: auto; }
+  .vf-bar a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .vf-bar-name { display: none; }
+  .vf-bar ul { list-style: none; flex: 1; display: flex; justify-content: space-between; margin: 0; padding: 0; }
+  .vf-bar li a { position: relative; display: block; padding-block: 12px; }
+  .vf-bar-full { display: none; }
+
+  /* The note of the mark, at its own slant, under the part being read. */
+  .vf-bar li a::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 7px; height: 4.4px; margin-left: -3.5px; border-radius: 50%; background: var(--bar-note); transform: rotate(-22.7deg) scale(0); transition: transform .45s var(--ease-slow), background-color .35s; }
+  .vf-bar li a[aria-current]::after { transform: rotate(-22.7deg); }
+  @media (hover: hover) { .vf-bar li a:hover::after { transform: rotate(-22.7deg); } }
+
+  @container (max-width: 350px) { .vf-bar-in { font-size: 14px; } }
+  @container (min-width: 760px) {
+    .vf-bar-in { justify-content: space-between; font-size: 16px; }
+    .vf-bar ul { flex: none; gap: clamp(20px, 2.4cqi, 34px); }
+    .vf-bar-full { display: inline; }
+    .vf-bar-short { display: none; }
+    .vf-bar-word { display: none; }
+    .vf-bar-name { display: flex; align-items: center; gap: 12px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .5s, transform .5s var(--ease-slow), visibility 0s .5s; }
+    .vf-bar[data-past] .vf-bar-name { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+    /* The mark's raster master: under 110px its thin arm is lost in the vector (styles/base.css). */
+    .vf-bar-mark { width: 16px; height: 38px; background: var(--bar-mark); -webkit-mask: url(/logo-mark.png) center / contain no-repeat; mask: url(/logo-mark.png) center / contain no-repeat; transition: background-color .35s; }
+  }
+  /* Narrower, the mark stands for the name, or the name would read as the first of the parts. */
+  @container (min-width: 900px) { .vf-bar-word { display: inline; } }
+
+  @media (scripting: none) { .vf-bar { position: absolute; } }
+  @media print { .vf-bar { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .vf-bar, .vf-bar::before, .vf-bar::after, .vf-bar li a::after, .vf-bar-name, .vf-bar-mark { transition-duration: .01ms; transition-delay: 0s; }
+  }
+</style>

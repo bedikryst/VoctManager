@@ -34,7 +34,7 @@ const { programmes, press } = Astro.props;
 const timeline = (i: number): string => (i < programmes.length ? `--vf-window-${i}` : "none");
 ---
 
-<div class="vf-windows fp-night" style={`timeline-scope: ${programmes.map((_, i) => timeline(i)).join(", ")}`}>
+<div class="vf-windows fp-night" data-bar-night style={`timeline-scope: ${programmes.map((_, i) => timeline(i)).join(", ")}`}>
   {programmes.map((programme, i) => (
     <article class="vf-window" data-pin data-window style={`--ground: ${programme.frame.ground}; --veil: ${programme.frame.veil}; --own: ${timeline(i)}; --next: ${timeline(i + 1)}`}>
       <div class="vf-window-in">
@@ -88,7 +88,7 @@ const timeline = (i: number): string => (i < programmes.length ? `--vf-window-${
     .vf-window-foot, .vf-window-foot:last-child { padding-bottom: clamp(34px, 6svh, 56px); }
     /* The facts stand low here, in three columns, so the dark lets go of the photograph sooner. */
     .vf-window-foot { background: linear-gradient(to top, var(--ground) 0, color-mix(in oklab, var(--ground) 86%, transparent) 26%, color-mix(in oklab, var(--ground) 52%, transparent) 54%, color-mix(in oklab, var(--ground) 22%, transparent) 78%, transparent); }
-    .vf-window-credit { position: absolute; top: clamp(28px, 6svh, 56px); right: calc(var(--vf-side) * .36); padding: 0; background: none; writing-mode: vertical-rl; color: var(--ink); text-shadow: 0 0 10px var(--ground), 0 0 3px var(--ground); }
+    .vf-window-credit { position: absolute; top: calc(var(--vf-bar) + 16px); right: calc(var(--vf-side) * .36); padding: 0; background: none; writing-mode: vertical-rl; color: var(--ink); text-shadow: 0 0 10px var(--ground), 0 0 3px var(--ground); }
   }
 
   @media (scripting: none) { .vf-window { position: relative; } }

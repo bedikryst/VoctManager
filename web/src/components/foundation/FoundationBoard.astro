@@ -1,0 +1,54 @@
+---
+/**
+ * @file FoundationBoard.astro
+ * @description Who answers for the foundation: the board as three ledger rows, each a name set large,
+ *  the function the register gives it and the person's remit. Under them the road to /o-nas, where
+ *  the people are introduced. Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ *
+ *  A row rises as the scroll reaches it. Without scroll timelines and with reduced motion the rows
+ *  stand in place.
+ * @module components/foundation/FoundationBoard
+ */
+
+interface Props {
+  title: string;
+  members: readonly { readonly name: string; readonly functionLabel: string; readonly domain: string }[];
+  about: { readonly href: string; readonly label: string };
+}
+const { title, members, about } = Astro.props;
+---
+
+<section class="vf-part" id="zarzad" aria-labelledby="vf-board-name">
+  <h2 class="vf-part-name" id="vf-board-name">{title}</h2>
+  <ul class="vf-board">
+    {members.map((member) => (
+      <li>
+        <p class="vf-member-name">{member.name}</p>
+        <p class="vf-member-function">{member.functionLabel}</p>
+        <p class="vf-member-domain">{member.domain}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="vf-more"><a class="vf-link" href={about.href}>{about.label}</a></p>
+</section>
+
+<style>
+  .vf-board { list-style: none; margin: 0; padding: 0; }
+  .vf-board li { display: grid; gap: 4px var(--vf-column-gap); align-items: baseline; padding: 24px 0 26px; border-top: 1px solid var(--fp-rule); }
+  .vf-board p { margin: 0; }
+  /* The longest name is nine of its own size wide and never breaks. */
+  .vf-member-name { font-size: clamp(min(32px, 9cqi), 4.4cqi, 86px); line-height: 1.06; letter-spacing: -.02em; white-space: nowrap; color: var(--ink); }
+  .vf-member-function { font-size: var(--fp-reading); font-style: italic; line-height: 1.45; }
+  .vf-member-domain { font-size: var(--fp-reading); line-height: 1.5; text-wrap: pretty; }
+  @container (min-width: 860px) {
+    .vf-board li { grid-template-columns: minmax(0, 2.55fr) minmax(0, .85fr) minmax(0, 1.25fr); }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .vf-board li { view-timeline: --vf-member; }
+      .vf-board p { animation: vf-member-rise linear both; animation-timeline: --vf-member; animation-range: entry 0% entry 90%; }
+    }
+  }
+  @keyframes vf-member-rise { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+</style>

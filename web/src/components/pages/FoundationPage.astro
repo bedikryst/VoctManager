@@ -11,14 +11,17 @@
  *  foundation as a window of its own (FoundationWindows). The act of 15 IV 2026 turns the night into
  *  the paper of its statute (FoundationAct), and from there down the page is a document: what was
  *  sung since (FoundationAfterAct), then what the reader can do and who answers: the invitation
- *  beside the buildings that have hosted the cycle, the board, and the registry.
+ *  over the buildings that have hosted the cycle (FoundationInvitation), the board
+ *  (FoundationBoard) and the registry (FoundationRegistry). The foot is night again
+ *  (FoundationClosing).
  *  The three route files differ only in `lang`. Spec: docs/specs/web-foundation-build-2026-12.md
  *  (§ 4.2, the reader; § 9–11, the parts on paper; § 12, the direction "Noc i papier" and its
  *  stages).
  *
- *  ONE MEASURE, THREE COLUMNS. Every part stands on the opening's sides (`--vf-side`), and what
- *  stands beside something stands on three columns of it. The parts under the concerts open alike,
- *  with air and their name and no rule.
+ *  ONE MEASURE. Every part, the bar and the foot stand on the same sides (`--vf-side`), and the
+ *  parts under the concerts open alike, with air and their name (`.vf-part`): both are the pages'
+ *  shared styles (styles/foundation-page.css). This file holds what the parts are given, and each
+ *  part its own form.
  *
  *  EVERY CLAIM BESIDE ITS PROOF. A date and a place, a press link, the recording, the statute, a
  *  registry row: each opens without writing to anyone. The sound is there once, in the opening:
@@ -27,21 +30,20 @@
  *  says it has existed since then, and never that it runs the ensemble (the statute says it may).
  *
  *  THE INKS AND THE SIZES are shared with /mecenat (styles/foundation-page.css; `.fp-night` swaps
- *  paper and ink for the night); this file keeps the columns and what is particular to the parts
- *  under the concerts. A programme is shown by the frame its concert's page opens on
+ *  paper and ink for the night). A programme is shown by the frame its concert's page opens on
  *  (lib/foundationProgrammes). One face, Brygada 1918.
  *
- *  THE FOUNDATION'S OWN FRAME. Its opening carries its letterhead, and its foot is the foundation's
- *  (components/foundation/); the pointer, the scroll and the scrollbar are the system's.
+ *  THE FOUNDATION'S OWN FRAME. Its opening carries its letterhead, its bar names the page's four
+ *  parts and nothing of the site's (FoundationBar), and its foot is the foundation's; the pointer,
+ *  the scroll and the scrollbar are the system's.
  *
  *  NO AMOUNT, NO PERFORMER'S NAME. No cost, rate, total or proportion is published, and nothing
  *  says who has paid; an evening's partner is the credit its poster prints. The register and the
  *  count of free concerts are the corpus's (lib/foundationRecord). The board is named; the page's
  *  own words name nobody else who sings or plays (a composer is the programme's, not a performer).
  *
- *  The motion is the scroll's own: from the sentence to the last programme it runs on CSS scroll
- *  timelines, and a browser without them shows the page complete and still. The parts under them do
- *  not move. Every section reads complete with scripts off.
+ *  The motion is the scroll's own: it runs on CSS scroll timelines, and a browser without them shows
+ *  the page complete and still. Every section reads complete with scripts off.
  *
  *  WHAT IS A FACT AND WHERE IT COMES FROM. Registry, board functions and addresses are
  *  `data/foundation.ts`; the statute's path and whether the site leads here
@@ -51,33 +53,35 @@
  * @module components/pages/FoundationPage
  */
 import { getCollection } from "astro:content";
-import { Picture } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import FoundationFoot from "../foundation/FoundationFoot.astro";
 import FoundationAct from "../foundation/FoundationAct.astro";
 import FoundationAfterAct from "../foundation/FoundationAfterAct.astro";
+import FoundationBar from "../foundation/FoundationBar.astro";
+import FoundationBoard from "../foundation/FoundationBoard.astro";
+import FoundationClosing from "../foundation/FoundationClosing.astro";
+import FoundationInvitation from "../foundation/FoundationInvitation.astro";
+import FoundationRegistry from "../foundation/FoundationRegistry.astro";
 import FoundationOpening from "../foundation/FoundationOpening.astro";
 import FoundationSentence from "../foundation/FoundationSentence.astro";
 import FoundationWindows from "../foundation/FoundationWindows.astro";
 import { videoAsset, videoAssetAv1 } from "../../lib/videos";
-import { photo, photoOptional } from "../../lib/photos";
+import { photo } from "../../lib/photos";
 import { croppedShot } from "../../lib/croppedShot";
 import { romanDate } from "../../lib/foundationFrames";
+import { foundationHosts } from "../../lib/foundationHosts";
 import { fill, foundationProgrammes, unbroken } from "../../lib/foundationProgrammes";
-import { nbsp } from "../../lib/typo";
 import statutePage from "../../assets/documents/statut-s1.png";
 import { pageCopy } from "../../lib/pageCopy";
 import { longDate } from "../../lib/dates";
 import { concertKey, overlayValue } from "../../lib/copyOverlay";
 import { foundationRecord } from "../../lib/foundationRecord";
 import { FOUNDATION_ID, foundationNode } from "../../lib/foundationSchema";
-import { FOUNDATION, SOCIAL_NETWORK_NAMES } from "../../data/foundation";
+import { FOUNDATION } from "../../data/foundation";
 import { FOUNDATION_PAGE_LINKED, STATUTE_PATH } from "../../data/foundationSupport";
 import { FOUNDATION_CHROME, FUNDACJA_PAGE } from "../../i18n/content/fundacja";
 import { ABOUT_PAGE } from "../../i18n/content/o-nas";
 import { UI } from "../../i18n/ui";
 import { localizePath, pageI18n, SITE, type Locale } from "../../i18n/config";
-import { GOALS, goalClass } from "../../lib/plausible";
 import "../../styles/foundation-type.css";
 import "../../styles/foundation-page.css";
 
@@ -92,23 +96,24 @@ const t = FOUNDATION_CHROME[lang];
 const { path, alternates, available } = pageI18n("/fundacja", lang);
 const hrefConcerts = localizePath("/koncerty", lang);
 const hrefAbout = localizePath("/o-nas", lang);
-const hrefPrivacy = localizePath("/polityka-prywatnosci", lang);
-const hrefTerms = localizePath("/regulamin-darowizn", lang);
-const hrefPress = localizePath("/press", lang);
 
 const concerts = await getCollection("concerts");
 
 // Every sung evening of the cycle, the liturgy among them, and the counts made from them.
 const record = foundationRecord(concerts, lang);
 
-// The address in the pieces it may break between: at its comma, never inside the postcode.
-const addressPieces: readonly string[] = FOUNDATION.addressLine.split(", ");
+// The page's four parts, in the bar. A part is named there by its own heading, but for the board's,
+// which asks a question, and the concerts', which no eye reads.
+const barParts = [
+  { href: "#koncerty", label: UI[lang].nav.concerts },
+  { href: "#zaproszenie", label: copy.invitation.h2, short: t.bar.invitationShort },
+  { href: "#zarzad", label: t.bar.board },
+  { href: "#fundacja-i-dokumenty", label: copy.registry.h2, short: t.bar.registryShort },
+];
 
-// ── 1 · Who sings, how the public came in, and what the page holds ───────────────────────────
+// ── 1 · Who sings, and how the public came in ────────────────────────────────────────────────
 // The answers the opening leaves to the page: the ensemble by its name, before anything calls it
-// "the ensemble", and the concerts free to enter, counted from the register. Under them the page's
-// contents, every road under the heading of the part it leads to, so a checker who came for the
-// board or the registry number is one step from it; the statute last, the one that leaves the page.
+// "the ensemble", and the concerts free to enter, counted from the register.
 // The lines are balanced, so their breaks move with the width: the cycle's name stays whole, the
 // year with its preposition and the two counts together.
 const singersLine = fill(
@@ -119,13 +124,6 @@ const admissionLine = fill(copy.cycle.admission.replace(/\{free\}.{1,8}\{concert
   free: String(record.freeConcerts),
   concerts: String(record.concerts),
 });
-const roads = [
-  { href: "#koncerty", label: copy.cycle.registerLabel },
-  { href: "#zaproszenie", label: copy.invitation.h2 },
-  { href: "#zarzad", label: copy.board.h2 },
-  { href: "#fundacja-i-dokumenty", label: copy.registry.h2 },
-  { href: STATUTE_PATH, label: copy.registry.statuteLink },
-];
 
 // ── 2 · The concerts, and the act between them ──────────────────────────────────────────────
 // Every programme once, in the order of its first evening: a window each up to the foundation's
@@ -165,18 +163,7 @@ const film = {
 };
 
 // ── 4 · The invitation ───────────────────────────────────────────────────────────────────────
-// Decided in a conversation, so it carries no sentence: its act (the name and the booking address)
-// and its proof, every building the cycle was sung in, once, in the order of its first evening. A
-// liturgy was not a concert anybody hosted, so it stays out, as it stays out of every count.
-const hosts: string[] = [];
-for (const p of record.performances) {
-  if (p.liturgy) continue;
-  const line = nbsp([p.place, p.town].filter(Boolean).join(", "));
-  if (!hosts.includes(line)) hosts.push(line);
-}
-const bookingMail = FOUNDATION.mail.booking;
-const bookingHref = `mailto:${bookingMail}?subject=${encodeURIComponent(copy.invitation.bookingSubject)}`;
-const foundationMail = FOUNDATION.mail.foundation;
+const hosts = foundationHosts(concerts, record, lang);
 
 // ── 5 · Who answers, and the registry ────────────────────────────────────────────────────────
 // The function is the register's (data), its words are copy; the domain is /o-nas's line, read
@@ -186,33 +173,32 @@ const board = FOUNDATION.board.map((member) => {
   const role = about.governance.roles.find((r) => r.id === member.id);
   if (!role) throw new Error(`[fundacja] no governance role on /o-nas for board member "${member.id}".`);
   return {
-    ...member,
+    name: member.name,
     functionLabel: member.function === "president" ? copy.board.president : copy.board.vicePresident,
     // /o-nas sets a remit as middle-dot-separated words; this page reads it as a list.
     domain: role.role.split(/\s*·\s*/).join(", "),
-    portrait: photoOptional(`fundacja-zarzad-${member.id}`),
   };
 });
-// All or none: one face beside two blank cells reads worse than three names. The portraits are
-// real photographs made to one brief (4:5, same head size, same light); none is drawn or
-// generated, because a made-up face costs a trust page more than no face.
-const boardPortraits = board.every((b) => b.portrait);
 
 const firstYear = Number(FOUNDATION.foundedOn.slice(0, 4));
-const reportsLine = fill(copy.registry.reports, { year: String(firstYear), approvalYear: String(firstYear + 1) });
-// The seat is given in its pieces, so the narrow column breaks it at the comma, never at the
-// postcode's hyphen.
-const registryRows: readonly { readonly term: string; readonly value: string | readonly string[] }[] = [
+const reportsLine = fill(copy.registry.reports.replace(" {year}", unbroken), { year: String(firstYear), approvalYear: String(firstYear + 1) });
+const registryRows = [
   { term: copy.registry.name, value: FOUNDATION.name },
-  { term: copy.registry.seat, value: addressPieces },
-  { term: "KRS", value: FOUNDATION.registry.krs },
-  { term: "NIP", value: FOUNDATION.registry.nip },
-  { term: "REGON", value: FOUNDATION.registry.regon },
+  // In its pieces, so the column breaks it at the comma, never at the postcode's hyphen.
+  { term: copy.registry.seat, value: FOUNDATION.addressLine.split(", ") },
+  { term: "KRS", value: FOUNDATION.registry.krs, copy: true },
+  { term: "NIP", value: FOUNDATION.registry.nip, copy: true },
+  { term: "REGON", value: FOUNDATION.registry.regon, copy: true },
   { term: copy.registry.founded, value: longDate(FOUNDATION.foundedOn, lang) },
   { term: copy.registry.registered, value: longDate(FOUNDATION.registeredOn, lang) },
   { term: copy.registry.supervisionLabel, value: copy.registry.supervision },
   { term: copy.registry.representationLabel, value: copy.registry.representation },
-  { term: copy.registry.residentLabel, value: FOUNDATION.ensemble },
+];
+const documents = [
+  { href: STATUTE_PATH, label: copy.registry.statuteLink },
+  { href: localizePath("/polityka-prywatnosci", lang), label: copy.registry.privacyLink },
+  { href: localizePath("/regulamin-darowizn", lang), label: copy.registry.termsLink },
+  { href: localizePath("/press", lang), label: copy.registry.pressLink },
 ];
 
 // The social card is the foundation's own first concert seen over its listeners' heads.
@@ -263,12 +249,14 @@ const jsonLd = {
 
   <a class="skip-link" href="#tresc">{UI[lang].skipToContent}</a>
 
+  <FoundationBar aria={t.contentsAria} parts={barParts} />
+
   <main id="tresc" class="fp vf">
     {/* ── The night: the name and the recording, who sings, the concerts before the act ─────── */}
     <div class="fp-night">
       <FoundationOpening lang={lang} legalForm={t.legalForm} listen={copy.opening.listen} pause={t.pause} filmAria={t.filmAria} film={film} />
     </div>
-    <FoundationSentence lang={lang} aria={t.cycleAria} singers={singersLine} admission={admissionLine} contentsAria={t.contentsAria} roads={roads} />
+    <FoundationSentence lang={lang} aria={t.cycleAria} singers={singersLine} admission={admissionLine} />
 
     {/* The heading is for whoever moves by headings: to the eye the first window says it. */}
     <section id="koncerty" aria-labelledby="vf-record-name" data-pins>
@@ -283,119 +271,33 @@ const jsonLd = {
         document={{ href: STATUTE_PATH, label: copy.registry.statuteLink, shot: statuteShot }}
       />
       <FoundationAfterAct entries={programmes.after} liturgy={copy.cycle.liturgy} press={copy.cycle.press} />
-      <p class="fp-measure fp-more vf-record-more"><a class="fp-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
+      <p class="vf-more vf-record-more"><a class="vf-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
     </section>
 
-    {/* ── The invitation ──────────────────────────────────────────────────────────────────── */}
-    {/* What the reader can do starts here, after the record. The act in c1 (the name, and the
-        address at the largest size the column holds on one line), the buildings that have hosted
-        the cycle as its proof from c2, their label on the name's baseline. */}
-    <section class="vf-part" id="zaproszenie" aria-labelledby="vf-invitation-name">
-      <div class="fp-measure vf-cols">
-        <div class="vf-way-act">
-          <h2 class="fp-way-name vf-head" id="vf-invitation-name">{copy.invitation.h2}</h2>
-          <p class="vf-address"><a class={goalClass(GOALS.mailBooking)} href={bookingHref}>{bookingMail}</a></p>
-        </div>
-        <div class="vf-hosts">
-          <h3 class="fp-label vf-hosts-label">{copy.invitation.hostsLabel}</h3>
-          <ul class="vf-hosts-list">
-            {hosts.map((line) => <li>{line}</li>)}
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    {/* ── Who answers ───────────────────────────────────────────────────────────────────── */}
-    {/* The three members stand on the register's three columns, without rules of their own. */}
-    <section class="vf-part" id="zarzad" aria-label={t.boardAria}>
-      <div class="fp-measure">
-        <h2 class="fp-way-name vf-head">{copy.board.h2}</h2>
-        <ul class="vf-board-list">
-          {board.map((member) => (
-            <li class="vf-member">
-              {boardPortraits && member.portrait && (
-                <figure class="vf-portrait">
-                  {/* A face beside the name it belongs to: decorative, empty alt. */}
-                  <Picture
-                    src={member.portrait}
-                    formats={["avif", "webp"]}
-                    widths={[320, 480, 720]}
-                    width={Math.min(member.portrait.width, 720)}
-                    sizes="(min-width: 1440px) 365px, (min-width: 1024px) 26vw, (min-width: 720px) 29vw, 92vw"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </figure>
-              )}
-              <p class="vf-member-name">{member.name}</p>
-              <p class="vf-member-function">{member.functionLabel}</p>
-              <p class="vf-member-domain">{member.domain}</p>
-            </li>
-          ))}
-        </ul>
-        <p class="fp-more vf-board-more"><a class="fp-link" href={hrefAbout}>{copy.board.aboutLink}</a></p>
-      </div>
-    </section>
-
-    {/* ── The registry ────────────────────────────────────────────────────────────────────── */}
-    {/* What a checker copies (the registry and the address) on the first column, label over value;
-        what a checker reads (purposes, documents, reports) on the two beside it, from the first
-        label's baseline. The foot closes it. */}
-    <section class="vf-part vf-registry" id="fundacja-i-dokumenty" aria-label={t.registryAria}>
-      <div class="fp-measure">
-        <h2 class="fp-way-name vf-head">{copy.registry.h2}</h2>
-        <div class="vf-cols">
-          <div class="vf-registry-facts">
-            <dl class="vf-registry-rows">
-              {registryRows.map(({ term, value }) => (
-                <div class="vf-registry-row">
-                  <dt>{term}</dt>
-                  <dd>{typeof value === "string" ? value : value.map((piece, k) => <>{k > 0 && ", "}<span class="vf-unbroken">{piece}</span></>)}</dd>
-                </div>
-              ))}
-            </dl>
-            <p class="vf-registry-contact">
-              <span class="fp-label vf-registry-label">{copy.registry.contactLead}</span>
-              <a class="vf-registry-mail" href={`mailto:${foundationMail}`}>{foundationMail}</a>
-              <button type="button" class="copy-btn" data-copy={foundationMail} data-copied={t.copied} aria-label={t.copyAria.replace("{what}", foundationMail)}>
-                <span class="copy-label">{t.copy}</span>
-              </button>
-            </p>
-          </div>
-
-          <div class="vf-registry-read">
-            <h3 class="fp-label vf-registry-label">{copy.registry.goalsLabel}</h3>
-            {/* `role`: Safari drops a list's semantics with its markers, and the letters are drawn. */}
-            <ol class="vf-goals" role="list">
-              {copy.registry.goals.map((goal) => <li>{goal.text}</li>)}
-            </ol>
-            <p class="vf-registry-text vf-registry-muted">{copy.registry.legalNote}</p>
-
-            <h3 class="fp-label vf-registry-label">{copy.registry.documentsLabel}</h3>
-            <ul class="vf-documents">
-              <li><a href={STATUTE_PATH}>{copy.registry.statuteLink}</a></li>
-              <li><a href={hrefPrivacy}>{copy.registry.privacyLink}</a></li>
-              <li><a href={hrefTerms}>{copy.registry.termsLink}</a></li>
-              <li><a href={hrefPress}>{copy.registry.pressLink}</a></li>
-            </ul>
-            <p class="vf-registry-text vf-registry-muted">{reportsLine}</p>
-
-            {FOUNDATION.socials.length > 0 && (
-              <p class="vf-registry-text">
-                {copy.registry.socialLead}
-                {FOUNDATION.socials.map((profile) => (
-                  <>{" "}<a class="vf-social" href={profile.url} rel="me noopener">{SOCIAL_NETWORK_NAMES[profile.network]}</a></>
-                ))}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
+    {/* ── The paper: what the reader can do, who answers, and the registry ──────────────────── */}
+    <FoundationInvitation
+      title={copy.invitation.h2}
+      mail={FOUNDATION.mail.booking}
+      subject={copy.invitation.bookingSubject}
+      hostsLabel={copy.invitation.hostsLabel}
+      hosts={hosts}
+    />
+    <FoundationBoard title={copy.board.h2} members={board} about={{ href: hrefAbout, label: copy.board.aboutLink }} />
+    <FoundationRegistry
+      title={copy.registry.h2}
+      rows={registryRows}
+      contact={{ label: copy.registry.contactLabel, mail: FOUNDATION.mail.foundation }}
+      goalsLabel={copy.registry.goalsLabel}
+      goals={copy.registry.goals}
+      legalNote={copy.registry.legalNote}
+      documentsLabel={copy.registry.documentsLabel}
+      documents={documents}
+      reports={reportsLine}
+      words={{ copy: t.copy, copied: t.copied, copyAria: t.copyAria }}
+    />
   </main>
 
-  <FoundationFoot current="/fundacja" lang={lang} availableLocales={available} />
+  <FoundationClosing lang={lang} availableLocales={available} />
 
   <script>
     import "../../scripts/copy-fields.ts";
@@ -418,100 +320,7 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
-  /* The sizes and the two inks are the pages' shared system (styles/foundation-page.css). What
-     follows is this page's measure and columns, and what is particular to a part under the
-     concerts; the parts above bring their own styles (components/foundation). */
-
-  /* ── The measure, the columns and the parts ──────────────────────────────────────────────────
-     The sides are the page's gutter, then a share of the window: up to 1240 of content, and wider
-     with the window past it, to 1720. `cqi` rather than `vw`, which counts the scrollbar. Three
-     columns; two from 720px, one under it. What stands side by side shares its first baseline. A
-     part opens with its air and its name; the anchor lands on the name, not on the air over it.
-     The names are trimmed to their capitals, so every gap is the one written here. A browser
-     without `text-box` adds the line's own air. */
-  .vf {
-    --vf-side: max(var(--gutter), min((100cqi - 1240px) / 2, max(6.94cqi, (100cqi - 1720px) / 2)));
-    --vf-column-gap: clamp(32px, 5vw, 72px);
-    --vf-part-air: clamp(88px, 10vw, 152px);
-    --vf-head-gap: clamp(28px, 3.4vw, 48px);
-    container-type: inline-size;
-  }
-  .vf .fp-measure { box-sizing: border-box; max-width: none; padding-inline: var(--vf-side); }
-  .vf-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .vf-part { padding-top: var(--vf-part-air); scroll-margin-top: calc(var(--fp-anchor-air) - var(--vf-part-air)); }
-  .vf-head { margin-bottom: var(--vf-head-gap); text-box: trim-both cap alphabetic; }
-  .vf-unbroken { white-space: nowrap; }
-  @media (min-width: 720px) {
-    .vf-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--fp-gap); align-items: first baseline; }
-  }
-  @media (min-width: 1024px) {
-    .vf-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--vf-column-gap); }
-  }
-
-  .vf-record-more { margin-top: clamp(40px, 5vw, 72px); }
-
-  /* ── The invitation (F8) ─────────────────────────────────────────────────────────────────────
-     Phone: the act, then the buildings. From 720px the act in c1 and the buildings from c2. The
-     address is the act itself, at the largest size c1 holds on one line. */
-  .vf-way-act .vf-head { margin-bottom: 24px; }
-  .vf-address { margin: 0; font-size: var(--fp-lead); font-weight: 500; line-height: 1.2; }
-  .vf-address a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .18em; text-decoration-thickness: 1px; overflow-wrap: anywhere; transition: text-decoration-color .25s var(--ease); }
-  .vf-address a:hover, .vf-address a:focus-visible { text-decoration-color: currentColor; }
-  .vf-hosts { margin-top: clamp(28px, 6vw, 40px); }
-  .vf-hosts-label { margin: 0; }
-  /* A hanging indent: a building whose name wraps on a phone stays one item, never reads as two. */
-  .vf-hosts-list { list-style: none; margin: 10px 0 0; padding: 0; font-size: var(--fp-reading); line-height: 1.5; color: var(--ink); }
-  .vf-hosts-list li { padding-left: 1.2em; text-indent: -1.2em; }
-  @media (min-width: 720px) { .vf-hosts { grid-column: 2 / -1; margin: 0; } }
-
-  /* ── Who answers ─────────────────────────────────────────────────────────────────────────────
-     The three members side by side from 720px (stacked on a phone), on the register's columns from
-     1024px: the name at the reading size, the function under it, the remit as running text. */
-  .vf-board-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
-  @media (min-width: 720px) { .vf-board-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--fp-gap); } }
-  @media (min-width: 1024px) { .vf-board-list { column-gap: var(--vf-column-gap); } }
-  .vf-board-more { margin-top: clamp(24px, 2.6vw, 36px); }
-  .vf-portrait { margin: 0 0 16px; aspect-ratio: 4 / 5; overflow: hidden; }
-  .vf-portrait :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .vf-member-name { margin: 0; font-weight: 500; font-size: var(--fp-reading); line-height: 1.3; color: var(--ink); }
-  .vf-member-function { margin: 4px 0 0; font-size: var(--fp-small); font-style: italic; color: var(--fp-muted); }
-  .vf-member-domain { margin: 10px 0 0; font-size: var(--fp-reading); line-height: 1.55; color: var(--ink); text-wrap: pretty; }
-
-  /* ── The registry ────────────────────────────────────────────────────────────────────────────
-     Its rows the label over the value, a hairline between them and none over the first; the foot
-     closes it. */
-  .vf-registry {
-    --reg-ink: var(--ink);
-    --reg-muted: var(--fp-muted);
-    --reg-rule: var(--fp-rule);
-    padding-bottom: clamp(56px, 6vw, 96px);
-  }
-  .vf-registry a { color: var(--reg-ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 30%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; transition: text-decoration-color .25s var(--ease); }
-  .vf-registry a:hover, .vf-registry a:focus-visible { text-decoration-color: currentColor; }
-  .vf-registry-rows { margin: 0; }
-  .vf-registry-row { display: grid; gap: 2px; padding: 12px 0 14px; border-bottom: 1px solid var(--reg-rule); }
-  .vf-registry-row:first-child { padding-top: 0; }
-  .vf-registry-row dt { font-size: var(--fp-small); line-height: 1.4; color: var(--reg-muted); }
-  .vf-registry-row dd { margin: 0; font-size: var(--fp-reading); line-height: 1.45; color: var(--reg-ink); font-variant-numeric: lining-nums tabular-nums; }
-  .vf-registry-contact { margin: clamp(32px, 3.4vw, 44px) 0 0; font-size: var(--fp-reading); display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
-  .vf-registry-contact .vf-registry-label { flex-basis: 100%; margin: 0; }
-  .vf-registry-mail { font-weight: 500; font-size: var(--fp-reading); overflow-wrap: anywhere; }
-  /* On a phone the reading column follows the facts; beside them it starts on their line. */
-  .vf-registry-read { margin-top: 56px; }
-  @media (min-width: 720px) { .vf-registry-read { grid-column: 2 / -1; margin-top: 0; } }
-  .vf-registry-label { display: block; margin: clamp(32px, 3.4vw, 44px) 0 12px; }
-  .vf-registry-read > :first-child { margin-top: 0; }
-  .vf-registry-text { margin: 20px 0 0; max-width: 40em; font-size: var(--fp-reading); line-height: 1.6; color: var(--reg-ink); }
-  .vf-registry-muted { font-size: var(--fp-small); color: var(--reg-muted); }
-  /* The aims lettered a–g, as § 5 ust. 2 letters them, so a citation by letter finds its line. The
-     letters are drawn, since a marker is set against its text and would leave the column's edge. */
-  .vf-goals { list-style: none; counter-reset: goal; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 40em; font-size: var(--fp-reading); line-height: 1.55; color: var(--reg-ink); }
-  .vf-goals li { counter-increment: goal; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); }
-  .vf-goals li::before { content: counter(goal, lower-alpha) "."; color: var(--reg-muted); }
-  .vf-documents { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px var(--vf-column-gap); font-size: var(--fp-reading); }
-  @media (min-width: 1024px) { .vf-documents { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  /* Air after a network, so a wrapped line never starts indented. */
-  .vf-social:not(:last-child) { margin-right: .5em; }
-  .vf-registry :global(.copy-btn) { color: var(--reg-muted); }
-  .vf-registry :global(.copy-btn:hover), .vf-registry :global(.copy-btn.is-copied) { color: var(--reg-ink); }
+  /* Everything in the page counts its sides in the window's own width, without the scrollbar. */
+  .vf { container-type: inline-size; }
+  .vf-record-more { margin-inline: var(--vf-side); }
 </style>

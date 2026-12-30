@@ -1,0 +1,117 @@
+---
+/**
+ * @file FoundationInvitation.astro
+ * @description What /fundacja's reader can do after the record: invite the ensemble. The act is its
+ *  name and the booking address set across the measure; the proof is every building that has hosted
+ *  the cycle. It is decided in a conversation, so no sentence stands between the two.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ *
+ *  A BUILDING'S NAME SHOWS THE BUILDING. Under a pointer the name brings up a photograph of a
+ *  concert inside it, with its photographer, and the other names step back. It is pure CSS on the
+ *  list itself, a decoration no information depends on: the names are the list, and every photograph
+ *  stands on its concert's page. A touch screen and a window without room beside the list get the
+ *  names alone and load no photograph.
+ *
+ *  THE ADDRESS FILLS THE MEASURE because its size is the measure divided by its own width in this
+ *  face, on one line, and on two where one would be small. Another address has another width, so the
+ *  build stops and asks for it to be measured again.
+ * @module components/foundation/FoundationInvitation
+ */
+import { Picture } from "astro:assets";
+import type { HostView } from "../../lib/foundationHosts";
+import { GOALS, goalClass } from "../../lib/plausible";
+
+interface Props {
+  title: string;
+  mail: string;
+  /** The subject the reader's mail client opens with. */
+  subject: string;
+  hostsLabel: string;
+  hosts: readonly HostView[];
+}
+const { title, mail, subject, hostsLabel, hosts } = Astro.props;
+
+const MEASURED = "booking@voctensemble.com";
+if (mail !== MEASURED) {
+  throw new Error(`[fundacja] the booking address is set to the width of "${MEASURED}": measure "${mail}" for .vf-invite-mail.`);
+}
+const split = mail.indexOf("@") + 1;
+---
+
+<section class="vf-part vf-invite" id="zaproszenie" aria-labelledby="vf-invitation-name">
+  <h2 class="vf-part-name" id="vf-invitation-name">{title}</h2>
+  <p class="vf-invite-act">
+    <a class:list={["vf-invite-mail", goalClass(GOALS.mailBooking)]} href={`mailto:${mail}?subject=${encodeURIComponent(subject)}`}><span>{mail.slice(0, split)}</span><span>{mail.slice(split)}</span></a>
+  </p>
+
+  <div class="vf-hosts">
+    <h3 class="fp-label vf-hosts-label">{hostsLabel}</h3>
+    <ul class="vf-hosts-list">
+      {hosts.map(({ building, town, frame }) => (
+        <li data-framed={frame ? "" : undefined}>
+          <span class="vf-host">{building}{town && <>, <i>{town}</i></>}</span>
+          {frame && (
+            <span class="vf-host-shot" aria-hidden="true">
+              <span class="vf-host-frame">
+                <Picture src={frame.image} formats={["avif", "webp"]} widths={[480, 720, 960]} width={Math.min(frame.image.width, 960)} sizes="50vw" alt="" loading="lazy" decoding="async" style={`object-position: ${frame.position}`} />
+              </span>
+              {frame.credit && <span class="vf-host-credit">{frame.credit}</span>}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .vf-invite .vf-part-name { margin-bottom: clamp(20px, 2.2cqi, 34px); }
+
+  /* The gold line is the address's underline; under the pointer the ink is drawn over it. */
+  .vf-invite-act { margin: 0; }
+  .vf-invite-mail { position: relative; display: block; padding-bottom: .14em; font-size: calc((100cqi - 2 * var(--vf-side)) / 8.16); line-height: 1.02; letter-spacing: -.028em; color: var(--ink); text-decoration: none; }
+  .vf-invite-mail span { display: block; }
+  .vf-invite-mail::before, .vf-invite-mail::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--candle); }
+  .vf-invite-mail::after { background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform .8s var(--ease-slow); }
+  @media (hover: hover) { .vf-invite-mail:hover::after { transform: none; } }
+  @container (min-width: 640px) {
+    .vf-invite-mail { font-size: calc((100cqi - 2 * var(--vf-side)) / 12.72); }
+    .vf-invite-mail span { display: inline; }
+  }
+
+  .vf-hosts { position: relative; margin-top: clamp(56px, 8cqi, 124px); }
+  .vf-hosts-label { margin: 0; font-size: var(--fp-small); }
+  .vf-hosts-list { list-style: none; margin: 12px 0 0; padding: 0; }
+  .vf-hosts-list li { padding: 5px 0; font-size: clamp(20px, 2.3cqi, 44px); line-height: 1.26; letter-spacing: -.01em; }
+  .vf-host { display: inline-block; text-wrap: pretty; transition: opacity .35s, transform .6s var(--ease-slow); }
+  .vf-host i { color: var(--candle-display); }
+  .vf-host-shot { display: none; }
+
+  /* The town's gold is large type from here down, and below it the ink that small gold needs. */
+  @container (max-width: 1040px) { .vf-host i { color: var(--candle-ink); } }
+
+  @media (hover: hover) and (pointer: fine) {
+    @container (min-width: 960px) {
+      .vf-hosts-list li { width: fit-content; }
+      .vf-host-shot { position: absolute; right: 0; bottom: 6px; display: block; width: 25%; pointer-events: none; }
+      /* Waiting, the photograph is transparent and not clipped away: a lazy image inside a closed
+         clip counts as off screen, and would start to load only under the pointer. */
+      .vf-host-frame { display: block; aspect-ratio: 4 / 5; overflow: clip; opacity: 0; transition: opacity .3s; }
+      .vf-host-frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.2s var(--ease-slow); }
+      .vf-host-credit { position: absolute; top: 100%; left: 0; margin-top: 8px; font-size: 13px; line-height: 1.4; letter-spacing: 0; color: var(--fp-muted); opacity: 0; transition: opacity .3s; }
+
+      .vf-hosts-list:has([data-framed]:hover) .vf-host { opacity: .3; }
+      .vf-hosts-list [data-framed]:hover .vf-host { opacity: 1; transform: translateX(14px); }
+      [data-framed]:hover .vf-host-shot { z-index: 1; }
+      [data-framed]:hover .vf-host-frame { opacity: 1; transition-duration: 0s; animation: vf-host-rise .75s var(--ease-slow); }
+      [data-framed]:hover .vf-host-frame :global(img) { transform: none; }
+      [data-framed]:hover .vf-host-credit { opacity: 1; transition-delay: .35s; }
+    }
+  }
+  @keyframes vf-host-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .vf-host-frame { animation: none !important; }
+    .vf-invite-mail::after, .vf-host, .vf-host-frame, .vf-host-frame :global(img), .vf-host-credit { transition-duration: .01ms; transition-delay: 0s; }
+    .vf-hosts-list [data-framed]:hover .vf-host { transform: none; }
+  }
+</style>

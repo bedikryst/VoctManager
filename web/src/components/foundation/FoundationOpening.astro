@@ -61,6 +61,7 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
 <header
   class="vf-opening"
   data-opening
+  data-bar-night
   data-entrance="play"
   data-phase="rest"
   data-film={film.src}
@@ -129,7 +130,8 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
 
 <style>
   /* ── The window ──────────────────────────────────────────────────────────────────────────────
-     On the page's measure (`--vf-side`, components/pages/FoundationPage). `--name` is the size at which the mark and the name fill the measure on one
+     On the page's measure (`--vf-side`, styles/foundation-page.css). Its padding is the bar's place,
+     which the lines keep clear of; everything in it is placed from the window's edges. `--name` is the size at which the mark and the name fill the measure on one
      line. A window lower than its text needs (a phone on its side) grows to hold it. The ink is a
      step warmer than the paper under it: at this size the paper's own white glares on the night. */
   .vf-opening {
@@ -138,6 +140,7 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
     position: relative;
     height: 100svh;
     min-height: calc(14vw + 230px);
+    padding-top: var(--vf-bar);
     overflow: clip;
     background: var(--night);
     color: var(--ink);

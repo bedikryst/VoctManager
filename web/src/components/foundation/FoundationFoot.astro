@@ -1,20 +1,19 @@
 ---
 /**
  * @file FoundationFoot.astro
- * @description The foot of /fundacja and /mecenat: one quiet line in Brygada 1918. Spec:
- *  docs/specs/web-foundation-build-2026-12.md § 5.
+ * @description The foot of /mecenat: one quiet line in Brygada 1918. Spec:
+ *  docs/specs/web-foundation-build-2026-12.md § 5. /fundacja ends on FoundationClosing.
  *
- *  NOT THE ENSEMBLE'S FOOTER. /fundacja's data band already prints the registry, the contact, the
- *  documents and the socials, and the name, seat, KRS and NIP head both pages (/fundacja's
- *  opening, /mecenat's letterhead); the site footer under them repeated the registry in the
- *  ensemble's idiom. What is left is the line a page ends on: whose page it is, the colophon, the
- *  privacy policy, and the notice list's road (people give to what they take part in).
+ *  NOT THE ENSEMBLE'S FOOTER. The name, seat, KRS and NIP head the page (its letterhead); the site
+ *  footer under them would repeat the registry in the ensemble's idiom. What is left is the line a
+ *  page ends on: whose page it is, the colophon, the privacy policy, and the notice list's road
+ *  (people give to what they take part in).
  *
- *  THE PAGES' DOORS. Neither head carries navigation, so the foot is where the two pages
- *  reach each other and the ensemble: the foundation and patronage, each as the word the bar and
- *  the breadcrumb give its page, marked where the reader is; `VoctEnsemble` (the road to the
- *  ensemble's site, needing no other word); the language switch, when there is a choice. While the
- *  site does not lead to /fundacja (FOUNDATION_PAGE_LINKED) only /fundacja itself prints its word.
+ *  THE PAGE'S DOORS. The letterhead carries no navigation, so the foot is where the page reaches
+ *  the foundation and the ensemble: the foundation and patronage, each as the word the bar and the
+ *  breadcrumb give its page, the reader's own marked; `VoctEnsemble` (the road to the ensemble's
+ *  site, needing no other word); the language switch, when there is a choice. The foundation's word
+ *  is printed while the site leads to its page (FOUNDATION_PAGE_LINKED).
  *
  *  `site-foot`: the page's footer as BaseLayout knows it, so the iOS edge band takes the foot's
  *  ground (`--edge-foot`) when it scrolls into view.
@@ -27,14 +26,13 @@ import { UI } from "../../i18n/ui";
 import { languageOptions, localizePath, type Locale } from "../../i18n/config";
 
 interface Props {
-  current: "/fundacja" | "/mecenat";
   lang: Locale;
   availableLocales: Locale[];
 }
-const { current, lang, availableLocales } = Astro.props;
+const { lang, availableLocales } = Astro.props;
 const t = UI[lang];
 const year = new Date().getFullYear();
-const langOptions = languageOptions(current, lang, availableLocales);
+const langOptions = languageOptions("/mecenat", lang, availableLocales);
 ---
 
 <footer class="site-foot vf-foot" data-desk="none">
@@ -42,15 +40,11 @@ const langOptions = languageOptions(current, lang, availableLocales);
     <p class="vf-foot-owner">© {year} {FOUNDATION.name}</p>
     <nav aria-label={t.foundationFoot.ariaNav}>
       <ul class="vf-foot-links">
-        {(FOUNDATION_PAGE_LINKED || current === "/fundacja") && (
-          <li>
-            <a href={localizePath("/fundacja", lang)} aria-current={current === "/fundacja" ? "page" : undefined}>
-              {t.nav.foundation}
-            </a>
-          </li>
+        {FOUNDATION_PAGE_LINKED && (
+          <li><a href={localizePath("/fundacja", lang)}>{t.nav.foundation}</a></li>
         )}
         <li>
-          <a href={localizePath("/mecenat", lang)} aria-current={current === "/mecenat" ? "page" : undefined}>
+          <a href={localizePath("/mecenat", lang)} aria-current="page">
             {t.footer.patronage}
           </a>
         </li>
@@ -85,7 +79,7 @@ const langOptions = languageOptions(current, lang, availableLocales);
   }
 
   /* The pages' measure, held by the margins rather than padding, so the hairline that opens the
-     line runs across the measure only. Both pages end on paper. */
+     line runs across the measure only. The page ends on paper. */
   .vf-foot-in {
     margin-inline: max(var(--gutter), calc((100% - 1240px) / 2));
     padding: clamp(28px, 3vw, 40px) 0 calc(env(safe-area-inset-bottom, 0px) + clamp(36px, 4vw, 56px));

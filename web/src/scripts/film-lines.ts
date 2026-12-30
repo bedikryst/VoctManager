@@ -6,7 +6,8 @@
  *  so nothing may caption the drawing as the singers' parts or as a score.
  *
  *  SECONDS IN, PIXELS OUT. The module knows neither the film nor the page: the caller says which
- *  second stands where, so a drawing is the same whoever drives it (scripts/foundation-opening).
+ *  second stands where, so a drawing is the same whoever drives it (scripts/foundation-opening,
+ *  scripts/foundation-closing).
  * @module scripts/film-lines
  */
 
@@ -39,6 +40,9 @@ const tones: readonly HeldTone[] = trace.lines.map((line) => {
     bends: pitches.map((value) => value - pitch),
   };
 });
+
+/** The recording's length in seconds. */
+export const RECORDING_S = trace.duration;
 
 const longestTone = Math.max(...tones.map((tone) => tone.end - tone.start));
 

@@ -1,0 +1,110 @@
+---
+/**
+ * @file FoundationClosing.astro
+ * @description /fundacja's foot. The page goes back into the night it opened in: the last seconds of
+ *  the ensemble's recording run out over it, and under them stands the one road onward, "Mecenat",
+ *  as the page's last large word; then the way to the notice list, the ensemble's site, the
+ *  foundation's own profiles, the colophon and the privacy policy.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 12. /mecenat ends on FoundationFoot.
+ *
+ *  THE LINES ARE THE OPENING'S (scripts/film-lines) and have no caption here either. They end where
+ *  the recording does, short of the window's edge. They stand still, over the words and never
+ *  behind them.
+ *
+ *  `site-foot`: the page's footer as BaseLayout knows it, so the iOS edge band takes the foot's
+ *  ground (`--edge-foot`) when it scrolls into view.
+ * @module components/foundation/FoundationClosing
+ */
+import { FOUNDATION, SOCIAL_NETWORK_NAMES } from "../../data/foundation";
+import { NUNTIUS } from "../../i18n/content/nuntius";
+import { UI } from "../../i18n/ui";
+import { languageOptions, localizePath, type Locale } from "../../i18n/config";
+
+interface Props {
+  lang: Locale;
+  availableLocales: Locale[];
+}
+const { lang, availableLocales } = Astro.props;
+const t = UI[lang];
+const year = new Date().getFullYear();
+const langOptions = languageOptions("/fundacja", lang, availableLocales);
+const roads = [
+  { href: localizePath("/newsletter", lang), label: NUNTIUS[lang].invitation.cta },
+  { href: localizePath("/", lang), label: FOUNDATION.ensemble },
+  // Beside the ensemble's name a network alone would not say whose profile it is; the accessible
+  // name does.
+  ...FOUNDATION.socials.map((profile) => {
+    const label = SOCIAL_NETWORK_NAMES[profile.network];
+    return { href: profile.url, label, name: `${label}, ${FOUNDATION.name}`, rel: "me noopener" };
+  }),
+  { href: localizePath("/kolofon", lang), label: t.footer.colophon },
+  { href: localizePath("/polityka-prywatnosci", lang), label: t.footer.privacy },
+];
+---
+
+<footer class="site-foot vf-closing" data-bar-night data-desk="none">
+  <canvas class="vf-closing-lines" data-closing-lines aria-hidden="true"></canvas>
+  <nav class="vf-closing-in" aria-label={t.foundationFoot.ariaNav}>
+    <a class="vf-closing-word" href={localizePath("/mecenat", lang)}>{t.footer.patronage}</a>
+    <ul class="vf-closing-roads">
+      {roads.map((road) => (
+        <li><a class="vf-link" href={road.href} rel={"rel" in road ? road.rel : undefined} aria-label={"name" in road ? road.name : undefined}>{road.label}</a></li>
+      ))}
+      {
+        langOptions.length > 0 && (
+          <li class="vf-closing-lang" role="group" aria-label={t.nav.langAria}>
+            {langOptions.map((o) => (
+              <a class="vf-link" href={o.href} hreflang={o.loc} lang={o.loc} aria-current={o.isCurrent ? "true" : undefined}>
+                {o.name}
+              </a>
+            ))}
+          </li>
+        )
+      }
+    </ul>
+  </nav>
+  <p class="vf-closing-owner">© {year} {FOUNDATION.name}</p>
+</footer>
+
+<script>
+  import { setupClosingLines } from "../../scripts/foundation-closing";
+
+  let drop: (() => void) | undefined;
+  const arm = (): void => {
+    drop?.();
+    const canvas = document.querySelector<HTMLCanvasElement>("[data-closing-lines]");
+    drop = canvas ? setupClosingLines(canvas) : undefined;
+  };
+  arm();
+  document.addEventListener("astro:after-swap", arm);
+  document.addEventListener("astro:before-swap", () => {
+    drop?.();
+    drop = undefined;
+  });
+</script>
+
+<style>
+  .vf-closing {
+    --closing-ink: #f3efe4;
+    container-type: inline-size;
+    font-family: "Brygada 1918", Georgia, serif;
+    font-variant-numeric: lining-nums proportional-nums;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--closing-ink);
+    background: var(--night);
+  }
+  .vf-closing-lines { display: block; width: 100%; height: clamp(190px, 25cqi, 460px); color: color-mix(in oklab, var(--closing-ink) 62%, var(--night)); }
+
+  .vf-closing-in { display: block; margin-inline: var(--vf-side); }
+  .vf-closing-word { display: inline-block; font-size: clamp(56px, 12.4cqi, 190px); font-style: italic; line-height: 1; letter-spacing: -.03em; color: inherit; text-decoration: none; transition: color .5s; }
+  @media (hover: hover) { .vf-closing-word:hover { color: var(--candle); } }
+
+  .vf-closing-roads { list-style: none; display: flex; flex-wrap: wrap; gap: 14px clamp(24px, 2.4cqi, 36px); margin: clamp(44px, 5cqi, 80px) 0 0; padding: 0; }
+  .vf-closing-lang { display: flex; gap: 14px; font-style: italic; }
+  .vf-closing-owner { margin: 28px var(--vf-side) 0; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); font-size: 15px; color: color-mix(in oklab, var(--closing-ink) 66%, var(--night)); }
+
+  .vf-closing a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  @media (scripting: none) { .vf-closing-lines { height: clamp(64px, 9cqi, 140px); } }
+  @media (prefers-reduced-motion: reduce) { .vf-closing-word { transition: none; } }
+</style>

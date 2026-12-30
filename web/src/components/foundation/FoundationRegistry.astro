@@ -1,0 +1,128 @@
+---
+/**
+ * @file FoundationRegistry.astro
+ * @description The foundation's details and documents, the part a checker came for: on the first
+ *  column what is copied (the register's rows and the address), on the two beside it what is read
+ *  (the statute's aims, the non-distribution clause, the documents, the first report).
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ *
+ *  A NUMBER COPIES ITSELF. KRS, NIP and REGON are buttons: a click puts the digits alone on the
+ *  clipboard (scripts/copy-fields), and the word beside them says so under the pointer, for the
+ *  keyboard, and at all times on a touch screen. The address opens the reader's mail and is copied
+ *  by the word beside it. With scripts off the buttons go (styles/base.css) and the digits stand as
+ *  plain text.
+ * @module components/foundation/FoundationRegistry
+ */
+
+interface Row {
+  readonly term: string;
+  /** A value in pieces is one line broken only between them. */
+  readonly value: string | readonly string[];
+  readonly copy?: boolean;
+}
+interface Props {
+  title: string;
+  rows: readonly Row[];
+  contact: { readonly label: string; readonly mail: string };
+  goalsLabel: string;
+  goals: readonly { readonly text: string }[];
+  legalNote: string;
+  documentsLabel: string;
+  documents: readonly { readonly href: string; readonly label: string }[];
+  reports: string;
+  /** The copy word at rest and once it has copied, and the accessible name of the address's own
+      copy button ("Skopiuj: {what}"). */
+  words: { readonly copy: string; readonly copied: string; readonly copyAria: string };
+}
+const { title, rows, contact, goalsLabel, goals, legalNote, documentsLabel, documents, reports, words } = Astro.props;
+---
+
+<section class="vf-part vf-registry" id="fundacja-i-dokumenty" aria-labelledby="vf-registry-name">
+  <h2 class="vf-part-name" id="vf-registry-name">{title}</h2>
+  <div class="vf-registry-columns">
+    <dl class="vf-rows">
+      {rows.map(({ term, value, copy }) => (
+        <div>
+          <dt>{term}</dt>
+          <dd>
+            {typeof value !== "string" ? (
+              value.map((piece, k) => <>{k > 0 && ", "}<span class="vf-unbroken">{piece}</span></>)
+            ) : copy ? (
+              <>
+                <button type="button" class="vf-copy" data-copy={value} data-copied={words.copied}>{value} <span class="copy-label vf-copy-word">{words.copy}</span></button>
+                <noscript>{value}</noscript>
+              </>
+            ) : (
+              value
+            )}
+          </dd>
+        </div>
+      ))}
+      <div>
+        <dt>{contact.label}</dt>
+        <dd class="vf-registry-contact">
+          <a class="vf-link vf-registry-mail" href={`mailto:${contact.mail}`}>{contact.mail}</a>
+          <button type="button" class="vf-copy" data-copy={contact.mail} data-copied={words.copied} aria-label={words.copyAria.replace("{what}", contact.mail)}><span class="copy-label vf-copy-word">{words.copy}</span></button>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="vf-registry-read">
+      <h3 class="fp-label vf-registry-label">{goalsLabel}</h3>
+      {/* `role`: Safari drops a list's semantics with its markers, and the letters are drawn. */}
+      <ol class="vf-goals" role="list">
+        {goals.map((goal) => <li>{goal.text}</li>)}
+      </ol>
+      <p class="vf-registry-note">{legalNote}</p>
+
+      <h3 class="fp-label vf-registry-label">{documentsLabel}</h3>
+      <ul class="vf-documents">
+        {documents.map((item) => <li><a class="vf-link" href={item.href}>{item.label}</a></li>)}
+      </ul>
+      <p class="vf-registry-note">{reports}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .vf-registry { padding-bottom: clamp(96px, 13cqi, 200px); }
+  .vf-registry-columns { display: grid; gap: 56px var(--vf-column-gap); }
+  @container (min-width: 720px) { .vf-registry-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: first baseline; } }
+  /* The register's own three columns from here: the rows on the first, the reading on the others. */
+  @container (min-width: 1024px) {
+    .vf-registry-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vf-registry-read { grid-column: 2 / -1; }
+  }
+
+  /* The label over the value, a hairline under each row. */
+  .vf-rows { margin: 0; }
+  .vf-rows > div { padding: 12px 0 13px; border-bottom: 1px solid var(--fp-rule); }
+  .vf-rows > div:first-child { padding-top: 0; }
+  .vf-rows dt { font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
+  .vf-rows dd { margin: 0; font-size: var(--fp-reading); line-height: 1.42; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+  .vf-unbroken { white-space: nowrap; }
+  .vf-registry-mail { overflow-wrap: anywhere; }
+
+  .vf-copy { padding: 0; border: 0; background: none; font: inherit; font-variant-numeric: inherit; text-align: left; color: inherit; cursor: pointer; }
+  .vf-copy-word { display: inline-block; margin-left: 12px; font-size: var(--fp-small); color: var(--candle-ink); }
+  /* The gap is the row's, so a word that wraps under the address starts at the column's edge. */
+  .vf-rows .vf-registry-contact { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+  .vf-registry-contact .vf-copy-word { margin-left: 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .vf-copy-word { opacity: 0; transition: opacity .3s; }
+    .vf-rows > div:hover .vf-copy-word, .vf-copy:focus-visible .vf-copy-word, .vf-copy.is-copied .vf-copy-word { opacity: 1; }
+  }
+  /* A finger gets the row's whole height. */
+  @media (hover: none) { .vf-copy { margin-block: -8px; padding-block: 8px; } }
+
+  .vf-registry-label { display: block; margin: clamp(36px, 3.6cqi, 56px) 0 14px; }
+  .vf-registry-read > :first-child { margin-top: 0; }
+  .vf-registry-note { margin: 22px 0 0; max-width: 52em; font-size: var(--fp-small); line-height: 1.6; color: var(--fp-muted); text-wrap: pretty; }
+  /* The aims lettered a–g, as § 5 ust. 2 letters them, so a citation by letter finds its line. The
+     letters are drawn, since a marker is set against its text and would leave the column's edge. */
+  .vf-goals { list-style: none; counter-reset: goal; display: grid; gap: 9px; max-width: 40em; margin: 0; padding: 0; font-size: var(--fp-reading); line-height: 1.5; }
+  .vf-goals li { counter-increment: goal; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); text-wrap: pretty; }
+  .vf-goals li::before { content: counter(goal, lower-alpha) "."; color: var(--fp-muted); }
+  .vf-documents { list-style: none; display: grid; gap: 12px var(--vf-column-gap); margin: 0; padding: 0; font-size: var(--fp-reading); line-height: 1.45; }
+  @container (min-width: 1024px) { .vf-documents { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

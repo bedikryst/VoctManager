@@ -44,7 +44,7 @@ const { entries, liturgy, press } = Astro.props;
     </article>
   ) : (
     <article class="vf-spread">
-      <div class="vf-spread-photo">
+      <div class="vf-spread-photo" data-bar-night>
         <a class="vf-spread-road" href={entry.href} tabindex="-1" aria-hidden="true">
           <BleedImage desktop={entry.frame.desktop} mobile={entry.frame.mobile} alt="" position={entry.frame.position} still />
         </a>

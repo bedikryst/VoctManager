@@ -5,8 +5,9 @@
 # answers whether the foundation exists, what it has done and who answers for it, and never
 # persuades: the opening is the foundation's name with its mark and registry line, and the
 # ensemble's recording, which plays the film of a concert; under it the page says who sings the
-# cycle and how many of its concerts were free to enter, and lists its own parts; the register shows
-# the record; the invitation, the board and the registry close it. Asking and giving are /mecenat's.
+# cycle and how many of its concerts were free to enter; the register shows the record; the
+# invitation, the board and the registry close it. The bar at the top names the page's four parts.
+# Asking and giving are /mecenat's.
 # Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.2, § 9, § 10, § 12).
 #
 # Tone: the material, the statute and the register, in the third person. Every claim can be
@@ -46,8 +47,7 @@ cycle:
   # liturgy never counted); the build holds every concert since the act to free entry, so the count
   # only grows on the free side.
   admission: "Na {free} z {concerts} koncertów wstęp był wolny."
-  # The first road of the page's contents, down to the programmes, and the name of that part for a
-  # screen reader. The other roads are the headings of the parts they lead to.
+  # The heading of the programmes for a screen reader: to the eye the first window says it.
   registerLabel: "Wszystkie koncerty cyklu"
   # The act's heading, between the programmes sung before the foundation and those sung since. Its
   # date is the registry's.
@@ -77,6 +77,7 @@ cycle:
 # and the buildings that have hosted the cycle (from the register) are its proof. No sentence names
 # who may invite.
 invitation:
+  # The part's name in the bar too, as `registry.h2` is for its own.
   h2: "Zaproś zespół"
   # Over the list of buildings; they are the subject, so the verb takes their plural.
   hostsLabel: "Gościły nas"
@@ -111,7 +112,8 @@ registry:
   representation: >-
     prezes zarządu lub wiceprezes, działający samodzielnie, albo dwóch członków zarządu działających
     łącznie (statut, § 13 ust. 2)
-  # Labels the resident ensemble's name (data/foundation.ts), the statute's term from § 6 ust. 3.
+  # Stands before the resident ensemble's name (data/foundation.ts) under the statute's sentence at
+  # the act: the statute's term from § 6 ust. 3.
   residentLabel: "Zespół-rezydent"
   # The statute's § 5 ust. 2 word for word, its lead-in included, which is what the accusative of
   # "ochronę" and "działalność edukacyjną" below hangs on: a grant officer checks a task against the
@@ -157,5 +159,5 @@ registry:
   # financial year, `{approvalYear}` the year after it.
   reports: >-
     Pierwsze sprawozdanie obejmie rok {year} i zostanie zatwierdzone w {approvalYear} roku.
-  socialLead: "Fundacja w mediach społecznościowych:"
-  contactLead: "Kontakt z fundacją:"
+  # Labels the foundation's own address, the last of the rows.
+  contactLabel: "Kontakt z fundacją"

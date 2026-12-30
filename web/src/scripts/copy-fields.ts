@@ -2,7 +2,7 @@
  * @file copy-fields.ts
  * @description Copy-to-clipboard for any `[data-copy]` control on the page. Imported for its
  *  side effect by the pages that have such controls — /kontakt (addresses), /press (biograms,
- *  the registry numbers, the accounts), /fundacja (the foundation's address) and /mecenat (the
+ *  the registry numbers, the accounts), /fundacja (the registry numbers, the foundation's address) and /mecenat (the
  *  transfer details, the patronage address).
  *
  *  IT WAS ALWAYS ONE THING, WRITTEN TWICE. The guard below is a flag on `window`, which is a
