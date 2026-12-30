@@ -47,7 +47,7 @@ import { SOCIAL } from "../data/social";
 import { UI } from "../i18n/ui";
 import { NUNTIUS } from "../i18n/content/nuntius";
 import { localizePath, DEFAULT_LOCALE, type Locale } from "../i18n/config";
-import { FOUNDATION_PAGE_LINKED } from "../data/foundationSupport";
+import { FOUNDATION_PAGE_LINKED, MECENAT_PAGE_LINKED } from "../data/foundationSupport";
 
 interface Props {
   /** Page locale — selects footer labels and localizes the site-map links. Defaults to Polish,
@@ -218,11 +218,11 @@ const tempusGloss = tempus.gloss[lang];
         <li><a href="mailto:kontakt@voctensemble.com">kontakt@voctensemble.com</a></li>
         {/* The address is one door to patronage; the page that explains the relationship is the
             other, keyed beside it in the same grade the duty route's key uses below, and printed
-            only once /mecenat is announced (FOUNDATION_PAGE_LINKED). */}
+            only while the site leads to /mecenat (MECENAT_PAGE_LINKED). */}
         {patronage && (
           <li class="foot-vox-patronage">
             <a href="mailto:patronat@voctensemble.com">patronat@voctensemble.com</a>
-            {FOUNDATION_PAGE_LINKED && (
+            {MECENAT_PAGE_LINKED && (
               <a class="foot-vox-mecenat" href={localizePath("/mecenat", lang)}>
                 {t.patronage}&nbsp;<span aria-hidden="true">→</span>
               </a>

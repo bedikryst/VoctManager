@@ -6,7 +6,7 @@
  *  stands alone; Zrzutka and the bank transfer sit under it as the other ways, for a reader who
  *  already knows they would rather pay elsewhere. Three equal cards would ask a visitor to pick a
  *  payment rail before deciding to give at all. Recurring support is not a second intent here — every
- *  other way of giving has one home, /mecenat, and once FOUNDATION_PAGE_LINKED the sheet ends on a
+ *  other way of giving has one home, /mecenat, and once MECENAT_PAGE_LINKED the sheet ends on a
  *  link to what the sheet lacks there: the patron's way and support in kind (`#mecenat`).
  *  Manages browser-history integration (back closes), Lenis stop/start while open, the
  *  campaign line, and the `body.vault-open` flag for chrome theming. Web/Astro port.
@@ -15,7 +15,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 
-import { FOUNDATION_PAGE_LINKED } from "../../../data/foundationSupport";
+import { MECENAT_PAGE_LINKED } from "../../../data/foundationSupport";
 import { localizePath } from "../../../i18n/config";
 import { UI } from "../../../i18n/ui";
 import { dismissOverlayEntry, isOverlayEntry, pushOverlayEntry } from "../../../lib/overlayHistory";
@@ -163,8 +163,8 @@ export function VaultModal(): React.JSX.Element {
                 A real link (it reads as a page; long-press, middle-click and a modified click
                 still get the URL in a new tab), committed through the vault's own exit
                 (useLeaveVault) so the back button returns to the page the visitor came from.
-                Drawn only once FOUNDATION_PAGE_LINKED (data/foundationSupport). */}
-            {FOUNDATION_PAGE_LINKED && (
+                Drawn only once MECENAT_PAGE_LINKED (data/foundationSupport). */}
+            {MECENAT_PAGE_LINKED && (
               <a
                 className="vault-recurring"
                 href={hrefSupport}

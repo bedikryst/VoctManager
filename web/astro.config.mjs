@@ -102,6 +102,9 @@ export default defineConfig({
         !/\/polityka-prywatnosci$/.test(new URL(page).pathname) &&
         // The donation terms, the other legal leaf on LegalDocShell: `noindex,follow` in three locales.
         !/\/regulamin-darowizn$/.test(new URL(page).pathname) &&
+        // The foundation's page: the site does not lead to it and it is `noindex,follow`, in three
+        // locales. This clause goes with FOUNDATION_PAGE_LINKED (src/data/foundationSupport.ts).
+        !/\/fundacja$/.test(new URL(page).pathname) &&
         // /nuntius is the concert notice list's receipt page, in three locales. It is
         // `noindex,follow` and its only inbound link is one we mail to one reader.
         !/\/nuntius$/.test(new URL(page).pathname) &&

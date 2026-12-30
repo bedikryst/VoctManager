@@ -12,7 +12,7 @@
  *  site's frame; this is the sender's block in the top left corner of a Polish letter: name, seat,
  *  numbers, one block, nothing to its right and no rule under it. It stands in the page's flow and
  *  scrolls away with the first screen. It carries no navigation beyond the name, which is the way
- *  to /fundacja; the ensemble's site is the foot's `VoctEnsemble` (FoundationFoot), which also holds
+ *  to /fundacja while the site leads there (FOUNDATION_PAGE_LINKED); the ensemble's site is the foot's `VoctEnsemble` (FoundationFoot), which also holds
  *  the language switch. /mecenat opens at night, so it stands on the night.
  *
  *  THE REGISTER'S FACTS, NOT COPY. The name, the seat, KRS and NIP are `data/foundation.ts`, the same
@@ -21,6 +21,7 @@
  * @module components/foundation/FoundationChrome
  */
 import { FOUNDATION } from "../../data/foundation";
+import { FOUNDATION_PAGE_LINKED } from "../../data/foundationSupport";
 import { localizePath, type Locale } from "../../i18n/config";
 
 interface Props {
@@ -33,7 +34,13 @@ const hrefFoundation = localizePath("/fundacja", lang);
 {/* `data-desk="none"`: the register's facts, none of them a desk field (comment-mode/match.ts). */}
 <header class="vf-head" data-desk="none">
   <div class="vf-head-in">
-    <a class="vf-head-name" href={hrefFoundation}>{FOUNDATION.name}</a>
+    {
+      FOUNDATION_PAGE_LINKED ? (
+        <a class="vf-head-name" href={hrefFoundation}>{FOUNDATION.name}</a>
+      ) : (
+        <p class="vf-head-name">{FOUNDATION.name}</p>
+      )
+    }
     <p class="vf-head-registry">
       <span>{FOUNDATION.addressLine}</span>
       <span>KRS {FOUNDATION.registry.krs}, NIP {FOUNDATION.registry.nip}</span>

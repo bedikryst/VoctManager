@@ -52,7 +52,7 @@ support:
   # opening's next concert; no date, since none is announced.
   ask: "Zacznij z nami następny."
   # Under the ask, its proof: the road to /fundacja, where the record, the board and the documents
-  # stand.
+  # stand. Printed while the site leads there (FOUNDATION_PAGE_LINKED).
   proof: "O fundacji: koncerty, ludzie, dokumenty"
 
 donation:

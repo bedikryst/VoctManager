@@ -64,7 +64,7 @@ import { frameAlt, frameCaption, galleryFrame } from "../../lib/foundationFrames
 import { pageCopy } from "../../lib/pageCopy";
 import { chromeHtmlForIsland } from "../../lib/islandCopy";
 import { FOUNDATION } from "../../data/foundation";
-import { FOUNDATION_PAGE_LINKED, MECENAT_CONTACT } from "../../data/foundationSupport";
+import { FOUNDATION_PAGE_LINKED, MECENAT_CONTACT, MECENAT_PAGE_LINKED } from "../../data/foundationSupport";
 import { VAULT_CONFIG } from "../../islands/landing/constants/vaultConfig";
 import { FUNDACJA_PAGE } from "../../i18n/content/fundacja";
 import { MECENAT_CHROME, MECENAT_PAGE } from "../../i18n/content/mecenat";
@@ -211,14 +211,13 @@ const codaAlt = frameAlt(codaFound, lang);
   lang={lang}
   alternates={alternates}
   breadcrumb={[
-    { name: UI[lang].nav.foundation, path: foundationPath },
+    ...(FOUNDATION_PAGE_LINKED ? [{ name: UI[lang].nav.foundation, path: foundationPath }] : []),
     { name: t.crumb, path },
   ]}
 >
   <Fragment slot="head">
-    {/* Public together with /fundacja (FOUNDATION_PAGE_LINKED); with the flag off the page also
-        asks not to be indexed (data/foundationSupport says what else hiding it takes). */}
-    {!FOUNDATION_PAGE_LINKED && <meta name="robots" content="noindex,follow" />}
+    {/* A page the site does not lead to also asks not to be indexed (data/foundationSupport). */}
+    {!MECENAT_PAGE_LINKED && <meta name="robots" content="noindex,follow" />}
     {/* The headline is the first paint and is set in italic: both of its subsets load at once. */}
     <link rel="preload" href="/fonts/Brygada1918-Italic-Variable.latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Brygada1918-Italic-Variable.latin-ext.woff2" as="font" type="font/woff2" crossorigin />
@@ -273,7 +272,9 @@ const codaAlt = frameAlt(codaFound, lang);
           ))}
         </ul>
         <p class="fp-caption mc-ask-caption">{askCaption.lead}<em>{askCaption.title}</em>{askCaption.rest}<span class="fp-credit">{askCaption.credit}</span></p>
-        <p class="fp-more mc-ask-proof"><a class="fp-link" href={hrefFoundation}>{copy.support.proof}</a></p>
+        {FOUNDATION_PAGE_LINKED && (
+          <p class="fp-more mc-ask-proof"><a class="fp-link" href={hrefFoundation}>{copy.support.proof}</a></p>
+        )}
       </div>
 
       {/* ── The donation (efa-1440-02, efa-390-02) ──────────────────────────────────────── */}

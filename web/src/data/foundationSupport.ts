@@ -1,8 +1,8 @@
 /**
  * @file foundationSupport.ts
  * @description The few decisions /fundacja and /mecenat make that are not facts held elsewhere:
- *  who answers about patronage, where the statute is served from, and whether the two pages are
- *  public yet. Every fact about a concert is read from the corpus (lib/foundationRecord); every
+ *  who answers about patronage, where the statute is served from, and which of the two pages the
+ *  site leads to. Every fact about a concert is read from the corpus (lib/foundationRecord); every
  *  fact about the foundation from `data/foundation.ts`. No amount lives here or anywhere these
  *  pages read: the board's decision is that no cost, rate, total or proportion is published.
  *  Spec: docs/specs/web-foundation-build-2026-12.md.
@@ -22,16 +22,21 @@ export const MECENAT_CONTACT: BoardMember["id"] = "florent";
 export const STATUTE_PATH = "/docs/Statut-VoctFoundation.pdf";
 
 /**
- * Whether /fundacja and /mecenat are public. They are, and `voctfoundation.*` lands on /fundacja
- * (`infra/nginx/prod.conf`, a 302 so the choice stays reversible). The flag is kept as the one
- * switch that takes every link to them off the site again: the footers (SiteFooter,
- * islands/landing/SiteFooter), the vault's closing line (VaultModal), the nav bar and the mobile
- * card's fine print (SiteChrome, StickyHeader), the second button on /o-nas's foundation band,
- * /kontakt's locus link (back to /o-nas#fundacja), the landing's third door in
- * FinalSupportSection, the foundation's JSON-LD `url` (lib/foundationSchema), and `noindex` on
- * both pages. Three things cannot read it and would have to follow by hand: a production 404 for
- * both paths in every locale (a regex location in `prod.conf`), the root redirect of
- * `voctfoundation.*`, and a `/(fundacja|mecenat)$` clause in the sitemap filter
- * (`astro.config.mjs`).
+ * Whether the site leads to /fundacja. While false the page is served at its address, in all three
+ * locales, and nothing points there: no entry in the nav bar and the mobile card's fine print
+ * (SiteChrome, StickyHeader) or in the footers (SiteFooter, islands/landing/SiteFooter), no second
+ * button on /o-nas's foundation band, no road from /mecenat (its letterhead's name, the proof under
+ * its ask, its breadcrumb, the foundation's foot). /kontakt's locus link and the foundation's
+ * JSON-LD `url` (lib/foundationSchema) go to /o-nas#fundacja, and the page asks for `noindex`.
+ * Two things cannot read it. The sitemap filter (`astro.config.mjs`) carries a `/fundacja$` clause
+ * that has to agree with it. The root of `voctfoundation.*` redirects to /fundacja in either state
+ * (`infra/nginx/prod.conf`, a 302): that is an address, not a link on the site.
  */
-export const FOUNDATION_PAGE_LINKED = true;
+export const FOUNDATION_PAGE_LINKED: boolean = false;
+
+/**
+ * Whether the site leads to /mecenat: the key beside the patronage address in SiteFooter, the
+ * vault's closing line (VaultModal), the landing's third door (FinalSupportSection), and no
+ * `noindex` on the page. Turned off, it also needs a `/mecenat$` clause in the sitemap filter.
+ */
+export const MECENAT_PAGE_LINKED: boolean = true;

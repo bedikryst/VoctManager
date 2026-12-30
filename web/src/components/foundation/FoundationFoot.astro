@@ -13,13 +13,15 @@
  *  THE PAGES' DOORS. Neither head carries navigation, so the foot is where the two pages
  *  reach each other and the ensemble: the foundation and patronage, each as the word the bar and
  *  the breadcrumb give its page, marked where the reader is; `VoctEnsemble` (the road to the
- *  ensemble's site, needing no other word); the language switch, when there is a choice.
+ *  ensemble's site, needing no other word); the language switch, when there is a choice. While the
+ *  site does not lead to /fundacja (FOUNDATION_PAGE_LINKED) only /fundacja itself prints its word.
  *
  *  `site-foot`: the page's footer as BaseLayout knows it, so the iOS edge band takes the foot's
  *  ground (`--edge-foot`) when it scrolls into view.
  * @module components/foundation/FoundationFoot
  */
 import { FOUNDATION } from "../../data/foundation";
+import { FOUNDATION_PAGE_LINKED } from "../../data/foundationSupport";
 import { NUNTIUS } from "../../i18n/content/nuntius";
 import { UI } from "../../i18n/ui";
 import { languageOptions, localizePath, type Locale } from "../../i18n/config";
@@ -40,11 +42,13 @@ const langOptions = languageOptions(current, lang, availableLocales);
     <p class="vf-foot-owner">© {year} {FOUNDATION.name}</p>
     <nav aria-label={t.foundationFoot.ariaNav}>
       <ul class="vf-foot-links">
-        <li>
-          <a href={localizePath("/fundacja", lang)} aria-current={current === "/fundacja" ? "page" : undefined}>
-            {t.nav.foundation}
-          </a>
-        </li>
+        {(FOUNDATION_PAGE_LINKED || current === "/fundacja") && (
+          <li>
+            <a href={localizePath("/fundacja", lang)} aria-current={current === "/fundacja" ? "page" : undefined}>
+              {t.nav.foundation}
+            </a>
+          </li>
+        )}
         <li>
           <a href={localizePath("/mecenat", lang)} aria-current={current === "/mecenat" ? "page" : undefined}>
             {t.footer.patronage}

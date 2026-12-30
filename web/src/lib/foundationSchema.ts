@@ -28,7 +28,7 @@ export const FOUNDATION_ID = `${SITE}/#foundation`;
 /** The ensemble's entity id — the landing declares that node in full. */
 const ENSEMBLE_ID = `${SITE}/#ensemble`;
 
-/** The foundation's public home: /fundacja once it is announced, /o-nas's band until then. */
+/** The foundation's public home: /fundacja while the site leads there, /o-nas's band otherwise. */
 export const FOUNDATION_URL = FOUNDATION_PAGE_LINKED ? `${SITE}/fundacja` : `${SITE}/o-nas#fundacja`;
 
 /** A reference to the foundation for a graph that only names it. */
