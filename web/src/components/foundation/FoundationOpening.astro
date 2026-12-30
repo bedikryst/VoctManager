@@ -223,7 +223,8 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
   @container (min-width: 768px) {
     .vf-film { bottom: clamp(18px, 4svh, 34px); }
     .vf-film-caption { font-size: 15px; }
-    .vf-film-joint, .vf-film-credit { display: inline; }
+    .vf-film-joint { display: inline; }
+    .vf-film-credit { display: inline-block; }
     .vf-film-whole { height: 54px; }
   }
   @container (min-width: 1240px) { .vf-film-caption { width: fit-content; max-width: calc(100% - 340px); } }

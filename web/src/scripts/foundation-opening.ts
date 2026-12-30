@@ -130,6 +130,7 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
 
   let phase: Phase = "rest";
   let film: HTMLVideoElement | undefined;
+  let av1Fails = false;
   let sheet = sheetOf(linesCanvas);
   let wholeSheet = sheetOf(whole);
   let places: Places | undefined;
@@ -280,10 +281,11 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
     video.playsInline = true;
     video.preload = "auto";
     video.setAttribute("aria-label", filmAria);
-    for (const [file, type] of [
-      [filmAv1, AV1_MIME],
-      [src, "video/mp4"],
-    ] as const) {
+    const files = [
+      { file: filmAv1, type: AV1_MIME },
+      { file: src, type: "video/mp4" },
+    ];
+    for (const { file, type } of av1Fails ? files.slice(1) : files) {
       const source = document.createElement("source");
       source.src = file;
       source.type = type;
@@ -307,16 +309,26 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
       enter("rest");
     });
     on("timeupdate", () => say(video.ended ? 0 : video.currentTime));
-    // The films are uploaded to the host apart from the site, so one may be missing. A file that
-    // will not load is reported by its `<source>`, the last one once none is left; a film that
-    // breaks off is reported by the element.
-    const fail = (): void => {
+    // The films are uploaded to the host apart from the site, so one may be missing: each file that
+    // will not load is reported by its `<source>`, and after the last there is nothing to play.
+    video.lastElementChild?.addEventListener(
+      "error",
+      () => {
+        enter("rest");
+        label.textContent = unavailable;
+        listen.disabled = true;
+      },
+      { signal },
+    );
+    // A film that breaks off (a lost connection, a frame that will not decode) is reported by the
+    // element. The next press makes a new one, without AV1 where it was AV1 that failed.
+    on("error", () => {
+      if (video.error?.code === MediaError.MEDIA_ERR_DECODE) av1Fails = true;
+      video.remove();
+      film = undefined;
+      shown = 0;
       enter("rest");
-      label.textContent = unavailable;
-      listen.disabled = true;
-    };
-    on("error", fail);
-    video.lastElementChild?.addEventListener("error", fail, { signal });
+    });
     video.addEventListener("click", stop, { signal });
     screen.append(video);
     if ("mediaSession" in navigator) {
