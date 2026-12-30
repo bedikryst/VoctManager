@@ -3,7 +3,7 @@
  * @description The measure, the type scale, the inks and the night of /fundacja and /mecenat,
  *  imported by both pages beside foundation-type.css, and /mecenat's grid: one margin column that
  *  carries the order (the ways of giving, the patron's entries) and one content grid beside it.
- *  /fundacja shares the measure and stands on its register's three columns instead
+ *  /fundacja takes a wider measure of its own and three columns of it
  *  (components/pages/FoundationPage). Spec: docs/specs/web-foundation-build-2026-12.md § 4–5, § 11.
  *
  *  THE NIGHT. `.fp-night` is the ground the evenings' photographs were taken in, and both pages open
@@ -22,14 +22,13 @@
  *  content's edge carries the running text, the sheets and the fact rows.
  *
  *  THE ENTRY. A row of the programme (`.fp-entry`): a hairline across the measure, the label in the
- *  margin, the content beside it, and one joint to the next entry (the register's own: its year's
- *  padding above, its cell's padding below). `.fp-row` is the same grid without the joint, for a row
+ *  margin, the content beside it, and one joint to the next entry. `.fp-row` is the same grid without the joint, for a row
  *  that follows a photograph. `.fp-body` is the content, a subgrid of the content columns; its
  *  children run on c1–c2 unless a column class places them elsewhere.
  *
  *  THE SCALE. Five sizes and two inks for both pages. Display is the patron's heading alone; lead is
  *  the lead and the patron's idea and coda; reading is running text and every entry (a title in
- *  italic, a name at 500); label is the margin's voice and the register's evenings; small is notes,
+ *  italic, a name at 500); label is the margin's voice and an evening's place; small is notes,
  *  captions, places, press and the fact labels. Ink, and muted for what is secondary. Weights stay
  *  inside the face's 400–700. Figures are lining everywhere: both pages are dates, paragraphs and
  *  registry numbers, and two styles of figure on one page read as a slip.

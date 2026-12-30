@@ -1,0 +1,75 @@
+---
+/**
+ * @file FoundationSentence.astro
+ * @description The two sentences between /fundacja's opening and its concerts, at the size of a
+ *  headline on the same night: who sings the cycle and since when, and at how many of its concerts
+ *  entry was free, in gold. They are inked word by word as the scroll reaches them. Under them the
+ *  page's contents, so whoever came for the board or the registry number is one step from it.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ *
+ *  A word is a run the typography keeps together: a binding made by lib/typo, or by the page, never
+ *  comes apart in two spans. On a phone the ensemble's name keeps to its verb, or the verb would
+ *  stand alone between two longer lines, and the size follows the width so that pair always fits.
+ *  Without scroll timelines and with reduced motion both sentences stand in full ink.
+ * @module components/foundation/FoundationSentence
+ */
+import { FOUNDATION } from "../../data/foundation";
+import type { Locale } from "../../i18n/config";
+import { typoFor } from "../../lib/typo";
+
+interface Props {
+  lang: Locale;
+  /** Accessible name of the section. */
+  aria: string;
+  singers: string;
+  admission: string;
+  contentsAria: string;
+  roads: readonly { readonly href: string; readonly label: string }[];
+}
+const { lang, aria, singers, admission, contentsAria, roads } = Astro.props;
+
+const words = (line: string): readonly string[] => typoFor(lang)(line).split(" ");
+const first = words(singers);
+const second = words(admission);
+const name = first.indexOf(FOUNDATION.ensemble);
+if (name < 0) throw new Error(`[fundacja] the first sentence (${lang}) must name ${FOUNDATION.ensemble} as a word of its own.`);
+/** The sentence in three: before the name, the name with the word after it, and the rest. */
+const parts = [first.slice(0, name), first.slice(name, name + 2), first.slice(name + 2)];
+const indexOf = (part: number, i: number): number => parts.slice(0, part).reduce((sum, p) => sum + p.length, 0) + i;
+---
+
+<section class="vf-say fp-night" aria-label={aria}>
+  <h2 class="vf-say-line">{parts.map((part, k) => <><b class:list={{ "vf-say-pair": k === 1 }}>{part.map((word, i) => <>{i > 0 && " "}<span style={`--i:${indexOf(k, i)}`}>{word}</span></>)}</b>{" "}</>)}</h2>
+  <p class="vf-say-line vf-say-free">{second.map((word, i) => <><span style={`--i:${first.length + i}`}>{word}</span>{" "}</>)}</p>
+  <nav class="vf-roads" aria-label={contentsAria}>
+    <ul>
+      {roads.map((road) => <li><a href={road.href}>{road.label}</a></li>)}
+    </ul>
+  </nav>
+</section>
+
+<style>
+  .vf-say { --ink: #f3efe4; padding: clamp(96px, 15cqi, 220px) var(--vf-side) clamp(88px, 12cqi, 180px); }
+  .vf-say-line { max-width: 14.4em; margin: 0; font-size: clamp(33px, 5.6cqi, 108px); font-weight: 400; line-height: 1.12; letter-spacing: -.012em; text-wrap: balance; }
+  .vf-say-line b { font-weight: inherit; }
+  @container (max-width: 560px) {
+    .vf-say-line { font-size: 8.2cqi; }
+    .vf-say-pair { white-space: nowrap; }
+  }
+  .vf-say .vf-say-free { margin-top: .55em; color: var(--candle); }
+
+  .vf-roads { margin-top: clamp(56px, 8cqi, 120px); }
+  .vf-roads ul { list-style: none; display: grid; margin: 0; padding: 0; }
+  .vf-roads a { display: inline-block; padding-block: 9px; font-size: var(--fp-label); line-height: 1.4; color: var(--ink); text-decoration: none; }
+  .vf-roads a::after { content: ""; display: block; height: 1px; background: color-mix(in oklab, currentColor 45%, transparent); transform-origin: 100% 50%; transition: transform .5s var(--ease-slow); }
+  @media (hover: hover) { .vf-roads a:hover::after { transform: scaleX(0); } }
+  @container (min-width: 768px) { .vf-roads ul { display: flex; flex-wrap: wrap; gap: 4px clamp(24px, 3cqi, 48px); } }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .vf-say { view-timeline: --vf-say; }
+      .vf-say-line span { opacity: .16; animation: vf-ink linear both; animation-timeline: --vf-say; animation-range: cover calc(16% + var(--i) * 2.1%) cover calc(24% + var(--i) * 2.1%); }
+    }
+  }
+  @keyframes vf-ink { to { opacity: 1; } }
+</style>

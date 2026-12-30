@@ -122,9 +122,9 @@ const inscriptioGloss = sayIf("inscriptioGloss", c.inscriptioGloss?.pl);
 const inscriptioRefText = c.inscriptioRef
   ? formatRef(c.inscriptioRef, lang, sayIf("inscriptioRef.source", c.inscriptioRef.source?.pl))
   : undefined;
-// The hero takes the station's canonical photograph (`heroImg`) — the same file /o-nas shows
-// as the milestone — rather than a second byte-identical copy under the `st-*-bg-desktop`
-// name. `bg` stays what it is: the pre-blurred card wash for /koncerty.
+// The hero takes the station's canonical photograph (`heroImg`), the frame /fundacja leads here
+// from, rather than a second byte-identical copy under the `st-*-bg-desktop` name. `bg` stays what
+// it is: the pre-blurred card wash for /koncerty.
 const bg = bleedPair(c.heroImg ?? c.bg);
 
 // ── The station's own light: `--candle` inside <main> takes the concert accent's hue at
@@ -287,6 +287,8 @@ const gallery: {
   ar: number;
 }[] = [];
 for (const g of c.gallery) {
+  // The frame the page opens on is not hung a second time; /obrazy keeps the whole archive.
+  if (g.img === c.heroImg) continue;
   const img = photoOptional(g.img);
   // Alt text is COPY — 621 words of it across the corpus — and the desk keys it by the image's
   // own name, which is why the gallery is the one list here whose key is not a position. Leaving

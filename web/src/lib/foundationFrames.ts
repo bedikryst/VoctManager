@@ -8,8 +8,8 @@
  *  gallery entry's facts or its concert's: the programme's title (set in roman inside the italic
  *  caption), the building, the town and the date of the evening; a rehearsal reads as the
  *  rehearsal of its programme, with the year. The hand stands on a line of its own. A caption says
- *  nothing the data does not hold; what a frame shows is its `alt`. A frame inside a register row
- *  repeats neither the title nor the building, which the row prints beside it (`registerCaption`).
+ *  nothing the data does not hold; what a frame shows is its `alt`. A frame shown with its
+ *  programme's facts repeats neither the title nor the building they name (`registerCaption`).
  *
  *  Dates are set with Roman months, as a programme book sets them, in every locale, and never break
  *  inside themselves.
@@ -54,7 +54,7 @@ for (const [lang, template] of Object.entries(REHEARSAL_OF)) {
 }
 
 /** "15 IV": the day and the Roman month. */
-export const romanDayMonth = (iso: string): string =>
+const romanDayMonth = (iso: string): string =>
   `${Number(iso.slice(8, 10))}\u00a0${romanNumeral(Number(iso.slice(5, 7)))}`;
 
 /** "15 IV 2026": the day, the Roman month and the year. */
@@ -108,10 +108,10 @@ export function frameCaption({ entry, frame }: FoundFrame, lang: Locale): FrameC
 }
 
 /**
- * The caption of a concert frame inside its programme's register row. `evening` is the one of the
- * row's evenings it was taken at, named by town and date where the row has several: the row's line
- * for that evening gives the building, in the register's wording, which may differ from the
- * gallery's shorter one. A row with a single evening passes none, and the caption is the hand alone.
+ * The caption of a concert frame beside its programme's facts in the register. `evening` is the one
+ * of the programme's evenings it was taken at, named by town and date where there are several: the
+ * evening's own line gives the building, in the register's wording, which may differ from the
+ * gallery's shorter one. A programme sung once passes none, and the caption is the hand alone.
  */
 export const registerCaption = (
   frame: GalleryFrame,

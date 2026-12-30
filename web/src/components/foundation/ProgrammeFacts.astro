@@ -1,0 +1,64 @@
+---
+/**
+ * @file ProgrammeFacts.astro
+ * @description One programme of /fundacja in type, under or over its photograph: its title, which
+ *  leads to the concert's page, and what the record holds about it in three columns: the verse it
+ *  was built on, its first composers, its evenings with their dates and places. The same block on
+ *  the night and on paper; `--fact-gold` is the gold that reads on the ground it stands on.
+ * @module components/foundation/ProgrammeFacts
+ */
+import type { ProgrammeView } from "../../lib/foundationProgrammes";
+import EveningNotes from "./EveningNotes.astro";
+
+interface Props {
+  programme: ProgrammeView;
+  /** Leads the outlets that covered an evening ("Relacje:"). */
+  press: string;
+}
+const { programme, press } = Astro.props;
+---
+
+<h3 class="vf-title">
+  {programme.href ? <a href={programme.href}>{programme.title}</a> : programme.title}
+</h3>
+<div class="vf-facts">
+  {programme.verse && (
+    <div>
+      <p class="vf-verse">{programme.verse.text}</p>
+      {programme.verse.source && <p class="vf-source">{programme.verse.source}</p>}
+    </div>
+  )}
+  {programme.composers && <p class="vf-composers">{programme.composers}</p>}
+  <ol class="vf-evenings">
+    {programme.evenings.map((evening) => (
+      <li>
+        <time datetime={evening.iso}>{evening.date}</time>
+        <div>
+          <p class="vf-place">{evening.place}</p>
+          <EveningNotes evening={evening} press={press} />
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .vf-title { width: fit-content; max-width: 100%; margin: 0; font-size: clamp(42px, 8.6cqi, 164px); font-style: italic; font-weight: 400; line-height: .98; letter-spacing: -.022em; color: var(--ink); text-wrap: balance; }
+  .vf-title a { color: inherit; text-decoration: none; transition: color .5s; }
+  @media (hover: hover) { .vf-title a:hover { color: var(--fact-gold); } }
+
+  .vf-facts { display: grid; gap: 14px var(--vf-column-gap); margin-top: clamp(20px, 4.4svh, 46px); }
+  .vf-facts p { margin: 0; }
+  .vf-verse { max-width: 26em; font-size: clamp(17px, 1.5cqi, 21px); line-height: 1.38; text-wrap: balance; }
+  .vf-facts .vf-source { margin-top: 4px; font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
+  .vf-composers { max-width: 34em; font-size: 15px; line-height: 1.45; color: var(--fp-muted); text-wrap: pretty; }
+
+  .vf-evenings { list-style: none; display: grid; gap: 9px; margin: 0; padding: 0; font-size: 15px; line-height: 1.42; font-variant-numeric: lining-nums; }
+  .vf-evenings li { display: grid; grid-template-columns: 6.1em minmax(0, 1fr); column-gap: 8px; }
+  .vf-evenings time { white-space: nowrap; color: var(--fact-gold); }
+  @container (min-width: 900px) {
+    .vf-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vf-composers, .vf-evenings { font-size: 16px; line-height: 1.5; }
+    .vf-evenings { line-height: 1.42; }
+  }
+</style>

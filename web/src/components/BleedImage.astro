@@ -37,6 +37,9 @@ interface Props {
    * The controller's header states the same arithmetic from its side.
    */
   parallax?: number;
+  /** The photograph fills its box exactly and never drifts, for a page that moves the box itself.
+      The renditions stay the drifting hero's, so a page leading to that hero has them cached. */
+  still?: boolean;
 }
 
 const {
@@ -48,6 +51,7 @@ const {
   breakpoint = 760,
   animate = false,
   parallax = 0.16,
+  still = false,
 } = Astro.props;
 
 const DESKTOP_WIDTHS = [1280, 1920, 2560];
@@ -107,7 +111,7 @@ const mq = `(max-width: ${breakpoint}px)`;
 const mSizes = coverVw(mobile);
 ---
 
-<picture class="bleed" style={`--bleed-pos:${position}`} data-parallax={String(parallax)}>
+<picture class:list={["bleed", { "is-still": still }]} style={`--bleed-pos:${position}`} data-parallax={still ? undefined : String(parallax)}>
   <source media={mq} type="image/avif" srcset={mAvif} sizes={mSizes} />
   <source media={mq} type="image/webp" srcset={mWebp} sizes={mSizes} />
   {/* The desktop pair keeps a flat 100vw, and that is the correct number rather than an
@@ -143,6 +147,11 @@ const mSizes = coverVw(mobile);
        sits on, so an unpainted hero reads as the site's dark ground rather than as the parchment
        body showing through, which is what made a navigation flash white. */
     background-color: #080807;
+  }
+  .bleed.is-still {
+    top: 0;
+    height: 100%;
+    will-change: auto;
   }
   .bleed img {
     display: block;

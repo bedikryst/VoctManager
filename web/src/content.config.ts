@@ -248,12 +248,13 @@ const concerts = defineCollection({
     bg: z.string(),
     /** The station's photograph, used full-bleed on the detail-page hero — photo() base name,
         resolved through bleedPair (so `-desktop` / `-mobile` can be genuinely different frames,
-        not two sizes of one). Names the SAME canonical file as `about.img` wherever the milestone
-        and the hero can share a frame: one file, one emit, no duplicate original in dist. Two
-        stations cannot, and name a purpose-cut `kd-*-hero` pair instead — see the note on each.
-        Falls back to `<bg>-desktop` for stations with no separate canonical original (the
-        liturgy plate). This is also the JSON-LD / OG image for the station (koncerty.astro),
-        so it is the frame that stands for the evening off-site as well as on it. */
+        not two sizes of one). It is also the frame /fundacja shows the programme by, and a click
+        there leads to this hero, so both read this one field (lib/foundationProgrammes): a frame
+        named here needs its setting there. A gallery frame may stand here; the concert page then
+        leaves it out of its own gallery. Falls back to `<bg>-desktop` for stations with no
+        separate canonical original (the liturgy plate). This is also the JSON-LD / OG image for
+        the station (koncerty.astro), so it is the frame that stands for the evening off-site as
+        well as on it. */
     heroImg: z.string().optional(),
     /** Extra black rising from the hero's bottom edge, 0–1, fading out by 60% height. The veil's
         standing gradients are shaped for a dark church interior, where the foot only has to seat

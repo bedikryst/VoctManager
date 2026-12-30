@@ -46,10 +46,11 @@ cycle:
   # liturgy never counted); the build holds every concert since the act to free entry, so the count
   # only grows on the free side.
   admission: "Na {free} z {concerts} koncertów wstęp był wolny."
-  # The register's heading, and the first road of the page's contents, down to it. The other roads
-  # are the headings of the parts they lead to as well.
+  # The first road of the page's contents, down to the programmes, and the name of that part for a
+  # screen reader. The other roads are the headings of the parts they lead to.
   registerLabel: "Wszystkie koncerty cyklu"
-  # The rule across the register at the foundation's act, dated from the registry.
+  # The act's heading, between the programmes sung before the foundation and those sung since. Its
+  # date is the registry's.
   actRow: "Ustanowienie Fundacji VoctFoundation"
   # Under the act: why the programmes sung before it stand on the foundation's page. The statute's
   # own sentence, quoted whole and never paraphrased (§ 6 ust. 3, its first sentence), its full stop
@@ -62,11 +63,11 @@ cycle:
   actQuoteSource: "Statut fundacji, § 6 ust. 3"
   # A programme's composers past the first few: `{names}` is the list the page prints before it.
   moreComposers: "{names} i inni"
-  # Marks a sung Mass in the register; it is never counted.
+  # Follows the date of a sung Mass, after a comma; a Mass is never counted.
   liturgy: "liturgia"
   # Leads the outlets that covered an evening (from the corpus's `links[].outlet`), under it.
   press: "Relacje:"
-  # Closes the register.
+  # Closes the programmes, under the last one's facts.
   allLink: "Koncerty na stronie zespołu"
   # Opens the caption over the playing film's foot; the film holds selected excerpts. `{title}` is
   # the programme's title; the building, the town and the date follow it after a comma.

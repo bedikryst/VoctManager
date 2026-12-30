@@ -115,19 +115,19 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "cycle.admission",
     label: "Cykl · wstęp wolny",
-    note: "Follows the first sentence, at its size. `{free}` and `{concerts}` are digits counted from the register; both only grow. Keep both slots.",
+    note: "Follows the first sentence, at its size and on lines of its own. `{free}` and `{concerts}` are digits counted from the register; both only grow. Keep both slots.",
   },
   {
     kind: "field",
     path: "cycle.registerLabel",
     label: "Cykl · odnośnik do rejestru",
-    note: "The first link of the page's contents, down to the list of concerts, and that list's heading.",
+    note: "The first link of the page's contents, down to the concerts, and the name a screen reader gives that part of the page.",
   },
   {
     kind: "field",
     path: "cycle.actRow",
     label: "Cykl · rejestr, ustanowienie fundacji",
-    note: "Stands on the rule across the register at the act's date.",
+    note: "The heading over the statute's sentence, between the concerts sung before the foundation and those sung since. Its date is printed beside it.",
   },
   {
     kind: "field",
@@ -147,7 +147,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     label: "Cykl · rejestr, kompozytorzy",
     note: "A programme's first composers and the rest unnamed. `{names}` is their list, separated by commas. Keep the slot.",
   },
-  { kind: "field", path: "cycle.liturgy", label: "Cykl · rejestr, liturgia", note: "A mark beside a sung Mass, lower case." },
+  { kind: "field", path: "cycle.liturgy", label: "Cykl · rejestr, liturgia", note: "Follows a sung Mass's date after a comma (\"16 V 2026, liturgia\"), so lower case." },
   {
     kind: "field",
     path: "cycle.press",

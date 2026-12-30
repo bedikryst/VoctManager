@@ -51,7 +51,10 @@
     - Renesans — XXI w.
     - Debiut cyklu
   bg: st-wcielenie-bg
-  heroImg: o-nas-wcielenie
+  # The nave of the evening itself. `o-nas-wcielenie`, the milestone, was photographed in the same
+  # basilica on 16 XI 2024, at 9 Kart, so it cannot open this one. /fundacja shows the opening frame
+  # of every programme and leads from it here, so the two are one field (lib/foundationProgrammes).
+  heroImg: kd-wcielenie-5
   poster: poster-wcielenie
   posterAlt: Plakat koncertu Kontemplacja Wcielenia
   posterCredit: "Anna Marcisz · VoctEnsemble"
@@ -59,7 +62,8 @@
   video:
     asset: landing-modal
     caption: 'Wybrane fragmenty koncertu „Kontemplacja Wcielenia” · VoctEnsemble 2024'
-    poster: kd-wcielenie-5
+    # A still of the film itself: the nave stands at the head of the page already.
+    poster: fundacja-film-wcielenie
   # spotify (private — uncomment when playlist becomes public): https://open.spotify.com/playlist/7GjD3G9ICb6GLbEQEIDe4v
   hasPage: true
   programLede: "Dziesięć spojrzeń"
@@ -1109,7 +1113,9 @@
     - 6 / 8 / 9 / 12 głosów
     - Miserere jako klamra
   bg: st-9-kart-bg
-  heroImg: o-nas-9-kart
+  # The Kraków evening's shaft of light over its listeners: the dark foot carries the type, where
+  # the milestone's frame (Rybnik) runs it across the singers' faces.
+  heroImg: kd-9-kart-1
   poster: poster-9-kart
   posterAlt: Plakat koncertu 9 Kart z Księgi Psalmów
   posterCredit: "Anna Marcisz · VoctEnsemble"
@@ -2143,7 +2149,8 @@
     - Lament i modlitwa
     - Kraków · Niedzica
   bg: st-aeternam-bg
-  heroImg: o-nas-epitafium
+  # Niedzica, the conductor's back against the altar: a dark ground under the title's right end.
+  heroImg: kd-aeternam-3
   poster: poster-aeternam
   posterAlt: Plakat koncertu Aeternam — Epitafium dla Gazy
   posterCredit: "Anna Marcisz · VoctEnsemble"

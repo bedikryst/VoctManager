@@ -1,0 +1,37 @@
+---
+/**
+ * @file EveningNotes.astro
+ * @description What the record holds about one evening of /fundacja beside its date and place: the
+ *  festival or series it was sung within, its partner, and who wrote about it. Each name opens the
+ *  source it comes from. Renders nothing for an evening with none of the three.
+ * @module components/foundation/EveningNotes
+ */
+import type { EveningLine } from "../../lib/foundationProgrammes";
+
+interface Props {
+  evening: EveningLine;
+  /** Leads the outlets ("Relacje:"). */
+  press: string;
+}
+const { evening, press } = Astro.props;
+/** A joint name ("Onet / KAI") never breaks at its stroke. */
+const joined = (outlet: string): string => outlet.replaceAll(" / ", "\u00a0/\u00a0");
+---
+
+{evening.frame && <p class="vf-note"><a href={evening.frame.href} rel="noopener">{evening.frame.label}</a></p>}
+{evening.partner && <p class="vf-note">{evening.partner}</p>}
+{evening.press.length > 0 && (
+  <p class="vf-note">
+    {press}
+    {evening.press.map((item, k) => (
+      <>{k > 0 ? ", " : " "}<a href={item.href} rel="noopener">{joined(item.outlet)}</a></>
+    ))}
+  </p>
+)}
+
+<style>
+  .vf-note { margin: 4px 0 0; font-size: var(--fp-small); line-height: 1.5; }
+  /* The line is a background, so it can leave to the right under the pointer. */
+  .vf-note a { color: inherit; text-decoration: none; padding-bottom: 1px; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size .5s var(--ease-slow); }
+  @media (hover: hover) { .vf-note a:hover { background-size: 0 1px; background-position: 100% 100%; } }
+</style>

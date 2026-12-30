@@ -86,10 +86,8 @@ const ogImage = bleedPair("hero-landing").desktop;
 // canonical Polish base paths; the island localizes each one.
 const ribbons = toRibbons(await getCollection("concerts"), lang);
 
-// Poster for the concert reel (Vox moment + lightbox) — a still from the film itself, which is
-// what `concerts.yaml` already declares for it (`wcielenie.video.poster`). It used to reuse the
-// nave frame that now carries the litany, so one photograph stood twice on this page: once as a
-// wordless statement and once as the poster for a film it is not a frame of.
+// Poster for the concert reel (Vox moment + lightbox): the nave on the evening the film was shot.
+// It is not the frame that carries the litany, so no photograph stands twice on this page.
 const voxPoster = (await getImage({ src: photo("kd-wcielenie-5"), width: 1600, format: "webp" }))
   .src;
 

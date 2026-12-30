@@ -129,9 +129,7 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
 
 <style>
   /* ── The window ──────────────────────────────────────────────────────────────────────────────
-     On the page's measure up to its 1240, and wider with the window past it (to 1720): the name is
-     a picture as much as a word, and takes the window's width. `cqi` rather than `vw`, which counts
-     the scrollbar. `--name` is the size at which the mark and the name fill the measure on one
+     On the page's measure (`--vf-side`, components/pages/FoundationPage). `--name` is the size at which the mark and the name fill the measure on one
      line. A window lower than its text needs (a phone on its side) grows to hold it. The ink is a
      step warmer than the paper under it: at this size the paper's own white glares on the night. */
   .vf-opening {
@@ -146,10 +144,9 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
   }
   .vf-opening-foot,
   .vf-film {
-    --side: max(var(--gutter), min((100cqi - 1240px) / 2, max(6.94cqi, (100cqi - 1720px) / 2)));
-    --name: calc((100cqi - 2 * var(--side)) / 7.24);
+    --name: calc((100cqi - 2 * var(--vf-side)) / 7.24);
     position: absolute;
-    inset-inline: var(--side);
+    inset-inline: var(--vf-side);
   }
   .vf-screen,
   .vf-lines-sheet {
