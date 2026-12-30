@@ -3,11 +3,11 @@
 # The foundation's page for whoever checks it with nobody vouching for it: an evaluator with a grant
 # application, a parish or a festival before an invitation, a sponsor's office, a journalist. It
 # answers whether the foundation exists, what it has done and who answers for it, and never
-# persuades: the opening is the foundation's name with its mark and registry line and carries no
-# sentence; under it the page says who sings the cycle and how many of its concerts were free to
-# enter, and lists its own parts; the film and the register show the record; the invitation, the
-# board and the registry close it. Asking and giving are /mecenat's. Spec:
-# docs/specs/web-foundation-build-2026-12.md (§ 4.2, § 9, § 10).
+# persuades: the opening is the foundation's name with its mark and registry line, and the
+# ensemble's recording, which plays the film of a concert; under it the page says who sings the
+# cycle and how many of its concerts were free to enter, and lists its own parts; the register shows
+# the record; the invitation, the board and the registry close it. Asking and giving are /mecenat's.
+# Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.2, § 9, § 10, § 12).
 #
 # Tone: the material, the statute and the register, in the third person. Every claim can be
 # checked on the page; no future tense, no adjective of value, no promise. The foundation was
@@ -32,6 +32,10 @@ meta:
   description: >-
     Koncerty Duchowe zespołu VoctEnsemble: daty, miejsca, relacje i nagranie. Zarząd, statut i dane
     rejestrowe Fundacji VoctFoundation w Krakowie.
+
+opening:
+  # The opening's one button, beside the registry line: it starts the film, with sound.
+  listen: "Posłuchaj zespołu"
 
 cycle:
   # The page's first sentence, under the opening: it names the ensemble the rest of the page calls
@@ -64,8 +68,8 @@ cycle:
   press: "Relacje:"
   # Closes the register.
   allLink: "Koncerty na stronie zespołu"
-  # Opens the caption under the film, which holds selected excerpts. `{title}` is the programme's
-  # title; the building, the town and the date follow it after a comma.
+  # Opens the caption over the playing film's foot; the film holds selected excerpts. `{title}` is
+  # the programme's title; the building, the town and the date follow it after a comma.
   filmCaption: "Fragmenty koncertu {title}"
 
 # The invitation, right after the last concert: the head is the act, the booking address under it,

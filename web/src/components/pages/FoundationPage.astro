@@ -5,35 +5,36 @@
  *  nobody vouching for it: an evaluator with an application, a parish or a festival before an
  *  invitation, a sponsor's office, a journalist, a bank. It answers whether the foundation exists,
  *  what it has done and who answers for it, fast, and never persuades; money is /mecenat's.
- *  Only its opening is set at night: the foundation's name at display size beside the ensemble's
- *  mark, with the registry line under it and no sentence. From there down the page is a document
- *  on paper: who sings the cycle and how many of its concerts were free to enter, beside the
- *  page's contents; the cycle's film; its register, one row per programme with a frame from the
+ *  Only its opening is set at night (components/foundation/FoundationOpening): the foundation's
+ *  name across the window with the ensemble's mark as its first letter, the registry line under it,
+ *  and the ensemble's recording drawn over it, which plays the cycle's film. From there down the
+ *  page is a document on paper: who sings the cycle and how many of its concerts were free to
+ *  enter, beside the page's contents; its register, one row per programme with a frame from the
  *  pews and the verse the programme was built on, the act of 15 IV 2026 crossing it as a rule with
  *  the statute's sentence on the resident ensemble; then what the reader can do and who answers:
  *  the invitation beside the buildings that have hosted the cycle, the board, and the registry.
  *  The three route files differ only in `lang`. Spec: docs/specs/web-foundation-build-2026-12.md
- *  (§ 4.2, the reader; § 8, "Name round" and K1 "Z ławki"; § 9–10, the order of work; § 11, the
- *  measurements).
+ *  (§ 4.2, the reader; § 8, K1 "Z ławki"; § 9–10, the order of work; § 11, the measurements;
+ *  § 12, the direction "Noc i papier" and its stages).
  *
  *  ONE GRID, FOUR PARTS. From the first sentence to the foot everything stands on the register's
  *  three columns. The four parts the contents name open alike, with air and their name and no rule;
  *  the act's is the register's one.
  *
  *  EVERY CLAIM BESIDE ITS PROOF. A date and a place, a press link, the recording, the statute, a
- *  registry row: each opens without writing to anyone. The sound is there once, in the film, before
- *  the register: it says how the ensemble sings, which no row can. No future tense and no
+ *  registry row: each opens without writing to anyone. The sound is there once, in the opening:
+ *  it says how the ensemble sings, which no row can. No future tense and no
  *  adjective of value. The foundation was established on 15 IV 2026 ("ustanowiona"): the page never
  *  says it has existed since then, and never that it runs the ensemble (the statute says it may).
  *
  *  COMPOSITIONS FROM NAMED FRAMES, MATERIAL OF OUR OWN. Each section takes its composition from a
  *  named reference frame and fills it with the archive's photographs. The measure, the inks and the
  *  sizes are shared with /mecenat (styles/foundation-page.css; `.fp-night` swaps paper and ink for
- *  the opening); this file keeps the columns and what is particular to a section. The register's frames are
- *  one per programme, from where a listener sat, at one shape and size, captioned by
+ *  the opening); this file keeps the columns and what is particular to a section. The register's
+ *  frames are one per programme, from where a listener sat, at one shape and size, captioned by
  *  lib/foundationFrames; an evening without one is a line. One face, Brygada 1918.
  *
- *  THE FOUNDATION'S OWN FRAME. Its opening is its letterhead, and its foot is the foundation's
+ *  THE FOUNDATION'S OWN FRAME. Its opening carries its letterhead, and its foot is the foundation's
  *  (components/foundation/); the pointer, the scroll and the scrollbar are the system's.
  *
  *  NO AMOUNT, NO PERFORMER'S NAME. No cost, rate, total or proportion is published, and nothing
@@ -41,7 +42,8 @@
  *  count of free concerts are the corpus's (lib/foundationRecord). The board is named; the page's
  *  own words name nobody else who sings or plays (a composer is the programme's, not a performer).
  *
- *  No entrance motion and no parallax. Every section reads complete with scripts off.
+ *  On paper no entrance motion and no parallax; the opening has its own. Every section reads
+ *  complete with scripts off.
  *
  *  WHAT IS A FACT AND WHERE IT COMES FROM. Registry, board functions and addresses are
  *  `data/foundation.ts`; the statute's path and the page's public switch
@@ -51,10 +53,10 @@
  * @module components/pages/FoundationPage
  */
 import { getCollection } from "astro:content";
-import { getImage, Picture } from "astro:assets";
+import { Picture } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import FoundationFoot from "../foundation/FoundationFoot.astro";
-import { VideoPlayer } from "../../islands/landing/video/VideoPlayer";
+import FoundationOpening from "../foundation/FoundationOpening.astro";
 import { videoAsset, videoAssetAv1 } from "../../lib/videos";
 import { photo, photoOptional, requirePhotos } from "../../lib/photos";
 import { croppedShot, type CroppedShot } from "../../lib/croppedShot";
@@ -78,7 +80,6 @@ import { localizePath, pageI18n, SITE, type Locale } from "../../i18n/config";
 import { GOALS, goalClass } from "../../lib/plausible";
 import "../../styles/foundation-type.css";
 import "../../styles/foundation-page.css";
-import "../../styles/vplayer.css";
 
 interface Props {
   /** Which language this render is. Drives the copy, the chrome, the URL and the hreflang graph. */
@@ -104,20 +105,10 @@ type ConcertEntry = (typeof concerts)[number];
 // The register: every sung evening of the cycle, the liturgy among them as a line of its own.
 const record = foundationRecord(concerts, lang);
 
-// ── 1 · Opening: the name ─────────────────────────────────────────────────────────────────────
-// The letterhead at display size and the page's only words before the record: the name with the
-// ensemble's mark, then the legal form, the seat and the two numbers a checker copies: one line, or
-// on a phone a line each for the form, the seat and the numbers. No sentence: whatever a sentence
-// would claim, the register under it shows. A field is a list of pieces that never break inside
-// themselves: the address may wrap at its comma, a number or a postcode never.
+// The address in the pieces it may break between: at its comma, never inside the postcode.
 const addressPieces: readonly string[] = FOUNDATION.addressLine.split(", ");
-const nameRows: readonly (readonly (readonly string[])[])[] = [
-  [[t.legalForm]],
-  [addressPieces],
-  [[`KRS ${FOUNDATION.registry.krs}`], [`NIP ${FOUNDATION.registry.nip}`]],
-];
 
-// ── 2 · Who sings, how the public came in, and what the page holds ───────────────────────────
+// ── 1 · Who sings, how the public came in, and what the page holds ───────────────────────────
 // The answers the opening leaves to the page: the ensemble by its name, before anything calls it
 // "the ensemble", and the concerts free to enter, counted from the register. Beside them the page's
 // contents, every road under the heading of the part it leads to, so a checker who came for the
@@ -138,7 +129,7 @@ const roads = [
   { href: STATUTE_PATH, label: copy.registry.statuteLink },
 ];
 
-// ── 3 · The register: every programme once ───────────────────────────────────────────────────
+// ── 2 · The register: every programme once ───────────────────────────────────────────────────
 // The register is read by programme: each one once, with the evenings it was sung on as lines under
 // it, in the order of its first evening. The liturgy is a line of its own, never a programme.
 const concertById = new Map(concerts.map((entry) => [entry.id, entry]));
@@ -170,9 +161,7 @@ const PROGRAMME_FRAMES: Readonly<Record<string, { readonly img: string; readonly
   aeternam: { img: "kd-aeternam-0" },
   "pochwala-stworzenia": { img: "kd-stworzenie-12" },
 };
-// The film's poster: a still of the film itself, three singers close (3a).
-const FILM_STILL = "fundacja-film-wcielenie";
-requirePhotos("fundacja", [...Object.values(PROGRAMME_FRAMES).map(({ img }) => img), FILM_STILL]);
+requirePhotos("fundacja", Object.values(PROGRAMME_FRAMES).map(({ img }) => img));
 for (const id of Object.keys(PROGRAMME_FRAMES)) {
   const evenings = byProgramme.get(id);
   if (!evenings || evenings.some((p) => p.liturgy)) {
@@ -316,14 +305,12 @@ const blocksAfter = afterAct.filter((b) => !actLines.includes(b as LiturgyLine))
 // The statute's first page, a small document at the act, linked to the PDF it is page 1 of.
 const statuteShot = await croppedShot(statutePage, { aspect: statutePage.width / statutePage.height, widths: [240, 360, 480, 720] });
 
-// ── 3a · The film, once, over the register ───────────────────────────────────────────────────
+// ── 3 · The film, in the opening ─────────────────────────────────────────────────────────────
 // The voices and the faces a view from the pew cannot carry (spec § 8, K1), and the page's one
-// sound, so it stands before the record it speaks for: the professional film of the cycle's first
-// programme, played with sound when the visitor chooses to. Its poster is a still of the film
-// itself, three singers close, so no register frame stands twice on the page. Its caption says
-// these are excerpts, then gives the register's own facts and the film's production credit from
-// the corpus. A programme whose film could come from more than one evening would make the caption
-// guess, so the build stops instead.
+// sound: the professional film of the cycle's first programme. Its caption says these are excerpts,
+// then gives the register's own facts and the film's production credit from the corpus. A programme
+// whose film could come from more than one evening would make the caption guess, so the build stops
+// instead.
 const FILM_CONCERT = "wcielenie";
 const filmEntry = entryOf(FILM_CONCERT);
 const filmData = filmEntry.data;
@@ -333,7 +320,6 @@ const filmEvening = filmEvenings[0];
 if (filmEvenings.length !== 1 || !filmEvening) {
   throw new Error(`[fundacja] the film of "${FILM_CONCERT}" needs exactly one evening in the register to be dated.`);
 }
-const filmStill = photo(FILM_STILL);
 const [filmLead, filmRest, ...filmExtra] = copy.cycle.filmCaption.split("{title}");
 if (filmLead === undefined || filmRest === undefined || filmExtra.length > 0) {
   throw new Error(`[fundacja] cycle.filmCaption (${lang}) must carry {title} exactly once.`);
@@ -341,7 +327,6 @@ if (filmLead === undefined || filmRest === undefined || filmExtra.length > 0) {
 const film = {
   src: videoAsset(filmData.video.asset),
   srcAv1: videoAssetAv1(filmData.video.asset),
-  poster: (await getImage({ src: filmStill, width: Math.min(filmStill.width, 1600), format: "webp" })).src,
   lead: filmLead,
   title: filmEvening.title,
   rest: `${filmRest}, ${[filmEvening.place, filmEvening.town, romanDate(filmEvening.date)].filter(Boolean).join(", ")}`,
@@ -449,23 +434,11 @@ const jsonLd = {
   <a class="skip-link" href="#tresc">{UI[lang].skipToContent}</a>
 
   <main id="tresc" class="fp vf">
-    {/* ── Opening: the name, the page's one band of night (spec § 8, "Name round"; § 9) ────── */}
-    {/* The page's letterhead and its first screen at once: the mark beside the name, the
-        registry line under the name. Everything under it is a document and stands on paper.
-        `data-desk="none"`: the register's facts, no desk field. */}
+    {/* ── Opening: the name, the recording and its film (spec § 12) ────────────────────────── */}
+    {/* The page's letterhead and its first window at once, and its one band of night. Everything
+        under it is a document and stands on paper. */}
     <div class="fp-night">
-      <header class="vf-opening" data-desk="none">
-        <div class="fp-measure vf-opening-stage">
-          <h1 class="vf-name"><span class="vf-name-mark" aria-hidden="true"></span>{FOUNDATION.nameShort}</h1>
-          <p class="vf-name-line">
-            {nameRows.map((fields, row) => (
-              <>{row > 0 && <span class="vf-name-joint">{"\u00a0· "}</span>}<span class="vf-name-row">{fields.map((pieces, i) => (
-                <>{i > 0 && <span class="vf-name-dot">{"\u00a0· "}</span>}<span class="vf-name-field">{pieces.map((piece, k) => <>{k > 0 && ", "}<span class="vf-unbroken">{piece}</span></>)}</span></>
-              ))}</span></>
-            ))}
-          </p>
-        </div>
-      </header>
+      <FoundationOpening lang={lang} legalForm={t.legalForm} listen={copy.opening.listen} pause={t.pause} filmAria={t.filmAria} film={film} />
     </div>
 
     {/* ── The cycle ─────────────────────────────────────────────────────────────────────── */}
@@ -483,16 +456,6 @@ const jsonLd = {
             {roads.map((road) => <li><a class="fp-link" href={road.href}>{road.label}</a></li>)}
           </ul>
         </nav>
-      </div>
-
-      {/* ── The film ──────────────────────────────────────────────────────────────────────── */}
-      {/* The player on c1–c2 from the register's edge, its caption in c3 from its top edge, as
-          every row of the register starts. On a phone the caption under it. */}
-      <div class="fp-measure vf-film-stage" role="group" aria-label={t.filmAria}>
-        <div class="vf-film-player">
-          <VideoPlayer client:visible src={film.src} srcAv1={film.srcAv1} poster={film.poster} tone="light" resume={false} lang={lang} />
-        </div>
-        <p class="fp-caption vf-film-caption">{film.lead}<em>{film.title}</em>{film.rest}<span class="fp-credit">{film.credit}</span></p>
       </div>
 
       {/* ── The register (hfa-1440-03 for the evening lines; K1 for the frames) ──────────────── */}
@@ -760,43 +723,11 @@ const jsonLd = {
     .vf-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--vf-column-gap); }
   }
 
-  /* ── Opening: the name ───────────────────────────────────────────────────────────────────────
-     The name sized from the measure so the mark and the name fill it on one line at every width,
-     the last letter on the measure's right edge: together they are 8 of the name's size wide (155px
-     at the 1240 measure), and where the mark stands at its floor, 31px wide, the name and the gap
-     are 7.34 of it. The mark is the ensemble's
-     V in candle, inline before the name: its V spans the name's capitals, the point on the
-     baseline, and its stem and note hang below the line, beside the registry line, which starts
-     on the name's edge. The mark keeps a floor so the V still reads on a phone. */
-  .vf-opening { padding-block: calc(env(safe-area-inset-top, 0px) + clamp(56px, 9vw, 136px)) clamp(72px, 8vw, 120px); }
-  .vf-opening-stage {
-    container-type: inline-size;
-    --name-size: min(155px, 100cqi / 8, (100cqi - 31px) / 7.34);
-    --mark-h: max(var(--name-size) * 1.67, 76px);
-    --mark-w: calc(var(--mark-h) * 0.405);
-    --mark-gap: calc(var(--name-size) * 0.05);
-  }
-  .vf-name { margin: 0; font-size: var(--name-size); font-weight: 500; font-style: normal; line-height: 1; letter-spacing: -0.015em; white-space: nowrap; color: var(--ink); }
-  /* The mark's box ends at the V's point (64.2 % of its height), so `baseline` puts the point on
-     the name's baseline; the rest of the stem overhangs the box. */
-  .vf-name-mark { display: inline-block; width: var(--mark-w); height: var(--mark-h); margin: 0 var(--mark-gap) calc(var(--mark-h) * -0.358) 0; vertical-align: baseline; background: var(--candle); -webkit-mask: url(/voct-mark.svg) center / contain no-repeat; mask: url(/voct-mark.svg) center / contain no-repeat; }
-  /* One line where it fits. On a phone a line each for the form, the seat and the numbers, and on
-     the narrowest the numbers under each other: no line starts or ends on a separator. */
-  .vf-name-line { margin: clamp(14px, 1.6vw, 22px) 0 0; padding-left: calc(var(--mark-w) + var(--mark-gap)); font-size: var(--fp-small); line-height: 1.55; font-variant-numeric: lining-nums tabular-nums; color: var(--fp-muted); }
-  @media (max-width: 719px) {
-    .vf-name-joint { display: none; }
-    .vf-name-row { display: block; }
-  }
-  @container (max-width: 300px) {
-    .vf-name-dot { display: none; }
-    .vf-name-field { display: block; }
-  }
-
   /* ── The first sentences and the contents ────────────────────────────────────────────────────
      The sentences across c1–c2, one under the other at one size, the contents in c3, the first
      road on the first sentence's baseline. Under 720px the contents follow the sentences, each road
      a full-height target for a thumb. */
-  .vf-intro { row-gap: clamp(20px, 6vw, 28px); padding-block: clamp(56px, 6.5vw, 104px) clamp(56px, 6vw, 96px); }
+  .vf-intro { row-gap: clamp(20px, 6vw, 28px); padding-top: clamp(56px, 6.5vw, 104px); }
   .vf-intro-line { margin: 0; max-width: 24em; font-size: var(--fp-title); font-weight: 400; line-height: 1.24; letter-spacing: -0.006em; color: var(--ink); text-wrap: balance; }
   .vf-intro-line + .vf-intro-line { margin-top: .4em; }
   .vf-roads ul { list-style: none; margin: 0; padding: 0; }
@@ -890,19 +821,6 @@ const jsonLd = {
     .vf-founding-act { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
     .vf-founding-doc { grid-column: 3; grid-row: 1 / span 2; width: 220px; margin-top: 0; }
     .vf-founding > .vf-prog.is-line { grid-column: 1; grid-row: 2; margin-top: clamp(40px, 4vw, 56px); }
-  }
-
-  /* ── The film ────────────────────────────────────────────────────────────────────────────────
-     On the register's columns: the player across c1–c2, the caption in c3 from the player's top
-     edge; on a phone the caption under it. The player lies flat on the paper as the photographs do, so
-     its chrome's shadow and hairline go. */
-  .vf-film-stage { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .vf-film-player :global(.vplayer-stage) { box-shadow: none; }
-  .vf-film-caption { margin: 12px 0 0; }
-  @media (min-width: 1024px) {
-    .vf-film-stage { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--vf-column-gap); align-items: start; }
-    .vf-film-player { grid-column: 1 / 3; }
-    .vf-film-caption { grid-column: 3; margin: 0; text-box: trim-start cap alphabetic; }
   }
 
   /* ── The invitation (F8) ─────────────────────────────────────────────────────────────────────

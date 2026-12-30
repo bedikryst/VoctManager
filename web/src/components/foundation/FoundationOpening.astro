@@ -1,0 +1,252 @@
+---
+/**
+ * @file FoundationOpening.astro
+ * @description /fundacja's opening, one window of night: the foundation's name across the measure
+ *  with the ensemble's mark as its first letter, the registry line under it, and the ensemble's own
+ *  recording over it, drawn as lines that run into the mark's stem. "Posłuchaj zespołu" plays the
+ *  film those lines were traced from; it fills the window, the lines move with it, and the whole
+ *  recording drawn small is its progress bar. Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ *
+ *  THE LINES HAVE NO CAPTION. They are tones held in the recording, many of them overtones
+ *  (scripts/film-lines), so any name for them, the singers' parts or a score, would be false. They
+ *  are decoration to a screen reader. The film's caption names the film.
+ *
+ *  THE NAME IS TEXT. The mark's V stands over a real, transparent "V", so the heading reads, copies
+ *  and is found as one word; its letters are apart only for the entrance.
+ *
+ *  WITH SCRIPTS OFF the name and the registry line stand, and the words of the button are a link to
+ *  the film's file. With motion reduced nothing enters: the lines are there from the first frame.
+ * @module components/foundation/FoundationOpening
+ */
+import filmTrace from "../../data/filmLines/landing-modal.json";
+import { FOUNDATION } from "../../data/foundation";
+import { UI } from "../../i18n/ui";
+import type { Locale } from "../../i18n/config";
+import { formatTime } from "../../islands/landing/video/formatTime";
+
+interface Props {
+  lang: Locale;
+  /** The foundation's legal form, which completes the name on the registry line. */
+  legalForm: string;
+  /** The words that start the film, and the ones that stop it. */
+  listen: string;
+  pause: string;
+  /** Accessible name of the film. */
+  filmAria: string;
+  film: {
+    readonly src: string;
+    readonly srcAv1: string;
+    /** The caption in its pieces: the programme's title is set in italic between the two. */
+    readonly lead: string;
+    readonly title: string;
+    readonly rest: string;
+    readonly credit: string;
+  };
+}
+const { lang, legalForm, listen, pause, filmAria, film } = Astro.props;
+const player = UI[lang].player;
+
+// The lines keep time with the film by its seconds, so a re-cut film needs them traced again.
+if (!film.src.endsWith(`/${filmTrace.film}`)) {
+  throw new Error(`[fundacja] the lines were traced from "${filmTrace.film}", the film is "${film.src}": run scripts/film-lines.py.`);
+}
+
+const initial = FOUNDATION.nameShort.charAt(0);
+// Each letter enters on its own; "Fo", the one pair of the name the face kerns, stays together.
+const letters = FOUNDATION.nameShort.slice(1).match(/Fo|./gu) ?? [];
+if (initial !== "V") throw new Error("[fundacja] the opening sets the mark as the V of the foundation's name.");
+const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.krs}`, `NIP ${FOUNDATION.registry.nip}`];
+---
+
+<header
+  class="vf-opening"
+  data-opening
+  data-entrance="play"
+  data-phase="rest"
+  data-film={film.src}
+  data-film-av1={film.srcAv1}
+  data-film-title={film.title}
+  data-film-aria={filmAria}
+  data-duration={filmTrace.duration}
+  data-pause={pause}
+  data-unavailable={player.unavailable}
+  data-joiner={player.ofDuration}
+>
+  <div class="vf-screen" data-part="screen"></div>
+  <canvas class="vf-lines-sheet" data-part="lines" aria-hidden="true"></canvas>
+
+  <div class="vf-opening-foot">
+    {/* `data-desk="none"`: the register's facts, no desk field (comment-mode/match.ts). */}
+    <h1 class="vf-name" data-part="name" data-desk="none" aria-label={FOUNDATION.nameShort}><span class="vf-name-initial"><span class="vf-name-letter">{initial}</span><span class="vf-name-mark" data-part="mark"></span></span><span class="vf-name-rest">{letters.map((letter, i) => <span style={`--i:${i}`}>{letter}</span>)}</span></h1>
+    <div class="vf-opening-row">
+      <p class="vf-opening-registry" data-desk="none">
+        {registry.map((field) => <><span>{field}</span>{" "}</>)}
+      </p>
+      <button class="vf-listen" type="button" data-part="listen">
+        <span class="vf-listen-sign" aria-hidden="true"></span>
+        <span class="vf-listen-label" data-part="label">{listen}</span>
+        <span class="vf-listen-clock" data-part="clock" aria-hidden="true">{formatTime(filmTrace.duration)}</span>
+      </button>
+      <noscript>
+        <a class="vf-listen" href={film.src}>{listen}</a>
+      </noscript>
+    </div>
+  </div>
+
+  <div class="vf-film" role="group" aria-label={filmAria}>
+    <p class="vf-film-caption" data-part="caption">{film.lead}<em>{film.title}</em>{film.rest}{film.credit && <><span class="vf-film-joint">. </span><span class="vf-film-credit">{film.credit}</span></>}</p>
+    <canvas
+      class="vf-film-whole"
+      data-part="whole"
+      role="slider"
+      tabindex="0"
+      aria-label={player.timeline}
+      aria-valuemin="0"
+      aria-valuemax={Math.round(filmTrace.duration)}
+      aria-valuenow="0"
+      aria-valuetext={`${formatTime(0)} ${player.ofDuration} ${formatTime(filmTrace.duration)}`}
+    ></canvas>
+  </div>
+</header>
+
+<script>
+  import { setupFoundationOpening } from "../../scripts/foundation-opening";
+
+  let drop: (() => void) | undefined;
+  const arm = (): void => {
+    drop?.();
+    const opening = document.querySelector<HTMLElement>("[data-opening]");
+    drop = opening ? setupFoundationOpening(opening) : undefined;
+  };
+  // At once, not on `astro:page-load`: on a full load that waits for the page's every image.
+  arm();
+  document.addEventListener("astro:after-swap", arm);
+  document.addEventListener("astro:before-swap", () => {
+    drop?.();
+    drop = undefined;
+  });
+</script>
+
+<style>
+  /* ── The window ──────────────────────────────────────────────────────────────────────────────
+     On the page's measure up to its 1240, and wider with the window past it (to 1720): the name is
+     a picture as much as a word, and takes the window's width. `cqi` rather than `vw`, which counts
+     the scrollbar. `--name` is the size at which the mark and the name fill the measure on one
+     line. A window lower than its text needs (a phone on its side) grows to hold it. The ink is a
+     step warmer than the paper under it: at this size the paper's own white glares on the night. */
+  .vf-opening {
+    --ink: #f3efe4;
+    container-type: inline-size;
+    position: relative;
+    height: 100svh;
+    min-height: calc(14vw + 230px);
+    overflow: clip;
+    background: var(--night);
+    color: var(--ink);
+  }
+  .vf-opening-foot,
+  .vf-film {
+    --side: max(var(--gutter), min((100cqi - 1240px) / 2, max(6.94cqi, (100cqi - 1720px) / 2)));
+    --name: calc((100cqi - 2 * var(--side)) / 7.24);
+    position: absolute;
+    inset-inline: var(--side);
+  }
+  .vf-screen,
+  .vf-lines-sheet {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .vf-lines-sheet { pointer-events: none; }
+
+  /* ── The name ────────────────────────────────────────────────────────────────────────────────
+     The mark's V has the face's cap height and its point stands on the baseline; its stem runs up
+     into the lines and down past the baseline to the note. */
+  .vf-opening-foot { bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+  .vf-name { margin: 0; display: flex; align-items: baseline; font-size: var(--name); font-weight: 400; font-style: normal; line-height: .8; letter-spacing: -0.012em; white-space: nowrap; color: var(--ink); }
+  .vf-name-initial { flex: none; position: relative; width: .655em; }
+  .vf-name-letter { position: absolute; left: 0; color: transparent; }
+  .vf-name-mark { display: inline-block; vertical-align: baseline; width: .733em; height: 1.81em; margin: -.561em -.078em -.649em 0; background: var(--candle); -webkit-mask: url(/voct-mark.svg) center / contain no-repeat; mask: url(/voct-mark.svg) center / contain no-repeat; pointer-events: none; }
+  .vf-name-rest { display: inline-flex; margin: -.12em 0 -.06em; padding: .12em 0 .06em; overflow: clip; }
+  .vf-name-rest > span { display: block; }
+
+  /* ── The registry line and the button ────────────────────────────────────────────────────────
+     Under each other; side by side once the four fields and the button hold one line in every
+     language. The fields stand on one line from the width that holds all four, a line each under
+     it, so none is left over alone. The line starts right of the mark's stem, on a phone under its
+     note. */
+  .vf-opening-row { margin-top: calc(var(--name) * .1 + 30px); }
+  .vf-opening-registry { margin: 0; font-size: 15px; line-height: 1.55; font-variant-numeric: lining-nums tabular-nums; color: color-mix(in oklab, var(--ink) 72%, var(--night)); }
+  .vf-opening-registry span { display: block; }
+  .vf-listen { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 14px; margin: 8px 0 0; padding: 12px 0; border: 0; background: none; font-family: inherit; font-size: 21px; line-height: 1.4; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; }
+  .vf-listen::after { content: ""; position: absolute; inset: auto 0 8px 26px; height: 1px; background: var(--candle); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease-slow); }
+  .vf-listen-sign { flex: none; width: 12px; height: 15px; background: var(--candle); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .vf-listen-clock { font-size: 16px; font-variant-numeric: lining-nums tabular-nums; color: color-mix(in oklab, var(--ink) 66%, var(--night)); }
+  .vf-listen:disabled { cursor: default; }
+  .vf-listen:disabled :is(.vf-listen-sign, .vf-listen-clock) { visibility: hidden; }
+  @media (hover: hover) { .vf-listen:not(:disabled):hover::after { transform: none; } }
+  @media (scripting: none) { button.vf-listen { display: none; } }
+  @container (min-width: 768px) {
+    .vf-opening-foot { bottom: max(clamp(18px, 4svh, 40px), 2.8cqi); }
+    .vf-opening-row { padding-left: calc(var(--name) * .68); }
+    .vf-opening-registry span { display: inline-block; margin-right: clamp(16px, 2.4cqi, 34px); }
+    .vf-opening-registry span:last-child { margin-right: 0; }
+  }
+  @container (min-width: 1240px) {
+    .vf-opening-row { display: flex; align-items: baseline; justify-content: space-between; }
+    .vf-listen { flex: none; margin: 0; }
+    .vf-opening-registry { font-size: 16px; }
+  }
+
+  /* ── The film ────────────────────────────────────────────────────────────────────────────────
+     Over the whole window, behind the lines; its foot is darkened to the night for the caption and
+     the bar. They are out of the tab order until it plays. The button is one and the same: the
+     script says how far it moves to stand by the caption (`--listen-move`). */
+  .vf-screen { opacity: 0; visibility: hidden; transition: opacity 1.4s, visibility 0s 1.4s; }
+  .vf-screen::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, color-mix(in oklab, var(--night) 88%, transparent)); pointer-events: none; }
+  .vf-screen :global(video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .vf-film { bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); opacity: 0; visibility: hidden; transition: opacity .8s, visibility 0s .8s; }
+  .vf-film-caption { margin: 0 0 16px; font-size: 14px; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+  .vf-film-joint { display: none; }
+  .vf-film-credit { display: block; }
+  .vf-film-whole { display: block; width: 100%; height: 44px; cursor: pointer; touch-action: pan-y; }
+  .vf-film-whole:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+  .vf-name, .vf-opening-registry { transition: opacity .7s, transform 1.1s var(--ease-slow); }
+  .vf-listen { transition: transform .9s var(--ease-slow); }
+  .vf-opening[data-phase="playing"] :is(.vf-screen, .vf-film) { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .vf-opening[data-phase="playing"] :is(.vf-name, .vf-opening-registry) { opacity: 0; transform: translateY(60px); pointer-events: none; }
+  .vf-opening[data-phase="playing"] .vf-listen { transform: translate(var(--listen-move, 0px, 0px)); }
+  .vf-opening[data-phase="playing"] .vf-listen-clock { color: var(--ink); }
+  .vf-opening:not([data-phase="rest"]) .vf-listen-sign { clip-path: polygon(0 0, 34% 0, 34% 100%, 66% 100%, 66% 0, 100% 0, 100% 100%, 0 100%); }
+  @media (max-height: 480px) { .vf-screen::after { inset-block-start: 15%; } }
+  @container (min-width: 768px) {
+    .vf-film { bottom: clamp(18px, 4svh, 34px); }
+    .vf-film-caption { font-size: 15px; }
+    .vf-film-joint, .vf-film-credit { display: inline; }
+    .vf-film-whole { height: 54px; }
+  }
+  @container (min-width: 1240px) { .vf-film-caption { width: fit-content; max-width: calc(100% - 340px); } }
+
+  /* The film is on its way: the button's sign breathes, past the wait nobody notices. */
+  .vf-opening[data-waiting] .vf-listen-sign { animation: vf-wait 1.4s .4s ease-in-out infinite; }
+  @keyframes vf-wait { 50% { opacity: .25; } }
+
+  /* ── The entrance ────────────────────────────────────────────────────────────────────────────
+     On a full load only (BaseLayout turns `data-entrance` to "composed" on a page change): the mark
+     is drawn from its top down, the letters rise out of the baseline after it, the lines run out of
+     the stem (the script), and the registry line and the button come last. */
+  @media (prefers-reduced-motion: no-preference) {
+    .vf-opening[data-entrance="play"] .vf-name-mark { animation: vf-mark-in 1.1s .1s both var(--ease-slow); }
+    .vf-opening[data-entrance="play"] .vf-name-rest > span { animation: vf-letter-in 1.1s calc(.25s + var(--i) * 34ms) both var(--ease-slow); }
+    .vf-opening[data-entrance="play"] .vf-opening-registry { animation: vf-fade-in 1s .8s backwards; }
+    .vf-opening[data-entrance="play"] .vf-listen { animation: vf-fade-in 1s 1.2s backwards; }
+  }
+  @keyframes vf-mark-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes vf-letter-in { from { transform: translateY(1.05em); } }
+  @keyframes vf-fade-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .vf-opening :is(.vf-screen, .vf-film, .vf-name, .vf-opening-registry, .vf-listen), .vf-listen::after { transition-duration: .01ms; transition-delay: 0s; }
+    .vf-opening[data-waiting] .vf-listen-sign { animation: none; opacity: .5; }
+  }
+</style>

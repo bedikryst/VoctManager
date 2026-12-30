@@ -23,6 +23,7 @@ import type { CopyEntry, PageCopySpec } from "./copySpec";
 const foundationCopySchema = z
   .object({
     meta: z.object({ title: z.string(), description: z.string() }).strict(),
+    opening: z.object({ listen: z.string() }).strict(),
     cycle: z
       .object({
         h2: z.string(),
@@ -95,6 +96,14 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     note: "Read under the title in a search result and a shared link: what the page holds, never what the foundation is to the ensemble.",
   },
 
+  // ── Otwarcie ──────────────────────────────────────────────────────────────────────────────
+  {
+    kind: "field",
+    path: "opening.listen",
+    label: "Otwarcie · przycisk filmu",
+    note: "The one button of the opening, under the foundation's name: it starts the film of a concert, with sound, and the film's length follows it. An invitation to hear the ensemble, two or three words, no full stop.",
+  },
+
   // ── Cykl ──────────────────────────────────────────────────────────────────────────────────
   {
     kind: "field",
@@ -150,7 +159,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "cycle.filmCaption",
     label: "Cykl · podpis filmu",
-    note: "Opens the caption under the film, which shows selected excerpts and not the whole concert. `{title}` is the programme's title; the building, the town and the date follow it after a comma, so no full stop. Keep the slot.",
+    note: "Opens the caption over the foot of the playing film, which shows selected excerpts and not the whole concert. `{title}` is the programme's title; the building, the town and the date follow it after a comma, so no full stop. Keep the slot.",
   },
 
   // ── Zaproszenie ───────────────────────────────────────────────────────────────────────────
@@ -288,6 +297,8 @@ export interface FoundationChrome {
   /** The copy-to-clipboard affordance, resting and flashed. */
   readonly copy: string;
   readonly copied: string;
+  /** The opening's button while the film plays; it keeps its place, so the word is a pause. */
+  readonly pause: string;
   /** Accessible name of a copy button. `{what}` is the field's own label, already localized. */
   readonly copyAria: string;
 }
@@ -307,6 +318,7 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     copy: "Kopiuj",
     copied: "Skopiowano",
     copyAria: "Skopiuj: {what}",
+    pause: "Zatrzymaj",
   },
   en: {
     legalForm: "Foundation",
@@ -322,6 +334,7 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     copy: "Copy",
     copied: "Copied",
     copyAria: "Copy: {what}",
+    pause: "Pause",
   },
   fr: {
     legalForm: "Fondation",
@@ -337,5 +350,6 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     copy: "Copier",
     copied: "Copié",
     copyAria: "Copier : {what}",
+    pause: "Pause",
   },
 };

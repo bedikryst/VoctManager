@@ -9,6 +9,8 @@
 page.fundacja.meta.title: "The VoctFoundation | VoctEnsemble"
 page.fundacja.meta.description: "VoctEnsemble's Spiritual Concerts: dates, places, press coverage and a recording. The board, statute and registry details of the VoctFoundation in Kraków."
 
+page.fundacja.opening.listen: "Listen to the ensemble"
+
 page.fundacja.cycle.h2: "VoctEnsemble has sung the Spiritual Concerts since {since}."
 page.fundacja.cycle.admission: "Entry was free at {free} of the {concerts} concerts."
 page.fundacja.cycle.registerLabel: "Every concert of the cycle"

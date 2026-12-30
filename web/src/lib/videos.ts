@@ -29,6 +29,8 @@
  *  checks them at build time: a mismatch renders every page correctly and 404s the players.
  *  Re-encoding a film is therefore: drop it in `public/video/`, `npm run video:stamp`, paste
  *  what it prints below, upload, and `npm run video:stamp -- --verify` on the host.
+ *  `landing-modal` takes one step more: /fundacja draws its sound, so `scripts/film-lines.py` traces
+ *  the new file, and that page's build stops until it has.
  * @module lib/videos
  */
 
