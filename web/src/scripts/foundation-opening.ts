@@ -49,6 +49,8 @@ const STEP_S = 5;
 const PAGE_S = 30;
 /** A seek stops short of the end, so dragging there does not end the film. */
 const END_MARGIN_S = 0.25;
+/** A hand trembles by a pixel or two while it presses; only a longer way is a drag. */
+const DRAG_MIN_PX = 3;
 /** The stem keeps this width where the mark is too small to carry its own. */
 const STEM_MIN = 1.25;
 /** The mark's stem in its drawing (public/voct-mark.svg): its width by the mark's width, and its
@@ -304,6 +306,7 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
     on("seeked", () => {
       if (!video.paused) wait(false);
       say(video.currentTime);
+      seekPending();
     });
     on("pause", () => enter("rest"));
     // The next press starts a finished film over by itself; its lines already stand at the start.
@@ -359,14 +362,25 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
   listen.addEventListener("click", () => (phase === "rest" ? start() : stop()), { signal });
 
   // ── The progress bar ────────────────────────────────────────────────────────────────────────
+  // ONE PLACE, ONE SEEK. Each seek empties the decoder and stops the picture until the new place is
+  // decoded, so a press asks once and its release adds nothing; a drag asks again only from a new
+  // place and only after the last seek has landed, its latest place waiting in `pending`.
+  let pending: number | undefined;
   const seek = (to: number): void => {
     if (!film) return;
+    pending = undefined;
     film.currentTime = clamp(to, 0, duration - END_MARGIN_S);
     say(film.currentTime);
   };
+  const seekPending = (): void => {
+    if (pending !== undefined && !film?.seeking) seek(pending);
+  };
+  let askedX = 0;
   const seekToPointer = (event: PointerEvent): void => {
+    askedX = event.clientX;
     const box = whole.getBoundingClientRect();
-    seek(((event.clientX - box.left) / box.width) * duration);
+    pending = ((event.clientX - box.left) / box.width) * duration;
+    seekPending();
   };
   whole.addEventListener(
     "pointerdown",
@@ -380,15 +394,8 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
   whole.addEventListener(
     "pointermove",
     (event) => {
-      // One seek at a time: a drag never queues more than the decoder can answer.
-      if (whole.hasPointerCapture(event.pointerId) && !film?.seeking) seekToPointer(event);
-    },
-    { signal },
-  );
-  whole.addEventListener(
-    "pointerup",
-    (event) => {
-      if (whole.hasPointerCapture(event.pointerId)) seekToPointer(event);
+      if (!whole.hasPointerCapture(event.pointerId)) return;
+      if (Math.abs(event.clientX - askedX) >= DRAG_MIN_PX) seekToPointer(event);
     },
     { signal },
   );
