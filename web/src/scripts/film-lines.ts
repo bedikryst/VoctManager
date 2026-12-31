@@ -56,18 +56,29 @@ export interface Inks {
   readonly heard: string;
 }
 
-/** The whole recording across the sheet, heard up to `now`, with the needle there. */
-export function drawWhole({ ctx, width, height }: Sheet, now: number, inks: Inks): void {
+const NEEDLE = 1.5;
+const clampedNeedle = (x: number, width: number): number =>
+  Math.min(Math.max(x, 0), width - NEEDLE);
+
+/** The recording from the second `from` to its end across the sheet, heard up to `now`, with the
+ *  needle there. */
+export function drawWhole(
+  { ctx, width, height }: Sheet,
+  { from, now }: { readonly from: number; readonly now: number },
+  inks: Inks,
+): void {
   ctx.clearRect(0, 0, width, height);
-  const perSecond = width / trace.duration;
+  const perSecond = width / (trace.duration - from);
   for (const tone of tones) {
+    if (tone.end <= from) continue;
+    const start = Math.max(tone.start, from);
     const heard = tone.start < now;
     ctx.fillStyle = heard ? inks.heard : inks.ahead;
     ctx.globalAlpha = heard ? 0.95 : 0.25 + 0.5 * tone.strength;
     const y = height - ((tone.pitch - trace.low) / (trace.high - trace.low)) * height;
-    ctx.fillRect(tone.start * perSecond, y, Math.max(1, (tone.end - tone.start) * perSecond), 1);
+    ctx.fillRect((start - from) * perSecond, y, Math.max(1, (tone.end - start) * perSecond), 1);
   }
   ctx.globalAlpha = 1;
   ctx.fillStyle = inks.heard;
-  ctx.fillRect(Math.min(now * perSecond, width - 1.5), 0, 1.5, height);
+  ctx.fillRect(clampedNeedle((now - from) * perSecond, width), 0, NEEDLE, height);
 }

@@ -14,7 +14,7 @@
  * @module components/foundation/MensuralScore
  */
 import type { Voice } from "../../data/notation/caniteTuba";
-import { drawMensuralScore, SIGN_STROKE } from "../../lib/mensuralScore";
+import { drawMensuralScore, NOTES_FROM_X, SIGN_STROKE } from "../../lib/mensuralScore";
 
 interface Props {
   voices: readonly Voice[];
@@ -24,7 +24,7 @@ interface Props {
 const { voices, opens } = Astro.props;
 const score = drawMensuralScore(voices, opens);
 const box = `0 0 ${score.width.toFixed(2)} ${score.height.toFixed(2)}`;
-const sizes = `--w:${score.width.toFixed(2)};--h:${score.height.toFixed(2)};--top:${score.top.toFixed(2)};--below:${(score.height - score.bottom).toFixed(2)}`;
+const sizes = `--w:${score.width.toFixed(2)};--h:${score.height.toFixed(2)};--top:${score.top.toFixed(2)};--below:${(score.height - score.bottom).toFixed(2)};--notes-from:${NOTES_FROM_X}`;
 ---
 
 <div class:list={["ms", opens ? "ms--opens" : "ms--ends"]} style={sizes} aria-hidden="true">
@@ -33,7 +33,7 @@ const sizes = `--w:${score.width.toFixed(2)};--h:${score.height.toFixed(2)};--to
     {score.signature && <path class="ms-ink" d={score.signature}></path>}
     {score.signs && <path class="ms-signs" stroke-width={SIGN_STROKE} d={score.signs}></path>}
   </svg>
-  <svg class="ms-notes" viewBox={box} focusable="false"><path class="ms-ink" d={score.notes}></path></svg>
+  <div class="ms-notes"><svg viewBox={box} focusable="false"><path class="ms-ink" d={score.notes}></path></svg></div>
   <span class="ms-rule"></span>
 </div>
 
@@ -41,6 +41,7 @@ const sizes = `--w:${score.width.toFixed(2)};--h:${score.height.toFixed(2)};--to
   .ms { position: absolute; bottom: 0; width: calc(var(--w) * var(--space)); height: calc(var(--h) * var(--space)); color: var(--ms-ink); pointer-events: none; }
   .ms--opens { left: 0; }
   .ms--ends { right: 0; }
+  .ms-notes { position: absolute; inset: 0; }
   .ms svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .ms-ink { fill: currentColor; }
   .ms-signs { fill: none; stroke: currentColor; stroke-linejoin: round; }

@@ -56,6 +56,8 @@ const FLAT_X = 3.9;
 const MENSURATION_X = 6.45;
 const COUNTED_X = 8.35;
 const FIRST_NOTE_X = 9.5;
+/** Left of this stands the signature alone: notes that move stop being drawn here. */
+export const NOTES_FROM_X = 8.7;
 /** A semiminim's width. */
 const TIME_UNIT = 2.05;
 /** What each doubling of a length adds to its width, by a semiminim's. */

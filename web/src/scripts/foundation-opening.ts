@@ -10,6 +10,10 @@
  *  readings the clock runs on by itself (an engine may refresh the reading only a few times a
  *  second), and it is written only where the visitor moves the progress bar.
  *
+ *  THE FILM BEGINS PARTWAY THROUGH ITS FILE, at `data-from`. The clock, the bar and its slider count
+ *  from there, and no road leads before it: not a seek, and not a press after the end, where the
+ *  element itself would go back to the file's first second.
+ *
  *  THE FILM IS MADE ON THE FIRST PRESS. A media element born in the server's markup dies when the
  *  page is reached through ClientRouter: it picks its source inside the parsed document, fails
  *  there and never retries. Made here it belongs to the live page, and a visitor who never presses
@@ -73,15 +77,18 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
     filmAv1,
     filmTitle = "",
     filmAria = "",
-    duration: length,
+    from: begins,
+    end: ends,
     pause,
     unavailable,
     joiner = "",
   } = root.dataset;
   if (!screen || !whole || !mark || !caption || !listen || !label || !clock) return undefined;
-  if (!src || !filmAv1 || !length || !pause || !unavailable) return undefined;
+  if (!src || !filmAv1 || !begins || !ends || !pause || !unavailable) return undefined;
 
-  const duration = Number(length);
+  const from = Number(begins);
+  const end = Number(ends);
+  const length = end - from;
   const resting = label.textContent ?? "";
   const listeners = new AbortController();
   const { signal } = listeners;
@@ -97,12 +104,12 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
   let frame = 0;
 
   // ── The clock ───────────────────────────────────────────────────────────────────────────────
-  let shown = 0;
-  let reading = 0;
+  let shown = from;
+  let reading = from;
   let readAt = 0;
   let stalled = false;
   const second = (at: number): number => {
-    if (!film || film.ended) return 0;
+    if (!film || film.ended) return from;
     const fresh = film.currentTime;
     if (fresh !== reading) {
       reading = fresh;
@@ -134,10 +141,10 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
   const tick = (at: number): void => {
     const now = second(at);
     // Its needle crosses a few pixels a second, so most frames would repaint the same picture.
-    const place = sheet ? Math.round((now / duration) * sheet.width * 2) : drawnAt;
+    const place = sheet ? Math.round(((now - from) / length) * sheet.width * 2) : drawnAt;
     if (sheet && place !== drawnAt) {
       drawnAt = place;
-      drawWhole(sheet, now, inks);
+      drawWhole(sheet, { from, now }, inks);
     }
     frame = phase === "playing" ? requestAnimationFrame(tick) : 0;
   };
@@ -147,13 +154,13 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
 
   // ── The film ────────────────────────────────────────────────────────────────────────────────
   const say = (now: number): void => {
-    const at = clamp(now, 0, duration);
+    const at = clamp(now - from, 0, length);
     clock.textContent =
       at > 0 || phase === "playing"
-        ? `${formatTime(at)} / ${formatTime(duration)}`
-        : formatTime(duration);
+        ? `${formatTime(at)} / ${formatTime(length)}`
+        : formatTime(length);
     whole.setAttribute("aria-valuenow", String(Math.round(at)));
-    whole.setAttribute("aria-valuetext", `${formatTime(at)} ${joiner} ${formatTime(duration)}`);
+    whole.setAttribute("aria-valuetext", `${formatTime(at)} ${joiner} ${formatTime(length)}`);
   };
 
   const enter = (next: Phase): void => {
@@ -161,7 +168,7 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
     root.dataset.phase = next;
     if (next === "rest") delete root.dataset.waiting;
     label.textContent = next === "rest" ? resting : pause;
-    say(film && !film.ended ? film.currentTime : 0);
+    say(film && !film.ended ? film.currentTime : from);
     wake();
   };
 
@@ -188,6 +195,13 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
     }
     const on = (event: keyof HTMLMediaElementEventMap, run: () => void): void =>
       video.addEventListener(event, run, { signal });
+    // The beginning is asked for before the file is known, so nothing before it is shown or heard,
+    // and again once it is, for an engine that drops the first request. Not by `#t=` in the address:
+    // WebKit's Windows build asks the server for a file of that name and is told there is none.
+    video.currentTime = from;
+    on("loadedmetadata", () => {
+      if (video.currentTime < from) video.currentTime = from;
+    });
     on("playing", () => {
       wait(false);
       if (!video.paused) enter("playing");
@@ -199,12 +213,11 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
       seekPending();
     });
     on("pause", () => enter("rest"));
-    // The next press starts a finished film over by itself; its bar already stands at the start.
     on("ended", () => {
-      shown = 0;
+      shown = from;
       enter("rest");
     });
-    on("timeupdate", () => say(video.ended ? 0 : video.currentTime));
+    on("timeupdate", () => say(video.ended ? from : video.currentTime));
     // The films are uploaded to the host apart from the site, so one may be missing: each file that
     // will not load is reported by its `<source>`, and after the last there is nothing to play.
     video.lastElementChild?.addEventListener(
@@ -222,7 +235,7 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
       if (video.error?.code === MediaError.MEDIA_ERR_DECODE) av1Fails = true;
       video.remove();
       film = undefined;
-      shown = 0;
+      shown = from;
       enter("rest");
     });
     video.addEventListener("click", stop, { signal });
@@ -238,6 +251,7 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
 
   const start = (): void => {
     film ??= makeFilm();
+    if (film.ended) film.currentTime = from;
     enter("loading");
     wait(true);
     film.play().catch(() => {
@@ -259,7 +273,7 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
   const seek = (to: number): void => {
     if (!film) return;
     pending = undefined;
-    film.currentTime = clamp(to, 0, duration - END_MARGIN_S);
+    film.currentTime = clamp(to, from, end - END_MARGIN_S);
     say(film.currentTime);
   };
   const seekPending = (): void => {
@@ -269,7 +283,7 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
   const seekToPointer = (event: PointerEvent): void => {
     askedX = event.clientX;
     const box = whole.getBoundingClientRect();
-    pending = ((event.clientX - box.left) / box.width) * duration;
+    pending = from + ((event.clientX - box.left) / box.width) * length;
     seekPending();
   };
   whole.addEventListener(
@@ -292,7 +306,7 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
   whole.addEventListener(
     "keydown",
     (event) => {
-      const now = film?.currentTime ?? 0;
+      const now = film?.currentTime ?? from;
       const to: Readonly<Record<string, number>> = {
         ArrowRight: now + STEP_S,
         ArrowUp: now + STEP_S,
@@ -300,8 +314,8 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
         ArrowDown: now - STEP_S,
         PageUp: now + PAGE_S,
         PageDown: now - PAGE_S,
-        Home: 0,
-        End: duration,
+        Home: from,
+        End: end,
       };
       const target = to[event.key];
       if (target === undefined) return;

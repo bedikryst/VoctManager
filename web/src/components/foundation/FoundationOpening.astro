@@ -4,13 +4,14 @@
  * @description /fundacja's opening, one window of night: the foundation's name across the measure
  *  with the ensemble's mark as its first letter, the registry line under it, and over it the first
  *  bars of a motet the ensemble has sung, in the notation of 1586: the mark's stem is the line its
- *  five staves begin at. "Posłuchaj zespołu" plays a film of the ensemble; it fills the window, the
- *  name and the notes give way to it, and its own sound drawn small is its progress bar.
+ *  five staves begin at. "Posłuchaj zespołu" plays a film of the ensemble from the place where that
+ *  motet is sung (`FILM_FROM`); it fills the window, the name gives way to it, the notes set off to
+ *  the left and are gone at once, and the film's own sound drawn small is its progress bar.
  *  Spec: docs/specs/web-foundation-build-2026-12.md § 14.
  *
- *  THE NOTES ARE NOT THE FILM'S. Whether the motet is in it is not known, so nothing on the page says
- *  so: they stand only while the film does not play, and never move with its sound. They have no
- *  caption and are decoration to a screen reader. The film's caption names the film.
+ *  THE NOTES ARE THE MOTET'S BEGINNING, THE FILM HAS ITS END. So they do not follow the singing: they
+ *  go out as it starts. They have no caption and are decoration to a screen reader. The film's
+ *  caption names the film.
  *
  *  THE NAME IS TEXT. The mark's V stands over a real, transparent "V", so the heading reads, copies
  *  and is found as one word; its letters are apart only for the entrance.
@@ -54,6 +55,11 @@ if (!film.src.endsWith(`/${filmTrace.film}`)) {
   throw new Error(`[fundacja] the progress bar was traced from "${filmTrace.film}", the film is "${film.src}": run scripts/film-lines.py.`);
 }
 
+// The second of the file the film begins at: Gallus's "Canite tuba", sung by five men, comes in out of
+// the silence after the first fragment. The dissolve from it ends under the film's own entrance.
+const FILM_FROM = 75.7;
+const filmLength = filmTrace.duration - FILM_FROM;
+
 const initial = FOUNDATION.nameShort.charAt(0);
 // Each letter enters on its own; "Fo", the one pair of the name the face kerns, stays together.
 const letters = FOUNDATION.nameShort.slice(1).match(/Fo|./gu) ?? [];
@@ -71,7 +77,8 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
   data-film-av1={film.srcAv1}
   data-film-title={film.title}
   data-film-aria={filmAria}
-  data-duration={filmTrace.duration}
+  data-from={FILM_FROM}
+  data-end={filmTrace.duration}
   data-pause={pause}
   data-unavailable={player.unavailable}
   data-joiner={player.ofDuration}
@@ -92,10 +99,10 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
       <button class="vf-listen" type="button" data-part="listen">
         <span class="vf-listen-sign" aria-hidden="true"></span>
         <span class="vf-listen-label" data-part="label">{listen}</span>
-        <span class="vf-listen-clock" data-part="clock" aria-hidden="true">{formatTime(filmTrace.duration)}</span>
+        <span class="vf-listen-clock" data-part="clock" aria-hidden="true">{formatTime(filmLength)}</span>
       </button>
       <noscript>
-        <a class="vf-listen" href={film.src}>{listen}</a>
+        <a class="vf-listen" href={`${film.src}#t=${FILM_FROM}`}>{listen}</a>
       </noscript>
     </div>
   </div>
@@ -109,9 +116,9 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
       tabindex="0"
       aria-label={player.timeline}
       aria-valuemin="0"
-      aria-valuemax={Math.round(filmTrace.duration)}
+      aria-valuemax={Math.round(filmLength)}
       aria-valuenow="0"
-      aria-valuetext={`${formatTime(0)} ${player.ofDuration} ${formatTime(filmTrace.duration)}`}
+      aria-valuetext={`${formatTime(0)} ${player.ofDuration} ${formatTime(filmLength)}`}
     ></canvas>
   </div>
 </header>
@@ -170,6 +177,7 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
      the name's own size. */
   .vf-score { --under: max(24px, .3em); container-type: size; flex: 1 1 0; min-height: 0; margin: 20px 0 var(--under) calc(var(--vf-side) + .3665em); font-size: var(--name); }
   .vf-score :global(.ms) { --ms-ink: var(--ink); --space: min(100cqb / var(--h), 100cqi / 50); --rule-width: max(1.25px, .0095em); --rule-drop: calc(var(--under) + 1.19em); }
+  .vf-score :global(.ms-notes) { clip-path: inset(0 calc(100% - 100cqi) 0 calc(var(--notes-from) * var(--space))); }
   .vf-score-one { display: none; }
   @container (max-height: 165px) {
     .vf-score-five { display: none; }
@@ -228,10 +236,16 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
   .vf-film-credit { display: block; }
   .vf-film-whole { display: block; width: 100%; height: 44px; cursor: pointer; touch-action: pan-y; }
   .vf-film-whole:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
-  .vf-score, .vf-name, .vf-opening-registry { transition: opacity .7s, transform 1.1s var(--ease-slow); }
+  .vf-score :global(.ms-rule), .vf-name, .vf-opening-registry { transition: opacity .7s, transform 1.1s var(--ease-slow); }
   .vf-listen { transition: transform .9s var(--ease-slow); }
   .vf-opening[data-phase="playing"] :is(.vf-screen, .vf-film) { opacity: 1; visibility: visible; transition-delay: 0s; }
-  .vf-opening[data-phase="playing"] :is(.vf-score, .vf-name, .vf-opening-registry) { opacity: 0; transform: translateY(60px); pointer-events: none; }
+  .vf-opening[data-phase="playing"] .vf-score :global(.ms-rule), .vf-opening[data-phase="playing"] :is(.vf-name, .vf-opening-registry) { opacity: 0; transform: translateY(60px); pointer-events: none; }
+  /* The notes set off at about the pace they are sung at, a breve in two and a half seconds, and fade
+     from the first moment. Stopped, they come back to where they stood. */
+  .vf-score :global(:is(.ms-staves, .ms-notes)) { transition: opacity .9s; }
+  .vf-score :global(.ms-notes svg) { transition: transform .7s var(--ease-slow); }
+  .vf-opening[data-phase="playing"] .vf-score :global(:is(.ms-staves, .ms-notes)) { opacity: 0; transition: opacity 2.4s cubic-bezier(.4, .2, .7, 1); }
+  .vf-opening[data-phase="playing"] .vf-score :global(.ms-notes svg) { transform: translateX(calc(-14 * var(--space))); transition: transform 2.5s cubic-bezier(.25, .1, .75, .85); }
   .vf-opening[data-phase="playing"] .vf-listen { transform: translate(var(--listen-move, 0px, 0px)); }
   .vf-opening[data-phase="playing"] .vf-listen-clock { color: var(--ink); }
   .vf-opening:not([data-phase="rest"]) .vf-listen-sign { clip-path: polygon(0 0, 34% 0, 34% 100%, 66% 100%, 66% 0, 100% 0, 100% 100%, 0 100%); }
@@ -257,19 +271,21 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
   @media (prefers-reduced-motion: no-preference) {
     .vf-opening[data-entrance="play"] .vf-name-mark { animation: vf-mark-in 1.1s .1s both var(--ease-slow); }
     .vf-opening[data-entrance="play"] .vf-name-rest > span { animation: vf-letter-in 1.1s calc(.25s + var(--i) * 34ms) both var(--ease-slow); }
-    .vf-opening[data-entrance="play"] .vf-score :global(.ms-rule) { transform-origin: 50% 100%; animation: vf-stem-in 1s .3s both var(--ease-slow); }
+    .vf-opening[data-entrance="play"] .vf-score :global(.ms-rule) { transform-origin: 50% 100%; animation: vf-stem-in 1s .3s backwards var(--ease-slow); }
     .vf-opening[data-entrance="play"] .vf-score :global(.ms-staves) { animation: vf-run-in 1.5s .7s both var(--ease-slow); }
-    .vf-opening[data-entrance="play"] .vf-score :global(.ms-notes) { animation: vf-run-in 3s 1.1s both cubic-bezier(.35, .1, .5, 1); }
+    .vf-opening[data-entrance="play"] .vf-score :global(.ms-notes) { animation: vf-notes-in 3s 1.1s backwards cubic-bezier(.35, .1, .5, 1); }
     .vf-opening[data-entrance="play"] .vf-opening-registry { animation: vf-fade-in 1s .8s backwards; }
     .vf-opening[data-entrance="play"] .vf-listen { animation: vf-fade-in 1s 1.2s backwards; }
   }
   @keyframes vf-mark-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
   @keyframes vf-stem-in { from { transform: scaleY(0); } }
   @keyframes vf-run-in { from { clip-path: inset(0 100% 0 -10px); } to { clip-path: inset(0 calc(100% - 100cqi) 0 -10px); } }
+  @keyframes vf-notes-in { from { clip-path: inset(0 100% 0 calc(var(--notes-from) * var(--space))); } }
   @keyframes vf-letter-in { from { transform: translateY(1.05em); } }
   @keyframes vf-fade-in { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .vf-opening :is(.vf-screen, .vf-film, .vf-score, .vf-name, .vf-opening-registry, .vf-listen), .vf-listen::after { transition-duration: .01ms; transition-delay: 0s; }
+    .vf-opening :is(.vf-screen, .vf-film, .vf-name, .vf-opening-registry, .vf-listen), .vf-listen::after, .vf-opening[data-phase] .vf-score :global(:is(.ms-rule, .ms-staves, .ms-notes)) { transition-duration: .01ms; transition-delay: 0s; }
+    .vf-opening[data-phase] .vf-score :global(.ms-notes svg) { transform: none; transition: none; }
     .vf-opening[data-waiting] .vf-listen-sign { animation: none; opacity: .5; }
   }
 </style>
