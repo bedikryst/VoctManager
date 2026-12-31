@@ -108,10 +108,9 @@ export interface UIStrings {
     readonly realizedBy: string;
   };
   /**
-   * The feet of /mecenat and /fundacja (`components/foundation/FoundationFoot`, FoundationClosing).
-   * Their doors reuse `nav.foundation` and `footer.patronage`, and their colophon and privacy words
-   * the footer's, so one thing keeps one name site-wide; /mecenat's letterhead prints only the
-   * register's facts.
+   * The foot of /mecenat and /fundacja (`components/foundation/FoundationClosing`). Its doors reuse
+   * `nav.foundation`, `nav.concerts` and `footer.patronage`, and its colophon and privacy words the
+   * footer's, so one thing keeps one name site-wide.
    */
   readonly foundationFoot: {
     /** aria-label on the foot's <nav>. */

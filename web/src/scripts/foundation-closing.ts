@@ -1,9 +1,9 @@
 /**
  * @file foundation-closing.ts
- * @description The lines over /fundacja's foot: the last seconds of the recording the page opened
- *  with, drawn once from the window's left edge at the opening's own pace and drawn again when the
- *  window's size changes. Nothing plays and nothing moves. Markup and styles:
- *  components/foundation/FoundationClosing.
+ * @description The lines over the foot of /fundacja and /mecenat: the last seconds of the
+ *  recording /fundacja opens with, drawn once from the window's left edge at that opening's own pace
+ *  and drawn again when the window's size changes. Nothing plays and nothing moves. Markup and
+ *  styles: components/foundation/FoundationClosing.
  * @module scripts/foundation-closing
  */
 

@@ -1,0 +1,32 @@
+---
+/**
+ * @file InkedWords.astro
+ * @description A sentence of /mecenat's night, word by word, so its section can ink the words in
+ *  turn as the scroll reaches them. Each word knows its place (`--i`); the section says when.
+ *  A word is a run the typography keeps together, so a binding never comes apart in two spans.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 13.
+ * @module components/foundation/InkedWords
+ */
+import type { Locale } from "../../i18n/config";
+import { typoFor } from "../../lib/typo";
+
+interface Props {
+  lang: Locale;
+  text: string;
+  /** The sentence turns on its last word, which then stands in gold. */
+  turnsOnLast?: boolean;
+}
+const { lang, text, turnsOnLast = false } = Astro.props;
+
+const runs = typoFor(lang)(text).split(" ");
+/** The run the gold word closes keeps whatever is bound before it in the sentence's own ink. */
+const [, bound = "", gold = ""] = /^(.*\s)?(\S+)$/u.exec(runs.at(-1) ?? "") ?? [];
+---
+
+{runs.map((run, i) => (
+  <><span class="vf-word" style={`--i:${i}`}>{turnsOnLast && i === runs.length - 1 ? <>{bound}<b class="vf-word-gold">{gold}</b></> : run}</span>{" "}</>
+))}
+
+<style>
+  .vf-word-gold { font-weight: inherit; color: var(--candle); }
+</style>

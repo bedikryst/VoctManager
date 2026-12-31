@@ -86,13 +86,13 @@ const MECENAT_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "hero.title",
     label: "Otwarcie · tytuł",
-    note: "One sentence, the page's title, beside the church full of listeners: entry is free because donors pay. The sentence under it turns on its last word. Short enough for three lines at display size. Koncerty Duchowe is the cycle's name; translate it the way the rest of the site does.",
+    note: "One sentence, the page's title, over the church full of listeners: entry is free because donors pay. The sentence under it turns on its last word. Short enough for three lines at display size. Koncerty Duchowe is the cycle's name; translate it the way the rest of the site does.",
   },
   {
     kind: "field",
     path: "hero.turn",
     label: "Otwarcie · dotąd i następny koncert",
-    note: "One sentence in one breath under the title: until now the donors were few, and the next concert comes about only once they are many. Its subject is the title's donors. Few and many answer each other, so keep the pair visible. No name, no amount, no date: no next concert is announced.",
+    note: 'One sentence in one breath under the title: until now the donors were few, and the next concert comes about only once they are many. Its subject is the title\'s donors. Few and many answer each other, so keep the pair visible, and end on "many": the last word is set in gold and the light comes back on the full pews with it. No name, no amount, no date: no next concert is announced.',
   },
   { kind: "field", path: "hero.supportLink", label: "Otwarcie · odnośnik do wsparcia" },
 
@@ -101,13 +101,13 @@ const MECENAT_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "support.h2",
     label: "Prośba · nagłówek",
-    note: "Heads the ask, where the page turns from the night opening to paper.",
+    note: "Heads the ask, the first words on paper after the night.",
   },
   {
     kind: "field",
     path: "support.cost",
     label: "Prośba · koszt",
-    note: `One breath over a frame of singers at their scores: a concert is made at rehearsals, where the musicians put it together voice by voice, and the fees for that work cost the most. The only place either page states what a concert costs. ${NO_AMOUNT}`,
+    note: `One breath under four frames of single voices at rehearsal: a concert is made at rehearsals, where the musicians put it together voice by voice, and the fees for that work cost the most. The only place either page states what a concert costs. ${NO_AMOUNT}`,
   },
   {
     kind: "field",
@@ -137,8 +137,8 @@ const MECENAT_CONTRACT: readonly CopyEntry[] = [
     path: "donation.oneOff",
     label: "Darowizna · jednorazowo",
     note:
-      "The online form follows it directly. The transfer details stand beside it on a desktop and after " +
-      "the form on a phone, so the account is named here, never pointed back at.",
+      "The online form follows it directly, and the transfer details come after the form, so the " +
+      "account is named here, never pointed at.",
   },
 
   // ── Przelew ───────────────────────────────────────────────────────────────────────────────
@@ -215,7 +215,7 @@ const MECENAT_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "patron.contact.transferLink",
     label: "Mecenat · kontakt, dane do przelewu",
-    note: "A quiet link under the patronage address, back up to the transfer details, which stand beside the tax deduction sentence: the link names both.",
+    note: "A quiet link under the patronage address, back up to the transfer details, which stand over the tax deduction sentence: the link names both.",
   },
 
   // ── W naturze ─────────────────────────────────────────────────────────────────────────────
@@ -268,9 +268,15 @@ export interface PatronFormChrome {
 export interface MecenatChrome {
   /** The page's name in the breadcrumb trail, under the foundation. */
   readonly crumb: string;
+  /** The page's parts in its bar, where a phone's line is shared by three. The gift is named there by
+      its own heading, the transfer by its own on a wider window. */
+  readonly bar: {
+    readonly transferShort: string;
+    readonly patron: string;
+    readonly patronShort: string;
+  };
   /** Landmark names — they name the section rather than repeat its heading. */
-  readonly supportAria: string;
-  readonly transferAria: string;
+  readonly contentsAria: string;
   readonly contactAria: string;
   /** The copy-to-clipboard affordance, resting and flashed. */
   readonly copy: string;
@@ -283,8 +289,8 @@ export interface MecenatChrome {
 export const MECENAT_CHROME: Record<Locale, MecenatChrome> = {
   pl: {
     crumb: "Mecenat",
-    supportAria: "Wsparcie",
-    transferAria: "Dane do przelewu",
+    bar: { transferShort: "Przelew", patron: "Mecenat koncertu", patronShort: "Mecenat" },
+    contentsAria: "Na tej stronie",
     contactAria: "Kontakt w sprawie mecenatu",
     copy: "Kopiuj",
     copied: "Skopiowano",
@@ -304,8 +310,8 @@ export const MECENAT_CHROME: Record<Locale, MecenatChrome> = {
   },
   en: {
     crumb: "Patronage",
-    supportAria: "Support",
-    transferAria: "Bank transfer details",
+    bar: { transferShort: "Transfer", patron: "Concert patronage", patronShort: "Patronage" },
+    contentsAria: "On this page",
     contactAria: "Contact about patronage",
     copy: "Copy",
     copied: "Copied",
@@ -325,8 +331,8 @@ export const MECENAT_CHROME: Record<Locale, MecenatChrome> = {
   },
   fr: {
     crumb: "Mécénat",
-    supportAria: "Soutien",
-    transferAria: "Coordonnées bancaires",
+    bar: { transferShort: "Virement", patron: "Mécénat d'un concert", patronShort: "Mécénat" },
+    contentsAria: "Sur cette page",
     contactAria: "Contact pour le mécénat",
     copy: "Copier",
     copied: "Copié",

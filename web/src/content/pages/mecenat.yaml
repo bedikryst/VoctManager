@@ -29,12 +29,13 @@ meta:
     miesiąc albo jednorazowo, mecenat koncertu i wsparcie w naturze.
 
 hero:
-  # The situation, stated as it stands, beside the church full of listeners: the many who came in,
+  # The situation, stated as it stands, over the church full of listeners: the many who came in,
   # the few who paid. The build fails if any of the foundation's concerts is not recorded as free
   # (lib/foundationRecord).
   title: "Za wstęp na Koncerty Duchowe płacą darczyńcy."
   # One sentence under the title, turning on its last word: so far the donors were few, and the next
-  # concert comes about only once they are many. It holds on the record without naming anybody or
+  # concert comes about only once they are many. That word is set in gold, and the light comes back on
+  # the full pews with it. It holds on the record without naming anybody or
   # any amount; who the few were is private and never implied further.
   turn: "Dotąd było ich kilku, a następny koncert powstanie dopiero wtedy, gdy będzie ich wielu."
   # The opening's one action: it lands on the ask.
@@ -66,8 +67,8 @@ donation:
     Umawiając muzyków na koncert, najbardziej liczymy na tych, którzy wpłacają co miesiąc, bo ich
     darowizny przychodzą także w miesiącach, kiedy koncertu jeszcze nie ma. Taką darowiznę
     ustawisz jako zlecenie stałe w swoim banku albo kartą w serwisie {zrzutka}.
-  # The online form, the giver's own sentence, follows it directly; the transfer details stand beside
-  # it on a desktop and after it on a phone, so it names the account as the foundation's.
+  # The online form, the giver's own sentence, follows it directly; the transfer details come after
+  # the form, so it names the account as the foundation's.
   oneOff: "Jednorazowo wpłacisz przelewem na konto fundacji albo tutaj, online."
 
 transfer:
@@ -130,7 +131,7 @@ patron:
     # Prefilled into the reader's mail client.
     mailSubject: "Mecenat VoctFoundation"
     # Under the patronage address: a patron's office asks for the transfer details next, and they
-    # stand higher on this page beside the tax sentence, so the link names both.
+    # stand higher on this page over the tax sentence, so the link names both.
     transferLink: "Dane do przelewu i odliczenie darowizny"
 
 # Support in kind (the board's question 13): a span from the first need to the last, never a list

@@ -1,18 +1,20 @@
 ---
 /**
  * @file FoundationBar.astro
- * @description /fundacja's bar: the page's four parts, fixed over it, so the registry a checker came
- *  for is one step away from anywhere. The part being read is marked by the note of the ensemble's
- *  mark, and past the opening the foundation's name, with the mark, stands at the left and leads
- *  back up to it. Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ * @description The bar of /fundacja and /mecenat: the page's own parts, fixed over it, so the
+ *  registry a checker came for, or the form a giver came for, is one step away from anywhere. The
+ *  part being read is marked by the note of the ensemble's mark. At the left stands the
+ *  foundation's name with the mark, and leads back up: on /fundacja only past the opening, which is
+ *  that name; on /mecenat from the start, since nothing else there says whose page it is.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 12, § 13.
  *
  *  IT TAKES THE GROUND IT STANDS ON. Over the night it is chalk on a shade of the night, which
  *  vanishes on the night itself and holds the words on a lit photograph; over the paper it is ink on
  *  the paper. Which of the two it is over, which part is being read and whether the opening has
  *  passed are scripts/foundation-bar's to say. What is dark says so itself, with `data-bar-night`.
  *
- *  ON A PHONE the four parts are the bar: they share the measure's one line, the two longer names in
- *  their short form, and the name stays in the opening.
+ *  ON A PHONE the parts are the bar: they share the measure's one line, the longer names in their
+ *  short form, and the foundation's name stays in the opening.
  *
  *  WITH SCRIPTS OFF nothing could tell it the ground, so it stands at the page's top as its contents
  *  and scrolls away with the opening.
@@ -29,11 +31,13 @@ interface Part {
 interface Props {
   aria: string;
   parts: readonly Part[];
+  /** The foundation's name stands in the bar from the start: the page's opening does not say it. */
+  named?: boolean;
 }
-const { aria, parts } = Astro.props;
+const { aria, parts, named = false } = Astro.props;
 ---
 
-<nav class="vf-bar" data-bar data-ground="night" aria-label={aria}>
+<nav class="vf-bar" data-bar data-ground="night" data-past={named ? "" : undefined} aria-label={aria}>
   <div class="vf-bar-in">
     <a class="vf-bar-name" href="#tresc" aria-label={FOUNDATION.nameShort} data-desk="none"><span class="vf-bar-mark" aria-hidden="true"></span><span class="vf-bar-word">{FOUNDATION.nameShort}</span></a>
     <ul>

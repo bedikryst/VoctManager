@@ -1,0 +1,52 @@
+---
+/**
+ * @file MecenatCoda.astro
+ * @description Anna Marcisz's closing sentence, where /mecenat goes back into the night it opened in:
+ *  what the listeners share later begins earlier, between people. It is set in italic, as a person's
+ *  words, and inked word by word as the scroll reaches it, beside three singers listening at the
+ *  rehearsal table: the "earlier" to the opening's full nave. The foot continues its night.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 13.
+ *
+ *  Without scroll timelines and with reduced motion the sentence stands in full ink.
+ * @module components/foundation/MecenatCoda
+ */
+import type { Locale } from "../../i18n/config";
+import type { CroppedShot } from "../../lib/croppedShot";
+import type { FrameCaption } from "../../lib/foundationFrames";
+import InkedWords from "./InkedWords.astro";
+
+interface Props {
+  lang: Locale;
+  text: string;
+  frame: { readonly shot: CroppedShot; readonly alt: string; readonly caption: FrameCaption };
+}
+const { lang, text, frame } = Astro.props;
+---
+
+<div class="mc-coda fp-night" data-bar-night>
+  <figure class="mc-coda-frame">
+    <img src={frame.shot.src} srcset={frame.shot.srcset} sizes="(min-width: 700px) 32vw, 100vw" width={frame.shot.width} height={frame.shot.height} alt={frame.alt} loading="lazy" decoding="async" />
+    <figcaption>{frame.caption.lead}<em>{frame.caption.title}</em>{frame.caption.rest}, {frame.caption.credit}</figcaption>
+  </figure>
+  <p class="mc-coda-text"><InkedWords lang={lang} text={text} /></p>
+</div>
+
+<style>
+  .mc-coda { --ink: #f3efe4; display: grid; gap: clamp(40px, 6cqi, 64px) var(--vf-column-gap); margin-top: clamp(96px, 13cqi, 200px); padding: clamp(80px, 11cqi, 170px) var(--vf-side) clamp(56px, 7cqi, 110px); }
+  .mc-coda-frame { margin: 0; }
+  .mc-coda-frame img { display: block; width: 100%; height: auto; }
+  .mc-coda-frame figcaption { margin-top: 12px; font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); text-wrap: pretty; }
+  .mc-coda-text { margin: 0; font-size: clamp(30px, 4.5cqi, 86px); font-style: italic; line-height: 1.16; letter-spacing: -.014em; color: var(--ink); text-wrap: pretty; }
+  @container (min-width: 700px) {
+    .mc-coda { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: end; }
+    .mc-coda-text { padding-bottom: calc(12px + var(--fp-small) * 1.45); }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .mc-coda-text { view-timeline: --mc-coda; }
+      .mc-coda-text :global(.vf-word) { opacity: .16; animation: mc-coda-ink linear both; animation-timeline: --mc-coda; animation-range: cover calc(10% + var(--i) * 1.7%) cover calc(18% + var(--i) * 1.7%); }
+    }
+  }
+  @keyframes mc-coda-ink { to { opacity: 1; } }
+</style>

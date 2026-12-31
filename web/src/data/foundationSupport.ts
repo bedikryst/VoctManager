@@ -25,8 +25,8 @@ export const STATUTE_PATH = "/docs/Statut-VoctFoundation.pdf";
  * Whether the site leads to /fundacja. While false the page is served at its address, in all three
  * locales, and nothing points there: no entry in the nav bar and the mobile card's fine print
  * (SiteChrome, StickyHeader) or in the footers (SiteFooter, islands/landing/SiteFooter), no second
- * button on /o-nas's foundation band, no road from /mecenat (its letterhead's name, the proof under
- * its ask, its breadcrumb, the foundation's foot). /kontakt's locus link and the foundation's
+ * button on /o-nas's foundation band, no road from /mecenat (the proof under its ask, its
+ * breadcrumb, the large word of its foot). /kontakt's locus link and the foundation's
  * JSON-LD `url` (lib/foundationSchema) go to /o-nas#fundacja, and the page asks for `noindex`.
  * Two things cannot read it. The sitemap filter (`astro.config.mjs`) carries a `/fundacja$` clause
  * that has to agree with it. The root of `voctfoundation.*` redirects to /fundacja in either state

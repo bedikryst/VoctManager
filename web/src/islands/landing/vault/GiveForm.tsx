@@ -310,18 +310,21 @@ export function GiveForm({ returnPage, asSentence = false }: GiveFormProps): Rea
             <p className="give-sentence">
               {`${t.sentenceLead} `}
               <span className="give-tiers" role="radiogroup" aria-label={t.tiersAria}>
+                {/* A slash stays with the amount before it: the run never breaks. */}
                 {tierButtons.map((button, index) => (
                   <Fragment key={index}>
-                    {index > 0 ? (
-                      <span className="give-sentence-sep" aria-hidden="true">
-                        {" / "}
-                      </span>
-                    ) : null}
-                    {button}
+                    <span className="give-sentence-run">
+                      {button}
+                      {index < tierButtons.length - 1 ? (
+                        <span className="give-sentence-sep" aria-hidden="true">
+                          {" /"}
+                        </span>
+                      ) : null}
+                    </span>{" "}
                   </Fragment>
                 ))}
                 <span className="give-sentence-sep" aria-hidden="true">
-                  {` ${t.sentenceOr} `}
+                  {`${t.sentenceOr} `}
                 </span>
                 {customTierButton}
               </span>

@@ -1,13 +1,17 @@
 ---
 /**
  * @file FoundationClosing.astro
- * @description /fundacja's foot. The page goes back into the night it opened in: the last seconds of
- *  the ensemble's recording run out over it, and under them stands the one road onward, "Mecenat",
- *  as the page's last large word; then the way to the notice list, the ensemble's site, the
+ * @description The foot of /fundacja and /mecenat. The page goes back into the night it opened in:
+ *  the last seconds of the ensemble's recording run out over it, and under them stands the one road
+ *  onward as the page's last large word; then the way to the notice list, the ensemble's site, the
  *  foundation's own profiles, the colophon and the privacy policy.
- *  Spec: docs/specs/web-foundation-build-2026-12.md § 12. /mecenat ends on FoundationFoot.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 12, § 13.
  *
- *  THE LINES ARE THE OPENING'S (scripts/film-lines) and have no caption here either. They end where
+ *  THE ROAD ONWARD is the other of the two pages: from /fundacja to the money, from /mecenat to the
+ *  proof. While the site does not lead to /fundacja (FOUNDATION_PAGE_LINKED) the proof is the
+ *  concerts themselves.
+ *
+ *  THE LINES ARE /fundacja's OPENING'S (scripts/film-lines) and have no caption here either. They end where
  *  the recording does, short of the window's edge. They stand still, over the words and never
  *  behind them.
  *
@@ -16,18 +20,23 @@
  * @module components/foundation/FoundationClosing
  */
 import { FOUNDATION, SOCIAL_NETWORK_NAMES } from "../../data/foundation";
+import { FOUNDATION_PAGE_LINKED } from "../../data/foundationSupport";
 import { NUNTIUS } from "../../i18n/content/nuntius";
 import { UI } from "../../i18n/ui";
 import { languageOptions, localizePath, type Locale } from "../../i18n/config";
 
 interface Props {
+  /** The page it closes. */
+  page: "/fundacja" | "/mecenat";
   lang: Locale;
   availableLocales: Locale[];
 }
-const { lang, availableLocales } = Astro.props;
+const { page, lang, availableLocales } = Astro.props;
 const t = UI[lang];
 const year = new Date().getFullYear();
-const langOptions = languageOptions("/fundacja", lang, availableLocales);
+const langOptions = languageOptions(page, lang, availableLocales);
+const proof = FOUNDATION_PAGE_LINKED ? { path: "/fundacja", label: t.nav.foundation } : { path: "/koncerty", label: t.nav.concerts };
+const onward = page === "/fundacja" ? { path: "/mecenat", label: t.footer.patronage } : proof;
 const roads = [
   { href: localizePath("/newsletter", lang), label: NUNTIUS[lang].invitation.cta },
   { href: localizePath("/", lang), label: FOUNDATION.ensemble },
@@ -45,7 +54,7 @@ const roads = [
 <footer class="site-foot vf-closing" data-bar-night data-desk="none">
   <canvas class="vf-closing-lines" data-closing-lines aria-hidden="true"></canvas>
   <nav class="vf-closing-in" aria-label={t.foundationFoot.ariaNav}>
-    <a class="vf-closing-word" href={localizePath("/mecenat", lang)}>{t.footer.patronage}</a>
+    <a class="vf-closing-word" href={localizePath(onward.path, lang)}>{onward.label}</a>
     <ul class="vf-closing-roads">
       {roads.map((road) => (
         <li><a class="vf-link" href={road.href} rel={"rel" in road ? road.rel : undefined} aria-label={"name" in road ? road.name : undefined}>{road.label}</a></li>

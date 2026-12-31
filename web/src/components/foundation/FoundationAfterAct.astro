@@ -7,7 +7,7 @@
  *  Spec: docs/specs/web-foundation-build-2026-12.md § 12.
  *
  *  The dome turns with the scroll, as it does over anybody walking under it. The photograph widens
- *  by the paper around it leaving, on transforms alone. A browser without scroll timelines, reduced
+ *  by the paper around it leaving (WideningPaper). A browser without scroll timelines, reduced
  *  motion and print show both complete and still.
  * @module components/foundation/FoundationAfterAct
  */
@@ -16,6 +16,7 @@ import type { LiturgyView, ProgrammeView } from "../../lib/foundationProgrammes"
 import BleedImage from "../BleedImage.astro";
 import EveningNotes from "./EveningNotes.astro";
 import ProgrammeFacts from "./ProgrammeFacts.astro";
+import WideningPaper from "./WideningPaper.astro";
 
 interface Props {
   entries: readonly (ProgrammeView | LiturgyView)[];
@@ -48,7 +49,7 @@ const { entries, liturgy, press } = Astro.props;
         <a class="vf-spread-road" href={entry.href} tabindex="-1" aria-hidden="true">
           <BleedImage desktop={entry.frame.desktop} mobile={entry.frame.mobile} alt="" position={entry.frame.position} still />
         </a>
-        <span class="vf-spread-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <WideningPaper />
       </div>
       <div class="vf-spread-text">
         {entry.frame.caption && (
@@ -75,7 +76,6 @@ const { entries, liturgy, press } = Astro.props;
 
   .vf-spread-photo { position: relative; height: 100svh; min-height: 420px; overflow: clip; background: #080807; }
   .vf-spread-road { position: absolute; inset: 0; overflow: clip; transition: transform 1.6s var(--ease-slow); }
-  .vf-spread-paper { display: none; }
   @media (hover: hover) { .vf-spread:has(.vf-spread-road:hover, :global(.vf-title a:hover)) .vf-spread-road { transform: scale(1.03); } }
   @media (orientation: portrait) { .vf-spread-photo { height: 78svh; } }
   .vf-spread-text { margin-inline: var(--vf-side); padding-top: clamp(28px, 3cqi, 48px); }
@@ -85,20 +85,9 @@ const { entries, liturgy, press } = Astro.props;
   @media screen and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .vf-mass-dome :global(img) { animation: vf-turn linear both; animation-timeline: view(); }
-      .vf-spread-photo { view-timeline: --vf-spread; }
-      .vf-spread-paper { display: block; }
-      .vf-spread-paper i { position: absolute; background: var(--paper); pointer-events: none; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --vf-spread; animation-range: entry 10% entry 72%; }
-      .vf-spread-paper i:nth-child(1) { inset: 0 0 auto; height: 9%; animation-name: vf-paper-up; }
-      .vf-spread-paper i:nth-child(2) { inset: auto 0 0; height: 9%; animation-name: vf-paper-down; }
-      .vf-spread-paper i:nth-child(3) { inset: 0 auto 0 0; width: var(--vf-side); animation-name: vf-paper-left; }
-      .vf-spread-paper i:nth-child(4) { inset: 0 0 0 auto; width: var(--vf-side); animation-name: vf-paper-right; }
+      .vf-spread-photo { view-timeline: --vf-widen; }
     }
   }
   @keyframes vf-turn { from { transform: rotate(-16deg) scale(1.22); } to { transform: rotate(16deg) scale(1.22); } }
-  /* Past their own size by two pixels: a fraction of one left at the edge would rule a hairline. */
-  @keyframes vf-paper-up { to { transform: translateY(calc(-100% - 2px)); } }
-  @keyframes vf-paper-down { to { transform: translateY(calc(100% + 2px)); } }
-  @keyframes vf-paper-left { to { transform: translateX(calc(-100% - 2px)); } }
-  @keyframes vf-paper-right { to { transform: translateX(calc(100% + 2px)); } }
   @media (prefers-reduced-motion: reduce) { .vf-spread-road { transition: none; } }
 </style>

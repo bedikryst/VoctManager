@@ -1,12 +1,15 @@
 /**
  * @file foundation-bar.ts
- * @description What /fundacja's bar cannot know from a stylesheet: the ground under it, the part
+ * @description What the bar of /fundacja and /mecenat cannot know from a stylesheet: the ground under it, the part
  *  being read and whether the opening has passed. Markup and styles:
  *  components/foundation/FoundationBar.
  *
  *  READ, NOT OBSERVED. The act's night withdraws from the paper on a scroll timeline, so its edge
  *  moves on its own while the page scrolls; the boxes are read once a frame while anything moves,
  *  and the bar is written to only when an answer changes.
+ *
+ *  A PART BEGINS AT ITS NAME, or, where the name stands low in a photograph that is already the
+ *  part, at what carries `data-bar-start`.
  *
  *  THE GROUND is night while anything marked `data-bar-night` lies under the bar's middle. An
  *  element that is not drawn has no box, so an act without its motion is paper from the start.
@@ -22,7 +25,8 @@ export function setupFoundationBar(bar: HTMLElement): () => void {
   const nights = [...document.querySelectorAll<HTMLElement>("[data-bar-night]")];
   const opening = document.querySelector<HTMLElement>("[data-opening]");
   const parts = [...bar.querySelectorAll<HTMLAnchorElement>("[data-bar-part]")].flatMap((link) => {
-    const name = document.getElementById(link.hash.slice(1))?.querySelector("h2");
+    const part = document.getElementById(link.hash.slice(1));
+    const name = part?.querySelector("[data-bar-start]") ?? part?.querySelector("h2");
     return name ? [{ link, name }] : [];
   });
 
