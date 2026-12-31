@@ -734,6 +734,7 @@ const jsonLd =
         c.heroPosition !== undefined && `--hero-position: ${c.heroPosition}`,
         c.heroLight !== undefined && `--hero-light: ${c.heroLight}`,
       ].filter(Boolean).join("; ") || undefined}
+      data-frame-of={entry.id}
       aria-label={concertTitle}
     >
       <div class="kd-hero-media" aria-hidden="true">

@@ -3,10 +3,11 @@
  * @file EveningNotes.astro
  * @description What the record holds about one evening of /fundacja beside its date and place: the
  *  festival or series it was sung within, its partner, and who wrote about it. Each name opens the
- *  source it comes from. Renders nothing for an evening with none of the three.
+ *  source it comes from, and an outlet's stays in one piece. Renders nothing for an evening with none
+ *  of the three.
  * @module components/foundation/EveningNotes
  */
-import type { EveningLine } from "../../lib/foundationProgrammes";
+import { unbroken, type EveningLine } from "../../lib/foundationProgrammes";
 
 interface Props {
   evening: EveningLine;
@@ -14,8 +15,6 @@ interface Props {
   press: string;
 }
 const { evening, press } = Astro.props;
-/** A joint name ("Onet / KAI") never breaks at its stroke. */
-const joined = (outlet: string): string => outlet.replaceAll(" / ", "\u00a0/\u00a0");
 ---
 
 {evening.frame && <p class="vf-note"><a class="vf-link" href={evening.frame.href} rel="noopener">{evening.frame.label}</a></p>}
@@ -24,7 +23,7 @@ const joined = (outlet: string): string => outlet.replaceAll(" / ", "\u00a0/\u00
   <p class="vf-note">
     {press}
     {evening.press.map((item, k) => (
-      <>{k > 0 ? ", " : " "}<a class="vf-link" href={item.href} rel="noopener">{joined(item.outlet)}</a></>
+      <>{k > 0 ? ", " : " "}<a class="vf-link" href={item.href} rel="noopener">{unbroken(item.outlet)}</a></>
     ))}
   </p>
 )}

@@ -36,7 +36,7 @@ const { date, title, quote, source, resident, document: statute } = Astro.props;
     <div class="vf-act-night" aria-hidden="true"><i data-bar-night></i><i></i><i></i><i></i></div>
     <a class="vf-act-sheet" href={statute.href}>
       <img src={statute.shot.src} srcset={statute.shot.srcset} sizes="(min-width: 768px) 24vw, 148px" width={statute.shot.width} height={statute.shot.height} alt="" loading="lazy" decoding="async" />
-      <span class="vf-act-label">{statute.label}</span>
+      <span class="vf-act-label"><span>{statute.label}</span></span>
     </a>
     <div class="vf-act-text">
       <p class="vf-act-date">{date}</p>
@@ -56,8 +56,9 @@ const { date, title, quote, source, resident, document: statute } = Astro.props;
   /* The sheet: white on the paper's near-white, so a hairline gives it its edge. */
   .vf-act-sheet { position: relative; justify-self: center; width: var(--sheet); color: var(--ink); text-decoration: none; }
   .vf-act-sheet img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 1018; background: #fff; outline: 1px solid var(--fp-rule); }
-  .vf-act-label { position: absolute; top: 100%; left: 50%; translate: -50%; margin-top: 8px; font-size: 15px; line-height: 1.4; white-space: nowrap; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size .5s var(--ease-slow); }
-  @media (hover: hover) { .vf-act-sheet:hover .vf-act-label { background-size: 0 1px; background-position: 100% 100%; } }
+  .vf-act-label { position: absolute; top: 100%; left: 50%; translate: -50%; margin-top: 8px; font-size: 15px; line-height: 1.4; white-space: nowrap; }
+  .vf-act-label span { padding-bottom: 1px; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size .5s var(--ease-slow); }
+  @media (hover: hover) { .vf-act-sheet:hover .vf-act-label span { background-size: 0 1px; background-position: 100% 100%; } }
 
   .vf-act-text { margin-top: 48px; }
   .vf-act-text > * { margin: 0; }
@@ -70,7 +71,8 @@ const { date, title, quote, source, resident, document: statute } = Astro.props;
     .vf-act { --sheet: clamp(200px, 23.6cqi, 440px); }
     .vf-act-stage { grid-template-columns: minmax(0, 1fr) var(--sheet); column-gap: var(--vf-column-gap); align-content: center; align-items: center; padding-block: 72px; }
     .vf-act-sheet { grid-area: 1 / 2; }
-    .vf-act-label { left: 0; translate: none; margin-top: 14px; font-size: 16px; }
+    /* The sheet stands at the measure's right edge here, so its label keeps to the sheet's width. */
+    .vf-act-label { left: 0; translate: none; width: 100%; margin-top: 14px; font-size: 16px; white-space: normal; }
     .vf-act-text { grid-area: 1 / 1; margin: 0; }
     .vf-act-text .vf-act-name { margin: 34px 0 18px; }
   }

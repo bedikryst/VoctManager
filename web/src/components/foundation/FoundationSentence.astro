@@ -8,7 +8,8 @@
  *
  *  A word is a run the typography keeps together: a binding made by lib/typo, or by the page, never
  *  comes apart in two spans. On a phone the ensemble's name keeps to its verb, or the verb would
- *  stand alone between two longer lines, and the size follows the width so that pair always fits.
+ *  stand alone between two longer lines. The size there is the column divided by the longest such
+ *  pair of the three languages, the English, so the sentence breaks alike on every phone.
  *  Without scroll timelines and with reduced motion both sentences stand in full ink.
  * @module components/foundation/FoundationSentence
  */
@@ -30,8 +31,10 @@ const first = words(singers);
 const second = words(admission);
 const name = first.indexOf(FOUNDATION.ensemble);
 if (name < 0) throw new Error(`[fundacja] the first sentence (${lang}) must name ${FOUNDATION.ensemble} as a word of its own.`);
-/** The sentence in three: before the name, the name with the word after it, and the rest. */
-const parts = [first.slice(0, name), first.slice(name, name + 2), first.slice(name + 2)];
+/** The English verb is two words, "has sung", and its first alone is no place to break either. */
+const verb = name + ((first[name + 1]?.length ?? 0) > 3 ? 2 : 3);
+/** The sentence in three: before the name, the name with its verb, and the rest. */
+const parts = [first.slice(0, name), first.slice(name, verb), first.slice(verb)];
 const indexOf = (part: number, i: number): number => parts.slice(0, part).reduce((sum, p) => sum + p.length, 0) + i;
 ---
 
@@ -45,7 +48,7 @@ const indexOf = (part: number, i: number): number => parts.slice(0, part).reduce
   .vf-say-line { max-width: 14.4em; margin: 0; font-size: clamp(33px, 5.6cqi, 108px); font-weight: 400; line-height: 1.12; letter-spacing: -.012em; text-wrap: balance; }
   .vf-say-line b { font-weight: inherit; }
   @container (max-width: 560px) {
-    .vf-say-line { font-size: 8.2cqi; }
+    .vf-say-line { font-size: calc((100cqi - 2 * var(--vf-side)) / 10.9); }
     .vf-say-pair { white-space: nowrap; }
   }
   .vf-say .vf-say-free { margin-top: .55em; color: var(--candle); }

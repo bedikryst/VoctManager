@@ -36,7 +36,7 @@ const timeline = (i: number): string => (i < programmes.length ? `--vf-window-${
 
 <div class="vf-windows fp-night" data-bar-night style={`timeline-scope: ${programmes.map((_, i) => timeline(i)).join(", ")}`}>
   {programmes.map((programme, i) => (
-    <article class="vf-window" data-pin data-window style={`--ground: ${programme.frame.ground}; --veil: ${programme.frame.veil}; --own: ${timeline(i)}; --next: ${timeline(i + 1)}`}>
+    <article class="vf-window" data-pin data-window data-frame-of={programme.id} style={`--ground: ${programme.frame.ground}; --veil: ${programme.frame.veil}; --own: ${timeline(i)}; --next: ${timeline(i + 1)}`}>
       <div class="vf-window-in">
         <div class="vf-window-photo">
           <a class="vf-window-road" href={programme.href} tabindex="-1" aria-hidden="true">

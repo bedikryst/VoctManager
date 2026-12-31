@@ -81,6 +81,73 @@ html[data-astro-transition="menu"]::view-transition-old(root) {
   animation: voct-card-lift 420ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
+/* ── The photograph stays (/fundacja and a concert's page, both ways) ──
+   One photograph stands on both pages, so nothing turns: it holds the screen while the page around
+   it changes. scripts/photograph-step lays a copy of the whole photograph over the one being looked
+   at, sets the "photograph" direction and says where the next page draws it.
+
+   Three layers. The new page lies at the bottom, complete. Over it stands the old one, still. The
+   copy lies over both and comes up first, so everything that is not the photograph sinks into it;
+   only then does it travel, or it would part from the picture under it. Once it has arrived it
+   thins out, and the new page's shade and type develop on a photograph that no longer moves. */
+.photograph-step {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  filter: brightness(calc(1 - var(--veil, 0)));
+  view-transition-name: photograph;
+}
+/* A photograph that ends over its page's text (a phone, where the text lies under it) would drag a
+   hard edge through the type of both pages. */
+.photograph-step.ends-in-view {
+  -webkit-mask-image: linear-gradient(#000 80%, transparent);
+  mask-image: linear-gradient(#000 80%, transparent);
+}
+@keyframes voct-photograph-travel {
+  to {
+    transform: translate(var(--photograph-move, 0, 0)) scale(var(--photograph-scale, 1));
+  }
+}
+@keyframes voct-photograph-hold {
+  0% {
+    opacity: 0;
+  }
+  22%,
+  58% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes voct-page-sink {
+  to {
+    opacity: 0;
+  }
+}
+::view-transition-group(photograph) {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-astro-transition="photograph"]::view-transition-group(photograph) {
+    display: block;
+  }
+  html[data-astro-transition="photograph"]::view-transition-old(photograph) {
+    transform-origin: 0 0;
+    animation:
+      voct-photograph-travel 860ms cubic-bezier(0.5, 0, 0.1, 1) both,
+      voct-photograph-hold 1000ms linear both;
+  }
+  html[data-astro-transition="photograph"]::view-transition-old(root) {
+    animation: voct-page-sink 280ms 140ms ease both;
+  }
+}
+
 /* Persisted islands (site-cursor, scroll-top) ride INSIDE the root snapshot. `transition:persist`
    carries an island's state across the swap but emits no `view-transition-name` (only
    `transition:name`/`animate` do), so there is no group to hold still: the live element stays put

@@ -194,8 +194,10 @@ const registryRows = [
   { term: copy.registry.supervisionLabel, value: copy.registry.supervision },
   { term: copy.registry.representationLabel, value: copy.registry.representation },
 ];
+// The file's kind and language in one piece: a line never ends inside the bracket.
+const statuteLabel = copy.registry.statuteLink.replace(/\(.+\)/, unbroken);
 const documents = [
-  { href: STATUTE_PATH, label: copy.registry.statuteLink },
+  { href: STATUTE_PATH, label: statuteLabel },
   { href: localizePath("/polityka-prywatnosci", lang), label: copy.registry.privacyLink },
   { href: localizePath("/regulamin-darowizn", lang), label: copy.registry.termsLink },
   { href: localizePath("/press", lang), label: copy.registry.pressLink },
@@ -268,7 +270,7 @@ const jsonLd = {
         quote={statuteSentence}
         source={copy.cycle.actQuoteSource}
         resident={fill(t.datum, { label: copy.registry.residentLabel, value: FOUNDATION.ensemble })}
-        document={{ href: STATUTE_PATH, label: copy.registry.statuteLink, shot: statuteShot }}
+        document={{ href: STATUTE_PATH, label: statuteLabel, shot: statuteShot }}
       />
       <FoundationAfterAct entries={programmes.after} liturgy={copy.cycle.liturgy} press={copy.cycle.press} />
       <p class="vf-more vf-record-more"><a class="vf-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
@@ -301,6 +303,7 @@ const jsonLd = {
 
   <script>
     import "../../scripts/copy-fields.ts";
+    import "../../scripts/photograph-step";
     import { setupFoundationPins } from "../../scripts/foundation-pins";
 
     let drop: (() => void) | undefined;
