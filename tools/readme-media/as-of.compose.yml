@@ -1,0 +1,12 @@
+# as-of.compose.yml
+# The dev `web` on the day README_MEDIA_NOW names (see as-of.py). Passed last,
+# after the two dev files, and only for a retake; the same command without it
+# puts the real clock back. Without the reloader, which would start the server
+# again past the script.
+services:
+  web:
+    command: python /as-of.py runserver 0.0.0.0:8000 --noreload
+    environment:
+      README_MEDIA_NOW: ${README_MEDIA_NOW:?set it to the day the other clips show}
+    volumes:
+      - ./tools/readme-media/as-of.py:/as-of.py:ro

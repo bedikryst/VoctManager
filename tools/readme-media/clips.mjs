@@ -13,6 +13,16 @@
  *   docker exec voctmanager-web-1 python manage.py seed_db --clear --seed 2026
  * then `node clips.mjs --lang en <take> ...`. Clips land in out/clips/.
  *
+ * The seed dates everything from the day it runs, so a clip retaken alone
+ * would show the coming concert on another day than the clips beside it.
+ * README_MEDIA_NOW puts the seed, the API and the page on the day those were
+ * recorded. In the repo root, in Git Bash:
+ *   export README_MEDIA_NOW=2026-12-06T15:11:00+01:00
+ *   docker compose -f docker-compose.yml -f docker-compose.dev.yml -f tools/readme-media/as-of.compose.yml up -d --no-deps --no-build web
+ *   MSYS_NO_PATHCONV=1 docker exec voctmanager-web-1 python /as-of.py seed_db --clear --seed 2026
+ *   node tools/readme-media/clips.mjs --lang en feedback
+ *   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --no-deps --no-build web
+ *
  * `comment` and `copydesk` need the corpus on the dev desk, and `comment` the
  * Astro dev server too (see shots.mjs); README_MEDIA_SITE names the server.
  * `ingest` runs the real pipeline on a score the archive does not hold, which
@@ -667,8 +677,8 @@ const TAKES = {
 
   // The public site in comment mode: tap a line, reword it, add a note, save
   // it as a proposal, and from the bar's menu tell the reviewers. The English
-  // line is the Imagines band's of 17 November, which the band no longer holds;
-  // the Polish one is the director's paragraph on the foundation.
+  // take opens the ensemble's paragraph under "It began with longing.", the
+  // Polish one the director's paragraph on the foundation.
   comment: {
     desk: true,
     size: "desktop",
@@ -682,26 +692,36 @@ const TAKES = {
       await page.goto(`${SITE}${say("/", "/en/")}?uwagi`);
       await page.getByText(say("Kliknij tekst, który chcesz poprawić.", "Click the text you want to correct."))
         .waitFor({ timeout: 60_000 });
-      const line = page.getByText(say("Fundacja ma dać", "Out of that voice")).first();
-      await bringTo(line, 260);
+      const line = page.getByText(say("Fundacja ma dać", "There are more than forty of us")).first();
+      // At this height the English section's title clears the header and its
+      // figures clear the bar. The sections above take their full height only
+      // once the scroll passes them, which moves the line; the second call
+      // places it.
+      const top = say(260, 465);
+      await bringTo(line, top);
+      await settle(page, 1200);
+      await bringTo(line, top);
       await settle(page, 1200);
       await film.begin();
       await film.hold(1.8);
       // Comment mode takes a press longer than 500 ms for a hold, not a tap. It
-      // opens the field whose text lies under the pointer, so the Polish
-      // paragraph's two lines are pressed on the first, never in the gap.
+      // opens the field whose text lies under the pointer, so a paragraph is
+      // pressed on a line, never in the gap between two: the Polish one's two
+      // lines on the first, the English one's three on the middle.
       await film.click(line, { dx: 0.3, dy: say(0.25, 0.5), quick: true });
       const editor = commentEditor(page);
       await film.see(editor);
       await film.hold(1);
-      const [from, to] = say(["ma dać", "daje"], ["Out of", "From"]);
-      await film.glide(editor, { dx: 0.15, seconds: 0.45 });
+      const [from, to] = say(["ma dać", "daje"], ["weave our programmes out of", "build our programmes from"]);
+      // The pointer rests right of the English text's last line and of the
+      // note, where it covers no words.
+      await film.glide(editor, { ...say({ dx: 0.15 }, { dx: 0.8, dy: 0.85 }), seconds: 0.45 });
       await selectWords(editor, from);
-      await film.frame(14);
-      await film.type(to, { cps: 8 });
+      await film.frame(say(14, 30));
+      await film.type(to, { cps: say(8, 10) });
       await film.hold(0.8);
-      await film.click(page.getByLabel(say("Uwaga", "Note")), { seconds: 0.45 });
-      await film.type(say("Fundacja już to robi.", "Closer to the French."), { cps: 16 });
+      await film.click(page.getByLabel(say("Uwaga", "Note")), { ...say({}, { dx: 0.85, dy: 0.75 }), seconds: 0.45 });
+      await film.type(say("Fundacja już to robi.", "Weaving and a mirror: one image is enough."), { cps: 16 });
       await film.hold(0.9);
       await film.click(
         page.getByRole("button", { name: say("Zapisz", "Save"), exact: true }).filter({ visible: true }).last(),
@@ -784,7 +804,7 @@ try {
       state: sessions[take.as ?? "admin"], size: take.size, theme: take.theme ?? "light", lang, motion: true,
       viewport: take.viewport, scale: take.scale, ids,
     });
-    await filmable(context);
+    await filmable(context, { day: process.env.README_MEDIA_NOW });
     if (!take.touch) await injectCursor(context);
     const page = await context.newPage();
     const output = `${name}${suffix}`;

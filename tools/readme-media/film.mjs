@@ -20,9 +20,10 @@ import { join } from "node:path";
 
 /**
  * The page side, installed before any app script. Until `__film.freeze()` the
- * page keeps real time, so loading and logging in behave as usual.
+ * page keeps real time, so loading and logging in behave as usual. `day`, in
+ * epoch milliseconds, is the moment the page takes for now as it loads.
  */
-function virtualClock() {
+function virtualClock(day) {
   if (window.__film) return;
   const nativeNow = performance.now.bind(performance);
   const NativeDate = Date;
@@ -35,7 +36,7 @@ function virtualClock() {
     clearInterval: window.clearInterval.bind(window),
     animate: Element.prototype.animate,
   };
-  const epoch = NativeDate.now() - nativeNow();
+  const epoch = (day ?? NativeDate.now()) - nativeNow();
   let frozen = false;
   let vt = 0;
   const now = () => (frozen ? vt : nativeNow());
@@ -239,9 +240,11 @@ function virtualClock() {
  * Install the virtual clock in every page the context opens. The caret blinks
  * on the real clock and would flicker from frame to frame, and the
  * spellchecker underlines whatever a take types, so both are switched off.
+ * `day` is a date string that sets the page's calendar; without it the page
+ * reads the real one.
  */
-export async function filmable(context) {
-  await context.addInitScript(virtualClock);
+export async function filmable(context, { day } = {}) {
+  await context.addInitScript(virtualClock, day ? Date.parse(day) : null);
   await context.addInitScript(() => {
     const quiet = () => {
       document.documentElement.setAttribute("spellcheck", "false");
