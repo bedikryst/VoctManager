@@ -2,7 +2,8 @@
  * @file lib.mjs
  * @description Shared plumbing for the README media takes: staging the dev
  * database, logging in once, opening themed browser contexts on system Edge,
- * a visible cursor for recorded takes, and the ffmpeg GIF conversion.
+ * a visible cursor for recorded takes, the public site's comment mode, and the
+ * ffmpeg GIF conversion.
  */
 
 import { execFileSync } from "node:child_process";
@@ -163,20 +164,18 @@ function panelStorage(theme, lang, extra) {
 
 /** A context for one theme at one size, sharing the logged-in cookie jar. */
 export async function themedContext(browser, {
-  state, size, theme, lang = "pl", storage = {}, video, viewport, motion = false, scale, ids,
+  state, size, theme, lang = "pl", storage = {}, viewport, motion = false, scale, ids,
 }) {
-  const frame = viewport ?? VIEWPORTS[size].viewport;
   const context = await browser.newContext({
     ...VIEWPORTS[size],
     ...(scale ? { deviceScaleFactor: scale } : {}),
-    viewport: frame,
+    viewport: viewport ?? VIEWPORTS[size].viewport,
     storageState: state,
     colorScheme: theme,
     locale: lang === "en" ? "en-GB" : "pl-PL",
     timezoneId: "Europe/Warsaw",
     serviceWorkers: "block",
-    reducedMotion: video || motion ? "no-preference" : "reduce",
-    ...(video ? { recordVideo: { dir: video, size: frame } } : {}),
+    reducedMotion: motion ? "no-preference" : "reduce",
   });
   await context.addInitScript((entries) => {
     try {
@@ -292,44 +291,67 @@ export async function injectCursor(context) {
   });
 }
 
-const pointer = new WeakMap();
-
 /**
- * Move the mouse to a point in eased steps so the take shows the path. Each
- * step is a round trip to the browser (~40 ms while recording), which is
- * what paces the glide; ten steps take about half a second.
+ * Open the public site as a visitor's second page: silence chosen and the
+ * preloader seen, since in comment mode a click on the sound gate would open
+ * its text instead. On the Astro dev server the toolbar sits in the frame and
+ * has a "Menu" of its own; its shadow root's styles outrank the page's, so it
+ * is taken out of the page. Call before `goto`.
  */
-export async function glideTo(page, x, y, steps = 10) {
-  const from = pointer.get(page) ?? { x: x - 120, y: y + 80 };
-  for (let step = 1; step <= steps; step += 1) {
-    const t = step / steps;
-    const ease = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-    await page.mouse.move(from.x + (x - from.x) * ease, from.y + (y - from.y) * ease);
-  }
-  pointer.set(page, { x, y });
-}
-
-/** Glide the mouse to an element's centre (or an offset in it). */
-export async function glide(page, target, { dx = 0.5, dy = 0.5, steps = 10 } = {}) {
-  const box = await target.boundingBox();
-  if (!box) throw new Error("glide target has no box");
-  await glideTo(page, box.x + box.width * dx, box.y + box.height * dy, steps);
-  return box;
+export async function enterSite(page) {
+  await page.addInitScript(() => {
+    localStorage.setItem("voct.demo.audio", JSON.stringify({ choice: "silence", timestamp: Date.now() }));
+    sessionStorage.setItem("voct.preloader.seen", "1");
+    new MutationObserver(() => {
+      for (const toolbar of document.querySelectorAll("astro-dev-toolbar")) toolbar.remove();
+    }).observe(document, { childList: true, subtree: true });
+  });
 }
 
 /**
- * Turn a recorded .webm into a README GIF: the chosen segments of the take
- * (each played at its own speed, so a pipeline's minutes can pass in seconds),
- * ~960 px wide, 12 fps, one palette per take so the gradients do not band.
- * Segments are [startSeconds, endSeconds, speed].
+ * The text box of comment mode's sheet. A plain field opens in a textarea, a
+ * field with markup in a contenteditable; the sheet's first such box is the
+ * text, the note's comes after.
  */
-export function toGif(webm, gif, { segments, width = 960, fps = 12 } = {}) {
+export function commentEditor(page) {
+  return page.locator('textarea, [contenteditable="true"]').filter({ visible: true }).first();
+}
+
+/** Select words inside that box, so typing replaces them and nothing else. */
+export async function selectWords(editor, words) {
+  await editor.evaluate((root, needle) => {
+    root.focus();
+    if (root instanceof HTMLTextAreaElement) {
+      const at = root.value.indexOf(needle);
+      if (at === -1) throw new Error(`"${needle}" is not in the editor`);
+      root.setSelectionRange(at, at + needle.length);
+      return;
+    }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const at = node.data.indexOf(needle);
+      if (at === -1) continue;
+      window.getSelection().setBaseAndExtent(node, at, node, at + needle.length);
+      return;
+    }
+    throw new Error(`"${needle}" is not in the editor`);
+  }, words);
+}
+
+/**
+ * Cut a clip into a README GIF: the chosen segments of the take, each played at
+ * its own speed, 12 fps, one palette per take so the gradients do not band.
+ * Segments are [startSeconds, endSeconds, speed]; `crop` is [x, y, width,
+ * height] as fractions of the frame, and `width` the GIF's own.
+ */
+export function toGif(clip, gif, { segments, crop = [0, 0, 1, 1], width = 960, fps = 12 }) {
+  const [x, y, w, h] = crop;
   const parts = segments.map(([start, end, speed = 1], index) =>
     `[0:v]trim=start=${start}:end=${end},setpts=(PTS-STARTPTS)/${speed}[s${index}]`);
   const joined = segments.map((_, index) => `[s${index}]`).join("");
   const graph = `${parts.join(";")};${joined}concat=n=${segments.length}:v=1:a=0,`
-    + `fps=${fps},scale=${width}:-1:flags=lanczos,split[a][b];`
+    + `fps=${fps},crop=iw*${w}:ih*${h}:iw*${x}:ih*${y},scale=${width}:-1:flags=lanczos,split[a][b];`
     + "[a]palettegen=stats_mode=diff[p];"
     + "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle";
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", webm, "-filter_complex", graph, "-loop", "0", gif]);
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", clip, "-filter_complex", graph, "-loop", "0", gif]);
 }

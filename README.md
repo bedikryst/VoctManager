@@ -35,7 +35,7 @@ He ran the end-of-August concert through the app himself, and the singers used i
 - **Casting.** Drag and drop, grouped by section, with section leaders and seat order. Instrumentalists get accounts and parts the same way singers do.
 - **Rehearsal plans.** The running order for each rehearsal, with a personal time window for every singer. [More below](#rehearsal-plans).
 - **Digital music stand.** A PDF reader for tablets: prefetched page turns, Bluetooth pedal support, screen wake lock, pinch zoom. Singers and the conductor can mark up the score with breath marks, dynamics, hairpins, fermatas and freehand ink (a stylus draws, a finger scrolls). Marks live on four layers: the whole choir, the rehearsal leader, the management, and a private layer for each singer that managers can't read either. This is enforced on the server.
-- **Practice tracks.** Every voice line has its own recording, and the conductor can add a tempo giusto take, his own reading of the whole piece. A singer plays the full choir, their line alone, or everyone except themselves, at half, three-quarter or full speed, with an A/B loop and a pitch pipe for the starting note.
+- **Practice tracks.** Every voice line has its own recording, and the conductor can add a tempo giusto take, his own reading of the whole piece. A singer plays the full choir, their line alone, or everyone except themselves, at 85, 90, 95 or 100% speed, with an A/B loop and a pitch pipe for the starting note.
 - **Score books.** A print-ready binder built from a project's repertoire: title page, table of contents, a title card for each piece, continuous page numbers, PDF bookmarks, optional duplex layout. The conductor's shared marks are printed into every copy, and a singer's download adds their own private layer. A highlighter stroke prints as an underline, because a translucent band turns into grey over the notes on a mono laser printer.
 - **Licensed scores.** Every edition has a copyright status, and unclassified ones count as protected. Protected scores stay inside the app and get a per-recipient watermark rendered on the server: copy number, name, concert, date. It leaves out the email address, because these pages get printed and left on music stands. Every download is logged, and the score-book builder warns when a licensed edition would be printed for more singers than the ensemble has copies.
 - **Finance.** Budgets, fees, expenses and grants per project. [More below](#finance).
@@ -52,9 +52,9 @@ He ran the end-of-August concert through the app himself, and the singers used i
 
 <sub>The images show the English interface over the ensemble's own data, which is in Polish.</sub>
 
-<img src="docs/assets/comment-mode-en-light.png" width="860" alt="The public site's English landing page in comment mode: the line 'Out of that voice — memory.' is highlighted on the page, and the edit sheet beside it holds a reworded line with its italic kept and a note for the reviewers">
+<img src="docs/assets/comment-mode-en-light.png" width="860" alt="The public site's English landing page in comment mode: the paragraph under 'It began with longing.' is highlighted on the page, and the edit sheet beside it holds the reworded text and a note for the reviewers">
 
-<sub>The public site in comment mode. A click on a line opens it in the edit sheet. The proposal and the note are samples and weren't saved.</sub>
+<sub>The public site in comment mode. A click on a piece of text opens it in the edit sheet. The proposal and the note are samples and weren't saved.</sub>
 
 ## Score pipeline
 
@@ -95,6 +95,10 @@ Details: [`docs/archive-ai-ingestion-pipeline.md`](docs/archive-ai-ingestion-pip
 
 Since November an agent answers the reports sent with the feedback button. It sees the report, the same person's other reports from the twenty minutes before it and the two minutes after, the screen and the reporter's role, but no name or email address. It reads the app's code as deployed, or at an older panel's own commit when the reporter's app has not updated yet, through three read-only tools over git: search, read a file, list a folder. Then it decides whether the report needs a reply at all. Most suggestions and thanks don't. A reply arrives in the app as a direct message from "AI assistant", with a push notification. I get every outcome, silences included, with the agent's note on anything that looks like a defect.
 
+<img src="docs/assets/support-agent-en.gif" width="720" alt="The conductor asks through the feedback form who got the highest fee for the last concert. The agent's reply, in Messages, says it can't see the ensemble's data, names the tab that lists the fees and points to a CSV export for sorting them">
+
+<sub>A real exchange from production, translated and cut to its first question. The reply is played back here without a model call, and the wait for it is left out.</sub>
+
 Two rules are checked by code before a reply is sent: it has to be in the language of the report, and it must not show the reporter's gender or its own, which in Polish slips into almost every past-tense verb ("kliknąłeś"). A reply that breaks either is held and comes only to me.
 
 People often send a second report a minute after the first. The run on the first one has already read both, so the second gets no run of its own and no second reply. A report sent after a reply went out is shown that reply, so an addendum gets only what the reply left open. Every run is stored with its outcome, cost and the commit it read. A run cut short by an overloaded API is tried once more fifteen minutes later, and any report can be run again from the admin.
@@ -113,7 +117,7 @@ The plan reaches the choir only when he sends it, not on every edit. After the r
 
 | Editing the plan | What a tenor sees |
 |:---:|:---:|
-| <img src="docs/assets/rehearsal-plan-en.gif" width="560" alt="The conductor drags a piece up the rehearsal plan and lengthens another, then opens a tenor's view of the week"> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/rehearsal-singer-en-dark.png"><img src="docs/assets/rehearsal-singer-en-light.png" width="240" alt="A tenor's rehearsal page on a phone: his part runs 19:00–21:00, the first piece is marked as not needing his voice"></picture> |
+| <img src="docs/assets/rehearsal-plan-en.gif" width="560" alt="The conductor drags a piece up the rehearsal plan, lengthens another, writes a note, adds a piece and a break, then saves the plan and sends the changes to everyone called"> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/rehearsal-singer-en-dark.png"><img src="docs/assets/rehearsal-singer-en-light.png" width="240" alt="A tenor's rehearsal page on a phone: his part runs 19:00–21:00, the first piece is marked as not needing his voice"></picture> |
 
 ## Finance
 

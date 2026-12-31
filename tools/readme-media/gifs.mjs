@@ -1,43 +1,36 @@
 /**
  * @file gifs.mjs
- * @description The README's three animated takes, as GIFs. Both READMEs
- * embed the English takes. GIFs land in out/gifs/ as <take>-en.gif; copy them
- * to docs/assets/.
- *
- * `annotations` and `score-ingestion` are cut from the 60 fps clips that
- * clips.mjs films (see CUTS), so they touch neither the dev stack nor the
- * model: `node gifs.mjs annotations score-ingestion`.
- *
- * `plan` is recorded here with Playwright. It edits the dev data, so reseed
- * before a run:
- *   docker exec voctmanager-web-1 python manage.py seed_db --clear --seed 2026
- * then `node gifs.mjs --lang en plan`.
+ * @description The README's animated takes, as GIFs, cut from the 60 fps clips
+ * that clips.mjs films and ../bugalski-dev publishes (see CUTS). Cutting needs
+ * neither the dev stack nor the model. Both READMEs embed the English takes.
+ *   node gifs.mjs                      # every GIF
+ *   node gifs.mjs annotations agent    # only the named ones
+ * GIFs land in out/gifs/ as <name>-en.gif; copy them to docs/assets/.
  */
 
-import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  BASE, OUT, bringTo, cliArgs, glide, glideTo, injectCursor, launch, login, settle, stage, themedContext, toGif,
-} from "./lib.mjs";
+import { OUT, toGif } from "./lib.mjs";
 
 const DIR = join(OUT, "gifs");
-
-/** Seconds since the recording began, for cutting the take afterwards. */
-const clock = (t0) => () => (Date.now() - t0) / 1000;
+/** The published clips. README_MEDIA_CLIPS names another folder. */
+const CLIPS = process.env.README_MEDIA_CLIPS
+  ?? fileURLToPath(new URL("../../../bugalski-dev/public/media/cv/", import.meta.url));
 
 /**
  * GIFs cut from the clips, as [start, end, speed] in the clip's seconds. A
  * README GIF runs about half as long as its clip: a hold is shortened by
  * cutting into it, which shows no seam because nothing moves in it, and the
  * taps between tools, the pointer's travel and the scrolls run at double
- * speed. Strokes, the pinch and every stop on the review stay at their own
- * pace.
+ * speed. Strokes, the pinch, the drag and every stop on the review stay at
+ * their own pace. The times belong to one recording: after a retake, or a new
+ * join of vm-ingestion, measure them again.
  */
 const CUTS = {
   // A singer's own layer on the stand (clips.mjs `stand-draw`).
   annotations: {
-    clip: join(OUT, "clips", "stand-draw-en.mp4"),
+    clip: "vm-stand-draw.mp4",
     // The README shows it 340 px wide; 600 keeps the marks sharp on a dense
     // screen at three quarters of the weight of 680.
     width: 600,
@@ -57,143 +50,86 @@ const CUTS = {
     ],
   },
   // The portfolio's join of two takes at the click on "Review and approve":
-  // the upload and progress of a paid run (clips.mjs `ingest`, one frame per
-  // 400 ms of the run), then `ingest-review`. Made in ../bugalski-dev by
-  // `npm run clips -- ingestion`; INGESTION_CLIP names another file.
+  // the upload and progress of a paid run (clips.mjs `ingest`), its drawer
+  // stilled on each step, then `ingest-review`. Made in ../bugalski-dev by
+  // `npm run clips -- ingestion`.
   "score-ingestion": {
-    clip: process.env.INGESTION_CLIP
-      ?? fileURLToPath(new URL("../../../bugalski-dev/public/media/cv/vm-ingestion.mp4", import.meta.url)),
+    clip: "vm-ingestion.mp4",
     width: 960,
     segments: [
       [1.0, 1.6], // the archive
       [1.6, 2.8, 2], // Upload PDF, the drawer opens
-      [3.4, 6.0], // the score dropped, the pipeline's progress, done
-      [7.0, 7.82, 2], // to Review and approve
-      [7.82, 9.0], // the review: the fields still to check
-      [9.95, 11.9, 2], // the pointer onto the card, the scroll
-      [11.9, 13.1], // the composer, matched
-      [14.35, 15.7, 2],
-      [15.7, 17.0], // the sung text and its IPA
-      [18.05, 19.5, 2],
-      [19.5, 20.6], // the translation
-      [21.45, 22.9, 2],
-      [22.9, 25.4], // the programme note it can write
+      [3.4, 4.7], // the score dropped, the model reading it
+      [4.7, 10.9, 1.6], // the steps, one after another
+      [10.9, 11.8], // done
+      [12.8, 13.62, 2], // to Review and approve
+      [13.62, 14.8], // the review: the fields still to check
+      [15.75, 17.7, 2], // the pointer onto the card, the scroll
+      [17.7, 18.9], // the composer, matched
+      [20.15, 21.5, 2],
+      [21.5, 22.8], // the sung text and its IPA
+      [23.85, 25.3, 2],
+      [25.3, 26.4], // the translation
+      [27.25, 28.7, 2],
+      [28.7, 31.2], // the programme note it can write
+    ],
+  },
+  // The conductor's question to the support agent and its answer (clips.mjs
+  // `agent`). Cropped to the sheet, where both stand, so they read at the
+  // README's width; the thread list the answer is opened from is outside it.
+  "support-agent": {
+    clip: "vm-agent.mp4",
+    width: 960,
+    crop: [0.25, 0, 0.75, 0.8],
+    segments: [
+      [0.7, 1.3], // the screen the question comes from
+      [1.4, 2.2, 2], // to the account menu
+      [2.2, 2.8],
+      [3.0, 3.5, 2], // Report a problem or an idea
+      [3.5, 4.3], // the dialog rises
+      [4.5, 5.2, 2], // Unclear
+      [5.2, 5.5],
+      [5.5, 9.2, 2], // the question typed
+      [9.2, 9.9],
+      [10.3, 10.8], // Send
+      [10.8, 12.2], // the report received
+      [14.2, 20.1], // the answer in Messages
+    ],
+  },
+  // The plan's editor (clips.mjs `plan`), from the sent plan to the changes sent.
+  "rehearsal-plan": {
+    clip: "vm-plan.mp4",
+    width: 960,
+    segments: [
+      [0.9, 1.5], // the plan as the choir has it
+      [1.5, 2.45, 2], // to Edit plan
+      [2.45, 3.2], // the editor
+      [3.7, 4.35, 2],
+      [4.35, 6.1], // a piece dragged up, the save bar in
+      [6.6, 7.2, 2],
+      [7.2, 8.5], // another lengthened
+      [9.0, 9.6, 2],
+      [9.6, 11.6, 1.6], // a note
+      [11.6, 12.2],
+      [12.8, 13.6], // down to the end of the plan
+      [14.5, 15.1, 2],
+      [15.1, 15.9], // a piece of the programme added
+      [16.4, 17.0, 2],
+      [17.0, 17.7], // a break
+      [18.5, 19.05, 2],
+      [19.05, 21.6], // saved and sent
     ],
   },
 };
 
-const TAKES = {
-  // Open the editor, drag a row, lengthen another, then open the singer's
-  // view of the week.
-  plan: {
-    size: "desktop",
-    viewport: { width: 1280, height: 800 },
-    async run(page, ids, now, say) {
-      await page.goto(`${BASE}/panel/projects/${ids.showcase}/rehearsals/${ids.planned_rehearsal}`);
-      await page.getByText(say("Jeśli starczy czasu", "If time allows")).first().waitFor();
-      await settle(page, 400);
-      // A sent plan opens read-only; the editor is one click away.
-      const edit = page.getByRole("button", { name: say("Edytuj plan", "Edit plan") });
-      await bringTo(edit, 24);
-      await page.waitForTimeout(800);
-      const start = now();
-
-      await glide(page, edit);
-      await edit.click();
-      const drag = say("Przeciągnij", "Drag");
-      const handle = page.getByLabel(`${drag}: Ave verum corpus`);
-      const target = page.getByLabel(`${drag}: Totus Tuus`);
-      await handle.waitFor();
-      await page.waitForTimeout(700);
-      const from = await glide(page, handle);
-      const to = await target.boundingBox();
-      await page.mouse.down();
-      // Past dnd-kit's 5 px activation threshold first, then up to the row above.
-      await glideTo(page, from.x + from.width / 2, from.y + from.height / 2 - 8, 4);
-      await glideTo(page, to.x + to.width / 2, to.y + to.height / 2 - 12, 18);
-      await page.waitForTimeout(250);
-      await page.mouse.up();
-      await page.waitForTimeout(900);
-
-      const label = say("Minuty", "Minutes");
-      const row = page.getByLabel(`${drag}: Totus Tuus`)
-        .locator(`xpath=ancestor::*[.//input[@aria-label='${label}']][1]`);
-      const minutes = row.getByRole("spinbutton", { name: label });
-      await glide(page, minutes);
-      await minutes.click({ clickCount: 3 });
-      await page.keyboard.type("35", { delay: 180 });
-      await page.keyboard.press("Tab");
-      await page.waitForTimeout(1300);
-      const edited = now();
-      // The recording drops frames while the editor works, so its timeline
-      // drifts from the take's clock by a second or two, either way. Still
-      // padding on both sides of each cut absorbs the drift; without it the
-      // loader in between lands in the GIF.
-      await page.waitForTimeout(2500);
-
-      // Leaving drops the unsaved edit, so the take never writes to the plan.
-      await page.goto(`${BASE}/panel/artists/${ids.tenor_artist}/preview?tab=schedule`);
-      const part = page.getByText(say("Twoja część", "Your part")).first();
-      await part.waitFor({ timeout: 20_000 });
-      await settle(page, 2000);
-      const preview = now();
-      await glide(page, part, { steps: 12 });
-      await page.waitForTimeout(4000);
-      return [[start, edited, 1], [preview, now(), 1]];
-    },
-  },
-
-};
-
-const { lang, names, say, suffix } = cliArgs();
-const cuts = names.filter((name) => name in CUTS);
-const recorded = names.filter((name) => name in TAKES);
-if (!cuts.length && !recorded.length) {
-  throw new Error(`name a take: ${[...Object.keys(CUTS), ...Object.keys(TAKES)].join(", ")}`);
-}
+const names = process.argv.slice(2);
+const unknown = names.filter((name) => !(name in CUTS));
+if (unknown.length) throw new Error(`no GIF named ${unknown.join(", ")}; there are ${Object.keys(CUTS).join(", ")}`);
 
 mkdirSync(DIR, { recursive: true });
-for (const name of cuts) {
-  const { clip, width, segments } = CUTS[name];
+for (const name of names.length ? names : Object.keys(CUTS)) {
+  const { clip, ...cut } = CUTS[name];
   const gif = join(DIR, `${name}-en.gif`);
-  toGif(clip, gif, { segments, width });
+  toGif(join(CLIPS, clip), gif, cut);
   console.log("gif", gif);
-}
-
-if (recorded.length) {
-  const ids = await stage({ lang });
-  const browser = await launch();
-  try {
-    const state = await login(browser, ids.admin_email, "admin123");
-    for (const name of recorded) {
-      const take = TAKES[name];
-      const output = `${name}${suffix}`;
-      const video = join(DIR, `${output}-raw`);
-      rmSync(video, { recursive: true, force: true });
-      const context = await themedContext(browser, {
-        state, size: take.size, theme: "light", lang, video, viewport: take.viewport,
-      });
-      await injectCursor(context);
-      const page = await context.newPage();
-      const now = clock(Date.now());
-      let segments;
-      try {
-        segments = await take.run(page, ids, now, say, suffix);
-      } finally {
-        // Closing writes the video, so a take that fails midway still leaves
-        // its recording to cut by hand.
-        await context.close();
-        const [file] = readdirSync(video).filter((entry) => entry.endsWith(".webm"));
-        renameSync(join(video, file), join(DIR, `${output}.webm`));
-      }
-      const webm = join(DIR, `${output}.webm`);
-      const gif = join(DIR, `${output}.gif`);
-      toGif(webm, gif, { segments });
-      console.log("gif", gif, segments.map((s) => s.map((n) => Math.round(n * 10) / 10)));
-    }
-  } finally {
-    await browser.close();
-    // The two accounts go back to Polish, the language the seed gives them.
-    if (lang !== "pl") await stage();
-  }
 }

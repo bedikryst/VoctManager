@@ -35,7 +35,7 @@ Koncert z końca sierpnia poprowadził przez aplikację już sam, a chórzyści 
 - **Obsada.** Przeciąganiem, z podziałem na sekcje, prowadzącymi sekcji i kolejnością miejsc. Instrumentaliści mają konta i partie tak samo jak śpiewacy.
 - **Plany prób.** Kolejność utworów na każdą próbę i osobne okno czasowe dla każdego śpiewaka. [Więcej niżej](#plan-próby).
 - **Cyfrowy pulpit.** Czytnik PDF na tablet: kolejne strony wczytane z wyprzedzeniem, pedał Bluetooth, blokada wygaszania ekranu, zoom szczypnięciem. Śpiewacy i dyrygent mogą nanosić na nuty oddechy, dynamikę, widełki, fermaty i odręczne notatki (rysik rysuje, palec przewija). Znaki leżą na czterech warstwach: cały chór, prowadzący próbę, zarząd i prywatna warstwa każdego śpiewaka, której nie widzą nawet managerowie. Pilnuje tego serwer.
-- **Ścieżki do ćwiczenia.** Każda linia głosu ma osobne nagranie, a dyrygent może dodać nagranie tempo giusto, czyli swoje wykonanie całego utworu. Śpiewak słucha całego chóru, samego swojego głosu albo wszystkich poza sobą, w tempie 50, 75 albo 100%, z pętlą A/B i kamertonem do dźwięku początkowego.
+- **Ścieżki do ćwiczenia.** Każda linia głosu ma osobne nagranie, a dyrygent może dodać nagranie tempo giusto, czyli swoje wykonanie całego utworu. Śpiewak słucha całego chóru, samego swojego głosu albo wszystkich poza sobą, w tempie 85, 90, 95 albo 100%, z pętlą A/B i kamertonem do dźwięku początkowego.
 - **Śpiewniki.** Gotowy do druku skoroszyt z repertuaru projektu: strona tytułowa, spis treści, karta tytułowa przed każdym utworem, ciągła numeracja stron, zakładki PDF, opcjonalnie układ do druku dwustronnego. Wspólne znaki dyrygenta są drukowane w każdym egzemplarzu, a pobranie przez śpiewaka dokłada jego prywatną warstwę. Zakreślacz drukuje się jako podkreślenie, bo półprzezroczysty pas na czarno-białej drukarce laserowej zamienia się w szarość na nutach.
 - **Nuty licencjonowane.** Każde wydanie ma status prawnoautorski, a niesklasyfikowane traktujemy jak chronione. Chronione nuty zostają w aplikacji i dostają znak wodny generowany na serwerze dla każdego odbiorcy: numer egzemplarza, imię i nazwisko, koncert, data. Znak nie zawiera adresu e-mail, bo te kartki się drukuje i zostawia na pulpitach. Każde pobranie trafia do logu, a przy składaniu śpiewnika system ostrzega, gdy egzemplarzy ma być więcej, niż zespół kupił.
 - **Finanse.** Budżety, honoraria, wydatki i granty projektów. [Więcej niżej](#finanse).
@@ -52,9 +52,9 @@ Koncert z końca sierpnia poprowadził przez aplikację już sam, a chórzyści 
 
 <sub>Animacje są nagrane w angielskiej wersji interfejsu, zrzuty ekranu w polskiej.</sub>
 
-<img src="docs/assets/comment-mode-light.png" width="860" alt="Strona główna publicznej strony w trybie uwag: wers „Z tego głosu — pamięć.” podświetlony na stronie, obok panel edycji z przeredagowanym wersem, w którym kursywa została na miejscu, i uwagą dla redakcji">
+<img src="docs/assets/comment-mode-light.png" width="860" alt="Strona główna publicznej strony w trybie uwag: akapit pod nagłówkiem „Zaczęło się od tęsknoty.” podświetlony na stronie, obok panel edycji z przeredagowanym tekstem i uwagą dla redakcji">
 
-<sub>Publiczna strona w trybie uwag. Kliknięty wers otwiera się w panelu edycji. Propozycja i uwaga są przykładowe i nie zostały zapisane.</sub>
+<sub>Publiczna strona w trybie uwag. Kliknięty tekst otwiera się w panelu edycji. Propozycja i uwaga są przykładowe i nie zostały zapisane.</sub>
 
 ## Pipeline nut
 
@@ -95,6 +95,10 @@ Szczegóły: [`docs/archive-ai-ingestion-pipeline.md`](docs/archive-ai-ingestion
 
 Od listopada na zgłoszenia wysłane przyciskiem uwag odpowiada agent. Widzi zgłoszenie, inne zgłoszenia tej samej osoby z dwudziestu minut przed nim i dwóch minut po nim, ekran i rolę autora, ale nie jego imię ani adres e-mail. Czyta kod aplikacji w wersji wdrożonej, a gdy aplikacja autora jeszcze się nie zaktualizowała, z commita jego starszego panelu, przez trzy narzędzia tylko do odczytu oparte na gicie: wyszukiwanie, czytanie pliku i listę folderu. Potem decyduje, czy zgłoszenie w ogóle wymaga odpowiedzi. Większość pomysłów i podziękowań nie wymaga. Odpowiedź przychodzi w aplikacji jako wiadomość od „Asystenta AI”, z powiadomieniem push. Ja dostaję każdy wynik, także milczenie, razem z notatką agenta o wszystkim, co wygląda na błąd.
 
+<img src="docs/assets/support-agent-en.gif" width="720" alt="Dyrygent pyta przez formularz zgłoszeń, kto dostał najwyższe honorarium za ostatni koncert. Agent odpisuje w Wiadomościach, że nie widzi danych zespołu, wskazuje zakładkę z honorariami i eksport CSV, w którym da się je posortować">
+
+<sub>Prawdziwa wymiana z produkcji, przetłumaczona na angielski i skrócona do pierwszego pytania. Odpowiedź jest tu odtworzona bez wywołania modelu, a czekanie na nią pominięte.</sub>
+
 Dwie zasady sprawdza kod, zanim odpowiedź wyjdzie: musi być w języku zgłoszenia i nie może zdradzać płci autora ani własnej, która po polsku wchodzi w prawie każdy czasownik w czasie przeszłym („kliknąłeś”). Odpowiedź, która łamie którąś z nich, jest wstrzymywana i trafia tylko do mnie.
 
 Zestaw do ewaluacji zbudowałem z 81 zgłoszeń ze skrzynki. 17 to pytania z odpowiedzią wzorcową napisaną na podstawie kodu ich wersji, a 4 z nich odłożyłem i nie używałem przy strojeniu. 11 to zgłoszenia, na które nie należy odpowiadać. Bramka, po trzy przebiegi na każde odłożone pytanie, nie dopuszczała żadnego twierdzenia z listy błędnych odpowiedzi danego pytania, żadnego pominięcia faktu oznaczonego jako krytyczny, odpowiedzi w złym języku ani formy z rodzajem, i wymagała co najmniej 85% wszystkich faktów wzorcowych. Przeszła z wynikiem 27 z 30. Fakty krytyczne jednego z odłożonych pytań oznaczyłem po przeczytaniu wyników, według tej samej reguły co pozostałe; w wersji ustalonej przed przebiegiem bramka nie przeszła przez ten jeden fakt. Przeczytałem też wszystkie dwanaście odpowiedzi na odłożone pytania i każdą wysłałbym bez zmian.
@@ -111,7 +115,7 @@ Plan trafia do chóru dopiero wtedy, gdy dyrygent go wyśle, a nie przy każdej 
 
 | Edycja planu | Co widzi tenor |
 |:---:|:---:|
-| <img src="docs/assets/rehearsal-plan-en.gif" width="560" alt="Dyrygent przesuwa utwór wyżej w planie próby i wydłuża inny, a potem otwiera tydzień z perspektywy tenora"> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/rehearsal-singer-dark.png"><img src="docs/assets/rehearsal-singer-light.png" width="240" alt="Strona próby tenora na telefonie: jego część trwa 19:00–21:00, pierwszy utwór jest oznaczony jako bez jego głosu"></picture> |
+| <img src="docs/assets/rehearsal-plan-en.gif" width="560" alt="Dyrygent przesuwa utwór wyżej w planie próby, wydłuża inny, dopisuje notatkę, dodaje utwór i przerwę, a potem zapisuje plan i wysyła zmiany wszystkim wezwanym"> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/rehearsal-singer-dark.png"><img src="docs/assets/rehearsal-singer-light.png" width="240" alt="Strona próby tenora na telefonie: jego część trwa 19:00–21:00, pierwszy utwór jest oznaczony jako bez jego głosu"></picture> |
 
 ## Finanse
 

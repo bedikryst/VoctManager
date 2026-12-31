@@ -32,7 +32,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Film, filmable } from "./film.mjs";
 import {
-  BASE, OUT, bringTo, cliArgs, django, injectCursor, launch, login, settle, settleReports, stage, themedContext,
+  BASE, OUT, bringTo, cliArgs, commentEditor, django, enterSite, injectCursor, launch, login, selectWords, settle,
+  settleReports, stage, themedContext,
 } from "./lib.mjs";
 
 const DIR = join(OUT, "clips");
@@ -677,15 +678,7 @@ const TAKES = {
     scale: 2,
     theme: "light",
     async run(page, film, ids, say) {
-      await page.addInitScript(() => {
-        localStorage.setItem("voct.demo.audio", JSON.stringify({ choice: "silence", timestamp: Date.now() }));
-        sessionStorage.setItem("voct.preloader.seen", "1");
-        // The dev server's toolbar sits in the frame and has a "Menu" of its own; its
-        // shadow root's styles outrank the page's, so it is taken out of the page.
-        new MutationObserver(() => {
-          for (const toolbar of document.querySelectorAll("astro-dev-toolbar")) toolbar.remove();
-        }).observe(document, { childList: true, subtree: true });
-      });
+      await enterSite(page);
       await page.goto(`${SITE}${say("/", "/en/")}?uwagi`);
       await page.getByText(say("Kliknij tekst, który chcesz poprawić.", "Click the text you want to correct."))
         .waitFor({ timeout: 60_000 });
@@ -698,31 +691,12 @@ const TAKES = {
       // opens the field whose text lies under the pointer, so the Polish
       // paragraph's two lines are pressed on the first, never in the gap.
       await film.click(line, { dx: 0.3, dy: say(0.25, 0.5), quick: true });
-      // A plain text field opens in a textarea, a field with markup in a
-      // contenteditable; the sheet's first such box is the text, the note's comes after.
-      const editor = page.locator('textarea, [contenteditable="true"]').filter({ visible: true }).first();
+      const editor = commentEditor(page);
       await film.see(editor);
       await film.hold(1);
       const [from, to] = say(["ma dać", "daje"], ["Out of", "From"]);
       await film.glide(editor, { dx: 0.15, seconds: 0.45 });
-      await editor.evaluate((root, needle) => {
-        root.focus();
-        if (root instanceof HTMLTextAreaElement) {
-          const at = root.value.indexOf(needle);
-          if (at === -1) throw new Error(`"${needle}" is not in the editor`);
-          root.setSelectionRange(at, at + needle.length);
-          return;
-        }
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-          const at = node.data.indexOf(needle);
-          if (at === -1) continue;
-          root.focus();
-          window.getSelection().setBaseAndExtent(node, at, node, at + needle.length);
-          return;
-        }
-        throw new Error(`"${needle}" is not in the editor`);
-      }, from);
+      await selectWords(editor, from);
       await film.frame(14);
       await film.type(to, { cps: 8 });
       await film.hold(0.8);
@@ -767,8 +741,8 @@ const TAKES = {
       await film.hold(0.5);
       await film.tap(page.getByLabel(say("Co się wydarzyło?", "What happened?")));
       await film.type(say(
-        "Czy odtwarzacz mógłby pamiętać tempo dla każdego utworu? Mozarta ćwiczę na trzech czwartych.",
-        "Could the player remember the speed for each piece? I practise the Mozart at three-quarters.",
+        "Czy odtwarzacz mógłby pamiętać tempo dla każdego utworu? Mozarta ćwiczę na 85%.",
+        "Could the player remember the speed for each piece? I practise the Mozart at 85%.",
       ), { cps: 18 });
       await film.hold(1.2);
       // What the report carries besides the words: the page, the device and

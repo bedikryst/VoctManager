@@ -17,7 +17,9 @@
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { BASE, OUT, bringTo, cliArgs, launch, login, settle, stage, themedContext } from "./lib.mjs";
+import {
+  BASE, OUT, bringTo, cliArgs, commentEditor, enterSite, launch, login, selectWords, settle, stage, themedContext,
+} from "./lib.mjs";
 
 const DIR = join(OUT, "shots");
 const SITE = process.env.README_MEDIA_SITE ?? "http://localhost:4321";
@@ -220,59 +222,48 @@ const SHOTS = [
         .click();
       await page.getByRole("radio", { name: say("Pomysł", "Idea") }).click();
       await page.getByLabel(say("Co się wydarzyło?", "What happened?")).fill(say(
-        "Czy odtwarzacz mógłby pamiętać tempo dla każdego utworu? Mozarta zawsze ćwiczę na trzech czwartych i co wieczór ustawiam je od nowa.",
-        "Could the player remember the speed for each piece? I always practise the Mozart at three-quarters and set it again every evening.",
+        "Czy odtwarzacz mógłby pamiętać tempo dla każdego utworu? Mozarta zawsze ćwiczę na 85% i co wieczór ustawiam je od nowa.",
+        "Could the player remember the speed for each piece? I always practise the Mozart at 85% and set it again every evening.",
       ));
     },
   },
   {
-    // The public site in comment mode: the landing page's Imagines line open
-    // in the sheet, a sample proposal typed around its italic (which the
-    // editor keeps as one locked mark) and previewed in place on the page.
-    // The site has no dark theme. The proposal is invented and never saved.
+    // The public site in comment mode: the ensemble's paragraph under "It began
+    // with longing." open in the sheet, a sample proposal typed into it and
+    // previewed in place on the page. The paragraph stands in the page's left
+    // half, clear of the sheet. The site has no dark theme. The proposal is
+    // invented and never saved.
     name: "comment-mode",
     size: "desktop",
     langs: ["pl", "en"],
     themes: ["light"],
     go: async (page, ids, say) => {
-      // Past the preloader and the sound gate, as on a visitor's second page:
-      // in comment mode a click on the gate would open its text instead.
-      await page.addInitScript(() => {
-        localStorage.setItem("voct.demo.audio", JSON.stringify({ choice: "silence", timestamp: Date.now() }));
-        sessionStorage.setItem("voct.preloader.seen", "1");
-      });
+      await enterSite(page);
       await page.goto(`${SITE}${say("/", "/en/")}?uwagi`);
       await page.getByText(say("Kliknij tekst, który chcesz poprawić.", "Click the text you want to correct."))
         .waitFor({ timeout: 30_000 });
-      // The line at this height tucks the film's caption above it under the header.
-      const line = page.getByText(say("Z tego głosu", "Out of that voice")).first();
-      await bringTo(line, 260);
-      await settle(page);
-      // The spellchecker underlines the French quote, and more besides. Fields
-      // the sheet creates inherit the attribute from the root.
+      const line = page.getByText(say("Dziś jest nas ponad", "There are more than forty of us")).first();
+      // The sections above take their full height only once the scroll passes
+      // them, which moves the paragraph; the second call places it. At this
+      // height the section's title stands over it, and the choir behind both.
+      await bringTo(line, 480);
+      await settle(page, 1200);
+      await bringTo(line, 480);
+      await settle(page, 1500);
+      // The spellchecker underlines the site's words. Fields the sheet creates
+      // inherit the attribute from the root.
       await page.evaluate(() => document.documentElement.setAttribute("spellcheck", "false"));
       const box = await line.boundingBox();
-      await page.mouse.click(box.x + box.width * 0.3, box.y + box.height / 2);
-      const editor = page.locator('[contenteditable="true"]').first();
+      // Pressed on its first line of text, never in the gap between two.
+      await page.mouse.click(box.x + box.width * 0.3, box.y + 12);
+      const editor = commentEditor(page);
       await editor.waitFor();
-      // Replace the words before the italic; a DOM selection is what the editor
-      // reads, and typing over it leaves the locked mark where it is.
-      const [from, to] = say([" — ", " zostaje "], ["Out of", "From"]);
-      await editor.evaluate((root, needle) => {
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-          const at = node.data.indexOf(needle);
-          if (at === -1) continue;
-          root.focus();
-          window.getSelection().setBaseAndExtent(node, at, node, at + needle.length);
-          return;
-        }
-        throw new Error(`"${needle}" is not in the editor`);
-      }, from);
+      const [from, to] = say(["programy tkamy z", "programy układamy z"], ["weave our programmes out of", "build our programmes from"]);
+      await selectWords(editor, from);
       await page.keyboard.type(to);
       await page.getByLabel(say("Uwaga", "Note")).fill(say(
-        "Pełnym zdaniem, bez myślnika.",
-        "Closer to the French “De cette voix”.",
+        "Tkanie i lustro to dwa obrazy w jednym zdaniu. Wystarczy lustro.",
+        "Weaving and a mirror are two images in one sentence. The mirror is enough.",
       ));
     },
   },
