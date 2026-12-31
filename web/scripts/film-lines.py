@@ -1,6 +1,6 @@
 """
 @file film-lines.py
-@description Traces a film's own sound as the lines /fundacja's opening draws
+@description Traces a film's own sound as the progress bar in /fundacja's opening draws it
  (src/scripts/film-lines.ts): every tone the microphones held for a while, on a pitch axis, with
  its strength. Many of them are overtones, so the drawing is neither the singers' parts nor a
  score, and nothing on the site may call it either.
@@ -13,8 +13,7 @@
  finds other lines.
 
  THE FILE. `lines` is sorted by start; each line is whole numbers:
- [start in cs, length in cs, strength 0-100, first pitch, then each pitch's step from the last],
- the pitches in 1/PITCH_STEPS of a semitone (MIDI), evenly spaced over the line's length.
+ [start in cs, length in cs, strength 0-100, middle pitch in 1/PITCH_STEPS of a semitone (MIDI)].
 
  Needs ffmpeg on the PATH and numpy + scipy in the Python that runs it; neither the site nor the
  backend depends on them.
@@ -41,7 +40,6 @@ MAX_LEAP, MAX_GAP = 0.75, 0.09
 # A shorter tone is an articulation, not a tone held.
 MIN_HELD = 0.42
 STRENGTH_RANGE_DB = 34
-POINT_EVERY = 0.18
 PITCH_STEPS = 20
 
 
@@ -91,19 +89,15 @@ def held_lines(found: list[list[tuple[float, float, float]]]) -> list[list[int]]
         start, end = ridge[0][0], ridge[-1][0]
         if end - start < MIN_HELD:
             continue
-        seconds = np.array([point[0] for point in ridge])
-        pitch = gaussian_filter1d(np.array([point[1] for point in ridge]), 3)
+        pitch = np.mean([point[1] for point in ridge])
         mean_level = np.mean([point[2] for point in ridge])
         strength = np.clip((mean_level - (loudest - STRENGTH_RANGE_DB)) / STRENGTH_RANGE_DB, 0.05, 1)
-        count = max(2, round((end - start) / POINT_EVERY) + 1)
-        points = np.rint(np.interp(np.linspace(start, end, count), seconds, pitch) * PITCH_STEPS).astype(int)
         lines.append(
             [
                 round(start * 100),
                 round((end - start) * 100),
                 round(float(strength) * 100),
-                int(points[0]),
-                *(int(step) for step in np.diff(points)),
+                round(float(pitch) * PITCH_STEPS),
             ]
         )
     return sorted(lines)

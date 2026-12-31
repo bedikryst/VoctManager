@@ -1,12 +1,11 @@
 /**
  * @file foundation-opening.ts
- * @description /fundacja's opening: the film's sound drawn as lines into the mark's stem, and the
- *  film itself. At rest the lines stand still. "Posłuchaj zespołu" starts the film; when its first
- *  frame is there the name gives way to it, the lines move with the sound under it, and the whole
- *  recording drawn small is its progress bar. Stopping, reaching the end or scrolling away brings
- *  the name back. Markup and styles: components/foundation/FoundationOpening.
+ * @description The film in /fundacja's opening. "Posłuchaj zespołu" starts it; when its first frame
+ *  is there the name and the notes give way to it, and its whole sound drawn small is its progress
+ *  bar. Stopping, reaching the end or scrolling away brings them back. Markup and styles:
+ *  components/foundation/FoundationOpening.
  *
- *  THE LINES FOLLOW ONE READING, `currentTime`. No Web Audio node, no playback rate and no
+ *  THE BAR FOLLOWS ONE READING, `currentTime`. No Web Audio node, no playback rate and no
  *  corrective seek touch the film, because on iOS each of them breaks the sound. Between two
  *  readings the clock runs on by itself (an engine may refresh the reading only a few times a
  *  second), and it is written only where the visitor moves the progress bar.
@@ -16,32 +15,18 @@
  *  there and never retries. Made here it belongs to the live page, and a visitor who never presses
  *  downloads none of it.
  *
- *  THE BOXES ARE THE STYLESHEET'S. The script reads where the mark, the name and the controls
- *  stand and draws to them, so the drawing holds for every width and language.
+ *  THE BOXES ARE THE STYLESHEET'S. The script reads where the button and the caption stand, so the
+ *  button finds its place by the caption for every width and language.
  * @module scripts/foundation-opening
  */
 
 import { formatTime } from "../islands/landing/video/formatTime";
 import { AV1_MIME } from "../lib/videos";
-import { drawPassing, drawWhole, sheetOf, type Inks } from "./film-lines";
+import { drawWhole, sheetOf, type Inks } from "./film-lines";
 
 /** At rest the name stands; loading, the film has been asked for; playing, it fills the window. */
 type Phase = "rest" | "loading" | "playing";
 
-/** Seconds of sound between the needle and the right edge, on a phone and on a wider window. */
-const SPAN_NARROW = 9;
-const SPAN_WIDE = 22;
-const NARROW = 720;
-/** The entrance: the lines are drawn from the stem outwards once the mark stands. */
-const DRAW_DELAY_MS = 250;
-const DRAW_MS = 2600;
-/** Air between the bar over the opening and the highest line. */
-const UNDER_BAR = 8;
-/** Under this height the film's faces reach down to the controls: the lines sink away there, and the
- *  progress bar carries the drawing alone. */
-const LOW_WINDOW = 480;
-/** How fast the lines settle between the name's place and the film's. */
-const SETTLE_MS = 230;
 /** The longest the clock runs on without a fresh reading, and the drift past which it jumps. */
 const RUN_ON_S = 0.3;
 const JUMP_S = 0.35;
@@ -51,22 +36,7 @@ const PAGE_S = 30;
 const END_MARGIN_S = 0.25;
 /** A hand trembles by a pixel or two while it presses; only a longer way is a drag. */
 const DRAG_MIN_PX = 3;
-/** The stem keeps this width where the mark is too small to carry its own. */
-const STEM_MIN = 1.25;
-/** The mark's stem in its drawing (public/voct-mark.svg): its width by the mark's width, and its
- *  foot by the mark's height. */
-const MARK_STEM_WIDTH = 0.013;
-const MARK_STEM_FOOT = 0.8995;
 
-interface Places {
-  readonly needle: number;
-  readonly stem: number;
-  /** The lines' band and the stem's foot, beside the name and under the film. */
-  readonly rest: { readonly top: number; readonly bottom: number; readonly foot: number };
-  readonly film: { readonly top: number; readonly bottom: number; readonly foot: number };
-}
-
-const between = (from: number, to: number, share: number): number => from + (to - from) * share;
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value));
 
@@ -92,10 +62,8 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
   const find = <E extends HTMLElement>(name: string): E | null =>
     root.querySelector<E>(`[data-part="${name}"]`);
   const screen = find("screen");
-  const linesCanvas = find<HTMLCanvasElement>("lines");
   const whole = find<HTMLCanvasElement>("whole");
   const mark = find("mark");
-  const name = find("name");
   const caption = find("caption");
   const listen = find<HTMLButtonElement>("listen");
   const label = find("label");
@@ -110,40 +78,23 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
     unavailable,
     joiner = "",
   } = root.dataset;
-  if (
-    !screen ||
-    !linesCanvas ||
-    !whole ||
-    !mark ||
-    !name ||
-    !caption ||
-    !listen ||
-    !label ||
-    !clock
-  )
-    return undefined;
+  if (!screen || !whole || !mark || !caption || !listen || !label || !clock) return undefined;
   if (!src || !filmAv1 || !length || !pause || !unavailable) return undefined;
 
   const duration = Number(length);
   const resting = label.textContent ?? "";
   const listeners = new AbortController();
   const { signal } = listeners;
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const style = getComputedStyle(root);
-  const inks: Inks = { ahead: style.color, heard: getComputedStyle(mark).backgroundColor };
+  const inks: Inks = {
+    ahead: getComputedStyle(root).color,
+    heard: getComputedStyle(mark).backgroundColor,
+  };
 
   let phase: Phase = "rest";
   let film: HTMLVideoElement | undefined;
   let av1Fails = false;
-  let sheet = sheetOf(linesCanvas);
-  let wholeSheet = sheetOf(whole);
-  let places: Places | undefined;
+  let sheet = sheetOf(whole);
   let frame = 0;
-  let lastFrame = 0;
-  /** 0 while the lines stand over the name, 1 under the film. */
-  let lowered = 0;
-  const composed = still || root.dataset.entrance !== "play";
-  const drawnFrom = composed ? -Infinity : performance.now() + DRAW_DELAY_MS;
 
   // ── The clock ───────────────────────────────────────────────────────────────────────────────
   let shown = 0;
@@ -159,100 +110,39 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
     }
     const running = phase === "playing" && !film.paused && !film.seeking && !stalled;
     const next = reading + (running ? clamp((at - readAt) / 1000, 0, RUN_ON_S) : 0);
-    // A fresh reading a hair behind the run-on would step the lines back; a seek is let through.
+    // A fresh reading a hair behind the run-on would step the bar back; a seek is let through.
     shown = Math.abs(next - shown) > JUMP_S ? next : Math.max(shown, next);
     return shown;
   };
 
-  // ── The drawing ─────────────────────────────────────────────────────────────────────────────
+  // ── The bar and the button's place ──────────────────────────────────────────────────────────
+  let drawnAt = -1;
   const measure = (): void => {
-    sheet = sheetOf(linesCanvas);
-    wholeSheet = sheetOf(whole);
-    const height = root.clientHeight;
-    const markBox = boxIn(root, mark);
-    // Across, to the fraction of a pixel, so the stem meets the mark's own; nothing moves the mark
-    // sideways, while the film moves it down.
-    const markAcross = mark.getBoundingClientRect();
-    const rootLeft = root.getBoundingClientRect().left;
-    const nameBox = boxIn(root, name);
+    sheet = sheetOf(whole);
+    drawnAt = -1;
     const listenBox = boxIn(root, listen);
     const captionBox = boxIn(root, caption);
-
     // With the film on, the button stands beside the caption where they fit, over it on its edge
     // where they do not; the stylesheet moves it by this.
     const beside = captionBox.left + captionBox.width <= listenBox.left;
-    const listenFoot = beside ? captionBox.top + captionBox.height + 12 : captionBox.top + 4;
-    const lift = listenFoot - (listenBox.top + listenBox.height);
+    const foot = beside ? captionBox.top + captionBox.height + 12 : captionBox.top + 4;
+    const lift = foot - (listenBox.top + listenBox.height);
     const shift = beside ? 0 : captionBox.left - listenBox.left;
     root.style.setProperty("--listen-move", `${Math.round(shift)}px, ${Math.round(lift)}px`);
-
-    const filmBand = height < LOW_WINDOW ? 0 : clamp(height * 0.18, 88, 190);
-    const filmFoot = Math.min(listenBox.top + lift, captionBox.top) - 6;
-    // Where the mark carries a stem of its own the lines' stops on it; a hairline one is drawn over.
-    const ownStem = markAcross.width * MARK_STEM_WIDTH;
-    const nameSize = Number.parseFloat(getComputedStyle(name).fontSize);
-    const barFoot = Number.parseFloat(getComputedStyle(root).paddingTop);
-    places = {
-      needle: markAcross.left - rootLeft + markAcross.width / 2,
-      stem: Math.max(STEM_MIN, ownStem),
-      rest: {
-        top: Math.max(height * 0.1, barFoot + UNDER_BAR),
-        bottom: nameBox.top - nameSize * 0.2 - height * 0.03,
-        foot: markBox.top + (ownStem < STEM_MIN ? markBox.height * MARK_STEM_FOOT : 1),
-      },
-      film: { top: filmFoot - filmBand, bottom: filmFoot - 10, foot: filmFoot },
-    };
-  };
-
-  let wholeAt = -1;
-  const paintWhole = (now: number): void => {
-    if (!wholeSheet) return;
-    // Its needle crosses a few pixels a second, so most frames would repaint the same picture.
-    const at = Math.round((now / duration) * wholeSheet.width * 2);
-    if (at === wholeAt) return;
-    wholeAt = at;
-    drawWhole(wholeSheet, now, inks);
-  };
-
-  const paint = (at: number): void => {
-    if (!sheet || !places) return;
-    const { needle, stem, rest, film: under } = places;
-    const drawn = clamp((at - drawnFrom) / DRAW_MS, 0, 1);
-    const front = drawn >= 1 ? Infinity : needle + (sheet.width - needle) * (1 - (1 - drawn) ** 3);
-    const top = between(rest.top, under.top, lowered);
-    const foot = between(rest.foot, under.foot, lowered);
-    drawPassing(
-      sheet,
-      {
-        now: second(at),
-        needle,
-        span: sheet.width < NARROW ? SPAN_NARROW : SPAN_WIDE,
-        top,
-        bottom: between(rest.bottom, under.bottom, lowered),
-        front,
-      },
-      inks,
-    );
-    // The mark's own stem carried up to the lines: it grows from its foot as they are drawn.
-    const grown = Math.min(1, (front - needle) / 200);
-    sheet.ctx.fillStyle = inks.heard;
-    sheet.ctx.fillRect(needle - stem / 2, foot - (foot - top) * grown, stem, (foot - top) * grown);
-    if (phase === "playing") paintWhole(shown);
   };
 
   const tick = (at: number): void => {
-    const target = phase === "playing" ? 1 : 0;
-    const share = still ? 1 : 1 - Math.exp(-Math.min(at - lastFrame, 100) / SETTLE_MS);
-    lastFrame = at;
-    lowered = Math.abs(target - lowered) < 0.002 ? target : between(lowered, target, share);
-    paint(at);
-    const moving = at < drawnFrom + DRAW_MS || lowered !== target || phase === "playing";
-    frame = moving ? requestAnimationFrame(tick) : 0;
+    const now = second(at);
+    // Its needle crosses a few pixels a second, so most frames would repaint the same picture.
+    const place = sheet ? Math.round((now / duration) * sheet.width * 2) : drawnAt;
+    if (sheet && place !== drawnAt) {
+      drawnAt = place;
+      drawWhole(sheet, now, inks);
+    }
+    frame = phase === "playing" ? requestAnimationFrame(tick) : 0;
   };
   const wake = (): void => {
-    if (frame) return;
-    lastFrame = performance.now();
-    frame = requestAnimationFrame(tick);
+    if (!frame) frame = requestAnimationFrame(tick);
   };
 
   // ── The film ────────────────────────────────────────────────────────────────────────────────
@@ -309,7 +199,7 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
       seekPending();
     });
     on("pause", () => enter("rest"));
-    // The next press starts a finished film over by itself; its lines already stand at the start.
+    // The next press starts a finished film over by itself; its bar already stands at the start.
     on("ended", () => {
       shown = 0;
       enter("rest");
@@ -430,13 +320,12 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
 
   const settle = (): void => {
     measure();
-    wholeAt = -1;
-    wake();
+    if (phase === "playing") wake();
   };
   const size = new ResizeObserver(settle);
   size.observe(root);
   size.observe(caption);
-  // The name's box is the font's.
+  // The caption's box is the font's.
   void document.fonts.ready.then(() => {
     if (!signal.aborted) settle();
   });

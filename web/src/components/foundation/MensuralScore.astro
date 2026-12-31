@@ -1,0 +1,53 @@
+---
+/**
+ * @file MensuralScore.astro
+ * @description A passage of a five-part motet in the notation of its own century, white on the
+ *  night: /fundacja's opening begins with it and the foot of both foundation pages ends with it
+ *  (data/notation/caniteTuba, drawn by lib/mensuralScore). Decoration to a screen reader.
+ *
+ *  THE PARENT GIVES THE SIZE, `--space`: the distance between two staff lines. The drawing stands on
+ *  its box's floor, from the left when it opens the piece and from the right when it ends it, and
+ *  runs past the window on the other side.
+ *
+ *  ONE GOLD LINE stands at the end the passage has: before the first staff's clef, or after the last
+ *  note. `--rule-drop` carries the first one below the drawing.
+ * @module components/foundation/MensuralScore
+ */
+import type { Voice } from "../../data/notation/caniteTuba";
+import { drawMensuralScore, SIGN_STROKE } from "../../lib/mensuralScore";
+
+interface Props {
+  voices: readonly Voice[];
+  /** Whether the passage begins the piece; otherwise it ends it. */
+  opens: boolean;
+}
+const { voices, opens } = Astro.props;
+const score = drawMensuralScore(voices, opens);
+const box = `0 0 ${score.width.toFixed(2)} ${score.height.toFixed(2)}`;
+const sizes = `--w:${score.width.toFixed(2)};--h:${score.height.toFixed(2)};--top:${score.top.toFixed(2)};--below:${(score.height - score.bottom).toFixed(2)}`;
+---
+
+<div class:list={["ms", opens ? "ms--opens" : "ms--ends"]} style={sizes} aria-hidden="true">
+  <svg class="ms-staves" viewBox={box} focusable="false">
+    <path class="ms-lines" d={score.lines}></path>
+    {score.signature && <path class="ms-ink" d={score.signature}></path>}
+    {score.signs && <path class="ms-signs" stroke-width={SIGN_STROKE} d={score.signs}></path>}
+  </svg>
+  <svg class="ms-notes" viewBox={box} focusable="false"><path class="ms-ink" d={score.notes}></path></svg>
+  <span class="ms-rule"></span>
+</div>
+
+<style>
+  .ms { position: absolute; bottom: 0; width: calc(var(--w) * var(--space)); height: calc(var(--h) * var(--space)); color: var(--ms-ink); pointer-events: none; }
+  .ms--opens { left: 0; }
+  .ms--ends { right: 0; }
+  .ms svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ms-ink { fill: currentColor; }
+  .ms-signs { fill: none; stroke: currentColor; stroke-linejoin: round; }
+  /* A hairline at every size, on whole pixels: between two of them it would be grey on some staves
+     and white on others. */
+  .ms-lines { fill: none; stroke: color-mix(in oklab, var(--ms-ink) 36%, var(--night)); stroke-width: 1px; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+  .ms-rule { position: absolute; top: calc(var(--top) * var(--space)); width: var(--rule-width, 1.25px); background: var(--candle); }
+  .ms--opens .ms-rule { left: calc(var(--rule-width, 1.25px) / -2); bottom: calc(-1 * var(--rule-drop, 0px)); }
+  .ms--ends .ms-rule { right: 0; bottom: calc(var(--below) * var(--space)); }
+</style>
