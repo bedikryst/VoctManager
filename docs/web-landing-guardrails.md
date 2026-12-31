@@ -159,6 +159,14 @@ a dark band flashing across the parchment pages. Both paths (native `::view-tran
 attribute-driven `data-astro-transition-fallback`) must always be choreographed together, or the
 "mobile menu doesn't fade" bug returns.
 
+**`transitions.css` — the "photograph" direction.** Between two pages that show the same photograph
+(`data-frame-of` on both) the photograph stays and the page changes around it;
+`scripts/photograph-step.ts` measures, the stylesheet moves. The incoming layer lies still here too.
+
+**The incoming stylesheets are applied before the swap ends** (`layOutStyles` in `BaseLayout`). Safari
+applies a sheet inserted by the swap some frames late, and anything measured inside the transition,
+the restored scroll position first, is then measured on a page without its layout.
+
 **A page can never arm its own `<html>` gate.** Astro's swap strips every attribute off `<html>`
 and copies the incoming document's, so JS-set classes (`reveal-ready`, `voct-motion`,
 `preloader-skip`) are dropped on every navigation — and the arriving page's inline scripts cannot

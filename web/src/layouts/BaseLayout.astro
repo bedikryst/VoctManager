@@ -504,9 +504,60 @@ const breadcrumbLd = breadcrumb ? breadcrumbList(breadcrumb, lang) : undefined;
         event.loader = async () => {
           await load();
           if (event.defaultPrevented) return; // not an HTML page — the browser takes it from here
-          await warmHero(event.newDocument, event.signal);
+          await Promise.all([warmHero(event.newDocument, event.signal), layOutStyles(event.newDocument, event.signal)]);
         };
       });
+
+      // The incoming page's stylesheets wait on the current page, switched off, and come on in the
+      // swap itself. Safari applies a stylesheet inserted by the swap only some frames later, even
+      // one already in its cache; until then the new page has no layout of its own, and that is
+      // when the restored scroll position is set and the transition photographs the page. Astro
+      // keeps a stylesheet it finds in the document under the same address, so these are the ones
+      // the new page goes on using. They are switched through the CSSOM: a changed `media`
+      // attribute sends Safari back to the file.
+      const STYLES_OFF = "not all";
+      const layOutStyles = async (doc: Document, signal: AbortSignal): Promise<void> => {
+        if (doc === document || signal.aborted) return;
+        const here = new Set([...document.head.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute("href")));
+        const waiting = [...doc.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')]
+          .filter((link) => !here.has(link.getAttribute("href")))
+          .map((link) => document.importNode(link));
+        const giveUp = (): void => waiting.forEach((link) => link.remove());
+        const turnOn = (): void => {
+          // From here on they belong to the page: a link pressed mid-transition aborts this
+          // navigation too, and must not undress it.
+          signal.removeEventListener("abort", giveUp);
+          for (const { sheet } of waiting) if (sheet) sheet.media.mediaText = "all";
+        };
+        const settled = waiting.map((link) => new Promise<void>((resolve) => {
+          link.media = STYLES_OFF;
+          link.addEventListener("load", () => resolve(), { once: true });
+          link.addEventListener("error", () => resolve(), { once: true });
+        }));
+        document.addEventListener("astro:before-swap", turnOn, { once: true, signal });
+        signal.addEventListener("abort", giveUp, { once: true });
+        document.head.append(...waiting);
+        await Promise.all(settled);
+      };
+
+      // WebKit (27.2) can lose the whole tab when a page with size containers gets its first layout
+      // inside a view transition: / and /fundacja both have them. So there the page is laid out
+      // once without containers, and they join before anything is photographed. The second layout
+      // is paid only in Apple's engine.
+      if (navigator.vendor.startsWith("Apple")) {
+        document.addEventListener("astro:before-swap", (event) => {
+          const swap = event.swap;
+          event.swap = () => {
+            swap();
+            const plain = document.createElement("style");
+            plain.textContent = "* { container-type: normal !important; }";
+            document.head.append(plain);
+            void document.body.offsetHeight;
+            plain.remove();
+            void document.body.offsetHeight;
+          };
+        });
+      }
 
       const warmHero = async (doc: Document, signal: AbortSignal): Promise<void> => {
         // `newDocument` still points at the live document until the loader parses a response.
