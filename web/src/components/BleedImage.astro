@@ -25,6 +25,10 @@ interface Props {
   position?: string;
   /** Above-the-fold hero → eager + high fetch priority. */
   eager?: boolean;
+  /** The next thing under the first window: fetched with the page but after what the window needs,
+      for a photograph the browser's own lazy distance would leave until the reader is there.
+      Decoded with its paint, so several side by side come up together and not one by one. */
+  ahead?: boolean;
   /** max-width (px) below which the mobile crop is served. */
   breakpoint?: number;
   /** Add slow Ken Burns animation. */
@@ -48,6 +52,7 @@ const {
   alt,
   position = "center",
   eager = false,
+  ahead = false,
   breakpoint = 760,
   animate = false,
   parallax = 0.16,
@@ -128,9 +133,9 @@ const mSizes = coverVw(mobile);
     width={desktop.width}
     height={desktop.height}
     alt={alt}
-    loading={eager ? "eager" : "lazy"}
-    fetchpriority={eager ? "high" : "auto"}
-    decoding="async"
+    loading={eager || ahead ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : ahead ? "low" : "auto"}
+    decoding={ahead ? "sync" : "async"}
     class={animate ? "is-animated" : undefined}
   />
 </picture>
@@ -206,7 +211,9 @@ const mSizes = coverVw(mobile);
       img.dataset.arriving = "1";
       img.classList.add("is-arriving");
       const reveal = (): void => img.classList.remove("is-arriving");
-      img.addEventListener("load", reveal, { once: true });
+      // Fetched is not yet painted: a large photograph still has to be decoded, and a fade that
+      // started before that would be over by the time there is a picture to fade in.
+      img.addEventListener("load", () => void img.decode().then(reveal, reveal), { once: true });
       img.addEventListener("error", reveal, { once: true });
     });
   };

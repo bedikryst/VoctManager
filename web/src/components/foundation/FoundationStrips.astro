@@ -11,7 +11,8 @@
  *
  *  THE STRIPS ENTER ONE AFTER ANOTHER, as the voices of the motet they cover do: the window rises at
  *  the scroll's own pace, and each strip follows the one before it until all stand level. What is
- *  not covered yet is the opening, so nothing here may paint a ground behind the strips.
+ *  not covered yet is the opening, so nothing here may paint a ground behind the strips. Their
+ *  photographs are fetched ahead: the last ones start so low that they would otherwise rise dark.
  *
  *  THE STRIP LEADS TO ITS OWN PAGE. The photograph is the one the concert's page opens on, or
  *  another of the same concert (lib/foundationProgrammes), and is the same road as the title, so it
@@ -41,7 +42,7 @@ const { programmes, press } = Astro.props;
     <article class="vf-strip" data-frame-of={frame.opensPage ? id : undefined} style={`--i: ${i}; --ground: ${frame.ground}; --veil: ${frame.veil}; --tall: ${frame.at.tall}; --wide: ${frame.at.wide}; --phone: ${frame.at.phone}`}>
       <div class="vf-strip-photo">
         <a class="vf-strip-road" href={href} tabindex="-1" aria-hidden="true">
-          <BleedImage desktop={frame.desktop} mobile={frame.mobile} alt="" position="var(--at)" still />
+          <BleedImage desktop={frame.desktop} mobile={frame.mobile} alt="" position="var(--at)" still ahead />
         </a>
       </div>
       <h3 class="vf-strip-title">{href ? <a href={href}>{title}</a> : title}</h3>
