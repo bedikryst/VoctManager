@@ -19,6 +19,10 @@
  *  there and never retries. Made here it belongs to the live page, and a visitor who never presses
  *  downloads none of it.
  *
+ *  THE OPENING IS COVERED, NOT SCROLLED AWAY. It holds still while the page's next part slides over it
+ *  (`data-after-opening`), so a browser takes what stands in it for visible. That part's top says
+ *  when the film is out of sight, and a focus that arrives by keyboard brings the opening back.
+ *
  *  THE BOXES ARE THE STYLESHEET'S. The script reads where the button and the caption stand, so the
  *  button finds its place by the caption for every width and language.
  * @module scripts/foundation-opening
@@ -330,7 +334,36 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
   const presence = new IntersectionObserver((entries) => {
     if (phase !== "rest" && entries.some((entry) => !entry.isIntersecting)) stop();
   });
-  presence.observe(root);
+  presence.observe(screen);
+
+  const next = document.querySelector<HTMLElement>("[data-after-opening]");
+  const covered = new IntersectionObserver(
+    (entries) => {
+      if (phase !== "rest" && entries.some((entry) => entry.isIntersecting)) stop();
+    },
+    { rootMargin: "0px 0px -99% 0px" },
+  );
+  if (next) covered.observe(next);
+
+  let focusFrame = 0;
+  root.addEventListener(
+    "focusin",
+    ({ target }) => {
+      if (!next || !(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
+      // After the browser's own scroll to the focus, which would otherwise have the last word.
+      cancelAnimationFrame(focusFrame);
+      focusFrame = requestAnimationFrame(() => {
+        // The last place where nothing covers the opening; the sentence is whole there, and only
+        // on the way to it is the link in it still unwritten.
+        const clear = next.getBoundingClientRect().top + window.scrollY - window.innerHeight;
+        const unwritten = target instanceof HTMLAnchorElement && window.scrollY < clear;
+        if (window.scrollY > clear || unwritten) {
+          window.scrollTo({ top: clear, behavior: "instant" });
+        }
+      });
+    },
+    { signal },
+  );
 
   const settle = (): void => {
     measure();
@@ -348,6 +381,8 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
   return () => {
     listeners.abort();
     presence.disconnect();
+    covered.disconnect();
+    cancelAnimationFrame(focusFrame);
     size.disconnect();
     cancelAnimationFrame(frame);
     film?.pause();

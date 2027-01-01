@@ -3,17 +3,19 @@
 # The foundation's page for whoever checks it with nobody vouching for it: an evaluator with a grant
 # application, a parish or a festival before an invitation, a sponsor's office, a journalist. It
 # answers whether the foundation exists, what it has done and who answers for it, and never
-# persuades: the opening is the foundation's name with its mark and registry line, and the
-# ensemble's recording, which plays the film of a concert; under it the page says who sings the
-# cycle and how many of its concerts were free to enter; the register shows the record; the
-# invitation, the board and the registry close it. The bar at the top names the page's four parts.
+# persuades: the opening is the foundation's name with its mark and registry line, what the
+# foundation was established for, and the ensemble's recording, which plays the film of a concert;
+# the register shows the record; the invitation, the board and the registry close it. The bar at the top names the page's four parts.
 # Asking and giving are /mecenat's.
 # Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.2, § 9, § 10, § 12).
 #
 # Tone: the material, the statute and the register, in the third person. Every claim can be
-# checked on the page; no future tense, no adjective of value, no promise. The foundation was
-# established ("ustanowiona") on its date: never "istnieje od", and never that it runs ("prowadzi")
-# the ensemble, since the statute says it may. No amount, rate, total or proportion, and nothing
+# checked on the page; no adjective of value, no promise. One sentence looks ahead and says "we":
+# `purpose.entry`, a wish that goes no further than the foundation's own concerts, all of them free
+# to enter. The foundation was established ("ustanowiona", or plainly "powstała") on its date: never
+# "istnieje od". What it was established for is that the older ensemble goes on singing, the plain
+# form of the statute's "ciągłość działalności artystycznej": never that it runs ("prowadzi") the
+# ensemble, since the statute says it may, nor that it takes it into care ("obejmuje opieką"). No amount, rate, total or proportion, and nothing
 # about who has paid. No performer's name: the board is named, nobody else who sings or plays.
 #
 # WHAT IS NOT HERE. Counts, dates, titles, towns and posters come from the concert corpus
@@ -28,8 +30,7 @@
 
 meta:
   title: "Fundacja VoctFoundation | VoctEnsemble"
-  # Read in a search result and under a shared link: what the page holds, never what the
-  # foundation is to the ensemble.
+  # Read in a search result and under a shared link: what the page holds.
   description: >-
     Koncerty Duchowe zespołu VoctEnsemble: daty, miejsca, relacje i nagranie. Zarząd, statut i dane
     rejestrowe Fundacji VoctFoundation w Krakowie.
@@ -38,15 +39,20 @@ opening:
   # The opening's one button, beside the registry line: it starts the film, with sound.
   listen: "Posłuchaj zespołu"
 
+purpose:
+  # The rest of the sentence the foundation's name begins, set large under it: "VoctFoundation
+  # powstała, żeby…". The ensemble's name in it is a link to /o-nas; the rest of the page calls it
+  # "zespół".
+  sentence: "powstała, żeby VoctEnsemble śpiewał dalej."
+  # Small, under the sentence. The subject is said, or the year would read as the foundation's.
+  # `{since}` is the year of the cycle's first concert, so older concerts on this page explain
+  # themselves.
+  concerts: "Zespół koncertuje od {since} roku."
+  # Right after it: what the foundation wants for the public. A wish and not a count; the build
+  # holds every concert since the act to free entry (lib/foundationRecord).
+  entry: "Chcemy, żeby wstęp pozostał wolny."
+
 cycle:
-  # The page's first sentence, under the opening: it names the ensemble the rest of the page calls
-  # "zespół" and says since when the cycle has been sung. `{since}` is the year of its first concert.
-  h2: "Zespół VoctEnsemble śpiewa Koncerty Duchowe od {since} roku."
-  # Set right after it: whether the public could come in, the one fact of public benefit the KRS
-  # cannot show. `{free}` and `{concerts}` are counted from the register (cycle concerts, the
-  # liturgy never counted); the build holds every concert since the act to free entry, so the count
-  # only grows on the free side.
-  admission: "Na {free} z {concerts} koncertów wstęp był wolny."
   # The heading of the programmes for a screen reader: to the eye the first window says it.
   registerLabel: "Wszystkie koncerty cyklu"
   # The act's heading, between the programmes sung before the foundation and those sung since. Its

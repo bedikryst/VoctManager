@@ -2,8 +2,8 @@
  * @file foundationRecord.ts
  * @description What /fundacja says about the cycle, computed from the concert corpus at build: every
  *  performance sung so far in the order it was sung, with the sheet that announced it (the
- *  register and its posters), and the counts a page may set in prose. Nothing here holds a figure
- *  or a name typed by hand.
+ *  register and its posters), and the year of the first. Nothing here holds a figure or a name typed
+ *  by hand.
  *
  *  A PERFORMANCE IS ONE EVENING IN ONE PLACE. A programme sung in three towns is three rows; a row
  *  with `dates` is read from them (its own `date` is `dates[0]` by the schema's rule), a row
@@ -12,8 +12,8 @@
  *  address between the two never reaches the page. An evening still ahead at the build is not on
  *  the record yet.
  *
- *  THE LITURGY IS SHOWN, NEVER COUNTED. A sung Mass (`variant: liturgy`) stands in the register,
- *  marked, and stays out of every count, as on the landing. Other rows outside the cycle (a private
+ *  THE LITURGY IS SHOWN, NEVER A CONCERT. A sung Mass (`variant: liturgy`) stands in the register,
+ *  marked, and neither begins the cycle nor answers for its free entry. Other rows outside the cycle (a private
  *  office) are not the foundation's to print and are skipped.
  *
  *  COVERAGE BELONGS TO ONE EVENING. A concert link that names an `outlet` is somebody else's
@@ -25,9 +25,9 @@
  *  credited partner are read as the concert page reads them: an evening's own, and the concert's
  *  fields for the evening the concert's row documents.
  *
- *  THE HEADLINE SAYS FREE. /mecenat states that the foundation's concerts are free to enter, so a
- *  cycle performance from the foundation's act on that is not recorded as free fails the build:
- *  the sentence must be rewritten before the page can say something false.
+ *  THE PAGES SAY FREE. /mecenat states that the foundation's concerts are free to enter, /fundacja that
+ *  it wants entry to stay so. A cycle performance from the foundation's act on that is not recorded
+ *  as free therefore fails the build: the sentences must be rewritten before they can be false.
  * @module lib/foundationRecord
  */
 import type { CollectionEntry } from "astro:content";
@@ -50,7 +50,7 @@ export interface Performance {
   readonly town: string;
   /** The building the evening was sung in, where the venue names one before its town. */
   readonly place?: string;
-  /** A sung liturgy, shown in the register and kept out of every count. */
+  /** A sung liturgy: shown in the register, never one of the cycle's concerts. */
   readonly liturgy: boolean;
   /** Sung after the foundation's act, so organised by the foundation. */
   readonly foundation: boolean;
@@ -82,14 +82,6 @@ export interface PressLink {
 export interface FoundationRecord {
   /** Every performance on the record, oldest first. */
   readonly performances: readonly Performance[];
-  /** Cycle programmes with at least one evening sung. */
-  readonly programmes: number;
-  /** Cycle evenings sung. */
-  readonly concerts: number;
-  /** Cycle evenings sung with free entry, as the corpus records each evening's admission. */
-  readonly freeConcerts: number;
-  /** Towns the cycle has been sung in, in the order it first reached them. */
-  readonly towns: readonly string[];
   /** Year of the first evening. */
   readonly since: string;
 }
@@ -169,32 +161,11 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
   const unfree = cycleEvenings.find(({ evening }) => evening.date >= FOUNDATION.foundedOn && evening.admission !== "free");
   if (unfree) {
     throw new Error(
-      `[foundationRecord] ${unfree.entry.id} on ${unfree.evening.date} is the foundation's and is not recorded as free; /mecenat's headline says it is. Rewrite the headline or the record.`,
+      `[foundationRecord] ${unfree.entry.id} on ${unfree.evening.date} is the foundation's and is not recorded as free; /mecenat's headline and /fundacja's opening say it is. Rewrite them or the record.`,
     );
   }
   const since = cycleEvenings[0]?.evening.date.slice(0, 4);
   if (!since) throw new Error("[foundationRecord] the corpus holds no sung cycle evening.");
 
-  return {
-    performances,
-    programmes: new Set(cycleEvenings.map(({ entry }) => entry.id)).size,
-    concerts: cycleEvenings.length,
-    freeConcerts: cycleEvenings.filter(({ evening }) => evening.admission === "free").length,
-    towns: [...new Set(cycleEvenings.map(({ evening }) => townOf(evening.venue)).filter(Boolean))],
-    since,
-  };
-}
-
-/**
- * Fails the build when a count would need a different Polish form than the sentence around it was
- * written in ("dwa programy" but "pięć programów"). Polish is the source; the other locales' copy
- * is written against the same number by the desk.
- */
-export function assertPolishForm(count: number, form: "one" | "few" | "many", where: string): void {
-  const actual = new Intl.PluralRules("pl-PL").select(count);
-  if (actual !== form) {
-    throw new Error(
-      `[foundationRecord] ${where}: ${count} takes the Polish "${actual}" form, but the copy is written in the "${form}" form. Rewrite the sentence for this number.`,
-    );
-  }
+  return { performances, since };
 }

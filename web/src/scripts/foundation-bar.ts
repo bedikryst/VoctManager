@@ -13,6 +13,9 @@
  *
  *  THE GROUND is night while anything marked `data-bar-night` lies under the bar's middle. An
  *  element that is not drawn has no box, so an act without its motion is paper from the start.
+ *
+ *  THE OPENING HAS PASSED when the part after it, `data-after-opening`, has come up over it: the
+ *  opening holds still under that part, so its own box says nothing.
  * @module scripts/foundation-bar
  */
 
@@ -23,7 +26,7 @@ const OPENING_LEFT = 0.3;
 
 export function setupFoundationBar(bar: HTMLElement): () => void {
   const nights = [...document.querySelectorAll<HTMLElement>("[data-bar-night]")];
-  const opening = document.querySelector<HTMLElement>("[data-opening]");
+  const next = document.querySelector<HTMLElement>("[data-after-opening]");
   const parts = [...bar.querySelectorAll<HTMLAnchorElement>("[data-bar-part]")].flatMap((link) => {
     const part = document.getElementById(link.hash.slice(1));
     const name = part?.querySelector("[data-bar-start]") ?? part?.querySelector("h2");
@@ -40,7 +43,7 @@ export function setupFoundationBar(bar: HTMLElement): () => void {
     if (bar.dataset.ground !== ground) bar.dataset.ground = ground;
 
     const height = window.innerHeight;
-    const past = (opening?.getBoundingClientRect().bottom ?? 0) < height * OPENING_LEFT;
+    const past = (next?.getBoundingClientRect().top ?? 0) < height * OPENING_LEFT;
     bar.toggleAttribute("data-past", past);
 
     const line = height * READING_LINE;

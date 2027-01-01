@@ -2,7 +2,7 @@
  * @file foundationProgrammes.ts
  * @description The register of /fundacja as the page shows it: every programme once, with the
  *  evenings it was sung on, its verse, its composers and the photograph it is seen by, split at the
- *  foundation's act. Dates, places, press and counts come from lib/foundationRecord; this module
+ *  foundation's act. Dates, places and press come from lib/foundationRecord; this module
  *  adds what the corpus says about the programme itself.
  *  Spec: docs/specs/web-foundation-build-2026-12.md § 12.
  *

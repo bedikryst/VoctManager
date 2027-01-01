@@ -9,6 +9,14 @@
  *  the left and are gone at once, and the film's own sound drawn small is its progress bar.
  *  Spec: docs/specs/web-foundation-build-2026-12.md § 14.
  *
+ *  THE NAME BEGINS A SENTENCE. The window holds still while the page's scroll carries the notes and the
+ *  name up at its own pace; the name stops under the bar at its own size, and the rest of its sentence
+ *  (FoundationSentence) is written where it stood. The registry line, the button and the mark's note
+ *  stay where they are, so the stem grows between them and the V. Then the page's next part, which
+ *  carries `data-after-opening`, slides over the window. All of it is CSS: the name's way is counted
+ *  from the layout, and a browser without scroll timelines, reduced motion and print have the first
+ *  window as it is and the sentence under it.
+ *
  *  THE NOTES ARE THE MOTET'S BEGINNING, THE FILM HAS ITS END. So they do not follow the singing: they
  *  go out as it starts. They have no caption and are decoration to a screen reader. The film's
  *  caption names the film.
@@ -26,12 +34,15 @@ import { CANITE_TUBA_FIRST_VOICE, CANITE_TUBA_OPENING } from "../../data/notatio
 import { UI } from "../../i18n/ui";
 import type { Locale } from "../../i18n/config";
 import { formatTime } from "../../islands/landing/video/formatTime";
+import FoundationSentence from "./FoundationSentence.astro";
 import MensuralScore from "./MensuralScore.astro";
 
 interface Props {
   lang: Locale;
   /** The foundation's legal form, which completes the name on the registry line. */
   legalForm: string;
+  /** What the foundation was established for, after its name, and the small lines under it. */
+  purpose: { readonly sentence: string; readonly facts: readonly string[]; readonly href: string };
   /** The words that start the film, and the ones that stop it. */
   listen: string;
   pause: string;
@@ -47,7 +58,7 @@ interface Props {
     readonly credit: string;
   };
 }
-const { lang, legalForm, listen, pause, filmAria, film } = Astro.props;
+const { lang, legalForm, purpose, listen, pause, filmAria, film } = Astro.props;
 const player = UI[lang].player;
 
 // The progress bar keeps time with the film by its seconds, so a re-cut film needs it traced again.
@@ -67,31 +78,39 @@ if (initial !== "V") throw new Error("[fundacja] the opening sets the mark as th
 const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.krs}`, `NIP ${FOUNDATION.registry.nip}`];
 ---
 
-<header
-  class="vf-opening"
-  data-opening
-  data-bar-night
-  data-entrance="play"
-  data-phase="rest"
-  data-film={film.src}
-  data-film-av1={film.srcAv1}
-  data-film-title={film.title}
-  data-film-aria={filmAria}
-  data-from={FILM_FROM}
-  data-end={filmTrace.duration}
-  data-pause={pause}
-  data-unavailable={player.unavailable}
-  data-joiner={player.ofDuration}
->
-  <div class="vf-screen" data-part="screen"></div>
-  <div class="vf-score">
-    <div class="vf-score-five"><MensuralScore voices={CANITE_TUBA_OPENING} opens /></div>
-    <div class="vf-score-one"><MensuralScore voices={CANITE_TUBA_FIRST_VOICE} opens /></div>
-  </div>
+<div class="vf-start">
+  <header
+    class="vf-opening"
+    data-opening
+    data-bar-night
+    data-entrance="play"
+    data-phase="rest"
+    data-film={film.src}
+    data-film-av1={film.srcAv1}
+    data-film-title={film.title}
+    data-film-aria={filmAria}
+    data-from={FILM_FROM}
+    data-end={filmTrace.duration}
+    data-pause={pause}
+    data-unavailable={player.unavailable}
+    data-joiner={player.ofDuration}
+  >
+    <div class="vf-screen" data-part="screen"></div>
+    <div class="vf-stage">
+      <div class="vf-ride vf-ride--score">
+        <div class="vf-score">
+          <div class="vf-score-five"><MensuralScore voices={CANITE_TUBA_OPENING} opens /></div>
+          <div class="vf-score-one"><MensuralScore voices={CANITE_TUBA_FIRST_VOICE} opens /></div>
+        </div>
+      </div>
+      <div class="vf-shade"></div>
+      <div class="vf-stem"><span></span></div>
+      <div class="vf-name vf-note" aria-hidden="true"><span class="vf-name-initial"><span class="vf-name-mark"></span></span></div>
+      {/* `data-desk="none"`: the register's facts, no desk field (comment-mode/match.ts). */}
+      <div class="vf-ride vf-ride--name"><h1 class="vf-name" data-part="name" data-desk="none" aria-label={FOUNDATION.nameShort}><span class="vf-name-initial"><span class="vf-name-letter">{initial}</span><span class="vf-name-mark" data-part="mark"></span></span><span class="vf-name-rest">{letters.map((letter, i) => <span style={`--i:${i}`}>{letter}</span>)}</span></h1></div>
+      <FoundationSentence lang={lang} {...purpose} />
+    </div>
 
-  <div class="vf-opening-foot">
-    {/* `data-desk="none"`: the register's facts, no desk field (comment-mode/match.ts). */}
-    <h1 class="vf-name" data-part="name" data-desk="none" aria-label={FOUNDATION.nameShort}><span class="vf-name-initial"><span class="vf-name-letter">{initial}</span><span class="vf-name-mark" data-part="mark"></span></span><span class="vf-name-rest">{letters.map((letter, i) => <span style={`--i:${i}`}>{letter}</span>)}</span></h1>
     <div class="vf-opening-row">
       <p class="vf-opening-registry" data-desk="none">
         {registry.map((field) => <><span>{field}</span>{" "}</>)}
@@ -105,23 +124,23 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
         <a class="vf-listen" href={`${film.src}#t=${FILM_FROM}`}>{listen}</a>
       </noscript>
     </div>
-  </div>
 
-  <div class="vf-film" role="group" aria-label={filmAria}>
-    <p class="vf-film-caption" data-part="caption">{film.lead}<em>{film.title}</em>{film.rest}{film.credit && <><span class="vf-film-joint">. </span><span class="vf-film-credit">{film.credit}</span></>}</p>
-    <canvas
-      class="vf-film-whole"
-      data-part="whole"
-      role="slider"
-      tabindex="0"
-      aria-label={player.timeline}
-      aria-valuemin="0"
-      aria-valuemax={Math.round(filmLength)}
-      aria-valuenow="0"
-      aria-valuetext={`${formatTime(0)} ${player.ofDuration} ${formatTime(filmLength)}`}
-    ></canvas>
-  </div>
-</header>
+    <div class="vf-film" role="group" aria-label={filmAria}>
+      <p class="vf-film-caption" data-part="caption">{film.lead}<em>{film.title}</em>{film.rest}{film.credit && <><span class="vf-film-joint">. </span><span class="vf-film-credit">{film.credit}</span></>}</p>
+      <canvas
+        class="vf-film-whole"
+        data-part="whole"
+        role="slider"
+        tabindex="0"
+        aria-label={player.timeline}
+        aria-valuemin="0"
+        aria-valuemax={Math.round(filmLength)}
+        aria-valuenow="0"
+        aria-valuetext={`${formatTime(0)} ${player.ofDuration} ${formatTime(filmLength)}`}
+      ></canvas>
+    </div>
+  </header>
+</div>
 
 <script>
   import { setupFoundationOpening } from "../../scripts/foundation-opening";
@@ -144,29 +163,37 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
 <style>
   /* ── The window ──────────────────────────────────────────────────────────────────────────────
      On the page's measure (`--vf-side`, styles/foundation-page.css). Its padding is the bar's place;
-     under it the notes take the height the name and the registry line leave. `--name` is the size at
-     which the mark and the name fill the measure on one line. A window lower than its text needs (a
-     phone on its side) grows to hold it. The ink is a step warmer than the paper under it: at this
-     size the paper's own white glares on the night. */
+     under it the notes take the height the name and the row leave. `--name` is the size at which the
+     mark and the name fill the measure on one line. A window lower than its text needs (a phone on
+     its side) grows to hold it. The ink is a step warmer than the paper under it: at this size the
+     paper's own white glares on the night.
+     Its rows: the notes, the name, the registry line with the button, and last the sentence, which
+     has a row only where nothing moves. The first three make one window between them, by the
+     pseudo-element that spans them; the film and its caption lie over those three. */
   .vf-opening {
     --ink: #f3efe4;
+    --name: calc((100cqi - 2 * var(--vf-side)) / 7.24);
+    --row-air: calc(var(--name) * .1 + 30px);
+    --least: calc(14vw + 230px);
+    --stem: max(1.25px, calc(var(--name) * .0095));
     container-type: inline-size;
     position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 100svh;
-    min-height: calc(14vw + 230px);
+    display: grid;
+    grid-template: 1fr auto auto auto / minmax(0, 1fr);
     padding-top: var(--vf-bar);
     overflow: clip;
     background: var(--night);
     color: var(--ink);
   }
-  .vf-score,
-  .vf-opening-foot {
-    --name: calc((100cqi - 2 * var(--vf-side)) / 7.24);
-    position: relative;
-  }
+  .vf-opening::before { content: ""; grid-area: 1 / 1 / 4; width: 0; height: calc(max(100svh, var(--least)) - var(--vf-bar)); }
+  .vf-stage { display: contents; }
+  .vf-ride--score { grid-area: 1 / 1; display: grid; }
+  .vf-ride--name { grid-area: 2 / 1; margin: 0 var(--vf-side); }
+  .vf-opening-row { grid-area: 3 / 1; }
+  .vf-stage > :global(.vf-say) { grid-area: 4 / 1; }
+  .vf-screen, .vf-film { grid-row: auto / 4; }
   .vf-screen { position: absolute; inset: 0; }
+  .vf-shade, .vf-stem, .vf-note { display: none; }
 
   /* ── The notes ───────────────────────────────────────────────────────────────────────────────
      From the mark's stem to the window's right edge, where the music runs on. The space between two
@@ -175,8 +202,8 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
      mark's stem to its foot (public/voct-mark.svg), as wide as that stem but never under a hairline.
      A window too low for five staves (a phone on its side) has the first voice alone. An em here is
      the name's own size. */
-  .vf-score { --under: max(24px, .3em); container-type: size; flex: 1 1 0; min-height: 0; margin: 20px 0 var(--under) calc(var(--vf-side) + .3665em); font-size: var(--name); }
-  .vf-score :global(.ms) { --ms-ink: var(--ink); --space: min(100cqb / var(--h), 100cqi / 50); --rule-width: max(1.25px, .0095em); --rule-drop: calc(var(--under) + 1.19em); }
+  .vf-score { --under: max(24px, .3em); container-type: size; position: relative; margin: 20px 0 var(--under) calc(var(--vf-side) + .3665em); font-size: var(--name); }
+  .vf-score :global(.ms) { --ms-ink: var(--ink); --space: min(100cqb / var(--h), 100cqi / 50); --rule-width: var(--stem); --rule-drop: calc(var(--under) + var(--rule-end, 1.19em)); }
   .vf-score :global(.ms-notes) { clip-path: inset(0 calc(100% - 100cqi) 0 calc(var(--notes-from) * var(--space))); }
   .vf-score-one { display: none; }
   @container (max-height: 165px) {
@@ -187,22 +214,22 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
 
   /* ── The name ────────────────────────────────────────────────────────────────────────────────
      The mark's V has the face's cap height and its point stands on the baseline; its stem runs up
-     into the staves and down past the baseline to the note. */
-  .vf-opening-foot { flex: none; margin: 0 var(--vf-side) calc(env(safe-area-inset-bottom, 0px) + 14px); }
-  .vf-name { margin: 0; display: flex; align-items: baseline; font-size: var(--name); font-weight: 400; font-style: normal; line-height: .8; letter-spacing: -0.012em; white-space: nowrap; color: var(--ink); }
+     into the staves and down past the baseline to the note. `--cut` and `--cut-top` are the shares of
+     the mark not drawn, where the name and the note come apart. */
+  .vf-name { margin: 0; display: flex; align-items: baseline; height: .8em; font-size: var(--name); font-weight: 400; font-style: normal; line-height: .8; letter-spacing: -0.012em; white-space: nowrap; color: var(--ink); }
   .vf-name-initial { flex: none; position: relative; width: .655em; }
   .vf-name-letter { position: absolute; left: 0; color: transparent; }
-  .vf-name-mark { display: inline-block; vertical-align: baseline; width: .733em; height: 1.81em; margin: -.561em -.078em -.649em 0; background: var(--candle); -webkit-mask: url(/voct-mark.svg) center / contain no-repeat; mask: url(/voct-mark.svg) center / contain no-repeat; pointer-events: none; }
+  .vf-name-mark { display: inline-block; vertical-align: baseline; width: .733em; height: 1.81em; margin: -.561em -.078em -.649em 0; background: var(--candle); -webkit-mask: url(/voct-mark.svg) center / contain no-repeat; mask: url(/voct-mark.svg) center / contain no-repeat; clip-path: inset(var(--cut-top, 0%) 0 var(--cut, 0%)); pointer-events: none; }
   .vf-name-rest { display: inline-flex; margin: -.12em 0 -.06em; padding: .12em 0 .06em; overflow: clip; }
   .vf-name-rest > span { display: block; }
 
   /* ── The registry line and the button ────────────────────────────────────────────────────────
      Under each other; side by side once the four fields and the button hold one line in every
      language. The fields stand on one line from the width that holds all four, a line each under
-     it, so none is left over alone. The line starts right of the mark's stem, on a phone under its
-     note. */
-  .vf-opening-row { margin-top: calc(var(--name) * .1 + 30px); }
-  .vf-opening-registry { margin: 0; font-size: 15px; line-height: 1.55; font-variant-numeric: lining-nums tabular-nums; color: color-mix(in oklab, var(--ink) 72%, var(--night)); }
+     it, so none is left over alone. The line starts right of the mark's stem, on the edge the
+     sentence has; on a phone the button keeps the page's own. */
+  .vf-opening-row { margin: var(--row-air) var(--vf-side) calc(env(safe-area-inset-bottom, 0px) + 14px); }
+  .vf-opening-registry { margin: 0; padding-left: calc(var(--name) * .68); font-size: 15px; line-height: 1.55; font-variant-numeric: lining-nums tabular-nums; color: color-mix(in oklab, var(--ink) 72%, var(--night)); }
   .vf-opening-registry span { display: block; }
   .vf-listen { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 14px; margin: 8px 0 0; padding: 12px 0; border: 0; background: none; font-family: inherit; font-size: 21px; line-height: 1.4; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; }
   .vf-listen::after { content: ""; position: absolute; inset: auto 0 8px 26px; height: 1px; background: var(--candle); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease-slow); }
@@ -212,9 +239,10 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
   .vf-listen:disabled :is(.vf-listen-sign, .vf-listen-clock) { visibility: hidden; }
   @media (hover: hover) { .vf-listen:not(:disabled):hover::after { transform: none; } }
   @media (scripting: none) { button.vf-listen { display: none; } }
+  @media (max-height: 480px) and (min-width: 560px) { .vf-opening-registry span { display: inline-block; margin-right: 20px; } }
   @container (min-width: 768px) {
-    .vf-opening-foot { margin-bottom: max(clamp(18px, 4svh, 40px), 2.8cqi); }
-    .vf-opening-row { padding-left: calc(var(--name) * .68); }
+    .vf-opening-row { margin-bottom: max(clamp(18px, 4svh, 40px), 2.8cqi); padding-left: calc(var(--name) * .68); }
+    .vf-opening-registry { padding-left: 0; }
     .vf-opening-registry span { display: inline-block; margin-right: clamp(16px, 2.4cqi, 34px); }
     .vf-opening-registry span:last-child { margin-right: 0; }
   }
@@ -223,6 +251,33 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
     .vf-listen { flex: none; margin: 0; }
     .vf-opening-registry { font-size: 16px; }
   }
+
+  /* ── The way up ──────────────────────────────────────────────────────────────────────────────
+     The window stays for the wrapper's whole height and the scroll moves what is in it. `--way` is
+     how far the name rides: the stage is a size container, so its own height is known here, less the
+     name and the air it keeps under the bar (`--lead`). Both of the riding layers go the same way
+     at the page's own pace; the shade between them keeps the notes off the bar's words and lets the
+     mark's stem through. The stem is a line of its own here, as wide as the staves' gold line, which
+     ends where it begins: its foot stands still with the note and its top rides with the V's, so it
+     is one width from the staves to the note, on a phone too, where the mark's own is a thread.
+     The next part slides over the window for its last `100svh`. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .vf-start { height: 310svh; view-timeline: --vf-start; }
+      :global([data-after-opening]) { position: relative; z-index: 1; margin-top: -100svh; }
+      .vf-opening { --lead: max(20px, min(var(--name) * .2, 5svh)); --way: calc(100cqb - var(--name) * .8 - var(--lead)); position: sticky; top: 0; height: max(100svh, var(--least)); }
+      .vf-stage { grid-area: 1 / 1 / 3; container-type: size; position: relative; display: grid; grid-template: 1fr auto / minmax(0, 1fr); }
+      .vf-ride { animation: vf-ride linear both; animation-timeline: --vf-start; animation-range: contain 0px contain var(--way); }
+      .vf-ride--name { --cut: 37.2%; }
+      .vf-score { --rule-end: -.42em; }
+      .vf-shade { display: block; position: absolute; inset: calc(-1 * var(--vf-bar)) 0 auto; height: calc(var(--vf-bar) + 18px); background: linear-gradient(var(--night) calc(100% - 24px), transparent); }
+      .vf-note { --cut-top: 64.2%; display: flex; position: absolute; left: var(--vf-side); bottom: 0; }
+      .vf-stem { display: block; position: absolute; left: calc(var(--vf-side) + var(--name) * .3665); bottom: calc(var(--name) * -.39); width: var(--stem); height: calc(var(--way) + var(--name) * 1.62); margin-left: calc(var(--stem) / -2); overflow: clip; }
+      .vf-stem span { display: block; height: 100%; background: var(--candle); animation: vf-grow linear both; animation-timeline: --vf-start; animation-range: contain 0px contain var(--way); }
+    }
+  }
+  @keyframes vf-ride { from { transform: none; } to { transform: translateY(calc(-1 * var(--way))); } }
+  @keyframes vf-grow { from { transform: translateY(var(--way)); } to { transform: none; } }
 
   /* ── The film ────────────────────────────────────────────────────────────────────────────────
      Over the whole window; its foot is darkened to the night for the caption and the bar. They are out of the tab order until it plays. The button is one and the same: the
@@ -236,10 +291,16 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
   .vf-film-credit { display: block; }
   .vf-film-whole { display: block; width: 100%; height: 44px; cursor: pointer; touch-action: pan-y; }
   .vf-film-whole:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
-  .vf-score :global(.ms-rule), .vf-name, .vf-opening-registry { transition: opacity .7s, transform 1.1s var(--ease-slow); }
+  .vf-score :global(.ms-rule), .vf-name, .vf-stem, .vf-shade, .vf-stage > :global(.vf-say), .vf-opening-registry { transition: opacity .7s, transform 1.1s var(--ease-slow), visibility 0s; }
   .vf-listen { transition: transform .9s var(--ease-slow); }
   .vf-opening[data-phase="playing"] :is(.vf-screen, .vf-film) { opacity: 1; visibility: visible; transition-delay: 0s; }
-  .vf-opening[data-phase="playing"] .vf-score :global(.ms-rule), .vf-opening[data-phase="playing"] :is(.vf-name, .vf-opening-registry) { opacity: 0; transform: translateY(60px); pointer-events: none; }
+  .vf-opening[data-phase="playing"] .vf-score :global(.ms-rule), .vf-opening[data-phase="playing"] :is(.vf-name, .vf-stem, .vf-opening-registry) { opacity: 0; transform: translateY(60px); pointer-events: none; }
+  .vf-opening[data-phase="playing"] .vf-shade { opacity: 0; }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .vf-opening[data-phase="playing"] .vf-stage > :global(.vf-say) { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, .7s; }
+    }
+  }
   /* The notes set off at about the pace they are sung at, a breve in two and a half seconds, and fade
      from the first moment. Stopped, they come back to where they stood. */
   .vf-score :global(:is(.ms-staves, .ms-notes)) { transition: opacity .9s; }
@@ -274,11 +335,13 @@ const registry = [legalForm, FOUNDATION.addressLine, `KRS ${FOUNDATION.registry.
     .vf-opening[data-entrance="play"] .vf-score :global(.ms-rule) { transform-origin: 50% 100%; animation: vf-stem-in 1s .3s backwards var(--ease-slow); }
     .vf-opening[data-entrance="play"] .vf-score :global(.ms-staves) { animation: vf-run-in 1.5s .7s both var(--ease-slow); }
     .vf-opening[data-entrance="play"] .vf-score :global(.ms-notes) { animation: vf-notes-in 3s 1.1s backwards cubic-bezier(.35, .1, .5, 1); }
+    .vf-opening[data-entrance="play"] .vf-stem { animation: vf-stem-down 1.1s .1s backwards var(--ease-slow); }
     .vf-opening[data-entrance="play"] .vf-opening-registry { animation: vf-fade-in 1s .8s backwards; }
     .vf-opening[data-entrance="play"] .vf-listen { animation: vf-fade-in 1s 1.2s backwards; }
   }
-  @keyframes vf-mark-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes vf-mark-in { from { clip-path: inset(var(--cut-top, 0%) 0 100%); } }
   @keyframes vf-stem-in { from { transform: scaleY(0); } }
+  @keyframes vf-stem-down { from { clip-path: inset(0 0 calc(var(--name) * 1.62)); } to { clip-path: inset(0 0 calc(var(--name) * -.19)); } }
   @keyframes vf-run-in { from { clip-path: inset(0 100% 0 -10px); } to { clip-path: inset(0 calc(100% - 100cqi) 0 -10px); } }
   @keyframes vf-notes-in { from { clip-path: inset(0 100% 0 calc(var(--notes-from) * var(--space))); } }
   @keyframes vf-letter-in { from { transform: translateY(1.05em); } }

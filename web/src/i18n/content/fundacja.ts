@@ -24,10 +24,9 @@ const foundationCopySchema = z
   .object({
     meta: z.object({ title: z.string(), description: z.string() }).strict(),
     opening: z.object({ listen: z.string() }).strict(),
+    purpose: z.object({ sentence: z.string(), concerts: z.string(), entry: z.string() }).strict(),
     cycle: z
       .object({
-        h2: z.string(),
-        admission: z.string(),
         registerLabel: z.string(),
         actRow: z.string(),
         actQuote: z.string(),
@@ -92,7 +91,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     kind: "field",
     path: "meta.description",
     label: "Metadane · opis strony",
-    note: "Read under the title in a search result and a shared link: what the page holds, never what the foundation is to the ensemble.",
+    note: "Read under the title in a search result and a shared link: what the page holds.",
   },
 
   // ── Otwarcie ──────────────────────────────────────────────────────────────────────────────
@@ -103,19 +102,26 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     note: "The one button of the opening, under the foundation's name: it starts the film of a concert, with sound, and the film's length follows it. An invitation to hear the ensemble, two or three words, no full stop.",
   },
 
+  {
+    kind: "field",
+    path: "purpose.sentence",
+    label: "Otwarcie · po co powstała fundacja",
+    note: "The rest of the sentence that the foundation's name, set large right over it, begins: VoctFoundation … So it opens with the verb, in lower case, and ends with a full stop. It names VoctEnsemble once, with words on both sides; the name is a link. Each side is set on one line, so each stays under about twenty characters. The ensemble is older than the foundation: it goes on singing, the foundation never founded, runs or looks after it.",
+  },
+  {
+    kind: "field",
+    path: "purpose.concerts",
+    label: "Otwarcie · od kiedy zespół koncertuje",
+    note: "Small, under the sentence. Its subject is the ensemble, said outright, or the year would read as the foundation's. `{since}` is the year of the first concert.",
+  },
+  {
+    kind: "field",
+    path: "purpose.entry",
+    label: "Otwarcie · wstęp wolny",
+    note: "Follows at once, on the same line where there is room. What the foundation wants, in the words the site uses for free entry. A wish, not a promise and not a count.",
+  },
+
   // ── Cykl ──────────────────────────────────────────────────────────────────────────────────
-  {
-    kind: "field",
-    path: "cycle.h2",
-    label: "Cykl · pierwsze zdanie",
-    note: "The page's first sentence, under the foundation's name set large: who sings the cycle and since when. It is where the ensemble is named, so keep the name. `{since}` is the year of the first concert.",
-  },
-  {
-    kind: "field",
-    path: "cycle.admission",
-    label: "Cykl · wstęp wolny",
-    note: "Follows the first sentence, at its size and on lines of its own. `{free}` and `{concerts}` are digits counted from the register; both only grow. Keep both slots.",
-  },
   {
     kind: "field",
     path: "cycle.registerLabel",
@@ -292,7 +298,7 @@ export interface FoundationChrome {
   /** The same round a whole sentence, with its full stop where the locale sets it: Polish after the
       closing mark, English and French before it. `{text}` is the sentence without its stop. */
   readonly quotedSentence: string;
-  /** The cycle's name as the page's first sentence writes it, which no line break may split. */
+  /** The cycle's name as /mecenat's headline writes it, which no line break may split. */
   readonly cycleName: string;
   /** A register datum on one line, with the locale's colon: `{label}`, then `{value}`. */
   readonly datum: string;
@@ -302,7 +308,6 @@ export interface FoundationChrome {
   /** Landmark names — they name the section rather than repeat its heading. */
   readonly contentsAria: string;
   readonly filmAria: string;
-  readonly cycleAria: string;
   /** The copy-to-clipboard affordance, resting and flashed. */
   readonly copy: string;
   readonly copied: string;
@@ -322,7 +327,6 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     bar: { board: "Zarząd", invitationShort: "Zaproszenie", registryShort: "Dane" },
     contentsAria: "Na tej stronie",
     filmAria: "Film z koncertu",
-    cycleAria: "Cykl Koncertów Duchowych",
     copy: "Kopiuj",
     copied: "Skopiowano",
     copyAria: "Skopiuj: {what}",
@@ -337,7 +341,6 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     bar: { board: "Board", invitationShort: "Invitation", registryShort: "Details" },
     contentsAria: "On this page",
     filmAria: "Film of a concert",
-    cycleAria: "The Spiritual Concerts cycle",
     copy: "Copy",
     copied: "Copied",
     copyAria: "Copy: {what}",
@@ -352,7 +355,6 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     bar: { board: "Conseil", invitationShort: "Invitation", registryShort: "Documents" },
     contentsAria: "Sur cette page",
     filmAria: "Film d'un concert",
-    cycleAria: "Le cycle des Concerts spirituels",
     copy: "Copier",
     copied: "Copié",
     copyAria: "Copier : {what}",

@@ -13,8 +13,10 @@ page.fundacja.meta.description: "Les Concerts Spirituels de l'ensemble VoctEnsem
 
 page.fundacja.opening.listen: "Écouter l'ensemble"
 
-page.fundacja.cycle.h2: "L'ensemble VoctEnsemble chante les Concerts Spirituels depuis {since}."
-page.fundacja.cycle.admission: "L'entrée était libre pour {free} des {concerts} concerts."
+page.fundacja.purpose.sentence: "est née pour que VoctEnsemble continue de chanter."
+page.fundacja.purpose.concerts: "L'ensemble donne des concerts depuis {since}."
+page.fundacja.purpose.entry: "Nous voulons que l'entrée reste libre."
+
 page.fundacja.cycle.registerLabel: "Tous les concerts du cycle"
 page.fundacja.cycle.actRow: "Création de la fondation VoctFoundation"
 page.fundacja.cycle.actQuote: "Afin d'assurer la continuité de son activité artistique et le développement de la qualité de son interprétation, la Fondation peut exercer son activité par l'intermédiaire d'un ensemble artistique permanent fonctionnant comme ensemble en résidence."

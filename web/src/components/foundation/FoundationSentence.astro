@@ -1,16 +1,23 @@
 ---
 /**
  * @file FoundationSentence.astro
- * @description The two sentences between /fundacja's opening and its concerts, at the size of a
- *  headline on the same night: who sings the cycle and since when, and at how many of its concerts
- *  entry was free, in gold. They are inked word by word as the scroll reaches them.
- *  Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ * @description The rest of the sentence that /fundacja's large name begins: what the foundation was
+ *  established for, the ensemble's name in it a link to the ensemble's own page, and under it, small,
+ *  since when the ensemble gives concerts and what the foundation wants for their public.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 14.
  *
- *  A word is a run the typography keeps together: a binding made by lib/typo, or by the page, never
- *  comes apart in two spans. On a phone the ensemble's name keeps to its verb, or the verb would
- *  stand alone between two longer lines. The size there is the column divided by the longest such
- *  pair of the three languages, the English, so the sentence breaks alike on every phone.
- *  Without scroll timelines and with reduced motion both sentences stand in full ink.
+ *  IT STANDS IN THE OPENING'S WINDOW (FoundationOpening), which gives it the name's size (`--name`),
+ *  the name's way up (`--way`), the height the name keeps at the top (`--lead`) and the timeline
+ *  `--vf-start`. It is written once the name has left its place, or the two would cross.
+ *
+ *  THREE PIECES, NEVER BROKEN INSIDE: the words before the ensemble's name, the name, and the words
+ *  after it. On a phone each has a line, elsewhere the first two share one. The size is a share of
+ *  the name's, which fills the measure, and is taken from the longest of the three languages, so the
+ *  sentence breaks alike in all of them at every width.
+ *
+ *  A screen reader hears the sentence whole, with the foundation's name. Where nothing moves it is
+ *  an ordinary block under the opening's first window, past the registry line, so there the eye gets
+ *  the foundation's name in it too.
  * @module components/foundation/FoundationSentence
  */
 import { FOUNDATION } from "../../data/foundation";
@@ -19,45 +26,87 @@ import { typoFor } from "../../lib/typo";
 
 interface Props {
   lang: Locale;
-  /** Accessible name of the section. */
-  aria: string;
-  singers: string;
-  admission: string;
+  /** The sentence without its subject; it names the ensemble once. */
+  sentence: string;
+  /** The small lines under it, a sentence each. */
+  facts: readonly string[];
+  /** The ensemble's own page. */
+  href: string;
 }
-const { lang, aria, singers, admission } = Astro.props;
+const { lang, sentence, facts, href } = Astro.props;
 
-const words = (line: string): readonly string[] => typoFor(lang)(line).split(" ");
-const first = words(singers);
-const second = words(admission);
-const name = first.indexOf(FOUNDATION.ensemble);
-if (name < 0) throw new Error(`[fundacja] the first sentence (${lang}) must name ${FOUNDATION.ensemble} as a word of its own.`);
-/** The English verb is two words, "has sung", and its first alone is no place to break either. */
-const verb = name + ((first[name + 1]?.length ?? 0) > 3 ? 2 : 3);
-/** The sentence in three: before the name, the name with its verb, and the rest. */
-const parts = [first.slice(0, name), first.slice(name, verb), first.slice(verb)];
-const indexOf = (part: number, i: number): number => parts.slice(0, part).reduce((sum, p) => sum + p.length, 0) + i;
+const typo = typoFor(lang);
+const [before, after, ...more] = typo(sentence).split(FOUNDATION.ensemble).map((piece) => piece.trim());
+if (!before || !after || more.length > 0) {
+  throw new Error(`[fundacja] purpose.sentence (${lang}) must name ${FOUNDATION.ensemble} once, between words of its own.`);
+}
 ---
 
-<section class="vf-say fp-night" data-bar-night aria-label={aria}>
-  <h2 class="vf-say-line">{parts.map((part, k) => <><b class:list={{ "vf-say-pair": k === 1 }}>{part.map((word, i) => <>{i > 0 && " "}<span style={`--i:${indexOf(k, i)}`}>{word}</span></>)}</b>{" "}</>)}</h2>
-  <p class="vf-say-line vf-say-free">{second.map((word, i) => <><span style={`--i:${first.length + i}`}>{word}</span>{" "}</>)}</p>
-</section>
+<div class="vf-say">
+  <p class="vf-say-line"><span class="vf-say-subject" data-desk="none">{FOUNDATION.nameShort}{" "}</span><span class="vf-say-piece"><span style="--k:0">{before}</span></span>{" "}<span class="vf-say-piece"><span style="--k:1"><a href={href}>{FOUNDATION.ensemble}</a></span></span>{" "}<span class="vf-say-piece"><span style="--k:2">{after}</span></span></p>
+  <p class="vf-say-facts">{facts.map((fact) => <><span>{typo(fact)}</span>{" "}</>)}</p>
+</div>
 
 <style>
-  .vf-say { --ink: #f3efe4; padding: clamp(110px, 17cqi, 240px) var(--vf-side) clamp(120px, 18cqi, 260px); }
-  .vf-say-line { max-width: 14.4em; margin: 0; font-size: clamp(33px, 5.6cqi, 108px); font-weight: 400; line-height: 1.12; letter-spacing: -.012em; text-wrap: balance; }
-  .vf-say-line b { font-weight: inherit; }
-  @container (max-width: 560px) {
-    .vf-say-line { font-size: calc((100cqi - 2 * var(--vf-side)) / 10.9); }
-    .vf-say-pair { white-space: nowrap; }
+  /* Its left edge is the name's second letter, where the registry line stands too. */
+  .vf-say { padding: 0 var(--vf-side) clamp(110px, 17cqi, 240px) calc(var(--vf-side) + var(--name) * .68); color: var(--ink); }
+  .vf-say-line { margin: 0; font-size: min(40px, calc(var(--name) * .65)); font-weight: 400; line-height: 1.14; letter-spacing: -.012em; }
+  /* A piece is cut at its own line's edges, with room for the accents over it and the link's line
+     under it, so what rises into it comes from nowhere. */
+  .vf-say-piece { display: block; width: fit-content; margin-bottom: -.2em; padding: .08em 0 .2em; overflow: clip; white-space: nowrap; }
+  .vf-say-piece > span { display: inline-block; }
+  .vf-say-subject { display: block; }
+  .vf-say-piece:has(a:focus-visible) { overflow: visible; }
+  .vf-say a { color: inherit; text-decoration: underline; text-decoration-color: var(--candle); text-decoration-thickness: max(1px, .022em); text-underline-offset: .16em; transition: text-decoration-color .3s; }
+  @media (hover: hover) { .vf-say a:hover { text-decoration-color: currentColor; } }
+  .vf-say-facts { margin: 1.5em 0 0; font-size: 19px; line-height: 1.45; text-wrap: pretty; }
+  .vf-say-facts span { display: inline-block; }
+  @container (min-width: 768px) {
+    .vf-say-line { font-size: calc(var(--name) * .4); }
+    .vf-say-piece { display: inline-block; vertical-align: top; }
+    .vf-say-piece:last-child { display: block; }
+    .vf-say-facts { font-size: 22px; }
   }
-  .vf-say .vf-say-free { margin-top: .55em; color: var(--candle); }
+  @container (min-width: 1240px) { .vf-say-facts { font-size: 26px; } }
 
   @media screen and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .vf-say { view-timeline: --vf-say; }
-      .vf-say-line span { opacity: .16; animation: vf-ink linear both; animation-timeline: --vf-say; animation-range: cover calc(16% + var(--i) * 2.1%) cover calc(24% + var(--i) * 2.1%); }
+      /* Between the name at the top and the row at the foot: nearer the name, and never further
+         from it than reads as one sentence. */
+      .vf-say {
+        --near: calc(var(--name) * .16);
+        --from: calc(var(--way) - var(--near));
+        position: absolute;
+        inset: calc(var(--lead) + var(--name) * .8) var(--vf-side) 0 calc(var(--vf-side) + var(--name) * .68);
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+      }
+      .vf-say::before { content: ""; flex: .46 1 0; min-height: var(--near); max-height: calc(var(--name) * .62); }
+      .vf-say::after { content: ""; flex: .54 1 0; }
+      .vf-say-line, .vf-say-facts { flex: none; }
+      /* The name over it is the subject here; this one is for a screen reader alone. */
+      .vf-say-subject { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .vf-say-piece > span { animation: vf-say-in linear both; animation-timeline: --vf-start; animation-range: contain calc(var(--from) + var(--k) * 5svh) contain calc(var(--from) + 14svh + var(--k) * 5svh); }
+      .vf-say-facts { animation: vf-say-appear linear both; animation-timeline: --vf-start; animation-range: contain calc(var(--from) + 16svh) contain calc(var(--from) + 28svh); }
     }
   }
-  @keyframes vf-ink { to { opacity: 1; } }
+  @keyframes vf-say-in { from { transform: translateY(1.3em); } }
+  @keyframes vf-say-appear { from { opacity: 0; } }
+
+  /* A phone on its side has room for the sentence and none for the facts: they take the registry
+     line's place, on a ground of their own that covers it, two lines tall where it takes two. */
+  @media (max-height: 480px) and (min-width: 560px) {
+    .vf-say .vf-say-line { font-size: calc(var(--name) * .4); }
+    .vf-say-piece { display: inline-block; vertical-align: top; }
+    .vf-say-piece:last-child { display: block; }
+    .vf-say .vf-say-facts { font-size: 17px; line-height: 1.4; }
+    @media screen and (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        .vf-say { --near: calc(var(--name) * .06); }
+        .vf-say .vf-say-facts { position: absolute; inset: calc(100% + var(--row-air)) 0 auto; margin: 0; background: var(--night); }
+        @container (max-width: 767px) { .vf-say .vf-say-facts { min-height: 47px; } }
+      }
+    }
+  }
 </style>

@@ -6,8 +6,8 @@
  *  invitation, a sponsor's office, a journalist, a bank. It answers whether the foundation exists,
  *  what it has done and who answers for it, fast, and never persuades; money is /mecenat's.
  *  THE NIGHT AND THE PAPER (spec § 12). The page opens in the dark its concerts were sung in: the
- *  foundation's name with the ensemble's recording (FoundationOpening), who sings the cycle and how
- *  many of its concerts were free to enter (FoundationSentence), and every programme sung before the
+ *  foundation's name with the ensemble's recording, what the foundation was established for as the
+ *  rest of that name's sentence (FoundationOpening, spec § 14), and every programme sung before the
  *  foundation as a window of its own (FoundationWindows). The act of 15 IV 2026 turns the night into
  *  the paper of its statute (FoundationAct), and from there down the page is a document: what was
  *  sung since (FoundationAfterAct), then what the reader can do and who answers: the invitation
@@ -25,8 +25,9 @@
  *
  *  EVERY CLAIM BESIDE ITS PROOF. A date and a place, a press link, the recording, the statute, a
  *  registry row: each opens without writing to anyone. The sound is there once, in the opening:
- *  it says how the ensemble sings, which no row can. No future tense and no
- *  adjective of value. The foundation was established on 15 IV 2026 ("ustanowiona"): the page never
+ *  it says how the ensemble sings, which no row can. One sentence speaks of what the foundation
+ *  wants, free entry, and goes no further than its own concerts do; nothing else looks ahead, and
+ *  there is no adjective of value. The foundation was established on 15 IV 2026 ("ustanowiona"): the page never
  *  says it has existed since then, and never that it runs the ensemble (the statute says it may).
  *
  *  THE INKS AND THE SIZES are shared with /mecenat (styles/foundation-page.css; `.fp-night` swaps
@@ -38,8 +39,8 @@
  *  the scroll and the scrollbar are the system's.
  *
  *  NO AMOUNT, NO PERFORMER'S NAME. No cost, rate, total or proportion is published, and nothing
- *  says who has paid; an evening's partner is the credit its poster prints. The register and the
- *  count of free concerts are the corpus's (lib/foundationRecord). The board is named; the page's
+ *  says who has paid; an evening's partner is the credit its poster prints. The register is the
+ *  corpus's (lib/foundationRecord). The board is named; the page's
  *  own words name nobody else who sings or plays (a composer is the programme's, not a performer).
  *
  *  The motion is the scroll's own: it runs on CSS scroll timelines, and a browser without them shows
@@ -62,7 +63,6 @@ import FoundationClosing from "../foundation/FoundationClosing.astro";
 import FoundationInvitation from "../foundation/FoundationInvitation.astro";
 import FoundationRegistry from "../foundation/FoundationRegistry.astro";
 import FoundationOpening from "../foundation/FoundationOpening.astro";
-import FoundationSentence from "../foundation/FoundationSentence.astro";
 import FoundationWindows from "../foundation/FoundationWindows.astro";
 import { videoAsset, videoAssetAv1 } from "../../lib/videos";
 import { photo } from "../../lib/photos";
@@ -99,7 +99,7 @@ const hrefAbout = localizePath("/o-nas", lang);
 
 const concerts = await getCollection("concerts");
 
-// Every sung evening of the cycle, the liturgy among them, and the counts made from them.
+// Every sung evening of the cycle, the liturgy among them, and the year the cycle began.
 const record = foundationRecord(concerts, lang);
 
 // The page's four parts, in the bar. A part is named there by its own heading, but for the board's,
@@ -111,19 +111,14 @@ const barParts = [
   { href: "#fundacja-i-dokumenty", label: copy.registry.h2, short: t.bar.registryShort },
 ];
 
-// ── 1 · Who sings, and how the public came in ────────────────────────────────────────────────
-// The answers the opening leaves to the page: the ensemble by its name, before anything calls it
-// "the ensemble", and the concerts free to enter, counted from the register.
-// The lines are balanced, so their breaks move with the width: the cycle's name stays whole, the
-// year with its preposition and the two counts together.
-const singersLine = fill(
-  [t.cycleName, " {since}"].reduce((line, run) => line.replace(run, unbroken(run)), copy.cycle.h2),
-  { since: record.since },
-);
-const admissionLine = fill(copy.cycle.admission.replace(/\{free\}.{1,8}\{concerts\}/, unbroken), {
-  free: String(record.freeConcerts),
-  concerts: String(record.concerts),
-});
+// ── 1 · What the foundation was established for ───────────────────────────────────────────────
+// The ensemble by its name, before anything calls it "the ensemble", and the year of its first
+// concert, two years before the foundation's own: why older concerts stand on this page.
+const purpose = {
+  sentence: copy.purpose.sentence,
+  facts: [fill(copy.purpose.concerts.replace(" {since}", unbroken), { since: record.since }), copy.purpose.entry],
+  href: hrefAbout,
+};
 
 // ── 2 · The concerts, and the act between them ──────────────────────────────────────────────
 // Every programme once, in the order of its first evening: a window each up to the foundation's
@@ -254,14 +249,13 @@ const jsonLd = {
   <FoundationBar aria={t.contentsAria} parts={barParts} />
 
   <main id="tresc" class="fp vf">
-    {/* ── The night: the name and the recording, who sings, the concerts before the act ─────── */}
+    {/* ── The night: the name, its sentence and the recording; the concerts before the act ──── */}
     <div class="fp-night">
-      <FoundationOpening lang={lang} legalForm={t.legalForm} listen={copy.opening.listen} pause={t.pause} filmAria={t.filmAria} film={film} />
+      <FoundationOpening lang={lang} legalForm={t.legalForm} purpose={purpose} listen={copy.opening.listen} pause={t.pause} filmAria={t.filmAria} film={film} />
     </div>
-    <FoundationSentence lang={lang} aria={t.cycleAria} singers={singersLine} admission={admissionLine} />
 
     {/* The heading is for whoever moves by headings: to the eye the first window says it. */}
-    <section id="koncerty" aria-labelledby="vf-record-name" data-pins>
+    <section id="koncerty" aria-labelledby="vf-record-name" data-pins data-after-opening>
       <h2 class="sr-only" id="vf-record-name">{copy.cycle.registerLabel}</h2>
       <FoundationWindows programmes={programmes.before} press={copy.cycle.press} />
       <FoundationAct
