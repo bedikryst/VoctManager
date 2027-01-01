@@ -2570,10 +2570,10 @@
   address: "ul. Rakowiecka 61, Warszawa"
   # A sung liturgy, not a ticketed concert — the Mass was open to whoever came.
   admission: free
+  # No `img`: the ensemble holds no photograph of this Mass or of the sanctuary.
   about:
     place: "Sanktuarium Narodowe św. Andrzeja Boboli · Warszawa"
     blurb: "Oprawa liturgii w dniu 100-lecia polskich prowincji jezuickich, podczas Mszy św. celebrowanej przez abp. Adriana Galbasa z homilią o. Artura Sosy SJ."
-    img: o-nas-bobola
   accent: "#c6a45b"
   variant: liturgy
   essence: "Tu muzyka służyła liturgii. W 100-lecie obu polskich prowincji Towarzystwa Jezusowego śpiew wpisywał się w obrzęd, któremu przewodniczył abp Adrian Galbas; homilię wygłosił o. Arturo Sosa SJ."
