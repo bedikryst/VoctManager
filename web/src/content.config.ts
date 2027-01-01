@@ -209,6 +209,9 @@ const concerts = defineCollection({
         Poznań"). Copy, so it is translated; printed under the festival block of the door band
         while the evening is ahead. */
     funding: z.string().optional(),
+    /** What a sung Mass was and what the ensemble did in it, two sentences at most: /fundacja prints
+        it under the Mass's place, where a concert's evening names its festival or series. Facts only. */
+    occasion: z.string().optional(),
     /** /o-nas milestone editorial — the About page derives its "Via" list from this
         collection (single source of truth with /koncerty). All fields optional:
         place falls back to `venue`, blurb to `essence`; a missing img renders the

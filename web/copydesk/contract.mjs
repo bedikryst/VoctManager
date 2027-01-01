@@ -407,6 +407,12 @@ export const CONCERT_CONTRACT = [
   },
 
   // ── Poza stroną koncertu ────────────────────────────────────────────────────────────────────
+  {
+    kind: "field",
+    path: "occasion",
+    label: "/fundacja · co to była za Msza",
+    note: "Under a sung Mass's place on the foundation's page: what the ensemble sang for the first time, for whose jubilee, who presided and who preached. Facts only, in plain sentences.",
+  },
   { kind: "field", path: "about.place", label: "/o-nas · miejsce kamienia milowego" },
   { kind: "field", path: "about.blurb", label: "/o-nas · nota kamienia milowego" },
 ];

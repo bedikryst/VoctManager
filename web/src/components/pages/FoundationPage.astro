@@ -123,7 +123,12 @@ const purpose = {
 // ── 2 · The concerts, and the act between them ──────────────────────────────────────────────
 // Every programme once, in the order of its first evening: a strip each up to the foundation's
 // act, on paper after it. The liturgy after the act is an entry of its own, never a programme.
-const programmes = foundationProgrammes(concerts, record, { quotation: t.quotation, moreComposers: copy.cycle.moreComposers }, lang);
+const programmes = foundationProgrammes(
+  concerts,
+  record,
+  { quotation: t.quotation, moreComposers: copy.cycle.moreComposers, finale: copy.cycle.finale, series: copy.cycle.series },
+  lang,
+);
 /** The statute's sentence quoted whole: its full stop stands where the locale sets it, inside the
     marks or outside. */
 const statuteSentence = fill(t.quotedSentence, { text: copy.cycle.actQuote.trim().replace(/\.$/, "") });

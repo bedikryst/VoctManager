@@ -74,6 +74,11 @@ cycle:
   moreComposers: "{names} i inni"
   # Follows the date of a sung Mass, after a comma; a Mass is never counted.
   liturgy: "liturgia"
+  # At whose event a concert was sung, under its date and place: the last concert of a festival, or
+  # one of a series. `{name}` is the festival's or the series' own name, linked to its site; the page
+  # sets a festival's in quotation marks.
+  finale: "Na zakończenie festiwalu {name}"
+  series: "W cyklu {name}"
   # Leads the outlets that covered an evening (from the corpus's `links[].outlet`), under it.
   press: "Relacje:"
   # Closes the programmes, under the last one's facts.

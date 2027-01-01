@@ -1,10 +1,11 @@
 ---
 /**
  * @file EveningNotes.astro
- * @description What the record holds about one evening of /fundacja beside its date and place: the
- *  festival or series it was sung within, its partner, and who wrote about it. Each name opens the
- *  source it comes from, and an outlet's stays in one piece. Renders nothing for an evening with none
- *  of the three.
+ * @description What the record holds about one evening of /fundacja beside its date and place: at
+ *  whose event it was sung, whether entry was free, its partner, and who wrote about it. Each name
+ *  opens the source it comes from, and an outlet's stays in one piece. Renders nothing for an evening
+ *  with none of the four. All of it is small type; a part that has the room sets `--note-lead`, the
+ *  size of the first two.
  * @module components/foundation/EveningNotes
  */
 import { unbroken, type EveningLine } from "../../lib/foundationProgrammes";
@@ -15,20 +16,24 @@ interface Props {
   press: string;
 }
 const { evening, press } = Astro.props;
+const { event, admission, partner, press: outlets } = evening;
 ---
 
-{evening.frame && <p class="vf-note"><a class="vf-link" href={evening.frame.href} rel="noopener">{evening.frame.label}</a></p>}
-{evening.partner && <p class="vf-note">{evening.partner}</p>}
-{evening.press.length > 0 && (
+{event && <p class="vf-note vf-note-lead">{event.before}<a class="vf-link" href={event.href} rel="noopener">{event.name}</a>{event.after}</p>}
+{admission && <p class="vf-note vf-note-lead">{admission}</p>}
+{partner && <p class="vf-note">{partner}</p>}
+{outlets.length > 0 && (
   <p class="vf-note">
     {press}
-    {evening.press.map((item, k) => (
+    {outlets.map((item, k) => (
       <>{k > 0 ? ", " : " "}<a class="vf-link" href={item.href} rel="noopener">{unbroken(item.outlet)}</a></>
     ))}
   </p>
 )}
 
 <style>
-  .vf-note { margin: 4px 0 0; font-size: var(--fp-small); line-height: 1.5; }
+  .vf-note { margin: 4px 0 0; font-size: var(--fp-small); line-height: 1.5; text-wrap: pretty; }
+  .vf-note-lead { font-size: var(--note-lead, var(--fp-small)); }
+  .vf-note-lead + .vf-note:not(.vf-note-lead) { margin-top: 10px; }
   .vf-note a { padding-bottom: 1px; }
 </style>

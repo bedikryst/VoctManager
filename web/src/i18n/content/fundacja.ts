@@ -34,6 +34,8 @@ const foundationCopySchema = z
         actAimsSource: z.string(),
         moreComposers: z.string(),
         liturgy: z.string(),
+        finale: z.string(),
+        series: z.string(),
         press: z.string(),
         allLink: z.string(),
         filmCaption: z.string(),
@@ -174,6 +176,18 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     note: "A programme's first composers and the rest unnamed. `{names}` is their list, separated by commas. Keep the slot.",
   },
   { kind: "field", path: "cycle.liturgy", label: "Cykl · rejestr, liturgia", note: "Follows a sung Mass's date after a comma (\"16 V 2026, liturgia\"), so lower case." },
+  {
+    kind: "field",
+    path: "cycle.finale",
+    label: "Cykl · koncert zamykający festiwal",
+    note: "Under a concert's date and place: it closed somebody else's festival. `{name}` is the festival's Polish name, linked and already in quotation marks. Keep the slot; no full stop.",
+  },
+  {
+    kind: "field",
+    path: "cycle.series",
+    label: "Cykl · koncert w cyklu innego organizatora",
+    note: "Under a concert's date and place: it belonged to somebody else's concert series, never a festival. `{name}` is the series' Polish name, linked, with no quotation marks. Keep the slot; no full stop.",
+  },
   {
     kind: "field",
     path: "cycle.press",

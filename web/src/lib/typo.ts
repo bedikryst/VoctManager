@@ -10,8 +10,8 @@
  *     CLOSE a field — the dash and the interpunct — each pinned to the word before it, so neither
  *     can open a line.
  *   - PL: the Polish orphan rule ("sierotki" — a one-letter conjunction/preposition may not end a
- *     line) and the abbreviations that must stay with what they qualify ("św." / "Filipa",
- *     "art." / "6").
+ *     line), the abbreviations that must stay with what they qualify ("św." / "Filipa",
+ *     "art." / "6") and the numeral inside a word ("100-lecie").
  *   - FR: the French space before high punctuation (thin no-break before ; ! ?, no-break before :
  *     and inside guillemets). English needs neither, so it runs COMMON alone.
  *
@@ -123,7 +123,10 @@ const PL_ROMAN: Rule = [
   `$1$2${NBSP}`,
 ];
 
-const PL: readonly Rule[] = [...COMMON, PL_ORPHAN, PL_ABBR, PL_ROMAN];
+/** "100-lecie", "13-osobowy" — one word, which a browser would otherwise break after its hyphen. */
+const PL_NUMERAL_WORD: Rule = [new RegExp(`${LEFT}(\\d+-)(?=\\p{Ll})`, "gu"), `$1$2${WJ}`];
+
+const PL: readonly Rule[] = [...COMMON, PL_ORPHAN, PL_ABBR, PL_ROMAN, PL_NUMERAL_WORD];
 
 /**
  * French: the space BEFORE high punctuation is unbreakable, so a colon or a question mark never

@@ -2570,6 +2570,10 @@
   address: "ul. Rakowiecka 61, Warszawa"
   # A sung liturgy, not a ticketed concert — the Mass was open to whoever came.
   admission: free
+  occasion: >-
+    Zespół prawykonał ośmiogłosowy hymn do św. Andrzeja Boboli, który Sławomir Czarnecki napisał na
+    100-lecie obu polskich prowincji jezuitów. Mszy przewodniczył abp Adrian Galbas, homilię
+    wygłosił o. Arturo Sosa SJ, generał zakonu.
   # No `img`: the ensemble holds no photograph of this Mass or of the sanctuary.
   about:
     place: "Sanktuarium Narodowe św. Andrzeja Boboli · Warszawa"

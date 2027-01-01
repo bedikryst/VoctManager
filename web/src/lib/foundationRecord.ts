@@ -52,8 +52,8 @@ export interface Performance {
   readonly place?: string;
   /** A sung liturgy: shown in the register, never one of the cycle's concerts. */
   readonly liturgy: boolean;
-  /** Sung after the foundation's act, so organised by the foundation. */
-  readonly foundation: boolean;
+  /** The corpus records the evening's entry as free. */
+  readonly free: boolean;
   /** The evening's own sheet: the programme's poster on its first evening, a repeat's own one. */
   readonly poster?: string;
   /** The concert's page in this locale, where it has one. */
@@ -71,6 +71,8 @@ export interface EveningFrame {
   readonly name: string;
   readonly href: string;
   readonly kind: "festival" | "series";
+  /** The evening closed the festival. */
+  readonly finale: boolean;
 }
 
 export interface PressLink {
@@ -148,10 +150,10 @@ export function foundationRecord(concerts: readonly Concert[], lang: Locale, now
       town: townOf(evening.venue),
       ...(place ? { place } : {}),
       liturgy: !c.cycle,
-      foundation: evening.date >= FOUNDATION.foundedOn,
+      free: evening.admission === "free",
       ...(poster ? { poster } : {}),
       ...(c.hasPage ? { href: `${hrefConcerts}/${entry.id}` } : {}),
-      ...(festival ? { frame: { name: festival.name, href: festival.url, kind: festival.kind } } : {}),
+      ...(festival ? { frame: { name: festival.name, href: festival.url, kind: festival.kind, finale: festival.role === "finale" } } : {}),
       ...(partner ? { partner } : {}),
       press: pressOn(entry, evening.date),
     };

@@ -2,9 +2,10 @@
  * @file foundationProgrammes.ts
  * @description The register of /fundacja as the page shows it: every programme once, with the
  *  evenings it was sung on and the photograph it is seen by, split at the foundation's act; one sung
- *  after it also with its verse and its composers. Dates, places and press come from lib/foundationRecord; this module
- *  adds what the corpus says about the programme itself.
- *  Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ *  after it also with its verse, its composers and whether entry was free. Dates, places, press and
+ *  the event an evening belonged to come from lib/foundationRecord; this module adds what the corpus
+ *  says about the programme itself, and words the event.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 12, § 14.
  *
  *  THE FRAME IS THE CONCERT PAGE'S OPENING. A programme is shown by its concert's `heroImg`, the
  *  photograph the visitor lands on after clicking it, so the two cannot come apart. What the page
@@ -27,8 +28,8 @@ import type { Locale } from "../i18n/config";
 import { KONCERTY_CHROME } from "../i18n/content/koncerty";
 import { concertKey, overlayValue } from "./copyOverlay";
 import { registerCaption, romanDate, type FrameCaption } from "./foundationFrames";
-import type { FoundationRecord, Performance, PressLink } from "./foundationRecord";
-import { bleedPair, photo } from "./photos";
+import type { EveningFrame, FoundationRecord, Performance, PressLink } from "./foundationRecord";
+import { bleedPair } from "./photos";
 import { attribution, isNamedComposer } from "./programmeTerms";
 import { formatRef } from "./scriptureRef";
 import { nbsp } from "./typo";
@@ -89,8 +90,11 @@ export interface EveningLine {
   readonly date: string;
   /** The town and the building. */
   readonly place: string;
-  /** The festival or series the evening was sung within, linked to its own site. */
-  readonly frame?: { readonly label: string; readonly href: string };
+  /** At whose event the evening was sung: the festival or series by name, linked to its own site,
+      with the page's words on either side. */
+  readonly event?: { readonly before: string; readonly name: string; readonly after: string; readonly href: string };
+  /** "Wstęp wolny", on a concert sung after the act. */
+  readonly admission?: string;
   readonly partner?: string;
   readonly press: readonly PressLink[];
 }
@@ -131,13 +135,14 @@ export interface ProgrammeView {
   readonly frame: FrameView & { readonly position: string };
 }
 
-/** A sung Mass: shown under its date, never a programme and never counted. */
+/** A sung Mass: shown in type under its date, never a programme and never counted. */
 export interface LiturgyView {
   readonly kind: "liturgy";
   readonly id: string;
   readonly title: string;
   readonly evening: EveningLine;
-  readonly image?: ImageMetadata;
+  /** What the Mass was and what the ensemble sang in it. */
+  readonly occasion?: string;
 }
 
 export interface FoundationProgrammes {
@@ -153,6 +158,9 @@ export interface RegisterWords {
   readonly quotation: string;
   /** A programme's composers past the first few: `{names}`. */
   readonly moreComposers: string;
+  /** The last concert of a festival, and a concert of a series: `{name}`. */
+  readonly finale: string;
+  readonly series: string;
 }
 
 export const fill = (template: string, slots: Readonly<Record<string, string>>): string =>
@@ -167,21 +175,24 @@ export function foundationProgrammes(
   words: RegisterWords,
   lang: Locale,
 ): FoundationProgrammes {
+  const eventOf = ({ name, href, kind, finale }: EveningFrame): NonNullable<EveningLine["event"]> => {
+    // An evening inside a festival, with no place in it on record, is the house's chip, all of it the link.
+    if (kind === "festival" && !finale) return { before: "", name: fill(KONCERTY_CHROME[lang].festivalChip, { name }), after: "", href };
+    const template = kind === "series" ? words.series : words.finale;
+    const [before, after, ...more] = template.split("{name}");
+    if (before === undefined || after === undefined || more.length > 0) {
+      throw new Error(`[foundationProgrammes] "${template}" (${lang}) must carry {name} exactly once.`);
+    }
+    return { before, name: kind === "series" ? name : fill(words.quotation, { text: name }), after, href };
+  };
+
   // A building keeps its Polish name in every locale, so it takes the Polish bindings in every
   // locale: "św." stays with its saint on the English and the French page too.
   const lineOf = (p: Performance): EveningLine => ({
     iso: p.date,
     date: romanDate(p.date),
     place: nbsp([p.town, p.place].filter(Boolean).join(", ")),
-    // A series' name already says what it is; a festival's is said by the house's chip.
-    ...(p.frame
-      ? {
-          frame: {
-            label: p.frame.kind === "series" ? p.frame.name : fill(KONCERTY_CHROME[lang].festivalChip, { name: p.frame.name }),
-            href: p.frame.href,
-          },
-        }
-      : {}),
+    ...(p.frame ? { event: eventOf(p.frame) } : {}),
     ...(p.partner ? { partner: p.partner } : {}),
     press: p.press,
   });
@@ -248,8 +259,8 @@ export function foundationProgrammes(
       if (early || sung.length !== 1) {
         throw new Error(`[foundationProgrammes] the liturgy "${id}" needs one evening, after the act: the strips before it hold programmes.`);
       }
-      const image = entry.data.about?.img;
-      after.push({ kind: "liturgy", id, title: head.title, evening: lineOf(head), ...(image ? { image: photo(image) } : {}) });
+      const occasion = overlayValue(concertKey(id, "occasion"), lang) ?? entry.data.occasion;
+      after.push({ kind: "liturgy", id, title: head.title, evening: lineOf(head), ...(occasion ? { occasion } : {}) });
       continue;
     }
     const programme = { id, title: head.title, ...(head.href ? { href: head.href } : {}), evenings: sung.map(lineOf) };
@@ -265,6 +276,7 @@ export function foundationProgrammes(
     after.push({
       ...programme,
       kind: "programme",
+      evenings: sung.map((p) => ({ ...lineOf(p), ...(p.free ? { admission: KONCERTY_CHROME[lang].freeAdmission } : {}) })),
       ...(verse ? { verse } : {}),
       composers: composersOf(entry),
       frame: { ...frameOf(entry, name, setting.cutFrom, sung), position: setting.position },

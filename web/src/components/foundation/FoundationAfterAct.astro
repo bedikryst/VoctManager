@@ -1,17 +1,20 @@
 ---
 /**
  * @file FoundationAfterAct.astro
- * @description What was sung after the foundation's act, on paper and in order: a liturgy as its
- *  day, its name and its place beside the building's dome, and each programme as its photograph,
- *  which widens to the window's edges as it is reached, over its title and facts.
- *  Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ * @description What was sung after the foundation's act, on paper and in order, each date with who
+ *  opened the door: a liturgy as its day, its name, its place and its occasion, and each programme
+ *  as its photograph, which widens to the window's edges as it is reached, over its title and its
+ *  evenings (ProgrammeFacts).
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 14, "The concerts after the act".
  *
- *  The dome turns with the scroll, as it does over anybody walking under it. The photograph widens
- *  by the paper around it leaving (WideningPaper). A browser without scroll timelines, reduced
- *  motion and print show both complete and still.
+ *  A PHOTOGRAPH STANDS OVER ITS OWN PROGRAMME ALONE. The liturgy is type, on the columns of the
+ *  statute's aims above it: no photograph of it exists, and another evening's or another church's
+ *  beside its date would be false.
+ *
+ *  The photograph widens by the paper around it leaving (WideningPaper). A browser without scroll
+ *  timelines, reduced motion and print show it complete and still.
  * @module components/foundation/FoundationAfterAct
  */
-import { Picture } from "astro:assets";
 import type { LiturgyView, ProgrammeView } from "../../lib/foundationProgrammes";
 import BleedImage from "../BleedImage.astro";
 import EveningNotes from "./EveningNotes.astro";
@@ -31,15 +34,11 @@ const { entries, liturgy, press } = Astro.props;
 {entries.map((entry) =>
   entry.kind === "liturgy" ? (
     <article class="vf-mass">
-      {entry.image && (
-        <div class="vf-mass-dome">
-          <Picture src={entry.image} formats={["avif", "webp"]} widths={[480, 720, 960, 1280]} width={Math.min(entry.image.width, 1280)} sizes="(min-width: 900px) 640px, 120vw" alt="" loading="lazy" decoding="async" />
-        </div>
-      )}
+      <p class="vf-mass-day"><time datetime={entry.evening.iso}>{entry.evening.date}</time>, {liturgy}</p>
       <div>
-        <p class="vf-mass-day"><time datetime={entry.evening.iso}>{entry.evening.date}</time>, {liturgy}</p>
         <h3 class="vf-mass-title">{entry.title}</h3>
         <p class="vf-mass-place">{entry.evening.place}</p>
+        {entry.occasion && <p class="vf-mass-occasion">{entry.occasion}</p>}
         <EveningNotes evening={entry.evening} press={press} />
       </div>
     </article>
@@ -64,15 +63,14 @@ const { entries, liturgy, press } = Astro.props;
 <style>
   .vf-mass, .vf-spread { --fact-gold: var(--candle-ink); color: var(--ink); }
 
-  .vf-mass { display: grid; gap: 28px var(--vf-column-gap); align-items: end; margin-inline: var(--vf-side); padding-block: clamp(64px, 9cqi, 130px); }
-  .vf-mass p, .vf-mass h3 { margin: 0; }
-  .vf-mass-dome { width: min(100%, 420px); aspect-ratio: 1; overflow: clip; border-radius: 50%; }
-  .vf-mass-dome :global(picture), .vf-mass-dome :global(img) { display: block; width: 100%; height: 100%; }
-  .vf-mass-dome :global(img) { object-fit: cover; object-position: 47% 50%; transform: scale(1.22); }
-  .vf-mass-day { font-size: clamp(19px, 2.2cqi, 32px); line-height: 1.2; font-variant-numeric: lining-nums; color: var(--fact-gold); }
-  .vf-mass .vf-mass-title { margin: 8px 0 14px; font-size: clamp(30px, 4cqi, 72px); font-style: italic; font-weight: 400; line-height: 1.06; letter-spacing: -.015em; text-wrap: balance; }
-  .vf-mass-place { font-size: var(--fp-reading); line-height: 1.45; text-wrap: pretty; }
-  @container (min-width: 768px) { .vf-mass { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+  /* More air under it than over it: the photograph below is the next programme's, not the Mass's. */
+  .vf-mass { display: grid; gap: 10px var(--vf-column-gap); margin-inline: var(--vf-side); padding-block: clamp(28px, 4cqi, 60px) clamp(92px, 11.5cqi, 172px); }
+  .vf-mass p { margin: 0; }
+  .vf-mass-day { font-size: var(--fp-reading); line-height: 1.3; color: var(--fact-gold); }
+  .vf-mass .vf-mass-title { margin: 0 0 16px; font-size: clamp(30px, 2.9cqi, 54px); font-style: italic; font-weight: 400; line-height: 1.06; letter-spacing: -.015em; text-wrap: balance; }
+  .vf-mass-place, .vf-mass-occasion { max-width: 40em; font-size: var(--fp-reading); line-height: 1.42; text-wrap: pretty; }
+  .vf-mass .vf-mass-occasion { margin: 10px 0 12px; }
+  @container (min-width: 768px) { .vf-mass { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: first baseline; } }
 
   .vf-spread-photo { position: relative; height: 100svh; min-height: 420px; overflow: clip; background: #080807; }
   .vf-spread-road { position: absolute; inset: 0; overflow: clip; transition: transform 1.6s var(--ease-slow); }
@@ -84,10 +82,8 @@ const { entries, liturgy, press } = Astro.props;
 
   @media screen and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .vf-mass-dome :global(img) { animation: vf-turn linear both; animation-timeline: view(); }
       .vf-spread-photo { view-timeline: --vf-widen; }
     }
   }
-  @keyframes vf-turn { from { transform: rotate(-16deg) scale(1.22); } to { transform: rotate(16deg) scale(1.22); } }
   @media (prefers-reduced-motion: reduce) { .vf-spread-road { transition: none; } }
 </style>
