@@ -14,6 +14,11 @@
  *  under the bar runs the window's whole width, and no word of the bar stands half on night and
  *  half on paper.
  *
+ *  THE SHEET IS THE LINK. It is in view from the scene's first moment to its last, so the keyboard
+ *  and a screen reader reach the document there; the same link in words, which the scene brings in
+ *  late, is for the eye and the pointer. Its picture is fetched with the page and decoded with its
+ *  paint: a reader who jumps here meets the document and not a blank sheet.
+ *
  *  WITHOUT THE MOTION IT IS ONE SCREEN. The track is longer than the window only where the timeline
  *  that fills it exists. Elsewhere, and in a window too low to hold the sheet, the act stands on
  *  paper complete.
@@ -42,15 +47,15 @@ const { date, iso, title, quote, source, registered, document: statute, aims } =
   <div class="vf-act-track">
     <div class="vf-act-stage" data-pin>
       <div class="vf-act-night" aria-hidden="true"><i data-bar-night="flat"></i><i></i><i></i><i></i></div>
-      <a class="vf-act-sheet" href={statute.href} tabindex="-1" aria-hidden="true">
-        <img src={statute.shot.src} srcset={statute.shot.srcset} sizes="(min-width: 768px) min(38vw, 66vh), 74vw" width={statute.shot.width} height={statute.shot.height} alt="" loading="lazy" decoding="async" />
+      <a class="vf-act-sheet" href={statute.href} aria-label={statute.label}>
+        <img src={statute.shot.src} srcset={statute.shot.srcset} sizes="(min-width: 768px) min(38vw, 66vh), 74vw" width={statute.shot.width} height={statute.shot.height} alt="" fetchpriority="low" decoding="sync" />
       </a>
       <div class="vf-act-text">
         <p class="vf-act-date"><time datetime={iso}>{date}</time></p>
         <h3 class="vf-act-name" id="vf-act-name">{title}</h3>
         <p class="vf-act-quote">{quote}</p>
         <p class="vf-act-source">{source}</p>
-        <p class="vf-act-facts">{registered}<br /><a class="vf-link" href={statute.href}>{statute.label}</a></p>
+        <p class="vf-act-facts">{registered}<br /><a class="vf-link" href={statute.href} tabindex="-1" aria-hidden="true">{statute.label}</a></p>
       </div>
     </div>
   </div>
@@ -89,6 +94,9 @@ const { date, iso, title, quote, source, registered, document: statute, aims } =
   /* White on the paper's near-white, so a hairline gives the sheet its edge. */
   .vf-act-sheet { display: block; justify-self: center; width: var(--sheet); }
   .vf-act-sheet img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 1018; background: #fff; outline: 1px solid var(--fp-rule); }
+
+  /* The pages' ring is ink, which the night swallows; this gold holds on both grounds. */
+  .vf-act .vf-act-sheet:focus-visible { outline: 3px solid var(--candle-display); outline-offset: 5px; }
 
   .vf-act-text { margin-top: 28px; }
   .vf-act-date { font-size: clamp(19px, 2.2cqi, 32px); line-height: 1.2; color: var(--candle-ink); }
