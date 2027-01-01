@@ -10,7 +10,9 @@
  *  photograph the visitor lands on after clicking it, so the two cannot come apart. What the page
  *  needs to know about a frame (the part that survives the crop, the dark a strip fades into) stands
  *  in STRIPS or in SPREADS under the frame's own name: a concert given a new opening stops the build
- *  until the new frame is set here as well.
+ *  until the new frame is set here as well. A strip may show another frame of its concert's gallery
+ *  (`shows`) where the opening does not hold in a fifth of a window; such a strip shares no
+ *  photograph with the concert's page, and the page turns as any other.
  *
  *  A CAPTION CARRIES ONLY WHAT THE CORPUS HOLDS. The evening and the hand come from the gallery
  *  entry of the frame, or of the frame it was cut from. An opening the gallery does not hold has no
@@ -44,6 +46,8 @@ interface FrameSetting {
 
 /** A frame shown as a strip (components/foundation/FoundationStrips). */
 interface StripSetting extends FrameSetting {
+  /** The frame of the concert's gallery the strip shows in place of its opening. */
+  readonly shows?: string;
   /** The photograph's own darkest tone, which the strip fades into under the type. */
   readonly ground: string;
   /** How much of the ground lies over the whole frame, 0–1, for one lit brighter than the evenings:
@@ -63,7 +67,7 @@ export interface StripCrop {
 
 const STRIPS: Readonly<Record<string, StripSetting>> = {
   "kd-wcielenie-5": { ground: "#150c08", at: { tall: "49% 50%", wide: "50% 33%", phone: "50% 45%" } },
-  "kd-wolanie-hero": { ground: "#0c0c0e", veil: 0.24, at: { tall: "84% 50%", wide: "50% 50%", phone: "50% 47%" } },
+  "kd-wolanie-hero": { shows: "kd-wolanie-5", ground: "#07080b", at: { tall: "13% 50%", wide: "50% 88%", phone: "50% 100%" } },
   "kd-9-kart-1": { ground: "#04070c", at: { tall: "22% 50%", wide: "40% 30%", phone: "40% 38%" } },
   "kd-hymn-hero": { ground: "#07050c", cutFrom: "kd-hymn-2", at: { tall: "50% 50%", wide: "50% 30%", phone: "50% 30%" } },
   "kd-aeternam-3": { ground: "#100a06", at: { tall: "60% 50%", wide: "50% 45%", phone: "50% 60%" } },
@@ -109,7 +113,8 @@ export interface StripView {
   readonly title: string;
   readonly href?: string;
   readonly evenings: readonly EveningLine[];
-  readonly frame: FrameView & { readonly ground: string; readonly veil: number; readonly at: StripCrop };
+  /** `opensPage`: the concert's page opens on the same photograph. */
+  readonly frame: FrameView & { readonly ground: string; readonly veil: number; readonly at: StripCrop; readonly opensPage: boolean };
 }
 
 /** A programme first sung after the act, with everything the record holds about it. */
@@ -208,11 +213,12 @@ export function foundationProgrammes(
     return { name, setting };
   };
 
-  const frameOf = (entry: Concert, name: string, { cutFrom }: FrameSetting, evenings: readonly Performance[]): FrameView => {
-    const source = cutFrom ?? name;
+  /** `listed`: the gallery's frame the facts come from, where it has to be there. */
+  const frameOf = (entry: Concert, name: string, listed: string | undefined, evenings: readonly Performance[]): FrameView => {
+    const source = listed ?? name;
     const shot = entry.data.gallery.find((frame) => frame.img === source);
-    if (cutFrom && !shot) {
-      throw new Error(`[foundationProgrammes] "${source}", the source of "${name}", is not in the gallery of "${entry.id}".`);
+    if (listed && !shot) {
+      throw new Error(`[foundationProgrammes] "${listed}", shown or cut for "${name}", is not in the gallery of "${entry.id}".`);
     }
     if (!shot) return bleedPair(name);
     const evening = evenings.find((p) => p.date === (shot.date ?? entry.data.date));
@@ -249,8 +255,9 @@ export function foundationProgrammes(
     const programme = { id, title: head.title, ...(head.href ? { href: head.href } : {}), evenings: sung.map(lineOf) };
     if (early) {
       const { name, setting } = settingOf(entry, STRIPS);
-      const { ground, veil = 0, at } = setting;
-      before.push({ ...programme, frame: { ...frameOf(entry, name, setting, sung), ground, veil, at } });
+      const { shows, cutFrom, ground, veil = 0, at } = setting;
+      const frame = frameOf(entry, shows ?? name, shows ?? cutFrom, sung);
+      before.push({ ...programme, frame: { ...frame, ground, veil, at, opensPage: !shows } });
       continue;
     }
     const { name, setting } = settingOf(entry, SPREADS);
@@ -260,7 +267,7 @@ export function foundationProgrammes(
       kind: "programme",
       ...(verse ? { verse } : {}),
       composers: composersOf(entry),
-      frame: { ...frameOf(entry, name, setting, sung), position: setting.position },
+      frame: { ...frameOf(entry, name, setting.cutFrom, sung), position: setting.position },
     });
   }
   return { before, after };

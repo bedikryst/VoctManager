@@ -92,7 +92,9 @@ async function srcset(
   format: "avif" | "webp",
 ): Promise<string> {
   const usable = widths.filter((w) => w <= img.width);
-  if (usable.length === 0) usable.push(img.width);
+  // A photograph smaller than the ladder ends it at its own width, or a dense screen never gets
+  // the pixels the file still has.
+  if (usable.length < widths.length && !usable.includes(img.width)) usable.push(img.width);
   const built = await Promise.all(
     usable.map((w) => getImage({ src: img, width: w, format })),
   );

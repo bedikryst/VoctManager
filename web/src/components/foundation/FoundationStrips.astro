@@ -13,9 +13,9 @@
  *  the scroll's own pace, and each strip follows the one before it until all stand level. What is
  *  not covered yet is the opening, so nothing here may paint a ground behind the strips.
  *
- *  THE STRIP LEADS TO ITS OWN PAGE. The photograph is the one the concert's page opens on
- *  (lib/foundationProgrammes) and is the same road as the title, so it stays out of the tab order
- *  and the accessibility tree.
+ *  THE STRIP LEADS TO ITS OWN PAGE. The photograph is the one the concert's page opens on, or
+ *  another of the same concert (lib/foundationProgrammes), and is the same road as the title, so it
+ *  stays out of the tab order and the accessibility tree.
  *
  *  ONE LINE ACROSS. Every title ends on one line and every first evening begins on the next, so the
  *  dates read from strip to strip.
@@ -38,7 +38,7 @@ const { programmes, press } = Astro.props;
 
 <div class="vf-strips fp-night" data-bar-night style={`--count: ${programmes.length}`}>
   {programmes.map(({ id, title, href, evenings, frame }, i) => (
-    <article class="vf-strip" data-frame-of={id} style={`--i: ${i}; --ground: ${frame.ground}; --veil: ${frame.veil}; --tall: ${frame.at.tall}; --wide: ${frame.at.wide}; --phone: ${frame.at.phone}`}>
+    <article class="vf-strip" data-frame-of={frame.opensPage ? id : undefined} style={`--i: ${i}; --ground: ${frame.ground}; --veil: ${frame.veil}; --tall: ${frame.at.tall}; --wide: ${frame.at.wide}; --phone: ${frame.at.phone}`}>
       <div class="vf-strip-photo">
         <a class="vf-strip-road" href={href} tabindex="-1" aria-hidden="true">
           <BleedImage desktop={frame.desktop} mobile={frame.mobile} alt="" position="var(--at)" still />
