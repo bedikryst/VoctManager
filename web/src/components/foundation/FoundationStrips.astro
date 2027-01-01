@@ -1,0 +1,134 @@
+---
+/**
+ * @file FoundationStrips.astro
+ * @description The programmes sung before the foundation was established, all in one window: a tall
+ *  strip of each one's photograph, side by side in the order they were first sung, with its title
+ *  and its evenings at the foot. In a window too narrow for that the strips lie down and stand one
+ *  under another. The record is read as a whole here; a programme's verse, composers and works are
+ *  on its concert's page, and the one photograph this page opens to the window's edges is the
+ *  foundation's own programme (FoundationAfterAct).
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 14.
+ *
+ *  THE STRIPS ENTER ONE AFTER ANOTHER, as the voices of the motet they cover do: the window rises at
+ *  the scroll's own pace, and each strip follows the one before it until all stand level. What is
+ *  not covered yet is the opening, so nothing here may paint a ground behind the strips.
+ *
+ *  THE STRIP LEADS TO ITS OWN PAGE. The photograph is the one the concert's page opens on
+ *  (lib/foundationProgrammes) and is the same road as the title, so it stays out of the tab order
+ *  and the accessibility tree.
+ *
+ *  ONE LINE ACROSS. Every title ends on one line and every first evening begins on the next, so the
+ *  dates read from strip to strip.
+ *
+ *  THE MOTION IS THE SCROLL'S. Transforms on a scroll timeline, off the main thread. A browser
+ *  without them, reduced motion and print show the strips level and still.
+ * @module components/foundation/FoundationStrips
+ */
+import type { StripView } from "../../lib/foundationProgrammes";
+import BleedImage from "../BleedImage.astro";
+import EveningNotes from "./EveningNotes.astro";
+
+interface Props {
+  programmes: readonly StripView[];
+  /** Leads the outlets that covered an evening ("Relacje:"). */
+  press: string;
+}
+const { programmes, press } = Astro.props;
+---
+
+<div class="vf-strips fp-night" data-bar-night style={`--count: ${programmes.length}`}>
+  {programmes.map(({ id, title, href, evenings, frame }, i) => (
+    <article class="vf-strip" data-frame-of={id} style={`--i: ${i}; --ground: ${frame.ground}; --veil: ${frame.veil}; --tall: ${frame.at.tall}; --wide: ${frame.at.wide}; --phone: ${frame.at.phone}`}>
+      <div class="vf-strip-photo">
+        <a class="vf-strip-road" href={href} tabindex="-1" aria-hidden="true">
+          <BleedImage desktop={frame.desktop} mobile={frame.mobile} alt="" position="var(--at)" still />
+        </a>
+      </div>
+      <h3 class="vf-strip-title">{href ? <a href={href}>{title}</a> : title}</h3>
+      <ol class="vf-strip-evenings">
+        {evenings.map((evening) => (
+          <li>
+            <time datetime={evening.iso}>{evening.date}</time>
+            <div>
+              <p>{evening.place}</p>
+              <EveningNotes evening={evening} press={press} />
+            </div>
+          </li>
+        ))}
+      </ol>
+      {frame.caption?.credit && <p class="vf-strip-credit"><span>{frame.caption.credit}</span></p>}
+    </article>
+  ))}
+</div>
+
+<style>
+  .vf-strips { --ink: #f3efe4; display: grid; color: var(--ink); }
+  /* Lying, a strip is as tall as its credit needs in the longest of the three languages. */
+  .vf-strip { --credit-top: 14px; --clear: clamp(128px, 21svh, 190px); position: relative; display: grid; align-content: end; min-height: calc(var(--credit-top) + 250px); padding: var(--clear) var(--vf-side) 20px; overflow: clip; background: var(--ground); }
+  /* The page's bar lies over the first one. */
+  .vf-strip:first-child { --credit-top: calc(var(--vf-bar) + 12px); --clear: calc(var(--vf-bar) + clamp(128px, 21svh, 190px)); }
+  /* The part of the photograph each shape keeps; the phone's own cut comes in at BleedImage's 760px. */
+  .vf-strip-photo { --at: var(--wide); }
+  @media (max-width: 760px) { .vf-strip-photo { --at: var(--phone); } }
+  .vf-strip > * { position: relative; margin: 0; pointer-events: none; }
+  /* Global, because an evening's links are EveningNotes' own. */
+  .vf-strip :global(a) { pointer-events: auto; }
+
+  .vf-strip > .vf-strip-photo { position: absolute; inset: 0; pointer-events: auto; }
+  .vf-strip-road { position: absolute; inset: 0; display: block; overflow: clip; transition: transform 1.6s var(--ease-slow); }
+  /* The veil of a frame lit brighter than the evenings, and the dark the type stands on. */
+  .vf-strip-photo::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(transparent calc(var(--clear) * .3), color-mix(in oklab, var(--ground) 52%, transparent) var(--clear), color-mix(in oklab, var(--ground) 84%, transparent) calc(var(--clear) + 64px), var(--ground)),
+      color-mix(in oklab, var(--ground) calc(var(--veil) * 100%), transparent);
+  }
+
+  .vf-strip-title { font-size: clamp(28px, 7.7cqi, 44px); font-style: italic; font-weight: 400; line-height: 1.04; letter-spacing: -.016em; text-wrap: balance; }
+  .vf-strip-title a { color: inherit; text-decoration: none; transition: color .5s; }
+  .vf-strip-evenings { list-style: none; display: grid; gap: 5px; padding: 0; font-size: 15px; line-height: 1.42; font-variant-numeric: lining-nums; }
+  .vf-strip > .vf-strip-evenings { margin-top: 10px; }
+  .vf-strip-evenings li { display: grid; grid-template-columns: 6.1em minmax(0, 1fr); column-gap: 8px; }
+  .vf-strip-evenings p { margin: 0; }
+  .vf-strip-evenings time { white-space: nowrap; color: var(--candle); }
+  /* The credit runs down the strip's own margin, off the type. Its place is the paragraph's and the
+     upright line the span's: in a vertical line `cqi` counts the window's height. */
+  .vf-strip > .vf-strip-credit { position: absolute; top: var(--credit-top); right: calc(var(--vf-side) * .5); translate: 50%; font-size: 13px; line-height: 1.4; white-space: nowrap; }
+  .vf-strip-credit span { --shade: color-mix(in oklab, var(--ground) 62%, transparent); display: block; writing-mode: vertical-rl; background: var(--shade); box-shadow: 0 0 10px 5px var(--shade); }
+
+  @media (hover: hover) {
+    .vf-strip:has(.vf-strip-road:hover, .vf-strip-title a:hover) .vf-strip-road { transform: scale(1.03); }
+    .vf-strip:has(.vf-strip-road:hover, .vf-strip-title a:hover) .vf-strip-title a { color: var(--candle); }
+  }
+
+  /* Side by side, from where a fifth of the window holds the longest word of a title. */
+  @container (min-width: 1100px) {
+    .vf-strips { --pad: clamp(18px, 1.55cqi, 36px); grid-template-columns: repeat(var(--count), minmax(0, 1fr)); grid-template-rows: 1fr auto; min-height: max(100svh, 600px); }
+    .vf-strip, .vf-strip:first-child { --credit-top: calc(var(--vf-bar) + 12px); grid-row: 1 / 3; grid-template-rows: subgrid; align-content: stretch; min-height: 0; padding: calc(var(--vf-bar) + 40px) var(--pad) clamp(28px, 5svh, 52px); }
+    /* The photograph ends where the evenings begin, so nobody in it stands behind the type. */
+    .vf-strip > .vf-strip-photo { --at: var(--tall); bottom: 23svh; }
+    /* In pixels: the type it carries is as tall in a low window as in a high one. */
+    .vf-strip-photo::after {
+      background:
+        linear-gradient(to top, var(--ground) 0, color-mix(in oklab, var(--ground) 80%, transparent) 100px, color-mix(in oklab, var(--ground) 54%, transparent) 235px, transparent 370px),
+        color-mix(in oklab, var(--ground) calc(var(--veil) * 100%), transparent);
+    }
+    .vf-strip-title { align-self: end; font-size: calc((100cqi / var(--count) - 2 * var(--pad)) / 6.2); }
+    .vf-strip > .vf-strip-evenings { align-content: start; gap: 12px; margin-top: clamp(14px, 2.4svh, 26px); font-size: clamp(15px, 1.12cqi, 19px); }
+    .vf-strip-evenings li { display: block; }
+    .vf-strip > .vf-strip-credit { right: calc(var(--pad) * .5); }
+  }
+
+  @media print { .vf-strip { break-inside: avoid; } }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (timeline-scope: --a) {
+      @container (min-width: 1100px) {
+        .vf-strips { view-timeline: --vf-strips; }
+        .vf-strip { animation: vf-enter linear both; animation-timeline: --vf-strips; animation-range: entry 0% entry 100%; }
+      }
+    }
+  }
+  @keyframes vf-enter { from { transform: translateY(calc(var(--i) * 17svh)); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .vf-strip-road { transition: none; } }
+</style>

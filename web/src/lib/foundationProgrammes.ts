@@ -1,16 +1,16 @@
 /**
  * @file foundationProgrammes.ts
  * @description The register of /fundacja as the page shows it: every programme once, with the
- *  evenings it was sung on, its verse, its composers and the photograph it is seen by, split at the
- *  foundation's act. Dates, places and press come from lib/foundationRecord; this module
+ *  evenings it was sung on and the photograph it is seen by, split at the foundation's act; one sung
+ *  after it also with its verse and its composers. Dates, places and press come from lib/foundationRecord; this module
  *  adds what the corpus says about the programme itself.
  *  Spec: docs/specs/web-foundation-build-2026-12.md § 12.
  *
  *  THE FRAME IS THE CONCERT PAGE'S OPENING. A programme is shown by its concert's `heroImg`, the
  *  photograph the visitor lands on after clicking it, so the two cannot come apart. What the page
- *  needs to know about a frame (the dark it fades into, the part that survives the crop) stands in
- *  FRAMES under the frame's own name: a concert given a new opening stops the build until the new
- *  frame is set here as well.
+ *  needs to know about a frame (the part that survives the crop, the dark a strip fades into) stands
+ *  in STRIPS or in SPREADS under the frame's own name: a concert given a new opening stops the build
+ *  until the new frame is set here as well.
  *
  *  A CAPTION CARRIES ONLY WHAT THE CORPUS HOLDS. The evening and the hand come from the gallery
  *  entry of the frame, or of the frame it was cut from. An opening the gallery does not hold has no
@@ -38,24 +38,45 @@ type Concert = CollectionEntry<"concerts">;
 const COMPOSERS_NAMED = 5;
 
 interface FrameSetting {
-  /** The photograph's own darkest tone, which the window fades into under the type. */
-  readonly ground: string;
-  /** `object-position` of the cover crop. */
-  readonly position: string;
-  /** How much of the ground lies over the whole frame, 0–1, for one lit brighter than the evenings:
-      its concert's page darkens it too. */
-  readonly veil?: number;
   /** The gallery frame a purpose-cut opening was cut from, whose facts its caption gives. */
   readonly cutFrom?: string;
 }
 
-const FRAMES: Readonly<Record<string, FrameSetting>> = {
-  "kd-wcielenie-5": { ground: "#150c08", position: "50% 40%" },
-  "kd-wolanie-hero": { ground: "#0c0c0e", position: "50% 50%", veil: 0.42 },
-  "kd-9-kart-1": { ground: "#04070c", position: "40% 40%" },
-  "kd-hymn-hero": { ground: "#07050c", position: "50% 30%", cutFrom: "kd-hymn-2" },
-  "kd-aeternam-3": { ground: "#100a06", position: "50% 30%" },
-  "kd-stworzenie-hero": { ground: "#0b0e10", position: "50% 60%" },
+/** A frame shown as a strip (components/foundation/FoundationStrips). */
+interface StripSetting extends FrameSetting {
+  /** The photograph's own darkest tone, which the strip fades into under the type. */
+  readonly ground: string;
+  /** How much of the ground lies over the whole frame, 0–1, for one lit brighter than the evenings:
+      its concert's page darkens it too. */
+  readonly veil?: number;
+  readonly at: StripCrop;
+}
+
+/** `object-position` of the cover crop, one for each shape a strip takes. */
+export interface StripCrop {
+  /** Standing beside the others: a fifth of the window wide and as tall as the window. */
+  readonly tall: string;
+  /** Lying under the others, as wide as the window: the landscape frame, then the phone's own cut. */
+  readonly wide: string;
+  readonly phone: string;
+}
+
+const STRIPS: Readonly<Record<string, StripSetting>> = {
+  "kd-wcielenie-5": { ground: "#150c08", at: { tall: "49% 50%", wide: "50% 33%", phone: "50% 45%" } },
+  "kd-wolanie-hero": { ground: "#0c0c0e", veil: 0.24, at: { tall: "84% 50%", wide: "50% 50%", phone: "50% 47%" } },
+  "kd-9-kart-1": { ground: "#04070c", at: { tall: "22% 50%", wide: "40% 30%", phone: "40% 38%" } },
+  "kd-hymn-hero": { ground: "#07050c", cutFrom: "kd-hymn-2", at: { tall: "50% 50%", wide: "50% 30%", phone: "50% 30%" } },
+  "kd-aeternam-3": { ground: "#100a06", at: { tall: "60% 50%", wide: "50% 45%", phone: "50% 60%" } },
+};
+
+/** A frame opened to the window's edges (components/foundation/FoundationAfterAct). */
+interface SpreadSetting extends FrameSetting {
+  /** `object-position` of the cover crop. */
+  readonly position: string;
+}
+
+const SPREADS: Readonly<Record<string, SpreadSetting>> = {
+  "kd-stworzenie-hero": { position: "50% 60%" },
 };
 
 export interface EveningLine {
@@ -76,6 +97,22 @@ export interface Verse {
   readonly source?: string;
 }
 
+interface FrameView {
+  readonly desktop: ImageMetadata;
+  readonly mobile: ImageMetadata;
+  readonly caption?: FrameCaption;
+}
+
+/** A programme first sung before the act, in its strip: what it was called, when and where. */
+export interface StripView {
+  readonly id: string;
+  readonly title: string;
+  readonly href?: string;
+  readonly evenings: readonly EveningLine[];
+  readonly frame: FrameView & { readonly ground: string; readonly veil: number; readonly at: StripCrop };
+}
+
+/** A programme first sung after the act, with everything the record holds about it. */
 export interface ProgrammeView {
   readonly kind: "programme";
   readonly id: string;
@@ -86,14 +123,7 @@ export interface ProgrammeView {
       anonymous work and a tradition name nobody and are left to "and others". */
   readonly composers: string;
   readonly evenings: readonly EveningLine[];
-  readonly frame: {
-    readonly desktop: ImageMetadata;
-    readonly mobile: ImageMetadata;
-    readonly ground: string;
-    readonly position: string;
-    readonly veil: number;
-    readonly caption?: FrameCaption;
-  };
+  readonly frame: FrameView & { readonly position: string };
 }
 
 /** A sung Mass: shown under its date, never a programme and never counted. */
@@ -107,7 +137,7 @@ export interface LiturgyView {
 
 export interface FoundationProgrammes {
   /** The programmes first sung before the foundation was established, oldest first. */
-  readonly before: readonly ProgrammeView[];
+  readonly before: readonly StripView[];
   /** What was sung after it, in order. */
   readonly after: readonly (ProgrammeView | LiturgyView)[];
 }
@@ -169,24 +199,27 @@ export function foundationProgrammes(
     return names && named.length < all.length ? fill(words.moreComposers, { names }) : names;
   };
 
-  const frameOf = (entry: Concert, evenings: readonly Performance[]): ProgrammeView["frame"] => {
+  const settingOf = <S extends FrameSetting>(entry: Concert, settings: Readonly<Record<string, S>>): { name: string; setting: S } => {
     const name = entry.data.heroImg;
-    const setting = name === undefined ? undefined : FRAMES[name];
+    const setting = name === undefined ? undefined : settings[name];
     if (!name || !setting) {
-      throw new Error(`[foundationProgrammes] "${entry.id}" opens on "${name ?? "no heroImg"}", which FRAMES does not set.`);
+      throw new Error(`[foundationProgrammes] "${entry.id}" opens on "${name ?? "no heroImg"}", which is not set for its side of the act.`);
     }
-    const source = setting.cutFrom ?? name;
+    return { name, setting };
+  };
+
+  const frameOf = (entry: Concert, name: string, { cutFrom }: FrameSetting, evenings: readonly Performance[]): FrameView => {
+    const source = cutFrom ?? name;
     const shot = entry.data.gallery.find((frame) => frame.img === source);
-    if (setting.cutFrom && !shot) {
+    if (cutFrom && !shot) {
       throw new Error(`[foundationProgrammes] "${source}", the source of "${name}", is not in the gallery of "${entry.id}".`);
     }
-    const shown = { ...bleedPair(name), ground: setting.ground, position: setting.position, veil: setting.veil ?? 0 };
-    if (!shot) return shown;
+    if (!shot) return bleedPair(name);
     const evening = evenings.find((p) => p.date === (shot.date ?? entry.data.date));
     if (shot.moment === "rehearsal" || !evening) {
       throw new Error(`[foundationProgrammes] "${source}" is no concert frame of an evening of "${entry.id}" in the register.`);
     }
-    return { ...shown, caption: registerCaption(shot, evenings.length > 1 ? evening : undefined, lang) };
+    return { ...bleedPair(name), caption: registerCaption(shot, evenings.length > 1 ? evening : undefined, lang) };
   };
 
   const byId = new Map(concerts.map((entry) => [entry.id, entry]));
@@ -197,7 +230,7 @@ export function foundationProgrammes(
     else evenings.set(p.concertId, [p]);
   }
 
-  const before: ProgrammeView[] = [];
+  const before: StripView[] = [];
   const after: (ProgrammeView | LiturgyView)[] = [];
   for (const [id, sung] of evenings) {
     const entry = byId.get(id);
@@ -207,22 +240,27 @@ export function foundationProgrammes(
     const early = head.date < FOUNDATION.foundedOn;
     if (head.liturgy) {
       if (early || sung.length !== 1) {
-        throw new Error(`[foundationProgrammes] the liturgy "${id}" needs one evening, after the act: the windows before it hold programmes.`);
+        throw new Error(`[foundationProgrammes] the liturgy "${id}" needs one evening, after the act: the strips before it hold programmes.`);
       }
       const image = entry.data.about?.img;
       after.push({ kind: "liturgy", id, title: head.title, evening: lineOf(head), ...(image ? { image: photo(image) } : {}) });
       continue;
     }
+    const programme = { id, title: head.title, ...(head.href ? { href: head.href } : {}), evenings: sung.map(lineOf) };
+    if (early) {
+      const { name, setting } = settingOf(entry, STRIPS);
+      const { ground, veil = 0, at } = setting;
+      before.push({ ...programme, frame: { ...frameOf(entry, name, setting, sung), ground, veil, at } });
+      continue;
+    }
+    const { name, setting } = settingOf(entry, SPREADS);
     const verse = verseOf(entry);
-    (early ? before : after).push({
+    after.push({
+      ...programme,
       kind: "programme",
-      id,
-      title: head.title,
-      ...(head.href ? { href: head.href } : {}),
       ...(verse ? { verse } : {}),
       composers: composersOf(entry),
-      evenings: sung.map(lineOf),
-      frame: frameOf(entry, sung),
+      frame: { ...frameOf(entry, name, setting, sung), position: setting.position },
     });
   }
   return { before, after };

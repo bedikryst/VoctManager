@@ -7,10 +7,10 @@
  *  what it has done and who answers for it, fast, and never persuades; money is /mecenat's.
  *  THE NIGHT AND THE PAPER (spec § 12). The page opens in the dark its concerts were sung in: the
  *  foundation's name with the ensemble's recording, what the foundation was established for as the
- *  rest of that name's sentence (FoundationOpening, spec § 14), and every programme sung before the
- *  foundation as a window of its own (FoundationWindows). The act of 15 IV 2026 turns the night into
- *  the paper of its statute (FoundationAct), and from there down the page is a document: what was
- *  sung since (FoundationAfterAct), then what the reader can do and who answers: the invitation
+ *  rest of that name's sentence (FoundationOpening, spec § 14), and the programmes sung before the
+ *  foundation side by side in one window (FoundationStrips). The act of 15 IV 2026 turns the night
+ *  into the paper of its statute (FoundationAct), and from there down the page is a document: what
+ *  was sung since (FoundationAfterAct), then what the reader can do and who answers: the invitation
  *  over the buildings that have hosted the cycle (FoundationInvitation), the board
  *  (FoundationBoard) and the registry (FoundationRegistry). The foot is night again
  *  (FoundationClosing).
@@ -63,7 +63,7 @@ import FoundationClosing from "../foundation/FoundationClosing.astro";
 import FoundationInvitation from "../foundation/FoundationInvitation.astro";
 import FoundationRegistry from "../foundation/FoundationRegistry.astro";
 import FoundationOpening from "../foundation/FoundationOpening.astro";
-import FoundationWindows from "../foundation/FoundationWindows.astro";
+import FoundationStrips from "../foundation/FoundationStrips.astro";
 import { videoAsset, videoAssetAv1 } from "../../lib/videos";
 import { photo } from "../../lib/photos";
 import { croppedShot } from "../../lib/croppedShot";
@@ -121,7 +121,7 @@ const purpose = {
 };
 
 // ── 2 · The concerts, and the act between them ──────────────────────────────────────────────
-// Every programme once, in the order of its first evening: a window each up to the foundation's
+// Every programme once, in the order of its first evening: a strip each up to the foundation's
 // act, on paper after it. The liturgy after the act is an entry of its own, never a programme.
 const programmes = foundationProgrammes(concerts, record, { quotation: t.quotation, moreComposers: copy.cycle.moreComposers }, lang);
 /** The statute's sentence quoted whole: its full stop stands where the locale sets it, inside the
@@ -254,10 +254,10 @@ const jsonLd = {
       <FoundationOpening lang={lang} legalForm={t.legalForm} purpose={purpose} listen={copy.opening.listen} pause={t.pause} filmAria={t.filmAria} film={film} />
     </div>
 
-    {/* The heading is for whoever moves by headings: to the eye the first window says it. */}
+    {/* The heading is for whoever moves by headings: to the eye the strips say it. */}
     <section id="koncerty" aria-labelledby="vf-record-name" data-pins data-after-opening>
       <h2 class="sr-only" id="vf-record-name">{copy.cycle.registerLabel}</h2>
-      <FoundationWindows programmes={programmes.before} press={copy.cycle.press} />
+      <FoundationStrips programmes={programmes.before} press={copy.cycle.press} />
       <FoundationAct
         date={romanDate(FOUNDATION.foundedOn)}
         title={copy.cycle.actRow}

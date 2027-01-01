@@ -6,15 +6,15 @@
  *  styles/transitions.css (the "photograph" direction).
  *
  *  ONE NAME ON BOTH PAGES. The element whose frame a concert's photograph fills carries
- *  `data-frame-of="<concert id>"`, on /fundacja's windows and on the concert's hero. A navigation
+ *  `data-frame-of="<concert id>"`, on /fundacja's strips and its spread and on the concert's hero. A navigation
  *  between two pages that show the same one takes the step; every other turns the leaf.
  *
- *  THE PHOTOGRAPH, NOT ITS CROP. The two pages crop one frame differently, and a window of /fundacja
- *  is nearly always caught half covered by its neighbour, so neither element can travel itself: two
- *  crops laid over each other show everything twice. What travels is a copy of the whole photograph,
+ *  THE PHOTOGRAPH, NOT ITS CROP. The two pages crop one frame differently, and a strip of /fundacja
+ *  shows a fifth of it, so neither element can travel itself: two crops laid over each other show
+ *  everything twice. What travels is a copy of the whole photograph,
  *  laid exactly over the one on the screen and moved to where the next page draws it. It waits
  *  behind the page, where only the transition's snapshot sees it. A frame lit brighter than the
- *  evenings lies under a veil on both pages (`--veil`, set on /fundacja's window); the copy wears it
+ *  evenings lies under a veil on both pages (`--veil`, set on /fundacja's strip); the copy wears it
  *  too, or the step would flash between two dark pages.
  *
  *  Nothing here decides where a link leads. Reduced motion, a browser without view transitions, a
@@ -25,7 +25,7 @@
 const DIRECTION = "photograph";
 /** The router's own attribute for the direction, held on `<html>` for the whole transition. */
 const DIRECTION_ATTRIBUTE = "data-astro-transition";
-/** Less of the photograph than this share of the window, and there is nothing to hold on to. */
+/** Less of the frame than this share in view, and there is nothing to hold on to. */
 const LEAST_IN_VIEW = 0.2;
 
 interface Box {
@@ -46,11 +46,10 @@ const framesOf = (root: ParentNode): HTMLElement[] => [...root.querySelectorAll<
 
 const photographIn = (frame: HTMLElement): HTMLImageElement | null => frame.querySelector<HTMLImageElement>("picture.bleed img");
 
-/** How much of the window's height the frame shows: a window of /fundacja is covered by the next. */
+/** How much of its height the frame shows, or of the window's where it is the taller. */
 const inView = (frame: HTMLElement): number => {
   const box = frame.getBoundingClientRect();
-  const cover = frame.matches("[data-window]") ? frame.nextElementSibling?.getBoundingClientRect().top : undefined;
-  return (Math.min(box.bottom, window.innerHeight, cover ?? Infinity) - Math.max(box.top, 0)) / window.innerHeight;
+  return (Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0)) / Math.min(box.height, window.innerHeight);
 };
 
 /** Where the whole photograph lies, past the crop its frame makes and under every transform on it.

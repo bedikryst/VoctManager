@@ -128,8 +128,8 @@ const registry = [FOUNDATION.name, FOUNDATION.addressLine, `KRS ${FOUNDATION.reg
     .mc-registry { font-size: 16px; }
     .mc-registry span { margin-right: clamp(16px, 2.2cqi, 32px); }
   }
-  /* The credit runs down the measure's right edge, as in /fundacja's windows, where the window is
-     high enough for the longest of them. */
+  /* The credit runs down the measure's right edge, where the window is high enough for the longest
+     of them. */
   @media (min-height: 820px) {
     @container (min-width: 900px) {
       .mc-credit { position: absolute; top: calc(var(--vf-bar) + 16px); right: calc(var(--vf-side) * .36); margin: 0; writing-mode: vertical-rl; white-space: nowrap; color: var(--ink); }
