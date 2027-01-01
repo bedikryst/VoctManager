@@ -5,9 +5,10 @@
 # answers whether the foundation exists, what it has done and who answers for it, and never
 # persuades: the opening is the foundation's name with its mark and registry line, what the
 # foundation was established for, and the ensemble's recording, which plays the film of a concert;
-# the register shows the record; the invitation, the board and the registry close it. The bar at the top names the page's four parts.
-# Asking and giving are /mecenat's.
-# Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.2, § 9, § 10, § 12).
+# the register shows the record, with the act in its middle, which says what the foundation is for in
+# the statute's words (§ 5); the invitation, the board and the registry close it. The bar at the top
+# names the page's four parts. Asking and giving are /mecenat's.
+# Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.2, § 9, § 10, § 12, § 14).
 #
 # Tone: the material, the statute and the register, in the third person. Every claim can be
 # checked on the page; no adjective of value, no promise. One sentence looks ahead and says "we":
@@ -53,20 +54,22 @@ purpose:
   entry: "Chcemy, żeby wstęp pozostał wolny."
 
 cycle:
-  # The heading of the programmes for a screen reader: to the eye the first window says it.
-  registerLabel: "Wszystkie koncerty cyklu"
+  # The heading of the concerts and of the act between them, for a screen reader: to the eye the
+  # first window says it.
+  registerLabel: "Koncerty i ustanowienie fundacji"
   # The act's heading, between the programmes sung before the foundation and those sung since. Its
   # date is the registry's.
   actRow: "Ustanowienie Fundacji VoctFoundation"
-  # Under the act: why the programmes sung before it stand on the foundation's page. The statute's
-  # own sentence, quoted whole and never paraphrased (§ 6 ust. 3, its first sentence), its full stop
-  # included: the page sets it inside or outside the marks as the language does. The citation and
-  # the resident ensemble's name (`registry.residentLabel`) follow it.
+  # Under the act: whom the foundation serves, after the opening has said it is for the ensemble. The
+  # statute's own sentence, quoted whole and never paraphrased (§ 5 ust. 1), its full stop included:
+  # the page sets it inside or outside the marks as the language does. Its words are the public
+  # benefit act's, which an evaluator looks for. The citation follows it.
   actQuote: >-
-    W celu zapewnienia ciągłości działalności artystycznej oraz rozwoju jakości wykonawczej
-    Fundacja może prowadzić działalność poprzez stały zespół artystyczny działający w formule
-    zespołu-rezydenta.
-  actQuoteSource: "Statut fundacji, § 6 ust. 3"
+    Fundacja działa w sferze zadań publicznych w zakresie kultury, sztuki i ochrony dóbr kultury
+    i dziedzictwa narodowego.
+  actQuoteSource: "Statut fundacji, § 5 ust. 1"
+  # The citation of the aims, which stand right under the act (`registry.goals`).
+  actAimsSource: "Statut fundacji, § 5 ust. 2"
   # A programme's composers past the first few: `{names}` is the list the page prints before it.
   moreComposers: "{names} i inni"
   # Follows the date of a sung Mass, after a comma; a Mass is never counted.
@@ -118,9 +121,10 @@ registry:
   representation: >-
     prezes zarządu lub wiceprezes, działający samodzielnie, albo dwóch członków zarządu działających
     łącznie (statut, § 13 ust. 2)
-  # Stands before the resident ensemble's name (data/foundation.ts) under the statute's sentence at
-  # the act: the statute's term from § 6 ust. 3.
+  # Labels the ensemble's name (data/foundation.ts) among the rows: the statute's term from
+  # § 6 ust. 3.
   residentLabel: "Zespół-rezydent"
+  # Printed at the act, under `cycle.actQuote`, and not among the registry's rows.
   # The statute's § 5 ust. 2 word for word, its lead-in included, which is what the accusative of
   # "ochronę" and "działalność edukacyjną" below hangs on: a grant officer checks a task against the
   # aims in the statute's own words. The page letters them a–g, as the statute does. `id` is what

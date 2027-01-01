@@ -1,10 +1,11 @@
 ---
 /**
  * @file FoundationRegistry.astro
- * @description The foundation's details and documents, the part a checker came for: on the first
- *  column what is copied (the register's rows and the address), on the two beside it what is read
- *  (the statute's aims, the non-distribution clause, the documents, the first report).
- *  Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ * @description The foundation's details and documents, the part a checker came for, in three
+ *  columns: what a form asks for (the name, the seat, the numbers, the dates), who oversees the
+ *  foundation, signs for it and answers its mail, and the documents with the first report and the
+ *  non-distribution clause. What the foundation is for stands at its act (FoundationAct).
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 12, § 14.
  *
  *  A NUMBER COPIES ITSELF. KRS, NIP and REGON are buttons: a click puts the digits alone on the
  *  clipboard (scripts/copy-fields), and the word beside them says so under the pointer, for the
@@ -22,10 +23,10 @@ interface Row {
 }
 interface Props {
   title: string;
+  /** The register's own data, then the people and bodies behind it; the address closes those. */
   rows: readonly Row[];
+  bodies: readonly Row[];
   contact: { readonly label: string; readonly mail: string };
-  goalsLabel: string;
-  goals: readonly { readonly text: string }[];
   legalNote: string;
   documentsLabel: string;
   documents: readonly { readonly href: string; readonly label: string }[];
@@ -34,13 +35,13 @@ interface Props {
       copy button ("Skopiuj: {what}"). */
   words: { readonly copy: string; readonly copied: string; readonly copyAria: string };
 }
-const { title, rows, contact, goalsLabel, goals, legalNote, documentsLabel, documents, reports, words } = Astro.props;
+const { title, rows, bodies, contact, legalNote, documentsLabel, documents, reports, words } = Astro.props;
 ---
 
 <section class="vf-part vf-registry" id="fundacja-i-dokumenty" aria-labelledby="vf-registry-name">
   <h2 class="vf-part-name" id="vf-registry-name">{title}</h2>
   <div class="vf-registry-columns">
-    <dl class="vf-rows">
+    <dl class="vf-rows vf-rows-data">
       {rows.map(({ term, value, copy }) => (
         <div>
           <dt>{term}</dt>
@@ -58,6 +59,15 @@ const { title, rows, contact, goalsLabel, goals, legalNote, documentsLabel, docu
           </dd>
         </div>
       ))}
+    </dl>
+
+    <dl class="vf-rows">
+      {bodies.map(({ term, value }) => (
+        <div>
+          <dt>{term}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
       <div>
         <dt>{contact.label}</dt>
         <dd class="vf-registry-contact">
@@ -68,36 +78,35 @@ const { title, rows, contact, goalsLabel, goals, legalNote, documentsLabel, docu
     </dl>
 
     <div class="vf-registry-read">
-      <h3 class="fp-label vf-registry-label">{goalsLabel}</h3>
-      {/* `role`: Safari drops a list's semantics with its markers, and the letters are drawn. */}
-      <ol class="vf-goals" role="list">
-        {goals.map((goal) => <li>{goal.text}</li>)}
-      </ol>
-      <p class="vf-registry-note">{legalNote}</p>
-
       <h3 class="fp-label vf-registry-label">{documentsLabel}</h3>
       <ul class="vf-documents">
         {documents.map((item) => <li><a class="vf-link" href={item.href}>{item.label}</a></li>)}
       </ul>
       <p class="vf-registry-note">{reports}</p>
+      <p class="vf-registry-note">{legalNote}</p>
     </div>
   </div>
 </section>
 
 <style>
   .vf-registry { padding-bottom: clamp(96px, 13cqi, 200px); }
-  .vf-registry-columns { display: grid; gap: 56px var(--vf-column-gap); }
-  @container (min-width: 720px) { .vf-registry-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: first baseline; } }
-  /* The register's own three columns from here: the rows on the first, the reading on the others. */
+  /* One under another the two lists of rows read as one; the documents keep their distance. */
+  .vf-registry-columns { display: grid; column-gap: var(--vf-column-gap); }
+  .vf-registry-read { margin-top: 56px; }
+  @container (min-width: 720px) {
+    .vf-registry-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; align-items: first baseline; }
+    .vf-rows-data { grid-row: 1 / 3; }
+  }
   @container (min-width: 1024px) {
-    .vf-registry-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .vf-registry-read { grid-column: 2 / -1; }
+    .vf-registry-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; }
+    .vf-rows-data { grid-row: auto; }
+    .vf-registry-read { margin-top: 0; }
   }
 
   /* The label over the value, a hairline under each row. */
   .vf-rows { margin: 0; }
   .vf-rows > div { padding: 12px 0 13px; border-bottom: 1px solid var(--fp-rule); }
-  .vf-rows > div:first-child { padding-top: 0; }
+  @container (min-width: 720px) { .vf-rows > div:first-child { padding-top: 0; } }
   .vf-rows dt { font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
   .vf-rows dd { margin: 0; font-size: var(--fp-reading); line-height: 1.42; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
   .vf-unbroken { white-space: nowrap; }
@@ -115,14 +124,7 @@ const { title, rows, contact, goalsLabel, goals, legalNote, documentsLabel, docu
   /* A finger gets the row's whole height. */
   @media (hover: none) { .vf-copy { margin-block: -8px; padding-block: 8px; } }
 
-  .vf-registry-label { display: block; margin: clamp(36px, 3.6cqi, 56px) 0 14px; }
-  .vf-registry-read > :first-child { margin-top: 0; }
+  .vf-registry-label { display: block; margin: 0 0 14px; }
   .vf-registry-note { margin: 22px 0 0; max-width: 52em; font-size: var(--fp-small); line-height: 1.6; color: var(--fp-muted); text-wrap: pretty; }
-  /* The aims lettered a–g, as § 5 ust. 2 letters them, so a citation by letter finds its line. The
-     letters are drawn, since a marker is set against its text and would leave the column's edge. */
-  .vf-goals { list-style: none; counter-reset: goal; display: grid; gap: 9px; max-width: 40em; margin: 0; padding: 0; font-size: var(--fp-reading); line-height: 1.5; }
-  .vf-goals li { counter-increment: goal; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); text-wrap: pretty; }
-  .vf-goals li::before { content: counter(goal, lower-alpha) "."; color: var(--fp-muted); }
-  .vf-documents { list-style: none; display: grid; gap: 12px var(--vf-column-gap); margin: 0; padding: 0; font-size: var(--fp-reading); line-height: 1.45; }
-  @container (min-width: 1024px) { .vf-documents { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .vf-documents { list-style: none; display: grid; gap: 12px; margin: 0; padding: 0; font-size: var(--fp-reading); line-height: 1.45; }
 </style>

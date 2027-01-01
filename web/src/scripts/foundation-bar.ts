@@ -13,6 +13,8 @@
  *
  *  THE GROUND is night while anything marked `data-bar-night` lies under the bar's middle. An
  *  element that is not drawn has no box, so an act without its motion is paper from the start.
+ *  Where it is marked "flat", it is the plain night and nothing lit passes under the words: the bar
+ *  lays no shade there, which would stand as a smear on the paper that opens next to it.
  *
  *  THE OPENING HAS PASSED when the part after it, `data-after-opening`, has come up over it: the
  *  opening holds still under that part, so its own box says nothing.
@@ -35,12 +37,13 @@ export function setupFoundationBar(bar: HTMLElement): () => void {
 
   const read = (): void => {
     const middle = bar.offsetHeight / 2;
-    const night = nights.some((el) => {
+    const night = nights.find((el) => {
       const box = el.getBoundingClientRect();
       return box.top <= middle && box.bottom > middle;
     });
     const ground = night ? "night" : "paper";
     if (bar.dataset.ground !== ground) bar.dataset.ground = ground;
+    bar.toggleAttribute("data-flat", night?.dataset.barNight === "flat");
 
     const height = window.innerHeight;
     const past = (next?.getBoundingClientRect().top ?? 0) < height * OPENING_LEFT;

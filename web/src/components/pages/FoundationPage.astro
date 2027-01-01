@@ -9,11 +9,11 @@
  *  foundation's name with the ensemble's recording, what the foundation was established for as the
  *  rest of that name's sentence (FoundationOpening, spec § 14), and the programmes sung before the
  *  foundation side by side in one window (FoundationStrips). The act of 15 IV 2026 turns the night
- *  into the paper of its statute (FoundationAct), and from there down the page is a document: what
- *  was sung since (FoundationAfterAct), then what the reader can do and who answers: the invitation
- *  over the buildings that have hosted the cycle (FoundationInvitation), the board
- *  (FoundationBoard) and the registry (FoundationRegistry). The foot is night again
- *  (FoundationClosing).
+ *  into the paper of its statute and says what the foundation is for (FoundationAct), and from there
+ *  down the page is a document: what was sung since (FoundationAfterAct), then what the reader can
+ *  do and who answers: the invitation over the buildings that have hosted the cycle
+ *  (FoundationInvitation), the board (FoundationBoard) and the registry (FoundationRegistry). The
+ *  foot is night again (FoundationClosing).
  *  The three route files differ only in `lang`. Spec: docs/specs/web-foundation-build-2026-12.md
  *  (§ 4.2, the reader; § 9–11, the parts on paper; § 12, the direction "Noc i papier" and its
  *  stages).
@@ -129,7 +129,7 @@ const programmes = foundationProgrammes(concerts, record, { quotation: t.quotati
 const statuteSentence = fill(t.quotedSentence, { text: copy.cycle.actQuote.trim().replace(/\.$/, "") });
 
 // The statute's first page, linked to the PDF it is page 1 of.
-const statuteShot = await croppedShot(statutePage, { aspect: statutePage.width / statutePage.height, widths: [300, 440, 720] });
+const statuteShot = await croppedShot(statutePage, { aspect: statutePage.width / statutePage.height, widths: [300, 440, 720, 1240] });
 
 // ── 3 · The film, in the opening ─────────────────────────────────────────────────────────────
 // The page's one sound: the professional film of the cycle's first programme. Its caption says these are excerpts,
@@ -186,6 +186,9 @@ const registryRows = [
   { term: "REGON", value: FOUNDATION.registry.regon, copy: true },
   { term: copy.registry.founded, value: longDate(FOUNDATION.foundedOn, lang) },
   { term: copy.registry.registered, value: longDate(FOUNDATION.registeredOn, lang) },
+];
+const registryBodies = [
+  { term: copy.registry.residentLabel, value: FOUNDATION.ensemble },
   { term: copy.registry.supervisionLabel, value: copy.registry.supervision },
   { term: copy.registry.representationLabel, value: copy.registry.representation },
 ];
@@ -261,10 +264,12 @@ const jsonLd = {
       <FoundationAct
         date={romanDate(FOUNDATION.foundedOn)}
         title={copy.cycle.actRow}
+        iso={FOUNDATION.foundedOn}
         quote={statuteSentence}
         source={copy.cycle.actQuoteSource}
-        resident={fill(t.datum, { label: copy.registry.residentLabel, value: FOUNDATION.ensemble })}
+        registered={fill(t.datum, { label: copy.registry.registered, value: romanDate(FOUNDATION.registeredOn) })}
         document={{ href: STATUTE_PATH, label: statuteLabel, shot: statuteShot }}
+        aims={{ label: copy.registry.goalsLabel, source: copy.cycle.actAimsSource, items: copy.registry.goals }}
       />
       <FoundationAfterAct entries={programmes.after} liturgy={copy.cycle.liturgy} press={copy.cycle.press} />
       <p class="vf-more vf-record-more"><a class="vf-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
@@ -282,9 +287,8 @@ const jsonLd = {
     <FoundationRegistry
       title={copy.registry.h2}
       rows={registryRows}
+      bodies={registryBodies}
       contact={{ label: copy.registry.contactLabel, mail: FOUNDATION.mail.foundation }}
-      goalsLabel={copy.registry.goalsLabel}
-      goals={copy.registry.goals}
       legalNote={copy.registry.legalNote}
       documentsLabel={copy.registry.documentsLabel}
       documents={documents}

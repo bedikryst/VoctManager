@@ -2,99 +2,170 @@
 /**
  * @file FoundationAct.astro
  * @description The foundation's act, where /fundacja turns from the night the concerts were sung in
- *  to the paper it is a legal person on. The statute's first page lies in the dark; the paper under
- *  it opens to the window's edges and is the page's ground from there down, and the page moves
- *  aside for the date, the act's name and the statute's sentence on a resident ensemble. The page
- *  opens the document it is the first sheet of.
- *  Spec: docs/specs/web-foundation-build-2026-12.md § 12.
+ *  to the paper it is a legal person on, and says whom the foundation serves. The statute's first
+ *  page lies in the dark; the paper under it opens to the window's edges and is the page's ground
+ *  from there down, and the sheet moves aside for the date, the act's name and the statute's
+ *  § 5 ust. 1. Under the scene, on the open paper, stand the aims of its ust. 2: the opening says
+ *  the foundation is for the ensemble, and this whole paragraph what both are for.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 14, "The act of 15 IV 2026".
  *
- *  THE PAPER OPENS BY THE NIGHT LEAVING. Four panels of night stand around the sheet and withdraw,
- *  each by its own size: the same picture as a widening crop, on transforms alone.
+ *  THE PAPER OPENS BY THE NIGHT LEAVING. Four panels of night stand around the sheet and withdraw
+ *  on transforms alone: the sides first, the top and the foot after them. So the edge that passes
+ *  under the bar runs the window's whole width, and no word of the bar stands half on night and
+ *  half on paper.
  *
- *  WITHOUT THE MOTION IT IS ONE SCREEN. The long scroll exists only where the timeline that fills
- *  it does. Elsewhere, and in a window too low to hold the sheet, the act stands on paper complete.
+ *  WITHOUT THE MOTION IT IS ONE SCREEN. The track is longer than the window only where the timeline
+ *  that fills it exists. Elsewhere, and in a window too low to hold the sheet, the act stands on
+ *  paper complete.
  * @module components/foundation/FoundationAct
  */
 import type { CroppedShot } from "../../lib/croppedShot";
 
 interface Props {
-  /** "15 IV 2026". */
+  /** "15 IV 2026", and the same day for a machine. */
   date: string;
+  iso: string;
   title: string;
-  /** The statute's sentence, in the locale's quotation marks. */
+  /** The statute's sentence, in the locale's quotation marks, and its citation. */
   quote: string;
-  /** Its citation, and the resident ensemble's name. */
   source: string;
-  resident: string;
+  /** The KRS entry with its date, on one line. */
+  registered: string;
   document: { readonly href: string; readonly label: string; readonly shot: CroppedShot };
+  /** The statute's list of aims, under its own lead-in and citation. */
+  aims: { readonly label: string; readonly source: string; readonly items: readonly { readonly text: string }[] };
 }
-const { date, title, quote, source, resident, document: statute } = Astro.props;
+const { date, iso, title, quote, source, registered, document: statute, aims } = Astro.props;
 ---
 
 <section class="vf-act" id="ustanowienie" aria-labelledby="vf-act-name">
-  <div class="vf-act-stage" data-pin>
-    <div class="vf-act-night" aria-hidden="true"><i data-bar-night></i><i></i><i></i><i></i></div>
-    <a class="vf-act-sheet" href={statute.href}>
-      <img src={statute.shot.src} srcset={statute.shot.srcset} sizes="(min-width: 768px) 24vw, 148px" width={statute.shot.width} height={statute.shot.height} alt="" loading="lazy" decoding="async" />
-      <span class="vf-act-label"><span>{statute.label}</span></span>
-    </a>
-    <div class="vf-act-text">
-      <p class="vf-act-date">{date}</p>
-      <h3 class="vf-act-name" id="vf-act-name">{title}</h3>
-      <p class="vf-act-quote">{quote}</p>
-      <p class="vf-act-source">{source}</p>
-      <p class="vf-act-source">{resident}</p>
+  <div class="vf-act-track">
+    <div class="vf-act-stage" data-pin>
+      <div class="vf-act-night" aria-hidden="true"><i data-bar-night="flat"></i><i></i><i></i><i></i></div>
+      <a class="vf-act-sheet" href={statute.href} tabindex="-1" aria-hidden="true">
+        <img src={statute.shot.src} srcset={statute.shot.srcset} sizes="(min-width: 768px) min(38vw, 66vh), 74vw" width={statute.shot.width} height={statute.shot.height} alt="" loading="lazy" decoding="async" />
+      </a>
+      <div class="vf-act-text">
+        <p class="vf-act-date"><time datetime={iso}>{date}</time></p>
+        <h3 class="vf-act-name" id="vf-act-name">{title}</h3>
+        <p class="vf-act-quote">{quote}</p>
+        <p class="vf-act-source">{source}</p>
+        <p class="vf-act-facts">{registered}<br /><a class="vf-link" href={statute.href}>{statute.label}</a></p>
+      </div>
     </div>
+  </div>
+
+  <div class="vf-act-aims">
+    <div>
+      <h4 class="fp-label vf-act-aims-label">{aims.label}</h4>
+      <p class="vf-act-source">{aims.source}</p>
+    </div>
+    {/* `role`: Safari drops a list's semantics with its markers, and the letters are drawn. */}
+    <ol class="vf-goals" role="list">
+      {aims.items.map((aim) => <li>{aim.text}</li>)}
+    </ol>
   </div>
 </section>
 
 <style>
-  .vf-act { --sheet: 148px; --sheet-top: 60px; background: var(--paper); }
-  .vf-act-stage { position: relative; display: grid; align-content: start; min-height: 100svh; padding: var(--sheet-top) var(--vf-side) 28px; overflow: clip; }
+  .vf-act { background: var(--paper); }
+  .vf-act p { margin: 0; }
+
+  /* The stage: a window, with the sheet over the text on a phone and beside it from there up.
+     `--sheet` is the sheet's width; its height follows the page's own ratio. On a phone it takes the
+     height the bar and the text leave (some 470px), so the two share one window. */
+  .vf-act-stage {
+    --sheet: clamp(104px, (100svh - 470px) * .7073, 180px);
+    --sheet-air: 20px;
+    position: relative;
+    display: grid;
+    align-content: start;
+    min-height: 100svh;
+    padding: calc(var(--vf-bar) + var(--sheet-air)) var(--vf-side) 28px;
+    overflow: clip;
+  }
   .vf-act-night { display: none; }
 
-  /* The sheet: white on the paper's near-white, so a hairline gives it its edge. */
-  .vf-act-sheet { position: relative; justify-self: center; width: var(--sheet); color: var(--ink); text-decoration: none; }
+  /* White on the paper's near-white, so a hairline gives the sheet its edge. */
+  .vf-act-sheet { display: block; justify-self: center; width: var(--sheet); }
   .vf-act-sheet img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 1018; background: #fff; outline: 1px solid var(--fp-rule); }
-  .vf-act-label { position: absolute; top: 100%; left: 50%; translate: -50%; margin-top: 8px; font-size: 15px; line-height: 1.4; white-space: nowrap; }
-  .vf-act-label span { padding-bottom: 1px; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size .5s var(--ease-slow); }
-  @media (hover: hover) { .vf-act-sheet:hover .vf-act-label span { background-size: 0 1px; background-position: 100% 100%; } }
 
-  .vf-act-text { margin-top: 48px; }
-  .vf-act-text > * { margin: 0; }
-  .vf-act-date { font-size: clamp(50px, 10.2cqi, 190px); font-style: italic; line-height: .95; letter-spacing: -.03em; white-space: nowrap; }
-  .vf-act-text .vf-act-name { margin: 16px 0 10px; font-size: clamp(23px, 2.6cqi, 38px); font-weight: 400; line-height: 1.16; letter-spacing: -.006em; text-wrap: balance; }
-  .vf-act-quote { max-width: 33em; font-size: clamp(16px, 1.5cqi, 21px); line-height: 1.42; text-wrap: pretty; }
-  .vf-act-text .vf-act-quote { margin-bottom: 12px; }
+  .vf-act-text { margin-top: 28px; }
+  .vf-act-date { font-size: clamp(19px, 2.2cqi, 32px); line-height: 1.2; color: var(--candle-ink); }
+  .vf-act-text .vf-act-name { margin: 4px 0 0; font-size: clamp(22px, 2.2cqi, 34px); font-weight: 400; line-height: 1.16; letter-spacing: -.006em; text-wrap: balance; }
+  .vf-act-text .vf-act-quote { margin: clamp(18px, 2.8cqi, 48px) 0 12px; font-size: clamp(23px, 2.9cqi, 54px); line-height: 1.2; letter-spacing: -.012em; text-wrap: balance; }
   .vf-act-source { font-size: var(--fp-small); line-height: 1.5; color: var(--fp-muted); }
+  .vf-act-text .vf-act-facts { margin-top: clamp(16px, 2.2cqi, 36px); font-size: var(--fp-reading); line-height: 1.6; }
+
+  /* The aims, on the columns the liturgy under them stands on. Lettered a–g, as § 5 ust. 2 letters
+     them, so a citation by letter finds its line; the letters are drawn, since a marker is set
+     against its text and would leave the column's edge. */
+  .vf-act-aims { display: grid; gap: 20px var(--vf-column-gap); margin-inline: var(--vf-side); padding-block: clamp(28px, 4cqi, 64px) clamp(40px, 5cqi, 80px); }
+  .vf-act-aims-label { margin: 0 0 4px; }
+  .vf-goals { list-style: none; counter-reset: goal; display: grid; gap: 9px; max-width: 40em; margin: 0; padding: 0; font-size: var(--fp-reading); line-height: 1.5; }
+  .vf-goals li { counter-increment: goal; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); text-wrap: pretty; }
+  .vf-goals li::before { content: counter(goal, lower-alpha) "."; color: var(--fp-muted); }
+
   @container (min-width: 768px) {
-    .vf-act { --sheet: clamp(200px, 23.6cqi, 440px); }
-    .vf-act-stage { grid-template-columns: minmax(0, 1fr) var(--sheet); column-gap: var(--vf-column-gap); align-content: center; align-items: center; padding-block: 72px; }
+    .vf-act-stage {
+      --sheet-air: 36px;
+      --sheet: max(180px, min(38cqi, (100svh - var(--vf-bar) - 2 * var(--sheet-air)) * .7073));
+      grid-template-columns: minmax(0, 1fr) var(--sheet);
+      column-gap: var(--vf-column-gap);
+      align-content: center;
+      align-items: center;
+      padding-bottom: var(--sheet-air);
+    }
     .vf-act-sheet { grid-area: 1 / 2; }
-    /* The sheet stands at the measure's right edge here, so its label keeps to the sheet's width. */
-    .vf-act-label { left: 0; translate: none; width: 100%; margin-top: 14px; font-size: 16px; white-space: normal; }
     .vf-act-text { grid-area: 1 / 1; margin: 0; }
-    .vf-act-text .vf-act-name { margin: 34px 0 18px; }
+    .vf-act-aims { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: first baseline; }
   }
 
   @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 600px) {
     @supports (animation-timeline: view()) {
-      .vf-act { --half: calc(var(--sheet) * .707); --open-x: calc(50cqi - var(--sheet) / 2); height: 280svh; view-timeline: --vf-act; }
-      .vf-act-stage { position: sticky; top: min(0px, 100svh - var(--pin-height, 100svh)); }
+      .vf-act-track { height: 180svh; view-timeline: --vf-act; }
+
+      /* Where the sheet lies in the dark: in the middle of what the bar leaves of the window, on a
+         phone larger than it will stand, so the document is recognised before it makes room. */
+      .vf-act-stage {
+        --from-scale: 1.75;
+        --middle: calc((100svh + var(--vf-bar)) / 2);
+        --half-x: calc(var(--sheet) * var(--from-scale) / 2);
+        --half-y: calc(var(--sheet) * var(--from-scale) * .707);
+        --from-x: 0px;
+        --from-y: calc(var(--middle) - var(--vf-bar) - var(--sheet-air) - var(--sheet) * .707);
+        /* On a phone the sides are narrow and the top is deep, on a desktop the other way round. */
+        --sides: contain 24%;
+        --ends: contain 12%;
+        position: sticky;
+        top: min(0px, 100svh - var(--pin-height, 100svh));
+      }
+
       .vf-act-night { display: block; }
-      .vf-act-night i { position: absolute; background: var(--night); animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --vf-act; animation-range: contain 6% contain 52%; }
-      .vf-act-night i:nth-child(1) { inset: 0 0 auto; height: calc(50svh - var(--half)); animation-name: vf-night-up; }
-      .vf-act-night i:nth-child(2) { inset: calc(50svh + var(--half)) 0 0; animation-name: vf-night-down; }
-      .vf-act-night i:nth-child(3) { inset: 0 auto 0 0; width: var(--open-x); animation-name: vf-night-left; }
-      .vf-act-night i:nth-child(4) { inset: 0 0 0 auto; width: var(--open-x); animation-name: vf-night-right; }
-      .vf-act-sheet { z-index: 1; animation: vf-sheet-aside linear both; animation-timeline: --vf-act; animation-range: contain 30% contain 62%; }
-      .vf-act-text > * { animation: vf-act-rise linear both; animation-timeline: --vf-act; animation-range: contain 46% contain 64%; }
-      /* The sheet's label waits until the sheet has come to rest: on its way up a phone the date
-         stands where the label passes. */
-      .vf-act-label { animation: vf-act-appear linear both; animation-timeline: --vf-act; animation-range: contain 60% contain 70%; }
-      .vf-act-text > :nth-child(2) { animation-range: contain 50% contain 68%; }
-      .vf-act-text > :nth-child(3) { animation-range: contain 54% contain 72%; }
-      .vf-act-text > :nth-child(n + 4) { animation-range: contain 58% contain 76%; }
+      /* Longhands: the minifier turns an `animation` shorthand with no name into `none`. */
+      .vf-act-night i { position: absolute; background: var(--night); animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --vf-act; }
+      .vf-act-night i:nth-child(1) { inset: 0 0 auto; height: calc(var(--middle) - var(--half-y)); animation-name: vf-night-up; }
+      .vf-act-night i:nth-child(2) { inset: calc(var(--middle) + var(--half-y)) 0 0; animation-name: vf-night-down; }
+      .vf-act-night i:nth-child(3) { inset: 0 auto 0 0; width: calc(50cqi - var(--half-x)); animation-name: vf-night-left; }
+      .vf-act-night i:nth-child(4) { inset: 0 0 0 auto; width: calc(50cqi - var(--half-x)); animation-name: vf-night-right; }
+      .vf-act-night i:nth-child(-n + 2) { animation-range: var(--ends) contain 60%; }
+      .vf-act-night i:nth-child(n + 3) { animation-range: contain 0% var(--sides); }
+
+      .vf-act-sheet { z-index: 1; animation: vf-sheet-aside linear both; animation-timeline: --vf-act; animation-range: contain 24% contain 66%; }
+      .vf-act-text > * { animation: vf-act-rise linear both; animation-timeline: --vf-act; animation-range: contain 50% contain 68%; }
+      .vf-act-text > :nth-child(3) { animation-range: contain 54% contain 73%; }
+      .vf-act-text > :nth-child(n + 4) { animation-range: contain 60% contain 79%; }
+    }
+  }
+  @container (min-width: 768px) {
+    @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 600px) {
+      .vf-act-stage {
+        --from-scale: 1;
+        --from-x: calc(var(--vf-side) + var(--sheet) / 2 - 50cqi);
+        --from-y: calc((100svh - var(--pin-height, 100svh)) / 2);
+        --sides: contain 46%;
+        --ends: contain 38%;
+      }
     }
   }
   /* Past their own size by two pixels: a fraction of one left at the edge would rule a hairline. */
@@ -102,12 +173,7 @@ const { date, title, quote, source, resident, document: statute } = Astro.props;
   @keyframes vf-night-down { to { transform: translateY(calc(100% + 2px)); } }
   @keyframes vf-night-left { to { transform: translateX(calc(-100% - 2px)); } }
   @keyframes vf-night-right { to { transform: translateX(calc(100% + 2px)); } }
-  @keyframes vf-act-rise { from { transform: translateY(90px); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes vf-act-appear { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes vf-act-rise { from { transform: translateY(70px); opacity: 0; } to { transform: none; opacity: 1; } }
   /* From the window's middle to its own place: up on a phone, to the right beside the text. */
-  @keyframes vf-sheet-aside { from { transform: translate(var(--from-x, 0px), var(--from-y, 0px)); } to { transform: none; } }
-  .vf-act-sheet { --from-y: calc(50svh - var(--sheet-top) - var(--sheet) * .707); }
-  @container (min-width: 768px) {
-    .vf-act-sheet { --from-x: calc(var(--vf-side) + var(--sheet) / 2 - 50cqi); --from-y: 0px; }
-  }
+  @keyframes vf-sheet-aside { from { transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale)); } to { transform: none; } }
 </style>
