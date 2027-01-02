@@ -33,8 +33,8 @@ interface BuildingFrame {
 const BUILDINGS: Readonly<Record<string, BuildingFrame>> = {
   "2024-01-20": { img: "kd-wcielenie-5", position: "50% 40%" },
   "2024-06-01": { img: "kd-wolanie-5", position: "52% 50%" },
-  "2024-09-08": { img: "kd-9-kart-8", position: "22% 50%" },
-  "2024-09-17": { img: "kd-9-kart-9", position: "52% 50%" },
+  "2024-09-08": { img: "kd-9-kart-9", position: "52% 50%" },
+  "2024-09-17": { img: "kd-9-kart-8", position: "22% 50%" },
   "2025-02-22": { img: "kd-hymn-2", position: "50% 50%" },
   "2025-09-14": { img: "kd-aeternam-0", position: "50% 50%" },
   "2025-10-18": { img: "kd-aeternam-8", position: "50% 50%" },
