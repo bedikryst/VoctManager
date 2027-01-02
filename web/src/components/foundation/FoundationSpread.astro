@@ -109,6 +109,7 @@ const { frame } = programme;
   .vf-spread-foot :global(.vf-reel-clock) { font-size: 16px; font-variant-numeric: lining-nums tabular-nums; color: color-mix(in oklab, var(--ink) 84%, var(--night)); }
   .vf-spread-foot :global(.vf-reel:disabled) { cursor: default; }
   .vf-spread-foot :global(.vf-reel:disabled :is(.vf-reel-sign, .vf-reel-clock)) { visibility: hidden; }
+  @media (scripting: none) { .vf-spread-foot :global(.vf-reel) { display: none; } }
   @media (max-width: 559px) { .vf-spread-words { flex-direction: column; } }
   @media (max-width: 350px) { .vf-spread-foot :global(.vf-reel) { gap: 12px; font-size: 19px; } }
 
