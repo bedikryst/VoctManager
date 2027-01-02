@@ -185,26 +185,25 @@ const board = FOUNDATION.board.map((member) => {
 
 const firstYear = Number(FOUNDATION.foundedOn.slice(0, 4));
 const reportsLine = fill(copy.registry.reports.replace(" {year}", unbroken), { year: String(firstYear), approvalYear: String(firstYear + 1) });
-const registryRows = [
-  { term: copy.registry.name, value: FOUNDATION.name },
-  // In its pieces, so the column breaks it at the comma, never at the postcode's hyphen.
-  { term: copy.registry.seat, value: FOUNDATION.addressLine.split(", ") },
-  { term: "KRS", value: FOUNDATION.registry.krs, copy: true },
-  { term: "NIP", value: FOUNDATION.registry.nip, copy: true },
-  { term: "REGON", value: FOUNDATION.registry.regon, copy: true },
-  { term: copy.registry.founded, value: longDate(FOUNDATION.foundedOn, lang) },
-  { term: copy.registry.registered, value: longDate(FOUNDATION.registeredOn, lang) },
+const registryNumbers = [
+  { term: "KRS", value: FOUNDATION.registry.krs },
+  { term: "NIP", value: FOUNDATION.registry.nip },
+  { term: "REGON", value: FOUNDATION.registry.regon },
 ];
 const registryBodies = [
-  { term: copy.registry.residentLabel, value: FOUNDATION.ensemble },
-  { term: copy.registry.supervisionLabel, value: copy.registry.supervision },
   { term: copy.registry.representationLabel, value: copy.registry.representation },
+  { term: copy.registry.supervisionLabel, value: copy.registry.supervision },
+];
+const registryDates = [
+  { term: copy.registry.founded, value: longDate(FOUNDATION.foundedOn, lang) },
+  { term: copy.registry.registered, value: longDate(FOUNDATION.registeredOn, lang) },
+  { term: copy.registry.residentLabel, value: FOUNDATION.ensemble },
 ];
 // The file's kind and language in one piece: a line never ends inside the bracket.
 const statuteLabel = copy.registry.statuteLink.replace(/\(.+\)/, unbroken);
+// The privacy policy is a road of the foot, a window lower.
 const documents = [
   { href: STATUTE_PATH, label: statuteLabel },
-  { href: localizePath("/polityka-prywatnosci", lang), label: copy.registry.privacyLink },
   { href: localizePath("/regulamin-darowizn", lang), label: copy.registry.termsLink },
   { href: localizePath("/press", lang), label: copy.registry.pressLink },
 ];
@@ -302,13 +301,15 @@ const jsonLd = {
     />
     <FoundationRegistry
       title={copy.registry.h2}
-      rows={registryRows}
+      name={{ term: copy.registry.name, value: FOUNDATION.name }}
+      seat={{ term: copy.registry.seat, pieces: FOUNDATION.addressLine.split(", ") }}
+      numbers={registryNumbers}
       bodies={registryBodies}
-      legalNote={copy.registry.legalNote}
-      documentsLabel={copy.registry.documentsLabel}
+      dates={registryDates}
       documents={documents}
       reports={reportsLine}
-      words={{ copy: t.copy, copied: t.copied }}
+      legalNote={copy.registry.legalNote}
+      words={{ copy: t.copy, copied: t.copied, copyAll: t.copyAll, copyAria: t.copyAria }}
     />
   </main>
 

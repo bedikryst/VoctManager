@@ -116,6 +116,7 @@ board:
 
 registry:
   h2: "Dane i dokumenty"
+  # These two are spoken before the name and the address; on the page both stand without a label.
   name: "Nazwa"
   seat: "Siedziba"
   founded: "Ustanowiona"
@@ -171,9 +172,7 @@ registry:
     pokrycie kosztów niezbędnych do prowadzenia działalności. Dochód Fundacji nie podlega podziałowi
     między Fundatora, członków organów Fundacji ani inne osoby związane z Fundacją (statut, § 24
     ust. 2–3).
-  documentsLabel: "Dokumenty"
   statuteLink: "Statut fundacji (PDF)"
-  privacyLink: "Polityka prywatności"
   # Links the terms' own page, /regulamin-darowizn.
   termsLink: "Regulamin darowizn"
   pressLink: "Materiały dla mediów"

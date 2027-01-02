@@ -82,7 +82,7 @@ body:is(.page-fundacja, .page-mecenat) {
   outline-offset: 3px;
 }
 
-/* The label over a list: the aims, the documents. */
+/* The label over a list: the statute's aims. */
 .fp-label {
   font-family: inherit;
   font-size: var(--fp-label);

@@ -67,9 +67,7 @@ const foundationCopySchema = z
         goalsLabel: z.string(),
         goals: z.array(z.object({ id: z.string(), text: z.string() }).strict()).min(1),
         legalNote: z.string(),
-        documentsLabel: z.string(),
         statuteLink: z.string(),
-        privacyLink: z.string(),
         termsLink: z.string(),
         pressLink: z.string(),
         reports: z.string(),
@@ -245,8 +243,8 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     label: "Dane · nagłówek",
     note: "Also this part's name in the bar at the page's top, so three words at most.",
   },
-  { kind: "field", path: "registry.name", label: "Dane · nazwa" },
-  { kind: "field", path: "registry.seat", label: "Dane · siedziba" },
+  { kind: "field", path: "registry.name", label: "Dane · nazwa", note: "Read only by a screen reader, before the foundation's name." },
+  { kind: "field", path: "registry.seat", label: "Dane · siedziba", note: "Read only by a screen reader, before the address." },
   { kind: "field", path: "registry.founded", label: "Dane · data ustanowienia" },
   {
     kind: "field",
@@ -285,9 +283,7 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     label: "Dane · nota prawna",
     note: "The non-distribution clause, the statute's § 24 ust. 2–3 word for word, with the citation at its end. /kontakt states the same fact in one clause; this is the full form. Translate as a legal text, faithfully.",
   },
-  { kind: "field", path: "registry.documentsLabel", label: "Dokumenty · etykieta" },
   { kind: "field", path: "registry.statuteLink", label: "Dokumenty · statut" },
-  { kind: "field", path: "registry.privacyLink", label: "Dokumenty · polityka prywatności" },
   { kind: "field", path: "registry.termsLink", label: "Dokumenty · regulamin darowizn" },
   { kind: "field", path: "registry.pressLink", label: "Dokumenty · materiały dla mediów" },
   {
@@ -337,6 +333,8 @@ export interface FoundationChrome {
   /** The copy-to-clipboard affordance, resting and flashed. */
   readonly copy: string;
   readonly copied: string;
+  /** The button under the foundation's details: the name, the seat and the three numbers at once. */
+  readonly copyAll: string;
   /** The opening's button while the film plays; it keeps its place, so the word is a pause. */
   readonly pause: string;
   /** Accessible name of a copy button. `{what}` is the field's own label, already localized. */
@@ -355,6 +353,7 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     filmAria: "Film z koncertu",
     copy: "Kopiuj",
     copied: "Skopiowano",
+    copyAll: "Kopiuj wszystko",
     copyAria: "Skopiuj: {what}",
     pause: "Zatrzymaj",
   },
@@ -369,6 +368,7 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     filmAria: "Film of a concert",
     copy: "Copy",
     copied: "Copied",
+    copyAll: "Copy all",
     copyAria: "Copy: {what}",
     pause: "Pause",
   },
@@ -383,6 +383,7 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     filmAria: "Film d'un concert",
     copy: "Copier",
     copied: "Copié",
+    copyAll: "Tout copier",
     copyAria: "Copier : {what}",
     pause: "Pause",
   },

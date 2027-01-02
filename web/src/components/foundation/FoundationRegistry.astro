@@ -1,75 +1,88 @@
 ---
 /**
  * @file FoundationRegistry.astro
- * @description The foundation's details and documents, the part a checker came for, in three
- *  columns: what a form asks for (the name, the seat, the numbers, the dates), who oversees the
- *  foundation and signs for it, and the documents with the first report and the non-distribution
- *  clause. What the foundation is for stands at its act (FoundationAct), its address under the
- *  people who answer it (FoundationBoard).
- *  Spec: docs/specs/web-foundation-build-2026-12.md § 12, § 14.
+ * @description The foundation's details and documents, the part a checker came for. WHAT IS COPIED
+ *  IS LARGE AND WHAT IS READ IS SMALL. The five things a contract, an invoice or a grant form asks
+ *  for (the name, the seat, KRS, NIP, REGON) stand in the order a contract writes them, at the size
+ *  of something to be read across a desk. Under them, in the page's reading size: who signs for the
+ *  foundation and who oversees it, the dates, the documents with the first report and the
+ *  non-distribution clause. What the foundation is for stands at its act (FoundationAct), its
+ *  address under the people who answer it (FoundationBoard).
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 14.
  *
- *  A NUMBER COPIES ITSELF. KRS, NIP and REGON are buttons: a click puts the digits alone on the
- *  clipboard (scripts/copy-fields), and the word beside them says so under the pointer, for the
- *  keyboard, and at all times on a touch screen (`.vf-copy`, styles/foundation-page.css). With
- *  scripts off the buttons go (styles/base.css) and the digits stand as plain text.
+ *  TWO WAYS TO COPY (scripts/copy-fields). A number is a button and puts its digits alone on the
+ *  clipboard, for a form with fields; "copy all" puts the five down as lines, for a contract or an
+ *  invoice. It is always in sight, so a reader with a mouse, who sees a number's own copy word only
+ *  under the pointer, knows that the details copy. The name and the seat stay plain text, which can
+ *  be selected. With scripts off the buttons go (styles/base.css) and the digits stand as text.
+ *
+ *  NOTHING MOVES and there is no photograph: whoever is here is copying, and what
+ *  they copy is itself the largest thing between the board's names and the foot.
  * @module components/foundation/FoundationRegistry
  */
 
 interface Row {
   readonly term: string;
-  /** A value in pieces is one line broken only between them. */
-  readonly value: string | readonly string[];
-  readonly copy?: boolean;
+  readonly value: string;
 }
 interface Props {
   title: string;
-  /** The register's own data, then the people and bodies behind it. */
-  rows: readonly Row[];
+  /** Their terms are for a screen reader: to the eye a name and an address say what they are. */
+  name: Row;
+  /** The address in its pieces; a line breaks only between them. */
+  seat: { readonly term: string; readonly pieces: readonly string[] };
+  numbers: readonly Row[];
+  /** Who signs and who oversees, in a contract's order right after the numbers; then the dates. */
   bodies: readonly Row[];
-  legalNote: string;
-  documentsLabel: string;
+  dates: readonly Row[];
   documents: readonly { readonly href: string; readonly label: string }[];
   reports: string;
-  /** The copy word at rest and once it has copied. */
-  words: { readonly copy: string; readonly copied: string };
+  legalNote: string;
+  /** The copy word at rest and once it has copied, the button for all five, and the accessible name
+      of a copy button ("Skopiuj: {what}"). */
+  words: { readonly copy: string; readonly copied: string; readonly copyAll: string; readonly copyAria: string };
 }
-const { title, rows, bodies, legalNote, documentsLabel, documents, reports, words } = Astro.props;
+const { title, name, seat, numbers, bodies, dates, documents, reports, legalNote, words } = Astro.props;
+
+const everything = [name.value, seat.pieces.join(", "), ...numbers.map(({ term, value }) => `${term} ${value}`)].join("\n");
 ---
 
 <section class="vf-part vf-registry" id="fundacja-i-dokumenty" aria-labelledby="vf-registry-name">
   <h2 class="vf-part-name" id="vf-registry-name">{title}</h2>
-  <div class="vf-registry-columns">
-    <dl class="vf-rows vf-rows-data">
-      {rows.map(({ term, value, copy }) => (
-        <div class:list={[copy && "vf-copy-row"]}>
-          <dt>{term}</dt>
-          <dd>
-            {typeof value !== "string" ? (
-              value.map((piece, k) => <>{k > 0 && ", "}<span class="vf-unbroken">{piece}</span></>)
-            ) : copy ? (
-              <>
-                <button type="button" class="vf-copy" data-copy={value} data-copied={words.copied}>{value} <span class="copy-label vf-copy-word">{words.copy}</span></button>
-                <noscript>{value}</noscript>
-              </>
-            ) : (
-              value
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
 
-    <dl class="vf-rows">
-      {bodies.map(({ term, value }) => (
-        <div>
-          <dt>{term}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
+  <dl class="vf-take">
+    <div>
+      <dt class="sr-only">{name.term}</dt>
+      <dd>{name.value}</dd>
+    </div>
+    <div>
+      <dt class="sr-only">{seat.term}</dt>
+      <dd>{seat.pieces.map((piece, k) => <>{k > 0 && ", "}<span class="vf-unbroken">{piece}</span></>)}</dd>
+    </div>
+    {numbers.map(({ term, value }) => (
+      <div class="vf-take-number vf-copy-row">
+        <dt>{term}</dt>
+        <dd>
+          <button type="button" class="vf-copy" data-copy={value} data-copied={words.copied} aria-label={words.copyAria.replace("{what}", `${term} ${value}`)}>{value}<span class="copy-label vf-copy-word">{words.copy}</span></button>
+          <noscript>{value}</noscript>
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <p class="vf-take-all"><button type="button" class="vf-copy" data-copy={everything} data-copied={words.copied}><span class="copy-label">{words.copyAll}</span></button></p>
 
-    <div class="vf-registry-read">
-      <h3 class="fp-label vf-registry-label">{documentsLabel}</h3>
+  <div class="vf-read">
+    {[bodies, dates].map((rows) => (
+      <dl class="vf-rows">
+        {rows.map(({ term, value }) => (
+          <div>
+            <dt>{term}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    ))}
+    <div class="vf-papers">
       <ul class="vf-documents">
         {documents.map((item) => <li><a class="vf-link" href={item.href}>{item.label}</a></li>)}
       </ul>
@@ -81,29 +94,57 @@ const { title, rows, bodies, legalNote, documentsLabel, documents, reports, word
 
 <style>
   .vf-registry { padding-bottom: clamp(96px, 13cqi, 200px); }
-  /* One under another the two lists of rows read as one; the documents keep their distance. */
-  .vf-registry-columns { display: grid; column-gap: var(--vf-column-gap); }
-  .vf-registry-read { margin-top: 56px; }
+  .vf-registry :is(dl, dd) { margin: 0; }
+  .vf-unbroken { white-space: nowrap; }
+
+  /* ── What is copied ──────────────────────────────────────────────────────────────────────────
+     One size for the five. On a phone the name takes two lines and the address breaks at its comma,
+     so the size is the street's, which is the longest piece. Over a number its term and its copy word
+     share one line, `--take-term` high: the word keeps to the digits' right end, so "copied", which
+     is longer, moves nothing, and the button covers that line too, for a finger. */
+  .vf-take {
+    --take-term: 24px;
+    display: grid;
+    gap: .16em var(--vf-column-gap);
+    font-size: clamp(min(34px, 8.6cqi), 3.6cqi, 66px);
+    line-height: 1.14;
+    letter-spacing: -.014em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--ink);
+  }
+  .vf-take-number { margin-top: .36em; }
+  .vf-take-number dt, .vf-take-number .vf-copy-word { font-size: var(--fp-small); line-height: var(--take-term); letter-spacing: 0; }
+  .vf-take-number dt { color: var(--fp-muted); }
+  .vf-take-number .vf-copy { position: relative; display: block; margin-block: calc(-1 * var(--take-term)) 0; padding-block: var(--take-term) 0; line-height: inherit; letter-spacing: inherit; }
+  .vf-take-number .vf-copy-word { position: absolute; top: 0; right: 0; }
+  @container (min-width: 800px) {
+    .vf-take { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vf-take > :not(.vf-take-number) { grid-column: 1 / -1; }
+  }
+
+  .vf-take-all { margin: clamp(22px, 2cqi, 34px) 0 0; font-size: var(--fp-reading); line-height: 1.45; }
+  .vf-take-all .vf-copy { color: var(--candle-ink); transition: color .3s; }
+  @media (hover: hover) { .vf-take-all .vf-copy:hover { color: var(--ink); } }
+
+  /* ── What is read ────────────────────────────────────────────────────────────────────────────
+     The label over the value, a hairline between rows. One under another the two lists read as one;
+     the documents keep their distance. */
+  .vf-read { display: grid; column-gap: var(--vf-column-gap); margin-top: clamp(52px, 5.4cqi, 88px); }
+  .vf-rows > div { padding-block: 12px 13px; }
+  .vf-rows > div + div, .vf-rows + .vf-rows > div:first-child { border-top: 1px solid var(--fp-rule); }
+  .vf-rows:first-child > div:first-child { padding-top: 0; }
+  .vf-rows dt { font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
+  .vf-rows dd { font-size: var(--fp-reading); line-height: 1.42; text-wrap: pretty; color: var(--ink); }
+  .vf-papers { margin-top: 48px; }
+  .vf-documents { list-style: none; display: grid; gap: 12px; margin: 0; padding: 0; font-size: var(--fp-reading); line-height: 1.45; }
+  .vf-registry-note { margin: 22px 0 0; max-width: 52em; font-size: var(--fp-small); line-height: 1.6; color: var(--fp-muted); text-wrap: pretty; }
   @container (min-width: 720px) {
-    .vf-registry-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; align-items: first baseline; }
-    .vf-rows-data { grid-row: 1 / 3; }
+    .vf-read { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; align-items: first baseline; }
+    .vf-papers { grid-area: 1 / 2 / 3; margin-top: 0; }
   }
   @container (min-width: 1024px) {
-    .vf-registry-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; }
-    .vf-rows-data { grid-row: auto; }
-    .vf-registry-read { margin-top: 0; }
+    .vf-read { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; }
+    .vf-papers { grid-area: auto; }
+    .vf-rows + .vf-rows > div:first-child { padding-top: 0; border-top: 0; }
   }
-
-  /* The label over the value, a hairline under each row. */
-  .vf-rows { margin: 0; }
-  .vf-rows > div { padding: 12px 0 13px; border-bottom: 1px solid var(--fp-rule); }
-  @container (min-width: 720px) { .vf-rows > div:first-child { padding-top: 0; } }
-  .vf-rows dt { font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
-  .vf-rows dd { margin: 0; font-size: var(--fp-reading); line-height: 1.42; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
-  .vf-unbroken { white-space: nowrap; }
-  .vf-rows .vf-copy-word { margin-left: 12px; }
-
-  .vf-registry-label { display: block; margin: 0 0 14px; }
-  .vf-registry-note { margin: 22px 0 0; max-width: 52em; font-size: var(--fp-small); line-height: 1.6; color: var(--fp-muted); text-wrap: pretty; }
-  .vf-documents { list-style: none; display: grid; gap: 12px; margin: 0; padding: 0; font-size: var(--fp-reading); line-height: 1.45; }
 </style>
