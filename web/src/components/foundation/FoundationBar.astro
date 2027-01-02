@@ -113,6 +113,8 @@ const { aria, parts, named = false } = Astro.props;
   @media (hover: hover) { .vf-bar li a:hover::after { transform: rotate(-22.7deg); } }
 
   @container (max-width: 350px) { .vf-bar-in { font-size: 14px; } }
+  /* French fills the line there, and its three names would read as one. */
+  @container (max-width: 330px) { .vf-bar-in:lang(fr) { font-size: 13px; } }
   @container (min-width: 760px) {
     .vf-bar-in { justify-content: space-between; font-size: 16px; }
     .vf-bar ul { flex: none; gap: clamp(20px, 2.4cqi, 34px); }
