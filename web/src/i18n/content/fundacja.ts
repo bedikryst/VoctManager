@@ -32,6 +32,8 @@ const foundationCopySchema = z
         actQuote: z.string(),
         actQuoteSource: z.string(),
         actAimsSource: z.string(),
+        onward: z.string(),
+        listen: z.string(),
         moreComposers: z.string(),
         liturgy: z.string(),
         finale: z.string(),
@@ -168,6 +170,18 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     path: "cycle.actAimsSource",
     label: "Cykl · cele statutowe, źródło",
     note: "The citation beside the aims, set like the quotation's own. No full stop.",
+  },
+  {
+    kind: "field",
+    path: "cycle.onward",
+    label: "Cykl · po ustanowieniu, zdanie",
+    note: "Large, over everything sung since the act. It answers the opening's sentence (the foundation was established so that the ensemble goes on singing), so it repeats that sentence's own verb. \"With the foundation\" and no more: some of these evenings had another organiser. A plain sentence with a full stop, two lines at most.",
+  },
+  {
+    kind: "field",
+    path: "cycle.listen",
+    label: "Cykl · przycisk nagrania",
+    note: "The button on a programme's photograph: it plays selected passages of the concert's recording, and the recording's length follows it. Two or three words, no full stop.",
   },
   {
     kind: "field",

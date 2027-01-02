@@ -22,9 +22,9 @@ interface Props {
 const { programme, press } = Astro.props;
 ---
 
-<h3 class="vf-title">
+<h4 class="vf-title">
   {programme.href ? <a href={programme.href}>{programme.title}</a> : programme.title}
-</h3>
+</h4>
 <div class="vf-facts">
   <div>
     {programme.verse && (

@@ -25,6 +25,11 @@ interface Sign {
   readonly step: number | undefined;
 }
 
+/** Where in the piece a passage stands. One that `opens` it carries its clefs, signatures and
+ *  mensuration; one that `continues` it begins a new line, with the clef and the signature alone, as
+ *  a print repeats them; one that `ends` it comes in from the middle of a line. */
+export type Passage = "opens" | "continues" | "ends";
+
 export interface MensuralScore {
   readonly width: number;
   readonly height: number;
@@ -49,13 +54,14 @@ const MINIM = 2;
 const STAFF_PITCH = 8.7;
 /** Room over the first middle line and under the last for the notes beyond the staff. */
 const STAFF_REACH = 3.4;
+const LOZENGE_HALF_WIDTH = 0.64;
 /** Where the clef, the flat and the mensuration sign stand, the rests counted before an entry, and
  *  the first note. */
 const CLEF_X = 0.85;
 const FLAT_X = 3.9;
 const MENSURATION_X = 6.45;
 const COUNTED_X = 8.35;
-const FIRST_NOTE_X = 9.5;
+const FIRST_NOTE_X: Readonly<Record<Passage, number>> = { opens: 9.5, continues: 6.9, ends: LOZENGE_HALF_WIDTH };
 /** Left of this stands the signature alone: notes that move stop being drawn here. */
 export const NOTES_FROM_X = 8.7;
 /** A semiminim's width. */
@@ -74,7 +80,6 @@ const n = (value: number): string => String(Math.round(value * 100) / 100);
 const rect = (x: number, y: number, width: number, height: number): string =>
   `M${n(x)} ${n(y)}h${n(width)}v${n(height)}h${n(-width)}z`;
 
-const LOZENGE_HALF_WIDTH = 0.64;
 const LOZENGE_HALF_HEIGHT = 0.82;
 /** How far the hollow stands in from the edges the pen draws broad, and from the ones it draws thin,
  *  both by the lozenge's size. */
@@ -224,15 +229,14 @@ function countedRests(x: number, middle: number, length: number): string {
   return drawn;
 }
 
-/** Draws the voices from the top staff down. A passage that `opens` the piece carries its clefs and
- *  signatures; one that does not begins in the middle of it. */
-export function drawMensuralScore(voices: readonly Voice[], opens: boolean): MensuralScore {
+/** Draws the voices from the top staff down. */
+export function drawMensuralScore(voices: readonly Voice[], passage: Passage): MensuralScore {
   const parts = voices.map(read);
   const starts = [...new Set(parts.flatMap((signs) => signs.map((sign) => sign.at)))].sort(
     (a, b) => a - b,
   );
   const across = new Map<number, number>();
-  let x = opens ? FIRST_NOTE_X : LOZENGE_HALF_WIDTH;
+  let x = FIRST_NOTE_X[passage];
   starts.forEach((at, i) => {
     across.set(at, x);
     const next = starts[i + 1];
@@ -248,15 +252,16 @@ export function drawMensuralScore(voices: readonly Voice[], opens: boolean): Men
   voices.forEach((voice, i) => {
     const middle = middles[i] ?? 0;
     for (let line = -2; line <= 2; line += 1) lines += `M0 ${n(middle + line)}H${n(width)}`;
-    if (opens) {
+    if (passage !== "ends") {
       signature += clef(voice.clef.sign, CLEF_X, middle - (voice.clef.line - 3));
       const flatStep = diatonic("B", voice.clef.sign === "C" ? 3 : 2) - middlePitch(voice);
-      signs += flat(FLAT_X, middle - flatStep / 2) + cutHalfCircle(MENSURATION_X, middle);
+      signs += flat(FLAT_X, middle - flatStep / 2);
+      if (passage === "opens") signs += cutHalfCircle(MENSURATION_X, middle);
     }
     (parts[i] ?? []).forEach((sign, k) => {
       const place = across.get(sign.at) ?? 0;
       if (sign.step !== undefined) notes += note(place, middle, sign.step, sign.length);
-      else if (opens && k === 0) signature += countedRests(COUNTED_X, middle, sign.length);
+      else if (passage === "opens" && k === 0) signature += countedRests(COUNTED_X, middle, sign.length);
       else notes += rests(place, middle, sign, across);
     });
   });

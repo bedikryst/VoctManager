@@ -1,11 +1,13 @@
 /**
  * @file caniteTuba.ts
  * @description Jacobus Gallus, "Canite tuba in Sion" (Opus musicum I, Prague 1586), for five voices:
- *  the first thirteen breves and the last sixteen, as /fundacja's opening and the foundation's foot
- *  draw them (components/foundation/MensuralScore). The ensemble sang it on 20 January 2024.
+ *  the first thirteen breves and the last sixteen in all five, as /fundacja's opening and the
+ *  foundation's foot draw them, and between them one voice alone, where the page takes the motet up
+ *  again after the foundation's act (components/foundation/MensuralScore). The ensemble sang it on
+ *  20 January 2024.
  *
  *  THE NOTATION. One word a note: its pitch, a colon, its length in semiminims (a minim is 2, a
- *  semibreve 4, a breve 8); `-` is a rest. The signature flattens every B, and neither passage has
+ *  semibreve 4, a breve 8); `-` is a rest. The signature flattens every B, and no passage has
  *  any other accidental, so a B here is always the flat one. Voices stand in the print's clefs,
  *  which keep every note on its staff or right beside it.
  *
@@ -63,6 +65,17 @@ export const CANITE_TUBA_OPENING: readonly Voice[] = [
 export const CANITE_TUBA_FIRST_VOICE: readonly Voice[] = CANITE_TUBA_OPENING.filter(
   (voice) => voice.name === ALTUS.name,
 );
+
+/** Breves 11 to 27 of the highest voice, from its "Annuntiate populis" to the end of a
+ *  phrase: where the opening's window, on most screens, has cut the motet off. */
+export const CANITE_TUBA_ONWARD: readonly Voice[] = [
+  {
+    ...CANTUS,
+    notes: `-:4 C4:4 C4:2 C4:2 D4:4 C4:2 C4:4 C4:2 C4:2 E4:2 D4:2 E4:2 F4:2 D4:2 C4:2 B3:2 C4:2 E4:2 F4:6 F4:2
+      F4:4 -:4 -:2 C4:4 D4:2 C4:4 F4:2 F4:2 F4:2 E4:2 F4:6 C4:2 D4:2 F4:4 E4:2 F4:6 C4:2 F4:2 F4:2 E4:4 D4:4
+      D4:2 C4:2 D4:2 D4:2 D4:2 E4:2 F4:4 -:4`,
+  },
+];
 
 /** Breves 43 to 58: the end, the cantus and the tenor holding one note under the other three. */
 export const CANITE_TUBA_ENDING: readonly Voice[] = [

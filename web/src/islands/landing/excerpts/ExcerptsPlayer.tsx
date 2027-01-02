@@ -73,11 +73,13 @@ export interface ExcerptChapter {
   readonly work: string;
 }
 
-/** The glyph drawn as one line of its host's text: the host's classes on the button and on the
-    play / pause mark before the words, and the words at rest and while the reel sounds. */
+/** The glyph drawn as one line of its host's text: the host's classes on the button, on the
+    play / pause mark before the words and, where the host prints the reel's length after them, on
+    that; and the words at rest and while the reel sounds. */
 export interface ExcerptsLine {
   readonly className: string;
   readonly markClassName: string;
+  readonly clockClassName?: string;
   readonly listen: string;
   readonly pause: string;
 }
@@ -555,6 +557,11 @@ export function ExcerptsPlayer({
             {playing ? PAUSE_ICON : PLAY_ICON}
           </span>
           {playing ? line.pause : line.listen}
+          {line.clockClassName && (
+            <span className={line.clockClassName} aria-hidden="true">
+              {formatTime(duration)}
+            </span>
+          )}
         </button>
       ) : (
         <button

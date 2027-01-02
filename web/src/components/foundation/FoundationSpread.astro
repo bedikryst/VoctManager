@@ -1,0 +1,143 @@
+---
+/**
+ * @file FoundationSpread.astro
+ * @description One programme sung after the foundation's act: its photograph at the window's full
+ *  width, with the recording of the evening and the evening's town and day at its foot, then the
+ *  programme in type (ProgrammeFacts).
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 14, "Where the foundation's time begins".
+ *
+ *  THE PHOTOGRAPH STANDS, THE PAPER LEAVES IT. It holds still at the window's foot while the paper
+ *  over it goes up at the page's own pace, so the singers are seen first and the church opens over
+ *  them; then it goes up with the page. Nothing in it moves by itself. `position: sticky` does it in
+ *  every browser: the track reaches one photograph's height over the frame, and the frame clips it.
+ *  Reduced motion and print have the photograph in its place.
+ *
+ *  ONE EVENING. The photograph and the recording are of the same one, which the line at the foot
+ *  names for both. The recording is the concert page's own reel (ExcerptsPlayer): the button wears
+ *  the opening's, and the bar it raises at the window's foot is set in the page's face. Without
+ *  scripts, or on a host without the file, the line stands alone.
+ * @module components/foundation/FoundationSpread
+ */
+import type { Locale } from "../../i18n/config";
+import { CONCERT } from "../../i18n/content/koncert";
+import { ExcerptsPlayer } from "../../islands/landing/excerpts/ExcerptsPlayer";
+import { BASE_CANDLE } from "../../lib/candle";
+import type { ConcertExcerpts } from "../../lib/excerpts";
+import type { ProgrammeView } from "../../lib/foundationProgrammes";
+import BleedImage from "../BleedImage.astro";
+import ProgrammeFacts from "./ProgrammeFacts.astro";
+import "../../styles/excerpts.css";
+
+interface Props {
+  lang: Locale;
+  programme: ProgrammeView;
+  /** The evening's recording, where the host holds it. */
+  recording?: ConcertExcerpts;
+  /** The recording's button, at rest and while it sounds. */
+  listen: string;
+  pause: string;
+  /** Leads the outlets that covered an evening ("Relacje:"). */
+  press: string;
+}
+const { lang, programme, recording, listen, pause, press } = Astro.props;
+const { frame } = programme;
+---
+
+<article class="vf-spread">
+  <div class="vf-spread-photo" data-bar-night data-frame-of={programme.id}>
+    <div class="vf-spread-track">
+      <div class="vf-spread-still">
+        <a class="vf-spread-road" href={programme.href} tabindex="-1" aria-hidden="true">
+          <BleedImage desktop={frame.desktop} mobile={frame.mobile} alt="" position={frame.position} still />
+        </a>
+        <div class="vf-spread-foot">
+          <div class="vf-spread-words">
+            {recording && (
+              <ExcerptsPlayer
+                client:visible={{ rootMargin: "100% 0px" }}
+                src={recording.src}
+                duration={recording.duration}
+                chapters={recording.chapters}
+                labels={CONCERT[lang].excerpts}
+                lang={lang}
+                candle={BASE_CANDLE}
+                title={programme.title}
+                artwork={recording.artwork}
+                line={{ className: "vf-reel", markClassName: "vf-reel-sign", clockClassName: "vf-reel-clock", listen, pause }}
+              />
+            )}
+            <p class="vf-spread-evening">{frame.evening}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <i class="vf-spread-ground" data-bar-night="flat" aria-hidden="true"></i>
+  </div>
+  <div class="vf-spread-text">
+    <ProgrammeFacts programme={programme} press={press} />
+  </div>
+</article>
+
+<style>
+  .vf-spread { --fact-gold: var(--candle-ink); --photo: max(100svh, 420px); color: var(--ink); }
+  @media (orientation: portrait) { .vf-spread { --photo: 78svh; } }
+  .vf-spread + :global(.vf-spread) { margin-top: clamp(64px, 9cqi, 130px); }
+
+  /* `clip` makes no scroller, so the picture sticks to the window; where it is not known, `hidden`
+     holds the picture in its place instead. */
+  .vf-spread-photo { --ink: #f3efe4; position: relative; height: var(--photo); overflow: hidden; overflow: clip; background: #080807; color: var(--ink); }
+  .vf-spread-track { position: absolute; inset: calc(-1 * var(--photo)) 0 0; display: flex; flex-direction: column; justify-content: flex-end; }
+  .vf-spread-still { position: sticky; bottom: 0; flex: none; height: var(--photo); overflow: clip; }
+  .vf-spread-road { position: absolute; inset: 0; transition: transform 1.6s var(--ease-slow); }
+  @media (hover: hover) { .vf-spread:has(.vf-spread-road:hover, :global(.vf-title a:hover)) .vf-spread-road { transform: scale(1.03); } }
+
+  /* The foot: the button and the evening on one line; on a phone under each other. They keep the
+     height of the player's bar free under them, so the bar the button raises covers neither. The dark
+     under them lets every press but the button's own through to the photograph. */
+  .vf-spread-foot { position: absolute; inset: auto 0 0; padding: clamp(80px, 14svh, 170px) var(--vf-side) calc(var(--excerpts-bar-h) + 14px); background: linear-gradient(transparent, color-mix(in oklab, var(--night) 58%, transparent) 55%, color-mix(in oklab, var(--night) 84%, transparent)); pointer-events: none; }
+  .vf-spread-words { display: flex; align-items: baseline; justify-content: space-between; gap: 0 32px; }
+  .vf-spread-evening { margin: 0; font-size: 16px; line-height: 1.4; color: color-mix(in oklab, var(--ink) 82%, var(--night)); }
+
+  .vf-spread-foot :global(.vf-reel) { position: relative; display: inline-flex; align-items: center; gap: 14px; margin: 0; padding: 12px 0; border: 0; background: none; font-family: inherit; font-size: 21px; line-height: 1.4; color: var(--ink); text-align: left; white-space: nowrap; cursor: pointer; pointer-events: auto; }
+  .vf-spread-foot :global(.vf-reel::after) { content: ""; position: absolute; inset: auto 0 8px 26px; height: 1px; background: var(--candle); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease-slow); }
+  @media (hover: hover) { .vf-spread-foot :global(.vf-reel:not(:disabled):hover::after) { transform: none; } }
+  .vf-spread-foot :global(.vf-reel:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+  /* The opening's sign, a triangle 12 by 15; the player's own drawing in it is for other pages. */
+  .vf-spread-foot :global(.vf-reel-sign) { flex: none; width: 12px; height: 15px; background: var(--candle); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .vf-spread-foot :global(.vf-reel.is-playing .vf-reel-sign) { clip-path: polygon(0 0, 34% 0, 34% 100%, 66% 100%, 66% 0, 100% 0, 100% 100%, 0 100%); }
+  .vf-spread-foot :global(.vf-reel-sign svg) { display: none; }
+  .vf-spread-foot :global(.vf-reel-clock) { font-size: 16px; font-variant-numeric: lining-nums tabular-nums; color: color-mix(in oklab, var(--ink) 84%, var(--night)); }
+  .vf-spread-foot :global(.vf-reel:disabled) { cursor: default; }
+  .vf-spread-foot :global(.vf-reel:disabled :is(.vf-reel-sign, .vf-reel-clock)) { visibility: hidden; }
+  @media (max-width: 559px) { .vf-spread-words { flex-direction: column; } }
+  @media (max-width: 350px) { .vf-spread-foot :global(.vf-reel) { gap: 12px; font-size: 19px; } }
+
+  /* The foot is dark enough for the bar's words: over it the bar lays no shade, which would fall on
+     the paper under the photograph. By then the foot's own words have gone, or the two would cross;
+     they fade with the scroll for reduced motion too, since nothing moves. */
+  .vf-spread-ground { position: absolute; inset: auto 0 0; height: calc(var(--vf-bar) * 1.2); pointer-events: none; }
+  @media screen {
+    @supports (animation-timeline: view()) {
+      .vf-spread-photo { view-timeline: --vf-spread; }
+      .vf-spread-words { animation: vf-foot-out linear both; animation-timeline: --vf-spread; animation-range: exit calc(100% - var(--vf-bar) - 215px) exit calc(100% - var(--vf-bar) - 140px); }
+    }
+  }
+  @keyframes vf-foot-out { to { opacity: 0; } }
+
+  .vf-spread-text { margin-inline: var(--vf-side); padding-top: clamp(28px, 3cqi, 48px); }
+
+  @media print { .vf-spread-still { position: relative; } }
+  @media (prefers-reduced-motion: reduce) {
+    .vf-spread-still { position: relative; }
+    .vf-spread-road { transition: none; }
+  }
+</style>
+
+<style is:global>
+  /* The bar stands outside the page's own box, so it takes the page's face and its measure here. */
+  .page-fundacja .excerpts-bar { container-type: inline-size; }
+  .page-fundacja .excerpts-bar .excerpts-row { padding-inline: var(--vf-side); }
+  .page-fundacja .excerpts-bar :is(.excerpts-composer, .excerpts-work, .excerpts-time) { font-family: "Brygada 1918", Georgia, serif; font-size: 17px; font-variant-numeric: lining-nums; letter-spacing: 0; text-transform: none; }
+  .page-fundacja .excerpts-bar .excerpts-work { font-style: italic; }
+  .page-fundacja .excerpts-bar .excerpts-time { font-size: 15px; font-variant-numeric: lining-nums tabular-nums; }
+</style>

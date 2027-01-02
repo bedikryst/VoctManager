@@ -44,6 +44,8 @@ const PAGE_S = 30;
 const END_MARGIN_S = 0.25;
 /** A hand trembles by a pixel or two while it presses; only a longer way is a drag. */
 const DRAG_MIN_PX = 3;
+/** Identity on the site's `voct:video-play` broadcast. */
+const PLAYER_ID = "opening";
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value));
@@ -258,6 +260,7 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
     if (film.ended) film.currentTime = from;
     enter("loading");
     wait(true);
+    window.dispatchEvent(new CustomEvent("voct:video-play", { detail: { id: PLAYER_ID } }));
     film.play().catch(() => {
       // Refused, or stopped before it began; a film that will not load has said so by its `error`.
       if (phase === "loading" && !listen.disabled) enter("rest");
@@ -268,6 +271,15 @@ export function setupFoundationOpening(root: HTMLElement): (() => void) | undefi
     else film.pause();
   }
   listen.addEventListener("click", () => (phase === "rest" ? start() : stop()), { signal });
+  // One sound at a time: a concert's recording started further down stops the film.
+  window.addEventListener(
+    "voct:video-play",
+    (event) => {
+      const other = event instanceof CustomEvent ? (event.detail as { id?: string } | null)?.id : undefined;
+      if (other !== PLAYER_ID && phase !== "rest") stop();
+    },
+    { signal },
+  );
 
   // ── The progress bar ────────────────────────────────────────────────────────────────────────
   // ONE PLACE, ONE SEEK. Each seek empties the decoder and stops the picture until the new place is

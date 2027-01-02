@@ -10,7 +10,7 @@
  */
 
 /** The site-wide candle gold from landing/01-foundation.css (`--candle`). */
-const BASE_CANDLE = "#c6a45b";
+export const BASE_CANDLE = "#c6a45b";
 
 /** The candle as INK (`--candle-ink`, tokens.css) — the lightest value of this hue that clears
  *  WCAG AA for small text on EVERY parchment the site has. Gold that has to be READ rather than

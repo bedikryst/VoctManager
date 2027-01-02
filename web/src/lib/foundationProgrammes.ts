@@ -16,8 +16,8 @@
  *  photograph with the concert's page, and the page turns as any other.
  *
  *  A CAPTION CARRIES ONLY WHAT THE CORPUS HOLDS. The evening and the hand come from the gallery
- *  entry of the frame, or of the frame it was cut from. An opening the gallery does not hold has no
- *  caption.
+ *  entry of the frame, or of the frame it was cut from. A frame shown in SPREADS is in no gallery:
+ *  the evening it was taken on is set there, from the note beside it in concerts.yaml.
  * @module lib/foundationProgrammes
  */
 import type { CollectionEntry } from "astro:content";
@@ -75,13 +75,15 @@ const STRIPS: Readonly<Record<string, StripSetting>> = {
 };
 
 /** A frame opened to the window's edges (components/foundation/FoundationAfterAct). */
-interface SpreadSetting extends FrameSetting {
+interface SpreadSetting {
   /** `object-position` of the cover crop. */
   readonly position: string;
+  /** ISO date of the evening the photograph was taken on, and its concert's recording made on. */
+  readonly takenOn: string;
 }
 
 const SPREADS: Readonly<Record<string, SpreadSetting>> = {
-  "kd-stworzenie-hero": { position: "50% 60%" },
+  "kd-stworzenie-hero": { position: "50% 60%", takenOn: "2026-10-11" },
 };
 
 export interface EveningLine {
@@ -105,9 +107,12 @@ export interface Verse {
   readonly source?: string;
 }
 
-interface FrameView {
+interface FramePair {
   readonly desktop: ImageMetadata;
   readonly mobile: ImageMetadata;
+}
+
+interface FrameView extends FramePair {
   readonly caption?: FrameCaption;
 }
 
@@ -132,7 +137,8 @@ export interface ProgrammeView {
       anonymous work and a tradition name nobody and are left to "and others". */
   readonly composers: string;
   readonly evenings: readonly EveningLine[];
-  readonly frame: FrameView & { readonly position: string };
+  /** `evening`: the town and the day the photograph was taken. */
+  readonly frame: FramePair & { readonly position: string; readonly evening: string };
 }
 
 /** A sung Mass: shown in type under its date, never a programme and never counted. */
@@ -215,7 +221,7 @@ export function foundationProgrammes(
     return names && named.length < all.length ? fill(words.moreComposers, { names }) : names;
   };
 
-  const settingOf = <S extends FrameSetting>(entry: Concert, settings: Readonly<Record<string, S>>): { name: string; setting: S } => {
+  const settingOf = <S>(entry: Concert, settings: Readonly<Record<string, S>>): { name: string; setting: S } => {
     const name = entry.data.heroImg;
     const setting = name === undefined ? undefined : settings[name];
     if (!name || !setting) {
@@ -272,6 +278,8 @@ export function foundationProgrammes(
       continue;
     }
     const { name, setting } = settingOf(entry, SPREADS);
+    const taken = sung.find((p) => p.date === setting.takenOn);
+    if (!taken) throw new Error(`[foundationProgrammes] "${name}" is set to ${setting.takenOn}, and "${id}" was not sung then.`);
     const verse = verseOf(entry);
     after.push({
       ...programme,
@@ -279,7 +287,7 @@ export function foundationProgrammes(
       evenings: sung.map((p) => ({ ...lineOf(p), ...(p.free ? { admission: KONCERTY_CHROME[lang].freeAdmission } : {}) })),
       ...(verse ? { verse } : {}),
       composers: composersOf(entry),
-      frame: { ...frameOf(entry, name, setting.cutFrom, sung), position: setting.position },
+      frame: { ...bleedPair(name), position: setting.position, evening: `${taken.town}, ${romanDate(taken.date)}` },
     });
   }
   return { before, after };

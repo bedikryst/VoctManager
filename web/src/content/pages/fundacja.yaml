@@ -70,6 +70,13 @@ cycle:
   actQuoteSource: "Statut fundacji, § 5 ust. 1"
   # The citation of the aims, which stand right under the act (`registry.goals`).
   actAimsSource: "Statut fundacji, § 5 ust. 2"
+  # Large, where the foundation's own time begins, over everything sung since the act. It answers the
+  # opening's sentence ("powstała, żeby VoctEnsemble śpiewał dalej.") in its own words. "Z fundacją"
+  # says the two go together and no more: not every evening under it was the foundation's to organise.
+  onward: "Z fundacją zespół śpiewa dalej."
+  # The button on a programme's photograph: it plays the concert's recording, which holds the
+  # passages the conductor chose, never the whole. Its length follows it.
+  listen: "Posłuchaj fragmentów"
   # A programme's composers past the first few: `{names}` is the list the page prints before it.
   moreComposers: "{names} i inni"
   # Follows the date of a sung Mass, after a comma; a Mass is never counted.

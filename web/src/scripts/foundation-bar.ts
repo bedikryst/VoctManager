@@ -13,6 +13,7 @@
  *
  *  THE GROUND is night while anything marked `data-bar-night` lies under the bar's middle. An
  *  element that is not drawn has no box, so an act without its motion is paper from the start.
+ *  Of two marked one in the other, or one over the other, the later in the page is the one seen.
  *  Where it is marked "flat", it is the plain night and nothing lit passes under the words: the bar
  *  lays no shade there, which would stand as a smear on the paper that opens next to it.
  *
@@ -37,7 +38,7 @@ export function setupFoundationBar(bar: HTMLElement): () => void {
 
   const read = (): void => {
     const middle = bar.offsetHeight / 2;
-    const night = nights.find((el) => {
+    const night = nights.findLast((el) => {
       const box = el.getBoundingClientRect();
       return box.top <= middle && box.bottom > middle;
     });

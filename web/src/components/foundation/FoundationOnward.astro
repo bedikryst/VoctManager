@@ -1,0 +1,61 @@
+---
+/**
+ * @file FoundationOnward.astro
+ * @description Where the foundation's own time begins on /fundacja, right under its act and over what
+ *  was sung since: the motet the page opened with goes on, now in ink on the foundation's paper, and
+ *  under it stands the sentence that answers the opening's. There the foundation was established so
+ *  that the ensemble goes on singing; here it does.
+ *  Spec: docs/specs/web-foundation-build-2026-12.md § 14, "Where the foundation's time begins".
+ *
+ *  ONE VOICE, as wide as the window: the gold line stands at the page's measure, as it does at the
+ *  head of the opening, and the staff runs from it past the window's right edge.
+ *
+ *  IT IS WRITTEN BY THE SCROLL: the gold line grows down, the staff and its notes are uncovered
+ *  behind it from the left, the sentence comes last. A browser without scroll timelines, reduced
+ *  motion and print show it complete.
+ * @module components/foundation/FoundationOnward
+ */
+import { CANITE_TUBA_ONWARD } from "../../data/notation/caniteTuba";
+import { scoreHeight } from "../../lib/mensuralScore";
+import MensuralScore from "./MensuralScore.astro";
+
+interface Props {
+  sentence: string;
+}
+const { sentence } = Astro.props;
+---
+
+<header class="vf-onward">
+  <div class="vf-onward-score" style={`--score-height:${scoreHeight(CANITE_TUBA_ONWARD.length)}`}>
+    <MensuralScore voices={CANITE_TUBA_ONWARD} passage="continues" />
+    <i class="vf-onward-cover" aria-hidden="true"></i>
+  </div>
+  <h3 class="vf-onward-name">{sentence}</h3>
+</header>
+
+<style>
+  /* Sideways only: the staff runs past the window, while a stem may stand out of the box. */
+  .vf-onward { padding-top: clamp(64px, 9cqi, 140px); overflow-x: clip; color: var(--ink); }
+  .vf-onward-score { --space: clamp(10px, 1.1cqi, 20px); position: relative; height: calc(var(--space) * var(--score-height)); margin-left: var(--vf-side); }
+  /* The gold line is the staff's own height: it ends on the lowest line. */
+  .vf-onward-score > :global(.ms) { --ms-ink: var(--ink); --ms-ground: var(--fp-paper); --rule-width: clamp(2px, .2cqi, 4px); --rule-drop: calc(-1 * var(--below) * var(--space)); }
+  .vf-onward-cover { display: none; }
+
+  /* As large as the opening's sentence, which it answers (FoundationSentence): that one's share of
+     the name, and the name's own size, in the same units. */
+  .vf-onward-name { --name: calc((100cqi - 2 * var(--vf-side)) / 7.24); max-width: 17em; margin: clamp(22px, 2.6cqi, 44px) var(--vf-side) 0; font-size: min(40px, calc(var(--name) * .65)); font-style: normal; font-weight: 400; line-height: 1.14; letter-spacing: -.012em; text-wrap: balance; }
+  @container (min-width: 768px) { .vf-onward-name { font-size: calc(var(--name) * .4); } }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .vf-onward { view-timeline: --vf-onward; }
+      .vf-onward-score > :global(.ms > .ms-rule) { transform-origin: 50% 0; animation: vf-onward-rule linear both; animation-timeline: --vf-onward; animation-range: cover 16% cover 28%; }
+      /* Paper, its left edge soft, so a note comes up as ink does and is never cut by an edge. */
+      .vf-onward-cover { display: block; position: absolute; inset: -12px auto -12px -140px; width: calc(100cqi + 140px); background: linear-gradient(to right, transparent, var(--fp-paper) 140px); animation: vf-onward-write linear both; animation-timeline: --vf-onward; animation-range: cover 22% cover 58%; }
+      .vf-onward-name { animation: vf-onward-say linear both; animation-timeline: --vf-onward; animation-range: cover 30% cover 44%; }
+    }
+  }
+  @keyframes vf-onward-rule { from { transform: scaleY(0); } }
+  @keyframes vf-onward-write { from { transform: translateX(140px); } to { transform: translateX(calc(100cqi + 140px)); } }
+  @keyframes vf-onward-say { from { opacity: 0; } }
+</style>
