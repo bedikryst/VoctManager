@@ -3,15 +3,15 @@
  * @file FoundationRegistry.astro
  * @description The foundation's details and documents, the part a checker came for, in three
  *  columns: what a form asks for (the name, the seat, the numbers, the dates), who oversees the
- *  foundation, signs for it and answers its mail, and the documents with the first report and the
- *  non-distribution clause. What the foundation is for stands at its act (FoundationAct).
+ *  foundation and signs for it, and the documents with the first report and the non-distribution
+ *  clause. What the foundation is for stands at its act (FoundationAct), its address under the
+ *  people who answer it (FoundationBoard).
  *  Spec: docs/specs/web-foundation-build-2026-12.md § 12, § 14.
  *
  *  A NUMBER COPIES ITSELF. KRS, NIP and REGON are buttons: a click puts the digits alone on the
  *  clipboard (scripts/copy-fields), and the word beside them says so under the pointer, for the
- *  keyboard, and at all times on a touch screen. The address opens the reader's mail and is copied
- *  by the word beside it. With scripts off the buttons go (styles/base.css) and the digits stand as
- *  plain text.
+ *  keyboard, and at all times on a touch screen (`.vf-copy`, styles/foundation-page.css). With
+ *  scripts off the buttons go (styles/base.css) and the digits stand as plain text.
  * @module components/foundation/FoundationRegistry
  */
 
@@ -23,19 +23,17 @@ interface Row {
 }
 interface Props {
   title: string;
-  /** The register's own data, then the people and bodies behind it; the address closes those. */
+  /** The register's own data, then the people and bodies behind it. */
   rows: readonly Row[];
   bodies: readonly Row[];
-  contact: { readonly label: string; readonly mail: string };
   legalNote: string;
   documentsLabel: string;
   documents: readonly { readonly href: string; readonly label: string }[];
   reports: string;
-  /** The copy word at rest and once it has copied, and the accessible name of the address's own
-      copy button ("Skopiuj: {what}"). */
-  words: { readonly copy: string; readonly copied: string; readonly copyAria: string };
+  /** The copy word at rest and once it has copied. */
+  words: { readonly copy: string; readonly copied: string };
 }
-const { title, rows, bodies, contact, legalNote, documentsLabel, documents, reports, words } = Astro.props;
+const { title, rows, bodies, legalNote, documentsLabel, documents, reports, words } = Astro.props;
 ---
 
 <section class="vf-part vf-registry" id="fundacja-i-dokumenty" aria-labelledby="vf-registry-name">
@@ -43,7 +41,7 @@ const { title, rows, bodies, contact, legalNote, documentsLabel, documents, repo
   <div class="vf-registry-columns">
     <dl class="vf-rows vf-rows-data">
       {rows.map(({ term, value, copy }) => (
-        <div>
+        <div class:list={[copy && "vf-copy-row"]}>
           <dt>{term}</dt>
           <dd>
             {typeof value !== "string" ? (
@@ -68,13 +66,6 @@ const { title, rows, bodies, contact, legalNote, documentsLabel, documents, repo
           <dd>{value}</dd>
         </div>
       ))}
-      <div>
-        <dt>{contact.label}</dt>
-        <dd class="vf-registry-contact">
-          <a class="vf-link vf-registry-mail" href={`mailto:${contact.mail}`}>{contact.mail}</a>
-          <button type="button" class="vf-copy" data-copy={contact.mail} data-copied={words.copied} aria-label={words.copyAria.replace("{what}", contact.mail)}><span class="copy-label vf-copy-word">{words.copy}</span></button>
-        </dd>
-      </div>
     </dl>
 
     <div class="vf-registry-read">
@@ -110,19 +101,7 @@ const { title, rows, bodies, contact, legalNote, documentsLabel, documents, repo
   .vf-rows dt { font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); }
   .vf-rows dd { margin: 0; font-size: var(--fp-reading); line-height: 1.42; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
   .vf-unbroken { white-space: nowrap; }
-  .vf-registry-mail { overflow-wrap: anywhere; }
-
-  .vf-copy { padding: 0; border: 0; background: none; font: inherit; font-variant-numeric: inherit; text-align: left; color: inherit; cursor: pointer; }
-  .vf-copy-word { display: inline-block; margin-left: 12px; font-size: var(--fp-small); color: var(--candle-ink); }
-  /* The gap is the row's, so a word that wraps under the address starts at the column's edge. */
-  .vf-rows .vf-registry-contact { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
-  .vf-registry-contact .vf-copy-word { margin-left: 0; }
-  @media (hover: hover) and (pointer: fine) {
-    .vf-copy-word { opacity: 0; transition: opacity .3s; }
-    .vf-rows > div:hover .vf-copy-word, .vf-copy:focus-visible .vf-copy-word, .vf-copy.is-copied .vf-copy-word { opacity: 1; }
-  }
-  /* A finger gets the row's whole height. */
-  @media (hover: none) { .vf-copy { margin-block: -8px; padding-block: 8px; } }
+  .vf-rows .vf-copy-word { margin-left: 12px; }
 
   .vf-registry-label { display: block; margin: 0 0 14px; }
   .vf-registry-note { margin: 22px 0 0; max-width: 52em; font-size: var(--fp-small); line-height: 1.6; color: var(--fp-muted); text-wrap: pretty; }

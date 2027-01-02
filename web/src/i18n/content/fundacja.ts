@@ -43,13 +43,13 @@ const foundationCopySchema = z
         filmCaption: z.string(),
       })
       .strict(),
-    invitation: z.object({ h2: z.string(), hostsLabel: z.string(), bookingSubject: z.string() }).strict(),
+    invitation: z.object({ sentence: z.string(), bookingSubject: z.string() }).strict(),
     board: z
       .object({
         h2: z.string(),
         president: z.string(),
         vicePresident: z.string(),
-        aboutLink: z.string(),
+        contactLabel: z.string(),
       })
       .strict(),
     registry: z
@@ -73,7 +73,6 @@ const foundationCopySchema = z
         termsLink: z.string(),
         pressLink: z.string(),
         reports: z.string(),
-        contactLabel: z.string(),
       })
       .strict(),
   })
@@ -216,21 +215,6 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     note: "Opens the caption over the foot of the playing film, which shows selected excerpts and not the whole concert. `{title}` is the programme's title; the building, the town and the date follow it after a comma, so no full stop. Keep the slot.",
   },
 
-  // ── Zaproszenie ───────────────────────────────────────────────────────────────────────────
-  {
-    kind: "field",
-    path: "invitation.h2",
-    label: "Zaproszenie · nazwa",
-    note: "The head is the act, addressed to a festival, a parish or an institution; the booking address stands under it, across the page. Also this part's name in the bar at the page's top, so two or three words.",
-  },
-  {
-    kind: "field",
-    path: "invitation.hostsLabel",
-    label: "Zaproszenie · nad listą miejsc",
-    note: "A label over the buildings the cycle was sung in (from the register): they hosted the ensemble. Short, no sentence.",
-  },
-  { kind: "field", path: "invitation.bookingSubject", label: "Zaproszenie · temat wiadomości" },
-
   // ── Zarząd ────────────────────────────────────────────────────────────────────────────────
   { kind: "field", path: "board.h2", label: "Zarząd · nagłówek" },
   { kind: "field", path: "board.president", label: "Zarząd · prezes", note: "The KRS function, lower case." },
@@ -240,7 +224,19 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     label: "Zarząd · wiceprezes",
     note: "One word printed under a woman's and a man's name alike. Where the language genders the person, name the office instead (FR « vice-présidence du conseil »).",
   },
-  { kind: "field", path: "board.aboutLink", label: "Zarząd · odnośnik do /o-nas" },
+  {
+    kind: "field",
+    path: "invitation.sentence",
+    label: "Zarząd · zaśpiewamy też u Was",
+    note: "Under the three names, over the booking address: the ensemble is open to singing at the reader's parish, festival or house. \"We\" are the people just named, \"too\" points back to the concerts above, the verb is the page's own (sing). One short, warm, plain sentence: no question, no \"write to us\" (the address says it), no promise of terms.",
+  },
+  { kind: "field", path: "invitation.bookingSubject", label: "Zarząd · temat wiadomości o koncercie" },
+  {
+    kind: "field",
+    path: "board.contactLabel",
+    label: "Zarząd · adres fundacji, etykieta",
+    note: "Labels the foundation's address, beside the booking one: everything that is not a concert. No colon.",
+  },
 
   // ── Dane i dokumenty ──────────────────────────────────────────────────────────────────────
   {
@@ -300,12 +296,6 @@ const FOUNDATION_CONTRACT: readonly CopyEntry[] = [
     label: "Dokumenty · sprawozdania",
     note: "Why there is no report yet, and when the first will exist: a fact of the accounting calendar, never a promise of where it will be published. `{year}` and `{approvalYear}` are computed. Keep both slots.",
   },
-  {
-    kind: "field",
-    path: "registry.contactLabel",
-    label: "Dane · kontakt, etykieta",
-    note: "Labels the foundation's address in the list of its details, like the labels over it: no colon.",
-  },
 ];
 
 /** Everything else in `fundacja.yaml`, with the reason it is not text a reader is meant to read. */
@@ -337,9 +327,10 @@ export interface FoundationChrome {
   readonly cycleName: string;
   /** A register datum on one line, with the locale's colon: `{label}`, then `{value}`. */
   readonly datum: string;
-  /** The bar's words for the page's parts: the board's, which its heading asks as a question, and
-      the short forms of the two longer names, for a phone, where the four share one line. */
-  readonly bar: { readonly board: string; readonly invitationShort: string; readonly registryShort: string };
+  /** The bar's words for the page's parts: the board's, whose heading asks a question and whose
+      addresses a reader looks for here, and the registry's short form for a phone, where the three
+      share one line. */
+  readonly bar: { readonly board: string; readonly registryShort: string };
   /** Landmark names — they name the section rather than repeat its heading. */
   readonly contentsAria: string;
   readonly filmAria: string;
@@ -359,7 +350,7 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     quotedSentence: "„{text}”.",
     cycleName: "Koncerty Duchowe",
     datum: "{label}: {value}",
-    bar: { board: "Zarząd", invitationShort: "Zaproszenie", registryShort: "Dane" },
+    bar: { board: "Zarząd i kontakt", registryShort: "Dane" },
     contentsAria: "Na tej stronie",
     filmAria: "Film z koncertu",
     copy: "Kopiuj",
@@ -373,7 +364,7 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     quotedSentence: "“{text}.”",
     cycleName: "Spiritual Concerts",
     datum: "{label}: {value}",
-    bar: { board: "Board", invitationShort: "Invitation", registryShort: "Details" },
+    bar: { board: "Board and contact", registryShort: "Details" },
     contentsAria: "On this page",
     filmAria: "Film of a concert",
     copy: "Copy",
@@ -387,7 +378,7 @@ export const FOUNDATION_CHROME: Record<Locale, FoundationChrome> = {
     quotedSentence: "« {text}. »",
     cycleName: "Concerts Spirituels",
     datum: "{label} : {value}",
-    bar: { board: "Conseil", invitationShort: "Invitation", registryShort: "Documents" },
+    bar: { board: "Conseil et contact", registryShort: "Documents" },
     contentsAria: "Sur cette page",
     filmAria: "Film d'un concert",
     copy: "Copier",

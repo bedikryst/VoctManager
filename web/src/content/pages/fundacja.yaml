@@ -6,14 +6,14 @@
 # persuades: the opening is the foundation's name with its mark and registry line, what the
 # foundation was established for, and the ensemble's recording, which plays the film of a concert;
 # the register shows the record, with the act in its middle, which says what the foundation is for in
-# the statute's words (§ 5); the invitation, the board and the registry close it. The bar at the top
-# names the page's four parts. Asking and giving are /mecenat's.
+# the statute's words (§ 5); the board, with the two addresses to write to, and the registry close it.
+# The bar at the top names the page's three parts. Asking and giving are /mecenat's.
 # Spec: docs/specs/web-foundation-build-2026-12.md (§ 4.2, § 9, § 10, § 12, § 14).
 #
 # Tone: the material, the statute and the register, in the third person. Every claim can be
-# checked on the page; no adjective of value, no promise. One sentence looks ahead and says "we":
+# checked on the page; no adjective of value, no promise. Two sentences look ahead and say "we":
 # `purpose.entry`, a wish that goes no further than the foundation's own concerts, all of them free
-# to enter. The foundation was established ("ustanowiona", or plainly "powstała") on its date: never
+# to enter, and `invitation.sentence`, which says the ensemble is open and promises nothing. The foundation was established ("ustanowiona", or plainly "powstała") on its date: never
 # "istnieje od". What it was established for is that the older ensemble goes on singing, the plain
 # form of the statute's "ciągłość działalności artystycznej": never that it runs ("prowadzi") the
 # ensemble, since the statute says it may, nor that it takes it into care ("obejmuje opieką"). No amount, rate, total or proportion, and nothing
@@ -94,14 +94,14 @@ cycle:
   # the programme's title; the building, the town and the date follow it after a comma.
   filmCaption: "Fragmenty koncertu {title}"
 
-# The invitation, right after the last concert: the head is the act, the booking address under it,
-# and the buildings that have hosted the cycle (from the register) are its proof. No sentence names
-# who may invite.
+# The one sign that the ensemble can be asked for. It has no part of its own: nobody decides on a page
+# to invite an ensemble, it is settled in conversation, so it stands under the people one would talk
+# to, over the booking address.
 invitation:
-  # The part's name in the bar too, as `registry.h2` is for its own.
-  h2: "Zaproś zespół"
-  # Over the list of buildings; they are the subject, so the verb takes their plural.
-  hostsLabel: "Gościły nas"
+  # "We" are the three people named right over it. The verb is the page's own ("śpiewał dalej",
+  # "śpiewa dalej"); "też" points back to the concerts just listed; "u Was" is the host's community,
+  # the plural /o-nas and /kontakt use. The address under it says "write", so the sentence does not.
+  sentence: "Chętnie zaśpiewamy też u Was."
   # Prefilled into the reader's mail client — copy, so a French reader's message arrives with a
   # French subject.
   bookingSubject: "Zaproszenie VoctEnsemble"
@@ -111,7 +111,8 @@ board:
   # The KRS functions, in the register's words; who holds which is data/foundation.ts.
   president: "prezes zarządu"
   vicePresident: "wiceprezes zarządu"
-  aboutLink: "O zespole"
+  # Labels the foundation's own address, which stands beside the booking one.
+  contactLabel: "W sprawach fundacji"
 
 registry:
   h2: "Dane i dokumenty"
@@ -181,5 +182,3 @@ registry:
   # financial year, `{approvalYear}` the year after it.
   reports: >-
     Pierwsze sprawozdanie obejmie rok {year} i zostanie zatwierdzone w {approvalYear} roku.
-  # Labels the foundation's own address, the last of the rows.
-  contactLabel: "Kontakt z fundacją"

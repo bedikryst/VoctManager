@@ -82,7 +82,7 @@ body:is(.page-fundacja, .page-mecenat) {
   outline-offset: 3px;
 }
 
-/* The label over a list: the hosts, the aims, the documents. */
+/* The label over a list: the aims, the documents. */
 .fp-label {
   font-family: inherit;
   font-size: var(--fp-label);
@@ -138,7 +138,41 @@ body:is(.page-fundacja, .page-mecenat) {
   scroll-margin-block: calc(var(--vf-bar) + 16px) 24px;
 }
 
-/* The copy affordance: a quiet underlined word, never louder than the value it copies. The
+/* /fundacja's copy word, beside a registry number or an address: under a mouse it waits for the
+   pointer on its row (`.vf-copy-row`) or for the keyboard, on a touch screen it always stands, and a
+   finger gets the row's whole height. */
+.vf-copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-variant-numeric: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.vf-copy-word {
+  display: inline-block;
+  font-size: var(--fp-small);
+  color: var(--candle-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .vf-copy-word {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  :is(.vf-copy-row:hover, .vf-copy:focus-visible, .vf-copy.is-copied) .vf-copy-word {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .vf-copy {
+    margin-block: -8px;
+    padding-block: 8px;
+  }
+}
+
+/* /mecenat's copy affordance: a quiet underlined word, never louder than the value it copies. The
    confirmation word sits invisibly in the same grid cell as the label, so the button is always as
    wide as the longer of the two and a copy never re-wraps the line. No inline padding: when it
    wraps under an address it starts on the column's edge. */

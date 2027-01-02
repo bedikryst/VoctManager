@@ -10,10 +10,9 @@
  *  rest of that name's sentence (FoundationOpening, spec § 14), and the programmes sung before the
  *  foundation side by side in one window (FoundationStrips). The act of 15 IV 2026 turns the night
  *  into the paper of its statute and says what the foundation is for (FoundationAct), and from there
- *  down the page is a document: what was sung since (FoundationAfterAct), then what the reader can
- *  do and who answers: the invitation over the buildings that have hosted the cycle
- *  (FoundationInvitation), the board (FoundationBoard) and the registry (FoundationRegistry). The
- *  foot is night again (FoundationClosing).
+ *  down the page is a document: what was sung since (FoundationAfterAct), who answers for the
+ *  foundation and where to write to them, for a concert too (FoundationBoard), and the registry
+ *  (FoundationRegistry). The foot is night again (FoundationClosing).
  *  The three route files differ only in `lang`. Spec: docs/specs/web-foundation-build-2026-12.md
  *  (§ 4.2, the reader; § 9–11, the parts on paper; § 12, the direction "Noc i papier" and its
  *  stages).
@@ -26,16 +25,16 @@
  *  EVERY CLAIM BESIDE ITS PROOF. A date and a place, a press link, the recording, the statute, a
  *  registry row: each opens without writing to anyone. The sound is there twice, and no row can say
  *  what it does: in the opening the ensemble before the foundation, and on the photograph of the
- *  programme sung since (FoundationSpread). One sentence speaks of what the foundation
- *  wants, free entry, and goes no further than its own concerts do; nothing else looks ahead, and
- *  there is no adjective of value. The foundation was established on 15 IV 2026 ("ustanowiona"): the page never
+ *  programme sung since (FoundationSpread). Two sentences look ahead: what the foundation wants, free
+ *  entry, which goes no further than its own concerts do, and that the ensemble would gladly sing
+ *  elsewhere too, which promises nothing. There is no adjective of value. The foundation was established on 15 IV 2026 ("ustanowiona"): the page never
  *  says it has existed since then, and never that it runs the ensemble (the statute says it may).
  *
  *  THE INKS AND THE SIZES are shared with /mecenat (styles/foundation-page.css; `.fp-night` swaps
  *  paper and ink for the night). A programme is shown by the frame its concert's page opens on
  *  (lib/foundationProgrammes). One face, Brygada 1918.
  *
- *  THE FOUNDATION'S OWN FRAME. Its opening carries its letterhead, its bar names the page's four
+ *  THE FOUNDATION'S OWN FRAME. Its opening carries its letterhead, its bar names the page's three
  *  parts and nothing of the site's (FoundationBar), and its foot is the foundation's; the pointer,
  *  the scroll and the scrollbar are the system's.
  *
@@ -61,7 +60,6 @@ import FoundationAfterAct from "../foundation/FoundationAfterAct.astro";
 import FoundationBar from "../foundation/FoundationBar.astro";
 import FoundationBoard from "../foundation/FoundationBoard.astro";
 import FoundationClosing from "../foundation/FoundationClosing.astro";
-import FoundationInvitation from "../foundation/FoundationInvitation.astro";
 import FoundationRegistry from "../foundation/FoundationRegistry.astro";
 import FoundationOpening from "../foundation/FoundationOpening.astro";
 import FoundationStrips from "../foundation/FoundationStrips.astro";
@@ -69,7 +67,6 @@ import { videoAsset, videoAssetAv1 } from "../../lib/videos";
 import { photo } from "../../lib/photos";
 import { croppedShot } from "../../lib/croppedShot";
 import { romanDate } from "../../lib/foundationFrames";
-import { foundationHosts } from "../../lib/foundationHosts";
 import { fill, foundationProgrammes, unbroken } from "../../lib/foundationProgrammes";
 import statutePage from "../../assets/documents/statut-s1.png";
 import { pageCopy } from "../../lib/pageCopy";
@@ -104,11 +101,10 @@ const concerts = await getCollection("concerts");
 // Every sung evening of the cycle, the liturgy among them, and the year the cycle began.
 const record = foundationRecord(concerts, lang);
 
-// The page's four parts, in the bar. A part is named there by its own heading, but for the board's,
-// which asks a question, and the concerts', which no eye reads.
+// The page's three parts, in the bar. The registry is named there by its own heading; the board's
+// heading asks a question and says nothing of the addresses under it, and the concerts' no eye reads.
 const barParts = [
   { href: "#koncerty", label: UI[lang].nav.concerts },
-  { href: "#zaproszenie", label: copy.invitation.h2, short: t.bar.invitationShort },
   { href: "#zarzad", label: t.bar.board },
   { href: "#fundacja-i-dokumenty", label: copy.registry.h2, short: t.bar.registryShort },
 ];
@@ -172,10 +168,7 @@ const film = {
   credit: overlayValue(concertKey(FILM_CONCERT, "realizacja"), lang) ?? filmData.realizacja ?? "",
 };
 
-// ── 4 · The invitation ───────────────────────────────────────────────────────────────────────
-const hosts = foundationHosts(concerts, record, lang);
-
-// ── 5 · Who answers, and the registry ────────────────────────────────────────────────────────
+// ── 4 · Who answers, and the registry ────────────────────────────────────────────────────────
 // The function is the register's (data), its words are copy; the domain is /o-nas's line, read
 // by id so an editor reordering either list cannot slide one person's remit under another name.
 const about = pageCopy(ABOUT_PAGE, lang);
@@ -299,25 +292,23 @@ const jsonLd = {
       <p class="vf-more vf-record-more"><a class="vf-link" href={hrefConcerts}>{copy.cycle.allLink}</a></p>
     </section>
 
-    {/* ── The paper: what the reader can do, who answers, and the registry ──────────────────── */}
-    <FoundationInvitation
-      title={copy.invitation.h2}
-      mail={FOUNDATION.mail.booking}
-      subject={copy.invitation.bookingSubject}
-      hostsLabel={copy.invitation.hostsLabel}
-      hosts={hosts}
+    {/* ── The paper: who answers and where to write to them, and the registry ───────────────── */}
+    <FoundationBoard
+      title={copy.board.h2}
+      members={board}
+      invitation={{ sentence: copy.invitation.sentence, mail: FOUNDATION.mail.booking, subject: copy.invitation.bookingSubject }}
+      contact={{ label: copy.board.contactLabel, mail: FOUNDATION.mail.foundation }}
+      words={{ copy: t.copy, copied: t.copied, copyAria: t.copyAria }}
     />
-    <FoundationBoard title={copy.board.h2} members={board} about={{ href: hrefAbout, label: copy.board.aboutLink }} />
     <FoundationRegistry
       title={copy.registry.h2}
       rows={registryRows}
       bodies={registryBodies}
-      contact={{ label: copy.registry.contactLabel, mail: FOUNDATION.mail.foundation }}
       legalNote={copy.registry.legalNote}
       documentsLabel={copy.registry.documentsLabel}
       documents={documents}
       reports={reportsLine}
-      words={{ copy: t.copy, copied: t.copied, copyAria: t.copyAria }}
+      words={{ copy: t.copy, copied: t.copied }}
     />
   </main>
 
