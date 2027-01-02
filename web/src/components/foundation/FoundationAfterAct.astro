@@ -60,8 +60,8 @@ const { lang, sentence, entries, recordings, listen, pause, liturgy, press } = A
   .vf-mass { --fact-gold: var(--candle-ink); color: var(--ink); display: grid; gap: 10px var(--vf-column-gap); margin-inline: var(--vf-side); padding-block: clamp(48px, 5.6cqi, 92px) clamp(84px, 9.5cqi, 148px); }
   .vf-mass p { margin: 0; }
   .vf-mass-day { font-size: var(--fp-reading); line-height: 1.3; color: var(--fact-gold); }
-  .vf-mass .vf-mass-title { margin: 0 0 16px; font-size: clamp(30px, 2.9cqi, 54px); font-style: italic; font-weight: 400; line-height: 1.06; letter-spacing: -.015em; text-wrap: balance; }
+  .vf-mass .vf-mass-title { margin: 0 0 16px; font-size: var(--fp-title); font-style: italic; font-weight: 400; line-height: 1.06; letter-spacing: -.015em; text-wrap: balance; }
   .vf-mass-place, .vf-mass-occasion { max-width: 40em; font-size: var(--fp-reading); line-height: 1.42; text-wrap: pretty; }
   .vf-mass .vf-mass-occasion { margin: 10px 0 12px; }
-  @container (min-width: 768px) { .vf-mass { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: first baseline; } }
+  @container (min-width: 768px) { .vf-mass { grid-template-columns: var(--vf-third) minmax(0, 1fr); align-items: first baseline; } }
 </style>

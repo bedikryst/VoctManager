@@ -8,9 +8,8 @@
  *
  *  THE PHOTOGRAPH STANDS, THE PAPER LEAVES IT. It holds still at the window's foot while the paper
  *  over it goes up at the page's own pace, so the singers are seen first and the church opens over
- *  them; then it goes up with the page. Nothing in it moves by itself. `position: sticky` does it in
- *  every browser: the track reaches one photograph's height over the frame, and the frame clips it.
- *  Reduced motion and print have the photograph in its place.
+ *  them; then it goes up with the page. Nothing in it moves by itself (`.vf-stand`,
+ *  styles/foundation-page.css).
  *
  *  ONE EVENING. The photograph and the recording are of the same one, which the line at the foot
  *  names for both. The recording is the concert page's own reel (ExcerptsPlayer): the button wears
@@ -44,9 +43,9 @@ const { frame } = programme;
 ---
 
 <article class="vf-spread">
-  <div class="vf-spread-photo" data-bar-night data-frame-of={programme.id}>
-    <div class="vf-spread-track">
-      <div class="vf-spread-still">
+  <div class="vf-spread-photo vf-stand" data-bar-night data-frame-of={programme.id}>
+    <div class="vf-stand-track">
+      <div class="vf-stand-still">
         <a class="vf-spread-road" href={programme.href} tabindex="-1" aria-hidden="true">
           <BleedImage desktop={frame.desktop} mobile={frame.mobile} alt="" position={frame.position} still />
         </a>
@@ -71,7 +70,7 @@ const { frame } = programme;
         </div>
       </div>
     </div>
-    <i class="vf-spread-ground" data-bar-night="flat" aria-hidden="true"></i>
+    <i class="vf-stand-ground" data-bar-night="flat" aria-hidden="true"></i>
   </div>
   <div class="vf-spread-text">
     <ProgrammeFacts programme={programme} press={press} />
@@ -83,11 +82,7 @@ const { frame } = programme;
   @media (orientation: portrait) { .vf-spread { --photo: 78svh; } }
   .vf-spread + :global(.vf-spread) { margin-top: clamp(64px, 9cqi, 130px); }
 
-  /* `clip` makes no scroller, so the picture sticks to the window; where it is not known, `hidden`
-     holds the picture in its place instead. */
-  .vf-spread-photo { --ink: #f3efe4; position: relative; height: var(--photo); overflow: hidden; overflow: clip; background: #080807; color: var(--ink); }
-  .vf-spread-track { position: absolute; inset: calc(-1 * var(--photo)) 0 0; display: flex; flex-direction: column; justify-content: flex-end; }
-  .vf-spread-still { position: sticky; bottom: 0; flex: none; height: var(--photo); overflow: clip; }
+  .vf-spread-photo { --ink: #f3efe4; background: #080807; color: var(--ink); }
   .vf-spread-road { position: absolute; inset: 0; transition: transform 1.6s var(--ease-slow); }
   @media (hover: hover) { .vf-spread:has(.vf-spread-road:hover, :global(.vf-title a:hover)) .vf-spread-road { transform: scale(1.03); } }
 
@@ -113,25 +108,18 @@ const { frame } = programme;
   @media (max-width: 559px) { .vf-spread-words { flex-direction: column; } }
   @media (max-width: 350px) { .vf-spread-foot :global(.vf-reel) { gap: 12px; font-size: 19px; } }
 
-  /* The foot is dark enough for the bar's words: over it the bar lays no shade, which would fall on
-     the paper under the photograph. By then the foot's own words have gone, or the two would cross;
-     they fade with the scroll for reduced motion too, since nothing moves. */
-  .vf-spread-ground { position: absolute; inset: auto 0 0; height: calc(var(--vf-bar) * 1.2); pointer-events: none; }
+  /* The foot's words are gone before the bar reaches them; they fade with the scroll for reduced
+     motion too, since nothing moves. */
   @media screen {
     @supports (animation-timeline: view()) {
       .vf-spread-photo { view-timeline: --vf-spread; }
       .vf-spread-words { animation: vf-foot-out linear both; animation-timeline: --vf-spread; animation-range: exit calc(100% - var(--vf-bar) - 215px) exit calc(100% - var(--vf-bar) - 140px); }
     }
   }
-  @keyframes vf-foot-out { to { opacity: 0; } }
 
   .vf-spread-text { margin-inline: var(--vf-side); padding-top: clamp(28px, 3cqi, 48px); }
 
-  @media print { .vf-spread-still { position: relative; } }
-  @media (prefers-reduced-motion: reduce) {
-    .vf-spread-still { position: relative; }
-    .vf-spread-road { transition: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .vf-spread-road { transition: none; } }
 </style>
 
 <style is:global>

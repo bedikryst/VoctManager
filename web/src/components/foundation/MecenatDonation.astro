@@ -151,7 +151,7 @@ const copyAria = (what: string): string => t.copyAria.replace("{what}", what);
   .mc-gift p, .mc-transfer p, .mc-transfer dl, .mc-transfer dd { margin: 0; }
   .mc-monthly { max-width: 33em; font-size: clamp(18px, 1.65cqi, 25px); line-height: 1.5; text-wrap: pretty; }
   @container (min-width: 900px) {
-    .mc-gift-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--vf-column-gap); align-items: first baseline; }
+    .mc-gift-head { display: grid; grid-template-columns: var(--vf-third) minmax(0, 1fr); column-gap: var(--vf-column-gap); align-items: first baseline; }
     .mc-gift-head .vf-part-name { margin: 0; }
   }
 

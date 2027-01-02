@@ -3,7 +3,8 @@
  * @file MecenatPatron.astro
  * @description The patron's way, in Anna Marcisz's words. Her heading stands on the table where a
  *  programme is rehearsed, the scores open and being written in: "before a work meets its audience"
- *  is that table. The photograph widens out of the paper to the window's edges. Under it, on paper,
+ *  is that table. The photograph stands while the paper leaves it, as /fundacja's does (`.vf-stand`,
+ *  styles/foundation-page.css), so her heading at its foot is uncovered first. Under it, on paper,
  *  her idea, what a patron covers and how close a patron may stand to the work, and then the one
  *  person to talk to, with the patronage address across the measure.
  *  Spec: docs/specs/web-foundation-build-2026-12.md § 13; § 4.3 for the part's rules.
@@ -21,7 +22,6 @@ import { Picture } from "astro:assets";
 import type { MecenatChrome, MecenatCopy } from "../../i18n/content/mecenat";
 import type { CroppedShot } from "../../lib/croppedShot";
 import { GOALS, goalClass } from "../../lib/plausible";
-import WideningPaper from "./WideningPaper.astro";
 
 interface Props {
   copy: MecenatCopy["patron"];
@@ -41,19 +41,23 @@ const split = mail.indexOf("@") + 1;
 ---
 
 <section class="mc-patron" id="mecenat" aria-labelledby="mc-patron-name">
-  <div class="mc-table" data-bar-night data-bar-start>
-    <Picture
-      src={table.image}
-      formats={["avif", "webp"]}
-      widths={[960, 1440, 1920, 2560]}
-      width={Math.min(table.image.width, 2560)}
-      sizes="(orientation: portrait) 130vh, 100vw"
-      alt=""
-      loading="lazy"
-      decoding="async"
-    />
-    <h2 class="mc-patron-name" id="mc-patron-name">{copy.title}</h2>
-    <WideningPaper />
+  <div class="mc-table vf-stand" data-bar-night data-bar-start>
+    <div class="vf-stand-track">
+      <div class="vf-stand-still">
+        <Picture
+          src={table.image}
+          formats={["avif", "webp"]}
+          widths={[960, 1440, 1920, 2560]}
+          width={Math.min(table.image.width, 2560)}
+          sizes="(orientation: portrait) 130vh, 100vw"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <h2 class="mc-patron-name" id="mc-patron-name">{copy.title}</h2>
+      </div>
+    </div>
+    <i class="vf-stand-ground" data-bar-night="flat" aria-hidden="true"></i>
   </div>
   {/* The caption says what the frame shows; its alt stays empty rather than repeat it. */}
   <p class="mc-table-caption">{table.caption}</p>
@@ -100,12 +104,12 @@ const split = mail.indexOf("@") + 1;
   .mc-patron p, .mc-patron h2, .mc-patron h3 { margin: 0; }
 
   /* ── Her heading, on the rehearsal table ─────────────────────────────────────────────────── */
-  .mc-table { --ink: #f3efe4; position: relative; height: 100svh; min-height: 420px; overflow: clip; background: #1c1b1a; }
+  .mc-table { --ink: #f3efe4; --photo: max(100svh, 420px); background: #1c1b1a; }
   .mc-table :global(img) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 46% 50%; }
-  .mc-table::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in oklab, var(--night) 94%, transparent), color-mix(in oklab, var(--night) 72%, transparent) 30%, color-mix(in oklab, var(--night) 24%, transparent) 62%, transparent); }
+  .mc-table .vf-stand-still::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in oklab, var(--night) 94%, transparent), color-mix(in oklab, var(--night) 72%, transparent) 30%, color-mix(in oklab, var(--night) 24%, transparent) 62%, transparent); }
   .mc-patron .mc-patron-name { position: absolute; inset: auto 0 0; z-index: 1; padding: 0 var(--vf-side) clamp(32px, 7svh, 76px); font-family: inherit; font-size: clamp(34px, min(5.8cqi, 11svh), 112px); font-weight: 400; font-style: normal; line-height: 1.08; letter-spacing: -.016em; color: var(--ink); text-wrap: balance; }
   .mc-patron .mc-table-caption { margin: 12px var(--vf-side) 0; font-size: var(--fp-small); line-height: 1.4; color: var(--fp-muted); }
-  @media (orientation: portrait) { .mc-table { height: 78svh; } }
+  @media (orientation: portrait) { .mc-table { --photo: max(78svh, 420px); } }
 
   /* ── What it is and what it covers ───────────────────────────────────────────────────────── */
   .mc-patron-text { margin: clamp(56px, 7cqi, 108px) var(--vf-side) 0; }
@@ -113,8 +117,8 @@ const split = mail.indexOf("@") + 1;
   .mc-terms { margin-top: clamp(44px, 5.4cqi, 84px); }
   .mc-terms > div { display: grid; gap: 8px var(--vf-column-gap); padding: 24px 0 28px; border-top: 1px solid var(--fp-rule); }
   .mc-terms h3 { font-family: inherit; font-size: var(--fp-reading); font-style: italic; font-weight: 400; line-height: 1.4; color: var(--ink); }
-  .mc-terms p { max-width: 30em; font-size: clamp(20px, 1.95cqi, 32px); line-height: 1.4; text-wrap: pretty; }
-  @container (min-width: 860px) { .mc-terms > div { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: first baseline; } }
+  .mc-terms p { max-width: 30em; font-size: var(--fp-lead); line-height: 1.4; text-wrap: pretty; }
+  @container (min-width: 860px) { .mc-terms > div { grid-template-columns: var(--vf-third) minmax(0, 1fr); align-items: first baseline; } }
 
   /* ── The person to talk to ───────────────────────────────────────────────────────────────── */
   .mc-contact { display: grid; gap: clamp(36px, 5cqi, 56px) var(--vf-column-gap); margin: clamp(72px, 10cqi, 150px) var(--vf-side) 0; }
@@ -146,15 +150,12 @@ const split = mail.indexOf("@") + 1;
   .mc-patron .mc-mail-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 28px; margin-top: calc(-1 * clamp(20px, 3.4cqi, 38px)); font-size: 16px; line-height: 1.5; }
   .mc-mail-more :global(.copy-btn) { font-size: 16px; }
 
-  @media screen and (prefers-reduced-motion: no-preference) {
+  /* Her heading is gone before the bar reaches it; for reduced motion too, since nothing moves. */
+  @media screen {
     @supports (animation-timeline: view()) {
-      .mc-table { view-timeline: --vf-widen; }
-      .mc-patron-name { animation: mc-name-rise linear both; animation-timeline: --vf-widen; animation-range: entry 40% entry 100%; }
-      .mc-terms > div { view-timeline: --mc-term; }
-      .mc-terms > div > * { animation: mc-term-rise linear both; animation-timeline: --mc-term; animation-range: entry 0% entry 90%; }
+      .mc-table { view-timeline: --mc-table; }
+      .mc-patron-name { animation: vf-foot-out linear both; animation-timeline: --mc-table; animation-range: exit calc(100% - var(--vf-bar) - 300px) exit calc(100% - var(--vf-bar) - 150px); }
     }
   }
-  @keyframes mc-name-rise { from { transform: translateY(90px); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes mc-term-rise { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .mc-mail::after { transition-duration: .01ms; } }
 </style>

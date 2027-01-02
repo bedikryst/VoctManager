@@ -29,6 +29,7 @@ import { KONCERTY_CHROME } from "../i18n/content/koncerty";
 import { concertKey, overlayValue } from "./copyOverlay";
 import { registerCaption, romanDate, type FrameCaption } from "./foundationFrames";
 import type { EveningFrame, FoundationRecord, Performance, PressLink } from "./foundationRecord";
+import { frameCredit } from "./photoCredit";
 import { bleedPair } from "./photos";
 import { attribution, isNamedComposer } from "./programmeTerms";
 import { formatRef } from "./scriptureRef";
@@ -137,7 +138,8 @@ export interface ProgrammeView {
       anonymous work and a tradition name nobody and are left to "and others". */
   readonly composers: string;
   readonly evenings: readonly EveningLine[];
-  /** `evening`: the town and the day the photograph was taken. */
+  /** `evening`: the town and the day the photograph was taken, and its credit: an opening frame
+      stands outside the gallery, so the ensemble's archive is its hand. */
   readonly frame: FramePair & { readonly position: string; readonly evening: string };
 }
 
@@ -287,7 +289,7 @@ export function foundationProgrammes(
       evenings: sung.map((p) => ({ ...lineOf(p), ...(p.free ? { admission: KONCERTY_CHROME[lang].freeAdmission } : {}) })),
       ...(verse ? { verse } : {}),
       composers: composersOf(entry),
-      frame: { ...bleedPair(name), position: setting.position, evening: `${taken.town}, ${romanDate(taken.date)}` },
+      frame: { ...bleedPair(name), position: setting.position, evening: `${taken.town}, ${romanDate(taken.date)}, ${unbroken(frameCredit({}, lang))}` },
     });
   }
   return { before, after };

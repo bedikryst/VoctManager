@@ -67,7 +67,7 @@ if (!before || !after || more.length > 0) {
     .vf-say-piece:last-child { display: block; }
     .vf-say-facts { font-size: 22px; }
   }
-  @container (min-width: 1240px) { .vf-say-facts { font-size: 26px; } }
+  @container (min-width: 1240px) { .vf-say-facts { font-size: var(--fp-lead); } }
 
   @media screen and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {

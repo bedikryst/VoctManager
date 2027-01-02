@@ -38,7 +38,7 @@ const { lang, text, frame } = Astro.props;
   .mc-coda-frame figcaption { margin-top: 12px; font-size: var(--fp-small); line-height: 1.45; color: var(--fp-muted); text-wrap: pretty; }
   .mc-coda-text { margin: 0; font-size: clamp(30px, 4.5cqi, 86px); font-style: italic; line-height: 1.16; letter-spacing: -.014em; color: var(--ink); text-wrap: pretty; }
   @container (min-width: 700px) {
-    .mc-coda { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: end; }
+    .mc-coda { grid-template-columns: var(--vf-third) minmax(0, 1fr); align-items: end; }
     .mc-coda-text { padding-bottom: calc(12px + var(--fp-small) * 1.45); }
   }
 
